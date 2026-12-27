@@ -23,7 +23,8 @@ Dosya denetimleri (saniyeler surer):
            permalink, seo_title, og_image, web_app ya da game_genre) ve og_image dosyasi
 
   sahne    ders verilmediginde art/ ve art/webgl/ betikleri de; golgelendiricide "#include <ad>"
-           yazimi (canlida boslugu silinir) hatadir, "#include \\x3cad>" yazilir
+           yazimi (canlida boslugu silinir) hatadir, "#include \\x3cad>" yazilir; sahne metni (art-note),
+           suredeki dugmeler ve Previous / Next sirasi (make_art_nav.py)
 
 Tarayici denetimleri (--browser; Chrome/Edge + playwright, ag gerekir):
   tasma    her sunum/calisma sayfasinin her slayti, tum adimlar ve cevaplar acikken: alt cubuga
@@ -425,6 +426,19 @@ def app_pages():
                     yield os.path.join(dirpath, n)
 
 
+def check_art_note(rel, text):
+    """Sahnenin altindaki metin: tam bir tane, bos degil; sureler 0-47 sn ve dugmenin yazisiyla ayni."""
+    notes = re.findall(r'<div class="art-note">(.*?)</div>', text, re.S)
+    if len(notes) != 1 or '<p>' not in notes[0]:
+        err(rel, 'sahne metni (art-note) yok ya da birden cok')
+        return
+    for t, m, sec in re.findall(r'<button class="art-at" type="button" data-t="(\d+)">(\d+):(\d\d)</button>', notes[0]):
+        if int(t) != int(m) * 60 + int(sec) or int(t) > 47:
+            err(rel, 'sahne metnindeki sure tutmuyor: %s:%s (data-t %s)' % (m, sec, t))
+    if notes[0].count('art-at') != len(re.findall(r'data-t="\d+">\d+:\d\d</button>', notes[0])):
+        err(rel, 'sahne metninde bozuk sure dugmesi')
+
+
 def main():
     ap = argparse.ArgumentParser(description='Ders sayfalarini gondermeden once denetler.')
     ap.add_argument('courses', nargs='*', help='files/ altindaki ders klasorleri (verilmezse slides/ klasoru olan tumu)')
@@ -450,8 +464,14 @@ def main():
         print('%d uygulama/oyun sayfasi denetlendi.' % k)
         k = 0
         for p in art_pages():
-            check_scripts(p, os.path.relpath(p, REPO).replace('\\', '/'), open(p, encoding='utf-8').read()); k += 1
+            text, rel = open(p, encoding='utf-8').read(), os.path.relpath(p, REPO).replace('\\', '/')
+            check_scripts(p, rel, text); check_art_note(rel, text); k += 1
         print('%d art sahnesi denetlendi.' % k)
+        # Previous / All / Next rows follow the order of the cards (tools/make_art_nav.py)
+        r = subprocess.run([sys.executable, os.path.join(REPO, 'tools', 'make_art_nav.py'), '--check'],
+                           capture_output=True, text=True, encoding='utf-8')
+        if r.returncode:
+            err('art (Previous / Next)', (r.stdout or r.stderr).strip())
         # Turkish-address copies must match their English page (tools/make_tr_pages.py)
         r = subprocess.run([sys.executable, os.path.join(REPO, 'tools', 'make_tr_pages.py'), '--check'],
                            capture_output=True, text=True, encoding='utf-8')

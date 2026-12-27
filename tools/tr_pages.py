@@ -10,8 +10,8 @@ GAMES_HUB = '/game/tr/'
 
 # English URL: (Turkish slug, seo_title, excerpt)
 APPS = {
-    '/apps/pdf-signer/': ('pdf-imzala', 'PDF Doldur ve İmzala · Yazı, Tarih ve İmza Ekle, Ücretsiz',
-        "PDF sayfalarına yazı, tarih, onay işareti ve imzanızı ekleyin; öğeleri sürükleyip boyutlandırın. Dosya hiçbir yere yüklenmez, tarayıcıda işlenir."),
+    '/apps/pdf-signer/': ('pdf-imzala', 'PDF Doldur ve İmzala · İmza, Vurgu ve Yazı Ekle, Ücretsiz',
+        "PDF'yi imzanızın fotoğrafı ya da çizimiyle imzalayın, metni vurgulayın, yazı, tarih ve onay işareti ekleyin. Dosyanız hiçbir yere yüklenmez."),
     '/apps/pdf-merger/': ('pdf-birlestir', 'PDF Birleştir · Ücretsiz Online PDF Birleştirme',
         "PDF dosyalarını tek PDF'de birleştirin: her dosyanın ilk sayfasını görün, sürükleyerek sıralayın ve indirin. Dosyalar hiçbir yere yüklenmez."),
     '/apps/pdf-splitter/': ('pdf-bol', 'PDF Bölme · Sayfa Ayırma ve Aralık Çıkarma, Ücretsiz',
@@ -83,6 +83,8 @@ GAMES = {
         "Kumandalı oyuncak arabalarla salonda, mutfakta ve bahçede yarışın: üç tur, üç rakip, piller, rampalar ve dökülen süt. Ücretsiz, üyeliksiz."),
     '/game/peg-solitaire/': ('solo-test', 'Solo Test · Online Oyna, Bilgisayara Çözdür',
         "Solo Test'i tarayıcıda ücretsiz oynayın: taşları atlatarak tek taş bırakın ya da kaç taş kalacağını söyleyin, bilgisayar tam o kadar bıraksın."),
+    '/game/toy-towers/': ('oyuncak-kuleler', 'Oyuncak Kuleler · Gerçek Zamanlı Kart Savaşı',
+        "Halının üstünde iki yollu, ücretsiz kart savaşı: enerji harcayıp kurmalı oyuncakları köprülerden geçirin, kuleleri yıkın ve on rakibi yenin."),
     '/game/junkyard-duel/': ('hurdalik-duellosu', 'Hurdalık Düellosu · Otomatik Dövüş Oyunu',
         "Tarayıcıda ücretsiz otomatik dövüş oyunu: hurda parçalar alın, aracınıza yan yana takın, aynı parçaları birleştirin ve üç canla on rakibi yenin."),
     '/game/hazelnut-clash/': ('findik-kapismasi', 'Fındık Kapışması · Üçe Üç Arena Oyunu',
@@ -99,6 +101,8 @@ GAMES = {
         "Kırmızı ışıkta durun, yeşil ışıkta ilerleyin; bilgisayar oyuncularıyla yarışarak bitiş çizgisine ilk siz ulaşın. Klavye ya da dokunmatik."),
     '/game/pong/': ('pong', 'Pong · Ücretsiz Online Oyna',
         "Bilgisayara karşı klasik Pong: kolay, orta ya da zor, 7 sayıya ulaşan kazanır. Fare, parmak ya da klavyeyle oynayın; rekorlarınız saklansın."),
+    '/game/harvest-match/': ('hasat-zamani', 'Hasat Zamanı · Ücretsiz Üçlü Eşleştirme Oyunu',
+        "Karadeniz bahçesinde üçlü eşleştirme oyunu: kırk bölüm, birleşen güç parçaları, günün tepsisi ve sonsuz hasat. Süre yok, can yok, ücretsiz."),
     '/game/minesweeper/': ('mayin-tarlasi', 'Mayın Tarlası · Ücretsiz Online Oyna',
         "Klasik Mayın Tarlası: kolay, orta ve zor seviye, bayrak modu ve ekrana sığdırma seçeneği. Mayınlara basmadan tüm kareleri açın, en iyi süreniz kalır."),
     '/game/sudoku/': ('sudoku', 'Sudoku · Ücretsiz Online Sudoku Oyna',

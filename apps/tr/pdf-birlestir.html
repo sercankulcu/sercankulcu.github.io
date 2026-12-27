@@ -694,6 +694,70 @@ hreflang: {en: "/apps/pdf-merger/", tr: "/apps/tr/pdf-birlestir/"}
     $("undo").hidden = go.hidden = on;
     if (hadFocus) (on ? $("cancel") : go).focus();
   }
+  /* Links inside the document point at whole pages, and copying such a link would copy those pages too,
+     unseen but readable. So before copying, each link only notes the number of its page. */
+  function noteLinks(src) {
+    const { PDFName, PDFDict, PDFArray, PDFNumber } = PDFLib, N = PDFName.of, look = v => src.context.lookup(v);
+    const get = (dict, key) => { const v = dict.get(N(key)); return v && look(v); };
+    const text = v => { try { return v.decodeText(); } catch (e) { return ""; } };
+    const pages = src.getPages(), numbers = new Map(pages.map((p, i) => [p.ref, i])), named = new Map();
+    const walk = (node, depth) => {
+      if (!(node instanceof PDFDict) || depth > 20) return;
+      const names = get(node, "Names"), kids = get(node, "Kids");
+      if (names instanceof PDFArray) for (let i = 0; i + 1 < names.size(); i += 2) named.set(text(look(names.get(i))), names.get(i + 1));
+      if (kids instanceof PDFArray) kids.asArray().forEach(k => walk(look(k), depth + 1));
+    };
+    try {
+      const old = get(src.catalog, "Dests"), tree = get(src.catalog, "Names");
+      if (old instanceof PDFDict) old.entries().forEach(([k, v]) => named.set(text(k), v));
+      if (tree instanceof PDFDict) walk(get(tree, "Dests"), 0);
+    } catch (e) {}
+    const target = v => {
+      v = look(v);
+      if (v && v.decodeText) v = look(named.get(text(v)));
+      if (v instanceof PDFDict) v = get(v, "D");
+      if (!(v instanceof PDFArray) || !v.size()) return null;
+      const first = v.get(0), page = first instanceof PDFNumber ? first.asNumber() : numbers.get(first);
+      return page === undefined ? null : [page].concat(v.asArray().slice(1));
+    };
+    pages.forEach(p => {
+      p.node.delete(N("B"));
+      const list = get(p.node, "Annots");
+      if (!(list instanceof PDFArray)) return;
+      list.asArray().map(look).forEach(a => {
+        if (!(a instanceof PDFDict)) return;
+        a.delete(N("P"));
+        /* a form field hangs on a tree that holds the fields of the other pages as well */
+        for (let up = get(a, "Parent"), i = 0; up instanceof PDFDict && i < 20 && get(a, "Subtype") === N("Widget"); up = get(up, "Parent"), i++) {
+          ["FT", "Ff", "V", "DA", "Q", "Opt", "MaxLen", "T"].forEach(k => { if (!a.has(N(k)) && up.has(N(k))) a.set(N(k), up.get(N(k))); });
+        }
+        if (get(a, "Subtype") === N("Widget")) a.delete(N("Parent"));
+        const act = get(a, "A"), jump = act instanceof PDFDict && get(act, "S") === N("GoTo");
+        if (!jump && !a.has(N("Dest"))) return;
+        const to = target(jump ? act.get(N("D")) : a.get(N("Dest")));
+        a.delete(N("Dest"));
+        if (jump) a.delete(N("A"));
+        a.set(N("GoToPage"), src.context.obj(to || [-1]));
+      });
+    });
+  }
+  /* After copying: the links whose page came along point at it again, the others are taken out. */
+  function joinLinks(out, copies, indices) {
+    const { PDFName, PDFDict, PDFArray } = PDFLib, N = PDFName.of, look = v => out.context.lookup(v), refs = new Map();
+    copies.forEach((p, i) => { if (!refs.has(indices[i])) refs.set(indices[i], p.ref); });
+    copies.forEach(p => {
+      const list = look(p.node.get(N("Annots")));
+      if (!(list instanceof PDFArray)) return;
+      for (let i = list.size() - 1; i >= 0; i--) {
+        const a = look(list.get(i)), note = a instanceof PDFDict && a.get(N("GoToPage"));
+        if (!note) continue;
+        const to = look(note).asArray(), ref = refs.get(to[0].asNumber());
+        a.delete(N("GoToPage"));
+        if (ref) a.set(N("A"), out.context.obj({ S: "GoTo", D: [ref].concat(to.slice(1)) }));
+        else if (a.get(N("Subtype")) === N("Link")) list.remove(i);
+      }
+    });
+  }
   async function merge() {
     if (busy || go.disabled) return;
     const parts = usable();
@@ -712,7 +776,10 @@ hreflang: {en: "/apps/pdf-merger/", tr: "/apps/tr/pdf-birlestir/"}
         stop();
         try {
           const source = await PDFLib.PDFDocument.load(await parts[i].file.arrayBuffer());
-          (await out.copyPages(source, source.getPageIndices())).forEach(page => out.addPage(page));
+          noteLinks(source);
+          const copies = await out.copyPages(source, source.getPageIndices());
+          copies.forEach(page => out.addPage(page));
+          joinLinks(out, copies, source.getPageIndices());
         } catch (e) {
           parts[i].state = /encrypt|password/i.test(String(e && (e.name + e.message))) ? "locked" : "broken";
           throw Object.assign(new Error("file"), { key: "failOne", vars: { name: parts[i].file.name } });

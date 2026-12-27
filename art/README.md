@@ -14,7 +14,7 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
 
 - Her kare yalnız zamana bağlıdır ve sahne **48 saniyede** kesintisiz döner (bütün hareketler `t mod 48` ile hesaplanır).
 - Ses varsayılan olarak kapalıdır, WebAudio ile anında üretilir; kayıtlı ses dosyası yoktur.
-  Ses tercihi sekme açık kaldıkça sahneden sahneye taşınır (`sessionStorage`, `art-sound`). "Next" ile gelinen sahne
+  Ses tercihi sekme açık kaldıkça sahneden sahneye taşınır (`sessionStorage`, `art-sound`). Previous ya da Next ile gelinen sahne
   0. saniyeden, vitrinden açılan sahne ise kart görselinin anından başlar.
 - Sahnelerin çoğu, beklenen bir şeyin gelmediği bir yeri gösterir; hareketi ışık ve hava yapar.
 
@@ -53,8 +53,13 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
      Grubun içinde sahne saatine göre (sahnedeki saat satırı, ör. `04:10`) şafaktan gece dörde sıralanır.
      Uçaklar numara sırasındadır; numarasız pervaneli uçaklar (Spitfire, Tiger Moth) sondadır. Araba ve uçak sahnelerinin başlığı tam model adıdır (F-16 Fighting Falcon), saat başlığa yazılmaz.
    - `/art/webgl/` dört başlıktan oluşur (Outside, On and under water, Indoors, Space); her başlık kendi içinde saate göre sıralıdır.
-7. **"Next" zinciri:** Her sahnenin altındaki "Next" bağlantısı vitrindeki sıradaki sahneye gider;
-   sondaki sahne ilk sahneye döner. Yeni sahne eklenince önceki sahnenin bağlantısı da değişir.
-8. **Kırıntı yolu** otomatik: sahne sayfalarında başlıkla aynı hizada durur
+7. **Previous / All / Next satırı:** Sayfaya boş `<nav class="art-nav"></nav>` konur;
+   `python tools/make_art_nav.py` onu vitrindeki kart sırasından doldurur (baş ve son birbirine bağlıdır).
+   Sıra ya da başlık değişince yeniden çalıştırılır; elle yazılmaz. P ve N tuşları aynı bağlantılara gider.
+8. **Sahne metni:** Gezinme satırının altında `<div class="art-note">`, iki kısa paragraf, 55–105 kelime, İngilizce.
+   İlk cümle merak uyandırır, resimde görüneni sıralamaz; gerçek bilgi kaynaktan doğrulanır, anı uydurulmaz.
+   Sahnedeki bir ana götüren süre `<button class="art-at" type="button" data-t="31">0:31</button>` ile yazılır;
+   sahnenin zamanlaması değişirse metindeki süre de değişir.
+9. **Kırıntı yolu** otomatik: sahne sayfalarında başlıkla aynı hizada durur
    (`_includes/breadcrumbs.html`); `/art/webgl/` vitrininde gizlidir (`hide_breadcrumbs: true`).
-9. **Denetim:** `python tools/check_site.py` 0 hata, 0 uyarı vermelidir.
+10. **Denetim:** `python tools/check_site.py` 0 hata, 0 uyarı vermelidir.

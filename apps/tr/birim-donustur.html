@@ -10,7 +10,7 @@ seo_title: "Birim Dönüştürücü · Uzunluk, Ağırlık, Sıcaklık Çevirme"
 og_image: https://sercankulcu.github.io/images/apps/tr/unit-converter.jpg
 web_app: UtilitiesApplication
 content_width: 820
-last_modified_at: 2026-12-25
+last_modified_at: 2026-12-27
 hreflang: {en: "/apps/unit-converter/", tr: "/apps/tr/birim-donustur/"}
 ---
 <script>window.PZ_I18N_ORIG = {"lang": "en", "strings": {"allUnits": "In all units", "categories": "What to convert", "close": "Close", "copy": "Copy result", "fromUnit": "Unit", "fromValue": "Value", "help": "\n    \u003cp>Choose what you want to convert, then type a number. The result and the list below it change as you type.\u003c\/p>\n    \u003cul>\n      \u003cli>You can type on either side; the other side follows.\u003c\/li>\n      \u003cli>The list shows the same value in every unit. Click a line to bring that unit to the right-hand side with all its digits; the list shows eight.\u003c\/li>\n      \u003cli>The round button swaps the two units and keeps your number\u003a 5 km in miles becomes 5 miles in km.\u003c\/li>\n      \u003cli>\u003cb>Copy result\u003c\/b> copies the number on the right.\u003c\/li>\n      \u003cli>Decimals can be written with a point or a comma (1.5 or 1,5). Thousands may be grouped when the number shows both signs (1,234.5 or 1.234,5).\u003c\/li>\n    \u003c\/ul>\n    \u003cp>US cups, spoons, pints and gallons are US liquid measures. KB, MB and GB count in thousands; KiB, MiB and GiB count in 1024s.\u003c\/p>\n    \u003cp>Everything is calculated in your browser.\u003c\/p>\n  ", "howTo": "How to use", "swap": "Swap the units", "title": "Unit Converter", "toUnit": "Converted unit", "toValue": "Converted value"}};</script>
@@ -333,6 +333,7 @@ hreflang: {en: "/apps/unit-converter/", tr: "/apps/tr/birim-donustur/"}
 
   const I18N = {
     en: ToolI18n.harvest({
+      readAs: "Read as {n}. For thousands, type {whole}.",
       invalid: "That is not a number.", empty: "Type a number.", belowZero: "Nothing is colder than absolute zero ({min}).",
       copied: "Copied ✓", copiedStatus: "Copied: {n}", copyFail: "It could not be copied. Select the number and copy it yourself."
     }),
@@ -340,6 +341,7 @@ hreflang: {en: "/apps/unit-converter/", tr: "/apps/tr/birim-donustur/"}
       title: "Birim Dönüştürücü", howTo: "Nasıl kullanılır", close: "Kapat", categories: "Ne dönüştürülecek",
       fromValue: "Değer", fromUnit: "Birim", toValue: "Dönüştürülen değer", toUnit: "Dönüştürülen birim",
       swap: "Birimlerin yerini değiştir", copy: "Sonucu kopyala", allUnits: "Bütün birimlerde",
+      readAs: "{n} olarak okundu. Binlikse {whole} yazın.",
       invalid: "Bu bir sayı değil.", empty: "Bir sayı yazın.", belowZero: "Hiçbir şey mutlak sıfırdan ({min}) soğuk olamaz.",
       copied: "Kopyalandı ✓", copiedStatus: "Kopyalandı: {n}", copyFail: "Kopyalanamadı. Sayıyı seçip kendiniz kopyalayın.",
       help: `
@@ -371,7 +373,7 @@ hreflang: {en: "/apps/unit-converter/", tr: "/apps/tr/birim-donustur/"}
   const symbol = key => units()[key][1];
   const unitName = key => units()[key][TR ? 3 : 2];
   const toBase = (v, key) => category === "temperature" ? TO_C[key](v) : v * units()[key][0];
-  const fromBase = (v, key) => category === "temperature" ? FROM_C[key](v) : v / units()[key][0];
+  const fromBase = (v, key) => category === "temperature" ? Number(FROM_C[key](v).toFixed(11)) : v / units()[key][0];
 
   /* A comma or a point marks the decimals; spaces are ignored. With both signs, or with one sign
      repeated, thousands are grouped: 1.234,5 and 1,234.5 are 1234.5, 1.234.567 is 1234567. */
@@ -382,8 +384,11 @@ hreflang: {en: "/apps/unit-converter/", tr: "/apps/tr/birim-donustur/"}
       clean = grouped[1] + grouped[2].replace(/[.,]/g, "") + "." + (grouped[3] || "");
     }
     clean = clean.replace(",", ".");
-    return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(clean) ? parseFloat(clean) : NaN;
+    const n = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(clean) ? parseFloat(clean) : NaN;
+    return Math.abs(n) < 1e200 ? n : NaN;
   }
+  /* "1,234" in English and "1.234" in Turkish may mean a thousand: the note says how it was read. */
+  const maybeThousands = text => (TR ? /^[+-]?[1-9]\d{0,2}\.\d{3}$/ : /^[+-]?[1-9]\d{0,2},\d{3}$/).test(text.replace(/\s+/g, ""));
 
   const mark = text => TR ? text.replace(".", ",") : text;
   const tooWide = n => n !== 0 && (Math.abs(n) < 1e-6 || Math.abs(n) >= 1e15);
@@ -433,7 +438,7 @@ hreflang: {en: "/apps/unit-converter/", tr: "/apps/tr/birim-donustur/"}
     value[other].value = problem ? "" : plain(fromBase(base, unit[other].value));
     value[side].setAttribute("aria-invalid", !!(problem && typed));
     value[other].setAttribute("aria-invalid", false);
-    note.textContent = problem || ruleText();
+    note.textContent = problem || (maybeThousands(typed) ? T("readAs", { n: mark(String(n)), whole: typed.replace(/[.,\s]/g, "") }) : ruleText());
     note.classList.toggle("problem", !!(problem && typed));
     copyBtn.disabled = !!problem;
 

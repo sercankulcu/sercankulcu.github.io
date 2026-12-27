@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Document Metadata Viewer"
 permalink: /apps/pdf-metadata-viewer/
-last_modified_at: 2026-12-25
+last_modified_at: 2026-12-27
 content_width: 840
 excerpt: "See the names, dates and programs hidden in PDF, Word, Excel and PowerPoint files, from the author to the comments. Runs in your browser, no upload."
 hreflang: {en: "/apps/pdf-metadata-viewer/", tr: "/apps/tr/pdf-meta-veri/"}
@@ -402,7 +402,7 @@ web_app: BusinessApplication
   const MAX_READ = 300;
   async function readPdf(file, bytes, stale) {
     const lib = await PdfPages.lib().catch(() => { throw keyed("libFail"); });
-    const doc = { kind: "PDF", raw: {}, people: {}, sizes: {}, marks: 0, limits: [], files: [] }, raw = doc.raw;
+    const doc = { kind: "PDF", raw: {}, people: Object.create(null), sizes: {}, marks: 0, limits: [], files: [] }, raw = doc.raw;
     const task = lib.getDocument({ data: bytes });
     task.onPassword = async (answer, reason) => {
       doc.password = true;
@@ -423,7 +423,9 @@ web_app: BusinessApplication
         raw["XMP.Raw"] = xmp;
       }
       const date = (key, other) => {
-        const d = raw[key] && lib.PDFDateString.toDateObject(raw[key]);
+        let d = raw[key] && lib.PDFDateString.toDateObject(raw[key]);
+        /* without a time zone the date is the clock time of the writer, not world time */
+        if (d && !/\d[Zz+-]/.test(raw[key])) d = new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds());
         return d || (raw[other] ? new Date(raw[other]) : null);
       };
       doc.created = date("Info.CreationDate", "XMP.xmp:createdate");
@@ -511,7 +513,7 @@ web_app: BusinessApplication
     const zip = await JSZip.loadAsync(bytes), names = Object.keys(zip.files);
     if (!zip.file("[Content_Types].xml")) throw keyed("notOffice");
     const kind = OFFICE[extension] || (names.some(n => n.startsWith("word/")) ? "Word" : names.some(n => n.startsWith("xl/")) ? "Excel" : "PowerPoint");
-    const doc = { kind, raw: {}, people: {}, sizes: {}, marks: 0, limits: [], files: [], extra: [] }, raw = doc.raw;
+    const doc = { kind, raw: {}, people: Object.create(null), sizes: {}, marks: 0, limits: [], files: [], extra: [] }, raw = doc.raw;
     const read = async path => {
       const part = zip.file(path);
       if (!part) return null;
@@ -536,8 +538,8 @@ web_app: BusinessApplication
     /* names kept with comments and tracked changes: [parts, elements, attribute (none: the text), what] */
     const places = [
       [/^word\/comments\.xml$/, ["comment"], "author", "comments"],
-      [/^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/, ["ins", "del", "moveFrom", "moveTo"], "author", "changes"],
-      [/^xl\/comments\d*\.xml$/, ["author"], null, "asCommenter"],
+      [/^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/, ["ins", "del", "moveFrom", "moveTo", "rPrChange", "pPrChange", "sectPrChange", "tblPrChange", "tblGridChange", "trPrChange", "tcPrChange", "tblPrExChange", "cellIns", "cellDel", "cellMerge", "numberingChange"], "author", "changes"],
+      [/^xl\/(comments\/)?comments?\d*\.xml$/, ["author"], null, "asCommenter"],
       [/^xl\/persons\/.*\.xml$/, ["person"], "displayName", "asCommenter"],
       [/^ppt\/commentAuthors\.xml$/, ["cmAuthor"], "name", "asCommenter"],
       [/^ppt\/authors\.xml$/, ["author"], "name", "asCommenter"]

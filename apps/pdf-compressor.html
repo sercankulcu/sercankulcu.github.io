@@ -482,7 +482,11 @@ web_app: BusinessApplication
       if (mark !== 0xe1 && mark !== 0xe2) parts.push(bytes.subarray(at, end));
       at = end;
     }
-    return { file: new Blob(parts, { type: "image/jpeg" }), channels };
+    /* one piece: Firefox cannot decode a file that was put together from several */
+    const whole = new Uint8Array(parts.reduce((sum, p) => sum + p.length, 0));
+    let to = 0;
+    parts.forEach(p => { whole.set(p, to); to += p.length; });
+    return { file: new Blob([whole], { type: "image/jpeg" }), channels };
   }
 
   /* undoes the PNG row filters that a Flate picture may have; null when the data is something else */
@@ -610,6 +614,8 @@ web_app: BusinessApplication
       bitmap.close();
       const jpeg = await toJpeg(canvas, level.quality);
       const made = { Width: PDFNumber.of(canvas.width), Height: PDFNumber.of(canvas.height), ColorSpace: name("DeviceRGB"), BitsPerComponent: PDFNumber.of(8), Filter: name("DCTDecode") };
+      /* a colour picture keeps its own colour space, so that a wide-gamut photo does not turn pale */
+      if (channelsOf(dict.lookup(name("ColorSpace"))) === 3) delete made.ColorSpace;
       canvas.width = canvas.height = 0;
       if (jpeg.length > stream.contents.length * .95) continue;
       Object.entries(made).forEach(([key, value]) => dict.set(name(key), value));

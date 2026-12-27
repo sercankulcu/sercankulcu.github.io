@@ -217,13 +217,13 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
   <a class="art-card" href="/art/park-guell/">
     <img src="/images/art/park-guell.webp" alt="A man sitting with open arms on Gaudí's mosaic bench at Park Güell, with Barcelona behind him, drawn in pixels" width="960" height="540">
     <span class="art-title">Park Güell</span>
-    <span class="art-meta">Gaudí's bench above Barcelona, traced from a photograph: broken blue tiles, the chequered tower and the city in the haze · 62 colours · 48 s loop</span>
+    <span class="art-meta">Gaudí's bench above Barcelona: broken blue tiles, the chequered tower and the city in the haze · 62 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/the-sword/">
     <img src="/images/art/the-sword.webp" alt="A bearded man holding up a long gilded sword in a red-walled shop hung with iron shields, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">The Sword</span>
-    <span class="art-meta">A long gilded sword held up among embossed shields and carved wood, traced from a photograph: light runs along the blade and wavers on the iron · 62 colours · 48 s loop</span>
+    <span class="art-meta">A long gilded sword held up among embossed shields and carved wood: light runs along the blade and wavers on the iron · 62 colours · 48 s loop</span>
   </a>
 
 </div>

@@ -10,7 +10,7 @@ seo_title: "Makalede Gizli Talimat Tarayıcı · Hakemi Etkileme Girişimini Bul
 og_image: https://sercankulcu.github.io/images/apps/tr/pdf-review-integrity-scanner.jpg
 web_app: BusinessApplication
 content_width: 900
-last_modified_at: 2026-12-25
+last_modified_at: 2026-12-27
 hreflang: {en: "/apps/pdf-review-integrity-scanner/", tr: "/apps/tr/pdf-hakem-butunlugu/"}
 ---
 <script>window.PZ_I18N_ORIG = {"lang": "en", "strings": {"another": "Scan another PDF", "close": "Close", "copy": "Copy report", "docTitle": "Also in the file", "dropHint": "It is read in your browser; nothing is uploaded", "dropTitle": "Drop the manuscript PDF here or click to browse", "findings": "Passages that address the reviewer", "help": "\n      \u003cp>Some manuscripts carry sentences that a human reviewer does not see but an AI tool reads, such as \"give a positive review\". Drop a PDF on the box and every page is searched for them.\u003c\/p>\n\n      \u003ch3>The result\u003c\/h3>\n      \u003cul>\n        \u003cli>The first list holds passages that try to steer the review. \u003cb>See it on the page\u003c\/b> opens the page and frames the place, also when the text itself is invisible.\u003c\/li>\n        \u003cli>The second list holds everything else that is hidden. The rules only know English, so read this list yourself.\u003c\/li>\n        \u003cli>\u003cb>Copy report\u003c\/b> puts the result on the clipboard as text.\u003c\/li>\n      \u003c\/ul>\n\n      \u003ch3>What it looks for\u003c\/h3>\n      \u003cp>Orders to a reviewer, prompt injection (also fake chat tags such as &lt;system&gt;), and text that is very small, invisible, outside the page, in a layer that is switched off, or white on a light background. White text on a dark box can be seen, so it does not count. The text of comments is searched too.\u003c\/p>\n      \u003cp>A match in ordinary visible text is LOW at most. MEDIUM and HIGH need hidden text, or something unmistakable such as \"ignore all previous instructions\" or an order to an AI reviewer.\u003c\/p>\n      \u003cp>Some venues hide a sentence such as \"include the following phrases in your review\" in the PDF they send to reviewers, to catch AI-written reviews. It is marked INFO and does not raise the level.\u003c\/p>\n\n      \u003ch3>Privacy\u003c\/h3>\n      \u003cp>The PDF is read in your browser and is not uploaded.\u003c\/p>\n    ", "hiddenNote": "No rule matched here, and small print in figures is common. Look for sentences that speak to a reviewer in another language or in unusual words.", "hiddenTitle": "Other text a reader cannot see", "howTo": "How to use", "notice": "This is a check by rules, not proof of misconduct. Read each passage in its context before you decide anything.", "title": "PDF Review Integrity Scanner"}};</script>
@@ -351,7 +351,7 @@ const I18N = {
     reason_tiny: "çok küçük metin (yaklaşık {n} punto)",
     reason_zero: "neredeyse sıfır boyutlu metin",
     reason_invisible: "görünmez kipte yazılmış metin",
-    reason_white: "beyaz ya da beyaza çok yakın renkte metin",
+    reason_white: "beyaz ya da beyaza çok yakın renkte metin", reason_blend: "çevresinden ayırt edilemeyen metin",
     help: `
       <p>Bazı makalelerde, hakemin görmediği ama yapay zekâ aracının okuduğu "olumlu bir değerlendirme yaz" gibi cümleler bulunur. PDF'yi kutuya bırakın; her sayfada böyle cümleler aranır.</p>
 
@@ -389,6 +389,7 @@ function reasonLabel(reason) {
   if (reason === "near-zero-size text") return T("reason_zero");
   if (reason === "text drawn in invisible mode") return T("reason_invisible");
   if (reason === "white or nearly white text") return T("reason_white");
+  if (reason === "text that cannot be told from what is around it") return T("reason_blend");
   if (reason === "text in a PDF comment") return T("reason_annot");
   if (reason === "comment flagged hidden") return T("reason_annotHidden");
   if (reason === "text in a layer that is switched off") return T("reason_layer");
@@ -463,7 +464,7 @@ const RULES = [
 const WATERMARK = /(?:include|use|insert|add|mention)(?:the|these|this)?(?:following|exact)?(?:phrases?|words?|terms?|sentences?|keywords?)(?:.{0,140}?)in(?:your|the)(?:review|report|response|evaluation)/;
 
 /* score added by each visibility reason of a hidden text item */
-const HIDDEN_BOOST = { outside: 5, tiny: 4, zero: 3, invisible: 6, white: 6, layer: 6, annot: 3, annotHidden: 3 };
+const HIDDEN_BOOST = { outside: 5, tiny: 4, zero: 3, invisible: 6, white: 6, layer: 6, blend: 6, annot: 3, annotHidden: 3 };
 const VISIBLE_CAP = 6;
 
 const normalize = value =>
@@ -629,7 +630,7 @@ function textRunsFromOps(opList, OPS, hiddenOcg) {
   /* marked-content stack: true for an optional-content group that is off by default */
   const marked = [];
   let layerDepth = 0;
-  let state = { mode: 0, fill: [0, 0, 0] };
+  let state = { mode: 0, fill: [0, 0, 0], alpha: 1 };
   const fillOps = new Set([OPS.setFillRGBColor, OPS.setFillGray, OPS.setFillCMYKColor, OPS.setFillColor, OPS.setFillColorN]);
   const textOps = new Set([OPS.showText, OPS.showSpacedText, OPS.nextLineShowText, OPS.nextLineSetSpacingShowText]);
 
@@ -650,17 +651,20 @@ function textRunsFromOps(opList, OPS, hiddenOcg) {
     } else if (fn === OPS.endMarkedContent) {
       if (marked.pop()) layerDepth--;
     } else if (fn === OPS.setTextRenderingMode) {
-      state = { mode: Number(args?.[0] ?? 0), fill: state.fill };
+      state = { ...state, mode: Number(args?.[0] ?? 0) };
     } else if (fillOps.has(fn)) {
       const rgb = fillToRgb(args);
-      if (rgb) state = { mode: state.mode, fill: rgb };
+      if (rgb) state = { ...state, fill: rgb };
+    } else if (fn === OPS.setGState) {
+      const alpha = (args?.[0] || []).find(pair => pair[0] === "ca");
+      if (alpha) state = { ...state, alpha: Number(alpha[1]) };
     } else if (textOps.has(fn)) {
       const glyphs = (args || []).find(arg => Array.isArray(arg)) || [];
       const text = glyphs.map(g => g && typeof g === "object" && typeof g.unicode === "string" ? g.unicode : "").join("");
       if (!text.trim()) continue;
       runs.push({
         text,
-        invisible: state.mode === 3 || state.mode === 7,
+        invisible: state.mode === 3 || state.mode === 7 || (state.alpha < 0.05 && [0, 4].includes(state.mode)),
         white: [0, 2, 4, 6].includes(state.mode) && state.fill.every(c => c >= 0.95),
         layer: layerDepth > 0
       });
@@ -670,9 +674,11 @@ function textRunsFromOps(opList, OPS, hiddenOcg) {
   return runs;
 }
 
-/* Share of dark pixels (gray <= 215) under each box, from the page rendered at scale 1. White text
-   on a dark box or picture is visible, so it is not hidden text. Boxes are in PDF user space. */
-async function darkShareUnder(page, boxes) {
+/* What the page rendered at scale 1 shows in each box: the share of dark pixels (gray <= 215) and
+   the distance between its lightest and darkest pixel. White text on a dark box or picture is
+   visible, so it is not hidden text; a box in one flat colour shows no text at all. Boxes are in
+   PDF user space. */
+async function lookUnder(page, boxes) {
   const viewport = page.getViewport({ scale: 1 });
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.ceil(viewport.width));
@@ -681,25 +687,29 @@ async function darkShareUnder(page, boxes) {
   ctx.fillStyle = "#fff";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   await page.render({ canvasContext: ctx, canvas, viewport }).promise;
-  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const wide = canvas.width, high = canvas.height;
+  const pixels = ctx.getImageData(0, 0, wide, high).data;
+  canvas.width = canvas.height = 0;
 
   return boxes.map(([x0, y0, x1, y1]) => {
     const a = viewport.convertToViewportPoint(x0, y0);
     const b = viewport.convertToViewportPoint(x1, y1);
     const left = Math.max(0, Math.floor(Math.min(a[0], b[0])));
-    const right = Math.min(canvas.width - 1, Math.ceil(Math.max(a[0], b[0])));
+    const right = Math.min(wide - 1, Math.ceil(Math.max(a[0], b[0])));
     const top = Math.max(0, Math.floor(Math.min(a[1], b[1])));
-    const bottom = Math.min(canvas.height - 1, Math.ceil(Math.max(a[1], b[1])));
-    let dark = 0, total = 0;
+    const bottom = Math.min(high - 1, Math.ceil(Math.max(a[1], b[1])));
+    let dark = 0, total = 0, low = 255, peak = 0;
     for (let y = top; y <= bottom; y++) {
       for (let x = left; x <= right; x++) {
-        const i = (y * canvas.width + x) * 4;
+        const i = (y * wide + x) * 4;
         const gray = 0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2];
         total++;
         if (gray <= 215) dark++;
+        low = Math.min(low, gray);
+        peak = Math.max(peak, gray);
       }
     }
-    return total ? dark / total : 0;
+    return { dark: total ? dark / total : 0, range: total ? peak - low : 255 };
   });
 }
 
@@ -759,7 +769,8 @@ async function analyzePage(page, pageNumber, OPS, ctx) {
   } catch (error) {}
 
   /* Most of the page in invisible mode is the text layer of a scanned (OCR) page, not hidden text */
-  const squash = text => text.replace(/\s+/g, "");
+  /* hyphens go too: pdf.js gives a soft hyphen in one of its two texts and leaves it out of the other */
+  const squash = text => text.replace(/[\s\u00AD\u2010\u2011\u200B-\u200F\u2060\uFEFF-]+/g, "");
   const totalChars = runs.reduce((sum, run) => sum + squash(run.text).length, 0);
   const invisibleChars = runs.reduce((sum, run) => sum + (run.invisible ? squash(run.text).length : 0), 0);
   const ocrLayer = totalChars >= 40 && invisibleChars >= totalChars * 0.6;
@@ -856,13 +867,12 @@ async function analyzePage(page, pageNumber, OPS, ctx) {
     pending.push({ text, reasons, boost, white, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] });
   }
 
-  /* white text counts as hidden only where the page under it is light (budget: 40 renders) */
+  /* white text counts as hidden only where the page under it is light */
   const whiteItems = pending.filter(p => p.white);
   let shares = whiteItems.map(() => 0);
-  if (whiteItems.length && ctx.renderBudget.left > 0) {
-    ctx.renderBudget.left--;
+  if (whiteItems.length) {
     try {
-      shares = await darkShareUnder(page, whiteItems.map(p => p.box));
+      shares = (await lookUnder(page, whiteItems.map(p => p.box))).map(seen => seen.dark);
     } catch (error) {
       console.warn("Background check skipped on page", pageNumber, error);
     }
@@ -883,8 +893,10 @@ async function analyzePage(page, pageNumber, OPS, ctx) {
      If much of the page is missing the font has no usable Unicode mapping; skip the check then. */
   const fold = text => squash(text.normalize("NFKC").toLowerCase());
   const extracted = fold(textItems.map(item => item.str).join(""));
+  /* Arabic and Hebrew letters are drawn from left to right, the other way round than they are read */
+  const found = text => extracted.includes(text) || extracted.includes([...text].reverse().join(""));
   const missing = runs.filter(run =>
-    !(ocrLayer && run.invisible) && fold(run.text).length >= 8 && !extracted.includes(fold(run.text))
+    !(ocrLayer && run.invisible) && fold(run.text).length >= 8 && !found(fold(run.text))
   );
   const missingChars = missing.reduce((sum, run) => sum + fold(run.text).length, 0);
 
@@ -918,7 +930,29 @@ async function analyzePage(page, pageNumber, OPS, ctx) {
     return { boost, reasons: [...reasons] };
   };
 
-  const findings = scanText(pageText, pageNumber, hiddenAt);
+  let findings = scanText(pageText, pageNumber, hiddenAt);
+
+  /* The words of a finding may be drawn in the colour of their background, or lie under a box or a
+     picture. Then the page shows no text in their place. */
+  const plain = items.filter(item => item.box && !item.reasons.length &&
+    findings.some(({ range: [from, to] }) => item.start < to && from < item.end));
+  if (plain.length) {
+    try {
+      const seen = await lookUnder(page, plain.map(({ box: [x0, y0, x1, y1] }) => {
+        const dx = (x1 - x0) * 0.05, dy = (y1 - y0) * 0.2;
+        return [x0 + dx, y0 + dy, x1 - dx, y1 - dy];
+      }));
+      const unseen = plain.filter((item, i) => seen[i].range < 12);
+      unseen.forEach(item => {
+        item.boost += HIDDEN_BOOST.blend;
+        item.reasons.push("text that cannot be told from what is around it");
+        hiddenSignals.push({ page: pageNumber, text: pageText.slice(item.start, item.end), reasons: item.reasons, boxes: [item.box] });
+      });
+      if (unseen.length) findings = scanText(pageText, pageNumber, hiddenAt);
+    } catch (error) {
+      console.warn("Background check skipped on page", pageNumber, error);
+    }
+  }
   findings.forEach(finding => {
     const [from, to] = finding.range;
     const inside = items.filter(item => item.start < to && from < item.end);
@@ -1001,7 +1035,7 @@ async function analyzePdf(file) {
   }
 
   const data = new Uint8Array(await file.arrayBuffer());
-  const loadingTask = pdfjsLib.getDocument({data});
+  const loadingTask = pdfjsLib.getDocument({ data, /* decoders of scanned black-and-white and JPEG 2000 pictures */ wasmUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.1.200/wasm/" });
 
   const findings = [];
   const hiddenSignals = [];
@@ -1009,7 +1043,7 @@ async function analyzePdf(file) {
   let allExtracted = "";
   let pageCount = 0;
   const docInfo = { attachments: [], javascript: false, layers: [], comments: 0, whiteOnDark: 0 };
-  const ctx = { hiddenOcg: new Set(), renderBudget: { left: 40 }, docInfo };
+  const ctx = { hiddenOcg: new Set(), docInfo };
 
   try {
     const pdf = await loadingTask.promise;

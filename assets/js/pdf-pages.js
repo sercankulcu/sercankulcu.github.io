@@ -134,7 +134,11 @@
     open: function (bytes) {
       return lib().then(function (l) {
         /* pdf.js takes the bytes over for its worker, so it gets a copy */
-        return l.getDocument({ data: new Uint8Array(bytes).slice() }).promise;
+        return l.getDocument({
+          data: new Uint8Array(bytes).slice(),
+          /* decoders of scanned black-and-white and JPEG 2000 pictures; without them such pictures vanish silently */
+          wasmUrl: "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.1.200/wasm/"
+        }).promise;
       }).then(function (doc) { return new Pages(doc, true); });
     }
   };

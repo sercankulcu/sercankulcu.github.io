@@ -22,7 +22,7 @@ var SCRUB_STEPS = 30;
 function two(n) { return String(n).padStart(2, "0"); }
 function mmss(s) { return two(Math.floor(s / 60)) + ":" + two(s % 60); }
 
-/* "Next" from another scene starts this one at its first second; from the Art page or a shared
+/* "Previous" and "Next" from another scene start this one at its first second; from the Art page or a shared
    link it opens at the moment on its picture. */
 function fromScene() {
   try {
@@ -267,6 +267,23 @@ export function mount(o) {
     } else if (k === "m" || k === "M") {
       e.preventDefault(); toggleSound();
     }
+  });
+  /* The times in the text under the scene ("0:31") jump to that second. */
+  appEl.addEventListener("click", function (e) {
+    var at = e.target.closest && e.target.closest(".art-at");
+    if (!at) return;
+    t = Number(at.getAttribute("data-t")) % D; show();
+    setPlaying(true);
+    /* the site menu stays on top of the page, 80 px leaves room for it */
+    screenEl.style.scrollMarginTop = "80px";
+    if (screenEl.getBoundingClientRect().top < 60) screenEl.scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+  /* P and N go to the scene before and after, also while nothing on the page has the focus. */
+  document.addEventListener("keydown", function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || !/^[pn]$/i.test(e.key)) return;
+    if (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) && e.target !== scrub) return;
+    var link = appEl.querySelector(e.key.toLowerCase() === "p" ? ".art-prev" : ".art-next");
+    if (link) { e.preventDefault(); link.click(); }
   });
   window.addEventListener("resize", function () { resize(); show(); });
 

@@ -1282,9 +1282,25 @@ html[data-theme="dark"] .images-to-pdf-app .itp-status.error {
 
   /* ---------- files ---------- */
 
+  /* An SVG that has only a viewBox has no size of its own, and browsers do not agree on what to do then: give it one. */
+  async function sizedSvg(file) {
+    const doc = new DOMParser().parseFromString(await file.text(), "image/svg+xml"), root = doc.documentElement;
+    if (root.nodeName.toLowerCase() !== "svg") return file;
+    const box = (root.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+    const side = name => /^[\d.]+(px)?$/i.test((root.getAttribute(name) || "").trim()) ? parseFloat(root.getAttribute(name)) : 0;
+    const w = box[2] > 0 ? box[2] : side("width"), h = box[3] > 0 ? box[3] : side("height"), k = 2000 / Math.max(w, h);
+    if (!w || !h) return file;
+    /* without a viewBox a new size would crop the drawing instead of enlarging it */
+    if (!(box[2] > 0 && box[3] > 0)) root.setAttribute("viewBox", "0 0 " + w + " " + h);
+    root.setAttribute("width", Math.max(1, Math.round(w * k)));
+    root.setAttribute("height", Math.max(1, Math.round(h * k)));
+    return new Blob([new XMLSerializer().serializeToString(doc)], { type: "image/svg+xml" });
+  }
+
   /* any picture the browser can read, turned upright by the orientation stored in the photo */
   async function decodeImage(file) {
-    if (window.createImageBitmap) {
+    if (/svg/i.test(file.type)) file = await sizedSvg(file);
+    else if (window.createImageBitmap) {
       try {
         const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
         return { source: bitmap, w: bitmap.width, h: bitmap.height, done: () => bitmap.close() };
@@ -1425,6 +1441,21 @@ html[data-theme="dark"] .images-to-pdf-app .itp-status.error {
     return false;
   }
 
+  /* A much smaller copy is made in steps of one half: in one jump some browsers skip points, and fine lines flicker. */
+  function halved(image, size) {
+    let { source, w, h } = image;
+    if (source instanceof HTMLImageElement) return source;
+    while (w >= size.w * 2 && h >= size.h * 2) {
+      const step = document.createElement("canvas"), ctx = step.getContext("2d");
+      w = step.width = Math.ceil(w / 2);
+      h = step.height = Math.ceil(h / 2);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(source, 0, 0, w, h);
+      source = step;
+    }
+    return source;
+  }
+
   /* the picture as JPEG, or as PNG when parts of it are transparent */
   async function encode(item, size) {
     const image = await decodeImage(item.pic.file), canvas = document.createElement("canvas");
@@ -1432,9 +1463,15 @@ html[data-theme="dark"] .images-to-pdf-app .itp-status.error {
     canvas.height = size.h;
     const ctx = canvas.getContext("2d");
     ctx.imageSmoothingQuality = "high";
-    drawTurned(ctx, image.source, item.turn, 0, 0, size.w, size.h);
+    drawTurned(ctx, halved(image, item.turn % 2 ? { w: size.h, h: size.w } : size), item.turn, 0, 0, size.w, size.h);
     image.done();
     const png = item.pic.file.type !== "image/jpeg" && hasHoles(canvas);
+    /* holes too small for that search would turn black in a JPEG */
+    if (!png) {
+      ctx.globalCompositeOperation = "destination-over";
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, size.w, size.h);
+    }
     const blob = await new Promise(resolve => canvas.toBlob(resolve, png ? "image/png" : "image/jpeg", choice("quality") === "small" ? .8 : .92));
     canvas.width = canvas.height = 0;
     if (!blob) throw new Error("encode");

@@ -290,7 +290,8 @@ web_app: UtilitiesApplication
       const code = "let t=0;onmessage=e=>{clearTimeout(t);if(e.data>=0)t=setTimeout(()=>postMessage(0),e.data)}";
       worker = new Worker(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
       worker.onmessage = () => due();
-      worker.onerror = () => { worker = null; };
+      /* no worker after all: the page's own timer takes over */
+      worker.onerror = () => { worker = null; due(); };
     } catch { worker = null; }
     return {
       set(ms, run) { due = run; clearTimeout(timer); if (worker) worker.postMessage(ms); else timer = setTimeout(run, ms); },
@@ -435,7 +436,7 @@ web_app: UtilitiesApplication
     const Ctx = window.AudioContext || window.webkitAudioContext;
     try {
       if (!audioCtx && Ctx) audioCtx = new Ctx();
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => { });
+      if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => { });
     } catch { }
     return audioCtx;
   }
@@ -460,7 +461,8 @@ web_app: UtilitiesApplication
   function startAlarm() {
     if (!soundBox.checked || !playBeeps(14)) return false;
     clearTimeout(alarmEnd);
-    alarmEnd = setTimeout(() => { ringing = false; render(); }, 25000);
+    /* also ends sounds that are still waiting for permission to play */
+    alarmEnd = setTimeout(() => { stopAlarm(); render(); }, 25000);
     return true;
   }
   function stopAlarm() { ringing = false; clearTimeout(alarmEnd); stopBeeps(); }

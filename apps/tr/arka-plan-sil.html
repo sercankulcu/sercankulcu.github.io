@@ -922,14 +922,82 @@ html[data-theme="dark"] .ibr-status.error {
 
   /* ---------- the model ---------- */
 
-  /* imported on first use, so the page is ready at once */
-  let library = null;
-  function loadLibrary() {
-    if (!library) {
-      library = import("https://esm.sh/@imgly/background-removal@1.7.0?bundle");
-      library.catch(() => { library = null; });
+  /* The model runs in a worker: the page stays alive during the work and Cancel really stops it. Loaded on
+     first use. Browsers without what it needs run the same library on the page itself. */
+  const LIBRARY = "https://esm.sh/@imgly/background-removal@1.7.0?bundle";
+  let worker = null, canWork = typeof Worker === "function" && typeof OffscreenCanvas === "function";
+
+  function startWorker() {
+    const code = `
+      let library = null;
+      onmessage = async ({ data }) => {
+        try {
+          library = library || import("${LIBRARY}");
+          const { removeBackground } = await library;
+          const blob = await removeBackground(data.file, {
+            model: data.model,
+            output: { format: "image/png", quality: 1 },
+            progress: (key, now, all) => postMessage({ key: String(key), now, all })
+          });
+          postMessage({ blob });
+        } catch (error) {
+          library = null;
+          postMessage({ error: String(error && error.message || error) });
+        }
+      };`;
+    const url = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+    const made = new Worker(url, { type: "module" });
+    made.home = url;
+    return made;
+  }
+
+  function stopWorker() {
+    if (!worker) return;
+    worker.terminate();
+    URL.revokeObjectURL(worker.home);
+    worker = null;
+  }
+
+  function cutInWorker(file, using, onProgress) {
+    return new Promise((resolve, reject) => {
+      worker = worker || startWorker();
+      const fail = message => { stopWorker(); reject(new Error(message)); };
+      worker.onerror = event => { event.preventDefault(); fail(event.message || "worker"); };
+      worker.onmessage = ({ data }) => {
+        if (data.blob) resolve(data.blob);
+        else if (data.error) fail(data.error);
+        else if (data.key) onProgress(data.key, data.now, data.all);
+      };
+      worker.postMessage({ file, model: using });
+    });
+  }
+
+  async function cutOnPage(file, using, onProgress) {
+    /* Older Safari has no OffscreenCanvas. The library then takes a plain canvas but forgets to give it a
+       size, so it gets a stand-in: a plain canvas of the right size with the one method it asks for. */
+    if (typeof OffscreenCanvas === "undefined") window.OffscreenCanvas = function (width, height) {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      canvas.convertToBlob = (wish = {}) => new Promise((resolve, reject) =>
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("canvas")), wish.type, wish.quality));
+      return canvas;
+    };
+    const { removeBackground: cutOut } = await import(LIBRARY);
+    return cutOut(file, { model: using, output: { format: "image/png", quality: 1 }, progress: onProgress });
+  }
+
+  async function runModel(file, using, onProgress, wanted) {
+    if (canWork) {
+      try {
+        return await cutInWorker(file, using, onProgress);
+      } catch (error) {
+        if (!navigator.onLine || !wanted()) throw error;
+        console.warn(error);
+        canWork = false;
+      }
     }
-    return library;
+    return cutOnPage(file, using, onProgress);
   }
 
   function progress(part, text) {
@@ -937,6 +1005,77 @@ html[data-theme="dark"] .ibr-status.error {
     bar.firstElementChild.style.width = part * 100 + "%";
     bar.setAttribute("aria-valuenow", Math.round(part * 100));
     bar.classList.toggle("waits", part >= 1);
+  }
+
+  /* The smallest model leaves faint specks in the background and pinholes in the subject. On a small copy
+     of the mask, solid areas of a fair size are kept, soft edges only near them, and tiny holes are closed. */
+  function tidy(canvas) {
+    const W = canvas.width, H = canvas.height, less = Math.min(1, 512 / Math.max(W, H));
+    const w = Math.max(1, Math.round(W * less)), h = Math.max(1, Math.round(H * less));
+    const small = copyOf(canvas, w, h).getContext("2d").getImageData(0, 0, w, h).data;
+    const size = w * h, solid = new Uint8Array(size);
+    for (let i = 0; i < size; i++) solid[i] = small[i * 4 + 3] >= 200 ? 1 : 0;
+
+    /* joined areas of one value: [list of pixels, touches the border] */
+    function areas(map, value) {
+      const seen = new Uint8Array(size), found = [];
+      for (let i = 0; i < size; i++) {
+        if (seen[i] || map[i] !== value) continue;
+        const list = [i];
+        let border = false;
+        seen[i] = 1;
+        for (let k = 0; k < list.length; k++) {
+          const at = list[k], x = at % w, y = (at - x) / w;
+          if (!x || !y || x === w - 1 || y === h - 1) border = true;
+          for (const next of [x ? at - 1 : -1, x < w - 1 ? at + 1 : -1, y ? at - w : -1, y < h - 1 ? at + w : -1]) {
+            if (next >= 0 && !seen[next] && map[next] === value) { seen[next] = 1; list.push(next); }
+          }
+        }
+        found.push([list, border]);
+      }
+      return found;
+    }
+
+    const cores = areas(solid, 1), largest = cores.reduce((most, area) => Math.max(most, area[0].length), 0);
+    if (!largest) return canvas;
+    const kept = new Uint8Array(size);
+    for (const [list] of cores) if (list.length >= largest * 0.01) for (const at of list) kept[at] = 1;
+    const closed = new Uint8Array(size);
+    for (const [list, border] of areas(kept, 0)) if (!border && list.length <= size * 0.0006) for (const at of list) closed[at] = kept[at] = 1;
+
+    /* soft edges stay within a few pixels of the kept areas */
+    let near = kept;
+    for (let step = 0; step < 3; step++) {
+      const wider = near.slice();
+      for (let i = 0; i < size; i++) {
+        if (!near[i]) continue;
+        const x = i % w;
+        if (x) wider[i - 1] = 1;
+        if (x < w - 1) wider[i + 1] = 1;
+        if (i >= w) wider[i - w] = 1;
+        if (i < size - w) wider[i + w] = 1;
+      }
+      near = wider;
+    }
+
+    const guide = document.createElement("canvas"), pen = guide.getContext("2d"), marks = pen.createImageData(w, h);
+    guide.width = w;
+    guide.height = h;
+    for (let i = 0; i < size; i++) {
+      marks.data[i * 4] = near[i] * 255;
+      marks.data[i * 4 + 1] = closed[i] * 255;
+      marks.data[i * 4 + 3] = 255;
+    }
+    pen.putImageData(marks, 0, 0);
+    const wide = copyOf(guide, W, H).getContext("2d").getImageData(0, 0, W, H).data;
+    const out = copyOf(source.canvas, W, H), ink = out.getContext("2d"), pixels = ink.getImageData(0, 0, W, H);
+    const old = canvas.getContext("2d").getImageData(0, 0, W, H).data;
+    for (let i = 0; i < old.length; i += 4) {
+      const firm = Math.max(0, Math.min(255, (old[i + 3] - 110) * 255 / 110));
+      pixels.data[i + 3] = Math.max(firm * wide[i] / 255, wide[i + 1]) * pixels.data[i + 3] / 255;
+    }
+    ink.putImageData(pixels, 0, 0);
+    return out;
   }
 
   let run = 0, before = Promise.resolve();
@@ -948,26 +1087,24 @@ html[data-theme="dark"] .ibr-status.error {
     show();
     say("preparing");
     byId("ibr-cancel").focus({ preventScroll: true });
-    /* the library cannot be stopped: after Cancel its answer is dropped, and a new start waits for its end */
-    const work = before.catch(() => {}).then(() => mine === run ? loadLibrary() : null).then(lib => lib && mine === run ? lib.removeBackground(source.file, {
-      model: using,
-      output: { format: "image/png", quality: 1 },
-      progress: (key, now, all) => {
-        if (mine !== run || !(all > 0)) return;
-        if (!String(key).startsWith("fetch:")) { progress(1, T("processing")); return; }
-        parts.set(key, [now, all]);
-        let got = 0, whole = 0;
-        parts.forEach(([a, b]) => { got += a; whole += b; });
-        if (got >= whole) progress(1, T("processing"));
-        else progress(got / whole, T("downloading", { n: Math.round(got / 1e6), all: Math.round(whole / 1e6) }));
-      }
-    }) : null);
-    before = work;
+    const onProgress = (key, now, all) => {
+      if (mine !== run || !(all > 0)) return;
+      if (!String(key).startsWith("fetch:")) { progress(1, T("processing")); return; }
+      parts.set(key, [now, all]);
+      let got = 0, whole = 0;
+      parts.forEach(([a, b]) => { got += a; whole += b; });
+      if (got >= whole) progress(1, T("processing"));
+      else progress(got / whole, T("downloading", { n: Math.round(got / 1e6), all: Math.round(whole / 1e6) }));
+    };
+    /* on the page itself the library cannot be stopped, so a new start waits for the end of the old one */
+    const work = before.catch(() => {}).then(() => mine === run ? runModel(source.file, using, onProgress, () => mine === run) : null);
+    before = canWork ? Promise.resolve() : work;
     try {
       const blob = await work;
       if (mine !== run) return;
       const bitmap = await createImageBitmap(blob);
       cut = copyOf(bitmap, source.canvas.width, source.canvas.height);
+      if (using === "isnet_quint8") cut = tidy(cut);
       bitmap.close();
       cutModel = using;
       strokes = [];
@@ -988,6 +1125,7 @@ html[data-theme="dark"] .ibr-status.error {
   }
   removeBtn.addEventListener("click", removeBackground);
   byId("ibr-cancel").addEventListener("click", () => {
+    stopWorker();
     run++;
     busy = false;
     show();

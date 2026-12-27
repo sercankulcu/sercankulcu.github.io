@@ -20,7 +20,7 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
 
 <h2 class="apps-group" id="g-pdf-document-tools"><span aria-hidden="true">📄</span> PDF ve belge araçları <span class="collection-year__count">13</span></h2>
 <div class="apps-grid" style="--tint:#c0392b;--tint-bg:#c0392b26;--tint-bg-dark:#c0392b3d;--tint-line:#c0392b4d">
-<a class="app-card" href="/apps/tr/pdf-imzala/"><span class="app-head"><span class="app-ico" aria-hidden="true">✍️</span>PDF Doldur ve İmzala</span><span class="app-desc">Sayfanın üzerine yazın, işaretleyin, tarih ve imza ekleyin.</span></a>
+<a class="app-card" href="/apps/tr/pdf-imzala/"><span class="app-head"><span class="app-ico" aria-hidden="true">✍️</span>PDF Doldur ve İmzala</span><span class="app-desc">Sayfayı imzalayın, vurgulayın, üzerine yazın, işaretleyin.</span></a>
 <a class="app-card" href="/apps/tr/pdf-birlestir/"><span class="app-head"><span class="app-ico" aria-hidden="true">📎</span>PDF Birleştirici</span><span class="app-desc">Dosyaları görün, sıralayın, tek PDF yapın.</span></a>
 <a class="app-card" href="/apps/tr/pdf-bol/"><span class="app-head"><span class="app-ico" aria-hidden="true">✂️</span>PDF Bölücü</span><span class="app-desc">Sayfa seçin, parçalara bölün ya da her sayfayı ayırın.</span></a>
 <a class="app-card" href="/apps/tr/pdf-sikistir/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗜️</span>PDF Sıkıştırıcı</span><span class="app-desc">PDF&#x27;yi küçültün, indirmeden önce karşılaştırın.</span></a>

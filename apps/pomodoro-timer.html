@@ -323,7 +323,8 @@ web_app: UtilitiesApplication
       const code = "let t=0;onmessage=e=>{clearTimeout(t);if(e.data>=0)t=setTimeout(()=>postMessage(0),e.data)}";
       worker = new Worker(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
       worker.onmessage = () => due();
-      worker.onerror = () => { worker = null; };
+      /* no worker after all: the page's own timer takes over */
+      worker.onerror = () => { worker = null; due(); };
     } catch { worker = null; }
     return {
       set(ms, run) { due = run; clearTimeout(timer); if (worker) worker.postMessage(ms); else timer = setTimeout(run, ms); },
@@ -454,12 +455,12 @@ web_app: UtilitiesApplication
   }
 
   /* ---- sound ---- */
-  let audioCtx = null, beeps = null;
+  let audioCtx = null, beeps = null, beepsEnd = 0;
   function audio() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     try {
       if (!audioCtx && Ctx) audioCtx = new Ctx();
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => { });
+      if (audioCtx && audioCtx.state !== "running") audioCtx.resume().catch(() => { });
     } catch { }
     return audioCtx;
   }
@@ -477,8 +478,10 @@ web_app: UtilitiesApplication
       g.gain.exponentialRampToValueAtTime(.0001, at + .17);
       o.connect(g); g.connect(beeps); o.start(at); o.stop(at + .19);
     });
+    /* a sound the browser held back must not come at the next press, minutes later */
+    beepsEnd = setTimeout(stopBeeps, rounds * 1800 + 500);
   }
-  function stopBeeps() { if (beeps) { beeps.disconnect(); beeps = null; } }
+  function stopBeeps() { clearTimeout(beepsEnd); if (beeps) { beeps.disconnect(); beeps = null; } }
 
   /* ---- notification ---- */
   const canNotify = "Notification" in window;

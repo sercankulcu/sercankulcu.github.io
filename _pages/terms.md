@@ -34,7 +34,7 @@ Text you type into a tool or game (a wish, a password length, a unit to convert)
 
 ### Files you open in a tool
 
-The PDF, image and document tools read your files inside the browser with JavaScript. Nothing is uploaded to a server, and the results are produced on your device. Closing the page removes the files from memory.
+The PDF, image and document tools read your files inside the browser with JavaScript. Nothing is uploaded to a server, and the results are produced on your device. Closing the page removes the files from memory. One thing can stay, and only if you ask for it: Fill & Sign PDF can remember your signature in this browser until you untick the box.
 
 ### Offline copy
 

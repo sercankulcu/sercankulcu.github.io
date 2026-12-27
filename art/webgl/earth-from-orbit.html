@@ -170,25 +170,6 @@ excerpt: "A planet like the Earth turning below the windows of a space station, 
 }
 @media (hover: none) { .yorunge-keys { display: none; } }
 
-.yorunge-back {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 0;
-  font-size: 12px;
-  letter-spacing: .06em;
-}
-.yorunge-back a {
-  color: var(--yrg-dim);
-  text-decoration: none;
-  border-bottom: 1px solid var(--yrg-line);
-  padding-bottom: 1px;
-}
-.yorunge-back a:hover {
-  color: var(--yrg-accent);
-  border-bottom-color: var(--yrg-accent);
-}
 </style>
 
 <div class="yorunge-app" id="yorunge-app">
@@ -216,9 +197,18 @@ excerpt: "A planet like the Earth turning below the windows of a space station, 
     </button>
   </div>
 
-  <p class="yorunge-keys">Space play/pause · ← → one second · F fullscreen · M sound</p>
+  <p class="yorunge-keys">Space play/pause · ← → one second · F fullscreen · M sound · P N previous, next</p>
 
-  <p class="yorunge-back"><a href="/art/webgl/">← WebGL studies</a><a class="yorunge-next" href="/art/webgl/saturn-rings/">Next: Through the Rings →</a></p>
+  <nav class="art-nav" aria-label="Scenes">
+    <a class="art-prev" rel="prev" href="/art/webgl/library-at-night/"><small>← Previous</small> <span>Library at Night</span></a>
+    <a class="art-all" href="/art/webgl/"><small>Space · 1 / 2</small> <span>All WebGL studies</span></a>
+    <a class="art-next" rel="next" href="/art/webgl/saturn-rings/"><small>Next →</small> <span>Through the Rings</span></a>
+  </nav>
+
+  <div class="art-note">
+    <p>Breakfast, sunset, sunrise, sunset: on a real space station all that is over before lunch. One orbit takes about ninety minutes, so the crew meet some sixteen sunrises a day. Here an orbit takes forty-eight seconds, and the solar wing outside has to turn its face to the Sun more than a hundred times faster than usual.</p>
+    <p>Look for the drop of water adrift in the cabin. It carries the whole view inside it, the wrong way up. After sunset the storm clouds begin to flicker, a green aurora hangs beyond them, and at <button class="art-at" type="button" data-t="38">0:38</button> a thin blue line gives the first warning of morning.</p>
+  </div>
 
 </div>
 
@@ -703,6 +693,8 @@ var paintBump = canvasTex(512, 512, function (g, w, h) {
   for (k = 0; k < 90; k++) { g.strokeStyle = hash(k + 4) > 0.5 ? "rgba(80,80,80,0.35)" : "rgba(190,190,190,0.3)"; g.lineWidth = 0.7; g.beginPath(); var x = hash(k + 11) * w, y = hash(k + 12) * h, an = hash(k + 13) * TAU, l = 6 + hash(k + 14) * 50; g.moveTo(x, y); g.lineTo(x + Math.cos(an) * l, y + Math.sin(an) * l); g.stroke(); }
 }, false);
 paintBump.wrapS = paintBump.wrapT = THREE.RepeatWrapping; paintBump.repeat.set(4, 4);
+/* One pixel without a finite brightness would make the bloom pass turn the whole picture white. */
+THREE.ShaderChunk.opaque_fragment = "outgoingLight = min(max(vec3(0.0), outgoingLight), vec3(60.0));\n" + THREE.ShaderChunk.opaque_fragment;
 var paint = new THREE.MeshStandardMaterial({ color: 0xc9c6ba, roughness: 0.62, metalness: 0.08, bumpMap: paintBump, bumpScale: 0.35 });
 var alu = new THREE.MeshStandardMaterial({ color: 0xa9adb2, roughness: 0.36, metalness: 0.85 });
 var gasket = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.8 });
@@ -823,7 +815,7 @@ var drop = new THREE.Mesh(new THREE.SphereGeometry(1, 72, 48), new THREE.ShaderM
       vec3 V = normalize(vW - cameraPosition), N = normalize(vN); float cv = max(dot(-V, N), 0.0);
       vec3 r1 = refract(V, N, 1.0 / 1.333); float ch = -2.0 * dot(r1, N); vec3 ex = normalize(N + r1 * ch); 
       vec3 r2 = refract(r1, -ex, 1.333); if (dot(r2, r2) < 0.01) r2 = reflect(r1, -ex);
-      float F = 0.02 + 0.98 * pow(1.0 - cv, 5.0); vec3 rf = reflect(V, N);
+      float F = 0.02 + 0.98 * pow(max(1.0 - cv, 0.0), 5.0); vec3 rf = reflect(V, N);
       vec3 c = world(r2) * (1.0 - F) + world(rf) * F * 1.2;
       float s1 = pow(max(dot(rf, uSun), 0.0), 900.0) * 30.0 + pow(max(dot(r2, uSun), 0.0), 500.0) * 20.0;
       gl_FragColor = vec4(c + uSunC * s1 + uAmb * 0.05, 1.0);

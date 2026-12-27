@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Unit Converter"
 permalink: /apps/unit-converter/
-last_modified_at: 2026-12-25
+last_modified_at: 2026-12-27
 content_width: 820
 excerpt: "Type a value once and see it in every unit of length, mass, area, volume, speed, time, data or temperature. Works both ways, in your browser."
 hreflang: {en: "/apps/unit-converter/", tr: "/apps/tr/birim-donustur/"}
@@ -329,6 +329,7 @@ web_app: UtilitiesApplication
 
   const I18N = {
     en: ToolI18n.harvest({
+      readAs: "Read as {n}. For thousands, type {whole}.",
       invalid: "That is not a number.", empty: "Type a number.", belowZero: "Nothing is colder than absolute zero ({min}).",
       copied: "Copied ✓", copiedStatus: "Copied: {n}", copyFail: "It could not be copied. Select the number and copy it yourself."
     }),
@@ -336,6 +337,7 @@ web_app: UtilitiesApplication
       title: "Birim Dönüştürücü", howTo: "Nasıl kullanılır", close: "Kapat", categories: "Ne dönüştürülecek",
       fromValue: "Değer", fromUnit: "Birim", toValue: "Dönüştürülen değer", toUnit: "Dönüştürülen birim",
       swap: "Birimlerin yerini değiştir", copy: "Sonucu kopyala", allUnits: "Bütün birimlerde",
+      readAs: "{n} olarak okundu. Binlikse {whole} yazın.",
       invalid: "Bu bir sayı değil.", empty: "Bir sayı yazın.", belowZero: "Hiçbir şey mutlak sıfırdan ({min}) soğuk olamaz.",
       copied: "Kopyalandı ✓", copiedStatus: "Kopyalandı: {n}", copyFail: "Kopyalanamadı. Sayıyı seçip kendiniz kopyalayın.",
       help: `
@@ -367,7 +369,7 @@ web_app: UtilitiesApplication
   const symbol = key => units()[key][1];
   const unitName = key => units()[key][TR ? 3 : 2];
   const toBase = (v, key) => category === "temperature" ? TO_C[key](v) : v * units()[key][0];
-  const fromBase = (v, key) => category === "temperature" ? FROM_C[key](v) : v / units()[key][0];
+  const fromBase = (v, key) => category === "temperature" ? Number(FROM_C[key](v).toFixed(11)) : v / units()[key][0];
 
   /* A comma or a point marks the decimals; spaces are ignored. With both signs, or with one sign
      repeated, thousands are grouped: 1.234,5 and 1,234.5 are 1234.5, 1.234.567 is 1234567. */
@@ -378,8 +380,11 @@ web_app: UtilitiesApplication
       clean = grouped[1] + grouped[2].replace(/[.,]/g, "") + "." + (grouped[3] || "");
     }
     clean = clean.replace(",", ".");
-    return /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(clean) ? parseFloat(clean) : NaN;
+    const n = /^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(clean) ? parseFloat(clean) : NaN;
+    return Math.abs(n) < 1e200 ? n : NaN;
   }
+  /* "1,234" in English and "1.234" in Turkish may mean a thousand: the note says how it was read. */
+  const maybeThousands = text => (TR ? /^[+-]?[1-9]\d{0,2}\.\d{3}$/ : /^[+-]?[1-9]\d{0,2},\d{3}$/).test(text.replace(/\s+/g, ""));
 
   const mark = text => TR ? text.replace(".", ",") : text;
   const tooWide = n => n !== 0 && (Math.abs(n) < 1e-6 || Math.abs(n) >= 1e15);
@@ -429,7 +434,7 @@ web_app: UtilitiesApplication
     value[other].value = problem ? "" : plain(fromBase(base, unit[other].value));
     value[side].setAttribute("aria-invalid", !!(problem && typed));
     value[other].setAttribute("aria-invalid", false);
-    note.textContent = problem || ruleText();
+    note.textContent = problem || (maybeThousands(typed) ? T("readAs", { n: mark(String(n)), whole: typed.replace(/[.,\s]/g, "") }) : ruleText());
     note.classList.toggle("problem", !!(problem && typed));
     copyBtn.disabled = !!problem;
 

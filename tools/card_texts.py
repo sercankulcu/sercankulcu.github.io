@@ -9,7 +9,7 @@ the Turkish deck URL for a course game. Values: (English, Turkish).
 
 CARDS = {
     # PDF and document tools
-    '/apps/pdf-signer/': ('Type, tick, date and sign right on the page.', 'Sayfanın üzerine yazın, işaretleyin, tarih ve imza ekleyin.'),
+    '/apps/pdf-signer/': ('Sign, highlight, type and tick right on the page.', 'Sayfayı imzalayın, vurgulayın, üzerine yazın, işaretleyin.'),
     '/apps/pdf-merger/': ("See the files, put them in order and make one PDF.", "Dosyaları görün, sıralayın, tek PDF yapın."),
     '/apps/pdf-splitter/': ('Pick pages, cut into parts or split every page.', 'Sayfa seçin, parçalara bölün ya da her sayfayı ayırın.'),
     '/apps/pdf-compressor/': ("Make a PDF smaller and compare before you download.", "PDF'yi küçültün, indirmeden önce karşılaştırın."),
@@ -52,6 +52,7 @@ CARDS = {
     '/game/retro-car-race/': ('8-bit racing with three lives and coins.', 'Üç canla, 8 bit piksel yarışta altın toplayın.'),
     '/game/rc-car-race/': ('Toy cars race through the house and garden.', 'Oyuncak arabalarla evde ve bahçede yarışın.'),
     '/game/peg-solitaire/': ('Leave one peg, or make the computer do it.', 'Tek taş bırakın ya da bilgisayara bıraktırın.'),
+    '/game/toy-towers/': ('Send wind-up toys over the bridges, topple towers.', 'Kurmalı oyuncakları yollayın, rakibin kulelerini yıkın.'),
     '/game/junkyard-duel/': ('Build a cart from scrap parts and let it fight.', 'Hurda parçalardan araç kurun, dövüşe gönderin.'),
     '/game/hazelnut-clash/': ('3 vs 3 arena: grab the hazelnuts and hold them.', 'Üçe üç arena: fındıkları toplayın, elinizde tutun.'),
     '/game/car-race/': ('Dodge traffic and chain near misses.', 'Trafikten kaçın, kıl payı geçişlerle kombo yapın.'),
@@ -61,6 +62,7 @@ CARDS = {
     '/game/pong/': ('Classic Pong against the computer.', 'Bilgisayara karşı klasik Pong.'),
     '/game/tr/floppy-kus/': ('Fly through the clay pipes from day into night.', 'Kanat çırpın, borulardan geçin, geceye ulaşın.'),
     # puzzle and logic
+    '/game/harvest-match/': ('Line up three crops and clear forty garden trays.', 'Üç ürünü sıraya getirin, kırk bölümü geçin.'),
     '/game/minesweeper/': ('Clear the board without hitting a mine.', 'Mayına basmadan bütün kareleri açın.'),
     '/game/sudoku/': ('Four levels, with notes, hints and undo.', 'Dört seviye; not, ipucu ve geri alma.'),
     '/game/connections/': ('Sort 16 words into four hidden groups.', '16 kelimeyi dört gizli gruba ayırın.'),

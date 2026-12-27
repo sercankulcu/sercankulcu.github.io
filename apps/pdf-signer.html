@@ -4,7 +4,7 @@ title: "Fill & Sign PDF"
 permalink: /apps/pdf-signer/
 last_modified_at: 2026-12-27
 content_width: 1040
-excerpt: "Fill and sign a PDF right on the page: type text, add the date, ticks and a signature you draw or take from a picture. Your file is never uploaded."
+excerpt: "Sign a PDF with a picture of your signature or one you draw, highlight text, type, tick and add the date right on the page. Your file is never uploaded."
 hreflang: {en: "/apps/pdf-signer/", tr: "/apps/tr/pdf-imzala/"}
 seo_title: "Fill & Sign PDF Online · Free, No Upload"
 og_image: https://sercankulcu.github.io/images/apps/pdf-signer.jpg
@@ -134,6 +134,9 @@ html[data-theme="dark"] .ps-thumb[aria-current] { border-color: #7db0ff; }
 .ps-page { position: relative; margin: 0 auto; background: #fff; box-shadow: 0 1px 8px rgba(0,0,0,.28); -webkit-user-select: none; user-select: none; }
 .ps-page[data-tool] { cursor: crosshair; }
 .ps-page[data-tool="text"] { cursor: text; }
+.ps-page[data-tool="mark"] { cursor: text; touch-action: pan-y pinch-zoom; }
+/* without text a box is drawn, in any direction */
+.ps-page[data-tool="mark"].scan { touch-action: pinch-zoom; }
 .ps-page > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
 /* ---------- things on the page ---------- */
@@ -147,6 +150,13 @@ html[data-theme="dark"] .ps-thumb[aria-current] { border-color: #7db0ff; }
 .pdf-signer-app .ps-item:focus-visible { outline: 0; }
 .ps-item:focus-visible::after { box-shadow: 0 0 0 4px rgba(26,102,214,.38); }
 .ps-item.editing > svg, .ps-item.editing::after { visibility: hidden; }
+/* a highlight colours the page like a marker pen; only its coloured lines can be clicked */
+.ps-item.mark { cursor: pointer; pointer-events: none; mix-blend-mode: multiply; }
+.ps-item.mark.free { cursor: move; }
+.ps-item.mark::before { display: none; }
+.ps-item.mark rect { pointer-events: all; }
+.ps-item.mark.ghost { opacity: 1; }
+.ps-item.mark.ghost rect { pointer-events: none; }
 .ps-item.ghost { opacity: .55; pointer-events: none; }
 .ps-grip { position: absolute; z-index: 2; width: 34px; height: 34px; cursor: nwse-resize; touch-action: none; }
 .ps-grip::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid #fff; border-radius: 50%; background: var(--ps-pick); box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
@@ -202,6 +212,8 @@ html[data-theme="dark"] .ps-float .ps-remove { color: #ff9f9f; }
 }
 
 .ps-sig-body { display: grid; gap: 12px; }
+/* on a low window the dialog scrolls; its main button stays in sight */
+.ps-sig-body .ps-dialog-foot { position: sticky; z-index: 1; bottom: 0; margin: 0 -18px -18px; padding: 10px 18px 12px; background: var(--global-bg-color); }
 .ps-mode-tabs button { min-height: 44px; padding: 0 20px; font: inherit; font-size: .86rem; font-weight: 700; cursor: pointer; }
 .ps-paper { position: relative; display: block; width: 100%; aspect-ratio: 15 / 7; overflow: hidden; border: 1px solid var(--app-line); border-radius: 10px; background: #fff; }
 .ps-paper canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
@@ -258,11 +270,13 @@ html[data-theme="dark"] .ps-float .ps-remove { color: #ff9f9f; }
   .ps-dialog-foot .ps-btn { flex: 1 1 auto; }
   .ps-mode-tabs button { padding: 0 14px; }
 }
-@media (max-width: 379px) {
+@media (max-width: 479px) {
   .ps-tools { flex-wrap: wrap; justify-content: space-between; }
   .ps-kinds { flex: 1 0 100%; }
   .ps-tools .ps-save { flex: 0 1 180px; flex-direction: row; min-height: 46px; border-radius: 999px; font-size: .84rem; }
   .ps-history .ps-btn { min-height: 46px; }
+}
+@media (max-width: 379px) {
   .ps-zoom .ps-zoom-value { display: none; }
   #ps-change:not([hidden]) ~ #ps-stop { display: none; }
 }
@@ -286,7 +300,7 @@ html[data-theme="dark"] .ps-float .ps-remove { color: #ff9f9f; }
     <div class="ps-drop" id="ps-drop" role="button" tabindex="0" aria-describedby="ps-drop-hint">
       <svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13 3v6h6M8 16c1.4-3 2.6-3 2.4-1s1 1.600 2 0 1.200 1.200 3.400.4"/></svg>
       <span class="ps-drop-title" data-i18n="dropTitle">Drop a PDF here or click to choose</span>
-      <span class="ps-drop-hint" id="ps-drop-hint" data-i18n="dropHint">Type on it, add the date, ticks and your signature. The file stays on your device; nothing is uploaded.</span>
+      <span class="ps-drop-hint" id="ps-drop-hint" data-i18n="dropHint">Sign it, highlight text, type, tick and add the date. The file stays on your device; nothing is uploaded.</span>
     </div>
     <input id="ps-file" type="file" accept=".pdf,application/pdf" hidden>
 
@@ -302,6 +316,7 @@ html[data-theme="dark"] .ps-float .ps-remove { color: #ff9f9f; }
             <div class="ps-kinds" role="group" data-i18n-attr="aria-label:addTo" aria-label="Add to the page">
               <button type="button" data-tool="text" aria-pressed="false"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg><span data-i18n="toolText">Text</span></button>
               <button type="button" data-tool="sig" aria-pressed="false"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16c3-1 7-9 5.500-11.500S4 9 6 14s4 1 5-1 1.500 2.500 3 1.500 1.500-1.500 2.500 0S19 15 21 14M3 20h18"/></svg><span data-i18n="toolSig">Signature</span></button>
+              <button type="button" data-tool="mark" aria-pressed="false"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13l7-9 5 4-7 9zM8 13l-1 4 2 1.500 4-1.500M7 17l-3 3h4l1-1.500M13 20h8"/></svg><span data-i18n="toolMark">Highlight</span></button>
               <button type="button" data-tool="date" aria-pressed="false"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM4 11h16M8 3v5M16 3v5"/></svg><span data-i18n="toolDate">Date</span></button>
               <button type="button" data-tool="check" aria-pressed="false"><svg class="line" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5L20 6"/></svg><span data-i18n="toolCheck">Tick</span></button>
             </div>
@@ -392,8 +407,9 @@ html[data-theme="dark"] .ps-float .ps-remove { color: #ff9f9f; }
         <button class="ps-btn slim" id="ps-pad-clear" type="button" disabled data-i18n="clearPad">Clear</button>
         <button class="ps-btn slim" id="ps-pic-other" type="button" hidden data-i18n="otherPic">Another picture</button>
       </div>
+      <label class="ps-check"><input id="ps-keep" type="checkbox"><span data-i18n="keepSig">Remember this signature on this device</span></label>
       <p class="ps-status error" id="ps-sig-message" role="alert" hidden></p>
-      <p class="ps-note" data-i18n="sigNote">Kept only until you close this page; it is not saved on the device. It is a picture of your signature, not a certified electronic signature.</p>
+      <p class="ps-note" data-i18n="sigNote">Remembered only if you tick the box above, and only in this browser; untick it to erase it. Leave it empty on a shared computer. It is a picture of your signature, not a certified electronic signature.</p>
       <div class="ps-dialog-foot">
         <button class="ps-btn" type="button" data-close data-i18n="cancel">Cancel</button>
         <button class="ps-btn primary" id="ps-sig-use" type="button" disabled data-i18n="useSig">Place on the page</button>
@@ -418,12 +434,13 @@ html[data-theme="dark"] .ps-float .ps-remove { color: #ff9f9f; }
       <button class="ps-dialog-close" type="button" data-close data-i18n-attr="aria-label:close" aria-label="Close">×</button>
     </div>
     <div class="ps-dialog-body" data-i18n-html="help">
-      <p>Write on a PDF, tick boxes, add today's date and your signature, then download the finished file.</p>
+      <p>Sign a PDF, highlight text, write on it, tick boxes and add today's date, then download the finished file.</p>
       <h3>How to use</h3>
       <ol>
         <li>Drop a PDF on the page or choose one.</li>
-        <li>Choose <strong>Text</strong>, <strong>Signature</strong>, <strong>Date</strong> or <strong>Tick</strong>, then click or tap the place on the page. Text is typed right there; Enter finishes it, Shift+Enter starts a new line.</li>
+        <li>Choose <strong>Text</strong>, <strong>Signature</strong>, <strong>Highlight</strong>, <strong>Date</strong> or <strong>Tick</strong>, then click or tap the place on the page. Text is typed right there; Enter finishes it, Shift+Enter starts a new line.</li>
         <li><strong>Signature</strong> first asks you to draw it, type your name or choose a picture. After that the same signature is ready for the other pages too; <strong>Change signature</strong> replaces it.</li>
+        <li><strong>Highlight</strong>: drag over the text and the colour follows its lines; a click marks one word. It stays on until <strong>Done</strong>. On a scanned page, drag a box instead. Click a highlight later to change its colour or delete it.</li>
         <li><strong>Tick</strong> stays on, so you can mark several boxes one after another. Press <strong>Done</strong> at the end.</li>
         <li>Drag an item to move it and pull its round corner to resize it. The small bar beside it changes the size and the ink, duplicates or deletes it. Double-click or double-tap text or a date to edit it.</li>
         <li>Change the page with the arrows or the small page pictures; a number there shows how many items a page has.</li>
@@ -433,13 +450,15 @@ html[data-theme="dark"] .ps-float .ps-remove { color: #ff9f9f; }
       <ul>
         <li>Enter on a tool puts the item in the middle of the visible part of the page.</li>
         <li>Tab goes from item to item. Arrow keys move the item (Shift for bigger steps), + and − change its size, Enter edits text, Ctrl+D duplicates and Delete removes it. Esc ends the selection.</li>
+        <li>On a highlight, the left and right arrows move it word by word, and with Shift they make it longer or shorter.</li>
         <li>Page Up and Page Down change the page. Ctrl+Z undoes, Ctrl+Y redoes.</li>
       </ul>
       <h3>Good to know</h3>
       <ul>
-        <li>The PDF is processed in your browser and never uploaded. Your signature is not saved: it is forgotten when you close the page.</li>
+        <li>The PDF is processed in your browser and never uploaded. Your signature is forgotten when you close the page, unless you tick <strong>Remember this signature on this device</strong>.</li>
         <li>This is a picture of a signature. It is not a certified electronic signature or a cryptographic digital signature.</li>
         <li>Items lie on top of the page. The fillable fields that some PDFs have are not filled in themselves.</li>
+        <li>Highlights are saved as real PDF highlights, so other PDF programs can change or remove them later.</li>
         <li>Letters such as ş, ğ, İ and ı are saved correctly.</li>
       </ul>
     </div>
@@ -495,6 +514,13 @@ const I18N = {
     pointText: "{Tap} where the text should start.", pointDate: "{Tap} where the date should go.",
     pointSig: "{Tap} where the signature should go.", pointCheck: "{Tap} every place that needs a tick.",
     Tap: "Click", TapTouch: "Tap",
+    pointMark: "Drag over the text to highlight it; a click marks one word.", pointMarkTouch: "Drag sideways over the text to highlight it; a tap marks one word.",
+    pointMarkScan: "No text can be followed on this page: drag a box over the part to highlight.",
+    noWord: "There is no word here. Drag over the text, or drag a box over a picture.",
+    selMark: "Change the colour or delete the highlight.", markNow: "Highlighted: {v}",
+    itemMark: "Highlight: {v}", itemMarkFree: "Highlight", nextColour: "Colour: {c}. Next colour",
+    yellow: "yellow", green: "green", pink: "pink", sky: "blue", markColour: "The highlight is {c} now.",
+    keepFail: "The signature is ready, but this browser could not store it for next time.",
     typing: "Type the text; Enter finishes it.",
     selText: "Drag to move, pull the corner to resize, double-click to edit.",
     selTextTouch: "Drag to move, pull the corner to resize, double-tap to edit.",
@@ -505,7 +531,7 @@ const I18N = {
     itemText: "Text: {v}", itemDate: "Date: {v}", itemCheck: "Tick", itemSig: "Signature",
     askText1: "The item you placed has not been downloaded yet and would be lost.",
     askTextN: "The {n} items you placed have not been downloaded yet and would be lost.",
-    noItems: "Nothing is on the pages yet. Add a text, a signature, a date or a tick first.",
+    noItems: "Nothing is on the pages yet. Add a signature, a highlight, a text, a date or a tick first.",
     creating: "Creating the PDF…", fontLoading: "Loading a font for special letters…", savedAs: "Downloaded as {name}.",
     noLetter: "These characters cannot be saved in the PDF: {v}. Please change the text.",
     previewFail: "The PDF could not be opened. The file may be damaged.",
@@ -524,7 +550,7 @@ const I18N = {
   tr: {
     title: "PDF Doldur ve İmzala", howTo: "Nasıl kullanılır", close: "Kapat",
     dropTitle: "PDF'yi buraya bırakın ya da seçin",
-    dropHint: "Üzerine yazı, tarih, onay işareti ve imzanızı ekleyin. Dosya cihazınızda kalır, hiçbir yere yüklenmez.",
+    dropHint: "İmzalayın, metni vurgulayın, yazı, tarih ve onay işareti ekleyin. Dosya cihazınızda kalır, hiçbir yere yüklenmez.",
     other: "Başka PDF", addTo: "Sayfaya ekle",
     toolText: "Metin", toolSig: "İmza", toolDate: "Tarih", toolCheck: "Onay",
     undo: "Geri al", redo: "Yinele", save: "İndir", changeSig: "İmzayı değiştir", done: "Bitti", more: "Başka araçta kullan",
@@ -536,7 +562,7 @@ const I18N = {
     yourName: "Adınız", picTitle: "İmzanızın fotoğrafını ya da taramasını seçin", picHint: "PNG ya da JPG; açık renk kâğıtta koyu mürekkep",
     picAria: "Görseldeki imzanız", ink: "Mürekkep", black: "Siyah", blue: "Mavi",
     paper: "Kâğıdı sil, yalnız mürekkep kalsın", clearPad: "Temizle", otherPic: "Başka görsel",
-    sigNote: "İmzanız yalnız bu sayfa açıkken tutulur, cihaza kaydedilmez. Bu, imzanızın görselidir; sertifikalı elektronik imza değildir.",
+    sigNote: "İmzanız yalnız yukarıdaki kutuyu işaretlerseniz ve yalnız bu tarayıcıda saklanır; işareti kaldırınca silinir. Ortak bilgisayarda işaretlemeyin. Bu, imzanızın görselidir; sertifikalı elektronik imza değildir.",
     cancel: "Vazgeç", useSig: "Sayfaya yerleştir",
     askTitle: "Diğer PDF açılsın mı?", askYes: "İndirmeden aç", askNo: "Bu PDF'de kal",
     askText1: "Eklediğiniz öğe henüz indirilmedi; diğer PDF açılırsa kaybolur.",
@@ -550,6 +576,14 @@ const I18N = {
     pointText: "Metnin başlayacağı yere {Tap}.", pointDate: "Tarihin geleceği yere {Tap}.",
     pointSig: "İmzanın geleceği yere {Tap}.", pointCheck: "İşaretlenecek her yere {Tap}.",
     Tap: "tıklayın", TapTouch: "dokunun",
+    toolMark: "Vurgu", keepSig: "Bu imzayı bu cihazda hatırla",
+    pointMark: "Vurgulamak için metnin üzerinden sürükleyin; tek tıklama bir kelimeyi vurgular.", pointMarkTouch: "Vurgulamak için metnin üzerinden yana doğru sürükleyin; dokunmak bir kelimeyi vurgular.",
+    pointMarkScan: "Bu sayfada izlenebilecek metin yok: vurgulanacak bölümün üzerine bir kutu çizin.",
+    noWord: "Burada kelime yok. Metnin üzerinden sürükleyin ya da resmin üzerine bir kutu çizin.",
+    selMark: "Vurgunun rengini değiştirin ya da silin.", markNow: "Vurgulandı: {v}",
+    itemMark: "Vurgu: {v}", itemMarkFree: "Vurgu", nextColour: "Renk: {c}. Sonraki renk",
+    yellow: "sarı", green: "yeşil", pink: "pembe", sky: "mavi", markColour: "Vurgu rengi: {c}.",
+    keepFail: "İmza hazır, ama bu tarayıcı onu sonraki sefer için saklayamadı.",
     typing: "Metni yazın; Enter bitirir.",
     selText: "Taşımak için sürükleyin, boyut için köşeden çekin, düzenlemek için çift tıklayın.",
     selTextTouch: "Taşımak için sürükleyin, boyut için köşeden çekin, düzenlemek için iki kez dokunun.",
@@ -558,7 +592,7 @@ const I18N = {
     sizeNow: "Boyut: {n} pt.", widthNow: "Genişlik: sayfanın %{n} kadarı.", moved: "Soldan %{x}, üstten %{y}.",
     toBlue: "Mürekkep siyah. Mavi yap", toBlack: "Mürekkep mavi. Siyah yap", inkBlue: "Mürekkep artık mavi.", inkBlack: "Mürekkep artık siyah.",
     itemText: "Metin: {v}", itemDate: "Tarih: {v}", itemCheck: "Onay işareti", itemSig: "İmza",
-    noItems: "Sayfalarda henüz bir şey yok. Önce metin, imza, tarih ya da onay işareti ekleyin.",
+    noItems: "Sayfalarda henüz bir şey yok. Önce imza, vurgu, metin, tarih ya da onay işareti ekleyin.",
     creating: "PDF hazırlanıyor…", fontLoading: "Özel harfler için yazı tipi yükleniyor…", savedAs: "{name} adıyla indirildi.",
     noLetter: "Bu karakterler PDF'ye kaydedilemiyor: {v}. Lütfen metni değiştirin.",
     previewFail: "PDF açılamadı. Dosya bozuk olabilir.",
@@ -574,12 +608,13 @@ const I18N = {
     pdfjsFail: "PDF önizleme kitaplığı yüklenemedi. Bağlantınızı denetleyip yeniden deneyin.",
     passwordPdf: "Bu PDF parola korumalı. Önce parolayı kaldırın (dosyayı parolayla açıp Yazdır → PDF olarak kaydet ile kaydedin).",
     help: `
-      <p>PDF'nin üzerine yazı yazın, kutuları işaretleyin, bugünün tarihini ve imzanızı ekleyin, sonra dosyayı indirin.</p>
+      <p>PDF'yi imzalayın, metni vurgulayın, üzerine yazı yazın, kutuları işaretleyin, bugünün tarihini ekleyin, sonra dosyayı indirin.</p>
       <h3>Nasıl kullanılır</h3>
       <ol>
         <li>PDF'yi sayfaya bırakın ya da seçin.</li>
-        <li><strong>Metin</strong>, <strong>İmza</strong>, <strong>Tarih</strong> ya da <strong>Onay</strong>'ı seçin, sonra sayfada yerine tıklayın veya dokunun. Metin doğrudan sayfada yazılır; Enter bitirir, Shift+Enter yeni satıra geçer.</li>
+        <li><strong>Metin</strong>, <strong>İmza</strong>, <strong>Vurgu</strong>, <strong>Tarih</strong> ya da <strong>Onay</strong>'ı seçin, sonra sayfada yerine tıklayın veya dokunun. Metin doğrudan sayfada yazılır; Enter bitirir, Shift+Enter yeni satıra geçer.</li>
         <li><strong>İmza</strong> önce imzanızı çizmenizi, adınızı yazmanızı ya da bir görsel seçmenizi ister. Aynı imza sonra öteki sayfalar için de hazır durur; <strong>İmzayı değiştir</strong> ile yenileyebilirsiniz.</li>
+        <li><strong>Vurgu</strong>: metnin üzerinden sürükleyin, renk satırları izler; tek tıklama bir kelimeyi vurgular. <strong>Bitti</strong>'ye basana kadar açık kalır. Taranmış sayfada bunun yerine bir kutu çizin. Rengini değiştirmek ya da silmek için sonra vurguya tıklayın.</li>
         <li><strong>Onay</strong> açık kalır, böylece birkaç kutuyu art arda işaretleyebilirsiniz. Sonunda <strong>Bitti</strong>'ye basın.</li>
         <li>Öğeyi taşımak için sürükleyin, boyutunu değiştirmek için yuvarlak köşesinden çekin. Yanındaki küçük çubuk boyutu ve mürekkebi değiştirir, öğeyi çoğaltır ya da siler. Metni veya tarihi düzenlemek için çift tıklayın ya da iki kez dokunun.</li>
         <li>Sayfayı oklarla ya da küçük sayfa resimleriyle değiştirin; resmin üzerindeki sayı o sayfada kaç öğe olduğunu gösterir.</li>
@@ -589,13 +624,15 @@ const I18N = {
       <ul>
         <li>Bir araçta Enter'a basınca öğe, sayfanın görünen bölümünün ortasına gelir.</li>
         <li>Tab öğeler arasında gezer. Ok tuşları öğeyi taşır (Shift ile büyük adım), + ve − boyutunu değiştirir, Enter metni düzenler, Ctrl+D çoğaltır, Delete siler. Esc seçimi kaldırır.</li>
+        <li>Vurguda sol ve sağ ok kelime kelime ilerletir, Shift ile uzatır ya da kısaltır.</li>
         <li>Page Up ve Page Down sayfa değiştirir. Ctrl+Z geri alır, Ctrl+Y yineler.</li>
       </ul>
       <h3>Bilmeniz gerekenler</h3>
       <ul>
-        <li>PDF tarayıcınızda işlenir, hiçbir yere yüklenmez. İmzanız kaydedilmez; sayfayı kapatınca unutulur.</li>
+        <li>PDF tarayıcınızda işlenir, hiçbir yere yüklenmez. <strong>Bu imzayı bu cihazda hatırla</strong> kutusunu işaretlemezseniz imzanız sayfayı kapatınca unutulur.</li>
         <li>Bu, imzanın görselidir. Sertifikalı elektronik imza ya da kriptografik dijital imza değildir.</li>
         <li>Öğeler sayfanın üzerine eklenir. Bazı PDF'lerde bulunan doldurulabilir alanların kendisi doldurulmaz.</li>
+        <li>Vurgular gerçek PDF vurgusu olarak kaydedilir; başka PDF programları bunları sonra değiştirebilir ya da silebilir.</li>
         <li>ş, ğ, İ, ı gibi harfler doğru kaydedilir.</li>
       </ul>
     `
@@ -612,6 +649,7 @@ const toolButtons = Array.from(document.querySelectorAll(".ps-kinds button"));
 const touchScreen = () => window.matchMedia("(pointer: coarse)").matches;
 
 const INK = { black: "#000000", blue: "#164ea3" };
+const MARKS = { yellow: "#ffe45c", green: "#a8ef8f", pink: "#ffb3d1", sky: "#a5d8ff" };
 const MIN_SIZE = 6, MAX_SIZE = 96, MIN_WIDTH = 3, MAX_WIDTH = 100;
 const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
 
@@ -625,6 +663,9 @@ let zoom = 1, scale = 1;   /* scale: CSS pixels per point */
    text, date: { id, type, page, x, y, value, size, colour, vw }, (x, y) is the start of the first baseline
    check:      { id, type, page, x, y, size, colour, vw }, the same point for a letter of that size
    sig:        { id, type, page, x, y, width, snap, colour, vw }, (x, y) is the middle, width in % of the page
+   mark:       { id, type, page, x, y, rects, colour, vw, from, to, text }, (x, y) is the top-left corner of the whole,
+               rects are its lines, in fractions of the page measured from (x, y); from and to are the first and
+               last word it covers, and are missing for a box drawn by hand
    size is in points; vw is the width of the page in points when the item was placed. */
 let items = [];
 let selected = null;       /* id */
@@ -632,7 +673,7 @@ let nextId = 1;
 let tool = null;
 let signature = null;      /* the signature that is ready to be placed */
 let lastSize = { text: 14, check: 16, sig: 0 };
-let lastColour = "black";
+let lastColour = "black", lastMark = "yellow";
 let editing = null;
 
 /* ---------- status line ---------- */
@@ -642,9 +683,10 @@ function setStatus(key, error, vars) {
   status.classList.toggle("error", !!error);
   byId("ps-more").hidden = true;
 }
-const pointHint = () => setStatus("point" + tool[0].toUpperCase() + tool.slice(1), false, { Tap: T(touchScreen() ? "TapTouch" : "Tap") });
+const pointHint = () => tool === "mark" ? markHint() : setStatus("point" + tool[0].toUpperCase() + tool.slice(1), false, { Tap: T(touchScreen() ? "TapTouch" : "Tap") });
 function selectionHint(item) {
-  setStatus(item.type === "text" || item.type === "date" ? (touchScreen() ? "selTextTouch" : "selText") : "selOther");
+  if (item.type === "mark") setStatus("selMark");
+  else setStatus(item.type === "text" || item.type === "date" ? (touchScreen() ? "selTextTouch" : "selText") : "selOther");
 }
 let lateStatus = 0;
 function sayLater(key, vars) {
@@ -803,6 +845,10 @@ function boxOf(item) {
     const w = view.w * item.width / 100, h = w * item.snap.h / item.snap.w;
     return { l: x - w / 2, t: y - h / 2, w, h };
   }
+  if (item.type === "mark") {
+    const w = Math.max(...item.rects.map(q => q.x + q.w)), h = Math.max(...item.rects.map(q => q.y + q.h));
+    return { l: x, t: y, w: w * view.w, h: h * view.h };
+  }
   if (item.type === "check") return { l: x + 0.03 * s, t: y - 0.93 * s, w: 0.94 * s, h: 0.88 * s };
   const lines = item.value.split("\n");
   return { l: x, t: y - ASCENT * s, w: Math.max(0.3 * s, ...lines.map(line => textWidth(line, s))), h: LINE * s * lines.length };
@@ -866,7 +912,7 @@ function paint(element, item) {
   element.style.width = 100 * box.w / view.w + "%";
   element.style.height = 100 * box.h / view.h + "%";
 
-  const look = JSON.stringify([item.type, item.value, item.size, item.colour, item.snap && item.snap.id, box.w, noto && notoReady]);
+  const look = JSON.stringify([item.type, item.value, item.size, item.colour, item.snap && item.snap.id, item.rects, box.w, noto && notoReady]);
   if (element.dataset.look === look) return;
   element.dataset.look = look;
   element.querySelectorAll("svg, img").forEach(node => node.remove());
@@ -877,6 +923,10 @@ function paint(element, item) {
     img.alt = "";
     img.draggable = false;
     element.prepend(img);
+  } else if (item.type === "mark") {
+    const root = svg("svg", { viewBox: `0 0 ${box.w} ${box.h}`, preserveAspectRatio: "none", "aria-hidden": "true" });
+    for (const q of item.rects) svg("rect", { x: q.x * view.w, y: q.y * view.h, width: q.w * view.w, height: q.h * view.h, fill: MARKS[item.colour] }, root);
+    element.prepend(root);
   } else {
     const s = item.size, colour = INK[item.colour];
     const root = svg("svg", { viewBox: `0 0 ${box.w} ${box.h}`, preserveAspectRatio: "none", "aria-hidden": "true" });
@@ -895,6 +945,7 @@ function paint(element, item) {
 }
 
 function label(item) {
+  if (item.type === "mark") return item.text ? T("itemMark", { v: item.text }) : T("itemMarkFree");
   const name = { text: "itemText", date: "itemDate", check: "itemCheck", sig: "itemSig" }[item.type];
   return T(name, { v: (item.value || "").replace(/\n/g, " ") });
 }
@@ -903,7 +954,8 @@ function label(item) {
 function sync() {
   noto = usesNoto();
   if (noto) showUnicodeFont();
-  const here = items.filter(item => item.page === current);
+  /* highlights lie under the other things */
+  const here = items.filter(item => item.page === current).sort((a, b) => (b.type === "mark") - (a.type === "mark"));
 
   drawn.forEach((element, id) => {
     if (here.some(item => item.id === id)) return;
@@ -918,7 +970,7 @@ function sync() {
     let element = drawn.get(item.id);
     if (!element) {
       element = document.createElement("div");
-      element.className = "ps-item";
+      element.className = "ps-item" + (item.type === "mark" ? item.rects && item.from === undefined ? " mark free" : " mark" : "");
       element.dataset.id = item.id;
       element.tabIndex = 0;
       element.setAttribute("role", "button");
@@ -938,14 +990,18 @@ function sync() {
   float.hidden = !item || !!editing;
   if (item) {
     const element = drawn.get(item.id);
-    if (grip.parentNode !== element) element.appendChild(grip);
+    const mark = item.type === "mark";
+    if (mark) grip.remove();
+    else if (grip.parentNode !== element) element.appendChild(grip);
     /* right after its item, so Tab goes from the item to its buttons */
     if (element.nextElementSibling !== float) element.after(float);
-    const tint = item.type !== "sig" || item.snap.sig.tint;
+    ["smaller", "larger", "copy"].forEach(name => { float.querySelector(`[data-do="${name}"]`).hidden = mark; });
+    const tint = mark || item.type !== "sig" || item.snap.sig.tint;
     float.querySelector('[data-do="edit"]').hidden = !("value" in item);
     const colour = float.querySelector('[data-do="colour"]');
     colour.hidden = !tint;
-    colour.title = T(item.colour === "blue" ? "toBlack" : "toBlue");
+    colour.title = mark ? T("nextColour", { c: T(item.colour) }) : T(item.colour === "blue" ? "toBlack" : "toBlue");
+    colour.firstElementChild.style.background = mark ? MARKS[item.colour] : "";
     colour.setAttribute("aria-label", colour.title);
     colour.firstElementChild.classList.toggle("blue", item.colour === "blue");
   } else {
@@ -1100,6 +1156,7 @@ async function go(n, quiet) {
   if (file !== pages || current !== n) return;
   view = { w: base.width, h: base.height };
   hideGhost();
+  marking = null;
   layout();
   sync();
   showInStrip();
@@ -1111,6 +1168,7 @@ async function go(n, quiet) {
     if (tool) pointHint();
     else setStatus("start");
   }
+  else if (tool === "mark") pointHint();
 }
 
 function buildStrip() {
@@ -1175,9 +1233,10 @@ function setTool(type) {
   if (type) pageBox.dataset.tool = type;
   else delete pageBox.dataset.tool;
   byId("ps-stop").hidden = !type;
-  byId("ps-stop").textContent = T(type === "check" ? "done" : "cancel");
+  byId("ps-stop").textContent = T(type === "check" || type === "mark" ? "done" : "cancel");
   byId("ps-change").hidden = type !== "sig";
   hideGhost();
+  marking = null;
   if (type) {
     if (selected) { selected = null; sync(); }
     pointHint();
@@ -1213,6 +1272,7 @@ function place(type, x, y, byKey) {
 }
 
 function placeInMiddle(type) {
+  if (type === "mark") { markInMiddle(); return; }
   const middle = visiblePart(), x = (middle.x - middle.page.left) / scale, start = (middle.y - middle.page.top) / scale;
   const taken = y => {
     const a = boxOf(newItem(type, x, y));
@@ -1252,6 +1312,7 @@ function hideGhost() {
   ghost = null;
 }
 pageBox.addEventListener("pointermove", event => {
+  if (tool === "mark") return;
   if (!tool || tool === "text" || event.pointerType !== "mouse") { hideGhost(); return; }
   if (!ghost) {
     ghost = document.createElement("div");
@@ -1262,7 +1323,7 @@ pageBox.addEventListener("pointermove", event => {
   const point = toPage(event);
   paint(ghost, newItem(tool, point.x, point.y));
 });
-pageBox.addEventListener("pointerleave", hideGhost);
+pageBox.addEventListener("pointerleave", () => { if (!marking) hideGhost(); });
 
 function toPage(event) {
   const page = pageBox.getBoundingClientRect();
@@ -1370,6 +1431,8 @@ pageBox.addEventListener("pointerdown", event => {
   /* with a tool chosen, a click puts the new thing here, also over another one */
   if (!item || tool) return;
   select(item.id);
+  /* a highlight belongs to its words; only a box drawn by hand can be moved */
+  if (item.from !== undefined) return;
   const start = toPage(event), box = boxOf(item);
   drag = { item, box, start, x: event.clientX, y: event.clientY, pointer: event.pointerId, moved: false, last: event };
   if (event.target === grip) {
@@ -1411,14 +1474,16 @@ pageBox.addEventListener("pointermove", event => {
 
 /* a long page moves on when an item is dragged to the edge of the screen */
 function scrollAtEdge() {
-  if (!drag) return;
-  const y = drag.last.clientY, top = topEdge() + 24, bar = document.querySelector(".ps-bar").getBoundingClientRect();
+  const held = drag || marking;
+  if (!held) return;
+  const y = held.last.clientY, top = topEdge() + 24, bar = document.querySelector(".ps-bar").getBoundingClientRect();
   const bottom = (getComputedStyle(head).display === "contents" ? bar.top : window.innerHeight) - 24;
   const page = pageBox.getBoundingClientRect();
   const speed = y < top && page.top < top - 24 ? -8 : y > bottom && page.bottom > bottom + 24 ? 8 : 0;
   if (speed) {
     window.scrollBy({ top: speed, behavior: "instant" });
-    follow(drag.last);
+    if (drag) follow(drag.last);
+    else followMark();
   }
   requestAnimationFrame(scrollAtEdge);
 }
@@ -1451,6 +1516,7 @@ pageBox.addEventListener("click", event => {
     return;
   }
   if (closedEditor) { closedEditor = false; return; }
+  if (tool === "mark") return;
   if (tool) {
     const point = toPage(event);
     place(tool, point.x, point.y);
@@ -1463,6 +1529,206 @@ pageBox.addEventListener("click", event => {
 pageBox.addEventListener("focusin", event => {
   if (event.target.matches(".ps-item") && !tool) select(Number(event.target.dataset.id));
 });
+
+/* ---------- highlights ---------- */
+
+/* The words of a page in reading order: { l, t, r, b, line, joined, text }, in points on the shown page.
+   pdf.js gives runs of letters; a run is cut at its spaces and the cuts are measured with a similar font.
+   joined: this piece belongs to the same word as the one before it. */
+let wordLists = new Map();   /* page number: a promise of its words, which also gets .list */
+
+function wordsOf(n) {
+  if (wordLists.has(n)) return wordLists.get(n);
+  const promise = readWords(pages, n).catch(error => { console.warn(error); return []; });
+  wordLists.set(n, promise);
+  promise.then(list => {
+    promise.list = list;
+    if (wordLists.get(n) === promise && tool === "mark" && n === current && !marking) markHint();
+  });
+  return promise;
+}
+
+async function readWords(file, n) {
+  const page = await file.doc.getPage(n), shape = page.getViewport({ scale: 1 }).transform, content = await page.getTextContent();
+  const unit = Math.hypot(shape[0], shape[1]), words = [];
+  let line = -1, last = null;
+  for (const run of content.items) {
+    if (!run.str || !run.str.trim() || !run.width) { if (run.str && last) last.space = true; continue; }
+    const m = run.transform;
+    const a = shape[0] * m[0] + shape[2] * m[1], b = shape[1] * m[0] + shape[3] * m[1];
+    const c = shape[0] * m[2] + shape[2] * m[3], d = shape[1] * m[2] + shape[3] * m[3];
+    /* text that stands or leans on the shown page is left to the box */
+    if (a <= 0 || Math.abs(b) > 0.03 * a) continue;
+    const x = shape[0] * m[4] + shape[2] * m[5] + shape[4], y = shape[1] * m[4] + shape[3] * m[5] + shape[5];
+    const high = Math.hypot(c, d), wide = run.width * unit, style = content.styles[run.fontName] || {};
+    const up = clamp(style.ascent || 0.9, 0.72, 0.95), down = clamp(-(style.descent || -0.22), 0.18, 0.28);
+    if (!last || Math.abs(y - last.y) > 0.5 * Math.max(high, last.high) || x < last.end - high) { line++; last = null; }
+    ruler.font = "100px " + (style.fontFamily || "sans-serif");
+    ruler.fontKerning = "none";
+    const all = ruler.measureText(run.str).width || 1, at = i => x + wide * ruler.measureText(run.str.slice(0, i)).width / all;
+    for (const match of run.str.matchAll(/\S+/g)) {
+      const l = at(match.index), r = at(match.index + match[0].length);
+      words.push({
+        l, r, t: y - up * high, b: y + down * high, line, text: match[0],
+        joined: match.index === 0 && !!last && !last.space && x - last.end < 0.12 * high
+      });
+    }
+    last = { y, high, end: x + wide, space: /\s$/.test(run.str) };
+  }
+  return words;
+}
+
+function markHint() {
+  const list = wordsOf(current).list;
+  pageBox.classList.toggle("scan", !!list && !list.length);
+  setStatus(list && !list.length ? "pointMarkScan" : touchScreen() ? "pointMarkTouch" : "pointMark");
+}
+
+/* The word at or beside a point; what is above or below counts more than what is left or right. */
+function wordNear(list, point) {
+  let best = -1, least = Infinity, dx = 0, dy = 0;
+  list.forEach((word, i) => {
+    const x = Math.max(word.l - point.x, 0, point.x - word.r), y = Math.max(word.t - point.y, 0, point.y - word.b);
+    const far = x + 4 * y;
+    if (far < least) { least = far; best = i; dx = x; dy = y; }
+  });
+  return { i: best, dx, dy };
+}
+
+function newMark(rects, more) {
+  const l = Math.min(...rects.map(q => q.l)), t = Math.min(...rects.map(q => q.t));
+  return {
+    id: nextId++, type: "mark", page: current, x: l / view.w, y: t / view.h, colour: lastMark, vw: view.w,
+    rects: rects.map(q => ({ x: (q.l - l) / view.w, y: (q.t - t) / view.h, w: (q.r - q.l) / view.w, h: (q.b - q.t) / view.h })), ...more
+  };
+}
+
+/* The highlight over the words from..to: one piece of colour on every line. */
+function markWords(list, one, other) {
+  let from = Math.min(one, other), to = Math.max(one, other);
+  while (from > 0 && list[from].joined) from--;
+  while (to < list.length - 1 && list[to + 1].joined) to++;
+  const rects = [];
+  let line = -1, text = "";
+  for (let i = from; i <= to; i++) {
+    const word = list[i], q = rects[rects.length - 1];
+    if (text.length < 90) text += (i > from && !word.joined ? " " : "") + word.text;
+    if (word.line !== line) rects.push({ l: word.l, t: word.t, r: word.r, b: word.b });
+    else { q.l = Math.min(q.l, word.l); q.r = Math.max(q.r, word.r); q.t = Math.min(q.t, word.t); q.b = Math.max(q.b, word.b); }
+    line = word.line;
+  }
+  return newMark(rects.map(onPage), { from, to, text: text.length > 80 ? text.slice(0, 78) + "…" : text });
+}
+const onPage = q => ({ l: clamp(q.l, 0, view.w), t: clamp(q.t, 0, view.h), r: clamp(q.r, 0, view.w), b: clamp(q.b, 0, view.h) });
+
+/* What a pull from start to end covers; end is missing for a click. Null when there is nothing. */
+function markBetween(list, start, end) {
+  const first = wordNear(list, start), word = list[first.i];
+  if (!end) return word && first.dx < 3 && first.dy < 3 ? markWords(list, first.i, first.i) : null;
+  if (word && first.dx < 28 && first.dy < 0.6 * (word.b - word.t)) return markWords(list, first.i, wordNear(list, end).i);
+  const q = onPage({ l: Math.min(start.x, end.x), t: Math.min(start.y, end.y), r: Math.max(start.x, end.x), b: Math.max(start.y, end.y) });
+  return q.r - q.l < 3 || q.b - q.t < 3 ? null : newMark([q], {});
+}
+
+let marking = null;
+
+pageBox.addEventListener("pointerdown", event => {
+  if (tool !== "mark" || marking || event.button !== 0 || event.target.closest(".ps-float, .ps-editor")) return;
+  marking = { pointer: event.pointerId, start: toPage(event), x: event.clientX, y: event.clientY, last: event, moved: false, words: wordsOf(current), over: event.target.closest(".ps-item.mark") };
+  pageBox.setPointerCapture(event.pointerId);
+});
+
+function followMark() {
+  if (!marking.words.list) return;
+  const mark = markBetween(marking.words.list, marking.start, toPage(marking.last));
+  if (!mark) { hideGhost(); return; }
+  if (!ghost) {
+    ghost = document.createElement("div");
+    ghost.className = "ps-item mark ghost";
+    ghost.setAttribute("aria-hidden", "true");
+    pageBox.appendChild(ghost);
+  }
+  paint(ghost, mark);
+}
+
+pageBox.addEventListener("pointermove", event => {
+  if (!marking || event.pointerId !== marking.pointer) return;
+  marking.last = event;
+  if (!marking.moved) {
+    if (Math.hypot(event.clientX - marking.x, event.clientY - marking.y) < (event.pointerType === "mouse" ? 4 : 8)) return;
+    marking.moved = true;
+    requestAnimationFrame(scrollAtEdge);
+  }
+  followMark();
+});
+
+pageBox.addEventListener("pointerup", async event => {
+  if (!marking || event.pointerId !== marking.pointer) return;
+  const { start, moved, words, over } = marking, end = moved ? toPage(event) : null, page = current;
+  marking = null;
+  if (!moved && over) {
+    closedEditor = true;   /* the click that follows must not end the selection */
+    setTool(null);
+    select(Number(over.dataset.id));
+    focusItem(selected);
+    return;
+  }
+  const list = await words;
+  hideGhost();
+  if (page !== current || wordLists.get(page) !== words) return;
+  const mark = markBetween(list, start, end);
+  if (!mark) { setStatus("noWord"); return; }
+  addMark(mark);
+});
+pageBox.addEventListener("pointercancel", event => {
+  if (!marking || event.pointerId !== marking.pointer) return;
+  marking = null;
+  hideGhost();
+});
+
+function addMark(mark) {
+  remember();
+  items.push(mark);
+  lastTap = { id: 0, time: 0 };
+  sync();
+  if (mark.text) setStatus("markNow", false, { v: mark.text });
+  else setStatus("added", false, { n: current });
+}
+
+/* With the keyboard: the word in the middle of the visible part, or a box when the page has no text. */
+async function markInMiddle() {
+  const middle = visiblePart(), page = current, words = wordsOf(page), list = await words;
+  if (page !== current || wordLists.get(page) !== words) return;
+  const x = (middle.x - middle.page.left) / scale, y = (middle.y - middle.page.top) / scale;
+  const mark = list.length ? markWords(list, wordNear(list, { x, y }).i, wordNear(list, { x, y }).i)
+    : newMark([onPage({ l: x - 80, t: y - 8, r: x + 80, b: y + 8 })], {});
+  setTool(null);
+  addMark(mark);
+  selected = mark.id;
+  sync();
+  focusItem(mark.id);
+}
+
+/* Arrow keys: the highlight goes on by a word, or its end does. */
+async function stepMark(item, by, longer) {
+  const list = await wordsOf(item.page);
+  if (!items.includes(item)) return;
+  let from = item.from, to = item.to;
+  if (longer) {
+    if (by < 0) while (to > from && list[to].joined) to--;
+    to += by;
+  } else {
+    if (by < 0) from--;
+    else from = to + 1;
+    to = from;
+  }
+  if (from < 0 || to >= list.length || to < from) return;
+  const next = markWords(list, from, to);
+  remember("mark" + item.id);
+  ["x", "y", "rects", "from", "to", "text"].forEach(key => { item[key] = next[key]; });
+  sync();
+  sayLater("markNow", { v: item.text });
+}
 
 /* ---------- the bar beside the item and the keyboard ---------- */
 
@@ -1490,6 +1756,13 @@ const actions = {
   larger: item => resizeInPlace(item, 1),
   colour: item => {
     remember();
+    if (item.type === "mark") {
+      const names = Object.keys(MARKS);
+      item.colour = lastMark = names[(names.indexOf(item.colour) + 1) % names.length];
+      sync();
+      setStatus("markColour", false, { c: T(item.colour) });
+      return;
+    }
     item.colour = item.colour === "blue" ? "black" : "blue";
     if (item.type === "sig") item.snap = snapOf(item.snap.sig, item.colour);
     else lastColour = item.colour;
@@ -1548,10 +1821,16 @@ pageBox.addEventListener("keydown", event => {
   const moves = { ArrowLeft: [-far, 0], ArrowRight: [far, 0], ArrowUp: [0, -far], ArrowDown: [0, far] };
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "d") {
     event.preventDefault();
+    if (item.type === "mark") return;
     actions.copy(item);
     return;
   }
   if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (item.type === "mark" && (/^[-+=]$/.test(event.key) || (item.from !== undefined && moves[event.key]))) {
+    event.preventDefault();
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") stepMark(item, event.key === "ArrowLeft" ? -1 : 1, event.shiftKey);
+    return;
+  }
   if (moves[event.key]) {
     event.preventDefault();
     remember("move" + item.id);
@@ -1895,14 +2174,57 @@ async function choosePhoto(file) {
 byId("ps-pic-other").addEventListener("click", () => byId("ps-pic-file").click());
 byId("ps-pic-file").addEventListener("change", event => choosePhoto(event.target.files[0]));
 
+/* The signature is remembered only when asked, in this browser's own storage. */
+const KEPT = "pz-pdf-signature", keepBox = byId("ps-keep");
+function forgetSignature() {
+  try { localStorage.removeItem(KEPT); } catch (error) { console.warn(error); }
+}
+function keepSignature(sig) {
+  const source = sig.canvas, shrink = Math.min(1, 1000 / Math.max(source.width, source.height));
+  const small = document.createElement("canvas");
+  small.width = Math.max(1, Math.round(source.width * shrink));
+  small.height = Math.max(1, Math.round(source.height * shrink));
+  small.getContext("2d").drawImage(source, 0, 0, small.width, small.height);
+  try {
+    localStorage.setItem(KEPT, JSON.stringify({ url: source.solid ? small.toDataURL("image/jpeg", 0.92) : small.toDataURL("image/png"), solid: !!source.solid, tint: sig.tint, colour: sig.colour }));
+    return true;
+  } catch (error) {
+    console.warn(error);
+    return false;
+  }
+}
+(async () => {
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEPT) || "null");
+    if (!kept || !/^data:image\/(png|jpeg);/.test(kept.url)) return;
+    keepBox.checked = true;
+    const img = new Image();
+    img.src = kept.url;
+    await img.decode();
+    if (signature) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    canvas.getContext("2d").drawImage(img, 0, 0);
+    canvas.solid = kept.solid === true;
+    signature = makeSignature(canvas, kept.tint === true, kept.colour === "blue" ? "blue" : "black");
+  } catch (error) {
+    console.warn(error);
+  }
+})();
+keepBox.addEventListener("change", () => { if (!keepBox.checked) forgetSignature(); });
+
 sigUse.addEventListener("click", event => {
   const canvas = sigTab === "draw" ? cutToInk(pad) : sigTab === "type" ? cutToInk(typed) : photoReady;
   if (!canvas) return;
   signature = makeSignature(canvas, sigTab !== "picture", sigInk);
   lastSize.sig = 0;
+  if (!keepBox.checked) forgetSignature();
+  const kept = !keepBox.checked || keepSignature(signature);
   sigDialog.close();
   if (event.detail === 0) placeInMiddle("sig");
   else setTool("sig");
+  if (!kept) setStatus("keepFail");
 });
 
 /* ---------- dialogs and drop areas ---------- */
@@ -2020,6 +2342,7 @@ async function loadFile(file) {
   sourceBytes = bytes;
   sourceName = file.name;
   items = [];
+  wordLists = new Map();
   selected = null;
   past = [];
   future = [];
@@ -2082,6 +2405,36 @@ function offsetUser(p, dx, dy) {
   return { x: p.x + dx * c - dy * s, y: p.y + dx * s + dy * c, angle: p.angle };
 }
 
+/* A highlight is saved as a PDF highlight annotation with its own drawing, so every viewer shows and prints
+   it and other programs can recolour or remove it. */
+function addHighlight(documentPdf, page, item) {
+  const context = documentPdf.context, n = parseInt(MARKS[item.colour].slice(1), 16);
+  const colour = [(n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255], short = v => Math.round(v * 1000) / 1000;
+  const quads = [], xs = [], ys = [];
+  let draw = `/G gs ${colour.map(short).join(" ")} rg\n`;
+  for (const q of item.rects) {
+    const l = item.x + q.x, t = item.y + q.y;
+    const [a, b, c, d] = [[l, t], [l + q.w, t], [l, t + q.h], [l + q.w, t + q.h]].map(([u, v]) => {
+      const point = previewToUser(page, u, v);
+      xs.push(point.x);
+      ys.push(point.y);
+      return [short(point.x), short(point.y)];
+    });
+    quads.push(...a, ...b, ...c, ...d);
+    draw += `${a.join(" ")} m ${b.join(" ")} l ${d.join(" ")} l ${c.join(" ")} l h f\n`;
+  }
+  const frame = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(short);
+  const look = context.register(context.flateStream(draw, {
+    Type: "XObject", Subtype: "Form", BBox: frame,
+    Group: { S: "Transparency" },
+    Resources: { ExtGState: { G: { Type: "ExtGState", BM: "Multiply" } } }
+  }));
+  page.node.addAnnot(context.register(context.obj({
+    Type: "Annot", Subtype: "Highlight", F: 4, Rect: frame, QuadPoints: quads, C: colour,
+    M: PDFLib.PDFString.fromDate(new Date()), P: page.ref, AP: { N: look }
+  })));
+}
+
 /* Draws the items onto a loaded pdf-lib document. getFont is called once, only when there is text. */
 async function applyItems(documentPdf, list, getFont) {
   const images = new Map();
@@ -2095,6 +2448,11 @@ async function applyItems(documentPdf, list, getFont) {
     const page = documentPdf.getPage(item.page - 1);
     const anchor = previewToUser(page, item.x, item.y);
     const rotate = PDFLib.degrees(anchor.angle);
+
+    if (item.type === "mark") {
+      addHighlight(documentPdf, page, item);
+      continue;
+    }
 
     if (item.type === "sig") {
       let image = images.get(item.snap);
@@ -2186,7 +2544,7 @@ saveBtn.addEventListener("click", async () => {
 
     const link = document.createElement("a"), url = URL.createObjectURL(blob);
     link.href = url;
-    link.download = `${fileName.replace(/\.pdf$/i, "") || "document"}-${list.some(item => item.type === "sig") ? "signed" : "filled"}.pdf`;
+    link.download = `${fileName.replace(/\.pdf$/i, "") || "document"}-${list.some(item => item.type === "sig") ? "signed" : list.every(item => item.type === "mark") ? "highlighted" : "filled"}.pdf`;
     document.body.appendChild(link);
     link.click();
     link.remove();

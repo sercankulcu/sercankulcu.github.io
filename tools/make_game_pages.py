@@ -29,11 +29,12 @@ MANAGED = ('lang', 'seo_title', 'og_image', 'game_genre')
 # kopyasi tools/en_pages.py'de). Paylasim kartinin adi (images/games/<kart>.jpg) oyunun Ingilizce sayfa adidir.
 GROUPS = [
     ('🎮', 'Arcade & action', '#c0392b', 'Arcade', [
-        ('🤖', '/game/junkyard-duel/', 'en', 'junkyard-duel'), ('🐿️', '/game/hazelnut-clash/', 'en', 'hazelnut-clash'), ('🚙', '/game/rc-car-race/', 'en', 'rc-car-race'), ('🏎️', '/game/car-race/', 'en', 'car-race'), ('🕹️', '/game/retro-car-race/', 'en', 'retro-car-race'),
+        ('🧸', '/game/toy-towers/', 'en', 'toy-towers'), ('🤖', '/game/junkyard-duel/', 'en', 'junkyard-duel'), ('🐿️', '/game/hazelnut-clash/', 'en', 'hazelnut-clash'), ('🚙', '/game/rc-car-race/', 'en', 'rc-car-race'), ('🏎️', '/game/car-race/', 'en', 'car-race'), ('🕹️', '/game/retro-car-race/', 'en', 'retro-car-race'),
         ('🏀', '/game/basketball/', 'en', 'basketball'),
         ('⚡', '/game/fast-reflex/', 'en', 'fast-reflex'), ('🚦', '/game/red-light-green-light/', 'en', 'red-light-green-light'),
         ('🏓', '/game/pong/', 'en', 'pong'), ('🐦', '/game/tr/floppy-kus/', 'tr', 'floppy-bird')]),
     ('🧠', 'Puzzle & logic', '#2f8a6b', 'Puzzle', [
+        ('🍒', '/game/harvest-match/', 'en', 'harvest-match'),
         ('💣', '/game/minesweeper/', 'en', 'minesweeper'), ('🔢', '/game/sudoku/', 'en', 'sudoku'),
         ('🟤', '/game/peg-solitaire/', 'en', 'peg-solitaire'), ('🧩', '/game/connections/', 'en', 'connections'), ('🧶', '/game/tr/tema-avi/', 'tr', 'strands'),
         ('🃏', '/game/memory/', 'en', 'memory'), ('🐂', '/game/bulls-and-cows/', 'en', 'bulls-and-cows'),
@@ -109,6 +110,7 @@ SEO = {
     '/game/tr/pixar-renk-milyoneri/': 'Pixar Renk Milyoneri · Renklerden Film Tahmini',
     '/game/rc-car-race/': 'RC Car Race · Free Toy Car Racing Game',
     '/game/peg-solitaire/': 'Peg Solitaire Online · Play or Watch It Solved',
+    '/game/toy-towers/': 'Toy Towers · Free Real-Time Card Battle',
     '/game/junkyard-duel/': 'Junkyard Duel · Free Auto-Battler Game',
     '/game/hazelnut-clash/': 'Hazelnut Clash · 3 vs 3 Arena Game',
     '/game/car-race/': 'Car Race · Dodge Traffic and Chain Combos',
@@ -117,6 +119,7 @@ SEO = {
     '/game/fast-reflex/': 'Fast Reflex · 30-Second Reaction Game',
     '/game/red-light-green-light/': 'Red Light, Green Light · Play the Game Online',
     '/game/pong/': 'Pong · Play Against the Computer Online',
+    '/game/harvest-match/': 'Harvest Match · Free Match-3 Puzzle Game',
     '/game/minesweeper/': 'Minesweeper Online · Classic with a Safe First Click',
     '/game/sudoku/': 'Sudoku Online · 4 Levels, Notes and Hints',
     '/game/connections/': 'Connections · Daily Word Grouping Puzzle and Free Play',

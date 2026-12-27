@@ -10,7 +10,7 @@ seo_title: "Belge Meta Verisi · PDF, Word, Excel ve PowerPoint"
 og_image: https://sercankulcu.github.io/images/apps/tr/pdf-metadata-viewer.jpg
 web_app: BusinessApplication
 content_width: 840
-last_modified_at: 2026-12-25
+last_modified_at: 2026-12-27
 hreflang: {en: "/apps/pdf-metadata-viewer/", tr: "/apps/tr/pdf-meta-veri/"}
 ---
 <script>window.PZ_I18N_ORIG = {"lang": "en", "strings": {"cancel": "Cancel", "change": "Change file", "chooseAria": "Choose a document", "close": "Close", "copy": "Copy as JSON", "dropHint": "See who and what is written in a file before you share it; nothing is uploaded", "dropTitle": "Drop a PDF, Word, Excel or PowerPoint file here or click to browse", "filter": "Search the fields", "help": "\n    \u003cp>Documents carry information that you do not see on their pages\u003a who wrote and saved them, when, and with which program. Look at it here before you share a file, or to learn more about one you received.\u003c\/p>\n    \u003cul>\n      \u003cli>Choose a PDF, DOCX, XLSX or PPTX file (also DOCM, XLSM and PPTM).\u003c\/li>\n      \u003cli>\u003cstrong>Names in this file\u003c\/strong> lists every person found, and where\u003a as author, as the last one who saved it, or in comments and tracked changes.\u003c\/li>\n      \u003cli>The other groups show the dates, the programs, the pages and the protection. Fields that are missing were not filled in when the file was made.\u003c\/li>\n      \u003cli>\u003cstrong>All stored fields\u003c\/strong> shows everything exactly as it is written in the file. You can search it and copy it as JSON.\u003c\/li>\n    \u003c\/ul>\n    \u003ch3>Notes\u003c\/h3>\n    \u003cul>\n      \u003cli>Dates are shown in the time zone of your device.\u003c\/li>\n      \u003cli>Authors, dates and titles can be changed by anyone, so they are a hint and not a proof.\u003c\/li>\n      \u003cli>For a password-protected PDF the tool asks for the password; it is used only in your browser. Protected Office files cannot be read.\u003c\/li>\n      \u003cli>In very long PDFs the page sizes and comments of the first 300 pages are read.\u003c\/li>\n      \u003cli>The older .doc, .xls and .ppt files are not supported; save them as .docx, .xlsx or .pptx first.\u003c\/li>\n      \u003cli>Runs in your browser; nothing is uploaded.\u003c\/li>\n    \u003c\/ul>\n  ", "howTo": "How to use", "pwOpen": "Open", "pwTitle": "Password-protected PDF", "title": "Document Metadata Viewer"}};</script>
@@ -406,7 +406,7 @@ hreflang: {en: "/apps/pdf-metadata-viewer/", tr: "/apps/tr/pdf-meta-veri/"}
   const MAX_READ = 300;
   async function readPdf(file, bytes, stale) {
     const lib = await PdfPages.lib().catch(() => { throw keyed("libFail"); });
-    const doc = { kind: "PDF", raw: {}, people: {}, sizes: {}, marks: 0, limits: [], files: [] }, raw = doc.raw;
+    const doc = { kind: "PDF", raw: {}, people: Object.create(null), sizes: {}, marks: 0, limits: [], files: [] }, raw = doc.raw;
     const task = lib.getDocument({ data: bytes });
     task.onPassword = async (answer, reason) => {
       doc.password = true;
@@ -427,7 +427,9 @@ hreflang: {en: "/apps/pdf-metadata-viewer/", tr: "/apps/tr/pdf-meta-veri/"}
         raw["XMP.Raw"] = xmp;
       }
       const date = (key, other) => {
-        const d = raw[key] && lib.PDFDateString.toDateObject(raw[key]);
+        let d = raw[key] && lib.PDFDateString.toDateObject(raw[key]);
+        /* without a time zone the date is the clock time of the writer, not world time */
+        if (d && !/\d[Zz+-]/.test(raw[key])) d = new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds());
         return d || (raw[other] ? new Date(raw[other]) : null);
       };
       doc.created = date("Info.CreationDate", "XMP.xmp:createdate");
@@ -515,7 +517,7 @@ hreflang: {en: "/apps/pdf-metadata-viewer/", tr: "/apps/tr/pdf-meta-veri/"}
     const zip = await JSZip.loadAsync(bytes), names = Object.keys(zip.files);
     if (!zip.file("[Content_Types].xml")) throw keyed("notOffice");
     const kind = OFFICE[extension] || (names.some(n => n.startsWith("word/")) ? "Word" : names.some(n => n.startsWith("xl/")) ? "Excel" : "PowerPoint");
-    const doc = { kind, raw: {}, people: {}, sizes: {}, marks: 0, limits: [], files: [], extra: [] }, raw = doc.raw;
+    const doc = { kind, raw: {}, people: Object.create(null), sizes: {}, marks: 0, limits: [], files: [], extra: [] }, raw = doc.raw;
     const read = async path => {
       const part = zip.file(path);
       if (!part) return null;
@@ -540,8 +542,8 @@ hreflang: {en: "/apps/pdf-metadata-viewer/", tr: "/apps/tr/pdf-meta-veri/"}
     /* names kept with comments and tracked changes: [parts, elements, attribute (none: the text), what] */
     const places = [
       [/^word\/comments\.xml$/, ["comment"], "author", "comments"],
-      [/^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/, ["ins", "del", "moveFrom", "moveTo"], "author", "changes"],
-      [/^xl\/comments\d*\.xml$/, ["author"], null, "asCommenter"],
+      [/^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/, ["ins", "del", "moveFrom", "moveTo", "rPrChange", "pPrChange", "sectPrChange", "tblPrChange", "tblGridChange", "trPrChange", "tcPrChange", "tblPrExChange", "cellIns", "cellDel", "cellMerge", "numberingChange"], "author", "changes"],
+      [/^xl\/(comments\/)?comments?\d*\.xml$/, ["author"], null, "asCommenter"],
       [/^xl\/persons\/.*\.xml$/, ["person"], "displayName", "asCommenter"],
       [/^ppt\/commentAuthors\.xml$/, ["cmAuthor"], "name", "asCommenter"],
       [/^ppt\/authors\.xml$/, ["author"], "name", "asCommenter"]

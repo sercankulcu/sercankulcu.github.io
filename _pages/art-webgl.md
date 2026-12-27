@@ -83,7 +83,7 @@ Within each group they run through one day, from sunrise into the small hours.
   <a class="art-card" href="/art/webgl/snow-under-a-lamp/">
     <img src="/images/art/webgl/snow-under-a-lamp.webp" alt="Snow falling through the light of an old street lamp beside a snowy house with a lit window, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Snow Under a Lamp</span>
-    <span class="art-meta">A quiet side street in heavy snow at night: flakes glowing in the warm cone of an old lamp and glinting on the ground, snow-laden pines, a car half buried, icicles over a lit window footprints to the door slowly filling, and a cat that stops under the light until a clump of snow falls · three.js · 48 s loop</span>
+    <span class="art-meta">A quiet side street in heavy snow at night: flakes glowing in the warm cone of an old lamp and glinting on the ground, snow-laden pines, a car half buried, icicles over a lit window, footprints to the door slowly filling, and a cat that stops under the light until a clump of snow falls · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/volcano-at-night/">
