@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Bir Kelime"
 permalink: /game/tr/bir-kelime/
-last_modified_at: 2026-12-25
+last_modified_at: 2026-12-27
 redirect_from:
   - /game/oneword/
 content_width: 760
@@ -323,11 +323,6 @@ game_genre: "Word game"
 .oneword-chip b {
   color: var(--gold);
   font-size: .85rem;
-}
-
-.oneword-chip small {
-  font-size: .8rem;
-  font-weight: 500;
 }
 
 .oneword-none {
@@ -901,7 +896,7 @@ game_genre: "Word game"
   "use strict";
 
   /* Interface text: the Turkish strings come from the markup, English is written out here.
-     The letters and the word list stay Turkish in both languages. */
+     The page's language also decides the letters and the word list: see EN below. */
   function i18nHarvest(tb){
     document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(!(k in tb))tb[k]=el.textContent;});
     document.querySelectorAll("[data-i18n-html]").forEach(el=>{const k=el.getAttribute("data-i18n-html");if(!(k in tb))tb[k]=el.innerHTML;});
@@ -959,9 +954,9 @@ game_genre: "Word game"
       best: "Best",
       demo: "LETS GO",
       intro: "Seven letters, thirty seconds, five rounds. Ten points a letter.",
-      examples: '<span class="oneword-chip">EV <small>house</small> <b>20</b></span><span class="oneword-chip">ELMA <small>apple</small> <b>40</b></span>',
+      examples: '<span class="oneword-chip">GO <b>20</b></span><span class="oneword-chip">APPLE <b>50</b></span><span class="oneword-chip">PICTURE <b>70</b></span>',
       start: "Start",
-      ready: "The words are Turkish. Tap the tiles or type.",
+      ready: "Tap the tiles or type on the keyboard.",
       loading: "Fetching the words…",
       loadFail: "The word list didn't load. Check your connection and try again.",
       retry: "Try again",
@@ -998,10 +993,11 @@ game_genre: "Word game"
       shareCopied: "Result copied. Paste it anywhere to share.",
       shareFailed: "The result could not be copied.",
       shareText: "🔤 One Word: {s} points from {w} words\nCan you beat it? {u}",
-      help: '<p>Make as many <b>Turkish</b> words as you can from the seven letters on the rack before the 30 seconds run out.</p>'
+      help: '<p>Make as many English words as you can from the seven letters on the rack before the 30 seconds run out.</p>'
         + '<h3>Rules</h3><ul>'
         + '<li>Each round brings 3 vowels and 4 consonants. A tile can be used once in a word.</li>'
         + '<li>Words need 2 letters or more. Every letter is worth 10 points, so a five-letter word scores 50.</li>'
+        + '<li>Common English words count, in British and American spelling. Names and abbreviations do not.</li>'
         + '<li>The same word counts only once in a round.</li>'
         + '<li>A game has five rounds. After each one you see the longest word those letters could make; the next round starts by itself after six seconds, or sooner if you press the button.</li>'
         + '<li><b>New set</b> swaps all seven letters but does not reset the clock.</li></ul>'
@@ -1009,9 +1005,6 @@ game_genre: "Word game"
         + '<li>Tap a tile to add it to the word. Tap it again to send it back to the rack.</li>'
         + '<li>Typing works too: Enter submits, Backspace deletes the last letter, Esc clears the word and Space shuffles the tiles.</li>'
         + '<li>The speaker button turns the sound on and off.</li></ul>'
-        + '<h3>Turkish letters</h3><ul>'
-        + '<li>Dotless I and dotted İ are two different letters, and so are C/Ç, G/Ğ, O/Ö, S/Ş and U/Ü.</li>'
-        + '<li>You can play on any keyboard. When the rack has Ş but no S, the S key plays Ş, and the same goes for the other pairs. If both I and İ are there, i plays İ and Shift+I plays I.</li></ul>'
         + '<h3>Time</h3><p>The clock keeps running if you open this window during a round. It stops while you are in another tab and carries on when you come back.</p>'
         + '<h3>Best</h3>'
         + '<p><b>Best</b> is your highest score in one game. It is kept on this device only. <button class="oneword-reset" id="oneword-reset" type="button">Reset best</button></p>'
@@ -1032,8 +1025,12 @@ game_genre: "Word game"
 
   /* A game is five rounds of 30 seconds. */
   const ROUNDS = 5, ROUND_MS = 30000, BETWEEN_MS = 6000, SIZE = 7;
-  const ALPHABET = "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ";
-  const TWIN = { C: "Ç", G: "Ğ", O: "Ö", S: "Ş", U: "Ü", "İ": "I", I: "İ", "Ç": "C", "Ğ": "G", "Ö": "O", "Ş": "S", "Ü": "U" };
+
+  /* The English page plays with English words, the Turkish page with Turkish ones. */
+  const EN = ToolI18n.current() === "en";
+  const ALPHABET = EN ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ";
+  /* The letter a key plays when its own is not on the rack. */
+  const TWIN = EN ? {} : { C: "Ç", G: "Ğ", O: "Ö", S: "Ş", U: "Ü", "İ": "I", I: "İ", "Ç": "C", "Ğ": "G", "Ö": "O", "Ş": "S", "Ü": "U" };
 
   let dictionary = null;
   /* Capital words of 7 to 2 letters, the longest first. */
@@ -1052,7 +1049,8 @@ game_genre: "Word game"
   let steps = [];
 
   /* ---- Record and settings: on this device only; blocked storage means no records ---- */
-  const NAME = "pz:one-word", STATS_KEY = NAME + ":stats", SOUND_KEY = NAME + ":sound";
+  /* Both pages share the storage, so English games have a record of their own. The sound setting is common. */
+  const NAME = "pz:one-word", STATS_KEY = NAME + (EN ? "-en" : "") + ":stats", SOUND_KEY = NAME + ":sound";
   function loadStats() {
     try {
       const v = JSON.parse(localStorage.getItem(STATS_KEY));
@@ -1141,14 +1139,17 @@ game_genre: "Word game"
   }
 
   /* ---- Letters and words ---- */
-  const VOWELS = [..."AAAEEEİİİIIOOUUÖÜ"];
-  const CONSONANTS = [..."NNNRRRLLLKKKTTTSSSMMMBBDDYYPPCCÇÇŞŞFGHVZĞJ"];
+  /* The English letters are spread more evenly than in the language: with its real frequencies a round
+     held far more words than a Turkish one. */
+  const VOWELS = [...(EN ? "AAAEEEIIIOOOUUU" : "AAAEEEİİİIIOOUUÖÜ")];
+  const CONSONANTS = [...(EN ? "NNNRRTTTLLLSSDDDGGGBBBCCCMMMPPPFFFHHHWWWYYYVVKKKJXZQ" : "NNNRRRLLLKKKTTTSSSMMMBBDDYYPPCCÇÇŞŞFGHVZĞJ")];
 
   /* The list has crude words too. They count when a player finds them, but the game does not show one itself. */
-  const CRUDE = /^(SIÇ|SİK|OROSPU|YARAK|TAŞAK|GÖT$|KAHPE|KALTAK|PİÇ|PUŞT|PORNO|OSUR|İBNE|FAHİŞE|KERHANE|ŞILLIK|SÜRTÜK|ORGAZM|VAJİNA|PENİS|SEKS[İÜ]|TECAVÜZ|İŞEM|İŞET|İŞEY|BOK(TAN|LU|LAMA|LUK)?$|BOMBOK|KAZBOKU|GODOŞ|DEYYUS|YAVŞAK|GERZEK|EROTİ|KIÇ|ZENCİ|SPERM)/;
+  const CRUDE = EN ? /^((GOD)?DAMN.*|BONK(ED|ING|S)?|BOSOM.*|BREASTS?|BROTHEL|BUM(S|MED|MING)?|BUSTY|BUTTS?|BUTTOCK|BUXOM|COCAINE|COIT.*|CONDOMS?|COOLIES?|CRAPP.*|CRETINS?|CRIPPLE|CROTCH|DARK(Y|IE)|DIKES?|DIMWITS?|DONGS?|DORK.*|DOUCH.*|DUMB(ER|EST|OS?)?|DWEEBS?|ENEMAS?|ERECT(ED|S)?|FA?ECES|FAECAL|FANN(Y|IES)|FATSOS?|FATTY|FLOOZY|FRIG(S|GED)?|GENITAL|GONAD.*|GOY.*|GRINGOS?|GROINS?|GROP.*|GYP(S|P.*)?|HALFWIT|HARLOTS?|HOMOS?|HONK(Y|IES)|HOOTERS?|HUSSY|IDIOT.*|JACKASS|JAP|JEW|KNOBS?|KRAUTS?|LECH.*|LEWD.*|LIMEYS?|LOON(Y|IES?)|LUBRA|LUNATIC|MIDGETS?|MONG(S|OS?|OLS?)?|MORON.*|MULATTO|NEGR.*|NIPPLES?|NITWITS?|NONCE|NUTCASE|NUTTERS?|PANS(Y|IES)|PAPISTS?|PECKERS?|PEE(D|S|ING)?|PERV(S|ERT)?|PHALL.*|PIMP(S|ED|ING)?|POO(S|ED|ING|NS?)?|POOP(S|ED|ING)?|PSYCHOS?|PUB(ES|IC)|PUTZ.*|PYGM.*|RAPINE|RAUNCHY|RAVISH|REDSKIN|ROGERED|SADIS.*|SAMBO|SAVAGES?|SCHMUCK|SCUM.*|SHAG(S|GED)?|SHEENY|SHIKSA|SLAPPER|SLOBS?|SOD(S|DING)?|SODOMY|STUPIDS?|SUICIDE|TART(S|ED|Y|ING|EST)|TEATS?|TESTIS|TITT(Y|IES)|TOSSERS?|TROLLOP|TWITS?|URIN.*|WEIRDOS?|WENCH.*|WETBACK|YOBS?|YOBBOS?)$/ : /^(SIÇ|SİK|OROSPU|YARAK|TAŞAK|GÖT$|KAHPE|KALTAK|PİÇ|PUŞT|PORNO|OSUR|İBNE|FAHİŞE|KERHANE|ŞILLIK|SÜRTÜK|ORGAZM|VAJİNA|PENİS|SEKS[İÜ]|TECAVÜZ|İŞEM|İŞET|İŞEY|BOK(TAN|LU|LAMA|LUK)?$|BOMBOK|KAZBOKU|GODOŞ|DEYYUS|YAVŞAK|GERZEK|EROTİ|KIÇ|ZENCİ|SPERM)/;
 
-  const trUpper = value => value.toLocaleUpperCase("tr-TR");
-  const trLower = value => value.toLocaleLowerCase("tr-TR");
+  /* English capitals do not depend on the browser's language; the İ of a Turkish keyboard is an I. */
+  const upper = value => EN ? value.toUpperCase().replace("İ", "I") : value.toLocaleUpperCase("tr-TR");
+  const lower = value => EN ? value.toLowerCase() : value.toLocaleLowerCase("tr-TR");
 
   function shuffle(array) {
     const copy = [...array];
@@ -1171,12 +1172,14 @@ game_genre: "Word game"
   }
 
   function drawLetters() {
-    return shuffle([...shuffle(VOWELS).slice(0, 3), ...shuffle(CONSONANTS).slice(0, 4)]);
+    const letters = shuffle([...shuffle(VOWELS).slice(0, 3), ...shuffle(CONSONANTS).slice(0, 4)]);
+    /* A Q without a U is a dead tile. */
+    return letters.includes("Q") && !letters.includes("U") ? drawLetters() : letters;
   }
 
   /* A blind draw now and then has no word at all, which would waste the round, so at least three
-     words of 3 letters or more are asked for. Two-letter words (mostly letter names such as BE
-     and CE) are not counted, or almost any draw would pass. */
+     words of 3 letters or more are asked for. Two-letter words (in Turkish mostly letter names
+     such as BE and CE) are not counted, or almost any draw would pass. */
   function generateLetters() {
     for (let attempt = 0; attempt < 40; attempt++) {
       const candidate = drawLetters();
@@ -1446,7 +1449,7 @@ game_genre: "Word game"
       void chip.offsetWidth;
       chip.classList.add("is-again");
       chip.scrollIntoView({ block: "nearest" });
-    } else if (dictionary.has(trLower(word))) {
+    } else if (dictionary.has(lower(word))) {
       const gain = word.length * 10;
       foundWords.push(word);
       score += gain;
@@ -1640,7 +1643,7 @@ game_genre: "Word game"
     if (key === "Enter") { event.preventDefault(); checkWord(); return; }
     if (key === "Escape") { takeBack(SIZE); return; }
     if (key === " ") { event.preventDefault(); shuffleTiles(); return; }
-    const ch = trUpper(key);
+    const ch = upper(key);
     if (ch.length === 1 && ALPHABET.includes(ch)) { event.preventDefault(); typeLetter(ch); }
   });
 
@@ -1670,18 +1673,34 @@ game_genre: "Word game"
   });
 
   /* ---- Word list ---- */
+  /* One bit for each English word of 2 to 7 letters, set for the common ones (tools/make_english_common.py).
+     Without the file, or with bits of another list, the game goes on; only the longest word shown may be a rare one. */
+  function commonWords(data, words) {
+    if (!data || data.words !== words.length || data.letters !== words.join("").length) return null;
+    const bits = atob(data.bits), common = new Set();
+    words.filter(word => word.length > 1 && word.length <= SIZE).forEach((word, i) => {
+      if (bits.charCodeAt(i >> 3) >> (i & 7) & 1) common.add(word);
+    });
+    return common;
+  }
+
   let loading = null;
   async function loadDictionary(play) {
-    if (!loading) loading = fetch("/game/assets/words/oneword-words.json").then(response => {
+    const extra = EN && !loading ? fetch("/game/assets/words/english-common.json").then(response => response.ok ? response.json() : null).catch(() => null) : null;
+    if (!loading) loading = fetch(EN ? "/game/assets/words/english-words.json" : "/game/assets/words/oneword-words.json").then(response => {
       if (!response.ok) throw new Error("HTTP " + response.status);
       return response.json();
-    }).then(data => {
+    }).then(async data => {
       if (!data || !Array.isArray(data.words) || !data.words.length) throw new Error("empty word list");
       /* The list is stored in lower case. Locale-aware capitals for 38,000 words blocked phones for
          about a second; mapping i to İ first and using toUpperCase gives the same result at once. */
-      const groups = [];
+      const groups = [], common = commonWords(await extra, data.words);
       data.words.forEach(word => {
-        if (word.length > 1 && word.length <= SIZE) (groups[SIZE - word.length] ||= []).push(word.replace(/i/g, "İ").toUpperCase());
+        if (word.length > 1 && word.length <= SIZE) (groups[SIZE - word.length] ||= []).push(EN ? word.toUpperCase() : word.replace(/i/g, "İ").toUpperCase());
+      });
+      if (common) groups.forEach((group, i) => {
+        const known = word => common.has(word.toLowerCase());
+        groups[i] = [...group.filter(known), ...group.filter(word => !known(word))];
       });
       playableWords = groups.flat();
       dictionary = new Set(data.words);

@@ -195,14 +195,14 @@ def build():
     ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'Free browser games',
           'numberOfItems': n, 'itemListElement': items}
     desc = ('%d free games that play right in your browser: arcade, puzzle and logic games, '
-            'Turkish word games, quizzes and classics. No download, no sign-up.' % n)
+            'word games, quizzes and classics. No download, no sign-up.' % n)
     hub = """---
 layout: archive
 permalink: /games/
 redirect_from:
   - /game/
 title: "Games"
-seo_title: "Free Browser Games: Puzzles, Turkish Word Games and Quizzes"
+seo_title: "Free Browser Games: Puzzles, Word Games and Quizzes"
 description: %s
 author_profile: true
 og_image: https://sercankulcu.github.io/images/og/games.jpg
@@ -212,7 +212,7 @@ hreflang: {en: "/games/", tr: "/game/tr/"}
 
 %.0s
 <p class="games-intro">%d free games that play right in your browser, on a phone or a computer.
-No download, no sign-up. The word games use Turkish words.
+No download, no sign-up.
 <a href="/game/tr/" hreflang="tr" lang="tr">Türkçe</a></p>
 
 <nav class="collection-years" aria-label="Groups">%s</nav>

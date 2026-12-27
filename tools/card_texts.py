@@ -70,12 +70,12 @@ CARDS = {
     '/game/tr/kaydirmali-bulmaca/': ('Slide wooden tiles or pieces of a picture into order.', 'Ahşap karoları ya da resim parçalarını kaydırıp sıraya dizin.'),
     '/game/tr/amiral-batti/': ('Sink the computer\'s fleet before it sinks yours.', 'Bilgisayarın filosunu o sizinkini bulmadan batırın.'),
     # word games
-    '/game/tr/bes-harf/': ('Guess the five-letter Turkish word in six tries.', 'Beş harfli kelimeyi altı denemede bulun.'),
-    '/game/tr/alti-harf/': ('Guess the six-letter Turkish word in six tries.', 'Altı harfli kelimeyi altı denemede bulun.'),
-    '/game/tr/bir-kelime/': ('Build Turkish words from seven letter tiles, in five quick rounds.', 'Yedi harf taşından beş kısa turda kelime kurun.'),
+    '/game/tr/bes-harf/': ('Guess the five-letter English word in six tries.', 'Beş harfli kelimeyi altı denemede bulun.'),
+    '/game/tr/alti-harf/': ('Guess the six-letter English word in six tries.', 'Altı harfli kelimeyi altı denemede bulun.'),
+    '/game/tr/bir-kelime/': ('Build English words from seven letter tiles, in five quick rounds.', 'Yedi harf taşından beş kısa turda kelime kurun.'),
     '/game/tr/kelime-petegi/': ('Make words that use the centre letter.', 'Ortadaki harfi kullanarak kelime türetin.'),
     '/game/tr/adam-asmaca/': ('Find the word before six misses.', 'Altı yanlıştan önce gizli kelimeyi bulun.'),
-    '/game/tr/harf-avi/': ('Find Turkish words on a 4×4 grid in 3 minutes.', 'Üç dakikada 4×4 tabloda kelime bulun.'),
+    '/game/tr/harf-avi/': ('Find English words on a 4×4 grid in 3 minutes.', 'Üç dakikada 4×4 tabloda kelime bulun.'),
     # quizzes
     '/game/flag-quiz/': ('Name the flags of 197 countries.', '197 ülkenin bayrağını tanıyın.'),
     '/game/math-master/': ('Quick arithmetic for two minutes.', 'İki dakikalık hızlı dört işlem.'),
@@ -83,7 +83,7 @@ CARDS = {
     '/game/capital-city-quiz/': ('Match countries with their capitals.', 'Ülkeleri başkentleriyle eşleştirin.'),
     '/game/movie-quiz/': ('Guess the year, director or star of top films.', 'Ünlü filmlerin yılını, yönetmenini, oyuncusunu bilin.'),
     '/game/tr/pixar-renk-milyoneri/': ('Name the Pixar film from the colours on the screen.', 'Perdedeki renklerden Pixar filmini bulun.'),
-    '/game/tr/emoji-quiz/': ('Guess films, countries and sayings from emoji.', 'Emojilerden film, ülke ve deyim bulun.'),
+    '/game/tr/emoji-quiz/': ('Guess films, countries and foods from emoji.', 'Emojilerden film, ülke ve deyim bulun.'),
     '/game/tr/turkiye-cografya-quiz/': ('Türkiye\'s provinces, mountains, rivers and history.', 'Türkiye\'nin illeri, dağları, nehirleri ve tarihi.'),
     # classic and casual
     '/game/coin-flip/': ('Flip a coin and see chance at work.', 'Parayı atın, şansın nasıl işlediğini görün.'),

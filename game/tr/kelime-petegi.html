@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Kelime Peteği"
 permalink: /game/tr/kelime-petegi/
-last_modified_at: 2026-12-25
+last_modified_at: 2026-12-27
 redirect_from:
   - /game/spellbee/
 content_width: 740
@@ -645,7 +645,7 @@ game_genre: "Word game"
   "use strict";
 
   /* Interface text: the Turkish strings come from the markup, English is written out here.
-     The letters and the word list stay Turkish in both languages. */
+     The page's language also decides the words: see EN_WORDS below. */
   function i18nHarvest(tb){
     document.querySelectorAll("[data-i18n]").forEach(el=>{const k=el.getAttribute("data-i18n");if(!(k in tb))tb[k]=el.textContent;});
     document.querySelectorAll("[data-i18n-html]").forEach(el=>{const k=el.getAttribute("data-i18n-html");if(!(k in tb))tb[k]=el.innerHTML;});
@@ -691,7 +691,7 @@ game_genre: "Word game"
       needCenter: "Use the yellow centre letter.",
       onlyHive: "Use only the letters in the hive.",
       already: "You already found this word.",
-      notInDict: "{w} is not in the dictionary.",
+      notInDict: "{w} is not in the word list.",
       pan: "★ Full hives (all seven letters): {w} / {n}",
       gainPan: "★ Full hive! +{n} points",
       gain: "+{n} points",
@@ -710,15 +710,14 @@ game_genre: "Word game"
       shareCopied: "Result copied. Paste it anywhere to share.",
       shareFailed: "The result could not be copied.",
       shareText: "🐝 Spell Bee: {s} points, {w} of {n} words found\nHow many can you find? {u}",
-      help: '<p>Make <b>Turkish</b> words with the letters of the honeycomb.</p>'
+      help: '<p>Make English words with the letters of the honeycomb.</p>'
         + '<h3>Rules</h3><ul>'
         + '<li>The letter in the yellow centre cell is <b>required</b>.</li>'
         + '<li>Together with the six outer cells, you have 7 letters.</li>'
         + '<li>You can use a letter more than once in a word.</li>'
-        + '<li>Turkish words of at least 3 letters count.</li></ul>'
-        + '<h3>Turkish letters</h3><ul>'
-        + '<li>The hive can include Ç, Ğ, I, İ, Ö, Ş and Ü. Dotless I and dotted İ are two different letters, as are C/Ç, G/Ğ, O/Ö, S/Ş and U/Ü.</li>'
-        + '<li>On a non-Turkish keyboard, i types İ and Shift+I types I; tap the cells for the other special letters.</li></ul>'
+        + '<li>Words need at least 3 letters.</li></ul>'
+        + '<h3>Which words count</h3>'
+        + '<p>Common English words of 3 to 9 letters, in American and British spelling. Names and abbreviations are not in the list.</p>'
         + '<h3>Scoring</h3><ul>'
         + '<li>A word scores one point per letter; words of 6 letters or more get 3 bonus points.</li>'
         + '<li>A word that uses all seven letters is a <b>full hive</b> and earns 7 more points. Every hive has at least three.</li></ul>'
@@ -738,11 +737,19 @@ game_genre: "Word game"
   let i18n = null;
   const t = (k, v) => i18n ? i18n.t(k, v) : k;
 
+  /* The English page plays with English words, the Turkish page with Turkish ones. The address fixes
+     the language, so this is decided once; each language has its own hives, records and open hive. */
+  const EN_WORDS = ToolI18n.current() === "en";
+  const WORD_URL = EN_WORDS ? "/game/assets/words/english-words.json" : "/game/assets/words/oneword-words.json";
+  const STORE = EN_WORDS ? "pz:spell-bee-en" : "pz:spell-bee";
+  /* A Turkish keyboard's ı and İ keys both give I on the English page. */
+  const upper = s => EN_WORDS ? s.replace(/[ıİ]/g, "I").toUpperCase() : s.toLocaleUpperCase("tr-TR");
+
   let DICTIONARY = new Set();
 
   /* Every set below is checked against the shipped word list: 88-125 valid
      words and at least three pangrams each, so the seven-letter bonus is real. */
-  const PUZZLES = [
+  const PUZZLES_TR = [
     {center:"D", outer:["A","I","K","L","M","R"]},
     {center:"O", outer:["A","K","L","M","N","U"]},
     {center:"O", outer:["A","B","K","L","M","Ş"]},
@@ -775,6 +782,43 @@ game_genre: "Word game"
     {center:"M", outer:["A","E","H","K","T","Z"]}
   ];
 
+  /* Chosen by script from every seven-letter set in english-words.json: 82-130 words, 552-990 points and
+     at least three pangrams each, two of them at SCOWL level 50 or lower. S is in only four hives
+     (plurals make them dull), no letter set comes twice and no letter is the centre more than twice. */
+  const PUZZLES_EN = [
+    {center:"N", outer:["G","I","M","O","R","U"]},
+    {center:"M", outer:["A","C","D","E","I","T"]},
+    {center:"L", outer:["A","C","H","O","R","S"]},
+    {center:"A", outer:["C","G","I","K","N","T"]},
+    {center:"P", outer:["D","E","I","O","R","V"]},
+    {center:"G", outer:["I","L","N","O","P","T"]},
+    {center:"F", outer:["A","D","E","O","R","W"]},
+    {center:"T", outer:["C","E","M","N","O","P"]},
+    {center:"K", outer:["C","E","I","L","S","T"]},
+    {center:"I", outer:["A","D","G","L","N","U"]},
+    {center:"W", outer:["D","E","G","N","O","R"]},
+    {center:"S", outer:["D","I","L","O","T","Y"]},
+    {center:"U", outer:["D","E","M","P","R","T"]},
+    {center:"G", outer:["A","I","N","P","R","W"]},
+    {center:"B", outer:["D","E","L","O","R","U"]},
+    {center:"I", outer:["D","E","G","H","L","T"]},
+    {center:"A", outer:["C","I","L","P","T","Y"]},
+    {center:"O", outer:["F","I","N","P","R","T"]},
+    {center:"B", outer:["A","F","L","O","S","T"]},
+    {center:"T", outer:["A","C","I","N","O","V"]},
+    {center:"R", outer:["C","D","E","H","N","U"]},
+    {center:"E", outer:["L","M","O","P","R","Y"]},
+    {center:"C", outer:["A","B","E","L","R","T"]},
+    {center:"V", outer:["E","G","I","L","N","R"]},
+    {center:"L", outer:["A","D","E","T","U","V"]},
+    {center:"M", outer:["A","B","G","I","L","N"]},
+    {center:"N", outer:["G","I","O","Q","T","U"]},
+    {center:"D", outer:["E","G","I","M","N","P"]},
+    {center:"H", outer:["A","E","L","R","T","Y"]},
+    {center:"E", outer:["C","D","F","I","N","O"]}
+  ];
+  const PUZZLES = EN_WORDS ? PUZZLES_EN : PUZZLES_TR;
+
   let puzzle = null;
   let lastPuzzleIndex = -1;
   let current = "";
@@ -784,11 +828,12 @@ game_genre: "Word game"
   let clickHistory = [];
   let puzzleKey = "";
   let beatAnnounced = false;
+  let earlierBest = 0;
 
   /* Records live on this device only; blocked storage simply means no records.
      A hive counts as played once a first word is found in it,
      and its best score is saved as the score grows. */
-  const STATS_KEY = "pz:spell-bee" + ":stats";
+  const STATS_KEY = STORE + ":stats";
   function loadStats() {
     try {
       const v = JSON.parse(localStorage.getItem(STATS_KEY));
@@ -813,15 +858,14 @@ game_genre: "Word game"
     document.getElementById("sb-best").textContent = hiveBest();
   }
 
-  /* Returns true the first time this visit beats an earlier record for the hive. */
+  /* Returns true the first time this game beats the record an earlier game left on the hive. */
   function recordScore() {
-    const prev = hiveBest();
     if (found.length === 1) stats.played++;
-    if (scoreVal > prev) stats.best[puzzleKey] = scoreVal;
+    if (scoreVal > hiveBest()) stats.best[puzzleKey] = scoreVal;
     if (scoreVal > stats.bestAll) stats.bestAll = scoreVal;
     saveStats();
     renderBest();
-    if (prev > 0 && scoreVal > prev && !beatAnnounced) {
+    if (earlierBest > 0 && scoreVal > earlierBest && !beatAnnounced) {
       beatAnnounced = true;
       return true;
     }
@@ -883,7 +927,7 @@ game_genre: "Word game"
   }
 
   /* The open hive and its words are kept on this device, so a reload does not lose them. */
-  const HIVE_KEY = "pz:spell-bee" + ":hive";
+  const HIVE_KEY = STORE + ":hive";
   function saveHive() {
     try { localStorage.setItem(HIVE_KEY, JSON.stringify({ puzzleKey, found, score: scoreVal, finished })); } catch (e) {}
   }
@@ -913,6 +957,8 @@ game_genre: "Word game"
       [...w].every(ch => allowed.has(ch)) && DICTIONARY.has(w));
     current = "";
     scoreVal = found.reduce((sum, w) => sum + wordPoints(w), 0);
+    /* A record no higher than the open hive's own score came from this same game. */
+    earlierBest = hiveBest() > scoreVal ? hiveBest() : 0;
     clickHistory = [];
     scoreEl.textContent = String(scoreVal);
     renderCount();
@@ -960,7 +1006,10 @@ game_genre: "Word game"
   /* The longest words first: they are the ones worth seeing. Coarse words count
      when a player finds them, but the page does not teach them. */
   const RUDE = /^(sik$|sikme|siktir|siklem|orospu|pezevenk|puşt|yarak|dalyarak|taşak|am$|göt$|ibne|piç$|piçl|kahpe|kaltak|fahişe|sürtük|şıllık|sıçma|sıçtı|sıçab|sıçır|osur|bok$|bok[lt]|çük$|bızır|zenci$|penis$|vajina|gebeş)/;
-  const missedWords = () => hiveWords.filter(w => !found.includes(w) && !RUDE.test(w.toLocaleLowerCase("tr"))).sort((a, b) => b.length - a.length || a.localeCompare(b, "tr"));
+  /* The list of One Word (bir-kelime.html), then the ones seen only in these hives. */
+  const RUDE_EN = /^((GOD)?DAMN.*|BONK(ED|ING|S)?|BOSOM.*|BREASTS?|BROTHEL|BUM(S|MED|MING)?|BUSTY|BUTTS?|BUTTOCK|BUXOM|COCAINE|COIT.*|CONDOMS?|COOLIES?|CRAPP.*|CRETINS?|CRIPPLE|CROTCH|DARK(Y|IE)|DIKES?|DIMWITS?|DONGS?|DORK.*|DOUCH.*|DUMB(ER|EST|OS?)?|DWEEBS?|ENEMAS?|ERECT(ED|S)?|FA?ECES|FAECAL|FANN(Y|IES)|FATSOS?|FATTY|FLOOZY|FRIG(S|GED)?|GENITAL|GONAD.*|GOY.*|GRINGOS?|GROINS?|GROP.*|GYP(S|P.*)?|HALFWIT|HARLOTS?|HOMOS?|HONK(Y|IES)|HOOTERS?|HUSSY|IDIOT.*|JACKASS|JAP|JEW|KNOBS?|KRAUTS?|LECH.*|LEWD.*|LIMEYS?|LOON(Y|IES?)|LUBRA|LUNATIC|MIDGETS?|MONG(S|OS?|OLS?)?|MORON.*|MULATTO|NEGR.*|NIPPLES?|NITWITS?|NONCE|NUTCASE|NUTTERS?|PANS(Y|IES)|PAPISTS?|PECKERS?|PEE(D|S|ING)?|PERV(S|ERT)?|PHALL.*|PIMP(S|ED|ING)?|POO(S|ED|ING|NS?)?|POOP(S|ED|ING)?|PSYCHOS?|PUB(ES|IC)|PUTZ.*|PYGM.*|RAPINE|RAUNCHY|RAVISH|REDSKIN|ROGERED|SADIS.*|SAMBO|SAVAGES?|SCHMUCK|SCUM.*|SHAG(S|GED)?|SHEENY|SHIKSA|SLAPPER|SLOBS?|SOD(S|DING)?|SODOMY|STUPIDS?|SUICIDE|TART(S|ED|Y|ING|EST)|TEATS?|TESTIS|TITT(Y|IES)|TOSSERS?|TROLLOP|TWITS?|URIN.*|WEIRDOS?|WENCH.*|WETBACK|YOBS?|YOBBOS?|BOOB(ED)?|BORDELLO|DAMMIT|EFF(ED|ING)|GIGOLO|GIT|KANAKA|LINGAM|LUB(ED?|ING)|NERD|QUEERING|RECTAL|SISSY|SOTS?|TERMAGANT)$/;
+  const isRude = w => EN_WORDS ? RUDE_EN.test(w) : RUDE.test(w.toLocaleLowerCase("tr"));
+  const missedWords = () => hiveWords.filter(w => !found.includes(w) && !isRude(w)).sort((a, b) => b.length - a.length || a.localeCompare(b, EN_WORDS ? "en" : "tr"));
 
   function finishHive() {
     if (finished) return;
@@ -1037,7 +1086,7 @@ game_genre: "Word game"
 
   function submitWord() {
     if (finished) return;
-    const candidate = current.toLocaleUpperCase("tr-TR");
+    const candidate = upper(current);
     current = "";
     renderWord();
     clearSelections();
@@ -1203,7 +1252,7 @@ game_genre: "Word game"
       return;
     }
 
-    const ch = event.key.toLocaleUpperCase("tr-TR");
+    const ch = upper(event.key);
     const allowed = [puzzle.center, ...puzzle.outer];
 
     if (ch.length === 1 && allowed.includes(ch)) {
@@ -1238,7 +1287,7 @@ game_genre: "Word game"
     messageEl.className = "sb-message";
 
     try {
-      const response = await fetch("/game/assets/words/oneword-words.json");
+      const response = await fetch(WORD_URL);
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
@@ -1247,11 +1296,11 @@ game_genre: "Word game"
       const data = await response.json();
 
       if (!data || !Array.isArray(data.words) || data.words.length === 0) {
-        throw new Error("Kelime verisi eksik veya geçersiz.");
+        throw new Error("The word data is missing or invalid.");
       }
 
       DICTIONARY = new Set(
-        data.words.map(word => word.replace(/i/g, "İ").toUpperCase())
+        data.words.map(word => EN_WORDS ? word.toUpperCase() : word.replace(/i/g, "İ").toUpperCase())
       );
 
       submitBtn.disabled = false;
@@ -1265,7 +1314,7 @@ game_genre: "Word game"
       const saved = loadHive();
       if (saved) setPuzzle(saved.index, saved.found); else pickPuzzle();
     } catch (error) {
-      console.error("Spell Bee kelime listesi yüklenemedi:", error);
+      console.error("Spell Bee could not load the word list:", error);
       showMessage("loadFail", null, false, true);
       hexes.forEach(hex => {
         hex.textContent = "";
