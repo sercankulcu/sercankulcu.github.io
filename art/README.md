@@ -53,7 +53,7 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
      Grubun içinde sahne saatine göre (sahnedeki saat satırı, ör. `04:10`) şafaktan gece dörde sıralanır.
      Uçaklar numara sırasındadır; numarasız pervaneli uçaklar (Spitfire, Tiger Moth) sondadır. Araba ve uçak sahnelerinin başlığı tam model adıdır (F-16 Fighting Falcon), saat başlığa yazılmaz.
    - `/art/webgl/` dört başlıktan oluşur (Outside, On and under water, Indoors, Space); her başlık kendi içinde saate göre sıralıdır.
-7. **Previous / All / Next satırı:** Sayfaya boş `<nav class="art-nav"></nav>` konur;
+7. **Previous / Next satırı:** Sayfaya boş `<nav class="art-nav"></nav>` konur;
    `python tools/make_art_nav.py` onu vitrindeki kart sırasından doldurur (baş ve son birbirine bağlıdır).
    Sıra ya da başlık değişince yeniden çalıştırılır; elle yazılmaz. P ve N tuşları aynı bağlantılara gider.
 8. **Sahne metni:** Gezinme satırının altında `<div class="art-note">`, iki kısa paragraf, 55–105 kelime, İngilizce.
