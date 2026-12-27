@@ -9,7 +9,7 @@ the Turkish deck URL for a course game. Values: (English, Turkish).
 
 CARDS = {
     # PDF and document tools
-    '/apps/pdf-signer/': ('Sign, highlight, type and tick right on the page.', 'Sayfayı imzalayın, vurgulayın, üzerine yazın, işaretleyin.'),
+    '/apps/pdf-signer/': ('Fill in forms, sign, highlight and add notes on the page.', 'Form doldurun, imzalayın, vurgulayın, not ekleyin.'),
     '/apps/pdf-merger/': ("See the files, put them in order and make one PDF.", "Dosyaları görün, sıralayın, tek PDF yapın."),
     '/apps/pdf-splitter/': ('Pick pages, cut into parts or split every page.', 'Sayfa seçin, parçalara bölün ya da her sayfayı ayırın.'),
     '/apps/pdf-compressor/': ("Make a PDF smaller and compare before you download.", "PDF'yi küçültün, indirmeden önce karşılaştırın."),
@@ -45,7 +45,7 @@ CARDS = {
     '/apps/personality-test/': ('Pick words and get a five-trait profile.', 'Kelime seçin, beş boyutlu profilinizi görün.'),
     # fun
     '/apps/fortune-teller/': ('Tap the crystal ball for today\'s reading.', 'Günün mesajı için kristal küreye dokunun.'),
-    '/apps/tarot-reader/': ('Three cards for past, present and future.', 'Geçmiş, şimdi ve gelecek için üç kart.'),
+    '/apps/tarot-reader/': ('Three cards for past, present and future.', 'Geçmiş, bugün ve gelecek için üç kart.'),
     '/apps/mantra/': ('A calm few minutes typing or saying the mantra of the day.', 'Günün mantrasını yazarak ya da söyleyerek sakin birkaç dakika.'),
 
     # games: arcade and action

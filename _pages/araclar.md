@@ -20,7 +20,7 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
 
 <h2 class="apps-group" id="g-pdf-document-tools"><span aria-hidden="true">📄</span> PDF ve belge araçları <span class="collection-year__count">13</span></h2>
 <div class="apps-grid" style="--tint:#c0392b;--tint-bg:#c0392b26;--tint-bg-dark:#c0392b3d;--tint-line:#c0392b4d">
-<a class="app-card" href="/apps/tr/pdf-imzala/"><span class="app-head"><span class="app-ico" aria-hidden="true">✍️</span>PDF Doldur ve İmzala</span><span class="app-desc">Sayfayı imzalayın, vurgulayın, üzerine yazın, işaretleyin.</span></a>
+<a class="app-card" href="/apps/tr/pdf-imzala/"><span class="app-head"><span class="app-ico" aria-hidden="true">✍️</span>PDF Doldur ve İmzala</span><span class="app-desc">Form doldurun, imzalayın, vurgulayın, not ekleyin.</span></a>
 <a class="app-card" href="/apps/tr/pdf-birlestir/"><span class="app-head"><span class="app-ico" aria-hidden="true">📎</span>PDF Birleştirici</span><span class="app-desc">Dosyaları görün, sıralayın, tek PDF yapın.</span></a>
 <a class="app-card" href="/apps/tr/pdf-bol/"><span class="app-head"><span class="app-ico" aria-hidden="true">✂️</span>PDF Bölücü</span><span class="app-desc">Sayfa seçin, parçalara bölün ya da her sayfayı ayırın.</span></a>
 <a class="app-card" href="/apps/tr/pdf-sikistir/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗜️</span>PDF Sıkıştırıcı</span><span class="app-desc">PDF&#x27;yi küçültün, indirmeden önce karşılaştırın.</span></a>
@@ -66,7 +66,7 @@ dosyalarınız kendi cihazınızda işlenir, hiçbir sunucuya yüklenmez. Üyeli
 <h2 class="apps-group" id="g-fun"><span aria-hidden="true">🔮</span> Eğlence <span class="collection-year__count">2</span></h2>
 <div class="apps-grid" style="--tint:#6a3fa0;--tint-bg:#6a3fa026;--tint-bg-dark:#6a3fa03d;--tint-line:#6a3fa04d">
 <a class="app-card" href="/apps/tr/fal/"><span class="app-head"><span class="app-ico" aria-hidden="true">🔮</span>Mistik Fal Küresi</span><span class="app-desc">Günün mesajı için kristal küreye dokunun.</span></a>
-<a class="app-card" href="/apps/tr/tarot/"><span class="app-head"><span class="app-ico" aria-hidden="true">🃏</span>Tarot Falı</span><span class="app-desc">Geçmiş, şimdi ve gelecek için üç kart.</span></a>
+<a class="app-card" href="/apps/tr/tarot/"><span class="app-head"><span class="app-ico" aria-hidden="true">🃏</span>Tarot Falı</span><span class="app-desc">Geçmiş, bugün ve gelecek için üç kart.</span></a>
 </div>
 <h2 class="apps-group" id="g-other-projects"><span aria-hidden="true">🏔️</span> Diğer projeler <span class="collection-year__count">2</span></h2>
 <div class="apps-grid" style="--tint:#2d6a4f;--tint-bg:#2d6a4f26;--tint-bg-dark:#2d6a4f3d;--tint-line:#2d6a4f4d">

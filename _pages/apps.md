@@ -19,7 +19,7 @@ your files are processed on your own device and are never uploaded to a server. 
 
 <h2 class="apps-group" id="g-pdf-document-tools"><span aria-hidden="true">📄</span> PDF &amp; document tools <span class="collection-year__count">13</span></h2>
 <div class="apps-grid" style="--tint:#c0392b;--tint-bg:#c0392b26;--tint-bg-dark:#c0392b3d;--tint-line:#c0392b4d">
-<a class="app-card" href="/apps/pdf-signer/"><span class="app-head"><span class="app-ico" aria-hidden="true">✍️</span>Fill &amp; Sign PDF</span><span class="app-desc">Sign, highlight, type and tick right on the page.</span></a>
+<a class="app-card" href="/apps/pdf-signer/"><span class="app-head"><span class="app-ico" aria-hidden="true">✍️</span>Fill &amp; Sign PDF</span><span class="app-desc">Fill in forms, sign, highlight and add notes on the page.</span></a>
 <a class="app-card" href="/apps/pdf-merger/"><span class="app-head"><span class="app-ico" aria-hidden="true">📎</span>PDF Merger</span><span class="app-desc">See the files, put them in order and make one PDF.</span></a>
 <a class="app-card" href="/apps/pdf-splitter/"><span class="app-head"><span class="app-ico" aria-hidden="true">✂️</span>PDF Splitter</span><span class="app-desc">Pick pages, cut into parts or split every page.</span></a>
 <a class="app-card" href="/apps/pdf-compressor/"><span class="app-head"><span class="app-ico" aria-hidden="true">🗜️</span>PDF Compressor</span><span class="app-desc">Make a PDF smaller and compare before you download.</span></a>

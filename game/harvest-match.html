@@ -2,7 +2,6 @@
 layout: without-sidebar
 title: "Harvest Match"
 permalink: /game/harvest-match/
-date: 2026-12-27
 last_modified_at: 2026-12-27
 content_width: 980
 excerpt: "Harvest Match: a free match-3 puzzle set in a hillside garden. Forty levels, power pieces that combine, a tray of the day and an endless series, with no timers."
@@ -775,9 +774,9 @@ const I18N = {
     nodeOpen: "Level {n}, {s} of 3 stars", nodeNew: "Level {n}, not played yet", nodeShut: "Level {n}, locked",
     dayName: "Tray of the day", moreName: "Endless {n}", dayNone: "Not finished yet", dayDone: "Finished today: {s}", dayGoOn: "Go on with today's tray", dayGo: "Play today's tray", moreState: "Finished so far: {n}", moreGo: "Play tray {n}", moreLock: "Opens after level 40", moreGoOn: "Go on with tray {n}",
     square: "Row {r}, column {c}: {s}", empty: "empty", gap: "gap", onGrass: "on grass", tied: "tied with a net",
-    after: "{n} moves left. {g}", left: "{w} {n}", allMet: "All goals finished!", mixed: "No swap left, so the pieces were mixed.", noSwap: "That swap matches nothing.",
+    after: "{n} moves left. {g}", left: "{w} {n}", todo: "{n} × {w}", allMet: "All goals finished!", mixed: "No swap left, so the pieces were mixed.", noSwap: "That swap matches nothing.",
     mixWord: "Mixed again!", winWord: "Harvest home!", praise: ["Lovely!", "Splendid!", "What a harvest!"],
-    winT: "Level finished", loseT: "Out of moves", loseLeft: "Still to do: {g}", endScore: "Score: {n}", endBest: "Best: {n}", endMoves: "Moves left: {n}", newIn: "New in the garden: {x}", nextStar: "Three stars from {n} points", all40: "That was the last garden. The endless harvest is open now.",
+    winT: "Level finished", loseT: "Out of moves", loseLeft: "Still to do: {g}", endScore: "Score: {n}", endBest: "Best: {n}", endMoves: "Moves left: {n}", newIn: "New in the garden: {x}", nextStar: "Three stars need {n} points", all40: "That was the last garden. The endless harvest is open now.",
     nextLevel: "Next level", nextTray: "Next tray", tryAgain: "Try again", toMap: "To the map", replay: "Play again",
     shareLevel: "I finished level {n} of Harvest Match with {s}\n{u}", shareDay: "Today's tray in Harvest Match: {s}, {p} points\n{u}", shareMore: "I finished endless tray {n} in Harvest Match\n{u}", shareLose: "I am stuck on {l} in Harvest Match. Can you do it?\n{u}",
     sure: "Delete your stars and your saved tray on this device?",
@@ -815,7 +814,7 @@ const I18N = {
     dayT: "Günün tepsisi", dayP: "Bugün herkes aynı tepsiyle oynar. Gece yarısı yenisi gelir.", dayName: "Günün tepsisi", moreName: "Sonsuz {n}", dayNone: "Henüz bitirmedin", dayDone: "Bugün bitirdin: {s}", dayGoOn: "Bugünkü tepsiye devam et", dayGo: "Bugünkü tepsiyi oyna",
     moreT: "Sonsuz hasat", moreP: "Tepsiler art arda gelir, her biri biraz daha zor.", moreState: "Bitirdiğin tepsi: {n}", moreGo: "{n}. tepsiyi oyna", moreLock: "40. bölümden sonra açılır", moreGoOn: "{n}. tepsiye devam et",
     square: "{r}. satır, {c}. sütun: {s}", empty: "boş", gap: "boşluk", onGrass: "altında ot var", tied: "ağa takılı",
-    after: "{n} hamle kaldı. {g}", left: "{w}: {n}", allMet: "Bütün hedefler tamam!", mixed: "Yapılacak hamle kalmadı, taşlar yeniden karıldı.", noSwap: "Bu değişim eşleşme yapmıyor.",
+    after: "{n} hamle kaldı. {g}", left: "{w}: {n}", todo: "{n} {w}", allMet: "Bütün hedefler tamam!", mixed: "Yapılacak hamle kalmadı, taşlar yeniden karıldı.", noSwap: "Bu değişim eşleşme yapmıyor.",
     mixWord: "Yeniden karıldı!", winWord: "Hasat tamam!", praise: ["Güzel!", "Harika!", "Ne bereket!"],
     winT: "Bölüm bitti", loseT: "Hamlen kalmadı", loseLeft: "Kalanlar: {g}", endScore: "Puan: {n}", endBest: "En iyi: {n}", endMoves: "Artan hamle: {n}", newIn: "Bahçede yeni: {x}", nextStar: "Üç yıldız için {n} puan gerekiyor", all40: "Son bahçeyi de bitirdin. Artık sonsuz hasat açık.",
     nextLevel: "Sonraki bölüm", nextTray: "Sonraki tepsi", tryAgain: "Yeniden dene", toMap: "Haritaya dön", replay: "Yeniden oyna",
@@ -1254,6 +1253,7 @@ async function run(steps, before) {
   if (my !== token) return;
   if (!fast && pops > 2 && !g.over) { floating(TT("praise", Math.min(2, pops - 3)), 0, 0, "hvm-word"); }
   sync();
+  if (g.over === "win") $("moves").textContent = 0;
   busy = false; fast = false; board.removeAttribute("aria-busy");
 }
 
@@ -1302,7 +1302,7 @@ function settleResult() {
 let fresh = -1;
 function finish() {
   $("skip").hidden = true; $("again").hidden = false;
-  const u = location.origin + location.pathname, r = result, left = g.goals.filter(q => q.n > 0).map(q => T("left", { w: wordOf(q.w), n: q.n })).join(", ");
+  const u = location.origin + location.pathname, r = result, left = g.goals.filter(q => q.n > 0).map(q => T("todo", { w: wordOf(q.w), n: q.n })).join(", ");
   if (!r.win) {
     snd.lose(); say(T("loseT") + ". " + T("loseLeft", { g: left }));
     GameEnd.open({ label: nameOf(cur), title: T("loseT"), lines: [T("loseLeft", { g: left })], again: () => start(cur), againLabel: T("tryAgain"), share: () => T("shareLose", { l: nameOf(cur), u }), closeLabel: T("toMap"), onClose: toMap, delay: 500 });

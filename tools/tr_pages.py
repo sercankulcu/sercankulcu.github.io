@@ -10,8 +10,8 @@ GAMES_HUB = '/game/tr/'
 
 # English URL: (Turkish slug, seo_title, excerpt)
 APPS = {
-    '/apps/pdf-signer/': ('pdf-imzala', 'PDF Doldur ve İmzala · İmza, Vurgu ve Yazı Ekle, Ücretsiz',
-        "PDF'yi imzanızın fotoğrafı ya da çizimiyle imzalayın, metni vurgulayın, yazı, tarih ve onay işareti ekleyin. Dosyanız hiçbir yere yüklenmez."),
+    '/apps/pdf-signer/': ('pdf-imzala', 'PDF Doldur ve İmzala · Form, İmza, Vurgu ve Not, Ücretsiz',
+        "PDF'yi imzanızın fotoğrafı ya da çizimiyle imzalayın, formunu doldurun, metni vurgulayın, not ekleyin. Dosyanız hiçbir yere yüklenmez."),
     '/apps/pdf-merger/': ('pdf-birlestir', 'PDF Birleştir · Ücretsiz Online PDF Birleştirme',
         "PDF dosyalarını tek PDF'de birleştirin: her dosyanın ilk sayfasını görün, sürükleyerek sıralayın ve indirin. Dosyalar hiçbir yere yüklenmez."),
     '/apps/pdf-splitter/': ('pdf-bol', 'PDF Bölme · Sayfa Ayırma ve Aralık Çıkarma, Ücretsiz',
@@ -71,9 +71,9 @@ APPS = {
     '/apps/personality-test/': ('kisilik-testi', 'Kişilik Testi · Beş Boyutlu Kelime Testi',
         "Size en çok uyan kelimeleri seçerek beş kişilik boyutunda kısa, eğlence amaçlı bir profil çıkarın. Sonuçlar cihazınızda kalır, kayıt yok."),
     '/apps/fortune-teller/': ('fal', 'Mistik Fal Küresi · Günlük Fal',
-        "Kristal küreye dokunun, günde bir kez falınıza bakın: bir mesaj, günün işareti, günün öğüdü, şanslı sayınız ve renginiz. İsterseniz paylaşın."),
-    '/apps/tarot-reader/': ('tarot', 'Tarot Falı · Üç Kartlık Geçmiş, Şimdi, Gelecek',
-        "Geçmiş, bugün ve gelecek için üç Büyük Arkana kartı açın, yorumlarını okuyun, resimlerini büyük görün ve açılımınızı arkadaşlarınızla paylaşın."),
+        "Kristal küreye dokunun, günde bir kez falınıza bakın: bir sembol ve anlamı, bir mesaj, günün öğüdü, şanslı sayınız ve renginiz. İsterseniz paylaşın."),
+    '/apps/tarot-reader/': ('tarot', 'Tarot Falı · Üç Kartlık Geçmiş, Bugün, Gelecek',
+        "Geçmiş, bugün ve gelecek için üç Büyük Arkana kartı açın, aşk, iş ya da genel konuda birlikte ne dediklerini okuyun, açılımınızı paylaşın."),
     '/apps/mantra/': ('mantra', 'Mantra · Tekrarla Odaklanma Egzersizi',
         "Günün mantrasını yazarak ya da söyleyerek tekrarlayın, taneler tekrarları saysın. Sanskritçe metni, anlamı, kaynağı ve sakin bir müzik de burada."),
 }
