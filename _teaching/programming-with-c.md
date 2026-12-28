@@ -324,7 +324,7 @@ Büyük veri kümelerinde hızlı arama, verinin doğru bir yapıda tutulmasına
 
 Bir programın hızını çoğu zaman işlem sayısından çok verinin bellekte nasıl dizildiği belirler. Bu hafta bellek hiyerarşisi, önbellek davranışı ve erişim yerelliği açıklanır; veri düzeninin ve yapı paketlemenin hıza etkisi incelenir. En iyileme düzeyleri ve derleyiciye ne zaman güvenilmesi gerektiği tartışılır, derleyicinin ürettiği assembly Compiler Explorer ve `objdump` ile okunur. `perf`, `gprof` ve `callgrind` ile profil çıkarılır ve ölçüm yapılır; açıklık ile hız arasındaki ödünleşimler değerlendirilir. Çözümlü örnekte önbelleğe düşman bir matris döngüsü yerellik gözetilerek yeniden yazılır, hız artışı ölçülür ve iki sürümün assembly'si yan yana okunur.
 
-[🖼️ Sunum](/files/c/sunumlar/Hafta_34_Basarim_ve_Bellek_Duzeni.html) · [📖 Ders notu](/files/c/Hafta_34_Basarim_ve_Bellek_Duzeni.html) · [📝 Sorular](/files/c/sunumlar/Hafta_34_Basarim_ve_Bellek_Duzeni_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week34_performance_and_memory_layout)
+[🖼️ Sunum](/files/c/sunumlar/Hafta_34_Basarim_ve_Bellek_Duzeni.html) · [📖 Ders notu](/files/c/Hafta_34_Basarim_ve_Bellek_Duzeni.html) · [📝 Sorular](/files/c/sunumlar/Hafta_34_Basarim_ve_Bellek_Duzeni_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week34_performance_and_memory_layout) · [🕹️ Önbellek Yarışı](/files/c/sunumlar/Hafta_34_Onbellek_Yarisi_Simulatoru.html)
 
 ---
 
@@ -810,7 +810,7 @@ Fast lookup in a large data set depends on keeping the data in the right structu
 
 A program's speed often depends more on its memory layout than on its operation count. The week explains the memory hierarchy, cache behavior and locality of reference, and examines how data layout and structure packing affect speed. Optimization levels and when to trust the compiler are discussed, and the generated assembly is read with Compiler Explorer and `objdump`. Profiling and measurement use `perf`, `gprof` and `callgrind`, and the trade-offs between clarity and speed are weighed. In the worked example a cache-hostile matrix loop is rewritten for locality, the speedup is measured, and the assembly of both versions is read side by side.
 
-[🖼️ Slides](/files/c/slides/Week_34_Performance_and_Memory_Layout.html) · [📖 Notes](/files/c/Week_34_Performance_and_Memory_Layout.html) · [📝 Questions](/files/c/slides/Week_34_Performance_and_Memory_Layout_Study_Questions.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week34_performance_and_memory_layout)
+[🖼️ Slides](/files/c/slides/Week_34_Performance_and_Memory_Layout.html) · [📖 Notes](/files/c/Week_34_Performance_and_Memory_Layout.html) · [📝 Questions](/files/c/slides/Week_34_Performance_and_Memory_Layout_Study_Questions.html) · [💻 Code (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week34_performance_and_memory_layout) · [🕹️ Cache Race](/files/c/slides/Week_34_Cache_Race_Simulator.html)
 
 ---
 
