@@ -65,6 +65,7 @@ Bu bölümde rehberin amacı, yapay zekâ, makine öğrenmesi, yapay sinir ağla
 *Basit birimlerden kurulan ağlar ağırlıklarını ayarlayarak nasıl öğrenir?* Yapay sinir ağları, ağırlıklı toplam alıp bir etkinleştirme fonksiyonundan geçiren basit birimlerin katmanlar hâlinde bağlanmasıyla kurulan modelleri inceler. Öğrenme, kayıp fonksiyonunu küçültecek biçimde ağırlıkları ayarlamaktır; bunun temel aracı geri yayılım ve gradyan inişidir.
 
 - [🖼️ Sunum](/files/ai_courses/sunumlar/Bolum_04_Yapay_Sinir_Aglari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_04_Yapay_Sinir_Aglari.pdf) · [📖 Ders notu](/files/ai_courses/notlar/Bolum_04_Yapay_Sinir_Aglari_Ders_Notu.html)
+- 🕹️ **Simülatörler:** [Öğrenen Arabalar](/files/ai_courses/sunumlar/Bolum_10_Ogrenen_Arabalar_Simulatoru.html)
 
 ### Bölüm 5: Derin Öğrenme
 
@@ -105,6 +106,7 @@ Bu bölümde rehberin amacı, yapay zekâ, makine öğrenmesi, yapay sinir ağla
 *Türev yokken ya da arama uzayı çok büyükken iyi bir çözüm nasıl bulunur?* Evrimsel ve metasezgisel optimizasyon, türevi olmayan ya da arama uzayı çok büyük problemlerde iyi bir çözümü deneme, seçme ve değiştirme döngüsüyle arar. Doğal seçilim, metal tavlama ya da karınca kolonisi gibi süreçlerden esinlenen bu yöntemler en iyi çözümü garanti etmez ama kısa sürede iyi bir çözüm verir.
 
 - [🖼️ Sunum](/files/ai_courses/sunumlar/Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon.pdf) · [📖 Ders notu](/files/ai_courses/notlar/Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon_Ders_Notu.html)
+- 🕹️ **Simülatörler:** [Öğrenen Arabalar](/files/ai_courses/sunumlar/Bolum_10_Ogrenen_Arabalar_Simulatoru.html)
 
 ### Bölüm 11: Uzman Sistemler ve Bilgi Temsili
 
@@ -354,6 +356,7 @@ This chapter sets out the purpose of the guide, how artificial intelligence, mac
 *How do networks of simple units learn by adjusting their weights?* Artificial neural networks are models built by connecting, in layers, simple units that take a weighted sum and pass it through an activation function. Learning means adjusting the weights so as to reduce a loss function; the main tools for this are backpropagation and gradient descent.
 
 - [🖼️ Slides](/files/ai_courses/slides/Chapter_04_Neural_Networks.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_04_Neural_Networks.pdf) · [📖 Notes](/files/ai_courses/notes/Chapter_04_Neural_Networks_Lecture_Notes.html)
+- 🕹️ **Simulators:** [Learning Cars](/files/ai_courses/slides/Chapter_10_Learning_Cars_Simulator.html)
 
 ### Chapter 5: Deep Learning
 
@@ -394,6 +397,7 @@ This chapter sets out the purpose of the guide, how artificial intelligence, mac
 *How do we find a good solution when there is no gradient or the search space is huge?* Evolutionary and metaheuristic optimization searches for a good solution to problems without derivatives or with huge search spaces through a loop of trying, selecting and varying. Inspired by processes such as natural selection, annealing of metals or ant colonies, these methods do not guarantee the optimum but find a good solution quickly.
 
 - [🖼️ Slides](/files/ai_courses/slides/Chapter_10_Evolutionary_and_Metaheuristic_Optimization.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_10_Evolutionary_and_Metaheuristic_Optimization.pdf) · [📖 Notes](/files/ai_courses/notes/Chapter_10_Evolutionary_and_Metaheuristic_Optimization_Lecture_Notes.html)
+- 🕹️ **Simulators:** [Learning Cars](/files/ai_courses/slides/Chapter_10_Learning_Cars_Simulator.html)
 
 ### Chapter 11: Expert Systems and Knowledge Representation
 

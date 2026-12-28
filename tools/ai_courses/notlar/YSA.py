@@ -160,6 +160,9 @@ NOT = dict(
             'katmanın δ değerini bul, ağırlığın gradyanını "kendi girdisi × kendi δ değeri" olarak yaz, sonra '
             'gradyan inişiyle güncelle. Gradyanı sayısal türevle denetlemek, kendi yazdığın bir geri yayılım '
             'kodunu sınamanın en güvenilir yoludur.',
+            'Ağırlıkları ayarlamanın tek yolu bu değildir. <a href="Bolum_10_Ogrenen_Arabalar_Simulatoru.html">Öğrenen Arabalar simülatöründe</a> küçük '
+            'bir ağın ağırlıklarını türev kullanmayan bir genetik algoritma bulur. Doğru cevabın bilinmediği, yalnız '
+            'sonucun puanlanabildiği yerlerde bu yol işe yarar.',
             ('hata', '<p>Bütün ağırlıkları aynı değerle (örneğin sıfırla) başlatmak. Aynı katmandaki birimler aynı '
              'girdileri aynı ağırlıklarla görür; bu yüzden aynı çıkışı üretir ve aynı gradyanı alır. Güncellemeden sonra '
              'da birbirinin kopyası kalırlar, katmanın kaç birimi olursa olsun tek birim gibi davranır. Simetriyi '

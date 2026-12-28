@@ -1,0 +1,205 @@
+---
+layout: without-sidebar
+title: "Öğrenen Arabalar Simülatörü"
+permalink: /files/ai_courses/sunumlar/Bolum_10_Ogrenen_Arabalar_Simulatoru.html
+excerpt: "Yirmi oyuncak arabayı küçük sinir ağları sürer. Genetik algoritma nesilden nesile daha iyi sürücüler bulur; kendi pistini çiz, mutasyonu değiştir, izle."
+lang: tr
+seo_title: "Öğrenen Arabalar: Genetik Algoritma ve Sinir Ağı Simülatörü"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/yapay-zeka-ve-veri-dersleri-rehberi.jpg
+hreflang:
+  tr: /files/ai_courses/sunumlar/Bolum_10_Ogrenen_Arabalar_Simulatoru.html
+  en: /files/ai_courses/slides/Chapter_10_Learning_Cars_Simulator.html
+resource: "Interactive simulation"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../../data_structures/slides/deck/oyun.css">
+<link rel="stylesheet" href="../../data_structures/slides/deck/sim-dar.css" media="(max-width: 640px)">
+<link rel="stylesheet" href="../slides/deck/arabalar.css">
+<style>
+/* 800x600 agt-oyun sahnesi: ortak simülatör denetimleri */
+.ds-sim.agt-oyun { font-size: 15px; }
+.ds-sim .ds-sim__body { display: flex; flex-direction: column; gap: 8px; line-height: 1.3; }
+.ds-sim .ds-sim__root { flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
+.ds-sim .ds-sim__body button {
+  height: 34px;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.ds-sim .ds-sim__body button.is-danger {
+  border-color: color-mix(in srgb, var(--ds-bad) 55%, var(--ds-border));
+  color: var(--ds-bad);
+}
+.ds-sim .ds-sim__body input,
+.ds-sim .ds-sim__body select {
+  height: 34px;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 8px;
+  font-size: 14px;
+  box-shadow: none;
+}
+.ds-sim .ds-sim__body input[type="checkbox"],
+.ds-sim .ds-sim__body input[type="radio"] { width: auto; height: auto; padding: 0; }
+.ds-sim .ds-sim__body input[type="range"] { padding: 0; border: 0; background: none; }
+.ds-sim .ds-sim__body label {
+  margin: 0 !important;
+  padding: 0;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ds-sim .ds-sim__panel {
+  min-height: 0;
+  border: 1.5px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-bg);
+}
+.ds-sim .ds-sim__status {
+  margin: 0;
+  padding: 6px 10px;
+  border: 1.5px solid var(--ds-border);
+  border-radius: 10px;
+  background: var(--ds-surface-strong);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ds-sim .ds-sim__status.is-ok { color: var(--ds-good); }
+.ds-sim .ds-sim__status.is-bad { color: var(--ds-bad); }
+.ds-sim .ds-sim__caption {
+  margin: 0 0 4px;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+</style>
+
+<div class="ds-sim agt-oyun agt-oyun--stage" id="ds-sim" lang="tr">
+  <header class="agt-oyun__head">
+    <div class="agt-oyun__titles"><p class="agt-oyun__kicker">Bölüm 10 · Simülasyon</p><h1>Öğrenen Arabalar Simülatörü</h1></div>
+    <button type="button" class="agt-oyun__help" aria-controls="yz-cars-help" aria-label="Bu simülatör hakkında">?</button>
+    <a class="agt-oyun__back" href="Bolum_10_Evrimsel_ve_Metasezgisel_Optimizasyon.html">← Bölüm 10</a>
+  </header>
+
+  <div class="agt-oyun__body ds-sim__body">
+    <div class="ds-sim__root yz-cars" id="yz-cars">
+      <div class="yz-cars__panel">
+        <div class="yz-cars__group" role="group" aria-label="Pist">
+          <button type="button" data-track="oval">Oval</button>
+          <button type="button" data-track="bean">Fasulye</button>
+          <button type="button" data-track="twist">Dolambaç</button>
+          <button type="button" id="yz-cars-draw">Pist çiz</button>
+        </div>
+        <div class="yz-cars__group" role="group" aria-label="Hız">
+          <button type="button" data-speed="1">1×</button>
+          <button type="button" data-speed="4">4×</button>
+          <button type="button" data-speed="16">16×</button>
+        </div>
+      </div>
+
+      <div class="yz-cars__main">
+        <div class="yz-cars__left">
+          <div class="yz-cars__road ds-sim__panel"><canvas id="yz-cars-road" tabindex="0" role="img"></canvas></div>
+          <div class="yz-cars__group">
+            <button class="is-primary" id="yz-cars-go" type="button">Başlat</button>
+            <button id="yz-cars-skip" type="button">Nesli atla</button>
+            <button id="yz-cars-new" type="button">Yeniden başla</button>
+            <button id="yz-cars-test" type="button">Başka pistte dene</button>
+            <button id="yz-cars-back" type="button" hidden>Eğitime dön</button>
+          </div>
+          <p id="yz-cars-status" class="ds-sim__status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="yz-cars__right">
+          <div class="yz-cars__side">
+            <div class="yz-cars__box yz-cars__net ds-sim__panel"><p class="ds-sim__caption">Öndeki arabanın ağı</p><canvas id="yz-cars-net" role="img" aria-label="Öndeki arabanın ağı"></canvas></div>
+            <div class="yz-cars__box yz-cars__chart ds-sim__panel"><p class="ds-sim__caption">Nesil başına uygunluk</p><canvas id="yz-cars-chart" role="img"></canvas><p class="yz-cars__key"><span>en iyi</span><span>ortalama</span></p></div>
+          </div>
+          <div class="yz-cars__low">
+            <dl class="yz-cars__stats">
+              <div><dt>Nesil</dt><dd id="yz-cars-gen">1</dd></div>
+              <div><dt>Yolda</dt><dd id="yz-cars-on"></dd></div>
+              <div><dt>En uzağa giden</dt><dd id="yz-cars-top"></dd></div>
+              <div><dt>İlk tam tur</dt><dd id="yz-cars-first">–</dd></div>
+            </dl>
+            <div class="yz-cars__knobs">
+              <div><label for="yz-cars-rate">Mutasyon <output id="yz-cars-rate-out" for="yz-cars-rate"></output></label><input type="range" id="yz-cars-rate" min="0" max="100" step="5" value="20"></div>
+              <div><label for="yz-cars-pop">Popülasyon <output id="yz-cars-pop-out" for="yz-cars-pop"></output></label><input type="range" id="yz-cars-pop" min="6" max="40" step="2" value="20"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="agt-oyun__dialog" id="yz-cars-help">
+    <button type="button" class="agt-oyun__close">Kapat</button>
+    <h2>Öğrenen Arabalar</h2>
+    <p>Her arabayı kendi küçük sinir ağı sürer. Ağırlıklar başta rastgeledir, bu yüzden ilk nesil çoğunlukla duvara çarpar. En uzağa gidenlerin ağırlıklarından yeni bir nesil üretilir ve bu döngü sürer. Arabalara yolu kimse tarif etmez.</p>
+    <h3>Kendin dene</h3>
+    <ul>
+      <li><b>Başlat</b>'a bas ve ilk birkaç nesli 1× hızda izle. Beklemek istemezsen hızı 16× yap ya da <b>Nesli atla</b>'ya bas.</li>
+      <li>Oval pistte eğitilen arabayı <b>Başka pistte dene</b>. Sonra aynısını Dolambaç'ta eğitilen arabayla yap. Neden farklı?
+        <details><summary>Cevap</summary><p>Oval'de hep sağa dönülür; araba sola dönmeyi öğrenmeye gerek duymaz. İlk tam turdan sonra 20 nesil daha eğittiğimiz arabalarda sonuç şöyleydi: Oval'de eğitilen 100 arabanın yalnız 3'ü Fasulye'de bir tur atabildi, Dolambaç'ta hiçbiri atamadı. Dolambaç'ta turu tamamlayan 38 arabanın hepsi öteki iki pistte de tur attı.</p></details></li>
+      <li>Mutasyon oranını 0 yap ve yeniden başla. Ne değişir?
+        <details><summary>Cevap</summary><p>Yeni nesiller yalnız ilk 20 arabanın ağırlıklarını karıştırır, yeni bir değer hiç doğmaz. Fasulye'de 30 denemenin 7'sinde araba 60 nesilde bile bir tur atamadı. Oran %20 iken 100 denemenin hepsinde en geç 23. nesilde ilk tur geldi. Oran %100 iken de 40 denemenin hepsinde tur geldi: mutasyon burada bir ağırlığı silmez, yalnız biraz oynatır ve en iyi iki araba hiç değişmez.</p></details></li>
+      <li><b>Pist çiz</b>'e basıp kendi yolunu çiz. Araba çizdiğin yönde gider.</li>
+    </ul>
+    <h3>Araba ne görür, neye karar verir?</h3>
+    <p>Beş ışın, yolun kenarına olan uzaklığı ölçer; altıncı girdi arabanın hızıdır. Arada 6 nöronluk bir gizli katman, sonda iki çıktı vardır: direksiyon ile gaz ya da fren. Her nöronun bir de yanlılığı olduğundan ağ 56 sayıdan oluşur. Çizimde mavi bağlantı artı, kırmızı bağlantı eksi ağırlıktır; kalınlık büyüklüğü, dairenin rengi o andaki değeri gösterir. Yanlılıklar çizilmez.</p>
+    <h3>Bir nesilden ötekine</h3>
+    <ol>
+      <li><b>Uygunluk:</b> arabanın gittiği tur sayısı. İki turu tamamlayan araba durur ve ne kadar erken bitirdiyse o kadar ek puan alır, en çok 1. Duvara çarpan, 2,5 saniye ilerlemeyen ya da 45 saniyeyi dolduran arabanın denemesi biter.</li>
+      <li><b>Seçilim:</b> en iyi iki araba olduğu gibi kalır. Öteki ebeveynler, rastgele üç arabanın en iyisi alınarak seçilir.</li>
+      <li><b>Çaprazlama:</b> çocuk her ağırlığı iki ebeveynin birinden alır.</li>
+      <li><b>Mutasyon:</b> her ağırlık, kaydırıcıdaki olasılıkla küçük bir rastgele sayı kadar değişir.</li>
+    </ol>
+    <h3>Ne kadar sürer?</h3>
+    <table>
+      <thead><tr><th>Pist</th><th>İlk tam tur (ortanca)</th><th>1× hızda</th></tr></thead>
+      <tbody>
+        <tr><td>Oval</td><td>2. nesil</td><td>yarım dakika</td></tr>
+        <tr><td>Fasulye</td><td>6. nesil</td><td>1 dakika</td></tr>
+        <tr><td>Dolambaç</td><td>26. nesil</td><td>5–6 dakika</td></tr>
+      </tbody>
+    </table>
+    <p>Sayılar 20 araba ve %20 mutasyonla, Oval ile Fasulye'de 100, Dolambaç'ta 40 denemeden. Dolambaç'ta iki denemede 60 nesil yetmedi. Şans işin içinde olduğundan seninki daha kısa ya da daha uzun sürebilir.</p>
+    <h3>Bu, geri yayılım değildir</h3>
+    <p>Geri yayılımda ağın çıktısı doğru cevapla karşılaştırılır ve türev, her ağırlığın ne yöne değişeceğini söyler. Burada doğru cevap da türev de yok: arabanın ne kadar iyi gittiği yalnız denemenin sonunda, tek bir sayı olarak belli olur. Genetik algoritma ağırlıkları dener, işe yarayanı tutar. Doğru cevaplar elde varsa ve ağ büyükse geri yayılım çok daha hızlıdır.</p>
+  </dialog>
+</div>
+
+<script src="../slides/deck/arabalar.js"></script>
+<script src="../../data_structures/slides/deck/oyun.js"></script>

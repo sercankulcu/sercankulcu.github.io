@@ -72,6 +72,8 @@ NOT = dict(
             'is a <em>permutation</em>, and one-point crossover would repeat stops, so special order-preserving operators '
             'are needed. In continuous problems a solution is a real vector, and mutation adds Gaussian noise. The same '
             'skeleton works in every case; only the representation and the operators change.',
+            'It can even search for the weights of a neural network. In the <a href="Chapter_10_Learning_Cars_Simulator.html">Learning Cars '
+            'Simulator</a>, a solution is a list of 56 weights and its fitness is how many laps the car covers.',
             ('hata', '<p>Choosing a high mutation rate on the theory that more exploration is always better. For a string of length '
              '<span class="m">L</span> a common starting rate is <span class="m">1/L</span>: on average one bit changes per '
              'string. At a rate of 0.5 every bit is decided by a coin toss, children lose any resemblance to their parents, '

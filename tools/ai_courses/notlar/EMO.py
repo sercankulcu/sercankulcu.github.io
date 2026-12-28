@@ -70,6 +70,8 @@ NOT = dict(
             'çaprazlama durakları tekrarlatır, bu yüzden sıra koruyan özel işleçler gerekir. Sürekli problemlerde çözüm '
             'gerçel vektördür ve mutasyon bir Gauss gürültüsü eklemektir. Aynı iskelet, gösterim ve işleçler '
             'değişerek hepsinde çalışır.',
+            'Aynı iskelet bir sinir ağının ağırlıklarını da arayabilir. <a href="Bolum_10_Ogrenen_Arabalar_Simulatoru.html">Öğrenen Arabalar '
+            'simülatöründe</a> her çözüm 56 ağırlıktır, uygunluk ise arabanın pistte gittiği tur sayısıdır.',
             ('hata', '<p>Mutasyon oranını "daha çok keşif, daha iyi" diye büyük seçmek. Dizi uzunluğu '
              '<span class="m">L</span> ise yaygın başlangıç oranı <span class="m">1/L</span>\'dir: dizi başına ortalama bir '
              'bit değişir. Oran 0,5\'e çıkarsa her bit yazı tura gibi çevrilir ve çözümler ebeveynleriyle ilgisini yitirir; '

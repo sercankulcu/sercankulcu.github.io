@@ -1,0 +1,205 @@
+---
+layout: without-sidebar
+title: "Learning Cars Simulator"
+permalink: /files/ai_courses/slides/Chapter_10_Learning_Cars_Simulator.html
+excerpt: "Twenty toy cars, each driven by a tiny neural network. Watch a genetic algorithm breed better drivers, draw your own track and change the mutation rate."
+lang: en
+seo_title: "Learning Cars: Genetic Algorithm and Neural Network Simulator"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/guide-to-ai-and-data-courses.jpg
+hreflang:
+  tr: /files/ai_courses/sunumlar/Bolum_10_Ogrenen_Arabalar_Simulatoru.html
+  en: /files/ai_courses/slides/Chapter_10_Learning_Cars_Simulator.html
+resource: "Interactive simulation"
+course:
+  name: "Guide to AI and Data Courses"
+  url: "/teaching/ai-courses/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../../data_structures/slides/deck/oyun.css">
+<link rel="stylesheet" href="../../data_structures/slides/deck/sim-dar.css" media="(max-width: 640px)">
+<link rel="stylesheet" href="deck/arabalar.css">
+<style>
+/* 800x600 agt-oyun sahnesi: ortak simülatör denetimleri */
+.ds-sim.agt-oyun { font-size: 15px; }
+.ds-sim .ds-sim__body { display: flex; flex-direction: column; gap: 8px; line-height: 1.3; }
+.ds-sim .ds-sim__root { flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
+.ds-sim .ds-sim__body button {
+  height: 34px;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.ds-sim .ds-sim__body button.is-danger {
+  border-color: color-mix(in srgb, var(--ds-bad) 55%, var(--ds-border));
+  color: var(--ds-bad);
+}
+.ds-sim .ds-sim__body input,
+.ds-sim .ds-sim__body select {
+  height: 34px;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 8px;
+  font-size: 14px;
+  box-shadow: none;
+}
+.ds-sim .ds-sim__body input[type="checkbox"],
+.ds-sim .ds-sim__body input[type="radio"] { width: auto; height: auto; padding: 0; }
+.ds-sim .ds-sim__body input[type="range"] { padding: 0; border: 0; background: none; }
+.ds-sim .ds-sim__body label {
+  margin: 0 !important;
+  padding: 0;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ds-sim .ds-sim__panel {
+  min-height: 0;
+  border: 1.5px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-bg);
+}
+.ds-sim .ds-sim__status {
+  margin: 0;
+  padding: 6px 10px;
+  border: 1.5px solid var(--ds-border);
+  border-radius: 10px;
+  background: var(--ds-surface-strong);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ds-sim .ds-sim__status.is-ok { color: var(--ds-good); }
+.ds-sim .ds-sim__status.is-bad { color: var(--ds-bad); }
+.ds-sim .ds-sim__caption {
+  margin: 0 0 4px;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+</style>
+
+<div class="ds-sim agt-oyun agt-oyun--stage" id="ds-sim" lang="en">
+  <header class="agt-oyun__head">
+    <div class="agt-oyun__titles"><p class="agt-oyun__kicker">Chapter 10 · Simulation</p><h1>Learning Cars Simulator</h1></div>
+    <button type="button" class="agt-oyun__help" aria-controls="yz-cars-help" aria-label="About this simulator">?</button>
+    <a class="agt-oyun__back" href="Chapter_10_Evolutionary_and_Metaheuristic_Optimization.html">← Chapter 10</a>
+  </header>
+
+  <div class="agt-oyun__body ds-sim__body">
+    <div class="ds-sim__root yz-cars" id="yz-cars">
+      <div class="yz-cars__panel">
+        <div class="yz-cars__group" role="group" aria-label="Track">
+          <button type="button" data-track="oval">Oval</button>
+          <button type="button" data-track="bean">Bean</button>
+          <button type="button" data-track="twist">Twisty</button>
+          <button type="button" id="yz-cars-draw">Draw a track</button>
+        </div>
+        <div class="yz-cars__group" role="group" aria-label="Speed">
+          <button type="button" data-speed="1">1×</button>
+          <button type="button" data-speed="4">4×</button>
+          <button type="button" data-speed="16">16×</button>
+        </div>
+      </div>
+
+      <div class="yz-cars__main">
+        <div class="yz-cars__left">
+          <div class="yz-cars__road ds-sim__panel"><canvas id="yz-cars-road" tabindex="0" role="img"></canvas></div>
+          <div class="yz-cars__group">
+            <button class="is-primary" id="yz-cars-go" type="button">Start</button>
+            <button id="yz-cars-skip" type="button">Skip a generation</button>
+            <button id="yz-cars-new" type="button">Start over</button>
+            <button id="yz-cars-test" type="button">Try another track</button>
+            <button id="yz-cars-back" type="button" hidden>Back to training</button>
+          </div>
+          <p id="yz-cars-status" class="ds-sim__status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="yz-cars__right">
+          <div class="yz-cars__side">
+            <div class="yz-cars__box yz-cars__net ds-sim__panel"><p class="ds-sim__caption">The leading car's network</p><canvas id="yz-cars-net" role="img" aria-label="The leading car's network"></canvas></div>
+            <div class="yz-cars__box yz-cars__chart ds-sim__panel"><p class="ds-sim__caption">Fitness per generation</p><canvas id="yz-cars-chart" role="img"></canvas><p class="yz-cars__key"><span>best</span><span>average</span></p></div>
+          </div>
+          <div class="yz-cars__low">
+            <dl class="yz-cars__stats">
+              <div><dt>Generation</dt><dd id="yz-cars-gen">1</dd></div>
+              <div><dt>On the road</dt><dd id="yz-cars-on"></dd></div>
+              <div><dt>Farthest</dt><dd id="yz-cars-top"></dd></div>
+              <div><dt>First full lap</dt><dd id="yz-cars-first">–</dd></div>
+            </dl>
+            <div class="yz-cars__knobs">
+              <div><label for="yz-cars-rate">Mutation <output id="yz-cars-rate-out" for="yz-cars-rate"></output></label><input type="range" id="yz-cars-rate" min="0" max="100" step="5" value="20"></div>
+              <div><label for="yz-cars-pop">Population <output id="yz-cars-pop-out" for="yz-cars-pop"></output></label><input type="range" id="yz-cars-pop" min="6" max="40" step="2" value="20"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="agt-oyun__dialog" id="yz-cars-help">
+    <button type="button" class="agt-oyun__close">Close</button>
+    <h2>Learning Cars</h2>
+    <p>Every car has its own tiny neural network at the wheel. The weights start out random, so most of the first generation ends up in the wall. The cars that got farthest pass their weights on to the next generation, and the cycle repeats. Nobody ever tells them where the road goes.</p>
+    <h3>Things to try</h3>
+    <ul>
+      <li>Press <b>Start</b> and watch the first few generations at 1×. In a hurry? Go to 16× or press <b>Skip a generation</b>.</li>
+      <li>Train on Oval, then press <b>Try another track</b>. Now do the same after training on Twisty. Why the difference?
+        <details><summary>Answer</summary><p>Every bend on Oval turns right, so a car there never needs to learn left. We trained cars for 20 more generations after their first full lap. Of 100 trained on Oval, just 3 could lap Bean and none could lap Twisty. All 38 that had lapped Twisty could also lap the other two.</p></details></li>
+      <li>Set the mutation rate to 0 and start over. What changes?
+        <details><summary>Answer</summary><p>New generations can only reshuffle the weights of the first 20 cars; no new value ever appears. On Bean, 7 runs out of 30 still had no full lap after 60 generations. At 20% mutation, all 100 runs had one by generation 23. Even at 100%, all 40 runs got there: a mutation here nudges a weight rather than replacing it, and the best two cars are never touched.</p></details></li>
+      <li>Press <b>Draw a track</b> and make your own. The cars go round in the direction you drew it.</li>
+    </ul>
+    <h3>What a car sees and decides</h3>
+    <p>Five rays measure the distance to the edge of the road, and the sixth input is the car's own speed. A hidden layer of 6 neurons follows, then two outputs: steering, and gas or brake. With one bias per neuron, that makes 56 numbers. In the picture, blue links are positive weights and red ones negative; thicker means larger, and the color of a circle shows its value right now. Biases are not drawn.</p>
+    <h3>From one generation to the next</h3>
+    <ol>
+      <li><b>Fitness:</b> how many laps the car covered. A car that completes two laps stops there and earns up to 1 extra point, more the sooner it finished. A run also ends when the car hits the edge, makes no progress for 2.5 seconds or reaches 45 seconds.</li>
+      <li><b>Selection:</b> the best two cars survive unchanged. Each other parent is the best of three cars picked at random.</li>
+      <li><b>Crossover:</b> a child takes each weight from one parent or the other.</li>
+      <li><b>Mutation:</b> each weight is nudged by a small random amount, with the probability set by the slider.</li>
+    </ol>
+    <h3>How long it takes</h3>
+    <table>
+      <thead><tr><th>Track</th><th>First full lap (median)</th><th>At 1× speed</th></tr></thead>
+      <tbody>
+        <tr><td>Oval</td><td>generation 2</td><td>half a minute</td></tr>
+        <tr><td>Bean</td><td>generation 6</td><td>1 minute</td></tr>
+        <tr><td>Twisty</td><td>generation 26</td><td>5–6 minutes</td></tr>
+      </tbody>
+    </table>
+    <p>Measured with 20 cars and 20% mutation over 100 runs on Oval and Bean and 40 on Twisty, where two runs needed more than 60 generations. Luck plays a part, so yours may be quicker or slower.</p>
+    <h3>This is not backpropagation</h3>
+    <p>Backpropagation compares the network's output with the right answer, and the derivative tells each weight which way to move. Here there is no right answer and no derivative: a car finds out how well it did only at the end, as a single number. The genetic algorithm tries weights and keeps what works. When the right answers are known and the network is large, backpropagation is far faster.</p>
+  </dialog>
+</div>
+
+<script src="deck/arabalar.js"></script>
+<script src="../../data_structures/slides/deck/oyun.js"></script>

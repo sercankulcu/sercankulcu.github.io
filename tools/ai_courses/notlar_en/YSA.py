@@ -162,6 +162,9 @@ NOT = dict(
             'pass; starting from the output, compute each layer\'s δ; write the gradient of each weight as "its own input × the '
             'δ of its unit"; and then update the weights by gradient descent. Comparing the gradient with a numerical derivative is the most '
             'reliable way to test a backpropagation routine you have written yourself.',
+            'Gradients are not the only way to set the weights. In the <a href="Chapter_10_Learning_Cars_Simulator.html">Learning Cars Simulator</a>, a genetic '
+            'algorithm finds them for a small network without any derivatives. That helps when nobody knows the right '
+            'answer and only the final result can be scored.',
             ('hata', '<p>Initializing all the weights to the same value (zero, for example). Units in the same layer then see the '
              'same inputs through the same weights, so they produce the same output and receive the same gradient. After the '
              'update they are still identical, and the layer behaves like a single unit no matter how many units '
