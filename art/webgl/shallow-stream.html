@@ -220,7 +220,6 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { mount } from "/assets/js/gl-player.js";
 
 /* No single pixel may be bright enough to flood the bloom. */
@@ -572,7 +571,7 @@ var skyFrag = "uniform sampler2D uNoise; varying vec3 vD;\n" + [
   "}"
 ].join("\n");
 var skyMat = new THREE.ShaderMaterial({ uniforms: { uNoise: { value: noiseTex } }, vertexShader: "varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: skyFrag, side: THREE.BackSide, depthWrite: false });
-var sky = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 20), skyMat); sky.renderOrder = -1; scene.add(sky);
+var sky = new THREE.Mesh(new THREE.SphereGeometry(40, 32, 20), skyMat); sky.renderOrder = 2; scene.add(sky);
 (function () {
   var pm = new THREE.PMREMGenerator(renderer), s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.SphereGeometry(40, 32, 20), skyMat));
   scene.environment = pm.fromScene(s, 0.02, 0.5, 100).texture; scene.environmentIntensity = 0.62;
@@ -634,7 +633,7 @@ var floorBump = canvasTex(1024, 1024, function (g) {
   "diffuseColor.rgb = mix(diffuseColor.rgb, mo, ea);"
 ].join("\n")).replace("#include \x3cclipping_planes_pars_fragment>", "#include \x3cclipping_planes_pars_fragment>\nfloat bmpK;").replace("#include \x3cnormal_fragment_maps>", "normal = perturbNormalArb(-vViewPosition, normal, dHdxy_fwd() * bmpK, faceDirection);");
   });
-  var f = new THREE.Mesh(g, m); f.receiveShadow = true; f.frustumCulled = false; scene.add(f);
+  var f = new THREE.Mesh(g, m); f.renderOrder = 1; f.receiveShadow = true; f.frustumCulled = false; scene.add(f);
 })();
 (function () {
   var g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position, i;
@@ -1101,17 +1100,20 @@ function mirror() {
 }
 
 /* ---------- Picture ---------- */
-var rt = new THREE.WebGLRenderTarget(64, 36, { type: THREE.HalfFloatType, samples: 4 });
+var rt = new THREE.WebGLRenderTarget(64, 36, { type: THREE.HalfFloatType, samples: 2 });
 var composer = new EffectComposer(renderer, rt);
 composer.addPass(new RenderPass(scene, camera));
 var bloom = new UnrealBloomPass(new THREE.Vector2(64, 36), 0.20, 0.55, 1.15); composer.addPass(bloom);
 var bloomSize = bloom.setSize.bind(bloom); bloom.setSize = function (w, h) { bloomSize(Math.ceil(w / 2), Math.ceil(h / 2)); };
-composer.addPass(new ShaderPass({
-  uniforms: { tDiffuse: { value: null } },
+/* Glow, colour and output in one step: the glow is not blended back into the multi-sample picture first. */
+var glowQuad = bloom.fsQuad, glowDraw = glowQuad.render.bind(glowQuad);
+glowQuad.render = function (r) { if (glowQuad.material !== bloom.blendMaterial) glowDraw(r); };
+var last = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uGlow: { value: bloom.renderTargetsHorizontal[0].texture } },
   vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader: "uniform sampler2D tDiffuse; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); vec2 q = (vUv - 0.5) * vec2(1.0, 0.85); c.rgb *= 1.04 - 0.80 * dot(q, q); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); c.rgb = max(mix(vec3(l), c.rgb, 1.05), 0.0); gl_FragColor = c; }"
-}));
-composer.addPass(new OutputPass());
+  fragmentShader: "uniform sampler2D tDiffuse; uniform sampler2D uGlow; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); c.rgb += texture2D(uGlow, vUv).rgb; vec2 q = (vUv - 0.5) * vec2(1.0, 0.85); c.rgb *= 1.04 - 0.80 * dot(q, q); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); c.rgb = max(mix(vec3(l), c.rgb, 1.05), 0.0); gl_FragColor = vec4(c.rgb, 1.0);\n#include \x3ctonemapping_fragment>\n#include \x3ccolorspace_fragment>\n}"
+});
+last.needsSwap = false; composer.addPass(last);
 var MAXPX = 1.3e6;
 
 /* ---------- One moment of the loop ---------- */
