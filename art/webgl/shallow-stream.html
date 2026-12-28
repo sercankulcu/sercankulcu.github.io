@@ -1109,10 +1109,12 @@ var bloomSize = bloom.setSize.bind(bloom); bloom.setSize = function (w, h) { blo
 var glowQuad = bloom.fsQuad, glowDraw = glowQuad.render.bind(glowQuad);
 glowQuad.render = function (r) { if (glowQuad.material !== bloom.blendMaterial) glowDraw(r); };
 var last = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, uGlow: { value: bloom.renderTargetsHorizontal[0].texture } },
+  uniforms: { tDiffuse: { value: null }, uGlow: { value: null } },
   vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-  fragmentShader: "uniform sampler2D tDiffuse; uniform sampler2D uGlow; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); c.rgb += texture2D(uGlow, vUv).rgb; vec2 q = (vUv - 0.5) * vec2(1.0, 0.85); c.rgb *= 1.04 - 0.80 * dot(q, q); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); c.rgb = max(mix(vec3(l), c.rgb, 1.05), 0.0); gl_FragColor = vec4(c.rgb, 1.0);\n#include \x3ctonemapping_fragment>\n#include \x3ccolorspace_fragment>\n}"
+  fragmentShader: "uniform sampler2D tDiffuse; uniform sampler2D uGlow; varying vec2 vUv; void main() { vec4 c = texture2D(tDiffuse, vUv); vec4 g = texture2D(uGlow, vUv); c.rgb += g.rgb * g.a; vec2 q = (vUv - 0.5) * vec2(1.0, 0.85); c.rgb *= 1.04 - 0.80 * dot(q, q); float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722)); c.rgb = max(mix(vec3(l), c.rgb, 1.05), 0.0); gl_FragColor = vec4(c.rgb, 1.0);\n#include \x3ctonemapping_fragment>\n#include \x3ccolorspace_fragment>\n}"
 });
+/* Set afterwards: ShaderPass copies its uniforms and drops the picture of a render target. */
+last.uniforms.uGlow.value = bloom.renderTargetsHorizontal[0].texture;
 last.needsSwap = false; composer.addPass(last);
 var MAXPX = 1.3e6;
 

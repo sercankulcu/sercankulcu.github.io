@@ -218,7 +218,6 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { mount } from "/assets/js/gl-player.js";
 
@@ -373,7 +372,7 @@ groundMat.onBeforeCompile = function (sh) {
   }
   for (j = 0; j < nz; j++) for (i = 0; i < nx; i++) { var a = j * (nx + 1) + i, b = a + nx + 1; idx.push(a, a + 1, b, b, a + 1, b + 1); }
   var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
-  add(new THREE.Mesh(g, groundMat), false, true);
+  add(new THREE.Mesh(g, groundMat), false, true).renderOrder = 1;
 })();
 
 /* ---------- The brick: a distance field with its holes cut through and one end smashed, turned into a mesh ---------- */
@@ -598,7 +597,7 @@ function leafTex(lobed, hu, l0) {
     for (i = 0; i < 60; i++) { g.fillStyle = rnd() > 0.5 ? "rgba(178,200,90,0.5)" : "rgba(34,56,22,0.5)"; g.fillRect(145 + rnd() * 46, rnd() * 37, 4, 4); }
     var c = document.createElement("canvas"); c.width = 48; c.height = 16; var k = c.getContext("2d"); k.imageSmoothingEnabled = true; k.imageSmoothingQuality = "high"; k.drawImage(g.canvas, 0, 0, 48, 16); g.imageSmoothingEnabled = true; g.drawImage(c, 0, 0, w, h);
   });
-  var m = new THREE.Mesh(new THREE.PlaneGeometry(132, 44), new THREE.MeshBasicMaterial({ map: tx, color: new THREE.Color(1.5, 1.42, 1.3) })); m.position.set(0, 13, -47); m.rotation.y = -0.06; scene.add(m);
+  var m = new THREE.Mesh(new THREE.PlaneGeometry(132, 44), new THREE.MeshBasicMaterial({ map: tx, color: new THREE.Color(1.5, 1.42, 1.3) })); m.position.set(0, 13, -47); m.rotation.y = -0.06; m.renderOrder = 2; scene.add(m);
   var pm = new THREE.MeshStandardMaterial({ color: 0xc9c6bd, roughness: 0.45, metalness: 0.2 }), pipe = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 40, 0], [0, 20, 0], [0, 9, 0], [0.3, 5.2, 1.2], [1.6, 2.9, 4.6]].map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); })), 24, 2.5, 14), pm); pipe.position.set(-16, 0, -42); scene.add(pipe);
   var col = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 1.6, 16), pm); col.position.set(-16, 11.0, -42); scene.add(col);
 })();
@@ -884,9 +883,11 @@ function setButterfly(t) {
 }
 
 /* ---------- Finishing: a macro lens, a little glow, a warm grade ---------- */
-var rtMain = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, samples: 4 });
+var rtMain = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, samples: 2 });
 rtMain.depthTexture = new THREE.DepthTexture(16, 9); rtMain.depthTexture.type = THREE.UnsignedIntType;
 var composer = new EffectComposer(renderer, rtMain);
+/* The scene is drawn into the second target; the first only takes full-screen steps, so it needs neither samples nor depth. */
+composer.renderTarget1.samples = 0; composer.renderTarget1.depthBuffer = false; composer.renderTarget1.depthTexture = null;
 composer.addPass(new RenderPass(scene, camera));
 var lens = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, uNear: { value: 0.5 }, uFar: { value: 400 } },
@@ -910,7 +911,16 @@ composer.addPass(lens);
 var bloom = new UnrealBloomPass(new THREE.Vector2(256, 144), 0.16, 0.5, 1.2);
 var bloomSize = bloom.setSize.bind(bloom); bloom.setSize = function (w, h) { bloomSize(Math.ceil(w / 2), Math.ceil(h / 2)); };
 composer.addPass(bloom);
-composer.addPass(new OutputPass());
+/* Glow and output in one step. */
+var glowQuad = bloom.fsQuad, glowDraw = glowQuad.render.bind(glowQuad);
+glowQuad.render = function (r) { if (glowQuad.material !== bloom.blendMaterial) glowDraw(r); };
+var last = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uGlow: { value: null } },
+  vertexShader: "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: "uniform sampler2D tDiffuse; uniform sampler2D uGlow; varying vec2 vUv; void main() { vec4 g = texture2D(uGlow, vUv); gl_FragColor = vec4(texture2D(tDiffuse, vUv).rgb + g.rgb * g.a, 1.0);\n#include \x3ctonemapping_fragment>\n#include \x3ccolorspace_fragment>\n}"
+});
+/* Set afterwards: ShaderPass copies its uniforms and drops the picture of a render target. */
+last.uniforms.uGlow.value = bloom.renderTargetsHorizontal[0].texture; composer.addPass(last);
 
 var nowT = 0, LQ1 = {}, one = new THREE.Vector3(1, 1, 1), qA = new THREE.Quaternion(), AM = [], blobQ = new THREE.Matrix4(), W1 = new THREE.Vector3(), W2 = new THREE.Vector3();
 for (var am = 0; am < NA; am++) AM.push(new THREE.Matrix4());

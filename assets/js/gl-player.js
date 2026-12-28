@@ -169,15 +169,14 @@ export function mount(o) {
     })();
   }
 
-  /* WebKit (Safari, and every browser on an iPhone) can stop showing a WebGL canvas whose size changes
-     after it has been on the page: it stays blank, whatever is drawn into it. From the first such change
-     on, the scene is drawn out of sight and each frame is copied to a plain canvas in its place. */
+  /* WebKit (Safari, and every browser on an iPhone) can leave a WebGL canvas blank on the page: when its
+     size changes, or when a paused scene is drawn only once. There the scene is drawn out of sight and
+     each frame is copied to a plain canvas in its place. */
   var webkit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent);
-  var firstSize = "", pane = null, paneCtx = null;
+  var pane = null, paneCtx = null;
   function present() {
     if (!webkit) return;
     if (!pane) {
-      if (canvas.width + "x" + canvas.height === firstSize) return;
       pane = document.createElement("canvas");
       paneCtx = pane.getContext("2d");
       pane.style.cssText = canvas.style.cssText;
@@ -331,7 +330,6 @@ export function mount(o) {
   setSoundLabel();
   scrub.max = String(Math.floor(D * SCRUB_STEPS) - 1);
   resize();
-  firstSize = canvas.width + "x" + canvas.height;
   setPlaying(playing);
   show();
   warmUp(function () {
