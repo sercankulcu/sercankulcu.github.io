@@ -341,9 +341,9 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
   </a>
 
   <a class="art-card" href="/art/toyota-land-cruiser-fj40/">
-    <img src="/images/art/toyota-land-cruiser-fj40.webp" alt="A red open-topped Toyota Land Cruiser FJ40 with big white-lettered tyres and four lit lamps on its roll bar, standing in shallow water on a salt lake at dusk under a full moon, with flamingos behind it, drawn in pixels" loading="lazy" width="960" height="540">
+    <img src="/images/art/toyota-land-cruiser-fj40.webp" alt="A red open-topped Toyota Land Cruiser FJ40 with big tyres, a white and yellow stripe on its half door and four lit lamps on its roll bar, a helmeted driver at the wheel, standing in shallow water on a salt lake at dusk under a full moon, with flamingos behind it, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Toyota Land Cruiser FJ40</span>
-    <span class="art-meta">A red FJ40 with no roof and no doors stands in a finger of water on Tuz Gölü just after sunset, under a full moon. The idling engine sends rings over the lake, the roof lamps make every flamingo look up, and a line of birds crosses the pink sky · 52 colours · 48 s loop</span>
+    <span class="art-meta">A red FJ40 with no roof, half doors and a bull bar stands in a finger of water on Tuz Gölü just after sunset, under a full moon. The idling engine sends rings over the lake, the roof lamps make every flamingo look up, and the driver turns to watch a line of birds cross the pink sky · 55 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/ford-focus/">
