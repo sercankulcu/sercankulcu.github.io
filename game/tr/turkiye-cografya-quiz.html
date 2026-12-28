@@ -1321,8 +1321,23 @@ function loadStats() {
 
 function saveStats() {
   try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {}
+  statsSeen = readRawStats();
 }
 
+/* Another tab may have stored a newer record: it is taken over before anything is changed here.
+   Storage that refuses to save leaves the stored text as it was, and the numbers here stay. */
+function readRawStats() {
+  try { return localStorage.getItem(STATS_KEY); } catch (e) { return null; }
+}
+
+function syncStats() {
+  const raw = readRawStats();
+  if (raw === null || raw === statsSeen) return;
+  statsSeen = raw;
+  Object.assign(stats, loadStats());
+}
+
+let statsSeen = readRawStats();
 const stats = loadStats();
 const bestFor = cat => Number(stats.best[cat]) || 0;
 
@@ -1520,6 +1535,7 @@ function focusFirstChoice() {
 function endGame() {
   clearInterval(timerInt);
   const pct = correctCount / questions.length * 100;
+  if (!practising) syncStats();
   const previous = bestFor(roundCat);
   endInfo = { title: pct >= 90 ? "end1" : pct >= 70 ? "end2" : pct >= 50 ? "end3" : "end4",
     c: correctCount, n: questions.length, previous, isNew: !practising && score > previous, practice: practising };
@@ -1567,6 +1583,15 @@ $("share-btn").addEventListener("click", () => {
   if (!endInfo) return;
   const text = T("shareText", { s: score, c: endInfo.c, n: endInfo.n, cat: catLabel(roundCat), u: GameShare.link() });
   GameShare.share(text, $("share-note"), { copied: T("shareCopied"), failed: T("shareFailed") });
+});
+
+window.addEventListener("storage", event => {
+  if (event.key !== STATS_KEY) return;
+  syncStats();
+  $("record").textContent = String(bestFor(roundCat));
+  [...$("cats").children].forEach((btn, i) => {
+    btn.lastElementChild.textContent = bestFor(CATS[i]) ? `${T("record")} ${bestFor(CATS[i])}` : "";
+  });
 });
 
 /* A held Enter or Space on Next must not answer the following question. */

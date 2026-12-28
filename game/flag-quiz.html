@@ -1262,8 +1262,23 @@ game_genre: "Quiz"
     try {
       localStorage.setItem(STATS_KEY, JSON.stringify(stats));
     } catch (e) {}
+    statsSeen = readRawStats();
   }
 
+  /* Another tab may have stored a newer record: it is taken over before anything is changed here.
+     Storage that refuses to save leaves the stored text as it was, and the numbers here stay. */
+  function readRawStats() {
+    try { return localStorage.getItem(STATS_KEY); } catch (e) { return null; }
+  }
+
+  function syncStats() {
+    const raw = readRawStats();
+    if (raw === null || raw === statsSeen) return;
+    statsSeen = raw;
+    Object.assign(stats, loadStats());
+  }
+
+  let statsSeen = readRawStats();
   const stats = loadStats();
   let difficulty = stats.difficulty;
 
@@ -1333,6 +1348,7 @@ game_genre: "Quiz"
   /* Called with the last answer, not with the closing screen, so the round
      still counts when another difficulty is picked during the short pause after it. */
   function recordRound() {
+    syncStats();
     const previous = bestOf(difficulty);
     const isNewBest = scoreValue > previous;
     stats.played += 1;
@@ -1808,6 +1824,12 @@ game_genre: "Quiz"
 
   restart.addEventListener("click", startQuiz);
 
+  window.addEventListener("storage", event => {
+    if (event.key !== STATS_KEY) return;
+    syncStats();
+    recordView.textContent = String(bestOf(difficulty));
+  });
+
   const diffGroup = document.getElementById("flagquiz-diff");
 
   function showDifficulty() {
@@ -1824,6 +1846,7 @@ game_genre: "Quiz"
       return;
     }
     difficulty = button.dataset.diff;
+    syncStats();
     stats.difficulty = difficulty;
     saveStats();
     showDifficulty();

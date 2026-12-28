@@ -473,7 +473,7 @@ try { localStorage.getItem("_probe"); store = localStorage; }
 catch { const mem = new Map(); store = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); } }; }
 const NAME = "pz:connect-four", SOUND_KEY = NAME + ":sound", GAME_KEY = NAME + ":game", FAST_KEY = NAME + ":fastest";
 const read = k => { try { const v = JSON.parse(store.getItem(k)); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
-const write = (k, v) => { try { store.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch {} };
+const write = (k, v) => { try { store.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); return true; } catch { return false; } };
 
 const $ = id => document.getElementById("connectfour-" + id);
 const LEVELS = ["easy", "medium", "hard", "two"], STARTS = ["turns", "one", "two", "random"];
@@ -486,17 +486,37 @@ const T = (k, v) => i18n.t(k, v);
    Every level keeps its own match: score, round, who began and the columns played so far. */
 const saved = read(GAME_KEY), matches = {};
 const whole = v => Number.isInteger(v) && v >= 0 ? v : 0;
-LEVELS.forEach(l => {
-  const m = saved.matches && saved.matches[l] || {};
+function readMatch(m) {
+  m = m || {};
   const seq = Array.isArray(m.seq) && m.seq.every(c => Number.isInteger(c) && c >= 0 && c < 7) && [0, 1, 2, 3, 4, 5, 6].every(c => m.seq.filter(x => x === c).length <= 6) ? m.seq : [];
-  matches[l] = { score: [0, 1, 2].map(i => whole(m.score && m.score[i])), round: whole(m.round) || 1, starter: m.starter === 2 ? 2 : 1, seq, helped: !!m.helped };
-});
+  return { score: [0, 1, 2].map(i => whole(m.score && m.score[i])), round: whole(m.round) || 1, starter: m.starter === 2 ? 2 : 1, seq, helped: !!m.helped };
+}
+LEVELS.forEach(l => { matches[l] = readMatch(saved.matches && saved.matches[l]); });
 let level = LEVELS.includes(saved.level) ? saved.level : "medium";
 let color = saved.color === "yellow" ? "yellow" : "red";
 let starts = STARTS.includes(saved.starts) ? saved.starts : "turns";
 const fastest = read(FAST_KEY);
 let match, grid, over = false, busy = false, turnId = 0, result = null, handCol = 3;
-const save = () => write(GAME_KEY, { level, color, starts, matches });
+/* Another tab may play as well: the matches of the other levels are read again before every write.
+   When a write fails (stored is false) the ones of this page are kept. */
+let stored = true, falling = null, thinking = -1;
+const onDisk = () => read(GAME_KEY).matches || {};
+function pull(all) {
+  if (!stored) return;
+  const d = onDisk();
+  LEVELS.forEach(l => { if (d[l] && (all || l !== level)) matches[l] = readMatch(d[l]); });
+}
+/* A finished round is stored as the next one, so a reload does not bring it back. */
+const nextRound = () => ({ score: match.score, round: match.round + 1, starter: firstPlayer(match.round + 1), seq: [], helped: false });
+function save() {
+  pull();
+  stored = write(GAME_KEY, { level, color, starts, matches: Object.assign({}, matches, { [level]: over ? nextRound() : match }) });
+}
+/* Only the colour and who begins; the stored matches stay as they are. */
+function savePrefs() {
+  const d = read(GAME_KEY);
+  if (!stored || !d.matches) save(); else stored = write(GAME_KEY, Object.assign(d, { level, color, starts }));
+}
 const toMove = () => match.seq.length % 2 ? 3 - match.starter : match.starter;
 const paint = p => (level === "two" || color === "red") === (p === 1) ? "red" : "yellow";
 const isCpu = p => level !== "two" && p === 2;
@@ -642,8 +662,8 @@ function refresh() {
 }
 
 /* Puts the saved position of the chosen level on the board. */
-function show() {
-  turnId++; busy = over = false; result = null; GameEnd.close();
+function show(waiting) {
+  turnId++; busy = over = false; falling = null; result = null; GameEnd.close();
   match = matches[level];
   grid = Array(42).fill(0);
   discs.innerHTML = gone.innerHTML = lines.innerHTML = ""; $("share-note").textContent = "";
@@ -653,17 +673,24 @@ function show() {
   document.querySelectorAll("#connectfour-levels button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.level === level)));
   document.querySelectorAll(".connectfour-swatch").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.p === color)));
   $("starter").value = starts;
-  refresh(); cpuSoon();
+  refresh();
+  /* A position from another tab: the computer's answer is left to that tab first. */
+  if (waiting) takeOver(4000); else cpuSoon();
 }
-function firstPlayer() {
+function firstPlayer(round = match.round) {
   if (starts === "random") return Math.random() < .5 ? 1 : 2;
-  if (starts === "turns") return match.round % 2 ? 1 : 2;
+  if (starts === "turns") return round % 2 ? 1 : 2;
   return starts === "one" ? 1 : 2;
 }
 function newRound() {
-  const old = [...discs.children], next = over;
+  const old = [...discs.children];
+  if (over) {
+    matches[level] = nextRound(); pull(true);
+    /* This round has already begun in another tab. */
+    if (matches[level].seq.length) { show(); return; }
+    over = false;
+  }
   match = matches[level];
-  if (next) match.round++;
   match.seq = []; match.helped = false; match.starter = firstPlayer(); handCol = 3;
   save(); show();
   /* The slide under the board opens and the old discs fall out. */
@@ -681,7 +708,7 @@ function human(c) {
 }
 function drop(c) {
   const p = toMove(), r = landing(c), i = r * 7 + c, id = turnId;
-  busy = true; grid[i] = p; match.seq.push(c);
+  thinking = -1; busy = true; grid[i] = p; match.seq.push(c);
   const inner = addDisc(i, p), far = cy(r) - 46, fall = calm ? 0 : Math.round(150 * Math.sqrt(far / 100));
   moveHand(c); refresh();
   if (fall && inner.animate) inner.animate([
@@ -689,7 +716,8 @@ function drop(c) {
     { transform: "none", offset: fall / (fall + 170), easing: "cubic-bezier(.33,.67,.67,1)" },
     { transform: `translateY(${-6 - r * 2.4}px)`, offset: (fall + 80) / (fall + 170), easing: "cubic-bezier(.33,0,.67,.33)" },
     { transform: "none" }], { duration: fall + 170 });
-  setTimeout(() => { if (id === turnId) { clack(r); landed(i, p, c); } }, fall);
+  falling = () => { falling = null; clack(r); landed(i, p, c); };
+  setTimeout(() => { if (id === turnId && falling) falling(); }, fall);
 }
 function landed(i, p, c) {
   busy = false;
@@ -700,14 +728,24 @@ function landed(i, p, c) {
   else { save(); refresh(); cpuSoon(); }
 }
 function cpuSoon() {
-  if (over || !isCpu(toMove())) return;
-  const id = turnId;
+  if (over || busy || thinking === turnId || !isCpu(toMove())) return;
+  const id = thinking = turnId;
   setTimeout(() => {
     if (id !== turnId) return;
     const c = Engine.choose(grid, 2, match.starter, level);
     moveHand(c);
     setTimeout(() => { if (id === turnId) drop(c); }, calm ? 0 : 230);
   }, 260);
+}
+/* The tab that made the move may be closed: then this one answers for the computer. */
+function takeOver(ms) { const id = turnId; setTimeout(() => { if (id === turnId && !document.hidden) cpuSoon(); }, ms); }
+/* Shows what another tab has stored. Every move is saved at once, so nothing of this tab is lost. */
+function sync() {
+  if (busy) return;
+  pull();
+  const d = onDisk()[level];
+  if (over || !stored || !d || JSON.stringify(readMatch(d)) === JSON.stringify(match)) return;
+  matches[level] = readMatch(d); show(true);
 }
 function undo() {
   if (over || busy || !match.seq.length) return;
@@ -719,7 +757,7 @@ function undo() {
   save(); show(); tone(240, .07, .04);
 }
 function finish(p, won) {
-  over = true;
+  over = true; pull(); Object.assign(fastest, read(FAST_KEY));
   const n = grid.filter(v => v === p).length;
   let record = false;
   if (p) {
@@ -727,11 +765,7 @@ function finish(p, won) {
     if (level !== "two" && p === 1 && !match.helped && (!whole(fastest[level]) || n < fastest[level])) { record = true; fastest[level] = n; write(FAST_KEY, fastest); }
   } else match.score[2]++;
   result = { kind: p ? "win" : "draw", p, n };
-  const round = match.round, helped = match.helped;
-  /* On a reload the finished round is over: the next one is stored already. */
-  const keep = match.seq;
-  match.seq = []; match.round++; const now = match.starter; match.starter = firstPlayer(); match.helped = false; save();
-  match.seq = keep; match.round = round; match.starter = now; match.helped = helped;
+  save();
   won.forEach(line => {
     line.forEach(k => discs.querySelector(`[data-i="${k}"]`).classList.add("is-four"));
     const a = line[0], b = line[line.length - 1];
@@ -795,14 +829,15 @@ $("reset").addEventListener("click", () => {
 $("levels").addEventListener("click", e => {
   const b = e.target.closest("[data-level]");
   if (!b || b.dataset.level === level) return;
-  if (over) { match.round++; match.seq = []; match.helped = false; match.starter = firstPlayer(); }
-  disarm(); level = b.dataset.level; handCol = 3; show();
+  if (falling) falling();
+  if (over) matches[level] = nextRound();
+  disarm(); pull(true); level = b.dataset.level; handCol = 3; show();
   if (!match.seq.length) { match.starter = firstPlayer(); show(); }
   save();
 });
 document.querySelectorAll(".connectfour-swatch").forEach(b => b.addEventListener("click", () => {
   if (b.dataset.p === color) return;
-  color = b.dataset.p; save();
+  color = b.dataset.p; savePrefs();
   document.querySelectorAll(".connectfour-swatch").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
   discs.querySelectorAll(".connectfour-disc").forEach(g => { g.firstChild.innerHTML = discArt(paint(grid[g.dataset.i])); });
   refresh();
@@ -812,7 +847,8 @@ $("starter").addEventListener("change", () => {
   /* Nothing of yours is on the board yet: the round can simply begin again. */
   const touched = match.seq.some((_, k) => !isCpu(k % 2 ? 3 - match.starter : match.starter));
   if (!over && !touched) newRound();
-  save();
+  else if (over && !readMatch(onDisk()[level]).seq.length) save();
+  else savePrefs();
 });
 const helpDialog = $("help-dialog");
 $("help").addEventListener("click", () => helpDialog.showModal());
@@ -827,6 +863,13 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); colsEl.children[Math.max(0, Math.min(6, to))].focus({ preventScroll: true }); }
   else if (e.key === "ArrowDown" && colsEl.contains(e.target)) { e.preventDefault(); if (!e.repeat) human(from); }
 });
+
+window.addEventListener("storage", e => {
+  if (e.key === FAST_KEY) { Object.assign(fastest, read(FAST_KEY)); refresh(); }
+  else if (e.key === GAME_KEY || e.key === null) sync();
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { sync(); takeOver(1000); } });
+window.addEventListener("pageshow", e => { if (e.persisted) { sync(); takeOver(1000); } });
 
 i18n = ToolI18n.setup(I18N, () => { if (i18n) { showSound(); refresh(); } });
 showSound();

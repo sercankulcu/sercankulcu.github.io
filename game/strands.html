@@ -1250,10 +1250,24 @@ hreflang: {en: "/game/strands/", tr: "/game/tr/tema-avi/"}
     return stats.lastWinDay >= day - 1 ? stats.streak : 0;
   }
 
+  function readRaw(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  /* A puzzle left open since an earlier day must not touch what a newer day has stored.
+     A stored day later than today comes from a clock that was wrong, and does not count. */
+  function isPast(day, stored) {
+    return day < stored && stored <= dayNumber();
+  }
+
   /* Counts a finished daily puzzle once; a reload of the same day is a no-op. */
   function recordDaily(day, won, distLength, slot) {
     const stats = loadStats(distLength);
-    if (stats.lastDay === day) return stats;
+    if (stats.lastDay === day || isPast(day, stats.lastDay)) return stats;
     stats.played += 1;
     stats.lastDay = day;
     if (won) {
@@ -1718,6 +1732,8 @@ hreflang: {en: "/game/strands/", tr: "/game/tr/tema-avi/"}
     if (!slide || event.pointerId !== slide.id) return;
     const { moved } = slide;
     slide = null;
+    /* After the click that follows, which needs its tile. */
+    if (syncDue) window.setTimeout(syncDaily, 80);
     if (!moved) return;
     slid = true;
     window.setTimeout(() => { slid = false; }, 60);
@@ -1847,6 +1863,7 @@ hreflang: {en: "/game/strands/", tr: "/game/tr/tema-avi/"}
   /* Takes the marked tiles if they spell a word still to be found. A word can often be
      spelled in more than one way; any way will do while the other words still fit. */
   function takeWord() {
+    if (puzzle.words.includes(currentWord)) syncDaily();
     const word = currentWord;
     if (!puzzle.words.includes(word) || foundWords.includes(word)) return false;
 
@@ -1914,6 +1931,7 @@ hreflang: {en: "/game/strands/", tr: "/game/tr/tema-avi/"}
   }
 
   function showHint() {
+    syncDaily();
     const remaining = puzzle.words.filter(
       word => !foundWords.includes(word)
     );
@@ -1973,7 +1991,36 @@ hreflang: {en: "/game/strands/", tr: "/game/tr/tema-avi/"}
   }
 
   function saveDaily() {
+    const saved = readJSON(DAILY_KEY);
+    if (saved && isPast(today, saved.day)) return;
     writeJSON(DAILY_KEY, { day: today, found: [...foundWords], events: events.join(""), done: isDone(), placements, hint: hintWord, letters: hintLetters });
+    dailySeen = readRaw(DAILY_KEY);
+  }
+
+  /* The same puzzle was played on in another tab: go on from there. The stored text is compared
+     with what this page last saw, so storage that refuses to save never takes a move back. */
+  let dailySeen = null;
+  let syncDue = false;
+
+  function syncDaily() {
+    syncDue = false;
+    if (mode !== "daily" || isDone()) return;
+    const raw = readRaw(DAILY_KEY);
+    const saved = raw && raw !== dailySeen ? readJSON(DAILY_KEY) : null;
+    if (!saved || saved.day !== today) return;
+    if (slide) {
+      syncDue = true;
+      return;
+    }
+
+    const marked = path;
+    const focused = boardView.contains(document.activeElement) ? document.activeElement.dataset.index : "";
+    loadDaily(saved.day);
+    if (today !== saved.day || isDone()) return;
+    if (marked.length && !marked.some(cell => solvedTiles.has(cell))) setPath(marked);
+    if (!focused) return;
+    const tile = boardView.children[focused];
+    (tile.disabled ? boardView.querySelector(".strands-tile:not(:disabled)") : tile).focus({ preventScroll: true });
   }
 
   /* The seeded layout search can take a while on slow phones, so today's
@@ -2002,7 +2049,12 @@ hreflang: {en: "/game/strands/", tr: "/game/tr/tema-avi/"}
   }
 
   function startDaily() {
-    today = dayNumber();
+    loadDaily(dayNumber());
+  }
+
+  function loadDaily(day) {
+    today = day;
+    dailySeen = readRaw(DAILY_KEY);
     const chosen = PUZZLES[dailyIndex(PUZZLES.length, today, SALT)];
     const cached = cachedDailyBoard(chosen);
     if (cached) {
@@ -2021,7 +2073,8 @@ hreflang: {en: "/game/strands/", tr: "/game/tr/tema-avi/"}
       rand = mulberry32(SALT * 31 + today);
       resetRound(chosen);
       rand = Math.random;
-      writeJSON(BOARD_KEY, { day: today, theme: chosen.theme, board, placements });
+      const kept = readJSON(BOARD_KEY);
+      if (!kept || !isPast(today, kept.day)) writeJSON(BOARD_KEY, { day: today, theme: chosen.theme, board, placements });
     }
 
     const saved = readJSON(DAILY_KEY);
@@ -2154,6 +2207,10 @@ hreflang: {en: "/game/strands/", tr: "/game/tr/tema-avi/"}
       event.preventDefault();
       addFromKeyboard(letter);
     }
+  });
+
+  window.addEventListener("storage", event => {
+    if (event.key === DAILY_KEY) syncDaily();
   });
 
   i18n = ToolI18n.setup(I18N, () => {

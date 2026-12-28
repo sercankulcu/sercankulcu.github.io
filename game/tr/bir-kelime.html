@@ -1079,15 +1079,31 @@ game_genre: "Word game"
     } catch (e) {}
     return { played: 0, best: 0, bestWords: 0 };
   }
+  /* Another tab may have stored a newer record: it is taken over before anything is changed here.
+     Storage that refuses to save leaves the stored text as it was, and the numbers here stay. */
+  function readRawStats() {
+    try { return localStorage.getItem(STATS_KEY); } catch (e) { return null; }
+  }
+
+  function syncStats() {
+    const raw = readRawStats();
+    if (raw === null || raw === statsSeen) return;
+    statsSeen = raw;
+    stats = loadStats();
+  }
+
+  let statsSeen = readRawStats();
   let stats = loadStats();
   function saveStats() {
     try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {}
+    statsSeen = readRawStats();
   }
   const renderBest = () => { $("best").textContent = stats.best; };
   const wordCount = () => results.reduce((sum, r) => sum + r.words, 0);
 
   /* Called when the fifth round is over; returns true for a new best. */
   function recordGame() {
+    syncStats();
     const isBest = score > stats.best;
     stats.played++;
     if (isBest) stats.best = score;
@@ -1690,6 +1706,12 @@ game_genre: "Word game"
     if (!event.target.closest("#oneword-reset") || !window.confirm(t("confirmReset"))) return;
     stats = { played: 0, best: 0, bestWords: 0 };
     saveStats();
+    renderBest();
+  });
+
+  window.addEventListener("storage", event => {
+    if (event.key !== STATS_KEY) return;
+    syncStats();
     renderBest();
   });
 

@@ -1329,8 +1329,23 @@ game_genre: "Quiz"
     try {
       localStorage.setItem(STATS_KEY, JSON.stringify(stats));
     } catch (e) {}
+    statsSeen = readRawStats();
   }
 
+  /* Another tab may have stored a newer record: it is taken over before anything is changed here.
+     Storage that refuses to save leaves the stored text as it was, and the numbers here stay. */
+  function readRawStats() {
+    try { return localStorage.getItem(STATS_KEY); } catch (e) { return null; }
+  }
+
+  function syncStats() {
+    const raw = readRawStats();
+    if (raw === null || raw === statsSeen) return;
+    statsSeen = raw;
+    Object.assign(stats, loadStats());
+  }
+
+  let statsSeen = readRawStats();
   const stats = loadStats();
 
   /* ---- The three choices of the setup ---- */
@@ -1354,6 +1369,7 @@ game_genre: "Quiz"
       const button = event.target.closest("button");
       if (!button) return;
       picked[name] = button.dataset.value;
+      syncStats();
       stats.setup = { ...picked };
       saveStats();
       paintPicks();
@@ -1647,6 +1663,7 @@ game_genre: "Quiz"
       percentage >= 60 ? "tier60" :
       percentage >= 40 ? "tier40" :
       "tier0";
+    if (!practice) syncStats();
     const previous = bestFor(roundKey);
     const isNewBest = !practice && score > previous;
 
@@ -1755,6 +1772,13 @@ game_genre: "Quiz"
   startButton.addEventListener("click", () => startGame());
   nextButton.addEventListener("click", next);
   settingsButton.addEventListener("click", showSettings);
+
+  window.addEventListener("storage", event => {
+    if (event.key !== STATS_KEY) return;
+    syncStats();
+    paintPicks();
+    if (roundKey) $("record").textContent = String(bestFor(roundKey));
+  });
 
   /* A held Enter or Space on Next must not answer the following question. */
   game.addEventListener("keydown", event => {

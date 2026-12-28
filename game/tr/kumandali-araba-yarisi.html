@@ -198,7 +198,10 @@ function locate(T, c) {
   const s = T.S[bi];
   c.off = -Math.sin(s.a) * (c.x - s.x) + Math.cos(s.a) * (c.y - s.y);
 }
-const LEVELS = { easy: { top: .6, bend: 1.1, wait: .86 }, medium: { top: .78, bend: 1.4, wait: .92 }, hard: { top: .97, bend: 1.8, wait: .97 } };
+/* top and bend: how fast the rivals go on the straight and in a bend. They keep a place around the player:
+   from and to are that place in steps (ahead is plus) at the start and at the finish, for the best rival;
+   the others follow at even distances. lo and hi: how far they slow down or speed up for it. */
+const LEVELS = { easy: { top: .74, bend: 1.5, from: 42, to: -14, lo: .72, hi: 1.22 }, medium: { top: .86, bend: 1.8, from: 46, to: 2, lo: .78, hi: 1.14 }, hard: { top: .96, bend: 2.1, from: 50, to: 16, lo: .88, hi: 1.06 } };
 function makeRace(id, level, rnd = Math.random) {
   const T = makeTrack(id), L = LEVELS[level], cars = [], balls = [], events = [];
   /* The grid stands before the line; the player starts last. */
@@ -254,8 +257,9 @@ function makeRace(id, level, rnd = Math.random) {
     cars.forEach(o => { if (o === c) return; const dx = o.x - c.x, dy = o.y - c.y, on = dx * Math.cos(c.a) + dy * Math.sin(c.a), side = -dx * Math.sin(c.a) + dy * Math.cos(c.a); if (on > 0 && on < 95 && Math.abs(side) < 36 && (o.speed || 0) < v + 10) push += side > 0 ? -.35 : .35; });
     let bend = 0;
     for (let k = 2; k < 34; k += 2) bend = Math.max(bend, Math.abs(T.S[(c.i + k) % T.N].k) * (1 - k / 60));
-    const gap = c.go - me.go, pull = me.end ? 1 : gap > 28 ? L.wait : gap < -35 ? 1.05 : 1;
-    const want = L.top * c.skill * pull * Math.min(1, Math.sqrt(L.bend * .0021 / Math.max(bend, .0001)));
+    const part = clamp(me.go / (LAPS * T.N), 0, 1), goal = L.from + (L.to - L.from) * part - 17 * c.n;
+    const pull = me.end ? 1 : clamp(1 - (c.go - me.go - goal) * .007, L.lo, L.hi);
+    const want = Math.min(1, L.top * c.skill * pull) * Math.min(1, Math.sqrt(L.bend * .0021 / Math.max(bend, .0001)));
     const d = turnTo(c.a, Math.atan2(ty - c.y, tx - c.x));
     if (race.time > 1 && Math.abs(c.speed || 0) < 25) c.stuck += DT; else if (c.stuck < 1) c.stuck = 0;
     if (c.stuck > 1) { c.stuck += DT; if (c.stuck > 1.8) c.stuck = 0; drive(c, -clamp(d * 3, -1, 1), -1); return; }

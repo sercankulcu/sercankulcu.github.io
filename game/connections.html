@@ -1185,10 +1185,24 @@ game_genre: "Puzzle"
     return stats.lastWinDay >= day - 1 ? stats.streak : 0;
   }
 
+  function readRaw(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  /* A puzzle left open since an earlier day must not touch what a newer day has stored.
+     A stored day later than today comes from a clock that was wrong, and does not count. */
+  function isPast(day, stored) {
+    return day < stored && stored <= dayNumber();
+  }
+
   /* Counts a finished daily puzzle once; a reload of the same day is a no-op. */
   function recordDaily(day, won, distLength, slot) {
     const stats = loadStats(distLength);
-    if (stats.lastDay === day) return stats;
+    if (stats.lastDay === day || isPast(day, stats.lastDay)) return stats;
     stats.played += 1;
     stats.lastDay = day;
     if (won) {
@@ -1476,6 +1490,7 @@ game_genre: "Puzzle"
     updateActions();
 
     if (selectedIds.size === 4) {
+      window.clearTimeout(checking);
       checking = window.setTimeout(checkSelection, 120);
     }
   }
@@ -1575,6 +1590,7 @@ game_genre: "Puzzle"
 
   function checkSelection() {
     checking = 0;
+    syncDaily();
     if (ended || selectedIds.size !== 4) return;
 
     const ids = [...selectedIds];
@@ -1636,14 +1652,47 @@ game_genre: "Puzzle"
     renderAll();
   }
 
+  /* The words of every guess of the daily puzzle on the screen, as they are stored. */
+  let dailyIds = [];
+
   function saveDaily(ids) {
+    dailyIds.push(ids);
     const saved = readJSON(DAILY_KEY);
-    const list = saved && saved.day === today && saved.sig === puzzleSig() && Array.isArray(saved.guesses) ? saved.guesses : [];
-    writeJSON(DAILY_KEY, { day: today, sig: puzzleSig(), guesses: [...list, ids], done: ended, won: ended && found === 4 });
+    if (saved && isPast(today, saved.day)) return;
+    writeJSON(DAILY_KEY, { day: today, sig: puzzleSig(), guesses: dailyIds, done: ended, won: ended && found === 4 });
+    dailySeen = readRaw(DAILY_KEY);
+  }
+
+  /* The same puzzle was played on in another tab: go on from there. The stored text is compared
+     with what this page last saw, so storage that refuses to save never takes a move back. */
+  let dailySeen = null;
+
+  function syncDaily() {
+    /* A guess about to be checked comes here again by itself. */
+    if (mode !== "daily" || ended || checking) return;
+    const raw = readRaw(DAILY_KEY);
+    const saved = raw && raw !== dailySeen ? readJSON(DAILY_KEY) : null;
+    if (!saved || saved.day !== today) return;
+
+    const marked = [...selectedIds];
+    const focused = grid.contains(document.activeElement) ? document.activeElement.dataset.id : "";
+    loadDaily(saved.day);
+    if (today !== saved.day || ended) return;
+    selectedIds = new Set(marked.filter(id => remainingWords().some(item => item.id === id)));
+    renderGrid();
+    updateActions();
+    const again = focused && (grid.querySelector(`[data-id="${focused}"]`) || grid.firstElementChild);
+    if (again) again.focus({ preventScroll: true });
   }
 
   function startDaily() {
-    today = dayNumber();
+    loadDaily(dayNumber());
+  }
+
+  function loadDaily(day) {
+    today = day;
+    dailyIds = [];
+    dailySeen = readRaw(DAILY_KEY);
     const rng = mulberry32(SALT * 31 + today);
     setUp(dailyCombo(today).map(index => GROUPS[index]), items => seededShuffle(items, rng));
     solved.innerHTML = "";
@@ -1652,7 +1701,7 @@ game_genre: "Puzzle"
 
     if (saved && saved.day === today && saved.sig === puzzleSig() && Array.isArray(saved.guesses)) {
       for (const ids of saved.guesses) {
-        if (!Array.isArray(ids) || !applyGuess(ids.map(String), true)) break;
+        if (Array.isArray(ids) && applyGuess(ids.map(String), true)) dailyIds.push(ids.map(String));
       }
     }
 
@@ -1744,6 +1793,10 @@ game_genre: "Puzzle"
   help.addEventListener("click", () => helpDialog.showModal());
   helpDialog.addEventListener("click", event => {
     if (event.target === helpDialog || event.target.closest("[data-close]")) helpDialog.close();
+  });
+
+  window.addEventListener("storage", event => {
+    if (event.key === DAILY_KEY) syncDaily();
   });
 
   i18n = ToolI18n.setup(I18N, () => {

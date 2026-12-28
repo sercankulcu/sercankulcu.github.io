@@ -563,14 +563,30 @@ function loadStats() {
 
 function saveStats() {
   try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {}
+  statsSeen = readRawStats();
 }
 
+/* Another tab may have stored a newer record: it is taken over before anything is changed here.
+   Storage that refuses to save leaves the stored text as it was, and the numbers here stay. */
+function readRawStats() {
+  try { return localStorage.getItem(STATS_KEY); } catch (e) { return null; }
+}
+
+function syncStats() {
+  const raw = readRawStats();
+  if (raw === null || raw === statsSeen) return;
+  statsSeen = raw;
+  Object.assign(stats, loadStats());
+}
+
+let statsSeen = readRawStats();
 const stats = loadStats();
 let roundCat = selectedCat;
 const bestFor = cat => Number(stats.best[cat]) || 0;
 
 /* Rounds of one category are scored alike, so each category has its own record. */
 function saveRecord() {
+  syncStats();
   const previous = bestFor(roundCat);
   const isNewBest = score > previous;
   stats.played += 1;
@@ -862,6 +878,12 @@ document.getElementById("eq-share-btn").addEventListener("click", () => {
   );
 });
 document.getElementById("eq-start-btn").addEventListener("click", () => { started = true; startGame(); focusFirstChoice(); });
+
+window.addEventListener("storage", event => {
+  if (event.key !== STATS_KEY) return;
+  syncStats();
+  document.getElementById("eq-record").textContent = String(bestFor(started ? roundCat : selectedCat));
+});
 
 /* A held Enter or Space on Next must not answer the following question. */
 document.addEventListener("keydown", event => {

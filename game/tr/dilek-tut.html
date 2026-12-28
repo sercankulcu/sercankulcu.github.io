@@ -981,8 +981,9 @@ const $ = id => document.getElementById(id);
 
 let store = null;
 try { localStorage.getItem("_probe"); store = localStorage; } catch (e) { store = null; }
-const read = k => { try { return store.getItem(k); } catch (e) { return null; } };
-const write = (k, v) => { try { store.setItem(k, v); } catch (e) { } };
+const mem = {}; /* what could not be saved */
+const read = k => { if (k in mem) return mem[k]; try { return store.getItem(k); } catch (e) { return null; } };
+const write = (k, v) => { try { store.setItem(k, v); delete mem[k]; } catch (e) { mem[k] = v; } };
 function loadStats() {
   try { const s = JSON.parse(read(STORE_KEY)); if (s && typeof s.played === "number") return { played: s.played, wins: Number(s.wins) || 0 }; } catch (e) { }
   return { played: 0, wins: 0 };
@@ -1312,7 +1313,7 @@ function checkEnd(wait) {
 function undo() {
   if (!history.length || phase === "auto" || phase === "wish") return;
   /* The finished try is taken back too, so it is not counted twice. */
-  if (phase === "over") { stats.played = Math.max(0, stats.played - 1); saveStats(); renderRecord(); }
+  if (phase === "over") { stats = loadStats(); stats.played = Math.max(0, stats.played - 1); saveStats(); renderRecord(); }
   const wasOver = phase === "over";
   halt();
   g = history.pop();
@@ -1373,6 +1374,7 @@ function finish() {
   halt();
   const won = isWon(g);
   phase = "over";
+  stats = loadStats(); /* another tab may have played on */
   stats.played++;
   if (won) stats.wins++;
   saveStats(); renderRecord();

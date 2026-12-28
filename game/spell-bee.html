@@ -947,6 +947,8 @@ hreflang: {en: "/game/spell-bee/", tr: "/game/tr/kelime-petegi/"}
   function saveStats() {
     try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (e) {}
   }
+  /* Another tab may have changed the records since they were read. */
+  function readStats() { try { if (localStorage.getItem(STATS_KEY)) stats = loadStats(); } catch (e) {} }
   function hiveBest() {
     return +stats.best[puzzleKey] || 0;
   }
@@ -956,6 +958,7 @@ hreflang: {en: "/game/spell-bee/", tr: "/game/tr/kelime-petegi/"}
 
   /* Returns true the first time this game beats the record an earlier game left on the hive. */
   function recordScore() {
+    readStats();
     if (found.length === 1) stats.played++;
     if (scoreVal > hiveBest()) stats.best[puzzleKey] = scoreVal;
     if (scoreVal > stats.bestAll) stats.bestAll = scoreVal;
@@ -1101,7 +1104,41 @@ hreflang: {en: "/game/spell-bee/", tr: "/game/tr/kelime-petegi/"}
     } catch (e) { return null; }
   }
 
-  function setPuzzle(index, restored) {
+  /* Saved words are checked again, and the score is rebuilt from them. */
+  function validWords(words) {
+    const allowed = new Set([puzzle.center, ...puzzle.outer]);
+    return words.map(w => String(w)).filter((w, i, a) =>
+      a.indexOf(w) === i && w.length >= 3 && w.includes(puzzle.center) &&
+      [...w].every(ch => allowed.has(ch)) && DICTIONARY.has(w));
+  }
+  const scoreOf = words => words.reduce((sum, w) => sum + wordPoints(w), 0);
+
+  /* Adds the words found in this hive in another tab. Returns false when another hive is open there. */
+  function takeWords() {
+    const open = loadHive();
+    if (!open || finished) return true;
+    if (open.index !== lastPuzzleIndex) return false;
+    const all = validWords(open.found.concat(found));
+    if (all.length === found.length) return true;
+    found = all;
+    scoreVal = scoreOf(found);
+    scoreEl.textContent = String(scoreVal);
+    renderCount();
+    renderFound();
+    renderLevel();
+    renderState();
+    return true;
+  }
+  /* Every word is saved at once, so a hive opened in another tab can be shown here without losing one. */
+  function syncHive() {
+    if (!puzzle) return;
+    readStats();
+    if (!takeWords()) { const open = loadHive(); setPuzzle(open.index, open.found, true); }
+    renderBest();
+  }
+
+  /* shared: the hive comes from another tab and is only shown, not written again */
+  function setPuzzle(index, restored, shared) {
     lastPuzzleIndex = index;
     GameEnd.close();
     finished = false;
@@ -1111,13 +1148,9 @@ hreflang: {en: "/game/spell-bee/", tr: "/game/tr/kelime-petegi/"}
     renderBest();
     outerOrder = [...puzzle.outer];
     hiveTotal = countHiveWords();
-    const allowed = new Set([puzzle.center, ...puzzle.outer]);
-    /* Saved words are checked again, and the score is rebuilt from them. */
-    found = (restored || []).map(w => String(w)).filter((w, i, a) =>
-      a.indexOf(w) === i && w.length >= 3 && w.includes(puzzle.center) &&
-      [...w].every(ch => allowed.has(ch)) && DICTIONARY.has(w));
+    found = validWords(restored || []);
     current = "";
-    scoreVal = found.reduce((sum, w) => sum + wordPoints(w), 0);
+    scoreVal = scoreOf(found);
     /* A record no higher than the open hive's own score came from this same game. */
     earlierBest = hiveBest() > scoreVal ? hiveBest() : 0;
     scoreEl.textContent = String(scoreVal);
@@ -1130,10 +1163,14 @@ hreflang: {en: "/game/spell-bee/", tr: "/game/tr/kelime-petegi/"}
     renderWord();
     renderFound();
     drawComb();
-    saveHive();
+    if (!shared) saveHive();
   }
 
   function pickPuzzle() {
+    readStats();
+    /* A new hive has already been begun in another tab: go on with that one. */
+    const open = loadHive();
+    if (open && open.index !== lastPuzzleIndex && open.found.length) { setPuzzle(open.index, open.found); return; }
     /* Never the hive just left; the ones not played yet come first. */
     const others = PUZZLES.map((pz, i) => i).filter(i => i !== lastPuzzleIndex);
     const fresh = others.filter(i => !stats.best[keyOf(PUZZLES[i])]);
@@ -1180,6 +1217,7 @@ hreflang: {en: "/game/spell-bee/", tr: "/game/tr/kelime-petegi/"}
 
   function finishHive() {
     if (finished) return;
+    takeWords();
     finished = true;
     current = "";
     msgState = null;
@@ -1277,6 +1315,7 @@ hreflang: {en: "/game/spell-bee/", tr: "/game/tr/kelime-petegi/"}
       return;
     }
 
+    takeWords();
     if (found.includes(candidate)) {
       showMessage("already", null, false);
       return;
@@ -1413,6 +1452,13 @@ hreflang: {en: "/game/spell-bee/", tr: "/game/tr/kelime-petegi/"}
   });
 
   helpBtn.addEventListener("click", () => helpDialog.showModal());
+
+  window.addEventListener("storage", event => {
+    if (event.key === HIVE_KEY) syncHive();
+    else if (event.key === STATS_KEY) { readStats(); renderBest(); }
+  });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) syncHive(); });
+  window.addEventListener("pageshow", event => { if (event.persisted) syncHive(); });
 
   /* The help body is rewritten on a language switch, so its reset button is reached by delegation. */
   helpDialog.addEventListener("click", event => {

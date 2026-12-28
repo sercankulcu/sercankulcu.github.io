@@ -1051,7 +1051,10 @@ catch { const mem = new Map(); store = {
     return st;
   }
 
-  let state = loadState();
+  let state = loadState(), stateSaved = true;
+  /* Another tab may have flipped or reset: called before every change. When saving fails,
+     the numbers in memory are the only right ones. */
+  function refreshState() { if (stateSaved) state = loadState(); }
 
   let choice = "heads";
   let flipping = false;
@@ -1089,7 +1092,7 @@ catch { const mem = new Map(); store = {
   const choiceButtons = [...document.querySelectorAll(".coinflip-choice")];
 
   function saveState() {
-    try { store.setItem(STATE_KEY, JSON.stringify(state)); } catch {}
+    try { store.setItem(STATE_KEY, JSON.stringify(state)); stateSaved = true; } catch { stateSaved = false; }
   }
 
   const sideName = side => i18n.t(side === "heads" ? "heads" : "tails");
@@ -1196,6 +1199,7 @@ catch { const mem = new Map(); store = {
 
   function resolveFlip(outcome) {
     const hit = outcome === choice;
+    refreshState();
     state.total += 1;
     if (hit) state.correct += 1;
     if (outcome === "heads") state.headsCount += 1;
@@ -1324,6 +1328,9 @@ catch { const mem = new Map(); store = {
   }
   resetButton.addEventListener("click", () => {
     if (flipping) return;
+    refreshState();
+    renderHistory();
+    updateStats();
     if (resetArmed || state.total === 0) {
       disarmReset();
       resetStats();

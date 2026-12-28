@@ -1030,7 +1030,8 @@ game_genre: "Word game"
   let currentGuess = "";
   let row = 0;
   let gameOver = false;
-  let streak = loadStreak();
+  let streakSeen = readRaw(STREAK_KEY);
+  let streak = Math.max(0, Number(streakSeen) || 0);
   let history = [];
   let lastSecret = "";
   let mode = "daily";
@@ -1292,10 +1293,24 @@ game_genre: "Word game"
     return stats.lastWinDay >= day - 1 ? stats.streak : 0;
   }
 
+  function readRaw(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch (error) {
+      return null;
+    }
+  }
+
+  /* A puzzle left open since an earlier day must not touch what a newer day has stored.
+     A stored day later than today comes from a clock that was wrong, and does not count. */
+  function isPast(day, stored) {
+    return day < stored && stored <= dayNumber();
+  }
+
   /* Counts a finished daily puzzle once; a reload of the same day is a no-op. */
   function recordDaily(day, won, distLength, slot) {
     const stats = loadStats(distLength);
-    if (stats.lastDay === day) return stats;
+    if (stats.lastDay === day || isPast(day, stats.lastDay)) return stats;
     stats.played += 1;
     stats.lastDay = day;
     if (won) {
@@ -1356,18 +1371,25 @@ game_genre: "Word game"
     feedback.textContent = ok ? labels[0] : labels[1];
   }
 
-  function loadStreak() {
-    try {
-      return Math.max(0, Number(localStorage.getItem(STREAK_KEY)) || 0);
-    } catch {
-      return 0;
-    }
+  /* Takes over the streak of free play when another tab has changed it. */
+  function syncStreak() {
+    const raw = readRaw(STREAK_KEY);
+    if (raw === null || raw === streakSeen) return;
+    streakSeen = raw;
+    streak = Math.max(0, Number(raw) || 0);
+  }
+
+  /* The same free round can be open in two tabs; the one that ends it first counts it. */
+  function countedElsewhere() {
+    const saved = readJSON(FREE_KEY);
+    return Boolean(saved && saved.done && saved.secret === secret);
   }
 
   function saveStreak(value) {
     try {
       localStorage.setItem(STREAK_KEY, String(value));
     } catch {}
+    streakSeen = readRaw(STREAK_KEY);
   }
 
   function normalize(text) {
@@ -1515,6 +1537,7 @@ game_genre: "Word game"
     timers.forEach(id => window.clearTimeout(id));
     turning = null;
     done();
+    if (syncDue) syncDaily();
   }
 
   /* The found word hops tile by tile and a handful of pieces fly off the row. */
@@ -1616,12 +1639,15 @@ game_genre: "Word game"
   }
 
   function saveDaily() {
+    const saved = readJSON(DAILY_KEY);
+    if (saved && isPast(today, saved.day)) return;
     writeJSON(DAILY_KEY, {
       day: today,
       guesses: history.map(entry => entry.word),
       done: gameOver,
       won: gameOver && isWon()
     });
+    dailySeen = readRaw(DAILY_KEY);
   }
 
   function saveFree() {
@@ -1645,9 +1671,37 @@ game_genre: "Word game"
     return true;
   }
 
+  /* The same puzzle was played on in another tab: go on from there. The stored text is compared
+     with what this page last saw, so storage that refuses to save never takes a move back. */
+  let dailySeen = null;
+  let syncDue = false;
+
+  function syncDaily() {
+    syncDue = false;
+    if (mode !== "daily" || gameOver || !WORDS.length) return;
+    const raw = readRaw(DAILY_KEY);
+    const saved = raw && raw !== dailySeen ? readJSON(DAILY_KEY) : null;
+    if (!saved || saved.day !== today) return;
+    if (turning) {
+      syncDue = true;
+      return;
+    }
+
+    const typed = currentGuess;
+    loadDaily(saved.day);
+    if (gameOver || !typed) return;
+    currentGuess = typed;
+    renderBoard();
+  }
+
   function startDaily() {
+    loadDaily(dayNumber());
+  }
+
+  function loadDaily(day) {
     dropTurn();
-    today = dayNumber();
+    today = day;
+    dailySeen = readRaw(DAILY_KEY);
     secret = dailySecret(today);
     currentGuess = "";
     history = [];
@@ -1763,6 +1817,8 @@ game_genre: "Word game"
   function submitGuess() {
     if (gameOver || !secret) return;
     endTurn();
+    syncDaily();
+    if (gameOver) return;
 
     if (currentGuess.length !== SIZE) {
       say("needLetters", { n: SIZE });
@@ -1802,8 +1858,11 @@ game_genre: "Word game"
       else saveDaily();
     } else {
       if (gameOver) {
-        streak = won ? streak + 1 : 0;
-        saveStreak(streak);
+        syncStreak();
+        if (!countedElsewhere()) {
+          streak = won ? streak + 1 : 0;
+          saveStreak(streak);
+        }
       }
       saveFree();
     }
@@ -1937,7 +1996,8 @@ game_genre: "Word game"
 
     /* Abandoning a round that is already under way must cost the streak, or a
        player can reroll past every hard word without ever losing one. */
-    if (!gameOver && history.length > 0) {
+    syncStreak();
+    if (!gameOver && history.length > 0 && !countedElsewhere()) {
       if (streak > 0 && !window.confirm(t("abandon", { n: streak }))) {
         return;
       }
@@ -1953,6 +2013,13 @@ game_genre: "Word game"
     shareText(resultText(), copiedView, [t("copied"), t("copyFail")]);
   });
   openNew.addEventListener("click", startDaily);
+  window.addEventListener("storage", event => {
+    if (event.key === DAILY_KEY) syncDaily();
+    if (event.key === STREAK_KEY) {
+      syncStreak();
+      if (mode === "free") streakView.textContent = String(streak);
+    }
+  });
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden && mode === "daily" && secret && !history.length && !currentGuess && dayNumber() !== today) startDaily();
   });

@@ -214,8 +214,8 @@ game_genre: "Arcade"
 
   /* Blocked site data makes localStorage itself throw; the game must still work. */
   const mem = {};
-  const read = k => { try { return localStorage.getItem(k); } catch { return mem[k] || null; } };
-  const write = (k, v) => { try { localStorage.setItem(k, v); } catch { mem[k] = v; } };
+  const read = k => { if (k in mem) return mem[k]; try { return localStorage.getItem(k); } catch { return null; } };
+  const write = (k, v) => { try { localStorage.setItem(k, v); delete mem[k]; } catch { mem[k] = v; } };
   const SCORES_KEY = "pz:retro-car-race" + ":scores", SOUND_KEY = "pz:retro-car-race" + ":sound";
 
   const $ = id => document.getElementById("rcr-" + id);
@@ -348,9 +348,11 @@ game_genre: "Arcade"
   let lastResult = { s: 0, n: 1, c: 0 };
   const car = { lane: 1, x: laneX(1) };
 
-  const table = (() => {
+  /* Read again at the start and the end of a game: another tab may have added a score. */
+  const loadTable = () => {
     try { const t = JSON.parse(read(SCORES_KEY)); return Array.isArray(t) ? t.map(Number).filter(n => n > 0).sort((a, b) => b - a).slice(0, 5) : []; } catch { return []; }
-  })();
+  };
+  let table = loadTable();
 
   const stageLength = () => 2200 + stage * 380;
   const speed = () => Math.min(330, 100 + (stage - 1) * 24 + 18 * Math.min(1, (dist - stageStart) / stageLength())) * slow;
@@ -644,6 +646,7 @@ game_genre: "Arcade"
   }
 
   function startGame() {
+    table = loadTable();
     state = "playing";
     dist = stageStart = score = coins = passed = 0;
     stage = 1;
@@ -692,6 +695,7 @@ game_genre: "Arcade"
     state = "over";
     overAt = clock;
     buttons();
+    table = loadTable();
     const best = table[0] || 0, isRecord = score > best;
     lastResult = { s: score, n: stage, c: coins };
     if (score > 0) { table.push(score); table.sort((a, b) => b - a); table.length = Math.min(5, table.length); write(SCORES_KEY, JSON.stringify(table)); }

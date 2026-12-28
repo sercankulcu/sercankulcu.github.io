@@ -424,6 +424,8 @@ game_genre: "Arcade"
     soundOn = localStorage.getItem(SOUND_KEY) !== "off";
   } catch (e) {}
   const store = (k, v) => { try { localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch (e) {} };
+  /* Another tab may have counted games since this one was opened. */
+  function readStats() { try { const v = JSON.parse(localStorage.getItem(STATS_KEY)); if (v) stats = { played: +v.played || 0, wins: +v.wins || 0 }; } catch (e) {} }
 
   /* --- Sound --- */
   let audio = null;
@@ -1410,7 +1412,7 @@ game_genre: "Arcade"
   }
   function finish(team, why) {
     phase = "over"; winner = team; letGo(); say("");
-    stats.played++; if (team === 0) stats.wins++;
+    readStats(); stats.played++; if (team === 0) stats.wins++;
     store(STATS_KEY, stats); renderButtons(); renderHud();
     (team === 0 ? sfx.win : sfx.lose)();
     const res = { b: score[0], r: score[1], h: T(hero) }, t = Object.assign({}, tally);
@@ -1443,6 +1445,13 @@ game_genre: "Arcade"
   modal.addEventListener("close", () => { if (!manualPause) resumeGame(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); else if (!modal.open && !manualPause) resumeGame(); });
   window.addEventListener("resize", resize);
+  window.addEventListener("storage", ev => {
+    if (ev.key !== STATS_KEY) return;
+    readStats(); if (phase !== "ready") return;
+    /* the buttons are made again, so the one with the focus gets it back */
+    const box = document.activeElement && document.activeElement.parentNode, at = box && (box.id === $("heroes").id || box.id === $("suits").id) ? [...box.children].indexOf(document.activeElement) : -1;
+    buildChoice(); if (at >= 0) box.children[at].focus({ preventScroll: true });
+  });
 
   setTouch(window.matchMedia("(pointer: coarse)").matches);
   lineUp();

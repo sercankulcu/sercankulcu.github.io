@@ -289,9 +289,13 @@ let state = "idle"; /* idle | playing | paused | falling | dead */
 let deadAt = 0, rafId = 0;
 let lives = 3, safe = 0, slow = 1;   /* safe: seconds without harm after a hit; slow: speed of time */
 let bird, pipes, score, pipeSpd, pipeTimer, speedTimer, lastTime = 0;
-let bestScore = Math.floor(+(store.getItem(BEST_KEY) || 0));
 /* A corrupt saved value became NaN: shown as "NaN" and never beaten again. */
-if (!Number.isFinite(bestScore) || bestScore < 0) bestScore = 0;
+function loadBest() {
+  let n = 0;
+  try { n = Math.floor(+(store.getItem(BEST_KEY) || 0)); } catch (err) {}
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+let bestScore = loadBest();
 let oldBest = bestScore;
 
 /* ---------- Sound: Web Audio, made on the first tap or key ---------- */
@@ -853,7 +857,7 @@ function init() {
   tilt = 0; wingTime = 9; flash = 0; pop = 0; bannerTime = 0;
   for (const p of PLUS) p.life = 0;
   hour = hourAim = 0;
-  oldBest = bestScore;
+  oldBest = bestScore = Math.max(bestScore, loadBest());
   bestText = bestScore ? T("best") + " " + bestScore : "";
 }
 function flap() {
@@ -888,6 +892,9 @@ function medalOf(points) { let i = MEDALS.length - 1; while (i >= 0 && points < 
 function scorePoint() {
   score++; pop = 1;
   const p = PLUS[nextPlus++ % 3]; p.life = .8; p.y = bird.y - 32;
+  /* A higher record from another tab is the one to beat now. */
+  const saved = score > bestScore ? loadBest() : 0;
+  if (saved > bestScore) { oldBest = bestScore = saved; bestText = T("best") + " " + bestScore; }
   const medal = MEDALS.indexOf(score), record = score > bestScore;
   if (record) {
     bestScore = score; bestText = T("best") + " " + bestScore;

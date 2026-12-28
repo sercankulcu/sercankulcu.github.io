@@ -448,7 +448,8 @@ game_genre: "Arcade"
   const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const store = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch (e) {} };
   let stats = fresh(), level = LEVELS.includes(read(LEVEL_KEY)) ? read(LEVEL_KEY) : "normal", soundOn = read(SOUND_KEY) !== "off";
-  try { const v = JSON.parse(read(STATS_KEY)) || {}; for (const l of LEVELS) if (Array.isArray(v[l])) stats[l] = [0, 1, 2].map(i => +v[l][i] || 0); } catch (e) {}
+  function readStats() { try { const v = JSON.parse(read(STATS_KEY)) || {}; for (const l of LEVELS) if (Array.isArray(v[l])) stats[l] = [0, 1, 2].map(i => +v[l][i] || 0); } catch (e) {} }
+  readStats();
   const okPart = p => p === null || (p && CORE.PART[p.k] && [0, 1, 2].includes(p.lv));
   function saved() {
     try {
@@ -496,7 +497,10 @@ game_genre: "Arcade"
   const put = (w, p) => { if (w.on === "shop") run.shop[w.i] = null; else run[w.on][w.i] = p; };
   const same = (a, b) => a && b && a.on === b.on && a.i === b.i;
   const pair = (p, q) => p && q && p.k === q.k && p.lv === q.lv && p.lv < 2;
-  const save = () => store(SAVE_KEY, run);
+  /* mine: the saved game as this tab last wrote or read it; anything else there comes from another tab */
+  let mine = null;
+  const keep = v => { store(SAVE_KEY, v); mine = read(SAVE_KEY); };
+  const save = () => keep(run);
   const setFoe = () => { foe = CORE.readBuild(CORE.RIVALS[run.stage][run.v]); };
 
   /* --- Moving parts: from the shop, the cart or a spare place to the cart or a spare place --- */
@@ -594,6 +598,7 @@ game_genre: "Arcade"
     GameEnd.close(); ensureAudio();
     run = old || { level, stage: 0, lives: CORE.LIVES, bolts: CORE.income(0), v: Math.floor(Math.random() * 2), car: Array(CORE.SLOTS).fill(null), bench: Array(CORE.BENCH).fill(null), shop: roll() };
     if (!old) { if (!CORE.PART[run.shop[0]].dmg) run.shop[0] = ["nail", "hammer", "saw"][Math.floor(Math.random() * 3)]; save(); }
+    else mine = read(SAVE_KEY);
     level = run.level; mix = 0; enterShop(T("s_first", { n: run.stage + 1, r: T("names")[run.stage] }));
     if (window.innerWidth <= 600) app.scrollIntoView({ block: "start" });
     $("offers").firstChild.focus({ preventScroll: true });
@@ -607,13 +612,14 @@ game_genre: "Arcade"
     if (won) { after.stage++; after.v = Math.floor(Math.random() * 2); } else after.lives--;
     after.over = after.stage >= CORE.STAGES || after.lives <= 0;
     if (after.over) {
-      const s = stats[run.level]; s[0]++; if (won) s[1]++; after.record = after.stage > s[2]; s[2] = Math.max(s[2], after.stage); store(STATS_KEY, stats); store(SAVE_KEY, null);
-    } else { after.gain = CORE.income(after.stage); after.bolts += after.gain; after.shop = roll(); store(SAVE_KEY, after); }
+      readStats(); const s = stats[run.level]; s[0]++; if (won) s[1]++; after.record = after.stage > s[2]; s[2] = Math.max(s[2], after.stage); store(STATS_KEY, stats); keep(null);
+    } else { after.gain = CORE.income(after.stage); after.bolts += after.gain; after.shop = roll(); keep(after); }
     fight = CORE.battle(CORE.mine(run.car, run.stage), CORE.rival(run.stage, run.v, run.level));
     $("fight").style.minHeight = $("shop").offsetHeight + 10 + "px"; phase = "fight"; acc = -.7; endAge = 0; used = [{}, {}]; shown = [1, 1]; dealtBy = {}; fx = []; pops = []; render(); $("skip").focus({ preventScroll: true });
   }
   function closeFight() {
     const a = after, name = T("names")[run.stage]; after = null; if (!a) return;
+    if (!a.over && read(SAVE_KEY) !== mine) { openStart(); return; }
     if (a.over) {
       const win = a.stage >= CORE.STAGES, vars = { n: a.stage, l: T(run.level), u: GameShare.link() }; phase = "over"; run.lives = a.lives; render();
       GameEnd.open({ label: T("endLabel"), title: T(win ? "endWin" : "endLose"), score: a.stage + " / 10", record: a.record,
@@ -624,6 +630,14 @@ game_genre: "Arcade"
     const wide = CORE.openCols(a.stage) > CORE.openCols(run.stage), top = Object.keys(dealtBy).sort((p, q) => dealtBy[q] - dealtBy[p])[0];
     run = a; enterShop((a.won ? T(top ? "s_won" : "s_wonPlain", { n: a.gain, p: top ? T(top) : "" }) : T("s_lost", { r: name, n: a.gain })) + (wide ? " " + T("s_wide") : ""));
     $("offers").firstChild.focus({ preventScroll: true });
+  }
+
+  /* When another tab has gone on with the saved game, this one returns to the start, where it can be continued. */
+  function checkSave() {
+    if (phase === "ready") { renderStart(); return; }
+    if (phase !== "shop" || read(SAVE_KEY) === mine) return;
+    if (drag) { if (drag.ghost) drag.ghost.remove(); drag = null; }
+    openStart();
   }
 
   /* --- The yard --- */
@@ -786,8 +800,8 @@ game_genre: "Arcade"
   $("level").addEventListener("click", ev => { const b = ev.target.closest("[role=radio]"); if (!b) return; level = b.dataset.level; store(LEVEL_KEY, level); renderStart(); });
   $("level").addEventListener("keydown", ev => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key]; if (!d) return; ev.preventDefault(); level = LEVELS[(LEVELS.indexOf(level) + d + 3) % 3]; store(LEVEL_KEY, level); renderStart(); $("level").querySelector("[aria-checked=true]").focus(); });
   $("go").addEventListener("click", () => begin());
-  $("resume").addEventListener("click", () => begin(saved()));
-  $("new").addEventListener("click", () => { if (phase === "ready" || phase === "over" || window.confirm(T("confirmNew"))) { if (phase === "shop") store(SAVE_KEY, null); if (phase === "fight" && after && !after.over) store(SAVE_KEY, null); openStart(); } });
+  $("resume").addEventListener("click", () => { const old = saved(); if (old) begin(old); else renderStart(); });
+  $("new").addEventListener("click", () => { if (phase === "ready" || phase === "over" || window.confirm(T("confirmNew"))) { if ((phase === "shop" || phase === "fight" && after && !after.over) && read(SAVE_KEY) === mine) keep(null); openStart(); } });
   $("sell").addEventListener("click", sell);
   $("roll").addEventListener("click", () => { if (run.bolts < 1) return; run.bolts--; run.shop = roll(); if (sel && sel.on === "shop") sel = null; sfx.pick(); render(); save(); });
   $("duel").addEventListener("click", duel);
@@ -801,6 +815,9 @@ game_genre: "Arcade"
   });
   window.addEventListener("keydown", ev => { if (ev.key === "Escape" && sel && !modal.open) { sel = null; render(); } });
   new ResizeObserver(resize).observe(stage);
+  window.addEventListener("storage", ev => { if (ev.key === STATS_KEY) { readStats(); if (phase === "ready") renderStart(); } else if (ev.key === SAVE_KEY || ev.key === null) checkSave(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkSave(); });
+  window.addEventListener("pageshow", ev => { if (ev.persisted) checkSave(); });
 
   ToolI18n.setup(I18N, lang => { LANG = lang; });
   openStart(); resize(); requestAnimationFrame(loop);

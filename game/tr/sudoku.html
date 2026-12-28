@@ -505,7 +505,7 @@ try { localStorage.getItem("_probe"); store = localStorage; }
 catch { const mem = new Map(); store = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); } }; }
 const NAME = "pz:sudoku", BEST_KEY = NAME + ":best-times", GAME_KEY = NAME + ":game", SOUND_KEY = NAME + ":sound";
 const read = k => { try { const v = JSON.parse(store.getItem(k)); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } };
-const write = (k, v) => { try { store.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch {} };
+const write = (k, v) => { try { store.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); return true; } catch { return false; } };
 
 const $ = id => document.getElementById("sudoku-" + id);
 const boardEl = $("board"), keypadEl = $("keypad"), helpDialog = $("help-dialog"), MAX = 3;
@@ -516,7 +516,7 @@ if (!saved.games || typeof saved.games !== "object") saved.games = {};
 /* ---- State of the puzzle on the board ---- */
 let level = LEVELS[saved.level] ? saved.level : "medium", showWrong = saved.show !== false;
 let puzzle = [], solution = [], values = [], notes = [], hinted = [];
-let selected = -1, noting = false, mistakes = 0, hints = 0, state = "play", undoStack = [], redoStack = [], turnId = 0;
+let selected = -1, noting = false, mistakes = 0, hints = 0, state = "play", undoStack = [], redoStack = [];
 let spent = 0, since = 0;
 const now = () => performance.now();
 const run = () => { if (!since && state === "play") since = now(); };
@@ -532,26 +532,62 @@ const wrongCells = () => all.filter(i => values[i] && values[i] !== solution[i])
 const started = () => undoStack.length > 0 || mistakes > 0 || hints > 0 || values.some((v, i) => v !== puzzle[i]) || notes.some(Boolean);
 
 /* ---- Keeping the game: every level has its own unfinished puzzle ---- */
+/* Another tab may play as well, so the stored games are read again before every write. When a write
+   fails (stored is false) the ones of this page are kept. seen and seenAt: the game of this level and
+   its clock as this tab last read or wrote them. */
+let stored = true, seen = "", seenAt = 0;
+function pull() {
+  if (!stored) return;
+  const g = read(GAME_KEY).games;
+  saved.games = g && typeof g === "object" ? g : {};
+}
+const mark = () => { seen = JSON.stringify(saved.games[level]) || ""; seenAt = Math.round(spent + (since ? now() - since : 0)); };
 function save() {
+  pull();
   if (state === "won") delete saved.games[level];
   else {
     const fresh = state === "lost";
     saved.games[level] = { p: puzzle.join(""), s: solution.join(""), v: (fresh ? puzzle : values).join(""), n: fresh ? [] : notes, h: fresh ? [] : all.filter(i => hinted[i]), m: fresh ? 0 : mistakes, k: fresh ? 0 : hints, t: fresh ? 0 : Math.round(spent + (since ? now() - since : 0)) };
   }
-  saved.level = level; saved.show = showWrong;
-  write(GAME_KEY, saved);
+  mark(); savePrefs();
+}
+function savePrefs() { saved.level = level; saved.show = showWrong; stored = write(GAME_KEY, saved); }
+/* For a tab that is left: every move is saved already, so only the clock can be new,
+   and it is not written over a game that has gone on in another tab. */
+function flush() {
+  settle(); hold();
+  if (state !== "play" || Math.round(spent) === seenAt) return;
+  pull();
+  if (!stored || (JSON.stringify(saved.games[level]) || "") === seen) save();
+}
+/* Shows what another tab has stored for this level. */
+function sync() {
+  if (!stored) return;
+  pull();
+  const g = saved.games[level], moves = x => JSON.stringify(Object.assign({}, x, { t: 0 }));
+  if (state !== "play" || !g || JSON.stringify(g) === seen) return;
+  if (seen && moves(g) === moves(JSON.parse(seen))) {
+    spent = Math.max(spent, +g.t || 0); seen = JSON.stringify(g); seenAt = Math.round(+g.t || 0); showTime();
+    return;
+  }
+  settle();
+  if (!load()) return;
+  disarm(); selected = -1; undoStack = []; redoStack = []; since = 0;
+  mark(); render(); showTime(); say(started() ? "st_goOn" : "st_select");
 }
 function load() {
+  pull();
   const g = saved.games[level], line = /^[0-9]{81}$/, cells = s => [...s].map(Number);
   if (!g || !line.test(g.p) || !line.test(g.s) || !line.test(g.v)) return false;
-  puzzle = cells(g.p); solution = cells(g.s); values = cells(g.v);
-  if (UNITS.some(u => new Set(u.map(i => solution[i])).size !== 9 || u.some(i => !solution[i])) || puzzle.some((v, i) => v && (v !== solution[i] || values[i] !== v))) return false;
+  const p = cells(g.p), s = cells(g.s), d = cells(g.v);
+  if (UNITS.some(u => new Set(u.map(i => s[i])).size !== 9 || u.some(i => !s[i])) || p.some((v, i) => v && (v !== s[i] || d[i] !== v))) return false;
+  puzzle = p; solution = s; values = d;
   notes = all.map(i => g.n && g.n[i] & 511); hinted = all.map(i => Array.isArray(g.h) && g.h.includes(i));
   mistakes = Math.min(MAX - 1, Math.max(0, g.m | 0)); hints = Math.max(0, g.k | 0); spent = Math.max(0, +g.t || 0);
   return true;
 }
 function begin(kept) {
-  turnId++; GameEnd.close(); disarm();
+  clearTimeout(wrongAt); takeWrong = null; GameEnd.close(); disarm();
   state = "play"; selected = -1; undoStack = []; redoStack = []; since = 0;
   if (!kept) { values = puzzle.slice(); notes = Array(81).fill(0); hinted = Array(81).fill(false); mistakes = hints = spent = 0; }
   boardEl.querySelectorAll(".lit").forEach(el => el.classList.remove("lit"));
@@ -629,11 +665,20 @@ function place(i, d) {
 }
 const animate = (i, name) => { const el = boardEl.children[i]; el.classList.remove(name); void el.offsetWidth; el.classList.add(name); setTimeout(() => el.classList.remove(name), 900); };
 
+/* A wrong digit is shown for a moment, then the cell gets back what it held; at once when something else is done. */
+let takeWrong = null, wrongAt = 0;
+function settle() {
+  if (!takeWrong) return;
+  clearTimeout(wrongAt); takeWrong(); takeWrong = null; render();
+}
+
 function input(d, asNote) {
   if (state !== "play" || selected < 0) return;
   const i = selected;
   run();
   if (puzzle[i]) { say("st_given"); return; }
+  if (!asNote && values[i] === d) return;
+  settle();
   const before = snap();
   if (asNote) {
     if (values[i]) return;
@@ -642,15 +687,15 @@ function input(d, asNote) {
   }
   if (values[i] === d) return;
   if (showWrong && d !== solution[i]) {
-    /* The wrong digit is shown for a moment, then the cell gets back what it held. */
-    mistakes++; values[i] = d;
-    const id = ++turnId;
+    mistakes++;
+    if (mistakes < MAX) save();
+    values[i] = d;
+    takeWrong = () => { values[i] = before.values[i]; notes[i] = before.notes[i]; };
+    wrongAt = setTimeout(settle, 650);
     render(); animate(i, "shake"); say("st_wrong", { d }); buzz();
-    setTimeout(() => { if (id === turnId && values[i] === d) { values[i] = before.values[i]; notes[i] = before.notes[i]; render(); save(); } }, 650);
-    if (mistakes >= MAX) fail(); else save();
+    if (mistakes >= MAX) fail();
     return;
   }
-  turnId++;
   place(i, d); keep(before); render(); animate(i, "pop"); after(i);
   if (state === "play" && !(said[0].startsWith("st_full"))) say("st_select");
 }
@@ -665,17 +710,19 @@ function after(i) {
   save();
 }
 function erase() {
+  settle();
   if (state !== "play" || selected < 0 || puzzle[selected] || !values[selected] && !notes[selected]) return;
   keep(snap()); values[selected] = 0; notes[selected] = 0; hinted[selected] = false;
   run(); render(); save(); say("st_select"); tone(300, .05, .04);
 }
 function step(from, to) {
   if (state !== "play" || !from.length) return;
-  turnId++; to.push(snap()); put(from.pop());
+  settle(); to.push(snap()); put(from.pop());
   render(); save(); say("st_select"); tone(380, .05, .04);
 }
 function hint() {
   if (state !== "play") return;
+  settle();
   /* A wrong digit would lead the reasoning astray, so it only looks at the right ones. */
   const g = values.map((v, i) => v === solution[i] ? v : 0), C = g.map((v, i) => v ? 0 : candidates(g, i));
   const blank = all.filter(i => !values[i]);
@@ -685,12 +732,13 @@ function hint() {
   const d = solution[i], b = 1 << d - 1;
   for (let k = 0; k < 27 && why === 4; k++) if (UNITS[k].includes(i) && UNITS[k].every(j => j === i || g[j] || !(C[j] & b))) why = Math.floor(k / 9);
   if (why === 4 && bits(C[i]) === 1) why = 3;
-  turnId++; const before = snap();
+  const before = snap();
   place(i, d); hinted[i] = true; hints++; selected = i; run();
   keep(before); render(); animate(i, "pop"); say("why" + why, { d }); after(i);
 }
 function fillNotes() {
   if (state !== "play") return;
+  settle();
   keep(snap());
   if (notes.some(Boolean)) { notes = Array(81).fill(0); say("st_cleared"); }
   else { notes = all.map(i => values[i] ? 0 : candidates(values, i)); say("st_filled"); }
@@ -772,18 +820,20 @@ twice("new", newGame);
 $("levels").addEventListener("click", e => {
   const b = e.target.closest("[data-level]");
   if (!b || b.dataset.level === level) return;
-  hold(); save(); level = b.dataset.level; openLevel();
+  flush(); level = b.dataset.level; openLevel();
 });
 $("show").checked = showWrong;
-$("show").addEventListener("change", () => { showWrong = $("show").checked; render(); save(); });
+$("show").addEventListener("change", () => { settle(); showWrong = $("show").checked; render(); pull(); savePrefs(); });
 
 $("help").addEventListener("click", () => { hold(); helpDialog.showModal(); });
 helpDialog.addEventListener("click", e => { if (e.target === helpDialog || e.target.closest("[data-close]")) helpDialog.close(); });
 /* After a break the clock goes on only if a cell had been chosen. */
 const goOn = () => { if (selected >= 0 && !document.hidden && !helpDialog.open) run(); };
 helpDialog.addEventListener("close", goOn);
-document.addEventListener("visibilitychange", () => { if (document.hidden) { hold(); save(); } else goOn(); });
-window.addEventListener("pagehide", () => { hold(); save(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); else { sync(); goOn(); } });
+window.addEventListener("pagehide", flush);
+window.addEventListener("pageshow", e => { if (e.persisted) { sync(); goOn(); } });
+window.addEventListener("storage", e => { if (e.key === GAME_KEY || e.key === null) sync(); else if (e.key === BEST_KEY) render(); });
 
 document.addEventListener("keydown", e => {
   if (document.querySelector("dialog[open]")) return;

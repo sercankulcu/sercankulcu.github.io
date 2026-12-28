@@ -441,18 +441,29 @@ const NAME="pz:pixar-color-millionaire",STATS_KEY=NAME+":stats",SOUND_KEY=NAME+"
 function read(key){try{return localStorage.getItem(key)}catch(e){return null}}
 function write(key,value){try{localStorage.setItem(key,value)}catch(e){}}
 const stats={played:0,prize:0,reached:0};
-try{
-  const raw=JSON.parse(read(STATS_KEY));
-  if(raw&&typeof raw==="object")for(const k in stats)stats[k]=Math.max(0,Number(raw[k])||0);
-}catch(e){}
+/* Another tab may have stored a newer record: it is taken over before this one is written. */
+let statsSeen=null;
+function syncStats(){
+  const text=read(STATS_KEY);
+  if(text===null||text===statsSeen)return;
+  statsSeen=text;
+  try{
+    const raw=JSON.parse(text);
+    if(raw&&typeof raw==="object")for(const k in stats)stats[k]=Math.max(0,Number(raw[k])||0);
+  }catch(e){}
+}
+syncStats();
+function drawRecord(){$("record").hidden=!stats.played;$("record").textContent=recordText()}
 const recordText=()=>t("record",{p:fmt(stats.prize),r:stats.reached,n:stats.played});
 /* Called once per finished game: the record is the prize won; the furthest question is only shown with it. */
 function saveRecord(prize,reached){
+  syncStats();
   const isNewBest=prize>stats.prize;
   stats.played+=1;
   if(isNewBest)stats.prize=prize;
   stats.reached=Math.max(stats.reached,reached);
   write(STATS_KEY,JSON.stringify(stats));
+  statsSeen=read(STATS_KEY);
   return isNewBest;
 }
 
@@ -724,6 +735,11 @@ $("sound").addEventListener("click",()=>{soundOn=!soundOn;write(SOUND_KEY,soundO
 $("help").addEventListener("click",()=>helpDialog.showModal());
 helpDialog.addEventListener("click",e=>{if(e.target===helpDialog||e.target.closest("[data-close]"))helpDialog.close()});
 
+window.addEventListener("storage",event=>{
+  if(event.key!==STATS_KEY)return;
+  syncStats();drawRecord();
+});
+
 /* A-D or 1-4 answer from the keyboard while no window is open. */
 document.addEventListener("keydown",event=>{
   if(phase!=="ask"||helpDialog.open||event.repeat||event.ctrlKey||event.metaKey||event.altKey||!event.key||event.key.length!==1)return;
@@ -737,7 +753,7 @@ document.addEventListener("keydown",event=>{
 ToolI18n.setup(TABLE,l=>{
   lang=l;
   labelSound();lifeButtons.forEach(labelLife);drawSteps();
-  $("record").hidden=!stats.played;$("record").textContent=recordText();
+  drawRecord();
 });
 setPhase("start");
 })();

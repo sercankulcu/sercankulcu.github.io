@@ -358,7 +358,7 @@ try { localStorage.getItem("_probe"); store = localStorage; }
 catch { const mem = new Map(); store = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); } }; }
 const NAME = "pz:sliding-puzzle", BEST_KEY = NAME + ":bests", GAME_KEY = NAME + ":game", SOUND_KEY = NAME + ":sound";
 const read = k => { try { const v = JSON.parse(store.getItem(k)); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } };
-const write = (k, v) => { try { store.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch {} };
+const write = (k, v) => { try { store.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); return true; } catch { return false; } };
 
 const $ = id => document.getElementById("sp-" + id);
 const tray = $("board"), noteEl = $("note"), shareBtn = $("share-btn"), helpDialog = $("help-dialog");
@@ -380,11 +380,43 @@ const bests = read(BEST_KEY), saved = read(GAME_KEY);
 /* n4 is the best time on the 4 x 4 board in seconds, m4 the fewest moves. */
 const best = kind => { const v = bests[kind + N]; return Number.isFinite(v) && v >= 0 ? v : null; };
 if (!saved.games || typeof saved.games !== "object") saved.games = {};
+/* Another tab may play as well, so the stored games are read again before every write. When a write
+   fails (stored is false) the ones of this page are kept. seen and seenAt: the game of this size and
+   its clock as this tab last read or wrote them. */
+let stored = true, seen = "", seenAt = 0;
+function pull() {
+  if (!stored) return;
+  const g = read(GAME_KEY).games;
+  saved.games = g && typeof g === "object" ? g : {};
+}
+const mark = () => { seen = JSON.stringify(saved.games[N]) || ""; seenAt = Math.round(spent + (since ? now() - since : 0)); };
 function save() {
+  pull();
   if (won || !moves) delete saved.games[N];
   else saved.games[N] = { tiles, moves, spent: Math.round(spent + (since ? now() - since : 0)) };
-  saved.n = N; saved.face = face;
-  write(GAME_KEY, saved);
+  mark(); savePrefs();
+}
+function savePrefs() { saved.n = N; saved.face = face; stored = write(GAME_KEY, saved); }
+/* For a tab that is left: every move is saved already, so only the clock can be new,
+   and it is not written over a game that has gone on in another tab. */
+function flush() {
+  hold();
+  if (won || !moves || Math.round(spent) === seenAt) return;
+  pull();
+  if (!stored || (JSON.stringify(saved.games[N]) || "") === seen) save();
+}
+const sound = g => !!g && Array.isArray(g.tiles) && g.tiles.length === N * N && g.tiles.slice().sort((a, b) => a - b).every((v, i) => v === i) && solvable(g.tiles);
+/* Shows what another tab has stored for this size. */
+function sync() {
+  if (!stored || drag) return;
+  pull();
+  const g = saved.games[N];
+  if (won || !sound(g) || JSON.stringify(g) === seen) return;
+  if (moves === g.moves && tiles.join() === g.tiles.join()) {
+    spent = Math.max(spent, +g.spent || 0); seen = JSON.stringify(g); seenAt = Math.round(+g.spent || 0); showTime();
+    return;
+  }
+  open(false, true);
 }
 
 const solved = () => tiles.every((v, i) => v === (i + 1) % (N * N));
@@ -451,7 +483,7 @@ function slide(i) {
 }
 
 function finish() {
-  hold(); showTime();
+  hold(); showTime(); Object.assign(bests, read(BEST_KEY));
   const time = seconds(), oldTime = best("n"), oldMoves = best("m");
   won = { moves, time: fmt(time), n: N };
   const record = oldTime === null || time < oldTime, fewer = oldMoves === null || moves < oldMoves;
@@ -469,17 +501,17 @@ function finish() {
 }
 const resultText = () => T("shareText", { moves: won.moves, time: won.time, n: won.n, u: GameShare.link() });
 
-function open(fresh) {
-  GameEnd.close();
-  const g = saved.games[N];
-  const good = !fresh && g && Array.isArray(g.tiles) && g.tiles.length === N * N && g.tiles.slice().sort((a, b) => a - b).every((v, i) => v === i) && solvable(g.tiles);
+/* shared: the game comes from another tab and is only shown, not written again */
+function open(fresh, shared) {
+  GameEnd.close(); pull();
+  const g = saved.games[N], good = !fresh && sound(g);
   won = null; since = 0; noteEl.textContent = "";
   const same = nodes.length === N * N;
   if (good) { tiles = g.tiles.slice(); moves = Math.max(1, g.moves | 0); spent = Math.max(0, +g.spent || 0); noteEl.textContent = T("goOn"); }
   else { if (!same) tiles = []; moves = 0; spent = 0; shuffle(); }
   if (same) tray.classList.remove("is-solved"); else build();
   tray.classList.toggle("is-mixing", same);
-  refresh(); showTime(); save();
+  refresh(); showTime(); if (shared) mark(); else save();
   if (same) setTimeout(() => tray.classList.remove("is-mixing"), 480);
 }
 function newGame() { open(true); [0, 90, 180, 270].forEach(w => knock(1, w / 1000)); }
@@ -511,7 +543,7 @@ function drop(e) {
   const d = drag, quick = now() - d.at < 260;
   drag = null; tapped = true;
   tray.classList.remove("is-held");
-  if (e.type === "pointerup" && (d.far < 6 || d.t > (quick ? .12 : .4))) slide(d.i); else refresh();
+  if (e.type === "pointerup" && (d.far < 6 || d.t > (quick ? .12 : .4))) slide(d.i); else { refresh(); sync(); }
 }
 tray.addEventListener("pointerup", drop);
 tray.addEventListener("pointercancel", drop);
@@ -568,13 +600,13 @@ function showChoices() {
 }
 document.querySelectorAll("[data-n]").forEach(b => b.addEventListener("click", () => {
   if (+b.dataset.n === N) return;
-  hold(); save();
+  flush();
   N = +b.dataset.n; showChoices(); open(false);
 }));
 /* The other face is only a new coat of paint: the position and the clock stay. */
 document.querySelectorAll("[data-face]").forEach(b => b.addEventListener("click", () => {
   if (b.dataset.face === face) return;
-  face = b.dataset.face; showChoices(); build(); refresh(); save();
+  face = b.dataset.face; showChoices(); build(); refresh(); pull(); savePrefs();
   if (won) tray.classList.add("is-solved");
 }));
 
@@ -582,8 +614,13 @@ $("help").addEventListener("click", () => { hold(); helpDialog.showModal(); });
 helpDialog.addEventListener("click", e => { if (e.target === helpDialog || e.target.closest("[data-close]")) helpDialog.close(); });
 const goOn = () => { if (moves && !won && !noteEl.textContent && !document.hidden && !helpDialog.open) run(); };
 helpDialog.addEventListener("close", goOn);
-document.addEventListener("visibilitychange", () => { if (document.hidden) { hold(); save(); } else goOn(); });
-window.addEventListener("pagehide", () => { hold(); save(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); else { sync(); goOn(); } });
+window.addEventListener("pagehide", flush);
+window.addEventListener("pageshow", e => { if (e.persisted) { sync(); goOn(); } });
+window.addEventListener("storage", e => {
+  if (e.key === GAME_KEY || e.key === null) sync();
+  else if (e.key === BEST_KEY) { Object.assign(bests, read(BEST_KEY)); $("best").textContent = best("n") === null ? "–" : fmt(best("n")); }
+});
 
 i18n = ToolI18n.setup(I18N, () => { if (i18n && tiles.length) { showSound(); refresh(); } });
 if ([3, 4, 5].includes(saved.n)) N = saved.n;

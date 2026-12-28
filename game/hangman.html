@@ -1151,8 +1151,9 @@ catch { const mem = new Map(); store = {
   let word = "";
   let guessed = new Set();
   let livesLeft = 6;
-  let scoreValue = Number(store.getItem(("pz:hangman" + ":score"))) || 0;
-  let streakValue = Number(store.getItem(("pz:hangman" + ":streak"))) || 0;
+  let scoreValue = 0;
+  let streakValue = 0;
+  let progressSaved = true;
   let ended = false;
   let lastWord = "";
   let lastResult = null;
@@ -1242,9 +1243,34 @@ catch { const mem = new Map(); store = {
   }
 
   function saveProgress() {
-    store.setItem(("pz:hangman" + ":score"), scoreValue);
-    store.setItem(("pz:hangman" + ":streak"), streakValue);
+    try {
+      store.setItem(("pz:hangman" + ":score"), scoreValue);
+      store.setItem(("pz:hangman" + ":streak"), streakValue);
+      progressSaved = true;
+    } catch { progressSaved = false; }
   }
+
+  /* Another tab may have played on: called before every change, so its points are kept.
+     When saving fails, the values in memory are the only right ones. */
+  function loadProgress() {
+    if (!progressSaved) return;
+    try {
+      scoreValue = Number(store.getItem(("pz:hangman" + ":score"))) || 0;
+      streakValue = Number(store.getItem(("pz:hangman" + ":streak"))) || 0;
+    } catch {}
+  }
+
+  function showProgress() {
+    score.textContent = scoreValue;
+    streak.textContent = streakValue;
+  }
+
+  loadProgress();
+  window.addEventListener("storage", event => {
+    if (event.key !== null && event.key !== ("pz:hangman" + ":score") && event.key !== ("pz:hangman" + ":streak")) return;
+    loadProgress();
+    showProgress();
+  });
 
   function finishWin() {
     ended = true;
@@ -1252,12 +1278,11 @@ catch { const mem = new Map(); store = {
     figure.classList.add("is-won");
     scene.classList.add("is-won");
     renderFigure();
+    loadProgress();
     streakValue += 1;
     scoreValue += word.length * 10 + livesLeft * 5;
     saveProgress();
-
-    score.textContent = scoreValue;
-    streak.textContent = streakValue;
+    showProgress();
     message.textContent = getConfig().correct(word);
     showShare(true);
   }
@@ -1267,9 +1292,10 @@ catch { const mem = new Map(); store = {
     panel.classList.add("is-over");
     figure.classList.add("is-lost");
     renderWord();
+    loadProgress();
     streakValue = 0;
     saveProgress();
-    streak.textContent = "0";
+    showProgress();
     message.textContent = getConfig().lost(word);
     showShare(false);
   }
@@ -1381,8 +1407,7 @@ catch { const mem = new Map(); store = {
     help.setAttribute("aria-label", config.help);
     keyboard.setAttribute("aria-label", config.keyboardLabel);
     statsEl.setAttribute("aria-label", config.statsLabel);
-    score.textContent = scoreValue;
-    streak.textContent = streakValue;
+    showProgress();
 
     ruleEls.forEach((el, index) => {
       el.innerHTML = config.rules[index];
@@ -1424,12 +1449,15 @@ catch { const mem = new Map(); store = {
      Returns false when the player keeps the current round. */
   function confirmAbandon() {
     if (!ended && guessed.size > 0) {
+      loadProgress();
+      showProgress();
       if (streakValue > 0 && !window.confirm(getConfig().abandon(streakValue))) {
         return false;
       }
+      loadProgress();
       streakValue = 0;
       saveProgress();
-      streak.textContent = "0";
+      showProgress();
     }
     return true;
   }

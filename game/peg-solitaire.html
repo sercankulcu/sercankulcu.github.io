@@ -366,6 +366,7 @@ const TARGETS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 
 const saved = read(GAME_KEY);
 let mode = saved.mode === "cpu" ? "cpu" : "me", helped = !!saved.helped;
 let target = TARGETS.includes(saved.target) ? saved.target : 1, speed = [1, 2, 4].includes(saved.speed) ? saved.speed : 1;
+let result = false; /* the end of a game played in this tab is on the board */
 let seq = [], board, held = -1, hint = null, plan = [], running = false, over = false, turn = 0, line = ["begin"], cursor = MID;
 /* board[hole] is the number of the peg standing there, or -1 */
 const fresh = () => HOLES.map((_, i) => i === MID ? -1 : i);
@@ -374,6 +375,8 @@ const left = () => board.filter(p => p >= 0).length;
 const stuck = () => !jumps.some(legal);
 const moveCount = () => seq.reduce((n, k, i) => n + (i && jumps[seq[i - 1]].b === jumps[k].a ? 0 : 1), 0);
 const save = () => write(GAME_KEY, { mode, seq, helped, target, speed });
+/* Only the choices: the stored game may have gone on in another tab. */
+const savePrefs = () => { const d = read(GAME_KEY); if (Array.isArray(d.seq)) write(GAME_KEY, Object.assign(d, { mode, target, speed })); else save(); };
 
 /* ---- Drawing ---- */
 const CELL = 88, X = i => 400 + (HOLES[i][1] - 3) * CELL, Y = i => 400 + (HOLES[i][0] - 3) * CELL;
@@ -430,7 +433,7 @@ function draw(ms = 0) {
 /* goneAt[n]: the peg taken off by jump number n */
 let goneAt = [];
 function replay(list) {
-  board = fresh(); seq = []; goneAt = [];
+  board = fresh(); seq = []; goneAt = []; result = false;
   for (const k of list) { const m = jumps[k]; if (!m || !legal(m)) break; apply(k); }
 }
 function apply(k) {
@@ -495,6 +498,7 @@ function human(m) {
 }
 function title(n) { return T("t" + (n === 1 && board[MID] >= 0 ? 0 : Math.min(n, 7))); }
 function finish() {
+  result = true;
   const n = left(), mid = n === 1 && board[MID] >= 0, moves = moveCount(), old = best();
   const record = !helped && (!old || n < old.left || n === old.left && moves < old.moves);
   if (record) write(BEST_KEY, { left: n, moves });
@@ -545,10 +549,25 @@ function start() {
 function step() {
   if (!running) return;
   if (plan.length) { doJump(plan[0], Math.min(520, 620 / speed)); refresh(); turn = setTimeout(step, 900 / speed); return; }
-  running = false; over = true;
+  running = false; over = result = true;
   if (left() === 1 && board[MID] >= 0) say("doneMid"); else say("done", { n: left() });
   cheer(); refresh();
 }
+
+/* ---- The same game in another tab ----
+   Every jump is saved at once, so the stored game can be shown here without losing one. */
+function sync() {
+  const g = read(GAME_KEY);
+  if (running || drag || result || !Array.isArray(g.seq)) return;
+  if (g.seq.join() === seq.join()) { if (g.helped) helped = true; return; }
+  drop(); replay(g.seq); helped = !!g.helped; held = -1; hint = null; plan = []; over = stuck();
+  draw(300);
+  if (over) say("result", { n: left() }); else say(mode === "cpu" ? "order" : seq.length ? "goOn" : "begin", { n: target });
+  refresh();
+}
+window.addEventListener("storage", e => { if (e.key === GAME_KEY) sync(); else if (e.key === BEST_KEY) refresh(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sync(); });
+window.addEventListener("pageshow", e => { if (e.persisted) sync(); });
 
 /* ---- Mouse, touch and keys ---- */
 let drag = null;
@@ -582,7 +601,7 @@ function drop_(e) {
   const m = e.type === "pointerup" && jumps.find(x => x.a === d.i && legal(x) && Math.hypot(X(x.b) - d.at[0], Y(x.b) - d.at[1]) < CELL * .62);
   spotOf[board[d.i]] = [d.at[0], d.at[1], 1];
   held = -1;
-  if (m) human(m); else { draw(200); say("goOn"); refresh(); }
+  if (m) human(m); else { draw(200); say("goOn"); refresh(); sync(); }
 }
 let skip = { i: -1, at: 0 };
 stage.addEventListener("pointerup", drop_);
@@ -632,16 +651,16 @@ $("play").addEventListener("click", start);
 $("hint").addEventListener("click", showHint);
 $("undo").addEventListener("click", undo);
 $("new").addEventListener("click", newGame);
-const aim = d => { target = TARGETS[Math.max(0, Math.min(TARGETS.length - 1, TARGETS.indexOf(target) + d))]; drop(); say("order", { n: target }); save(); refresh(); };
+const aim = d => { target = TARGETS[Math.max(0, Math.min(TARGETS.length - 1, TARGETS.indexOf(target) + d))]; drop(); say("order", { n: target }); savePrefs(); refresh(); };
 $("less").addEventListener("click", () => aim(-1));
 $("more").addEventListener("click", () => aim(1));
-$("speed").addEventListener("click", e => { const b = e.target.closest("[data-speed]"); if (b) { speed = Number(b.dataset.speed); save(); refresh(); } });
+$("speed").addEventListener("click", e => { const b = e.target.closest("[data-speed]"); if (b) { speed = Number(b.dataset.speed); savePrefs(); refresh(); } });
 $("mode").addEventListener("click", e => {
   const b = e.target.closest("[data-mode]");
   if (!b || b.dataset.mode === mode) return;
-  halt(); drop(); mode = b.dataset.mode; held = -1; hint = null;
+  GameEnd.close(); halt(); drop(); mode = b.dataset.mode; held = -1; hint = null;
   if (mode === "me" && over) { newGame(); return; }
-  say(mode === "cpu" ? "order" : seq.length ? "goOn" : "begin", { n: target }); save(); refresh();
+  say(mode === "cpu" ? "order" : seq.length ? "goOn" : "begin", { n: target }); savePrefs(); refresh();
 });
 const helpDialog = $("help-dialog");
 $("help").addEventListener("click", () => helpDialog.showModal());

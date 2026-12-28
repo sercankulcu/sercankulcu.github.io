@@ -398,12 +398,21 @@ game_genre: "Quiz"
   const STATS_KEY = "pz:millionaire" + ":stats", SOUND_KEY = "pz:millionaire" + ":sound";
   const read = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const write = (key, value) => { try { localStorage.setItem(key, value); } catch {} };
-  const stats = (() => {
+  function loadStats() {
     let raw = null;
     try { raw = JSON.parse(read(STATS_KEY)); } catch {}
     raw = raw && typeof raw === "object" ? raw : {};
     return { played: Number(raw.played) || 0, level: Math.min(10, Math.max(0, Number(raw.level) || 0)) };
-  })();
+  }
+  const stats = loadStats();
+  /* Another tab may have stored a newer record: it is taken over before this one is written. */
+  let statsSeen = read(STATS_KEY);
+  function syncStats() {
+    const raw = read(STATS_KEY);
+    if (raw === null || raw === statsSeen) return;
+    statsSeen = raw;
+    Object.assign(stats, loadStats());
+  }
   let soundEnabled = read(SOUND_KEY) !== "off";
 
   function make(tag, cls, text) {
@@ -459,7 +468,11 @@ game_genre: "Quiz"
     return selected.concat(shuffle(all.filter(i => !selected.includes(i)))).slice(0, 10);
   }
 
+  /* No game before the questions of the page's language are there; the first one then starts by itself. */
+  let bankReady = false;
+
   function newGame() {
+    if (!bankReady) return;
     clearTimeout(timer);
     GameEnd.close();
     if (!questionBank.length) {
@@ -549,12 +562,14 @@ game_genre: "Quiz"
   }
 
   function finish(level, note) {
+    syncStats();
     const record = level > stats.level;
     over = true;
     wonLevel = level;
     stats.played += 1;
     if (record) stats.level = level;
     write(STATS_KEY, JSON.stringify(stats));
+    statsSeen = read(STATS_KEY);
     drawLadder();
     onScreen(make("p", "", t("youGet")), make("p", "mil-big", prizeFor(level)), make("p", "", note));
     lifelines.hidden = true;
@@ -671,6 +686,12 @@ game_genre: "Quiz"
     if (event.target === helpDialog || event.target.closest("[data-close]")) helpDialog.close();
   });
 
+  window.addEventListener("storage", event => {
+    if (event.key !== STATS_KEY) return;
+    syncStats();
+    $("record").textContent = prizeFor(stats.level);
+  });
+
   /* A-D or 1-4 answer the question from the keyboard. */
   document.addEventListener("keydown", event => {
     if (helpDialog.open || locked || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
@@ -686,7 +707,7 @@ game_genre: "Quiz"
     if (!i18n) return;
     labelSound();
     drawLadder();
-    (isEn() ? loadEnglish() : Promise.resolve()).then(() => { if (!started) newGame(); });
+    (isEn() ? loadEnglish() : Promise.resolve()).then(() => { bankReady = true; if (!started) newGame(); });
   }
 
   /* setup() calls back before it returns, so the first run happens after it. */

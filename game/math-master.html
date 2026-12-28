@@ -1178,8 +1178,9 @@ game_genre: "Quiz"
 
   /* Records live only in this browser. Blocked storage (private mode) just
      means nothing is remembered; the game itself must keep working. */
-  const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
-  const write = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const mem = {};   /* what could not be saved */
+  const read = k => { if (k in mem) return mem[k]; try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const write = (k, v) => { try { localStorage.setItem(k, v); delete mem[k]; } catch (e) { mem[k] = v; } };
   function loadStats() {
     try {
       const raw = JSON.parse(read(STATS_KEY));
@@ -1187,7 +1188,8 @@ game_genre: "Quiz"
     } catch (e) {}
     return { played: 0, best: 0, streak: 0 };
   }
-  const stats = loadStats();
+  /* Read again at the start and the end of a game: another tab may have played on. */
+  let stats = loadStats();
 
   /* ---- The questions ---- */
   const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
@@ -1395,6 +1397,7 @@ game_genre: "Quiz"
     KINDS.forEach(k => { game.kinds[k] = { first: 0, asked: 0, ms: 0 }; });
     keypad.hidden = answerView.hidden = false;
     $("result").hidden = true;
+    stats = loadStats();
     shareButton.hidden = true;
     shareNote.textContent = "";
     restart.classList.remove("is-primary");
@@ -1516,6 +1519,7 @@ game_genre: "Quiz"
     game.over = true;
     clearInterval(timer);
     if (helpDialog.open) helpDialog.close();
+    stats = loadStats();
     const isNewBest = game.score > stats.best;
     stats.played++;
     stats.streak = Math.max(stats.streak, game.longest);

@@ -444,12 +444,32 @@ game_genre: "Puzzle"
   let message = () => T("start");
 
   function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
-  function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+  function write(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; } }
   const getBest = () => { const n = Number(read(BEST_KEY)); return n > 0 ? n : 0; };
-  function saveGame() {
-    if (finished || !guesses.length) { try { localStorage.removeItem(GAME_KEY); } catch (e) {} return; }
-    write(GAME_KEY, { secret, guesses: guesses.map(g => g.code), marks });
+  /* All tabs share one saved game. savedSecret: the code of the game this tab has in there;
+     closedSecret: a game that was ended in another tab and must not be saved or counted again. */
+  let savedSecret = "", closedSecret = "";
+  const codeOf = game => game && game.secret || "";
+  function closedElsewhere() {
+    if (savedSecret && savedSecret === secret && !codeOf(read(GAME_KEY))) closedSecret = secret;
+    return closedSecret === secret;
   }
+  function saveGame() {
+    if (finished || !guesses.length) {
+      if (savedSecret && codeOf(read(GAME_KEY)) === savedSecret) { try { localStorage.removeItem(GAME_KEY); } catch (e) {} }
+      savedSecret = "";
+      return;
+    }
+    if (closedElsewhere()) return;
+    if (write(GAME_KEY, { secret, guesses: guesses.map(g => g.code), marks })) savedSecret = secret;
+  }
+  window.addEventListener("storage", event => {
+    if (event.key !== GAME_KEY || !savedSecret) return;
+    let before = "", after = "";
+    try { before = codeOf(JSON.parse(event.oldValue)); after = codeOf(JSON.parse(event.newValue)); } catch (e) {}
+    if (!after && before === savedSecret) closedSecret = savedSecret;
+    else if (after && after !== savedSecret) savedSecret = "";
+  });
 
   function score(code, guess) {
     let bulls = 0, cows = 0;
@@ -741,14 +761,15 @@ game_genre: "Puzzle"
   function finish() {
     finished = true;
     message = () => T("wonMsg");
-    const n = guesses.length, before = getBest(), record = !before || n < before;
+    const closed = closedElsewhere();
+    const n = guesses.length, before = getBest(), record = !closed && (!before || n < before);
     if (record) write(BEST_KEY, n);
     const saved = read(STATS_KEY) || {};
-    const stats = { games: (Number(saved.games) || 0) + 1, total: (Number(saved.total) || 0) + n };
-    write(STATS_KEY, stats);
+    const stats = { games: (Number(saved.games) || 0) + (closed ? 0 : 1), total: (Number(saved.total) || 0) + (closed ? 0 : n) };
+    if (!closed) write(STATS_KEY, stats);
     openBarn(true);
     sfx.win();
-    const lines = [n === 1 ? T("tries1") : T("triesN", { n }), T("bestIs", { n: record ? n : before })];
+    const lines = [n === 1 ? T("tries1") : T("triesN", { n }), T("bestIs", { n: record ? n : before || n })];
     if (stats.games > 1) lines.push(T("average", { g: stats.games, a: (stats.total / stats.games).toLocaleString(i18n.lang, { maximumFractionDigits: 1 }) }));
     GameEnd.open({
       title: T("won"), score: secret, record, lines, delay: calm.matches ? 900 : 2300,
@@ -762,6 +783,7 @@ game_genre: "Puzzle"
     GameEnd.close();
     const gone = !finished && guesses.length ? secret : "";
     secret = CODES[Math.floor(Math.random() * CODES.length)];
+    closedSecret = "";
     guesses = []; fitting = CODES; marks = {}; finished = false; notes = false;
     boxes = ["", "", "", ""]; old = false; cursor = 0;
     message = gone ? () => T("oldCode", { c: gone }) : () => T("start");
@@ -777,7 +799,7 @@ game_genre: "Puzzle"
     const saved = read(GAME_KEY);
     if (!saved || !CODES.includes(saved.secret) || !Array.isArray(saved.guesses)) return false;
     if (!saved.guesses.length || !saved.guesses.every(code => /^\d{4}$/.test(code) && new Set(code).size === 4 && code !== saved.secret)) return false;
-    secret = saved.secret;
+    secret = savedSecret = saved.secret;
     saved.guesses.forEach(addGuess);
     for (const d of "0123456789") if (saved.marks && ["in", "out"].includes(saved.marks[d])) marks[d] = saved.marks[d];
     const last = guesses[guesses.length - 1];

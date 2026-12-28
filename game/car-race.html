@@ -644,8 +644,10 @@ game_genre: "Arcade"
   })();
 
   /* ---------- scores ---------- */
-  /* Read once and kept in memory. Anything that is not a list of {score} entries is dropped instead of crashing the page. */
-  let highScoresCache = null;
+  /* Kept in memory between games. Anything that is not a list of {score} entries is dropped instead of crashing the page. */
+  let highScoresCache = null, scoresSaved = true;
+  /* Another tab may have added a score: the list is read again at the start and the end of a game. */
+  const refreshScores = () => { if (scoresSaved) highScoresCache = null; };
   function getHighScores() {
     if (highScoresCache) return highScoresCache;
     let list = [];
@@ -665,7 +667,7 @@ game_genre: "Arcade"
   function saveScore(value) {
     const entry = { score: value, date: new Date().toLocaleDateString(LANG === "tr" ? "tr-TR" : "en-GB") };
     highScoresCache = getHighScores().concat(entry).sort((a, b) => b.score - a.score).slice(0, 5);
-    try { store.setItem(SCORE_KEY, JSON.stringify(highScoresCache)); } catch {}
+    try { store.setItem(SCORE_KEY, JSON.stringify(highScoresCache)); scoresSaved = true; } catch { scoresSaved = false; }
     return entry;
   }
 
@@ -1123,6 +1125,7 @@ game_genre: "Arcade"
     spawnTimer = crashTime = 0;
     nextSpawnDelay = 1.15;
     recordShown = false;
+    refreshScores();
     bestAtStart = getBestScore();
     bestEl.classList.remove("is-record");
     obstacles = [];
@@ -1213,6 +1216,7 @@ game_genre: "Arcade"
     crashTime = 0;
     crashEffects(o);
     const few = calm.matches;
+    refreshScores();
     const s = Math.floor(score), old = getBestScore(), entry = saveScore(s);
     lastResult = { s, c: carsPassed, m: maxCombo, v: Math.round(topSpeed) };
     $("final-score").textContent = show(s);
