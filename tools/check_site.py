@@ -343,6 +343,9 @@ def check_scripts(path, rel, s):
         for h in SHADER_INCLUDE_RE.finditer(code):
             err(rel, 'satir %d: "%s" (canlida bosluk silinir, golgelendirici derlenmez; #include \\x3cad> yazin)'
                 % (start + code[:h.start()].count('\n'), h.group(0)))
+        # Yonergeden sonraki gercek satir sonu canlida bosluga doner, yonerge kendinden sonraki kodu yutar
+        for h in re.finditer(r'#(?:include|if|ifdef|ifndef|else|elif|endif|define)\b[^"\'`\n]*(?<!\\n)\r?\n', code if 'gl_' in code or '\\x3c' in code else ''):
+            err(rel, 'satir %d: golgelendirici yonergesi gercek satir sonuyla bitiyor (canlida silinir; \\n yazin)' % (start + code.count('\n', 0, h.start())))
         joined = ' '.join(l.strip() for l in code.split('\n'))
         scripts.append((rel, start, 'module' in attrs, joined))
 
