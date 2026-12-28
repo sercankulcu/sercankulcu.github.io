@@ -1,0 +1,187 @@
+---
+layout: without-sidebar
+title: "Rubik Küpü Simülatörü"
+permalink: /files/data_structures/sunumlar/Bolum_14_Rubik_Kupu_Simulatoru.html
+excerpt: "Rubik küpü bir çizgedir: her durum bir düğüm, her hamle bir kenar. BFS ile 2×2×2 küpün 3.674.160 durumunu gezin, en kısa çözümü adım adım izleyin."
+lang: tr
+seo_title: "Rubik Küpü ve BFS Simülatörü · Veri Yapıları, Bölüm 14"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/veri-yapilari.jpg
+hreflang:
+  tr: /files/data_structures/sunumlar/Bolum_14_Rubik_Kupu_Simulatoru.html
+  en: /files/data_structures/slides/Chapter_14_Rubiks_Cube_Simulator.html
+resource: "Interactive simulation"
+course:
+  name: "Veri Yapıları"
+  url: "/teaching/data-structures/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/oyun.css">
+<link rel="stylesheet" href="../slides/deck/sim-dar.css" media="(max-width: 640px)">
+<link rel="stylesheet" href="../slides/deck/rubik.css">
+<style>
+/* 800x600 agt-oyun sahnesi: ortak simülatör denetimleri */
+.ds-sim.agt-oyun { font-size: 15px; }
+.ds-sim .ds-sim__body { display: flex; flex-direction: column; gap: 8px; line-height: 1.3; }
+.ds-sim .ds-sim__root { flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
+.ds-sim .ds-sim__body button {
+  height: 34px;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.ds-sim .ds-sim__body button.is-danger {
+  border-color: color-mix(in srgb, var(--ds-bad) 55%, var(--ds-border));
+  color: var(--ds-bad);
+}
+.ds-sim .ds-sim__body input,
+.ds-sim .ds-sim__body select {
+  height: 34px;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 8px;
+  font-size: 14px;
+  box-shadow: none;
+}
+.ds-sim .ds-sim__body input[type="checkbox"],
+.ds-sim .ds-sim__body input[type="radio"] { width: auto; height: auto; padding: 0; }
+.ds-sim .ds-sim__body input[type="range"] { padding: 0; border: 0; background: none; }
+.ds-sim .ds-sim__body label {
+  margin: 0 !important;
+  padding: 0;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ds-sim .ds-sim__panel {
+  min-height: 0;
+  border: 1.5px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-bg);
+}
+.ds-sim .ds-sim__status {
+  margin: 0;
+  padding: 6px 10px;
+  border: 1.5px solid var(--ds-border);
+  border-radius: 10px;
+  background: var(--ds-surface-strong);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ds-sim .ds-sim__status.is-ok { color: var(--ds-good); }
+.ds-sim .ds-sim__status.is-bad { color: var(--ds-bad); }
+.ds-sim .ds-sim__caption {
+  margin: 0 0 4px;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+</style>
+
+<div class="ds-sim agt-oyun agt-oyun--stage" id="ds-sim" lang="tr">
+  <header class="agt-oyun__head">
+    <div class="agt-oyun__titles"><p class="agt-oyun__kicker">Bölüm 14 · Simülasyon</p><h1>Rubik Küpü Simülatörü</h1></div>
+    <button type="button" class="agt-oyun__help" aria-controls="ds-rubik-help" aria-label="Bu simülatör hakkında">?</button>
+    <a class="agt-oyun__back" href="Bolum_14_Cizgeler.html">← Bölüm 14</a>
+  </header>
+
+  <div class="agt-oyun__body ds-sim__body">
+    <div class="ds-sim__root ds-rubik">
+      <div class="ds-rubik__panel">
+        <div class="ds-rubik__group" role="group" aria-label="Küpün boyu">
+          <button type="button" data-n="2">2×2×2</button>
+          <button type="button" data-n="3">3×3×3</button>
+        </div>
+        <div class="ds-rubik__group">
+          <button id="ds-rubik-shuffle" type="button">Karıştır</button>
+          <button id="ds-rubik-far" type="button">En uzak durum</button>
+          <button id="ds-rubik-bfs" type="button">BFS'yi izle</button>
+          <button id="ds-rubik-step" type="button">Bir adım</button>
+          <button class="is-primary" id="ds-rubik-solve" type="button" data-go="En kısa çözüm" data-stop="Dur">En kısa çözüm</button>
+        </div>
+      </div>
+
+      <div class="ds-rubik__main">
+        <div class="ds-rubik__left">
+          <div class="ds-rubik__box ds-sim__panel">
+            <canvas id="ds-rubik-cube" tabindex="0" role="img"></canvas>
+            <p class="ds-rubik__far"><strong id="ds-rubik-dist">0</strong><span id="ds-rubik-unit"></span></p>
+          </div>
+          <div class="ds-rubik__moves" id="ds-rubik-moves" role="group" aria-label="Hamleler"></div>
+          <div class="ds-rubik__chart ds-sim__panel">
+            <p class="ds-sim__caption">Çözüme uzaklığa göre durum sayısı</p>
+            <div class="ds-rubik__bars" id="ds-rubik-bars" aria-hidden="true"></div>
+            <p class="ds-rubik__count" id="ds-rubik-count"></p>
+          </div>
+        </div>
+
+        <div class="ds-rubik__right">
+          <div class="ds-rubik__box ds-sim__panel"><canvas id="ds-rubik-flat" role="img" aria-label="Küpün düz çizimi: her daire bir katman, her nokta bir etiket"></canvas></div>
+          <div class="ds-rubik__note">
+            <p id="ds-rubik-status" class="ds-sim__status" role="status" aria-live="polite"></p>
+            <div class="ds-rubik__tip"><label for="ds-rubik-hint"><input type="checkbox" id="ds-rubik-hint"> İpucu</label><p id="ds-rubik-hint-text" hidden></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="agt-oyun__dialog" id="ds-rubik-help">
+    <button type="button" class="agt-oyun__close">Kapat</button>
+    <h2>Rubik Küpü Simülatörü</h2>
+    <p>Küpün her durumu bir düğüm, bir yüzü bir kez çevirmek bir kenardır. Küpü en az hamleyle çözmek, bu ağırlıksız çizgede çözülmüş duruma giden en kısa yolu bulmaktır. En kısa yolu BFS verir.</p>
+    <h3>Kullanım</h3>
+    <ul>
+      <li>Harfli düğmeler bir yüzü çevirir: <b>U</b> üst, <b>D</b> alt, <b>R</b> sağ, <b>L</b> sol, <b>F</b> ön, <b>B</b> arka. Yalnız harf, yüze bakarken saat yönünde çeyrek turdur; <b>′</b> ters yönde çeyrek, <b>2</b> yarım turdur. Yarım tur da bir hamle sayılır.</li>
+      <li>Büyük sayı, çözülmüş duruma uzaklıktır. <b>İpucu</b> kutusunu işaretlerseniz çözüme yaklaştıran hamleler yeşil olur.</li>
+      <li><b>Bir adım</b> en kısa yolda bir kenar ilerler, <b>En kısa çözüm</b> yolun sonuna kadar gider.</li>
+      <li><b>BFS'yi izle</b> aramayı düzey düzey gösterir. Küpü sürükleyerek arkasına bakabilirsiniz.</li>
+    </ul>
+    <h3>Sağdaki daireler</h3>
+    <p>Küpün her katmanı bir dairedir; aynı eksendeki katmanların dairelerinin merkezi ortaktır. Farklı eksenlerin iki dairesi iki noktada kesişir ve her kesişim bir etikettir. 3×3×3 küpte 27 daire çifti ve 54 etiket vardır. Bir yüz dönünce 12 etiket dairenin üzerinde kayar, yüzün kendi etiketleri de ortadaki etiketin çevresinde döner.</p>
+    <h3>İki küp, iki farklı çizge</h3>
+    <table>
+      <thead><tr><th></th><th>2×2×2</th><th>3×3×3</th></tr></thead>
+      <tbody>
+        <tr><td>Düğüm sayısı</td><td>3.674.160</td><td>43.252.003.274.489.856.000</td></tr>
+        <tr><td>Bir düğümün derecesi</td><td>9</td><td>18</td></tr>
+        <tr><td>Çözüme en büyük uzaklık</td><td>11</td><td>20</td></tr>
+        <tr><td>BFS</td><td>Bütün çizgeyi bir saniye dolayında gezer.</td><td>Bellek ve süre yetmez.</td></tr>
+      </tbody>
+    </table>
+    <p>2×2×2 küpte arka alt sol köşe sabit tutulur. Böylece küpü elde çevirmek ayrı durum sayılmaz ve U, R, F hamleleri yeter.</p>
+    <p>3×3×3 küpte simülatör iki uçtan arama yapar: BFS'yi hem çözülmüş durumdan hem de elinizdeki durumdan dörder düzey yürütür. İki arama ortada buluşursa en kısa yol bulunmuştur. Bu yöntem en çok 8 hamle uzağa yeter. Daha uzakta uzaklık için yalnız bir aralık yazılır ve çözüm, geldiğiniz yoldan geri dönmektir.</p>
+    <p>Hiçbir 3×3×3 durumunun 20 hamleden uzak olmadığını 2010'da Rokicki, Kociemba, Davidson ve Dethridge gösterdi. <b>En uzak durum</b> düğmesindeki süper çevirmenin tam 20 hamle gerektirdiğini Michael Reid 1995'te kanıtladı. Grafikteki sayılar <a href="https://www.cube20.org/">cube20.org</a> sitesindendir; 16 ve sonrası tahmindir. Sütunların boyu logaritmiktir.</p>
+  </dialog>
+</div>
+
+<script src="../slides/deck/rubik.js"></script>
+<script src="../slides/deck/oyun.js"></script>

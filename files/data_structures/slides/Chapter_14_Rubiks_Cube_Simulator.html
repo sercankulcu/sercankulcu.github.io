@@ -1,0 +1,187 @@
+---
+layout: without-sidebar
+title: "Rubik's Cube Simulator"
+permalink: /files/data_structures/slides/Chapter_14_Rubiks_Cube_Simulator.html
+excerpt: "A Rubik's Cube is a graph: every state is a vertex, every turn an edge. Run BFS over all 3,674,160 states of the 2×2×2 and follow the shortest solution."
+lang: en
+seo_title: "Rubik's Cube and BFS Simulator · Data Structures, Chapter 14"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/data-structures.jpg
+hreflang:
+  tr: /files/data_structures/sunumlar/Bolum_14_Rubik_Kupu_Simulatoru.html
+  en: /files/data_structures/slides/Chapter_14_Rubiks_Cube_Simulator.html
+resource: "Interactive simulation"
+course:
+  name: "Data Structures"
+  url: "/teaching/data-structures/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/oyun.css">
+<link rel="stylesheet" href="deck/sim-dar.css" media="(max-width: 640px)">
+<link rel="stylesheet" href="deck/rubik.css">
+<style>
+/* 800x600 agt-oyun stage: shared simulator controls */
+.ds-sim.agt-oyun { font-size: 15px; }
+.ds-sim .ds-sim__body { display: flex; flex-direction: column; gap: 8px; line-height: 1.3; }
+.ds-sim .ds-sim__root { flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
+.ds-sim .ds-sim__body button {
+  height: 34px;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.ds-sim .ds-sim__body button.is-danger {
+  border-color: color-mix(in srgb, var(--ds-bad) 55%, var(--ds-border));
+  color: var(--ds-bad);
+}
+.ds-sim .ds-sim__body input,
+.ds-sim .ds-sim__body select {
+  height: 34px;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 8px;
+  font-size: 14px;
+  box-shadow: none;
+}
+.ds-sim .ds-sim__body input[type="checkbox"],
+.ds-sim .ds-sim__body input[type="radio"] { width: auto; height: auto; padding: 0; }
+.ds-sim .ds-sim__body input[type="range"] { padding: 0; border: 0; background: none; }
+.ds-sim .ds-sim__body label {
+  margin: 0 !important;
+  padding: 0;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ds-sim .ds-sim__panel {
+  min-height: 0;
+  border: 1.5px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-bg);
+}
+.ds-sim .ds-sim__status {
+  margin: 0;
+  padding: 6px 10px;
+  border: 1.5px solid var(--ds-border);
+  border-radius: 10px;
+  background: var(--ds-surface-strong);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ds-sim .ds-sim__status.is-ok { color: var(--ds-good); }
+.ds-sim .ds-sim__status.is-bad { color: var(--ds-bad); }
+.ds-sim .ds-sim__caption {
+  margin: 0 0 4px;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+</style>
+
+<div class="ds-sim agt-oyun agt-oyun--stage" id="ds-sim" lang="en">
+  <header class="agt-oyun__head">
+    <div class="agt-oyun__titles"><p class="agt-oyun__kicker">Chapter 14 · Simulation</p><h1>Rubik's Cube Simulator</h1></div>
+    <button type="button" class="agt-oyun__help" aria-controls="ds-rubik-help" aria-label="About this simulator">?</button>
+    <a class="agt-oyun__back" href="Chapter_14_Graphs.html">← Chapter 14</a>
+  </header>
+
+  <div class="agt-oyun__body ds-sim__body">
+    <div class="ds-sim__root ds-rubik">
+      <div class="ds-rubik__panel">
+        <div class="ds-rubik__group" role="group" aria-label="Cube size">
+          <button type="button" data-n="2">2×2×2</button>
+          <button type="button" data-n="3">3×3×3</button>
+        </div>
+        <div class="ds-rubik__group">
+          <button id="ds-rubik-shuffle" type="button">Shuffle</button>
+          <button id="ds-rubik-far" type="button">Farthest state</button>
+          <button id="ds-rubik-bfs" type="button">Watch BFS</button>
+          <button id="ds-rubik-step" type="button">One step</button>
+          <button class="is-primary" id="ds-rubik-solve" type="button" data-go="Shortest solution" data-stop="Stop">Shortest solution</button>
+        </div>
+      </div>
+
+      <div class="ds-rubik__main">
+        <div class="ds-rubik__left">
+          <div class="ds-rubik__box ds-sim__panel">
+            <canvas id="ds-rubik-cube" tabindex="0" role="img"></canvas>
+            <p class="ds-rubik__far"><strong id="ds-rubik-dist">0</strong><span id="ds-rubik-unit"></span></p>
+          </div>
+          <div class="ds-rubik__moves" id="ds-rubik-moves" role="group" aria-label="Moves"></div>
+          <div class="ds-rubik__chart ds-sim__panel">
+            <p class="ds-sim__caption">States at each distance from solved</p>
+            <div class="ds-rubik__bars" id="ds-rubik-bars" aria-hidden="true"></div>
+            <p class="ds-rubik__count" id="ds-rubik-count"></p>
+          </div>
+        </div>
+
+        <div class="ds-rubik__right">
+          <div class="ds-rubik__box ds-sim__panel"><canvas id="ds-rubik-flat" role="img" aria-label="The cube drawn flat: each circle is a layer, each dot a sticker"></canvas></div>
+          <div class="ds-rubik__note">
+            <p id="ds-rubik-status" class="ds-sim__status" role="status" aria-live="polite"></p>
+            <div class="ds-rubik__tip"><label for="ds-rubik-hint"><input type="checkbox" id="ds-rubik-hint"> Hint</label><p id="ds-rubik-hint-text" hidden></p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="agt-oyun__dialog" id="ds-rubik-help">
+    <button type="button" class="agt-oyun__close">Close</button>
+    <h2>Rubik's Cube Simulator</h2>
+    <p>Every state of the cube is a vertex, and turning one face once is an edge. Solving the cube in as few moves as possible means finding a shortest path to the solved state in this unweighted graph, which is exactly what BFS does.</p>
+    <h3>How to use it</h3>
+    <ul>
+      <li>The letter buttons turn a face: <b>U</b> up, <b>D</b> down, <b>R</b> right, <b>L</b> left, <b>F</b> front, <b>B</b> back. A plain letter is a quarter turn clockwise as you look at that face, <b>′</b> is a quarter turn the other way, and <b>2</b> is a half turn. A half turn also counts as one move.</li>
+      <li>The big number is the distance to the solved state. Tick <b>Hint</b> and the moves that bring you closer turn green.</li>
+      <li><b>One step</b> follows one edge of a shortest path; <b>Shortest solution</b> follows it to the end.</li>
+      <li><b>Watch BFS</b> shows the search level by level. Drag the cube to look behind it.</li>
+    </ul>
+    <h3>The circles on the right</h3>
+    <p>Each layer of the cube is a circle, and layers on the same axis share a center. Two circles from different axes cross twice, and every crossing is a sticker. The 3×3×3 has 27 such pairs of circles and so 54 stickers. When a face turns, 12 stickers slide along its circle while the face's own stickers go round the one in the middle.</p>
+    <h3>Two cubes, two very different graphs</h3>
+    <table>
+      <thead><tr><th></th><th>2×2×2</th><th>3×3×3</th></tr></thead>
+      <tbody>
+        <tr><td>Vertices</td><td>3,674,160</td><td>43,252,003,274,489,856,000</td></tr>
+        <tr><td>Degree of a vertex</td><td>9</td><td>18</td></tr>
+        <tr><td>Greatest distance from solved</td><td>11</td><td>20</td></tr>
+        <tr><td>BFS</td><td>Visits the whole graph in about a second.</td><td>Runs out of memory and time.</td></tr>
+      </tbody>
+    </table>
+    <p>On the 2×2×2 the back bottom left corner stays fixed. Turning the whole cube in your hands is then not a new state, and the moves U, R and F are enough.</p>
+    <p>On the 3×3×3 the simulator searches from both ends: it runs BFS for four levels from the solved state and four from yours. If the two searches meet, the path through the meeting point is a shortest one. That reaches 8 moves at most. Farther out you see only a range for the distance, and the solution offered is the way you came.</p>
+    <p>Rokicki, Kociemba, Davidson and Dethridge showed in 2010 that no state of the 3×3×3 is more than 20 moves from solved. <b>Farthest state</b> loads the superflip, which Michael Reid proved in 1995 to need all 20. The numbers in the chart come from <a href="https://www.cube20.org/">cube20.org</a>; those from 16 on are estimates. The bars are on a logarithmic scale.</p>
+  </dialog>
+</div>
+
+<script src="deck/rubik.js"></script>
+<script src="deck/oyun.js"></script>
