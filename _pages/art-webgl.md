@@ -16,7 +16,7 @@ Within each group they run through one day, from sunrise into the small hours.
 
 <nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#water">On and under water</a> · <a href="#indoors">Indoors</a> · <a href="#space">Space</a></nav>
 
-<h2 class="collection-year" id="outside">Outside <span class="collection-year__count">12</span></h2>
+<h2 class="collection-year" id="outside">Outside <span class="collection-year__count">16</span></h2>
 
 <div class="art-grid">
 
@@ -36,6 +36,12 @@ Within each group they run through one day, from sunrise into the small hours.
     <img src="/images/art/webgl/tea-terraces.webp" alt="Rows of tea bushes on terraced hills with mist in the valley at dawn, rendered in 3D" width="960" height="540">
     <span class="art-title">Tea Terraces</span>
     <span class="art-meta">Tea terraces in Rize at dawn: thousands of clipped bushes following the contours into stream gullies, white farmhouses on the far slope, an old alder framing the view, a small ropeway carrying crates of leaves over the valley, mist breathing below and ridge after ridge fading into blue haze as the first sun turns the rows gold · three.js · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/webgl/village-graveyard/">
+    <img src="/images/art/webgl/village-graveyard.webp" alt="Leaning, lichen-covered blank headstones among irises, poppies and long grass under an old oak, a hoopoe on the tallest stone, a dry-stone wall with a wooden gate, and red roofs and a minaret in thin mist behind, rendered in 3D" loading="lazy" width="960" height="540">
+    <span class="art-title">Village Graveyard</span>
+    <span class="art-meta">An old village graveyard on a May morning: leaning, blank stones in long grass, irises and poppies in the low sun, a tortoise walking between the graves, a hoopoe on the tallest stone, and a gust that opens the wooden gate and shuts it again · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/misty-forest/">
@@ -60,6 +66,24 @@ Within each group they run through one day, from sunrise into the small hours.
     <img src="/images/art/webgl/autumn-courtyard.webp" alt="A courtyard with a golden plane tree and fallen leaves before a timber-framed house, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Autumn Courtyard</span>
     <span class="art-meta">A stone courtyard in Safranbolu in late autumn: a plane tree in golden leaf shedding leaves onto the cobbles, a black cat that stops when a small whirl lifts them, a trickling çeşme and low sun raking across the timber-framed walls · three.js · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/webgl/threshing-day/">
+    <img src="/images/art/webgl/threshing-day.webp" alt="A blue threshing machine driven by a flat belt from an old red tractor, chaff blowing onto a pale heap in golden dust, sparrows on a cloth of grain, rendered in 3D" loading="lazy" width="960" height="540">
+    <span class="art-title">Threshing Day</span>
+    <span class="art-meta">A village threshing floor in July: an old tractor drives the machine through one long belt that slips and slaps, sheaves ride up into the hopper, chaff flies onto a growing heap, dust hangs in the sun, and sparrows scatter from the grain and come back · three.js · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/webgl/village-fountain/">
+    <img src="/images/art/webgl/village-fountain.webp" alt="A stone village fountain with a red and cream pointed arch, water running from two brass spouts into a long mossy trough and spilling into a gutter, a tabby cat on the dry-stone wall behind, rendered in 3D" loading="lazy" width="960" height="540">
+    <span class="art-title">Village Fountain</span>
+    <span class="art-meta">Water runs from two brass spouts into a stone trough and over its lip into a gutter: leaf shade moving on wet stone, a copper cup on its chain, a sparrow that bathes until a cat stops on the wall, and a yellow leaf carried away · three.js · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/webgl/ants-in-the-brick/">
+    <img src="/images/art/webgl/ants-in-the-brick.webp" alt="Dark ants streaming in and out of a broken red hollow brick in dry garden soil, a group of them dragging a dead wasp past a fallen leaf, clover and daisies around, rendered in 3D" loading="lazy" width="960" height="540">
+    <span class="art-title">Ants in the Brick</span>
+    <span class="art-meta">A broken hollow brick in an apartment garden with an ant colony inside: a two-way trail, workers bringing home wings and beetles, ten of them hauling a dead wasp that jams in the doorway, a drop of water that bends the trail and the shadow of a butterfly · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/thunder-over-the-wheat/">
@@ -94,9 +118,15 @@ Within each group they run through one day, from sunrise into the small hours.
 
 </div>
 
-<h2 class="collection-year" id="water">On and under water <span class="collection-year__count">6</span></h2>
+<h2 class="collection-year" id="water">On and under water <span class="collection-year__count">7</span></h2>
 
 <div class="art-grid">
+
+  <a class="art-card" href="/art/webgl/shallow-stream/">
+    <img src="/images/art/webgl/shallow-stream.webp" alt="Small fish and pond turtles in the clear pebbly shallow of a stream, one turtle basking on a stone, with white water between mossy rocks behind, rendered in 3D" loading="lazy" width="960" height="540">
+    <span class="art-title">Shallow Stream</span>
+    <span class="art-meta">A clear stream in the hills above the Black Sea: small chub holding their place against the current over sunlit pebbles, pond turtles paddling between them, one sliding off its stone and scattering the shoal, and a dipper bobbing on a wet rock · three.js · 48 s loop</span>
+  </a>
 
   <a class="art-card" href="/art/webgl/koi-pond/">
     <img src="/images/art/webgl/koi-pond.webp" alt="Patterned koi swimming over a pebble floor in a clear garden pond with water lilies and red maple leaves, rendered in 3D" loading="lazy" width="960" height="540">
