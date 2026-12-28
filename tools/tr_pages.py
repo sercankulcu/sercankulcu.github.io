@@ -79,6 +79,8 @@ APPS = {
 }
 
 GAMES = {
+    '/game/melon-run/': ('karpuz-yolu', 'Karpuz Yolu · Ücretsiz Arazi Arabası Oyunu',
+        "Kırmızı arazi arabasının kasasında beş karpuz: tepeleri, dereleri, kumulları ve karlı geçidi devrilmeden aşıp pazara varın. Ücretsiz, üyeliksiz."),
     '/game/rc-car-race/': ('kumandali-araba-yarisi', 'Kumandalı Araba Yarışı · Ücretsiz Oyuncak Araba Oyunu',
         "Kumandalı oyuncak arabalarla salonda, mutfakta ve bahçede yarışın: üç tur, üç rakip, piller, rampalar ve dökülen süt. Ücretsiz, üyeliksiz."),
     '/game/peg-solitaire/': ('solo-test', 'Solo Test · Online Oyna, Bilgisayara Çözdür',
