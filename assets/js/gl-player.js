@@ -169,9 +169,31 @@ export function mount(o) {
     })();
   }
 
+  /* WebKit (Safari, and every browser on an iPhone) can stop showing a WebGL canvas whose size changes
+     after it has been on the page: it stays blank, whatever is drawn into it. From the first such change
+     on, the scene is drawn out of sight and each frame is copied to a plain canvas in its place. */
+  var webkit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium|Android/.test(navigator.userAgent);
+  var firstSize = "", pane = null, paneCtx = null;
+  function present() {
+    if (!webkit) return;
+    if (!pane) {
+      if (canvas.width + "x" + canvas.height === firstSize) return;
+      pane = document.createElement("canvas");
+      paneCtx = pane.getContext("2d");
+      pane.style.cssText = canvas.style.cssText;
+      screenEl.replaceChild(pane, canvas);
+    }
+    if (pane.width !== canvas.width || pane.height !== canvas.height) { pane.width = canvas.width; pane.height = canvas.height; }
+    if (pane.style.width !== canvas.style.width) pane.style.width = canvas.style.width;
+    if (pane.style.height !== canvas.style.height) pane.style.height = canvas.style.height;
+    paneCtx.globalCompositeOperation = "copy";
+    paneCtx.drawImage(canvas, 0, 0);
+  }
+
   function reveal() {
-    if (!calm) canvas.style.transition = "opacity .5s";
-    canvas.style.opacity = "1";
+    var seen = pane || canvas;
+    if (!calm) seen.style.transition = "opacity .5s";
+    seen.style.opacity = "1";
     setTimeout(function () { screenEl.style.backgroundImage = "none"; }, 700);
   }
 
@@ -193,7 +215,7 @@ export function mount(o) {
   }
 
   function show() {
-    if (ready) { shadows(); o.render(t); }
+    if (ready) { shadows(); o.render(t); present(); }
     var s = Math.floor(t);
     clock.textContent = mmss(s) + total;
     var v = String(Math.floor(t * SCRUB_STEPS));
@@ -309,6 +331,7 @@ export function mount(o) {
   setSoundLabel();
   scrub.max = String(Math.floor(D * SCRUB_STEPS) - 1);
   resize();
+  firstSize = canvas.width + "x" + canvas.height;
   setPlaying(playing);
   show();
   warmUp(function () {
