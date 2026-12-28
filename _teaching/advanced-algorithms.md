@@ -114,6 +114,7 @@ Rastgele algoritmalar, çalışma sırasında rastgele seçimler yaparak daha ya
 Çevrim içi algoritmalar girdiyi parça parça alır ve geleceği bilmeden geri alınamaz kararlar verir. Bu algoritmaların başarısı, tüm girdiyi önceden bilen en iyi çevrim dışı algoritmayla karşılaştıran rekabetçi analiz ve düşman modeliyle ölçülür. Bölümde kayak kiralama problemi ve alt sınırı, FIFO, LRU ve OPT politikalarıyla sayfalama, Belady anomalisi ve rastgele işaretleme algoritması, liste güncellemede öne taşı (MTF) kuralı ele alınır. Veri akışı modelinde hareketli ortalama, çevrim içi ortanca, rezervuar örnekleme ve kayan hash ile örüntü arama, son olarak da artımlı öğrenme incelenir.
 
 - [🖼️ Sunum](/files/advanced_algorithms/sunumlar/Bolum_08_Cevrim_Ici_Algoritmalar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/pdf/Bolum_08_Cevrim_Ici_Algoritmalar.pdf) · [📖 Ders notu](/files/advanced_algorithms/notlar/Bolum_08_Cevrim_Ici_Algoritmalar_Ders_Notu.html) · [📝 Sorular](/files/advanced_algorithms/sunumlar/Bolum_08_Cevrim_Ici_Algoritmalar_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/advanced-algorithms-java/tree/main/Bolum08/src)
+- 🕹️ **Simülatörler:** [Kirala mı, Satın Al mı?](/files/advanced_algorithms/sunumlar/Bolum_08_Kayak_Kiralama.html)
 
 ---
 
@@ -220,6 +221,7 @@ Randomized algorithms make random choices while they run, which can buy a simple
 An online algorithm receives its input piece by piece and must make irrevocable decisions without knowing the future. We measure such algorithms by competitive analysis against an adversary, comparing them with the best offline algorithm that sees the whole input in advance. Topics include ski rental and its lower bound, paging with FIFO, LRU and OPT, Belady's anomaly and the randomized marking algorithm, and the move-to-front rule for list update; in the data-stream model we look at moving averages, the running median, reservoir sampling and pattern search with a rolling hash, and finish with incremental learning.
 
 - [🖼️ Slides](/files/advanced_algorithms/slides/Chapter_08_Online_Algorithms.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/pdf/Chapter_08_Online_Algorithms.pdf) · [📖 Notes](/files/advanced_algorithms/notes/Chapter_08_Online_Algorithms_Lecture_Notes.html) · [📝 Questions](/files/advanced_algorithms/slides/Chapter_08_Online_Algorithms_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/advanced-algorithms-java-en/tree/main/Chapter08/src)
+- 🕹️ **Simulators:** [Rent or Buy?](/files/advanced_algorithms/slides/Chapter_08_Ski_Rental.html)
 
 ---
 
