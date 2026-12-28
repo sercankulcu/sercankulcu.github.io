@@ -578,6 +578,9 @@ game_genre: "Puzzle"
   font-variant-numeric: tabular-nums;
 }
 
+.strands-end .strands-open { margin-top: 8px; }
+.strands-end .strands-open[hidden] { display: none; }
+
 .strands-copied {
   min-height: 1.3em;
   margin: 4px 0 0;
@@ -780,6 +783,7 @@ game_genre: "Puzzle"
       <button class="strands-button is-primary" id="strands-share" type="button" data-i18n="share">Sonucu paylaş</button>
       <p class="strands-copied" id="strands-copied" role="status" aria-live="polite"></p>
       <p class="strands-next" id="strands-next"></p>
+      <button class="strands-button is-primary strands-open" id="strands-open" type="button" data-i18n="openNew" hidden>Yeni bulmacayı aç</button>
     </div>
   </section>
 </div>
@@ -1041,6 +1045,7 @@ game_genre: "Puzzle"
       allDone: "Bütün kelimeleri zaten buldun.",
       hintMsg: "İpucu: {l} ile başlayan {n} harfli bir kelime.",
       dailyN: "Günün bulmacası #{n}",
+      ready: "Yeni bulmaca hazır.", openNew: "Yeni bulmacayı aç",
       next: "Yarın yeni bulmaca · {t} kaldı",
       copied: "Kopyalandı",
       copyFail: "Kopyalanamadı"
@@ -1067,6 +1072,7 @@ game_genre: "Puzzle"
       allDone: "You've already found all the words.",
       hintMsg: "Hint: a word of {n} letters that starts with {l}.",
       dailyN: "Puzzle of the day #{n}",
+      ready: "A new puzzle is ready.", openNew: "Open the new puzzle",
       next: "New puzzle tomorrow · {t} left",
       copied: "Copied",
       copyFail: "Couldn't copy",
@@ -1133,6 +1139,7 @@ game_genre: "Puzzle"
   const statHints = document.getElementById("strands-s-hints");
   const shareButton = document.getElementById("strands-share");
   const nextView = document.getElementById("strands-next");
+  const openButton = document.getElementById("strands-open");
   const copiedView = document.getElementById("strands-copied");
 
   boardView.lang = EN ? "en" : "tr";
@@ -2145,13 +2152,11 @@ game_genre: "Puzzle"
   }
 
   function tick() {
-    if (dayNumber() !== today) {
-      window.clearInterval(countdownTimer);
-      countdownTimer = 0;
-      if (mode === "daily") startDaily();
-      return;
-    }
-    nextView.textContent = t("next", { t: clockText(secondsToMidnight()) });
+    /* After midnight the finished puzzle stays on the screen until the player moves on. */
+    const ready = dayNumber() !== today;
+    nextView.textContent = ready ? t("ready") : t("next", { t: clockText(secondsToMidnight()) });
+    openButton.hidden = !ready;
+    shareButton.classList.toggle("is-primary", !ready);
   }
 
   function resultText() {
@@ -2184,6 +2189,15 @@ game_genre: "Puzzle"
     if (mode === "free") startGame();
   });
   modeDaily.addEventListener("click", () => setMode("daily"));
+  openButton.addEventListener("click", () => {
+    startDaily();
+    const next = boardView.querySelector(".strands-tile:not(:disabled)");
+    if (next) next.focus();
+  });
+  /* The page was left open over midnight and nothing had been played yet. */
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && mode === "daily" && !(events.length || path.length) && dayNumber() !== today) startDaily();
+  });
   modeFree.addEventListener("click", () => setMode("free"));
   shareButton.addEventListener("click", () => {
     shareText(resultText(), copiedView, ["copied", "copyFail"]);

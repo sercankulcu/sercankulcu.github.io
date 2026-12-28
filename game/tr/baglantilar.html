@@ -488,6 +488,9 @@ hreflang: {en: "/game/connections/", tr: "/game/tr/baglantilar/"}
   font-variant-numeric: tabular-nums;
 }
 
+.connections-end .connections-open { margin-top: 8px; }
+.connections-end .connections-open[hidden] { display: none; }
+
 .connections-copied {
   min-height: 1.3em;
   margin: 4px 0 0;
@@ -729,6 +732,7 @@ hreflang: {en: "/game/connections/", tr: "/game/tr/baglantilar/"}
       <button class="connections-button is-primary" id="connections-share" type="button" data-i18n="share">Sonucu paylaş</button>
       <p class="connections-copied" id="connections-copied" role="status" aria-live="polite"></p>
       <p class="connections-next" id="connections-next"></p>
+      <button class="connections-button is-primary connections-open" id="connections-open" type="button" data-i18n="openNew" hidden>Yeni bulmacayı aç</button>
     </div>
   </section>
 </div>
@@ -791,6 +795,7 @@ hreflang: {en: "/game/connections/", tr: "/game/tr/baglantilar/"}
       oneAway: "One away! Tap the word you want to swap.",
       already: "Already guessed. No mistake counted.",
       dailyN: "Puzzle of the day #{n}",
+      ready: "A new puzzle is ready.", openNew: "Open the new puzzle",
       next: "New puzzle tomorrow · {t} left",
       copied: "Copied",
       copyFail: "Could not copy"
@@ -822,6 +827,7 @@ hreflang: {en: "/game/connections/", tr: "/game/tr/baglantilar/"}
       oneAway: "Üçü doğru, biri yanlış! Değiştireceğin kelimeye dokun.",
       already: "Bunu zaten denedin. Hata sayılmadı.",
       dailyN: "Günün bulmacası #{n}",
+      ready: "Yeni bulmaca hazır.", openNew: "Yeni bulmacayı aç",
       next: "Yarın yeni bulmaca · {t} kaldı",
       copied: "Kopyalandı",
       copyFail: "Kopyalanamadı",
@@ -1067,6 +1073,7 @@ hreflang: {en: "/game/connections/", tr: "/game/tr/baglantilar/"}
   const statBest = document.getElementById("connections-s-best");
   const shareButton = document.getElementById("connections-share");
   const nextView = document.getElementById("connections-next");
+  const openButton = document.getElementById("connections-open");
   const copiedView = document.getElementById("connections-copied");
   function updateActions() {
     shuffleButton.disabled = ended;
@@ -1740,13 +1747,11 @@ hreflang: {en: "/game/connections/", tr: "/game/tr/baglantilar/"}
   }
 
   function tick() {
-    if (dayNumber() !== today) {
-      window.clearInterval(countdownTimer);
-      countdownTimer = 0;
-      if (mode === "daily") startDaily();
-      return;
-    }
-    nextView.textContent = i18n.t("next", { t: clockText(secondsToMidnight()) });
+    /* After midnight the finished puzzle stays on the screen until the player moves on. */
+    const ready = dayNumber() !== today;
+    nextView.textContent = ready ? i18n.t("ready") : i18n.t("next", { t: clockText(secondsToMidnight()) });
+    openButton.hidden = !ready;
+    shareButton.classList.toggle("is-primary", !ready);
   }
 
   function resultText() {
@@ -1789,6 +1794,15 @@ hreflang: {en: "/game/connections/", tr: "/game/tr/baglantilar/"}
     if (mode === "free") startGame();
   });
   modeDaily.addEventListener("click", () => setMode("daily"));
+  openButton.addEventListener("click", () => {
+    startDaily();
+    const next = grid.querySelector(".connections-word");
+    if (next) next.focus();
+  });
+  /* The page was left open over midnight and nothing had been played yet. */
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && mode === "daily" && !(guesses.length || selectedIds.size) && dayNumber() !== today) startDaily();
+  });
   modeFree.addEventListener("click", () => setMode("free"));
   shareButton.addEventListener("click", () => {
     shareText(resultText(), copiedView, ["copied", "copyFail"]);
@@ -1808,7 +1822,7 @@ hreflang: {en: "/game/connections/", tr: "/game/tr/baglantilar/"}
     solved.innerHTML = "";
     for (const entry of solvedOrder) renderSolvedGroup(groups[entry.index], entry.revealed);
     if (copiedView.dataset.key && copiedView.textContent) copiedView.textContent = i18n.t(copiedView.dataset.key);
-    if (!endPanel.hidden) nextView.textContent = i18n.t("next", { t: clockText(secondsToMidnight()) });
+    if (!endPanel.hidden) tick();
   });
 
   startDaily();
