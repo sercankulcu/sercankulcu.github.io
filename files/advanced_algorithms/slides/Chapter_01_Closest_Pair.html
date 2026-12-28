@@ -1,0 +1,141 @@
+---
+layout: without-sidebar
+title: "The Closest Pair of Points"
+permalink: /files/advanced_algorithms/slides/Chapter_01_Closest_Pair.html
+excerpt: "Place your own points and watch divide and conquer find the closest pair: the dividing line, the middle strip, the limit of seven followers, and brute force."
+lang: en
+hreflang:
+  tr: /files/advanced_algorithms/sunumlar/Bolum_01_En_Yakin_Nokta_Cifti.html
+  en: /files/advanced_algorithms/slides/Chapter_01_Closest_Pair.html
+seo_title: "Closest Pair of Points Simulator: The Strip Step by Step · Advanced Algorithms, Chapter 1"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/ileri-algoritmalar.jpg
+resource: "Interactive simulation"
+course:
+  name: "Advanced Algorithms"
+  url: "/teaching/advanced-algorithms/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/stage.css">
+<link rel="stylesheet" href="deck/stage-dar.css" media="(max-width: 640px)">
+<link rel="stylesheet" href="deck/yakin.css">
+
+<div class="algo-yk algo-stage algo-stage--stage" lang="en">
+  <header class="algo-stage__head">
+    <div class="algo-stage__titles"><p class="algo-stage__kicker">Chapter 1 · Simulation</p><h1>The Closest Pair of Points</h1></div>
+    <button type="button" class="algo-stage__help" aria-controls="yk-help">?</button>
+    <a class="algo-stage__back" href="Chapter_01_Divide_and_Conquer.html">← Chapter 1</a>
+  </header>
+  <div class="algo-stage__body">
+    <div class="yk-tabs" role="tablist" aria-label="Sections">
+      <button id="yk-tab-run" type="button" role="tab" aria-selected="true" aria-controls="yk-run" class="is-primary">Step by step</button>
+      <button id="yk-tab-lab" type="button" role="tab" aria-selected="false" aria-controls="yk-lab">Growing n</button>
+    </div>
+
+    <div class="yk-pane" id="yk-run" role="tabpanel" aria-labelledby="yk-tab-run">
+      <div class="yk-row yk-set">
+        <label for="yk-kind" class="yk-kind"><span>Points</span> <select id="yk-kind"><option value="random">Random</option><option value="cluster">Clustered</option><option value="strip">Hard for the strip</option><option value="note">10 points from the notes</option></select></label>
+        <label for="yk-n" class="yk-num">n <select id="yk-n"><option>4</option><option>8</option><option selected>12</option><option>16</option><option>24</option><option>32</option></select></label>
+        <button id="yk-new" type="button">Refresh</button>
+        <button id="yk-del" type="button" class="yk-gap" disabled>Delete point</button>
+        <button id="yk-clear" type="button">Clear</button>
+      </div>
+      <div class="yk-grid">
+        <div class="yk-col">
+          <div class="yk-plane"><svg id="yk-plane" viewBox="0 0 408 360" tabindex="0" role="application" aria-label="Plane of points. Arrow keys move the cursor, Enter places or picks up a point, Delete removes one."></svg></div>
+          <div class="yk-row yk-play">
+            <button id="yk-prev" type="button" aria-label="Previous step" title="Previous step">◀</button>
+            <button id="yk-play" type="button" class="is-primary">Play</button>
+            <button id="yk-next" type="button" aria-label="Next step" title="Next step">▶</button>
+            <input id="yk-at" type="range" min="0" max="0" value="0" step="1" aria-label="Step"><output id="yk-no" for="yk-at"></output>
+            <select id="yk-speed" aria-label="Speed"><option value="1600">Slow</option><option value="700" selected>Medium</option><option value="150">Fast</option></select>
+          </div>
+          <p class="yk-status" id="yk-status" role="status"></p>
+        </div>
+        <div class="yk-col">
+          <div class="yk-card yk-code" id="yk-code" tabindex="0" role="region" aria-label="Code of closest"></div>
+          <div class="yk-card yk-tree"><h2>Recursion tree</h2><div><svg id="yk-tree" role="img" aria-label="Recursion tree: each box is a call and shows the distance it found once it returns"></svg></div></div>
+          <div class="yk-card yk-count"><h2>Distances computed</h2>
+            <p><span>Brute force</span><b id="yk-brute">0</b><i id="yk-brute-bar"></i></p>
+            <p><span>Algorithm</span><b id="yk-used">0</b><i id="yk-used-bar"></i></p>
+            <p class="yk-f">Most followers of any point: <b id="yk-follow">0</b> (limit 7)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="yk-pane" id="yk-lab" role="tabpanel" aria-labelledby="yk-tab-lab" hidden>
+      <div class="yk-row">
+        <label for="yk-shape" class="yk-kind"><span>Points</span> <select id="yk-shape"><option value="random">Random</option><option value="cluster">Clustered</option><option value="strip">Hard for the strip</option></select></label>
+        <label for="yk-size" class="yk-range">Largest n <input id="yk-size" type="range" min="0" max="25" step="1" value="14"><output id="yk-size-v" for="yk-size">64</output></label>
+        <button id="yk-again" type="button">Try again</button>
+      </div>
+      <div class="yk-grid">
+        <div class="yk-card yk-chart"><svg id="yk-chart" viewBox="0 0 480 330" role="img" aria-label=""></svg></div>
+        <div class="yk-card yk-read">
+          <p><svg viewBox="0 0 26 8" aria-hidden="true"><line class="c-brute" x2="26" y1="4" y2="4"/></svg>Brute force: distances<b id="yk-l-brute"></b></p>
+          <p><svg viewBox="0 0 26 8" aria-hidden="true"><line class="c-dist" x2="26" y1="4" y2="4"/></svg>Algorithm: distances<b id="yk-l-dist"></b></p>
+          <p><svg viewBox="0 0 26 8" aria-hidden="true"><line class="c-all" x2="26" y1="4" y2="4"/></svg>Algorithm: distances + list steps<b id="yk-l-all"></b></p>
+          <p>Most followers of a strip point<b id="yk-l-follow"></b></p>
+        </div>
+      </div>
+      <p class="yk-status" id="yk-lab-status" role="status"></p>
+    </div>
+  </div>
+  <dialog class="algo-stage__dialog" id="yk-help" lang="en"><button type="button" class="algo-stage__close">Close</button>
+    <h2>The Closest Pair of Points</h2>
+    <p>Which two points in the plane are nearest to each other? Brute force measures every pair. Divide and conquer splits the points in two, solves each half, and then has only a narrow strip in the middle left to check.</p>
+    <h3>Working with points</h3>
+    <ul>
+      <li>Tap an empty spot to add a point and drag a point to move it. <strong>Delete point</strong> removes the selected one. There is room for 32 points.</li>
+      <li>On the keyboard, the arrow keys move a cursor (hold Shift for steps of five). Enter places a point, or picks up the one under the cursor; press it again to put the point down. Delete removes it.</li>
+      <li><strong>Hard for the strip</strong> puts the points in two narrow columns, so most of them end up in the strip.</li>
+    </ul>
+    <h3>Reading the picture</h3>
+    <ul>
+      <li>The dashed vertical line is L. Blue points belong to the left half, orange points to the right. Points outside the current call fade.</li>
+      <li>The yellow band is the strip: every point less than d away from L. Once it is built, the small numbers give the y order.</li>
+      <li>The green box has height d and marks where the followers of the current point p can lie. A dashed orange line is the pair being measured; a green line is the closest pair known to this call.</li>
+      <li>Each box in the tree is one call. It shows how many points the call has and, once it returns, the distance it found.</li>
+    </ul>
+    <p>The code is the <code>closest()</code> method from the lecture notes. It returns only a distance, so the simulator remembers the pair on the side.</p>
+    <h3>Growing n</h3>
+    <p>Here the same code runs on larger inputs while its work is counted, averaged over several trials. Distances alone make the algorithm look cheaper than it is, since splitting the lists and building the strip take work too. The dashed curve adds those list steps. The two initial sorts are not included in any curve.</p>
+    <h3>Try it yourself</h3>
+    <ol>
+      <li>Play the 10 points from the notes to the end. How many distances are computed, and how many of them in a strip?
+        <details><summary>Answer</summary><p>Eight, all in base cases. d becomes small so early that no strip needs a single comparison. Brute force would compute 45.</p></details></li>
+      <li>Drag one point exactly onto another. What happens to the strips once that pair has been found?
+        <details><summary>Answer</summary><p>d becomes 0. No point satisfies |x − L| &lt; 0, so the strips are empty, and no pair could be closer anyway.</p></details></li>
+      <li>In Growing n, choose <strong>Hard for the strip</strong> and set n = 5. Which method computes more distances?
+        <details><summary>Answer</summary><p>The algorithm does: 11 against 10. A pair inside one half may be measured there and then again in the strip. Divide and conquer gains nothing on a handful of points, which is why the base case uses brute force.</p></details></li>
+      <li>Can you arrange the points so that one of them has more than 7 followers in the strip?
+        <details><summary>Answer</summary><p>No. Cut the green box into eight small squares of side d/2. Two points from the same half in one square would be closer than d. One of the eight squares holds p itself, which leaves at most 7.</p></details></li>
+    </ol>
+  </dialog>
+</div>
+
+<script src="deck/stage.js"></script>
+<script src="deck/yakin.js"></script>

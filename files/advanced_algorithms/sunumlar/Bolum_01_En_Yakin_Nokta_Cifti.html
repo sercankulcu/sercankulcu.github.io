@@ -1,0 +1,141 @@
+---
+layout: without-sidebar
+title: "En Yakın Nokta Çifti"
+permalink: /files/advanced_algorithms/sunumlar/Bolum_01_En_Yakin_Nokta_Cifti.html
+excerpt: "Noktaları kendin yerleştir ve en yakın çifti böl ve fethetle adım adım bul: bölme doğrusu, orta şerit, yedi takipçi sınırı ve kaba kuvvetle karşılaştırma."
+lang: tr
+hreflang:
+  tr: /files/advanced_algorithms/sunumlar/Bolum_01_En_Yakin_Nokta_Cifti.html
+  en: /files/advanced_algorithms/slides/Chapter_01_Closest_Pair.html
+seo_title: "En Yakın Nokta Çifti Simülatörü: Orta Şerit Adım Adım · İleri Algoritmalar, Bölüm 1"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/ileri-algoritmalar.jpg
+resource: "Interactive simulation"
+course:
+  name: "İleri Algoritmalar"
+  url: "/teaching/advanced-algorithms/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../slides/deck/stage.css">
+<link rel="stylesheet" href="../slides/deck/stage-dar.css" media="(max-width: 640px)">
+<link rel="stylesheet" href="../slides/deck/yakin.css">
+
+<div class="algo-yk algo-stage algo-stage--stage" lang="tr">
+  <header class="algo-stage__head">
+    <div class="algo-stage__titles"><p class="algo-stage__kicker">Bölüm 1 · Simülasyon</p><h1>En Yakın Nokta Çifti</h1></div>
+    <button type="button" class="algo-stage__help" aria-controls="yk-help">?</button>
+    <a class="algo-stage__back" href="Bolum_01_Bol_ve_Fethet_Yaklasimi.html">← Bölüm 1</a>
+  </header>
+  <div class="algo-stage__body">
+    <div class="yk-tabs" role="tablist" aria-label="Bölümler">
+      <button id="yk-tab-run" type="button" role="tab" aria-selected="true" aria-controls="yk-run" class="is-primary">Adım adım</button>
+      <button id="yk-tab-lab" type="button" role="tab" aria-selected="false" aria-controls="yk-lab">Büyüyen n</button>
+    </div>
+
+    <div class="yk-pane" id="yk-run" role="tabpanel" aria-labelledby="yk-tab-run">
+      <div class="yk-row yk-set">
+        <label for="yk-kind" class="yk-kind"><span>Noktalar</span> <select id="yk-kind"><option value="random">Rastgele</option><option value="cluster">Kümeli</option><option value="strip">Şerit için zor</option><option value="note">Ders notundaki 10 nokta</option></select></label>
+        <label for="yk-n" class="yk-num">n <select id="yk-n"><option>4</option><option>8</option><option selected>12</option><option>16</option><option>24</option><option>32</option></select></label>
+        <button id="yk-new" type="button">Yenile</button>
+        <button id="yk-del" type="button" class="yk-gap" disabled>Noktayı sil</button>
+        <button id="yk-clear" type="button">Temizle</button>
+      </div>
+      <div class="yk-grid">
+        <div class="yk-col">
+          <div class="yk-plane"><svg id="yk-plane" viewBox="0 0 408 360" tabindex="0" role="application" aria-label="Nokta düzlemi. Oklar imleci taşır, Enter nokta koyar ya da tutar, Delete siler."></svg></div>
+          <div class="yk-row yk-play">
+            <button id="yk-prev" type="button" aria-label="Önceki adım" title="Önceki adım">◀</button>
+            <button id="yk-play" type="button" class="is-primary">Oynat</button>
+            <button id="yk-next" type="button" aria-label="Sonraki adım" title="Sonraki adım">▶</button>
+            <input id="yk-at" type="range" min="0" max="0" value="0" step="1" aria-label="Adım"><output id="yk-no" for="yk-at"></output>
+            <select id="yk-speed" aria-label="Hız"><option value="1600">Yavaş</option><option value="700" selected>Orta</option><option value="150">Hızlı</option></select>
+          </div>
+          <p class="yk-status" id="yk-status" role="status"></p>
+        </div>
+        <div class="yk-col">
+          <div class="yk-card yk-code" id="yk-code" tabindex="0" role="region" aria-label="enYakin kodu"></div>
+          <div class="yk-card yk-tree"><h2>Özyineleme ağacı</h2><div><svg id="yk-tree" role="img" aria-label="Özyineleme ağacı: her kutu bir çağrı, bitince bulduğu uzaklığı gösterir"></svg></div></div>
+          <div class="yk-card yk-count"><h2>Hesaplanan uzaklık</h2>
+            <p><span>Kaba kuvvet</span><b id="yk-brute">0</b><i id="yk-brute-bar"></i></p>
+            <p><span>Algoritma</span><b id="yk-used">0</b><i id="yk-used-bar"></i></p>
+            <p class="yk-f">Bir noktanın en çok takipçisi: <b id="yk-follow">0</b> (sınır 7)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="yk-pane" id="yk-lab" role="tabpanel" aria-labelledby="yk-tab-lab" hidden>
+      <div class="yk-row">
+        <label for="yk-shape" class="yk-kind"><span>Noktalar</span> <select id="yk-shape"><option value="random">Rastgele</option><option value="cluster">Kümeli</option><option value="strip">Şerit için zor</option></select></label>
+        <label for="yk-size" class="yk-range">En çok n <input id="yk-size" type="range" min="0" max="25" step="1" value="14"><output id="yk-size-v" for="yk-size">64</output></label>
+        <button id="yk-again" type="button">Yeniden dene</button>
+      </div>
+      <div class="yk-grid">
+        <div class="yk-card yk-chart"><svg id="yk-chart" viewBox="0 0 480 330" role="img" aria-label=""></svg></div>
+        <div class="yk-card yk-read">
+          <p><svg viewBox="0 0 26 8" aria-hidden="true"><line class="c-brute" x2="26" y1="4" y2="4"/></svg>Kaba kuvvet: uzaklık<b id="yk-l-brute"></b></p>
+          <p><svg viewBox="0 0 26 8" aria-hidden="true"><line class="c-dist" x2="26" y1="4" y2="4"/></svg>Algoritma: uzaklık<b id="yk-l-dist"></b></p>
+          <p><svg viewBox="0 0 26 8" aria-hidden="true"><line class="c-all" x2="26" y1="4" y2="4"/></svg>Algoritma: uzaklık + liste adımı<b id="yk-l-all"></b></p>
+          <p>Şeritte bir noktanın en çok takipçisi<b id="yk-l-follow"></b></p>
+        </div>
+      </div>
+      <p class="yk-status" id="yk-lab-status" role="status"></p>
+    </div>
+  </div>
+  <dialog class="algo-stage__dialog" id="yk-help" lang="tr"><button type="button" class="algo-stage__close">Kapat</button>
+    <h2>En Yakın Nokta Çifti</h2>
+    <p>Düzlemde birbirine en yakın iki noktayı arıyorsun. Kaba kuvvet bütün çiftleri ölçer. Böl ve fethet ise noktaları ikiye ayırır, iki yarıyı ayrı ayrı çözer ve sonra yalnız orta şeride bakar.</p>
+    <h3>Noktalar</h3>
+    <ul>
+      <li>Boş bir yere dokununca nokta eklenir, noktayı sürükleyince yeri değişir. Seçili noktayı <strong>Noktayı sil</strong> kaldırır. Düzleme en çok 32 nokta sığar.</li>
+      <li>Klavyede oklar imleci taşır, Shift ile beşer birim gider. Enter boş yere nokta koyar; bir noktanın üstünde onu tutar, bir daha basınca bırakır. Delete siler.</li>
+      <li><strong>Şerit için zor</strong> seçeneğinde noktalar iki dar sütundadır, bu yüzden çoğu şeride düşer.</li>
+    </ul>
+    <h3>Çizimde ne var?</h3>
+    <ul>
+      <li>Kesikli dikey çizgi L doğrusudur. Mavi noktalar sol yarıda, turuncular sağ yarıdadır. O anki çağrının dışında kalanlar soluklaşır.</li>
+      <li>Sarı alan şerittir: L'ye uzaklığı d'den küçük olan noktalar. Şerit kurulunca noktaların yanındaki sayılar y sırasını gösterir.</li>
+      <li>Yeşil kutu, sıradaki p noktasının takipçilerinin bulunabileceği d yüksekliğindeki bölgedir. Turuncu kesikli çizgi ölçülen çift, yeşil çizgi o çağrıda bulunan en yakın çifttir.</li>
+      <li>Ağaçta her kutu bir çağrıdır. İçinde önce nokta sayısı, çağrı bitince bulduğu uzaklık yazar.</li>
+    </ul>
+    <p>Kod, ders notundaki <code>enYakin()</code> metodudur ve yalnız uzaklığı döndürür. Hangi çift olduğunu simülatör ayrıca aklında tutar.</p>
+    <h3>Büyüyen n</h3>
+    <p>Aynı kod büyük girdilerde çalışır ve işler sayılır. Değerler birkaç denemenin ortalamasıdır. Uzaklık sayısı tek başına algoritmayı olduğundan ucuz gösterir, çünkü listeleri bölmek ve şeridi kurmak da iştir. Kesikli çizgi bu liste adımlarını da ekler. Baştaki iki sıralama hiçbir çizgide yoktur.</p>
+    <h3>Kendin dene</h3>
+    <ol>
+      <li>Ders notundaki 10 noktayı sonuna kadar oynat. Kaç uzaklık hesaplandı, kaçı şeritte?
+        <details><summary>Cevap</summary><p>8 uzaklık hesaplanır ve hepsi taban durumdadır. d erkenden küçüldüğü için şeritlerde karşılaştırma yapılmaz. Kaba kuvvet 45 uzaklık hesaplardı.</p></details></li>
+      <li>Bir noktayı başka bir noktanın tam üstüne sürükle. Bu çift bulunduktan sonra şeritte ne olur?
+        <details><summary>Cevap</summary><p>d = 0 olur. |x − L| &lt; 0 koşulunu hiçbir nokta sağlamaz, şerit boş kalır. Daha yakın bir çift zaten olamaz.</p></details></li>
+      <li>Büyüyen n'de <strong>Şerit için zor</strong> noktaları seç, n = 5 yap. Hangisi daha çok uzaklık hesaplıyor?
+        <details><summary>Cevap</summary><p>Algoritma: 11, kaba kuvvet: 10. Aynı yarıdaki bir çift hem o yarıda hem de şeritte ölçülebilir. Birkaç noktada böl ve fethetin kazancı yoktur; taban durumda kaba kuvvet kullanılmasının nedeni de budur.</p></details></li>
+      <li>Noktaları, birinin şeritte 7'den çok takipçisi olacak biçimde dizebilir misin?
+        <details><summary>Cevap</summary><p>Hayır. Yeşil kutu, kenarı d/2 olan sekiz küçük kareye bölünür. Bir karede aynı yarıdan iki nokta bulunsa araları d'den kısa olurdu. Sekiz karenin birinde p durur, geriye en çok 7 nokta kalır.</p></details></li>
+    </ol>
+  </dialog>
+</div>
+
+<script src="../slides/deck/stage.js"></script>
+<script src="../slides/deck/yakin.js"></script>

@@ -48,7 +48,7 @@ This course is the continuation of [Algorithms](/teaching/algorithms/). It studi
 Böl ve fethet yaklaşımı, bir problemi aynı türden daha küçük alt problemlere böler, bunları özyinelemeli olarak çözer ve sonuçları birleştirir. Bölümde genel şablon ile buna karşılık gelen yineleme bağıntısı, Ana Teorem ile çözümleme, birleştirme sıralaması, hızlı sıralama ve hızlı üs alma örnekleri ele alınır; alt problemler örtüştüğünde yaklaşımın neden verimsizleştiği gösterilir. Geometriden Quickhull ile dışbükey örtü ve en yakın nokta çifti, aritmetikten Karatsuba tam sayı çarpımı ve Strassen matris çarpımı ayrıntılı biçimde incelenir.
 
 - [🖼️ Sunum](/files/advanced_algorithms/sunumlar/Bolum_01_Bol_ve_Fethet_Yaklasimi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/pdf/Bolum_01_Bol_ve_Fethet_Yaklasimi.pdf) · [📖 Ders notu](/files/advanced_algorithms/notlar/Bolum_01_Bol_ve_Fethet_Yaklasimi_Ders_Notu.html) · [📝 Sorular](/files/advanced_algorithms/sunumlar/Bolum_01_Bol_ve_Fethet_Yaklasimi_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/advanced-algorithms-java/tree/main/Bolum01/src)
-- 🕹️ **Simülatörler:** [Sıralama Algoritmaları](/files/algorithms/sunumlar/Bolum_03_Sorting.html) · [Özyineleme ve Ana Teorem](/files/algorithms/sunumlar/Bolum_02_Recurrence_Master_Theorem.html)
+- 🕹️ **Simülatörler:** [Sıralama Algoritmaları](/files/algorithms/sunumlar/Bolum_03_Sorting.html) · [Özyineleme ve Ana Teorem](/files/algorithms/sunumlar/Bolum_02_Recurrence_Master_Theorem.html) · [En Yakın Nokta Çifti](/files/advanced_algorithms/sunumlar/Bolum_01_En_Yakin_Nokta_Cifti.html)
 
 ---
 
@@ -155,7 +155,7 @@ Paralel algoritmalar, hesaplamayı birden çok işlem birimine bölerek çalış
 Divide and conquer splits a problem into smaller instances of the same problem, solves them recursively and combines the answers. We set up the general template and its recurrence, solve recurrences with the Master Theorem, and revisit merge sort, quicksort and fast exponentiation in this light, noting why the approach breaks down when subproblems overlap. The chapter then works through Quickhull for convex hulls, the closest pair of points, Karatsuba's integer multiplication and Strassen's matrix multiplication.
 
 - [🖼️ Slides](/files/advanced_algorithms/slides/Chapter_01_Divide_and_Conquer.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/pdf/Chapter_01_Divide_and_Conquer.pdf) · [📖 Notes](/files/advanced_algorithms/notes/Chapter_01_Divide_and_Conquer_Lecture_Notes.html) · [📝 Questions](/files/advanced_algorithms/slides/Chapter_01_Divide_and_Conquer_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/advanced-algorithms-java-en/tree/main/Chapter01/src)
-- 🕹️ **Simulators:** [Sorting Algorithms](/files/algorithms/slides/Chapter_03_Sorting.html) · [Recurrences and the Master Theorem](/files/algorithms/slides/Chapter_02_Recurrence_Master_Theorem.html)
+- 🕹️ **Simulators:** [Sorting Algorithms](/files/algorithms/slides/Chapter_03_Sorting.html) · [Recurrences and the Master Theorem](/files/algorithms/slides/Chapter_02_Recurrence_Master_Theorem.html) · [The Closest Pair of Points](/files/advanced_algorithms/slides/Chapter_01_Closest_Pair.html)
 
 ---
 
