@@ -113,7 +113,14 @@
     var w = menu.offsetWidth, h = menu.offsetHeight;
     var left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
     var top = r.bottom + 8;
-    if (top + h > innerHeight - 8 && r.top - h - 8 >= 8) top = r.top - h - 8;
+    if (top + h > innerHeight - 8) {
+      if (r.top - h - 8 >= 8) top = r.top - h - 8;
+      else if (anchor) {
+        /* no room below or above: beside the button, so that it stays in sight */
+        var side = r.right + 8 + w <= innerWidth - 8 ? r.right + 8 : r.left - 8 - w;
+        if (side >= 8) { left = side; top = r.top + r.height / 2 - h / 2; }
+      }
+    }
     top = Math.min(Math.max(8, top), Math.max(8, innerHeight - h - 8));
     menu.style.left = Math.round(left) + "px";
     menu.style.top = Math.round(top) + "px";
@@ -253,7 +260,7 @@
         }
       },
       onDown: function (e) {
-        if (!menu.contains(e.target) && e.target !== anchor) close(false);
+        if (!menu.contains(e.target) && !(anchor && anchor.contains(e.target))) close(false);
       },
       onResize: function () { place(menu, anchor); }
     };
@@ -265,9 +272,23 @@
     items[1].focus({ preventScroll: true });
   }
 
+  /* Safari does not focus a button that is clicked, so the button is remembered from the click itself */
+  var pressed = null, pressedAt = 0;
+  document.addEventListener("click", function (e) {
+    if (open && open.menu.contains(e.target)) return;
+    pressed = e.target.closest ? e.target.closest("button, a, [role='button'], summary") : null;
+    pressedAt = Date.now();
+  }, true);
+
+  function pressedButton() {
+    if (pressed && Date.now() - pressedAt < 1500 && pressed.getClientRects().length) return pressed;
+    var a = document.activeElement;
+    return a && a !== document.body ? a : null;
+  }
+
   async function share(text, note, msgs) {
     if (note) note.textContent = "";
-    var anchor = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+    var anchor = pressedButton();
     var coarse = false;
     try { coarse = window.matchMedia("(pointer: coarse)").matches; } catch (error) { coarse = false; }
     if (navigator.share && coarse) {
