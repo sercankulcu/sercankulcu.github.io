@@ -69,7 +69,7 @@ Within each group they run through one day, from sunrise into the small hours.
   </a>
 
   <a class="art-card" href="/art/webgl/threshing-day/">
-    <img src="/images/art/webgl/threshing-day.webp" alt="A blue threshing machine driven by a flat belt from an old red tractor, chaff blowing onto a pale heap in golden dust, sparrows on a cloth of grain, rendered in 3D" loading="lazy" width="960" height="540">
+    <img src="/images/art/webgl/threshing-day.webp" alt="A green threshing machine driven by a flat belt from an old orange tractor, chaff blowing onto a pale heap in golden dust, sparrows on a cloth of grain, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Threshing Day</span>
     <span class="art-meta">A village threshing floor in July: an old tractor drives the machine through one long belt that slips and slaps, sheaves ride up into the hopper, chaff flies onto a growing heap, dust hangs in the sun, and sparrows scatter from the grain and come back · three.js · 48 s loop</span>
   </a>
