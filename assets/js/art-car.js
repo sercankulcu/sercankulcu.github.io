@@ -1,4 +1,4 @@
-/* The six car scenes on /art/ (chevrolet-3100, renault-kadjar, dacia-sandero, opel-astra, ford-focus,
+/* The seven car scenes on /art/ (chevrolet-3100, renault-kadjar, dacia-sandero, opel-astra, toyota-land-cruiser-fj40, ford-focus,
    toyota-corolla-cross). tools/art_cars.py draws each car and writes it into the page as
    `var CAR = {...}`; this file unpacks it, puts the car into the state asked for (front door,
    mirrors, front wheels, lamps) and answers where the car, its shadow, its
