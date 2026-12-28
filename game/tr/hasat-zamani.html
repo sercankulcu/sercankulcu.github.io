@@ -798,7 +798,7 @@ const I18N = {
       21: ["Nets", "A piece in a net cannot be moved. Match it where it is to cut the net."],
       23: ["Stones", "Stones never move. Pieces slide past them from the side."],
       25: ["Better together", "Swap two power pieces with each other and see what happens."],
-      28: ["Mushrooms", "A sixth crop is on the tray from here on, so look twice."],
+      28: ["Mushrooms", "There is a sixth crop on this tray, so look twice."],
       31: ["Ivy", "Match next to ivy to cut it. If a move cuts none, it creeps one square further."]
     },
     powers: ["<b>Rake</b>, from four in a line: clears a row or a column, the way its teeth point.", "<b>Bee</b>, from a square of four: picks what is around it, then flies to something you still need.", "<b>Pumpkin</b>, from five in an L, T or cross: clears everything within two squares.", "<b>Sunflower</b>, from five in a line: gathers every piece of the crop you swap it with."],
@@ -838,7 +838,7 @@ const I18N = {
       21: ["Ağlar", "Ağa takılan ürün yerinden oynamaz. Ağı kesmek için onu olduğu yerde eşleştir."],
       23: ["Taşlar", "Taşlar hiç oynamaz. Ürünler yanlarından kayarak geçer."],
       25: ["Birlikte daha güçlü", "İki güç parçasını birbiriyle değiştir, ne olduğunu gör."],
-      28: ["Mantar da geldi", "Artık tepside altıncı bir ürün var, iki kez bak."],
+      28: ["Mantar da geldi", "Bu tepside altıncı bir ürün var, iki kez bak."],
       31: ["Sarmaşık", "Kesmek için yanında bir eşleşme yap. Bir hamlede hiç kesmezsen bir kare daha yayılır."]
     },
     powers: ["<b>Tırmık</b>, bir sıradaki dört üründen çıkar: dişlerinin baktığı yönde satırı ya da sütunu toplar.", "<b>Arı</b>, kare olan dört üründen çıkar: önce çevresindekileri alır, sonra ihtiyacın olan bir şeye uçar.", "<b>Balkabağı</b>, L, T ya da artı olan beş üründen çıkar: iki kare çevresindeki her şeyi toplar.", "<b>Ayçiçeği</b>, bir sıradaki beş üründen çıkar: değiştirdiğin ürünün hepsini toplar."],
@@ -1160,6 +1160,7 @@ async function showHit(s, state) {
       el.animate([{ transform: `translate(${x}px,${y}px) scale(1)` }, { transform: `translate(${(x + tx) / 2}px,${(y + ty) / 2 - lift}px) scale(1.45)`, offset: .5 }, { transform: `translate(${tx}px,${ty}px) scale(1)` }], { duration: 430, easing: "ease-in-out" }).onfinish = () => el.remove();
     });
     await wait(calm ? 80 : 420);
+    if (state.my !== token) return;
   }
   const sink = new Map();
   s.made.forEach(m => m.from.forEach(i => sink.set(i, m.i)));
@@ -1173,6 +1174,7 @@ async function showHit(s, state) {
     if (f.e === "all") { [2, 4.5, 8].forEach((r, k) => setTimeout(() => spark({ kind: "ring", x, y, r: r * S, life: .5, color: ["#ffd34d", "#ff9a2e", "#fff3b0"][k] }), k * 90)); snd.sun(); snd.boom(); }
   });
   if (s.fx.some(f => f.e === "rays")) await wait(170);
+  if (state.my !== token) return;
   s.hits.forEach(h => {
     sum++; sx += X(h.i); sy += Y(h.i);
     if (h.e === "pop") {
@@ -1193,6 +1195,7 @@ async function showHit(s, state) {
   if (wooden) snd.wood();
   if (s.pts && sum) floating("+" + fmt(s.pts), sx / sum + S / 2, sy / sum + S / 2);
   if (s.made.length) await wait(calm ? 0 : 90);
+  if (state.my !== token) return;
   s.made.forEach(m => {
     if (m.old) remove(m.old, [{ opacity: 1 }, { opacity: 0 }]);
     const el = make({ id: m.id, t: "w", p: m.p }, m.i);
@@ -1227,7 +1230,7 @@ async function showFall(s, state) {
   snd.land();
 }
 async function run(steps, before) {
-  const my = ++token, state = { chain: 0, grass: before.grass.slice() };
+  const my = ++token, state = { my, chain: 0, grass: before.grass.slice() };
   let pops = 0;
   busy = true; fast = false; board.setAttribute("aria-busy", "true");
   for (const s of steps) {
@@ -1251,6 +1254,7 @@ async function run(steps, before) {
       for (const b of s.list) { if (my !== token) return; remove(b.old, [{ opacity: 1 }, { opacity: 0 }]); const el = make({ id: b.id, t: "w", p: b.p }, b.i); move(el.firstChild, [{ transform: "scale(.2)" }, { transform: "scale(1.3)", offset: .6 }, { transform: "none" }], { duration: 220 }); $("moves").textContent = --left; snd.tick(s.list.length - left); await wait(75); }
       $("moves").textContent = 0; await wait(180);
     }
+    if (my !== token) return;
     if (s.goals) { shown = s.goals; shownScore = s.score; const m = $("moves").textContent; hud(); if (g.over === "win") $("moves").textContent = m; }
   }
   if (my !== token) return;
@@ -1319,7 +1323,7 @@ function finish() {
     label: nameOf(cur), title: T("winT"), score: s, record: r.record,
     lines: [T("endScore", { n: fmt(g.score) }), r.stars < 3 ? T("nextStar", { n: fmt(level.three) }) : "", r.grown >= 0 ? T("newIn", { x: TT("grown", r.grown) }) : "", c.mode === "level" && c.n === LAST && r.firstTime ? T("all40") : ""],
     again: next ? () => start(next) : () => start(c), againLabel: next ? T(cur.mode === "more" ? "nextTray" : "nextLevel") : T("replay"),
-    share: () => (c.mode === "level" ? T("shareLevel", { n: c.n, s, u }) : c.mode === "day" ? T("shareDay", { s, p: fmt(done.day.best), u }) : T("shareMore", { n: c.n, u })),
+    share: () => (c.mode === "level" ? T("shareLevel", { n: c.n, s, u }) : c.mode === "day" ? T("shareDay", { s, p: fmt(g.score), u }) : T("shareMore", { n: c.n, u })),
     closeLabel: T("toMap"), onClose: toMap, delay: 350
   });
 }
@@ -1333,7 +1337,7 @@ function open(c, game) {
   cur = c; level = levelOf(c); g = game;
   els.forEach(el => el.remove()); els.clear();
   [grassEls, netEls].forEach(l => { l.forEach(el => el && el.remove()); l.length = 0; });
-  $("skip").hidden = true; $("again").hidden = false; $("goals").dataset.key = "";
+  $("skip").hidden = true; $("again").hidden = false; $("goals").dataset.key = ""; board.removeAttribute("aria-busy");
   show("play"); scene(c.mode === "level" ? Math.floor((c.n - 1) / 10) : 4);
   shown = g.goals.map(q => q.n); hud(); build(); saveGame();
   if (c.mode === "level" && !done.seen.includes(c.n) && T("tips")[c.n]) tip(c.n); else idle();
@@ -1449,7 +1453,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("tip").
 const ICON = { on: "M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z", off: "M3 9v6h4l5 5V4L7 9H3zm18.3-.3-1.4-1.4-2.4 2.4-2.4-2.4-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4-2.4-2.4z" };
 let soundOn = store.getItem(SOUND_KEY) !== "off", audio = null, hiss = null, quiet = 0;
 function wake() { if (!soundOn) return; try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); } catch {} }
-["pointerdown", "keydown"].forEach(e => document.addEventListener(e, wake, { passive: true }));
+["pointerdown", "pointerup", "click", "keydown"].forEach(e => document.addEventListener(e, wake, { passive: true }));
 const heard = () => soundOn && audio && audio.state === "running" && !fast;
 function tone(f, len, vol, delay = 0, type = "sine", to = f) {
   if (!heard()) return;
@@ -1589,6 +1593,7 @@ $("reset").addEventListener("click", () => {
   if (!confirm(T("sure"))) return;
   forget(DONE_KEY); forget(GAME_KEY); load(); fresh = -1; g = null; cur = null; page = 0; helpDialog.close(); toMap();
 });
+window.addEventListener("storage", e => { if (e.key !== DONE_KEY && e.key !== null) return; load(); if (view === "map") map(); });
 let size = "";
 new ResizeObserver(() => {
   const now = stage.clientWidth + "x" + stage.clientHeight;
