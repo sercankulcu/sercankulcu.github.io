@@ -51,7 +51,9 @@ web_app: EntertainmentApplication
 .tarot-app .face { position: absolute; inset: 0; overflow: hidden; border: 1px solid rgba(178, 139, 66, .55); border-radius: 11px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
 .tarot-app .back { background: #171020 url("/apps/assets/tarot-reader/tarot-card-back-thumb.jpg") center / cover no-repeat; }
 .tarot-app .back::after { content: "✦"; position: absolute; inset: 7px; display: grid; place-items: center; border: 1px solid rgba(227, 199, 131, .42); border-radius: 8px; color: rgba(227, 199, 131, .5); font-size: 1.7rem; text-shadow: 0 0 16px rgba(227, 199, 131, .3); }
-.tarot-app .front { transform: rotateY(180deg); background: #171020 center / cover no-repeat; }
+.tarot-app .front { transform: rotateY(180deg); background: #171020 center / cover no-repeat; visibility: hidden; }
+/* some WebKit builds ignore backface-visibility: the picture appears only once the card is edge-on (about 95 ms into the turn) */
+.tarot-app .card.flipped .front { visibility: visible; transition: visibility 0s .095s; }
 .tarot-app .card:hover:not(.flipped) { transform: translateY(-3px); }
 .tarot-app .card:focus-visible { outline: 3px solid var(--global-link-color); outline-offset: 4px; }
 .tarot-app .card.flipped { filter: drop-shadow( 0 0 12px rgba(128, 97, 173, .2) ); }
@@ -89,7 +91,7 @@ html[data-theme="dark"] .tarot-app .btn:hover { border-color: rgba(255, 255, 255
   .tarot-app .reading { padding: 9px 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tarot-app *, .tarot-app *::before, .tarot-app *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  .tarot-app *, .tarot-app *::before, .tarot-app *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; transition-delay: 0s !important; }
 }
 
 .tarot-app { --tarot-gold-text: #80622a; --tarot-accent: #2f6f82; --tarot-accent: var(--tool-primary); --tarot-line: rgba(127, 127, 127, .45); }
@@ -112,8 +114,8 @@ html[data-theme="dark"] .tarot-app .btn:hover { border-color: rgba(255, 255, 255
 .tarot-app .tarot-topics button[aria-pressed="true"] { background: var(--tarot-accent); color: #fff; }
 .tarot-app .tarot-topics button:focus-visible { outline: 3px solid var(--global-link-color); outline-offset: 2px; }
 @media (min-width: 701px) {
-  /* beside the title, so the cards keep their place */
-  .tarot-app .tarot-panel > .tarot-topics { position: absolute; top: 20px; right: 80px; width: 260px; margin: 0; }
+  /* beside the title, so the cards keep their place; 130px leaves room for the share and help buttons */
+  .tarot-app .tarot-panel > .tarot-topics { position: absolute; top: 20px; right: 130px; width: 260px; margin: 0; }
   .tarot-app .tarot-topics button { min-height: 36px; }
 }
 .tarot-app .tarot-together { max-width: 700px; margin: 10px auto 0; padding: 14px 16px; border-color: var(--tarot-gold); }
@@ -146,6 +148,7 @@ html[data-theme="dark"] .tarot-app .btn:hover { border-color: rgba(255, 255, 255
   .tarot-app .cards { margin-top: 9px; }
   .tarot-app .tarot-panel > .tarot-topics { top: 14px; }
   .tarot-app .position { margin-bottom: 3px; }
+  .tarot-app .card:focus-visible { outline-offset: 1px; }
   .tarot-app .card { width: min(100%, clamp(90px, calc((100svh - 480px) * .5625), 132px)); }
   .tarot-app .card-name { min-height: 0; margin-top: 4px; }
   .tarot-app .readings { margin-top: 8px; }
@@ -1306,9 +1309,9 @@ html[data-theme="dark"] .tarot-app .btn:hover { border-color: rgba(255, 255, 255
   /* a new reading below the edge of the screen is scrolled into sight */
   function showReading(reading) {
     const box = reading.getBoundingClientRect();
-    if (box.bottom <= window.innerHeight) return;
     const actions = byId("actions").getBoundingClientRect();
     const end = Math.max(box.bottom, actions.height ? actions.bottom : 0);
+    if (end <= window.innerHeight) return;
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollBy({ top: Math.min(end + 12 - window.innerHeight, box.top - 76), behavior: calm ? "auto" : "smooth" });
   }
@@ -1432,11 +1435,14 @@ html[data-theme="dark"] .tarot-app .btn:hover { border-color: rgba(255, 255, 255
   /* one button: phone share sheet, or on computers the menu in /assets/js/game-share.js */
   function shareReading() {
     if (!revealed || !revealed.every(Boolean) || !window.GameShare) return;
+    /* Safari does not focus a clicked button; the share menu opens beside the focused one */
+    byId("shareBtn").focus({ preventScroll: true });
     GameShare.share(readingText(), byId("shareNote"), { copied: UI[language].copied, failed: UI[language].copyFail });
   }
 
   byId("newBtn").addEventListener("click", () => {
     drawCards();
+    byId("shareNote").textContent = "";
     byId("tarotStatus").textContent = UI[language].intro;
     focusCard(0);
     /* on a phone the button is far below the cards */
