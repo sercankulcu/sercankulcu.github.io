@@ -75,6 +75,9 @@ NOT = dict(
             'media (high degree) is not necessarily the person who connects different communities (high betweenness). The '
             'same point underlies Granovetter\'s finding on "the strength of weak ties": a single acquaintance who links two '
             'groups can be a more valuable source of information than hundreds of close ties within one group.',
+            'A node can also be important because important nodes point to it. PageRank applies this idea to directed '
+            'networks, and the <a href="Chapter_28_PageRank_Simulator.html">PageRank simulator</a> shows how adding a single '
+            'link changes the ranking.',
             ('hata', '<p>Treating one measure as "the" centrality, or comparing raw values across different networks. A '
              'betweenness of 6 means nothing on its own: it is large in a 6-node network and tiny in a 1000-node one. Values '
              'should be compared among the nodes of the same network, or normalized as above. The measure must also fit the '

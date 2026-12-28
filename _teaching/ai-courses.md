@@ -223,6 +223,7 @@ Bu bölümde rehberin amacı, yapay zekâ, makine öğrenmesi, yapay sinir ağla
 *Kullanıcıya en ilgili belge ya da ürün milyonlarca aday içinden nasıl getirilir?* Bilgi erişimi, bir sorguya karşılık milyonlarca belge arasından en ilgili olanları bulup sıralayan sistemleri inceler. Öneri sistemleri aynı işi sorgu olmadan yapar: kullanıcının geçmişinden neyi beğeneceğini kestirir. İkisinin de çıktısı bir yanıt değil, sıralı bir listedir.
 
 - [🖼️ Sunum](/files/ai_courses/sunumlar/Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri.pdf) · [📖 Ders notu](/files/ai_courses/notlar/Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri_Ders_Notu.html)
+- 🕹️ **Simülatörler:** [PageRank](/files/ai_courses/sunumlar/Bolum_28_PageRank_Simulatoru.html)
 
 ### Bölüm 29: Zaman Serisi Analizi ve Tahmin
 
@@ -235,6 +236,7 @@ Bu bölümde rehberin amacı, yapay zekâ, makine öğrenmesi, yapay sinir ağla
 *Kişiler ve ilişkilerden oluşan ağlar nasıl çözümlenir?* Sosyal ağ analizi kişileri düğüm, ilişkileri bağlantı sayarak oluşan çizgeyi inceler. Soru tek tek kişilerin özelliği değil, ilişkilerin yapısıdır: kim merkezde, hangi gruplar var, bir söylenti ya da hastalık ağda nasıl yayılır.
 
 - [🖼️ Sunum](/files/ai_courses/sunumlar/Bolum_30_Sosyal_Ag_Analizi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_30_Sosyal_Ag_Analizi.pdf) · [📖 Ders notu](/files/ai_courses/notlar/Bolum_30_Sosyal_Ag_Analizi_Ders_Notu.html)
+- 🕹️ **Simülatörler:** [PageRank](/files/ai_courses/sunumlar/Bolum_28_PageRank_Simulatoru.html)
 
 ---
 
@@ -514,6 +516,7 @@ This chapter sets out the purpose of the guide, how artificial intelligence, mac
 *How are the most relevant documents or products picked from millions of candidates?* Information retrieval studies systems that find the documents most relevant to a query among millions and rank them. Recommender systems do the same job without a query: they predict what a user will like from past behavior. Both return a ranked list, not an answer.
 
 - [🖼️ Slides](/files/ai_courses/slides/Chapter_28_Information_Retrieval_and_Recommender_Systems.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_28_Information_Retrieval_and_Recommender_Systems.pdf) · [📖 Notes](/files/ai_courses/notes/Chapter_28_Information_Retrieval_and_Recommender_Systems_Lecture_Notes.html)
+- 🕹️ **Simulators:** [PageRank](/files/ai_courses/slides/Chapter_28_PageRank_Simulator.html)
 
 ### Chapter 29: Time Series Analysis and Forecasting
 
@@ -526,6 +529,7 @@ This chapter sets out the purpose of the guide, how artificial intelligence, mac
 *How are networks of people and their relationships analyzed?* Social network analysis studies the graph formed by treating people as nodes and relationships as edges. The question is not the traits of individuals but the structure of their ties: who is central, which groups exist, and how a rumor or a disease spreads through the network.
 
 - [🖼️ Slides](/files/ai_courses/slides/Chapter_30_Social_Network_Analysis.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_30_Social_Network_Analysis.pdf) · [📖 Notes](/files/ai_courses/notes/Chapter_30_Social_Network_Analysis_Lecture_Notes.html)
+- 🕹️ **Simulators:** [PageRank](/files/ai_courses/slides/Chapter_28_PageRank_Simulator.html)
 
 ---
 

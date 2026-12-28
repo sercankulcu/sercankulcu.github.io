@@ -71,6 +71,9 @@ NOT = dict(
             'scoring ranks them. BM25 is a probabilistic version of this scoring that saturates term frequency (so a '
             'repeated term\'s contribution cannot grow without limit) and corrects for document length, but it rests on the '
             'same skeleton as the sum above.',
+            'Web search has one more clue besides the text: which pages link to which. The '
+            '<a href="Chapter_28_PageRank_Simulator.html">PageRank simulator</a> follows a random surfer and shows where '
+            'they end up spending most of their time.',
             ('hata', '<p>Assuming that every word carries the same weight. A term that appears in every document of the '
              'collection has <span class="m">idf = log<sub>10</sub>(N/N) = 0</span> and does nothing to distinguish '
              'documents. If some word had appeared in all of the example documents, adding it to the query would not have '

@@ -85,7 +85,7 @@ Arama, bir veri kümesinde istenen öğenin yerini bulma problemidir. Bölümde 
 Çizgeler, yol ağlarından sosyal ağlara kadar düğümler ve bağlantılarla ifade edilebilen her yapıyı modellemekte kullanılır. Bölüm, çizgenin bellekte komşuluk listesi ve matrisiyle gösterimi, derinlik öncelikli (DFS) ve genişlik öncelikli (BFS) gezinme ile başlar. Ardından Tarjan ve Kosaraju algoritmalarıyla güçlü bağlantılı bileşenler, Kahn algoritması ve DFS ile topolojik sıralama ve iki parçalılık testi işlenir.
 
 - [🖼️ Sunum](/files/algorithms/sunumlar/Bolum_05_Cizge_Gezinme_Algoritmalari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Bolum_05_Cizge_Gezinme_Algoritmalari.pdf) · [📖 Ders notu](/files/algorithms/notlar/Bolum_05_Cizge_Gezinme_Algoritmalari_Ders_Notu.html) · [📝 Sorular](/files/algorithms/sunumlar/Bolum_05_Cizge_Gezinme_Algoritmalari_Calisma_Sorulari.html) · [💻 Kod (Java)](https://github.com/sercankulcu/algorithms-java/tree/main/Bolum05/src) · [▶️ Video](https://youtu.be/bvgcyPasV98)
-- 🕹️ **Simülatörler:** [Çizge Gezinme Simülatörü](/files/algorithms/sunumlar/Bolum_05_Graph_Traversal.html) · [Topolojik Sıralama, SCC ve Eklem Noktaları](/files/algorithms/sunumlar/Bolum_05_Graph_Structure_Algorithms.html) · [İki Parçalılık, Döngü ve Köprü](/files/algorithms/sunumlar/Bolum_05_Bipartite_Cycle_Bridge.html)
+- 🕹️ **Simülatörler:** [Çizge Gezinme Simülatörü](/files/algorithms/sunumlar/Bolum_05_Graph_Traversal.html) · [Topolojik Sıralama, SCC ve Eklem Noktaları](/files/algorithms/sunumlar/Bolum_05_Graph_Structure_Algorithms.html) · [İki Parçalılık, Döngü ve Köprü](/files/algorithms/sunumlar/Bolum_05_Bipartite_Cycle_Bridge.html) · [PageRank](/files/ai_courses/sunumlar/Bolum_28_PageRank_Simulatoru.html)
 
 ---
 
@@ -217,7 +217,7 @@ Searching is the problem of locating a wanted item in a collection of data. We c
 Graphs model anything that can be described as nodes and connections, from road networks to social networks. The chapter starts with storing a graph as an adjacency list or an adjacency matrix and with depth-first (DFS) and breadth-first (BFS) traversal. It then covers strongly connected components with Tarjan's and Kosaraju's algorithms, topological sorting with Kahn's algorithm and with DFS, and testing whether a graph is bipartite.
 
 - [🖼️ Slides](/files/algorithms/slides/Chapter_05_Graph_Traversal.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/pdf/Chapter_05_Graph_Traversal.pdf) · [📖 Notes](/files/algorithms/notes/Chapter_05_Graph_Traversal_Lecture_Notes.html) · [📝 Questions](/files/algorithms/slides/Chapter_05_Graph_Traversal_Study_Questions.html) · [💻 Code (Java)](https://github.com/sercankulcu/algorithms-java-en/tree/main/Chapter05/src)
-- 🕹️ **Simulators:** [Graph Traversal Simulator](/files/algorithms/slides/Chapter_05_Graph_Traversal_Simulator.html) · [Topological Sort, SCC and Articulation Points](/files/algorithms/slides/Chapter_05_Graph_Structure_Algorithms.html) · [Bipartiteness, Cycles and Bridges](/files/algorithms/slides/Chapter_05_Bipartite_Cycle_Bridge.html)
+- 🕹️ **Simulators:** [Graph Traversal Simulator](/files/algorithms/slides/Chapter_05_Graph_Traversal_Simulator.html) · [Topological Sort, SCC and Articulation Points](/files/algorithms/slides/Chapter_05_Graph_Structure_Algorithms.html) · [Bipartiteness, Cycles and Bridges](/files/algorithms/slides/Chapter_05_Bipartite_Cycle_Bridge.html) · [PageRank](/files/ai_courses/slides/Chapter_28_PageRank_Simulator.html)
 
 ---
 

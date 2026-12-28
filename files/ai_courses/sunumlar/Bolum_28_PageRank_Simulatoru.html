@@ -1,0 +1,207 @@
+---
+layout: without-sidebar
+title: "PageRank Simülatörü"
+permalink: /files/ai_courses/sunumlar/Bolum_28_PageRank_Simulatoru.html
+excerpt: "Rastgele gezen biri sayfadan sayfaya tıklar, sen ziyaretleri hesaplanan PageRank ile karşılaştırırsın. Bağlantı ekle, sönümü değiştir, tuzak kur."
+lang: tr
+seo_title: "PageRank Simülatörü: Rastgele Gezgin ve Sönüm Katsayısı"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/yapay-zeka-ve-veri-dersleri-rehberi.jpg
+hreflang:
+  tr: /files/ai_courses/sunumlar/Bolum_28_PageRank_Simulatoru.html
+  en: /files/ai_courses/slides/Chapter_28_PageRank_Simulator.html
+resource: "Interactive simulation"
+course:
+  name: "Yapay Zekâ ve Veri Dersleri Rehberi"
+  url: "/teaching/ai-courses/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="../../data_structures/slides/deck/oyun.css">
+<link rel="stylesheet" href="../../data_structures/slides/deck/sim-dar.css" media="(max-width: 640px)">
+<link rel="stylesheet" href="../slides/deck/pagerank.css">
+<style>
+/* 800x600 agt-oyun sahnesi: ortak simülatör denetimleri */
+.ds-sim.agt-oyun { font-size: 15px; }
+.ds-sim .ds-sim__body { display: flex; flex-direction: column; gap: 8px; line-height: 1.3; }
+.ds-sim .ds-sim__root { flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
+.ds-sim .ds-sim__body button {
+  height: 34px;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.ds-sim .ds-sim__body button.is-danger {
+  border-color: color-mix(in srgb, var(--ds-bad) 55%, var(--ds-border));
+  color: var(--ds-bad);
+}
+.ds-sim .ds-sim__body input,
+.ds-sim .ds-sim__body select {
+  height: 34px;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 8px;
+  font-size: 14px;
+  box-shadow: none;
+}
+.ds-sim .ds-sim__body input[type="checkbox"],
+.ds-sim .ds-sim__body input[type="radio"] { width: auto; height: auto; padding: 0; }
+.ds-sim .ds-sim__body input[type="range"] { padding: 0; border: 0; background: none; }
+.ds-sim .ds-sim__body label {
+  margin: 0 !important;
+  padding: 0;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ds-sim .ds-sim__panel {
+  min-height: 0;
+  border: 1.5px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-bg);
+}
+.ds-sim .ds-sim__status {
+  margin: 0;
+  padding: 6px 10px;
+  border: 1.5px solid var(--ds-border);
+  border-radius: 10px;
+  background: var(--ds-surface-strong);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ds-sim .ds-sim__status.is-ok { color: var(--ds-good); }
+.ds-sim .ds-sim__status.is-bad { color: var(--ds-bad); }
+.ds-sim .ds-sim__caption {
+  margin: 0 0 4px;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+</style>
+
+<div class="ds-sim agt-oyun agt-oyun--stage" id="ds-sim" lang="tr">
+  <header class="agt-oyun__head">
+    <div class="agt-oyun__titles"><p class="agt-oyun__kicker">Bölüm 28 · Simülasyon</p><h1>PageRank Simülatörü</h1></div>
+    <button type="button" class="agt-oyun__help" aria-controls="yz-rank-help" aria-label="Bu simülatör hakkında">?</button>
+    <a class="agt-oyun__back" href="Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri.html">← Bölüm 28</a>
+  </header>
+
+  <div class="agt-oyun__body ds-sim__body">
+    <div class="ds-sim__root yz-rank" id="yz-rank">
+      <div class="yz-rank__panel">
+        <div class="yz-rank__group" role="group" aria-label="Hazır ağ">
+          <button type="button" data-web="site">Küçük site</button>
+          <button type="button" data-web="dead">Çıkmaz sayfa</button>
+          <button type="button" data-web="trap">Tuzak</button>
+          <button type="button" data-web="farm">Bağlantı çiftliği</button>
+        </div>
+        <div class="yz-rank__group" role="group" aria-label="Hız">
+          <button type="button" data-speed="1">1×</button>
+          <button type="button" data-speed="10">10×</button>
+          <button type="button" data-speed="100">100×</button>
+        </div>
+      </div>
+
+      <div class="yz-rank__main">
+        <div class="yz-rank__left">
+          <div class="yz-rank__web ds-sim__panel"><canvas id="yz-rank-web" tabindex="0" role="application"></canvas></div>
+          <div class="yz-rank__group">
+            <button class="is-primary" id="yz-rank-go" type="button">Başlat</button>
+            <button id="yz-rank-step" type="button">Adım at</button>
+            <button id="yz-rank-many" type="button">10.000 adım</button>
+            <button id="yz-rank-reset" type="button">Baştan say</button>
+          </div>
+          <div class="yz-rank__group yz-rank__split">
+            <div class="yz-rank__group" role="group" aria-label="Sayfaya dokununca">
+              <button type="button" data-mode="move">Taşı</button>
+              <button type="button" data-mode="link">Bağla</button>
+            </div>
+            <div class="yz-rank__group" role="group" aria-label="Sayfalar">
+              <button id="yz-rank-add" type="button">Sayfa ekle</button>
+              <button id="yz-rank-cut" type="button">Sayfayı sil</button>
+            </div>
+          </div>
+          <p id="yz-rank-status" class="ds-sim__status" role="status" aria-live="polite"></p>
+          <dl class="yz-rank__stats">
+            <div><dt>Adım</dt><dd id="yz-rank-steps"></dd></div>
+            <div><dt>Sıçrama</dt><dd id="yz-rank-jumps"></dd></div>
+            <div><dt>En büyük fark</dt><dd id="yz-rank-gap"></dd></div>
+          </dl>
+        </div>
+
+        <div class="yz-rank__right">
+          <div class="yz-rank__box yz-rank__table ds-sim__panel" role="table" aria-label="Sayfaların sırası">
+            <div role="rowgroup"><div class="yz-rank__row yz-rank__head" role="row"><span role="columnheader" aria-label="Sayfa"></span><span role="presentation"></span><span role="columnheader">Hesap</span><span role="columnheader">Gezgin</span></div></div>
+            <div role="rowgroup" id="yz-rank-list"></div>
+          </div>
+          <div class="yz-rank__box yz-rank__chart ds-sim__panel"><p class="ds-sim__caption">Turdan tura hesap</p><canvas id="yz-rank-chart" role="img"></canvas></div>
+          <div class="yz-rank__knobs">
+            <div><label for="yz-rank-round">Hesap turu <output id="yz-rank-round-out" for="yz-rank-round"></output></label><input type="range" id="yz-rank-round" min="0" max="1" step="1" value="0"></div>
+            <div><label for="yz-rank-d">Sönüm (d) <output id="yz-rank-d-out" for="yz-rank-d"></output></label><input type="range" id="yz-rank-d" min="0" max="100" step="5" value="85"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="agt-oyun__dialog" id="yz-rank-help">
+    <button type="button" class="agt-oyun__close">Kapat</button>
+    <h2>PageRank</h2>
+    <p>Bir gezgin sayfadan sayfaya dolaşır. Çoğu zaman bulunduğu sayfadaki bağlantılardan birine rastgele tıklar, arada bir sıkılır ve rastgele bir sayfaya sıçrar. Bir sayfanın <b>PageRank</b> değeri, gezginin uzun vadede zamanının ne kadarını o sayfada geçirdiğidir. Daireler bu değere göre büyür.</p>
+    <p>Aynı sayıyı burada iki yoldan bulursun. <b>Gezgin</b> sütunu ziyaretleri sayar. <b>Hesap</b> sütunu ise formülden gelir. Çubuk hesabı, üstündeki dik çizgi gezginin payını gösterir; adımlar çoğaldıkça çizgi çubuğun ucuna yaklaşır.</p>
+    <h3>Kendin dene</h3>
+    <ul>
+      <li><b>Adım at</b>'a birkaç kez bas, sonra <b>10.000 adım</b>'a geç. İki sütun ne kadar yaklaştı?
+        <details><summary>Cevap</summary><p>Küçük sitede 1000 kez denedik. 100 adımın sonunda en büyük fark ortanca olarak 4,4 puandı, 1000 adımda 1,4, 10.000 adımda 0,5. Farkı onda birine indirmek yaklaşık yüz kat adım ister. Hesap ise 41 turda biter.</p></details></li>
+      <li><b>Çıkmaz sayfa</b> ağında E'nin hiç bağlantısı yok. Gezgin oraya varınca ne yapıyor? <b>Bağla</b>'yı açıp E'yi A'ya bağlayınca ne değişiyor?
+        <details><summary>Cevap</summary><p>E'deki gezgin her seferinde rastgele bir sayfaya gider, yani E payını herkese eşit dağıtır. E → A bağlantısı eklenince bu payın çoğu A'ya akar. A %18,4'ten %32,3'e çıkıp birinci olur, E %30,0'dan %22,3'e iner.</p></details></li>
+      <li><b>Tuzak</b> ağında E ile F yalnız birbirine bağlı. Sönümü 0,85'ten 1'e çek ve 10.000 adım at.
+        <details><summary>Cevap</summary><p>d = 0,85 iken E ile F toplam payın %58'ini alır, ötekiler de sıralamada kalır. d = 1 olunca gezgin tuzağa bir kez girer ve bir daha çıkamaz, A, B, C ve D sıfıra iner. Gezgin E ile F arasında gidip geldiği için ziyaretler %50 ve %50 olur. Hesap ise yerine oturmaz, iki değer her turda yer değiştirir. Sıçramalar bu iki sorunu da çözer.</p></details></li>
+      <li><b>Bağlantı çiftliği</b>'nde F, G, H ve I yalnız E'yi yükseltmek için açılmış. Bu dört sayfayı tek tek sil ve E'yi izle.
+        <details><summary>Cevap</summary><p>Dört sayfa varken E %34,5 ile birinci. Hepsi silinince %11,6 ile beş sayfanın sonuncusu olur. Arama motorları bu yüzden böyle çiftlikleri bulup değerlerini düşürür.</p></details></li>
+      <li>Sönümü 0 yap. Daireler neden eşitlendi?
+        <details><summary>Cevap</summary><p>Gezgin artık bağlantılara hiç bakmaz, her adımda rastgele bir sayfa seçer. d büyüdükçe bağlantıların sözü daha çok geçer.</p></details></li>
+    </ul>
+    <h3>Formül</h3>
+    <p><b>PR(p) = (1 − d)/N + d · ( Σ PR(q)/L(q) + Ç/N )</b></p>
+    <ul>
+      <li><b>N</b> sayfa sayısı, <b>d</b> gezginin bağlantıya tıklama olasılığıdır. Sıçrama olasılığı 1 − d olur.</li>
+      <li>Toplam, p'ye bağlantı veren q sayfaları üzerindendir. <b>L(q)</b>, q'daki bağlantı sayısıdır: q kendi değerini bağlandığı sayfalara eşit böler.</li>
+      <li><b>Ç</b>, çıkmaz sayfaların değerleri toplamıdır. Çıkmaz sayfadan gezgin, d ne olursa olsun, rastgele bir sayfaya gider. Böylece bütün değerlerin toplamı hep %100 kalır.</li>
+      <li>Hesap eşit paylarla başlar ve formülü turdan tura yeniden uygular. Değerlerdeki toplam değişim milyonda birin altına inince durur. <b>Hesap turu</b> kaydırıcısıyla geri dönüp ara turlara bakabilirsin.</li>
+    </ul>
+    <p>Bir bağlantıyı, sayfayı ya da sönümü değiştirince ağ da değişmiş olur, bu yüzden gezgin saymaya baştan başlar.</p>
+    <h3>Klavye</h3>
+    <p>Ağ seçiliyken A–I harfleri sayfa seçer, Shift ile harf seçili sayfadan o sayfaya bağlantı ekler ya da siler. Ok tuşları sayfayı taşır, Delete siler.</p>
+  </dialog>
+</div>
+
+<script src="../slides/deck/pagerank.js"></script>
+<script src="../../data_structures/slides/deck/oyun.js"></script>

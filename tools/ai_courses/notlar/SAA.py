@@ -71,6 +71,9 @@ NOT = dict(
             '(yüksek derece) ile farklı toplulukları birbirine bağlayan biri (yüksek arasındalık) aynı kişi olmak '
             'zorunda değildir. Granovetter\'in "zayıf bağların gücü" bulgusu da buradan okunur: iki grubu bağlayan tek bir '
             'tanıdık, grup içindeki yüzlerce yakın bağdan daha değerli bir bilgi kaynağı olabilir.',
+            'Bir düğümün önemi, ona bağlantı verenlerin öneminden de gelebilir. PageRank bu fikrin yönlü ağlardaki '
+            'biçimidir; <a href="Bolum_28_PageRank_Simulatoru.html">PageRank simülatöründe</a> bir bağlantı eklendiğinde '
+            'sıralamanın nasıl değiştiği görülür.',
             ('hata', '<p>Bir ölçüyü "doğru" merkezilik sanmak ya da farklı ağlardaki ham değerleri doğrudan '
              'karşılaştırmak. "Arasındalık 6" tek başına bir şey söylemez: 6 düğümlü bir ağda büyük, 1000 düğümlü bir '
              'ağda çok küçük olabilir. Ölçüyü aynı ağın düğümleri arasında karşılaştırırız ya da yukarıdaki gibi '

@@ -64,6 +64,9 @@ NOT = dict(
             'Gerçek sistemlerde de aynı iki adım vardır: ters dizin aday kümeyi çok hızlı daraltır, puanlama adayları '
             'sıralar. BM25, bu puanlamanın terim sıklığını doyuran (tekrar eden terimin katkısı sınırsız artmaz) ve belge '
             'uzunluğuna göre düzelten olasılıksal biçimidir; yukarıdaki toplam aynı iskeleti kullanır.',
+            'Web aramasında metne bir işaret daha eklenir: sayfaya kimlerin bağlantı verdiği. '
+            '<a href="Bolum_28_PageRank_Simulatoru.html">PageRank simülatöründe</a> rastgele dolaşan bir gezginin en çok '
+            'hangi sayfalarda vakit geçirdiği adım adım izlenir.',
             ('hata', '<p>Her sözcüğün aynı değerde olduğunu sanmak. Bir terim koleksiyondaki bütün belgelerde geçiyorsa '
              '<span class="m">idf = log<sub>10</sub>(N/N) = 0</span> olur ve belgeyi birbirinden ayırmaz. Örnek dizinde '
              'her belgede geçen bir sözcük olsaydı, sorguya eklenmesi sıralamayı hiç değiştirmezdi. "ve", "bir" gibi '
