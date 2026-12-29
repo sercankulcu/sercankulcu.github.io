@@ -394,6 +394,7 @@ course:
   };
 
   const MAX_KEYS = 15;
+  const DAR = window.matchMedia("(max-width: 640px)").matches; /* telefon: çizim dar çerçeveye göre kurulur */
   const DELAY = 280;
 
   let tree = null;
@@ -867,20 +868,23 @@ course:
 
   function subtreeWeight(node) {
     if (!node) return 1;
-    if (node.leaf) return Math.max(1, node.keys.length);
+    if (node.leaf) return Math.max(1, node.keys.length) + (DAR ? .4 : 0);
     return node.children.reduce((sum, child) => sum + subtreeWeight(child), 0);
   }
+
+  function viewWidth() { return DAR ? Math.max(310, subtreeWeight(tree.root) * 30 + 48) : 740; }
+  function viewHeight() { return DAR ? 48 + 64 * Math.max(1, tree.height()) : 290; }
 
   function layoutTree() {
     const positions = new Map();
     if (!tree || !tree.root) return positions;
 
     const h = Math.max(1, tree.height());
-    const topY = 34;
-    const bottomY = 258;
+    const topY = DAR ? 24 : 34;
+    const bottomY = DAR ? topY + 64 * h : 258;
     const gapY = h ? (bottomY - topY) / h : 0;
-    const margin = 34;
-    const totalWidth = 740 - margin * 2;
+    const margin = DAR ? 24 : 34;
+    const totalWidth = viewWidth() - margin * 2;
 
     function walk(node, depth, left, right) {
       const x = (left + right) / 2;
@@ -926,8 +930,8 @@ course:
 
     if (!tree || !tree.root) {
       const text = svgElement("text", {
-        x: 370,
-        y: 145,
+        x: DAR ? 155 : 370,
+        y: DAR ? 60 : 145,
         "text-anchor": "middle",
         fill: "currentColor",
         opacity: ".55",
@@ -935,14 +939,14 @@ course:
       });
       text.textContent = "B-ağacı boş.";
       el.svg.appendChild(text);
-      el.svg.setAttribute("viewBox", "0 0 740 290");
+      el.svg.setAttribute("viewBox", DAR ? "0 0 310 120" : "0 0 740 290");
       updateStats();
       return;
     }
 
     const positions = layoutTree();
     const nodes = tree.allNodes();
-    const keyWidth = 36;
+    const keyWidth = DAR ? 30 : 36;
     const nodeHeight = 36;
 
     for (let d = 0; d <= tree.height(); d++) {
@@ -1055,9 +1059,14 @@ course:
     }
     const x0 = Math.min(0, box.x - 6);
     const y0 = Math.min(0, box.y - 6);
-    const x1 = Math.max(740, box.x + box.width + 6);
-    const y1 = Math.max(290, box.y + box.height + 6);
+    const x1 = Math.max(viewWidth(), box.x + box.width + 6);
+    const y1 = Math.max(viewHeight(), box.y + box.height + 6);
     el.svg.setAttribute("viewBox", `${x0} ${y0} ${x1 - x0} ${y1 - y0}`);
+    const wide = Math.round((x1 - x0) * .85) + "px", canvas = el.svg.parentNode;
+    if (DAR && el.svg.style.minWidth !== wide) {
+      el.svg.style.minWidth = wide;
+      canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2;
+    }
   }
 
   async function pause(localToken) {

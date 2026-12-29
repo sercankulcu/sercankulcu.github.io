@@ -400,6 +400,7 @@ course:
 
   const NS = "http://www.w3.org/2000/svg";
   const MAX_NODES = 12;
+  const DAR = window.matchMedia("(max-width: 640px)").matches; /* telefon: çizim dar çerçeveye göre kurulur */
   const DELAY = 280;
 
   let root = null;
@@ -520,15 +521,17 @@ course:
     return node.children.reduce((sum, child) => sum + measureLeaves(child), 0);
   }
 
+  function viewWidth() { return DAR && root ? Math.max(310, measureLeaves(root) * 48 + 44) : 750; }
+
   function layoutTree() {
     if (!root) return new Map();
 
     const positions = new Map();
-    const marginX = 44;
-    const width = 750 - marginX * 2;
+    const marginX = DAR ? 22 : 44;
+    const width = viewWidth() - marginX * 2;
     const maxDepth = Math.max(1, heightOf(root));
     const topY = 30;
-    const bottomY = 240;
+    const bottomY = DAR ? topY + 60 * maxDepth : 240;
     const levelGap = maxDepth ? (bottomY - topY) / maxDepth : 0;
 
     const totalLeaves = measureLeaves(root);
@@ -572,7 +575,7 @@ course:
 
     if (!root) {
       const text = svgElement("text", {
-        x: 375, y: 135,
+        x: DAR ? 155 : 375, y: DAR ? 60 : 135,
         "text-anchor": "middle",
         fill: "currentColor",
         opacity: ".55",
@@ -580,6 +583,7 @@ course:
       });
       text.textContent = "Ağaç boş.";
       el.svg.appendChild(text);
+      if (DAR) el.svg.setAttribute("viewBox", "0 0 310 120");
       updateStats();
       return;
     }
@@ -589,6 +593,10 @@ course:
 
     /* Depth guides. */
     const maxDepth = heightOf(root);
+    if (DAR) {
+      el.svg.setAttribute("viewBox", `0 0 ${viewWidth()} ${60 * Math.max(1, maxDepth) + 58}`);
+      el.svg.style.minWidth = Math.round(viewWidth() * .85) + "px";
+    }
     for (let d = 0; d <= maxDepth; d++) {
       const sample = nodes.find(node => depthOf(node) === d);
       if (!sample) continue;

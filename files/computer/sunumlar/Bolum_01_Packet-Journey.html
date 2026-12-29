@@ -242,6 +242,14 @@ html[data-theme="dark"] .agt-oyun.pj-root, html[data-theme="dark"] #pj-help { --
   var NW = 150, NH = 50;
   var NP = { G: { x: 70, y: 98 }, R1: { x: 215, y: 98 }, R2: { x: 375, y: 36 }, R3: { x: 375, y: 160 }, R4: { x: 535, y: 98 }, A: { x: 684, y: 98 } };
   var ROW_Y = 208, BUF_Y = 256, SLOT_X0 = 170, SLOT_W = 80;
+  /* telefonda dar ve dikey yerleşim */
+  var DAR = window.matchMedia && window.matchMedia("(max-width: 640px)").matches;
+  if (DAR) {
+    [["coz", 82, 96], ["tar", 82, 184], ["web", 82, 270], ["kok", 278, 96], ["tld", 278, 184], ["yet", 278, 270]].forEach(function (d) { DN[d[0]].x = d[1]; DN[d[0]].y = d[2]; });
+    NP = { G: { x: 66, y: 34 }, R1: { x: 180, y: 34 }, R2: { x: 100, y: 100 }, R3: { x: 240, y: 100 }, R4: { x: 180, y: 166 }, A: { x: 289, y: 166 } };
+    ROW_Y = 224; BUF_Y = 288; SLOT_X0 = 48; SLOT_W = 88;
+    E("pjSvg").setAttribute("viewBox", "-6 0 372 334");
+  }
   function route(path) { return [NP.G, NP.R1, NP[path], NP.R4, NP.A]; }
   function along(pts, segs, tt) {
     for (var i = 0; i < segs.length; i++) {
@@ -373,7 +381,7 @@ html[data-theme="dark"] .agt-oyun.pj-root, html[data-theme="dark"] #pj-help { --
     ["kok", "tld", "yet"].forEach(function (k) { h += line(DN.coz, DN[k], v.on[k] ? "is-on" : ""); });
     h += line(DN.tar, DN.web, (v.webLink ? "" : "is-dash ") + (v.on.web ? "is-on" : ""));
     Object.keys(DN).forEach(function (k) { h += node(k, DN[k], v.on[k]); });
-    h += '<g class="cache"><rect x="250" y="132" width="190" height="38" rx="8"/><text x="345" y="147" text-anchor="middle" style="font-weight:700">çözümleyici önbelleği</text>' +
+    h += '<g class="cache" transform="translate(' + (DAR ? "-165 -130" : "0 0") + ')"><rect x="' + (DAR ? 172 : 250) + '" y="132" width="' + (DAR ? 346 : 190) + '" height="38" rx="8"/><text x="345" y="147" text-anchor="middle" style="font-weight:700">çözümleyici önbelleği</text>' +
       '<text x="345" y="163" text-anchor="middle">' + esc(v.cache) + '</text></g>';
     Object.keys(v.bub).forEach(function (k) {
       var n = DN[k], b = v.bub[k];
@@ -387,7 +395,8 @@ html[data-theme="dark"] .agt-oyun.pj-root, html[data-theme="dark"] #pj-help { --
     return h;
   }
 
-  function slotX(i) { return SLOT_X0 + i * SLOT_W; }
+  function slotX(i) { return SLOT_X0 + (DAR ? i % 4 : i) * SLOT_W; }
+  function slotY(i) { return DAR && i > 3 ? 28 : 0; }
 
   function drawNet(v) {
     var h = "", pk = traffic.packets;
@@ -397,9 +406,9 @@ html[data-theme="dark"] .agt-oyun.pj-root, html[data-theme="dark"] #pj-help { --
     ["R1", "R2", "R3", "R4"].forEach(function (r) {
       h += '<g class="r"><circle cx="' + NP[r].x + '" cy="' + NP[r].y + '" r="20"/><text x="' + NP[r].x + '" y="' + (NP[r].y + 4.5) + '" text-anchor="middle">' + r + '</text></g>';
     });
-    h += '<text class="lbl" x="12" y="' + (ROW_Y + 4) + '">' + (v.assembled ? "birleşen ileti:" : "gönderen:") + '</text>';
-    h += '<text class="lbl" x="12" y="' + (BUF_Y + 4) + '">alıcı tamponu:</text>';
-    for (var i = 0; i < pk.length; i++) h += '<rect class="slot" x="' + (slotX(i) - 36) + '" y="' + (BUF_Y - 14) + '" width="72" height="28" rx="6"/>';
+    h += '<text class="lbl" x="' + (DAR ? 4 : 12) + '" y="' + (ROW_Y + (DAR ? -18 : 4)) + '">' + (v.assembled ? "birleşen ileti:" : "gönderen:") + '</text>';
+    h += '<text class="lbl" x="' + (DAR ? 4 : 12) + '" y="' + (BUF_Y + (DAR ? -18 : 4)) + '">alıcı tamponu:</text>';
+    for (var i = 0; i < pk.length; i++) h += '<rect class="slot" x="' + (slotX(i) - 36) + '" y="' + (BUF_Y - 14 + slotY(i)) + '" width="72" height="28" rx="6"/>';
     if (!v.split) {
       h += '<text class="big" x="' + (SLOT_X0 - 36) + '" y="' + (ROW_Y + 5) + '">“' + esc(msgText) + '”</text>';
       return h;
@@ -408,7 +417,7 @@ html[data-theme="dark"] .agt-oyun.pj-root, html[data-theme="dark"] #pj-help { --
 
     var t = v.t, arrived = [], moving = "";
     pk.forEach(function (p, i) {
-      if (t === null || t < p.depart) { moving += packet(slotX(i), ROW_Y, p); return; }
+      if (t === null || t < p.depart) { moving += packet(slotX(i), ROW_Y + slotY(i), p); return; }
       var tt = t - p.depart;
       if (p.lost) {
         if (t < p.lostAt) { var q = along(route(p.path), p.segs, tt); moving += packet(q.x, q.y, p); }
@@ -432,9 +441,9 @@ html[data-theme="dark"] .agt-oyun.pj-root, html[data-theme="dark"] #pj-help { --
       moving += pill(qq.x, qq.y - 20, "#" + traffic.re.n + " gelmedi!", "is-bad");
     }
     arrived.forEach(function (p, i) {
-      var x = slotX(i);
-      if (v.sortP !== null) x = slotX(i) + (slotX(p.n - 1) - slotX(i)) * v.sortP;
-      h += packet(x, BUF_Y, p, (p.re ? "is-re" : "") + (v.sortP === 1 ? " is-sorted" : ""));
+      var x = slotX(i), y = slotY(i);
+      if (v.sortP !== null) { x = slotX(i) + (slotX(p.n - 1) - slotX(i)) * v.sortP; y = slotY(i) + (slotY(p.n - 1) - slotY(i)) * v.sortP; }
+      h += packet(x, BUF_Y + y, p, (p.re ? "is-re" : "") + (v.sortP === 1 ? " is-sorted" : ""));
     });
     return h + moving;
   }

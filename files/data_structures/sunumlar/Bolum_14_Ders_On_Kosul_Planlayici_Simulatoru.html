@@ -517,6 +517,8 @@ course:
   }
 
   /* ---------- layout: columns by longest prerequisite chain ---------- */
+  var DAR = window.matchMedia("(max-width: 640px)").matches; /* telefon: çizim dar çerçeveye göre kurulur */
+  var VW = 440, VH = 200;
   function layout() {
     var n = names.length;
     var giris = [], col = [], order = [];
@@ -537,6 +539,16 @@ course:
     var keys = Object.keys(cols).map(Number).sort(function (a, b) { return a - b; });
     var pos = [];
     var W = 440, H = 200, bw = keys.length > 4 ? 72 : (keys.length > 3 ? 88 : 104);
+    if (DAR) {                         /* telefonda dönemler alt alta */
+      var most = Math.max.apply(null, [1].concat(keys.map(function (c) { return cols[c].length; })));
+      VW = Math.max(300, most * 84);
+      VH = 44 + (keys.length - 1) * 56;
+      keys.forEach(function (c, ci) {
+        var gap = VW / cols[c].length;
+        cols[c].forEach(function (node, ri) { pos[node] = { x: gap * (ri + .5), y: 22 + ci * 56, w: Math.min(110, VW / most - 8) }; });
+      });
+      return pos;
+    }
     keys.forEach(function (c, ci) {
       var list = cols[c];
       var x = keys.length === 1 ? W / 2 : 8 + bw / 2 + ci * ((W - 16 - bw) / (keys.length - 1));
@@ -564,6 +576,10 @@ course:
   function renderGraph(st) {
     var pos = layout();
     el.svg.innerHTML = "";
+    if (DAR) {
+      el.svg.setAttribute("viewBox", "0 0 " + VW + " " + VH);
+      el.svg.style.minWidth = Math.round(VW * .85) + "px";
+    }
     var defs = svg("defs", {});
     [["ds-cp-ah", "ds-cp__arrow"], ["ds-cp-ah-hot", "ds-cp__arrow-hot"]].forEach(function (m) {
       var mk = svg("marker", { id: m[0], viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
@@ -582,7 +598,10 @@ course:
         var a = pos[u], b = pos[v];
         var x1 = a.x + a.w / 2, y1 = a.y, x2 = b.x - b.w / 2, y2 = b.y;
         var d;
-        if (x2 > x1) {
+        if (DAR && b.y > a.y) {
+          y1 = a.y + 15; y2 = b.y - 15;
+          d = "M" + a.x + "," + y1 + " C" + a.x + "," + (y1 + 14) + " " + b.x + "," + (y2 - 14) + " " + b.x + "," + y2;
+        } else if (x2 > x1 && !DAR) {
           var mx = (x1 + x2) / 2;
           d = "M" + x1 + "," + y1 + " C" + mx + "," + y1 + " " + mx + "," + y2 + " " + x2 + "," + y2;
         } else {                         /* same or backward column (cycle): curve below */

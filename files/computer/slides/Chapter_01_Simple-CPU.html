@@ -323,6 +323,47 @@ html[data-theme="dark"] .agt-oyun, html[data-theme="dark"] #c01c-help { --ds-acc
       '<text class="lbl" x="28" y="' + (y + h / 2 + 4) + '">' + label + '</text>' +
       '<text class="val' + (big ? ' big' : '') + '" x="188" y="' + (y + h / 2 + (big ? 8 : 5)) + '">' + value + '</text>';
   }
+  /* telefon: CPU üstte, yollar dikey, bellek altta iki sütun */
+  function dar() { return window.matchMedia && window.matchMedia('(max-width: 640px)').matches; }
+  function regD(key, y, label, value) {
+    return '<rect class="reg' + (view.hot[key] ? ' hot' : '') + '" x="204" y="' + y + '" width="146" height="30" rx="8"/>' +
+      '<text class="lbl" x="212" y="' + (y + 19) + '">' + label + '</text><text class="val" x="342" y="' + (y + 20) + '">' + value + '</text>';
+  }
+  function packetD(label, x, y0, y1, delay) {
+    return '<g class="pkt" data-x="' + (x - 35) + '" data-y0="' + y0 + '" data-y="' + (y1 + 11) + '" data-x1="' + (x - 35) + '" data-d="' + delay + '" style="transform:translate(' + (x - 35) + 'px,' + y0 + 'px)">' +
+      '<rect width="70" height="22" rx="6"/><text x="35" y="15.5">' + label + '</text></g>';
+  }
+  function drawDar() {
+    var s = '<rect class="box" x="2" y="2" width="356" height="168" rx="12"/><text class="ttl" x="12" y="21">CPU</text>' +
+      '<text class="lbl" x="350" y="21" text-anchor="end">' + (S.halted ? 'Stopped' : 'Next: ' + ['FETCH', 'DECODE', 'EXECUTE'][S.phase]) + '</text>';
+    s += '<rect class="reg' + (view.hot.CU ? ' hot' : '') + '" x="10" y="30" width="186" height="58" rx="8"/><text class="lbl" x="18" y="46">Control unit</text>' +
+      '<text class="cu1" x="18" y="63">' + (view.cu[0] || '') + '</text><text class="cu2" x="18" y="79">' + (view.cu[1] || '') + '</text>';
+    s += regD('IR', 30, 'IR', S.ir === null ? '—' : txt(S.ir)) + regD('PC', 66, 'PC', S.pc) + regD('ACC', 102, 'ACC', S.acc);
+    s += '<path class="reg' + (view.hot.ALU ? ' hot' : '') + '" d="M14 94 H192 L176 136 H30 Z"/><text class="lbl mid" x="103" y="110">ALU</text>' +
+      '<text class="cu1 mid" x="103" y="128">' + (view.hot.ALU && view.alu ? view.alu : '+ − AND OR') + '</text>';
+    ['FETCH', 'DECODE', 'EXECUTE'].forEach(function (p, i) {
+      var on = view.done === p;
+      s += '<rect class="pill' + (on ? ' on' : '') + '" x="' + (10 + i * 115) + '" y="142" width="110" height="22" rx="11"/><text class="pillt' + (on ? ' on' : '') + '" x="' + (65 + i * 115) + '" y="157">' + p + '</text>';
+    });
+    [['address bus', 62, view.addr !== undefined], ['control bus', 180, !!view.ctrl], ['data bus', 298, !!view.data]].forEach(function (b, i) {
+      s += '<line class="bus' + (b[2] ? ' on' : '') + '" x1="' + b[1] + '" y1="' + (i === 2 ? 180 : 174) + '" x2="' + b[1] + '" y2="222" marker-end="url(#c01c-ah)"' + (i === 2 ? ' marker-start="url(#c01c-ah)"' : '') + '/>' +
+        (b[2] ? '' : '<text class="busl" x="' + (b[1] + 8) + '" y="202" style="text-anchor:start">' + b[0] + '</text>');
+    });
+    if (view.addr !== undefined) s += packetD(view.addr, 62, 172, 188, 0);
+    if (view.ctrl) s += packetD(view.ctrl, 180, 172, 188, 0.15);
+    if (view.data) s += view.data.dir === 'in' ? packetD(view.data.v, 298, 200, 186, 0.5) : packetD(view.data.v, 298, 172, 188, 0.5);
+    s += '<rect class="box" x="2" y="226" width="356" height="212" rx="12"/><text class="ttl" x="12" y="244">Memory</text><text class="tag" x="350" y="244">address · content</text>';
+    for (var i = 0; i < SIZE; i++) {
+      var adr = BASE + i, c = S.mem[i], x = i < 8 ? 8 : 182, y = 251 + i % 8 * 23, cls = 'cell' + (isIns(c) ? '' : ' data');
+      if (adr === S.pc && !S.halted) cls += ' pc';
+      if (view.cell && view.cell.a === adr) cls += ' ' + view.cell.k;
+      s += '<rect class="' + cls + '" x="' + x + '" y="' + y + '" width="170" height="21" rx="4"/>' +
+        '<text class="ad" x="' + (x + 5) + '" y="' + (y + 15) + '">' + adr + '</text><text class="ct" x="' + (x + 40) + '" y="' + (y + 15) + '">' + txt(c) + '</text>' +
+        (prog().tags[adr] ? '<text class="tag" x="' + (x + 165) + '" y="' + (y + 15) + '">' + prog().tags[adr] + '</text>' :
+          (adr === S.pc && !S.halted ? '<text class="pcm" x="' + (x + 165) + '" y="' + (y + 15) + '">← PC</text>' : ''));
+    }
+    return s;
+  }
   function draw(animate) {
     var s = '<defs><marker id="c01c-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10 Z"/></marker></defs>';
     /* CPU */
@@ -360,7 +401,9 @@ html[data-theme="dark"] .agt-oyun, html[data-theme="dark"] #c01c-help { --ds-acc
         (prog().tags[adr] ? '<text class="tag" x="501" y="' + (y + 15) + '">' + prog().tags[adr] + '</text>' :
           (adr === S.pc && !S.halted ? '<text class="pcm" x="501" y="' + (y + 15) + '">← PC</text>' : ''));
     }
-    var svg = E('c01c-svg');
+    var svg = E('c01c-svg'), kucuk = dar();
+    svg.setAttribute('viewBox', kucuk ? '0 0 360 440' : '0 0 520 426');
+    if (kucuk) s = s.slice(0, s.indexOf('</defs>') + 7) + drawDar();
     svg.innerHTML = s;
     if (animate) {
       var dur = Math.min(0.7, speedMs() / 2600);

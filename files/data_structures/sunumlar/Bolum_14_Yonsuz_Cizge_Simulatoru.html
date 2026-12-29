@@ -657,8 +657,19 @@ course:
     return pt.matrixTransform(el.svg.getScreenCTM().inverse());
   }
 
+  var DAR = window.matchMedia("(max-width: 640px)").matches; /* telefon: çizim dar çerçeveye göre kurulur */
+  function fitView(){
+    if(!DAR||dragId!==null||!vertices.length)return;
+    var xs=vertices.map(function(v){return v.x;}),ys=vertices.map(function(v){return v.y;});
+    var x0=Math.min.apply(null,xs)-55,w=Math.max.apply(null,xs)+55-x0,y0=Math.min.apply(null,ys)-55,h=Math.max.apply(null,ys)+55-y0;
+    if(w<560){x0-=(560-w)/2;w=560;}
+    if(h<300){y0-=(300-h)/2;h=300;}
+    el.svg.setAttribute("viewBox",x0+" "+y0+" "+w+" "+h);
+  }
+
   function render(){
     while(el.svg.lastChild)el.svg.removeChild(el.svg.lastChild);
+    fitView();
 
     edges.forEach(function(key){
       var p=key.split("-"),a=getVertex(p[0]),b=getVertex(p[1]);
@@ -680,7 +691,7 @@ course:
       var c=document.createElementNS(ns,"circle");c.setAttribute("r",String(R));
       var t=document.createElementNS(ns,"text");t.setAttribute("y","1");t.textContent=v.label;
       /* long labels get a smaller font so they stay inside the circle */
-      if(v.label.length>2)t.style.fontSize=(v.label.length>4?18:24)+"px";
+      if(v.label.length>2)t.style.fontSize=(v.label.length>4?(DAR?22:18):(DAR?28:24))+"px";
       if(v.label.length>5){t.setAttribute("textLength","68");t.setAttribute("lengthAdjust","spacingAndGlyphs");}
       g.appendChild(c);g.appendChild(t);el.svg.appendChild(g);
 
@@ -690,7 +701,8 @@ course:
       g.addEventListener("pointermove",function(event){
         if(dragId!==v.id)return;
         var p=svgPoint(event);
-        v.x=Math.max(R+5,Math.min(1000-R-5,p.x));v.y=Math.max(R+5,Math.min(520-R-5,p.y));render();
+        var b=el.svg.viewBox.baseVal;
+        v.x=Math.max(R+5,b.x+R+5,Math.min(1000-R-5,b.x+b.width-R-5,p.x));v.y=Math.max(R+5,b.y+R+5,Math.min(520-R-5,b.y+b.height-R-5,p.y));render();
       });
       g.addEventListener("pointerup",function(){dragId=null;render();});
       g.addEventListener("pointercancel",function(){dragId=null;render();});

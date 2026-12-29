@@ -87,6 +87,21 @@
     if (pencere) frame.classList.add("agt-oyun-frame--pencere");
     /* oyun-dar.css bağlı sayfalar telefonda küçülmez, alt alta akar */
     var narrow = !pencere && document.querySelector('link[href$="oyun-dar.css"]') && window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+    /* telefonda başlık tek satırdır: içindeki seçimler oyunun altına iner, geniş ekranda yerine döner */
+    var bas = stage.querySelector(".agt-oyun__head"), ayar = null;
+    var ekler = narrow && bas ? Array.prototype.filter.call(bas.children, function (e) { return !e.matches(".agt-oyun__titles, .agt-oyun__help, .agt-oyun__back, .agt-oyun__full"); }) : [];
+    function tasi(flow) {
+      if (!ekler.length) return;
+      if (!ayar) { ayar = document.createElement("div"); ayar.className = "agt-oyun__ayar"; }
+      if (flow) {
+        ekler.forEach(function (e) { ayar.appendChild(e); });
+        stage.appendChild(ayar);
+      } else if (ayar.parentNode) {
+        var once = bas.querySelector(".agt-oyun__titles").nextSibling;
+        ekler.forEach(function (e) { bas.insertBefore(e, once); });
+        ayar.parentNode.removeChild(ayar);
+      }
+    }
     var wait = 0;
     if (narrow && window.MutationObserver) new MutationObserver(function () {
       if (wait || !frame.classList.contains("is-flow")) return;
@@ -130,6 +145,7 @@
       var flow = !!(narrow && narrow.matches);
       if (flow !== frame.classList.contains("is-flow")) {
         frame.classList.toggle("is-flow", flow);
+        tasi(flow);
         if (!flow) stage.querySelectorAll(TAHTA).forEach(function (b) { b.style.zoom = ""; });
       }
       if (flow) { stage.style.transform = ""; frame.style.height = ""; if (wide) wide.hidden = true; boards(stage); return; }
