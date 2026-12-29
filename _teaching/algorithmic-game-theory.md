@@ -31,8 +31,8 @@ Algorithmic game theory studies strategic interaction through the lens of comput
 
 ## Başlangıç Kaynakları
 
-* [Algoritmik Oyun Kuramında Önemli İsimler (HTML)](/files/agt/Algorithmic_Game_Theory_Important_People.html)
-* [Algoritmik Oyun Kuramı İçin Ön Bilgiler (HTML)](/files/agt/Algorithmic_Game_Theory_Prerequisites.html)
+* [Algoritmik Oyun Kuramında Önemli İsimler (HTML)](/files/agt/Onemli_Isimler.html)
+* [Algoritmik Oyun Kuramı İçin Ön Bilgiler (HTML)](/files/agt/On_Bilgiler.html)
 * [Dersin Haritası (HTML)](/files/agt/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/agt/Sozluk.html)
 * [Canlı Sınıf Oyunları (HTML)](/files/agt/canli/)

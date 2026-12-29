@@ -31,8 +31,8 @@ An algorithm is a finite and well-defined sequence of steps for solving a proble
 
 ## Başlangıç Kaynakları
 
-* [Algoritmalarda Önemli İsimler (HTML)](/files/algorithms/Algorithms_Important_People.html)
-* [Algoritmalar İçin Ön Bilgiler (HTML)](/files/algorithms/Algorithms_Prerequisites.html)
+* [Algoritmalarda Önemli İsimler (HTML)](/files/algorithms/Onemli_Isimler.html)
+* [Algoritmalar İçin Ön Bilgiler (HTML)](/files/algorithms/On_Bilgiler.html)
 * [Dersin Haritası (HTML)](/files/algorithms/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/algorithms/Sozluk.html)
 * [Doğrulama Raporu (HTML)](/files/algorithms/Dogrulama.html)

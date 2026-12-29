@@ -31,8 +31,8 @@ Microprocessors execute instructions, process data, and coordinate the operation
 
 ## Başlangıç Kaynakları
 
-* [Mikroişlemcilerde Önemli İsimler (HTML)](/files/microprocessors/Microprocessors_Important_People.html)
-* [Mikroişlemciler İçin Ön Bilgiler (HTML)](/files/microprocessors/Microprocessors_Prerequisites.html)
+* [Mikroişlemcilerde Önemli İsimler (HTML)](/files/microprocessors/Onemli_Isimler.html)
+* [Mikroişlemciler İçin Ön Bilgiler (HTML)](/files/microprocessors/On_Bilgiler.html)
 * [Dersin Haritası (HTML)](/files/microprocessors/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/microprocessors/Sozluk.html)
 * [Doğrulama Raporu (HTML)](/files/microprocessors/Dogrulama.html)

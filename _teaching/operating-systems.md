@@ -31,8 +31,8 @@ Operating systems are a fundamental part of modern computing. Operating systems 
 
 ## Başlangıç Kaynakları
 
-* [İşletim Sistemlerinin Öncüleri (HTML)](/files/os/Pioneers_of_Operating_Systems.html)
-* [İşletim Sistemleri İçin Ön Bilgiler (HTML)](/files/os/Prerequisites_for_Operating_Systems.html)
+* [İşletim Sistemlerinin Öncüleri (HTML)](/files/os/Onemli_Isimler.html)
+* [İşletim Sistemleri İçin Ön Bilgiler (HTML)](/files/os/On_Bilgiler.html)
 * [Dersin Haritası (HTML)](/files/os/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/os/Sozluk.html)
 * [Doğrulama Raporu (HTML)](/files/os/Dogrulama.html)

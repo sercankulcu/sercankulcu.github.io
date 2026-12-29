@@ -518,8 +518,8 @@ C ile yazılmış pek çok program onlarca yıldır kullanılıyor ve bakımı y
 
 ## Getting Started
 
-* [Important People in Programming with C (HTML)](/files/c/C_Procedural_Programming_Important_People.html)
-* [Prerequisites for Programming with C (HTML)](/files/c/C_Procedural_Programming_Prerequisites.html)
+* [Important People in Programming with C (HTML)](/files/c/Important_People.html)
+* [Prerequisites for Programming with C (HTML)](/files/c/Prerequisites.html)
 * [Course Map (HTML)](/files/c/Course_Map.html)
 * [Dictionary of Terms (HTML)](/files/c/Dictionary.html)
 * [Validation Report (HTML)](/files/c/Validation.html)

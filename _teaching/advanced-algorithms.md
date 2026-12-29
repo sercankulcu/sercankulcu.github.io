@@ -32,8 +32,8 @@ This course is the continuation of [Algorithms](/teaching/algorithms/). It studi
 ## Başlangıç Kaynakları
 
 * [Ön Koşul: Algoritmalar Dersi (Bölüm 1–11)](/teaching/algorithms/)
-* [İleri Algoritmalarda Önemli İsimler (HTML)](/files/advanced_algorithms/Advanced_Algorithms_Important_People.html)
-* [İleri Algoritmalar İçin Ön Bilgiler (HTML)](/files/advanced_algorithms/Advanced_Algorithms_Prerequisites.html)
+* [İleri Algoritmalarda Önemli İsimler (HTML)](/files/advanced_algorithms/Onemli_Isimler.html)
+* [İleri Algoritmalar İçin Ön Bilgiler (HTML)](/files/advanced_algorithms/On_Bilgiler.html)
 * [Dersin Haritası (HTML)](/files/advanced_algorithms/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/advanced_algorithms/Sozluk.html)
 * [Doğrulama Raporu (HTML)](/files/advanced_algorithms/Dogrulama.html)

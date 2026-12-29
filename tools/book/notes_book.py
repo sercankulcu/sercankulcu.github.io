@@ -465,7 +465,7 @@ class _Course:
         names = [f for f in os.listdir(self.dir)
                  if (f in en_pages) == (self.lang == 'en') and not f.endswith('_en.html')]
         pre = sorted(f for f in names if re.search(r'(Prerequisites|On_Bilgiler).*\.html$', f))
-        ppl = sorted(f for f in names if re.search(r'(Important_People|Pioneers|Onemli_Isimler).*\.html$', f))
+        ppl = sorted(f for f in names if re.search(r'(Important_People|Onemli_Isimler).*\.html$', f))
         out, ap = [], self.T['appendix']
         if pre:
             out.append((pre[0], 'ek-onbilgi', ap % 'B'))

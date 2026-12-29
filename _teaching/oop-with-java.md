@@ -31,8 +31,8 @@ Java is one of the most popular programming languages, extensively used in vario
 
 ## Başlangıç Kaynakları
 
-* [Java ve Nesne Yönelimli Programlamada Önemli İsimler (HTML)](/files/java/Java_Important_People.html)
-* [Java ile Nesne Yönelimli Programlama İçin Ön Bilgiler (HTML)](/files/java/Java_Prerequisites.html)
+* [Java ve Nesne Yönelimli Programlamada Önemli İsimler (HTML)](/files/java/Onemli_Isimler.html)
+* [Java ile Nesne Yönelimli Programlama İçin Ön Bilgiler (HTML)](/files/java/On_Bilgiler.html)
 * [Dersin Haritası (HTML)](/files/java/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/java/Sozluk.html)
 * [Doğrulama Raporu (HTML)](/files/java/Dogrulama.html)

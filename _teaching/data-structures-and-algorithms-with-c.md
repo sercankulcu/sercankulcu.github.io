@@ -31,8 +31,8 @@ This course studies data structures and algorithms through their memory represen
 
 ## Başlangıç Kaynakları
 
-* [C ile Veri Yapılarında Önemli İsimler (HTML)](/files/dsa_c/DSA_C_Important_People.html)
-* [C ile Veri Yapıları İçin Ön Bilgiler (HTML)](/files/dsa_c/DSA_C_Prerequisites.html)
+* [C ile Veri Yapılarında Önemli İsimler (HTML)](/files/dsa_c/Onemli_Isimler.html)
+* [C ile Veri Yapıları İçin Ön Bilgiler (HTML)](/files/dsa_c/On_Bilgiler.html)
 * [Dersin Haritası (HTML)](/files/dsa_c/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/dsa_c/Sozluk.html)
 * [Doğrulama Raporu (HTML)](/files/dsa_c/Dogrulama.html)

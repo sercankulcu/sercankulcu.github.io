@@ -236,7 +236,7 @@ def load():
               'chapters': list(range(a, b + 1))}
              for k, (a, b, name, sub) in enumerate(PARTS)]
     return {'front': FRONT, 'parts': parts, 'chapters': chapters,
-            'appendices': [_appendix('C_Procedural_Programming_Prerequisites.html', 'app-prereq', 'Appendix A'),
-                           _appendix('C_Procedural_Programming_Important_People.html', 'app-people', 'Appendix B'),
+            'appendices': [_appendix('Prerequisites.html', 'app-prereq', 'Appendix A'),
+                           _appendix('Important_People.html', 'app-people', 'Appendix B'),
                            _dictionary('app-dict', 'Appendix C')],
             'tail': ''}

@@ -31,8 +31,8 @@ Modern computing encompasses a vast ecosystem of interconnected technologies and
 
 ## Başlangıç Kaynakları
 
-* [Bilgisayar ve Programlamada Önemli İsimler (HTML)](/files/computer/Computer_and_Programming_Important_People.html)
-* [Bilgisayar ve Programlamaya Giriş İçin Ön Bilgiler (HTML)](/files/computer/Computer_and_Programming_Prerequisites.html)
+* [Bilgisayar ve Programlamada Önemli İsimler (HTML)](/files/computer/Onemli_Isimler.html)
+* [Bilgisayar ve Programlamaya Giriş İçin Ön Bilgiler (HTML)](/files/computer/On_Bilgiler.html)
 * [Dersin Haritası (HTML)](/files/computer/Ders_Haritasi.html)
 * [Terim Sözlüğü (HTML)](/files/computer/Sozluk.html)
 * [Doğrulama Raporu (HTML)](/files/computer/Dogrulama.html)
