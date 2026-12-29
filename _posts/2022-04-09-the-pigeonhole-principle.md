@@ -35,7 +35,7 @@ Nothing here is special to 7. The decimal of any fraction either ends or repeats
 
 Here is an example in which the principle looks much less innocent. Choose any 51 different whole numbers from 1 to 100. However you choose them, one of them will divide another.
 
-Try to avoid it and you will see how strange the claim is. The numbers from 51 to 100 work nicely, and there are fifty of them. Add one more, any one, and it fails.
+Try to avoid it and you will see how strange the claim is. The numbers from 51 to 100 work nicely, and there are fifty of them. Add one more, any one, and it fails. You can test this yourself in the game [Fifty-One Numbers](/game/fifty-one-numbers/).
 
 The proof is a matter of finding the right holes. Take a number and halve it until it becomes odd: 48 becomes 24, 12, 6 and then 3, while 35 is already odd. Between 1 and 100 there are only fifty odd numbers, so there are only fifty places to end. With 51 numbers, two must end at the same place. If 12 and 48 both end at 3, they differ only by some doublings, so the smaller divides the larger.
 

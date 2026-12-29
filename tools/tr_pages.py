@@ -83,6 +83,8 @@ GAMES = {
         "Kırmızı arazi arabasının kasasında beş karpuz: tepeleri, dereleri, kumulları ve karlı geçidi devrilmeden aşıp pazara varın. Ücretsiz, üyeliksiz."),
     '/game/rc-car-race/': ('kumandali-araba-yarisi', 'Kumandalı Araba Yarışı · Ücretsiz Oyuncak Araba Oyunu',
         "Kumandalı oyuncak arabalarla salonda, mutfakta ve bahçede yarışın: üç tur, üç rakip, piller, rampalar ve dökülen süt. Ücretsiz, üyeliksiz."),
+    '/game/fifty-one-numbers/': ('elli-bir-sayi', 'Elli Bir Sayı · Bölünebilme Bulmacası',
+        "1'den 100'e kadar sayıların yarısını, hiçbiri ötekini bölmeyecek biçimde seçin. Elli sayı olur, elli birincisi olmaz; sekiz tahta nedenini gösterir."),
     '/game/peg-solitaire/': ('solo-test', 'Solo Test · Online Oyna, Bilgisayara Çözdür',
         "Solo Test'i tarayıcıda ücretsiz oynayın: taşları atlatarak tek taş bırakın ya da kaç taş kalacağını söyleyin, bilgisayar tam o kadar bıraksın."),
     '/game/toy-towers/': ('oyuncak-kuleler', 'Oyuncak Kuleler · Gerçek Zamanlı Kart Savaşı',
