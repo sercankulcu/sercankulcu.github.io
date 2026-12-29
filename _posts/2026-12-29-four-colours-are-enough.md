@@ -11,7 +11,7 @@ tags:
 
 Take a map of the provinces of Turkey and colour it so that no two neighbouring provinces share a colour. There are eighty-one provinces, and some of them have eight or nine neighbours, so it would be reasonable to buy a large box of pencils. Four pencils will do. They will also do for any map you invent, however complicated its borders are.
 
-Three pencils are not enough for Turkey, and one province is all we need to see why. Nevşehir has five neighbours: Niğde, Aksaray, Kırşehir, Yozgat and Kayseri. They form a closed ring around it, each one touching the next, and Kayseri touching Niğde again. Suppose Nevşehir is red. Then nobody in the ring can be red, and with three pencils the ring has to alternate between the other two, say blue and green. Niğde is blue, Aksaray green, Kırşehir blue, Yozgat green, and Kayseri now touches a green province on one side and a blue one on the other. It needs a fourth colour. A ring of six would have worked, because six is even.
+Three pencils are not enough for Turkey, and one province is all we need to see why. Nevşehir has five neighbours: Niğde, Aksaray, Kırşehir, Yozgat and Kayseri. They form a closed ring around it, each one touching the next, and Kayseri touching Niğde again. Suppose Nevşehir is red. Then nobody in the ring can be red, and with three pencils the ring has to alternate between the other two, say blue and green. Niğde is blue, Aksaray green, Kırşehir blue, Yozgat green, and Kayseri now touches a green province on one side and a blue one on the other. It needs a fourth colour. A ring of six would have worked, because six is even. If you want to try it with your own pencils, the game [Four Colours](/game/four-colours/) has the whole map.
 
 ## The small print
 

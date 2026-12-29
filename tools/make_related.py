@@ -57,6 +57,7 @@ TR_TITLES = {
     "/game/capital-city-quiz/": "Başkent Quiz",
     "/game/melon-run/": "Karpuz Yolu",
     "/game/rc-car-race/": "Kumandalı Araba Yarışı",
+    "/game/four-colours/": "Dört Renk",
     "/game/fifty-one-numbers/": "Elli Bir Sayı",
     "/game/peg-solitaire/": "Solo Test",
     "/game/toy-towers/": "Oyuncak Kuleler",

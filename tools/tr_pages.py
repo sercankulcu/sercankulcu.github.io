@@ -83,6 +83,8 @@ GAMES = {
         "Kırmızı arazi arabasının kasasında beş karpuz: tepeleri, dereleri, kumulları ve karlı geçidi devrilmeden aşıp pazara varın. Ücretsiz, üyeliksiz."),
     '/game/rc-car-race/': ('kumandali-araba-yarisi', 'Kumandalı Araba Yarışı · Ücretsiz Oyuncak Araba Oyunu',
         "Kumandalı oyuncak arabalarla salonda, mutfakta ve bahçede yarışın: üç tur, üç rakip, piller, rampalar ve dökülen süt. Ücretsiz, üyeliksiz."),
+    '/game/four-colours/': ('dort-renk', 'Dört Renk · Türkiye Haritası Boyama Oyunu',
+        "Türkiye'nin 81 ilini, komşu iller aynı renk olmayacak biçimde dört renkle boyayın. Bölgelerle başlayın, sonra üç renkle yetinmeyi deneyin."),
     '/game/fifty-one-numbers/': ('elli-bir-sayi', 'Elli Bir Sayı · Bölünebilme Bulmacası',
         "1'den 100'e kadar sayıların yarısını, hiçbiri ötekini bölmeyecek biçimde seçin. Elli sayı olur, elli birincisi olmaz; sekiz tahta nedenini gösterir."),
     '/game/peg-solitaire/': ('solo-test', 'Solo Test · Online Oyna, Bilgisayara Çözdür',

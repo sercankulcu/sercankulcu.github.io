@@ -1,0 +1,562 @@
+---
+# tools/make_tr_pages.py writes this copy of game/four-colours.html; edit that page, then run the script.
+layout: without-sidebar
+title: "Dört Renk"
+permalink: /game/tr/dort-renk/
+excerpt: "Türkiye'nin 81 ilini, komşu iller aynı renk olmayacak biçimde dört renkle boyayın. Bölgelerle başlayın, sonra üç renkle yetinmeyi deneyin."
+lang: tr
+ui_lang: tr
+seo_title: "Dört Renk · Türkiye Haritası Boyama Oyunu"
+og_image: https://sercankulcu.github.io/images/games/tr/four-colours.jpg
+game_genre: "Puzzle"
+content_width: 860
+last_modified_at: 2026-12-29
+hreflang: {en: "/game/four-colours/", tr: "/game/tr/dort-renk/"}
+---
+<script>window.PZ_I18N_ORIG = {"lang": "en", "strings": {"clear": "Clear the map", "close": "Close", "coloursL": "Colours", "fourth": "Fourth colour", "help": "\n    \u003cp>Give every province a colour. Two provinces that share a border may not have the same one. Four colours are enough for any map, but you may have to change your mind on the way.\u003c\/p>\n    \u003ch3>Playing\u003c\/h3>\n    \u003cul>\n      \u003cli>Pick a colour below the map and tap a province. Tap it again with the same colour to take the colour off.\u003c\/li>\n      \u003cli>A colour that a neighbour already has is refused, and you get a miss.\u003c\/li>\n      \u003cli>A dashed red border means that the neighbours have used up all four colours. Change one of them.\u003c\/li>\n      \u003cli>Drag the map to move it. Zoom with two fingers, the mouse wheel or the + button.\u003c\/li>\n      \u003cli>On a keyboard, move with the arrow keys, pick a colour with 1–4 and paint with Enter or Space.\u003c\/li>\n    \u003c\/ul>\n    \u003ch3>Stars\u003c\/h3>\n    \u003cul>\n      \u003cli>One star for finishing the map.\u003c\/li>\n      \u003cli>One more for few misses\u003a up to 2 in a region, up to 6 in the whole country.\u003c\/li>\n      \u003cli>One more for saving the fourth colour, which is the one you use least. Five of the regions can do without it, two need it once, and in the whole country you may use it 12 times.\u003c\/li>\n    \u003c\/ul>\n    \u003ch3>Good to know\u003c\/h3>\n    \u003cul>\n      \u003cli>Start where many borders meet, and leave the provinces on the coast for later.\u003c\/li>\n      \u003cli>Follow the neighbours around one province. If they form a closed ring and their number is odd, three colours will not do there.\u003c\/li>\n      \u003cli>The fewest possible for the whole country is 8. Can you get there?\u003c\/li>\n    \u003c\/ul>\n    \u003cp>The blog post \u003ca href=\"\/posts\/2026\/12\/four-colours-are-enough\/\">Four Colours Are Enough\u003c\/a> tells the story of the problem. The borders are simplified from \u003ca href=\"https\u003a\/\/www.naturalearthdata.com\/\" rel=\"noopener\">Natural Earth\u003c\/a> data.\u003c\/p>\n  ", "howTo": "How to play", "intro": "Colour the map with four colours. Two provinces that share a border may not have the same one.", "levels": "All maps", "mapL": "Map", "mapsL": "Maps", "misses": "Misses", "mute": "Turn sound off", "painted": "Coloured", "title": "Four Colours", "undo": "Undo", "zoomFit": "Show the whole map", "zoomIn": "Zoom in"}};</script>
+
+<style>
+.fcl-app,.fcl-app *,.fcl-app *::before,.fcl-app *::after{box-sizing:border-box}
+.fcl-app{--c0:#e69f00;--c1:#56b4e9;--c2:#19a97f;--c3:#dd8fbb;--fcl-bad:#b3261e;--fcl-sea:#dbe7ec;--fcl-out:#cbd8dd;--fcl-land:#fff;--fcl-ink:#26313a;width:min(860px,calc(100% - 24px));margin:.5rem auto 1.5rem;color:var(--global-text-color);font-family:inherit}
+:root[data-theme="dark"] .fcl-app{--fcl-bad:#ff8a7c;--fcl-sea:#22282d;--fcl-out:#2f373d;--fcl-land:#525c64;--fcl-ink:#14181c}
+:where(.fcl-app) :is(span,p,b,strong){transition:none}
+.fcl-app button{font:inherit}
+.fcl-app [hidden]{display:none!important}
+.fcl-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.fcl-app .fcl-title{margin:0;color:var(--global-text-color);font-size:clamp(1.2rem,4vw,1.6rem);font-weight:750;letter-spacing:-.04em;line-height:1.15}
+.fcl-header-actions{display:flex;gap:8px}
+.fcl-help{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;padding:0;border:1px solid var(--game-line);border-radius:50%;background:transparent;color:var(--global-text-color);font-weight:800;font-size:1.05rem;cursor:pointer}
+.fcl-help svg{width:20px;height:20px;fill:currentColor}
+.fcl-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.fcl-stats>div{display:flex;flex-direction:column;align-items:center;text-align:center}
+.fcl-stats small{color:var(--global-text-color-light);font-size:.7rem;font-weight:600;letter-spacing:.03em;line-height:1.25;text-transform:uppercase}
+.fcl-stats strong{font-size:1.2rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fcl-app .fcl-say{display:grid;place-items:center;min-height:2.7em;margin:0;font-size:.95rem;font-weight:600;line-height:1.3;text-align:center}
+.fcl-say.is-warn{color:var(--fcl-bad)}
+
+.fcl-stage{position:relative;height:clamp(230px,calc(100svh - 322px),400px);border-radius:16px;background:var(--fcl-sea);overflow:hidden}
+.fcl-map{display:block;width:100%;height:100%;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.fcl-map.is-drag{cursor:grabbing}
+.fcl-map path{fill:var(--fcl-out);stroke:var(--fcl-sea);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.fcl-map .is-in{fill:var(--fcl-land);stroke:var(--fcl-ink);stroke-width:1.1}
+.fcl-map .c0{fill:var(--c0)}.fcl-map .c1{fill:var(--c1)}.fcl-map .c2{fill:var(--c2)}.fcl-map .c3{fill:var(--c3)}
+.fcl-map .fcl-ring{fill:none;stroke:var(--fcl-bad);stroke-width:4;pointer-events:none}
+.fcl-map .fcl-stuck{fill:none;stroke:var(--fcl-bad);stroke-width:2.4;stroke-dasharray:5 4;pointer-events:none}
+.fcl-map .fcl-here{fill:none;stroke:var(--global-link-color);stroke-width:4;pointer-events:none}
+.fcl-map .fcl-flash{fill:none;stroke:var(--fcl-bad);stroke-width:5;pointer-events:none;animation:fcl-flash .45s 2}
+@keyframes fcl-flash{50%{opacity:.15}}
+@media(prefers-reduced-motion:reduce){.fcl-map .fcl-flash{animation:none}}
+.fcl-map text{fill:#14181c;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+:root[data-theme="dark"] .fcl-map text.is-bare{fill:#fff}
+.fcl-map:focus{outline:none}
+.fcl-stage:has(.fcl-map:focus-visible){outline:3px solid var(--global-link-color);outline-offset:1px}
+.fcl-zoom{position:absolute;right:8px;bottom:8px;display:grid;gap:6px}
+.fcl-zoom.is-left{right:auto;left:8px}
+.fcl-round{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--game-line);border-radius:50%;background:var(--global-bg-color);color:var(--global-text-color);font-size:1.3rem;font-weight:700;line-height:1;cursor:pointer}
+.fcl-round:disabled{opacity:.45;cursor:default}
+.fcl-round svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+.fcl-tools{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.fcl-colour{display:grid;place-items:center;width:64px;height:48px;padding:0;border:2px solid var(--fcl-ink);border-radius:14px;color:#14181c;font-weight:800;font-variant-numeric:tabular-nums;cursor:pointer}
+.fcl-colour[aria-pressed="true"]{box-shadow:0 0 0 3px var(--global-bg-color),0 0 0 6px var(--global-text-color)}
+.fcl-gap{width:10px}
+.fcl-app button:focus-visible{outline:3px solid var(--global-link-color);outline-offset:2px;z-index:1}
+
+.fcl-app .fcl-intro{max-width:38em;margin:10px auto 12px;font-size:1rem;font-weight:600;line-height:1.4;text-align:center}
+.fcl-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fcl-level{display:grid;justify-items:center;align-content:center;gap:4px;min-height:112px;padding:8px 6px;border:1px solid var(--game-line);border-radius:14px;background:transparent;color:var(--global-text-color);cursor:pointer}
+.fcl-level svg{width:100%;height:56px}
+.fcl-level svg path{fill:var(--fcl-land);stroke:var(--fcl-ink);stroke-width:.8;vector-effect:non-scaling-stroke}
+.fcl-level svg .c0{fill:var(--c0)}.fcl-level svg .c1{fill:var(--c1)}.fcl-level svg .c2{fill:var(--c2)}.fcl-level svg .c3{fill:var(--c3)}
+.fcl-level b{font-size:.95rem;line-height:1.15}
+.fcl-level span{font-size:.85rem;line-height:1.1;white-space:nowrap}
+.fcl-app .fcl-level.is-next{border-color:var(--tool-primary);background:var(--tool-primary);color:#fff}
+@media(hover:hover){.fcl-level:not(.is-next):hover{background:rgba(127,127,127,.15)}}
+@media(max-width:480px){
+  .fcl-app{width:100%}
+  .fcl-app .fcl-say{font-size:.86rem}
+  .fcl-stage{height:clamp(200px,calc(100svh - 322px),430px);border-radius:12px}
+  .fcl-tools{gap:7px}.fcl-colour{width:46px}.fcl-gap{display:none}
+  .fcl-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .fcl-level{min-height:92px;padding:5px;gap:2px}.fcl-level svg{height:44px}
+  .fcl-app .fcl-intro{margin:4px 0 8px;font-size:.92rem}
+}
+
+.fcl-dialog{width:min(560px,calc(100vw - 24px));max-height:min(80vh,720px);padding:0;border:1px solid var(--global-border-color);border-radius:16px;background:var(--global-bg-color);color:var(--global-text-color);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.fcl-dialog::backdrop{background:rgba(0,0,0,.45)}
+.fcl-dialog-head{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--global-border-color);background:var(--global-bg-color)}
+.fcl-dialog .fcl-dialog-head h2{margin:0;padding:0;border:0;font-size:1.1rem}
+.fcl-dialog-close{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:1.5rem;cursor:pointer}
+.fcl-dialog-body{padding:14px 18px 18px;line-height:1.55}
+.fcl-dialog .fcl-dialog-body p{margin:0 0 .6em}
+.fcl-dialog .fcl-dialog-body h3{margin:1em 0 .35em;font-size:.95rem}
+.fcl-dialog-body ul{margin:.2em 0 .6em;padding-left:1.2em}
+</style>
+<link rel="stylesheet" href="/assets/css/games.css">
+
+<div class="fcl-app" id="fcl-app">
+  <header class="fcl-header">
+    <h1 class="fcl-title" data-i18n="title">Dört Renk</h1>
+    <div class="fcl-header-actions">
+      <button class="fcl-help" id="fcl-levels" type="button" aria-label="Bütün haritalar" title="All maps" data-i18n-attr="aria-label:levels" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button>
+      <button class="fcl-help" id="fcl-sound" type="button" aria-label="Sesi kapat" data-i18n-attr="aria-label:mute"></button>
+      <button class="fcl-help" id="fcl-help" type="button" aria-haspopup="dialog" aria-controls="fcl-help-dialog" aria-label="Nasıl oynanır" data-i18n-attr="aria-label:howTo">?</button>
+    </div>
+  </header>
+  <div id="fcl-menu">
+    <p class="fcl-intro" data-i18n="intro">Haritayı dört renkle boya. Sınırı olan iki il aynı renk olamaz.</p>
+    <div class="fcl-list" id="fcl-list" role="group" aria-label="Haritalar" data-i18n-attr="aria-label:mapsL"></div>
+  </div>
+  <div id="fcl-play" hidden>
+    <div class="fcl-stats">
+      <div><small data-i18n="painted">Boyanan</small><strong id="fcl-count">0/8</strong></div>
+      <div><small data-i18n="misses">Hata</small><strong id="fcl-miss">0</strong></div>
+      <div><small data-i18n="fourth">Dördüncü renk</small><strong id="fcl-fourth">0</strong></div>
+    </div>
+    <p class="fcl-say" id="fcl-say" role="status" aria-live="polite"></p>
+    <div class="fcl-stage" id="fcl-stage">
+      <svg class="fcl-map" id="fcl-map" tabindex="0" role="application" aria-label="Harita" data-i18n-attr="aria-label:mapL"><g id="fcl-land"></g><g id="fcl-marks"></g><g id="fcl-names" aria-hidden="true"></g></svg>
+      <div class="fcl-zoom">
+        <button class="fcl-round" id="fcl-in" type="button" aria-label="Yaklaştır" data-i18n-attr="aria-label:zoomIn">+</button>
+        <button class="fcl-round" id="fcl-fit" type="button" aria-label="Bütün haritayı göster" data-i18n-attr="aria-label:zoomFit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+      </div>
+    </div>
+    <div class="fcl-tools">
+      <span id="fcl-palette" role="group" aria-label="Renkler" data-i18n-attr="aria-label:coloursL" style="display:contents"></span>
+      <i class="fcl-gap"></i>
+      <button class="fcl-round" id="fcl-undo" type="button" aria-label="Geri al" title="Undo" data-i18n-attr="aria-label:undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11H9"/></svg></button>
+      <button class="fcl-round" id="fcl-clear" type="button" aria-label="Haritayı temizle" title="Clear the map" data-i18n-attr="aria-label:clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<dialog class="fcl-dialog" id="fcl-help-dialog" aria-labelledby="fcl-help-title">
+  <div class="fcl-dialog-head">
+    <h2 id="fcl-help-title" data-i18n="howTo">Nasıl oynanır</h2>
+    <button class="fcl-dialog-close" type="button" data-close aria-label="Kapat" data-i18n-attr="aria-label:close">×</button>
+  </div>
+  <div class="fcl-dialog-body" data-i18n-html="help">
+    <p>Her ile bir renk ver. Sınırı olan iki il aynı renk olamaz. Her harita için dört renk yeter ama yolda bazı illerin rengini değiştirmen gerekebilir.</p>
+    <h3>Oynanış</h3>
+    <ul>
+      <li>Haritanın altından bir renk seç, sonra bir ile dokun. Aynı renkle bir daha dokunursan boya silinir.</li>
+      <li>Komşusunda bulunan bir rengi verirsen il boyanmaz ve bir hata yazılır.</li>
+      <li>Kesik çizgili kırmızı sınır, komşuların dört rengi de kullandığını gösterir. Komşulardan birinin rengini değiştir.</li>
+      <li>Haritayı sürükleyerek kaydır. İki parmakla, fare tekerleğiyle ya da + düğmesiyle yaklaştır.</li>
+      <li>Klavyede ok tuşlarıyla gez, 1–4 ile renk seç, Enter ya da boşluk tuşuyla boya.</li>
+    </ul>
+    <h3>Yıldızlar</h3>
+    <ul>
+      <li>Haritayı bitirirsen bir yıldız,</li>
+      <li>az hata yaparsan bir yıldız daha (bölgelerde en çok 2, bütün Türkiye'de en çok 6 hata),</li>
+      <li>dördüncü rengi, yani en az kullandığın rengi idareli kullanırsan bir yıldız daha alırsın. Beş bölgede ona hiç gerek yok, iki bölgede bir kez gerekiyor, bütün Türkiye'de en çok 12 ilde kullanabilirsin.</li>
+    </ul>
+    <h3>İpuçları</h3>
+    <ul>
+      <li>Çok sayıda sınırın birleştiği yerden başla, kıyıdaki illeri sona bırak.</li>
+      <li>Bir ilin çevresindeki komşuları sırayla izle. Kapalı bir halka kuruyorlarsa ve sayıları tekse orada üç renk yetmez.</li>
+      <li>Bütün Türkiye'de dördüncü renk en az 8 ilde kullanılabilir. Oraya inebilir misin?</li>
+    </ul>
+    <p>Bu sorunun hikâyesi <a href="/posts/2026/12/four-colours-are-enough/" hreflang="en">Four Colours Are Enough</a> adlı İngilizce blog yazısında. İl sınırları <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a> verisinden sadeleştirildi.</p>
+  </div>
+</dialog>
+
+<script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
+<script src="/assets/js/game-end.js"></script>
+<script>
+(() => {
+"use strict";
+/* Provinces by plate number: name, place for the name, how much room there is around it, outline.
+   Outlines come from Natural Earth (public domain), simplified so that neighbours still share the same line. */
+const LAND = {
+  75: ["Ardahan", 1790, 132, 31, "M1854 139l-64 29-6 36-24 3-25-33-2-10 6-13 18-14 3-9-9-32 9-8 5-12 22 0 1 5-4 5 6 5 4-4 14 16 19 11-8 6 7 1 6 10 16-2 5 4z"],
+  8: ["Artvin", 1678, 136, 39, "M1751 96l9 32-3 9-18 14-6 13-27 2-6 4-1 11-14 28-17-7-26 11-7-6 3-20-25-8 27-35-13-13-6-18 21-11 4-9 8-8 12 5 7-2 0 4 11 5 14-11 8 3 14-2z"],
+  73: ["Şırnak", 1751, 626, 29, "M1693 668l-2-8-18-10-2-5 22-15 1-9-6-24 32 5 8-8 14 0 61 11 6-7 1-7 8-5 20 5 10-1-3 20 5 16-5 22-9-1-16-8-19 7-17-8-6 3-16 28-21 5-1-18-6-6-7 0-1-5-17 17z"],
+  30: ["Hakkari", 1931, 613, 37, "M1845 648l5-22-5-16 3-20 34-5 22 1 5-3 7-15 17 0 2 3 15 2 7 8 0 5 7-2 10 9-6 11 5 6-3 19 25 20-5 11 1 10-3-4-13-1-16 13-12 5-6 10-5-2-6-14 8-12-7-14-20-4-10 11-9 4-7-4-27-2z"],
+  76: ["Iğdır", 1933, 310, 27, "M1959 335l-5-2-19 4-36-3-1-4-16-6-9-12-10-3-14 7-5-2-3-22 4-10 32-9 26 11 12 2 8-3 23 0 20 13 8 14 10 5 12 21-23-18-14 10z"],
+  4: ["Ağrı", 1799, 337, 42, "M1959 335l-7 31-10 4-12-4-12 2-5 3 4 5-15 4-21-4-13 5-9-2-18-12-8-1-8 9-13 3 0 4 8 4 0 13-15 8-19 5-17 9 2-31-15-19-7-16 3-5 3-29-14-6-9-10 15-2 15-9 21 4 31-9 27 3 3 22 5 2 14-7 10 3 9 12 16 6 1 4 36 3 19-4z"],
+  65: ["Van", 1871, 499, 71, "M1917 376l3 18 12 11-5 21 6 12 7 4-3 25 6 5-1 32 7 2 5-2 5 6-9 11-1 14-14 22-2 11-17 0-7 15-5 3-22-1-34 5-10 1-20-5-8 5-4-10 5-26-2-20-23-4-6-2-5-34 20-13 13-22 14-12 3-10-5-6-12-8-3-17 15-8 0-13-8-4 0-4 13-3 8-9 8 1 18 12 9 2 13-5 21 4z"],
+  39: ["Kırklareli", 176, 65, 40, "M270 82l-4 6-58 10-9 14-12 6-17-13-44 5-3-6 13-39-7-42 10-2 11-12 14 3 6-5 7 3 25 23 7-7 8-2 13 3 0-6 21 3 3 11-7 0-1 9 13 26z"],
+  22: ["Edirne", 94, 179, 25, "M129 23l7 42-13 39 3 6 2 21-12 31 7 28 0 9-18 3-11 5-6-2-34 2-4-1-5-17 8-1 11-14 1-7 1 2 3-5 4 2-1-2 7-6-3-3 4-5-5-6 0-23 9-3 14-11 5 3 4-4-4-34-2 3-11-8 1-4-15-5 0-10 5-3 15-1 2-13 6-7z"],
+  36: ["Kars", 1818, 240, 49, "M1854 139l2 12 18 12 9 22-2 21-5 11-10 7 7 7-3 10 8 11 5 13-7 4 1 4-32 9-4 10-27-3-31 9-21-4-8-14-14-11-12-3-8-11 3-7 37-18-3-13 3-10 24-3 6-36z"],
+  47: ["Mardin", 1578, 632, 42, "M1693 668l-43 10-29 2-32-8-19 3-31 13-16 11-4-3-10-17 0-13-11-12-2-16 15-18 28-19 8 0 6-10 48-2 7-3 4 1 8 10 7 15 11 7 16-3 26-23 8 4 6 24-1 9-22 15 2 5 18 10z"],
+  63: ["Şanlıurfa", 1424, 658, 73, "M1291 711l2-7-8-15 1-7-11-2-3-19 3-4-3-4 14-23 6-1 6-1 10 5 1-4 7-1 1-3 23-3 15-17 24-4-8-6 13-2-3-4 8-2-2-6-6 2 3-5 6 0 0-11 6-2 4-10 12-6 8 5 15 1 29 22 5 2 2-3 9 5 4 34 12 23 2 16 11 12 0 13 10 17 4 3-51 24-55 11-21-6-32 1-21-18-25-9-10-1z"],
+  79: ["Kilis", 1195, 719, 12, "M1239 732l-8 5-21-3-15 1-5 4-4-3 0-8-5-7-32-9 21-15 5-12 7 10 15 7 12 14 4-2z"],
+  27: ["Gaziantep", 1235, 678, 40, "M1291 711l-52 21-26-18-4 2-12-14-15-7-7-10-5 12-21 15-22-18 28-42 13-6 5-7 5 4 3 12 8 2 15-13 40-8 5-3 0-14 23-2 20 12-6 1-14 23 3 4-3 4 3 19 11 2-1 7 8 15z"],
+  31: ["Hatay", 1092, 784, 28, "M1149 712l-6 10-7 36 6 14-1 6 7 3 2 9-20 2-3 3-8-3-1 31-7-1-3 6-7 1-6 17-14-6-3-8-7 1 7-13-20-38 14-20 27-20 4-8-2-17-11-15-7-4-9 7-2-8 10-11 5 1 18-1 12 8 10 0z"],
+  34: ["İstanbul", 291, 121, 24, "M270 82l19 12 55 24 21 4-8 10 4 4-9 17-17 6-24-2-2-12-5-3 4 7-2 6-11-7-27-5-3-18 4-19-3-18zM380 170l-24-14-2-6 6-6 3-9-3-2 11-10 74 11-4 16-18 10-3 6-6-2-8-11-6 0z"],
+  59: ["Tekirdağ", 163, 146, 37, "M268 143l-17 5-8 10-21-6-22 3-10 21-15 17-11 10-14 3-8 6-4-20-15-2-7-28 12-31-2-21 44-5 17 13 12-6 9-14 58-10 3 18-4 19z"],
+  17: ["Çanakkale", 136, 276, 41, "M142 212l-29 15-9 14-27 20 4 6-15 12-8 1 12-23-6-14 36-22 11-2 7-7 5 0 5-5-5-8 0-9 15 2zM111 347l-44 12-18-1 9-24-1-39 5-9 6 2 10-8 6-18 10-3 24-26 27 2 10-8 20-2 5 7-4 1 5 5 11 6 13 1-1 7-15 12 8 7-5 17 4 4-5 16-17 10-15-4-11 1-20 11-14 0zM50 309l-1 7-10-6zM43 265l-2 4-24 5-10-3 10-11 17-5 5 3-1 8z"],
+  53: ["Rize", 1589, 161, 29, "M1533 155l11-8 7 2 16-8 15-14 10 1 29-15 6 18 13 13-27 35-19 14-13 3-3 7-14 4-12 10-9-5 4-15z"],
+  61: ["Trabzon", 1515, 191, 27, "M1408 144l13 3 16-8 6 1 15 13 10-2 17 9 11-4 13 8 24-9 14 42-4 15 2 3-4 2-26 2-17-3-14-10-5 6-12-12-6 9-9 0-24-10-13-17-4 4-4-2-3-17z"],
+  28: ["Giresun", 1340, 202, 37, "M1300 159l35 6 19-8 9 3 20-11 25-5-4 23 3 17-12 2-12 10 0 7-7 8 0 12 3 4 12 3 8 6-1 4-15 11 2 27-18 2-21-9-10 3-19-11-12-46-10-10 2-20-2-13z"],
+  52: ["Ordu", 1254, 180, 32, "M1200 134l16 1 23 14 9-2 8-12 3 3 7-1 0 9 11 10 9-1 14 4-5 15 2 13-2 20 10 10-16 6-1 9-10 1-10 10-12-6-6-11-5-15-14-1-24-16-28-3-26-11 1-8 13-3 17-13z"],
+  55: ["Samsun", 1071, 128, 42, "M1029 68l12 1 35-14-3 4-1 8 6-11 7 4 9 14 0 18 28 27 5 3 7-3 11-15 14 1 24 9 6 15 11 5-16 22-17 13-13 3-6-6-6 0-15 5-21-18-9 14-9 6-38-3-25-20-7 1-32-9-12 0-9-24 6-8 17-10 8 14 11 5 22-3-5-32z"],
+  57: ["Sinop", 969, 69, 35, "M895 25l12 2 16-4 27 4 15-8 6-12 8 1 6 8 9-2 5 3-10 2-3 11 14 22 29 16-5 16 5 32-22 3-11-5-8-14-17 10-6 8-5 9-38-15 0-28 12-18-6-8-41-7 9-18z"],
+  37: ["Kastamonu", 837, 83, 59, "M748 39l55-21 92 7 1 8-9 18 41 7 6 8-12 18 0 28-6 1-21 33 1 7 6 5-3 7-23 7-9-1-13-7-4-7 7-11-2-6-44 19-18-12-13-1-4-5-3-4-11-4-2-14 11-16 10-2-6-18-8-6-14 4-3-4-1-10 7-4z"],
+  74: ["Bartın", 714, 76, 23, "M679 74l13-17 14-3 23-12 19-3 8 24-7 4 1 10-16 10-4 10-13 10-22 3 2-12-6-16z"],
+  67: ["Zonguldak", 653, 119, 29, "M597 134l6-7 0-16 76-37 12 8 6 16-2 12-9 11-6 30-36-3-25-2z"],
+  81: ["Düzce", 582, 168, 26, "M556 143l29-2 12-7 22 12 25 2-2 12-5 6-23 4-5 4-4 17-8 5-10 2-12-5-25-3 2-4-5-22 10-13z"],
+  54: ["Sakarya", 511, 190, 28, "M502 131l28 6 5 4 21 2 1 8-10 13 5 22-2 4-7 5 0 13-14 3-10 16 5 11-2 5-13-1-8-7-26 3-9-3-15-19-2-6 27-9 9-28 6-7-3-4 17 0 2-13-7-1-2-7z"],
+  41: ["Kocaeli", 462, 163, 25, "M445 134l29 0 12-9 16 6-4 10 2 7 7 1-2 13-17 0 3 4-6 7-9 28-27 9-14-5-26 9-12-2 1-17 7-5 6 5 21-4 17 1 2-3-1-3-16 1-12-4-30 3-6-9-6 2 4-4-4-5 20-17 6 0 8 11 6 2 3-6 18-10z"],
+  77: ["Yalova", 380, 208, 10, "M351 225l-21-7 2-5 20-12 31-3 11-5 4 2-1 17-7-1-6 7-7 1-26-8z"],
+  16: ["Bursa", 352, 286, 46, "M271 234l29 0-3 3 9-2 12 4 12-5 27 5 6-9 6-1-9-6-9 2 0-14 26 8 7-1 6-7 7 1 12 2 26-9 14 5 2 6-12 11-3 11 4 11-12 14-3 13 0 7 10 16-11 1-10 2-14-4-5 3-8 24-5 4-3 15-6 3-15 0-8-5-6-4-14 0-7-6-4-13-5 4-8-2-27-20-4-13-8-7-6-14 4-10-5-9z"],
+  10: ["Balıkesir", 236, 326, 48, "M205 245l23 0 9-9-9-1-11-14 7-5 29 8-14 10 1 3 31-3-11 14 5 9-4 10 6 14 8 7 4 13 27 20 8 2 5-4 4 13 7 6 14 0 6 4-8 26-8 14-15 7-1 11-9-1-14 6-12 1-16 8-5-1-14-23-14 0 5-11-3-4-22-1-17-8-8 4-7-10-6-1-25 15-6 8-23 16-6-12-11-2 4-5-1 2 3 2 15-15-1-5 13-7 2-10-6-3-6 4-17 0 3-21 14 0 20-11 11-1 15 4 17-10 5-16-4-4 5-17-8-7 15-12zM222 204l-14 6-7-3-1-5 11-3zM214 226l-8-2 3-4z"],
+  35: ["İzmir", 191, 521, 38, "M173 570l1-6-4-8-10 1-17-11-12 3-3-12-6-4-1-7-13 2-5 13-2-6-2 3-3-3 0-4-11-6 0 3-3-8-4 4-12-6 8-6-2-7 3-1-1 6 8 2-1-3 10-3-3-8 4 3 3-4-8-5-5 2 2-4-6-20 7-6 9 4 13 17 1 7-5 1 0 6 8 15 3-3-3-8 4-6 9 10 23-7 8 1 8-6-15-2-9 4-4-8-9-7 8 5-6-6 2-6-6 0-8-7 4-2-4-8 11-4 8 3 4-5-4-6 4-2 2 3 0-5 11-6-2-7-6 3-6-3-6 4-7-5-1-10 9-6-11-14 23-16 6-8 25-15 6 1 7 10 13 39-4 10-19 12-3 15-6 8 9 19 6 5 21 1 5 10 15 9 8 12 5-1 4-9 5 1 11 1 7 12 14-3 16 5 12 25-32 11-20 0-24 7-31-1-13 8z"],
+  9: ["Aydın", 247, 592, 35, "M187 633l-8 6 1 2-9 3-6-3 4-7 0-9-5 1 3-17-20-9 1-3 21-5 3-5-2-12 3-5 15-4 13-8 31 1 24-7 20 0 32-11 14 0 9 14 2 13-4 8 6 9 7 2 1 7-7 2-11 13-15 1-2 5 5 10-14-2-22-12-13 15-13 1-26-2-26-10z"],
+  48: ["Muğla", 283, 651, 31, "M380 783l-17-13 4-3-4-8 3-3-1-8-10 1 3-10 7-2-2-4-16-11-9 11 2 5 1-6 2 2-3 7-5 1 2-5-10-8-9 1-1-4-3 3-1-16-1 0-1 3-5-4-2 5-4-2-4-11-8 4 5 3-3 6-8-4 0 3-4 0 4-5-6-2-1 11 5 6-6 0-21 21-6 0-2-5 8 0 6-6-5 1-1-7-1 3-6-3 15-4-3-4 3-3 2 2-3-6-6 5-13 3-21-2-5 13-12-3-8 4-11-4-2-4 6 0 4-6 17-1 4-6 11 4 15-4 13 4 3-4-5-3 0-3 5-2-3-6 4-2-2-1 12 1 1 2-1-4 3 1 2-9 4 2 9-6-3-2-19 2-1 3-13-3-21 5-23 0 0 3-9-3-4-4-4 0-2 4 0-4-5 2-3 7-4-1-4-13 7-6-4-2 7 0 0-5 2 4 4-3 10 8 10-5-5-8 7-1-2 3 4-3-1-11-9 7-1-5-4 2 3-10-2-2-3 5-5-3 0-5 4-4-4-3 12-18 26 10 26 2 13-1 13-15 22 12 14 2 2 12 11 3 8 17 7 1 19 17 5 19 16 6 6-4 2-13 5-4 0 15 4 2 5-7 13-2 9 13-11 26-1 16-10 8 0 8-12 2-6 19z"],
+  7: ["Antalya", 467, 733, 49, "M724 810l-21-12-27-41-9-8-21-6-8-7-38-16-4-6-41-6-17 1-10-6-8 7-4 8 0 34-10 16 5 8-12 19-2-9-16-5-7 1-5 8-7-2-6 5-17 4-5 7-6-4-5 6-3-9-6 0 4-1-21-5-1-5-6 5-10-8 5-4 6-19 12-2 0-8 10-8 1-16 11-26 11-9 11-26 19-9 22-8 6 1 9 9 32 0 19-20 9 4 27-11 6 1 13 11 37 6 22 17 13 15 18 13-4 10 2 4 14 6 1 18 8 19 13 13-1 22z"],
+  33: ["Mersin", 841, 734, 49, "M970 725l-4 1-5-8-12-6-19 8-29 24-10 15-10 8 0 11-8 4-5 12-2-11-7-3-7 11-10 7-2 6-4-8-10 9-10-4-25 5-6-2-7 7-15-3-15 11-13-3-11-6 8-24 1-22 19 0 22-4 5-12 11 3 3-4-20-15-6-17 13-6 6 4 7-14 14-9 41-6 25-13 15-3 35-21 3-6 22-6 7 2 12 19 3 21 15 8-3 8 2 23z"],
+  1: ["Adana", 1019, 640, 54, "M1074 705l-14 14-12 1-8 6 0-3-3 8 5-2 2-5 2 3 4-1-9 5-1 5 9-8-8 14-6 2-7-4-2 2 6 2-9-2-10 8-43-25 14-9-2-23 3-8-15-8-3-21-12-19 0-10 8-12-4-17 3-5 21 0 13-14 18 2 23 7 5-2-2-25 38-27 18-32 12-8 9-3 5 3 11 18-9 14-8 32-2 13 4 20-8 8-18 1-18 39 3 20 9 1 4 5 1 7-4 15-5-1-10 11z"],
+  14: ["Bolu", 667, 192, 40, "M718 193l-7 4 3 18-8 13-8 4-15-2-28 10-35 6-15-7-18 2-19-9-6 23-15 13-13-3-12-22 2-5-5-11 10-16 14-3 0-13 7-5 25 3 12 5 10-2 8-5 4-17 5-4 23-4 5-6 2-12 36 3 14 2 0 8 22 10 4 11z"],
+  6: ["Ankara", 725, 302, 73, "M718 193l16 1 31 14 32 35 8-1 3-8 23 8-4 43-19 5-11 34 3 11 11 15 4 19 8 16 2 8 24 18 17 5-1 5-3 9 4 19-13 10-9 0-27 10-10-21 1-30-6-13-22-14-7 3-3 13-16-7-19 17-8-4-12 9-21-9-20 2-23-17 18-14-6-9 1-20-3-10-7-7-5-14 3-15-12-11-3-14-9-2-22 2-5-4-14 0-6 4-11-3-15 4-8-17 15-13 6-23 19 9 18-2 15 7 35-6 28-10 15 2 8-4 8-13-3-18z"],
+  11: ["Bilecik", 463, 277, 35, "M522 243l12 22-11 0-8 7-7 20-16 6-9 10-1 13-11 15-20 4-23-14-6-9 2-17 11-1-10-16 0-7 3-13 12-14-4-11 3-11 12-11 15 19 9 3 26-3 8 7z"],
+  26: ["Eskişehir", 541, 338, 55, "M534 265l13 3 8 17 15-4 11 3 6-4 14 0 5 4 22-2 9 2 3 14 12 11-3 15 5 14 7 7 3 10-1 20 6 9-18 14-3 10-14 1-26 0-8-6-12-20-31 17-10-7-17 14-8 3-19-16-2-9-10-14-4-18-16-17 11-15 1-13 9-10 16-6 7-20 8-7z"],
+  18: ["Çankırı", 828, 197, 41, "M720 182l23-15 5-8 14-1 10-6 4-11 4 5 13 1 18 12 44-19 2 6-7 11 4 7 13 7 9 1 5 9-3 16 10 37-7 12-12 6-38-10-23-8-3 8-8 1-32-35-31-14-16-1z"],
+  78: ["Karabük", 723, 139, 32, "M720 182l-4-11-22-10 0-8-14-2 6-30 9-11 22-3 13-10 4-10 16-10 3 4 14-4 8 6 6 18-10 2-11 16 2 14 11 4 3 4-4 11-10 6-14 1-5 8z"],
+  60: ["Tokat", 1158, 223, 37, "M1154 172l-1 8 26 11 28 3 24 16 14 1 5 15-11 19-18 8-61 7-3 2-11 24-15 6-41 6-5-9 0-13-4-4-13 4-23 0-15-14 7-12 14-8 13-22 17 1 14 7 18-11 0-6 9-2 4-7 6-14-9-12 4-5 15-5 6 0z"],
+  58: ["Sivas", 1237, 336, 84, "M1305 217l12 46 19 11 10-3 21 9-2 12-10-1-10 5-10-5-4 3-4 11 1 4 14-2 2 3-1 3-8 3-7 11-4 19 11 14-9 8 3 25-3 8-22 10-23 2-15 8-9 2-8-4-5 1-2 5 4 18-1 5-31 26-23 2-19-5-14 4 20-60-4-12-17-6-19 3-11-5-35-1-17-9-3-6-10-3 21-26 17-15 2-14-12-23 41-6 15-6 11-24 3-2 61-7 18-8 11-19 6 11 12 6 10-10 10-1 1-9z"],
+  19: ["Çorum", 944, 230, 56, "M922 112l38 15 5-9 9 24 12 0-6 36 5 13 6 6 31 9 2 6-2 15-10 16-1 13-14 2-2 16-11 8-13-2-16 8-19 2-16-3-42 13 5-20-1-7-8-5-5-16 12-6 7-12-10-37 3-16-5-9 23-7 3-7-6-5-1-7 21-33z"],
+  5: ["Amasya", 1048, 198, 27, "M986 142l32 9 7-1 25 20 38 3 9-6 9-14 21 18-4 5 9 12-6 14-4 7-9 2 0 6-18 11-14-7-17-1-13 22-14 8-7 12-16-1-3-5 1-13 10-16 2-15-2-6-31-9-6-6-5-13z"],
+  43: ["Kütahya", 415, 383, 53, "M424 300l-2 17 6 9 23 14 20-4 16 17 4 18 10 14 2 9-7 11-13 5-16 37-21 13 0-14-5-5-16-5-12 3-5 14-26 4-20-5-5 5-5-29-8-15-19-5-7-8 1-11 15-7 8-14 8-26 8 5 15 0 6-3 3-15 5-4 8-24 5-3 14 4z"],
+  42: ["Konya", 713, 560, 88, "M817 469l-10 15-11 43 9 24 7 9 9 4 37-4 24-7 7 2 5 12 10 4 15 22 1 7-6 13-1 10 13 18-3 6-35 21-9-18-27-29-2-17-15-2-13 14-52 11-40 51-2 14 13 3 1 8-30 29-1-18-14-6-2-4 4-10-18-13-13-15-22-17-37-6-13-11 3-15-4-14 8-6 5-13-3-21 2-9 18-9 1-4-36-33-3-10 19-12 17-20 1-16 11-19 1-6-5-4 3-12 14-1 3-10 23 17 20-2 21 9 12-9 8 4 19-17 16 7 3-13 7-3 22 14 6 13-1 30z"],
+  70: ["Karaman", 826, 651, 35, "M888 668l-15 3-25 13-41 6-14 9-7 14-6-4-13 6 6 17 20 15-3 4-11-3-5 12-22 4-19 0-13-13-8-19 30-29-1-8-13-3 2-14 40-51 52-11 13-14 15 2 2 17 27 29z"],
+  51: ["Niğde", 943, 552, 43, "M926 641l-13-18 1-10 6-13-1-7-15-22-10-4-5-12 35-52 20-2 13 7 11-4 7 20 6 7 17 0 6 30-5 3-3 15-13 14-21 0-3 5 4 17-8 12 0 10-7-2z"],
+  38: ["Kayseri", 1047, 465, 61, "M996 579l3-15 5-3-6-30-17 0-6-7-7-20 16-25 0-18-12-20 8-25 23 3 50-30 9-13 10 3 3 6 17 9 35 1 11 5 19-3 17 6 4 12-20 60-25 37-11-18-5-3-9 3-12 8-18 32-38 27 2 25-5 2-23-7z"],
+  32: ["Isparta", 557, 560, 46, "M587 498l3 10 36 33-1 4-18 9-2 9 3 21-5 13-8 6 4 14-3 15-6-1-27 11-9-4-3-7-7-3-13-29-7-4-14-1-18-19-26 19-4-1-3-8 15-5 7-24 31-27 26-11 33-32z"],
+  45: ["Manisa", 288, 461, 51, "M318 400l7 8 19 5 8 15 5 29-20 18 1 4 5 4 1 13-8 18 10 7-10 2-5 16-9 2-14 0-12-25-16-5-14 3-7-12-11-1-5-1-4 9-5 1-8-12-15-9-5-10-21-1-6-5-9-19 6-8 3-15 19-12 4-10-13-39 8-4 17 8 22 1 3 4-5 11 14 0 14 23 5 1 16-8 12-1 14-6z"],
+  20: ["Denizli", 379, 568, 42, "M322 541l9-2 5-16 10-2 12 4 11-3 7 4 13-1 7-8 19-1 3-3 1-16 13-2 14 3 14 22 1 9-39 32 0 13 13 4 6 9-16 11-3 6-13 7 2 18 3 3-18 33-2 14-5 4-2 13-6 4-16-6-5-19-19-17-7-1-8-17-11-3-2-12-5-10 2-5 15-1 11-13 7-2-1-7-7-2-6-9 4-8-2-13z"],
+  15: ["Burdur", 448, 626, 34, "M441 587l18-2 3 8 4 1 26-19 18 19 14 1 7 4 13 29 7 3 3 7-19 20-32 0-9-9-6-1-22 8-19 9-11 26-11 9-9-13-13 2-5 7-4-2 0-15 2-14 18-33-3-3-2-18 13-7 3-6z"],
+  68: ["Aksaray", 852, 509, 50, "M865 421l12 5 6 8 14-3 2 17-5 13 2 7 16 4-2 20 14 11-35 52-7-2-24 7-37 4-9-4-7-9-9-24 11-43 10-15 27-10 9 0 13-10-4-19z"],
+  50: ["Nevşehir", 947, 465, 34, "M924 503l-14-11 2-20-16-4-2-7 5-13-2-17 12 10 4-1 1-17 24-11 5-6-6-10-2-28 14 0 5 1 12 22 8 5 6 20-8 25 12 20 0 18-16 25-11 4-13-7z"],
+  66: ["Yozgat", 1010, 340, 63, "M1030 262l15 14 23 0 13-4 4 4 0 13 5 9 12 23-2 14-17 15-21 26-9 13-50 30-23-3-6-20-8-5-12-22-5-1-7-11-10-3-18-27-13-1-11-11-10-4-2-11 42-13 16 3 19-2 16-8 13 2 11-8 2-16 14-2 3 5z"],
+  40: ["Kırşehir", 889, 377, 45, "M865 421l1-5-17-5-24-18-2-8 12-20 17-13 12-25 16-16 10 4 11 11 13 1 18 27 10 3 7 11-14 0 2 28 6 10-5 6-24 11-1 17-4 1-12-10-14 3-6-8z"],
+  64: ["Uşak", 376, 490, 32, "M446 460l-14 35-13 2-1 16-3 3-19 1-7 8-13 1-7-4-11 3-12-4-10-7 8-18-1-13-5-4-1-4 20-18 5-5 20 5 26-4 5-14 12-3 16 5 5 5z"],
+  24: ["Erzincan", 1380, 328, 39, "M1367 280l18-2 35 19 19 5 18 0 17-6 9-11 16-2 9-5 17 3-4 15 24 3 6 9 2 10 14 11-7 21-6-2-40-5-19 7-14-5-16 9-24 3-16-3-19 4-31 18 1 11-8 3-1 8-4 2 3 16-6 2-11-11-23-6 3-8-3-25 9-8-11-14 4-19 7-11 8-3 1-3-2-3-14 2-1-4 4-11 4-3 10 5 10-5 10 1z"],
+  62: ["Tunceli", 1439, 402, 45, "M1554 348l-10 7-7-1-5 7-14 6-2 4-14 2-4 35-13 3-1 18-9 13-28 5-5 6-41-17-28 2-5-5 2-11-4-6-3-16 4-2 1-8 8-3-1-11 31-18 19-4 16 3 24-3 16-9 14 5 19-7z"],
+  3: ["Afyonkarahisar", 517, 463, 53, "M446 460l21-13 16-37 13-5 7-11 19 16 8-3 17-14 10 7 31-17 12 20 8 6 26 0-3 12 5 4-1 6-11 19-1 16-17 20-19 12-16-12-33 32-26 11-31 27-7 24-15 5-18 2-6-9-13-4 0-13 39-32-1-9-14-22-14-3z"],
+  71: ["Kırıkkale", 832, 319, 32, "M823 385l-8-16-4-19-11-15-3-11 11-34 19-5 4-43 38 10 5 16 8 5 1 7-5 20 2 11-16 16-12 25-17 13z"],
+  46: ["Kahramanmaraş", 1184, 550, 63, "M1133 512l25-37 14-4 19 5 23-2-6 10 1 8 23 3 29 14 5 9-23 61-15 17 0 8 4 6 17 9 0 14-5 3-40 8-15 13-8-2-3-12-5-4-5 7-13 6-10-12-7-4-26 6-9-21 7-12 0-10 8-8-4-20 2-13 8-32z"],
+  49: ["Muş", 1662, 435, 40, "M1749 355l7 16 15 19-2 31-16 9-17-2-16 6-5 10-9 0-2 4 4 11-11 11-7 4-18-1-17 8-11 2-5-4 0-11-12-12-10-20 12-25-11-31 3-8 17-3 8 2 23 24 18 4 8-6 13-2 12-10 5-17z"],
+  25: ["Erzurum", 1651, 291, 78, "M1749 355l-24 9-5 17-12 10-13 2-8 6-18-4-23-24-8-2-17 3-9-13-14-4-13-12-15 8-10-1 7-21-14-11-2-10-6-9-24-3 4-15 21 2 9-8 19-8 5-8 0-3-23-7-4-32 12-10 14-4 3-7 13-3 19-14 25 8-3 20 7 6 26-11 17 7 14-28 1-11 6-4 27-2 2 10 25 33-3 10 3 13-37 18-3 7 8 11 12 3 14 11 8 14-15 9-15 2 9 10 14 6-3 29z"],
+  44: ["Malatya", 1282, 470, 43, "M1326 401l23 6 11 11-8 0-2 4 4 32-15 0-3 8-7 5-4 8 2 8 10 8 23 8 13-3 15 15 16-2 4 8-4 12-10 8-22 6-24-5 5-12-20 0-14 19-8 4-3 13-6 6-59 11 23-61-5-9-29-14-23-3-1-8 6-10 31-26 1-5-4-18 2-5 5-1 8 4 9-2 15-8 23-2z"],
+  23: ["Elazığ", 1401, 474, 35, "M1498 408l36-18 3 7-12 25 11 22-4 14-7-2-5 15 6 8 1 12-34 1-8-5-5 1-6 13-7 3-16 0-15 5-18-3-14 3-16 2-15-15-13 3-23-8-10-8-2-8 4-8 7-5 3-8 15 0-4-32 2-4 8 0 6-2 4 6-2 11 5 5 28-2 41 17 5-6 28-5 9-13 1-18z"],
+  13: ["Bitlis", 1735, 490, 41, "M1769 421l17-9 19-5 3 17 12 8 5 6-3 10-14 12-13 22-20 13 5 34 6 2-6 12 0 14-7 5-24-16-19-7-20-15-18 6-22-5-6-41-9-3 17-8 18 1 7-4 11-11-4-11 2-4 9 0 5-10 16-6 17 2z"],
+  12: ["Bingöl", 1580, 410, 45, "M1554 348l6 2 10 1 15-8 13 12 14 4 9 13-3 8 11 31-12 25 10 20-37 18-37-1-6 3-3 13-17 2-1-12-6-8 5-15 7 2 4-14-11-22 12-25-3-7-36 18 4-35 14-2 2-4 14-6 5-7 7 1z"],
+  80: ["Osmaniye", 1117, 665, 24, "M1110 599l0 10-7 12 9 21 26-6 7 4 10 12-28 42-10 0-12-8-18 1 4-15-1-7-4-5-9-1-3-20 18-39z"],
+  2: ["Adıyaman", 1342, 573, 35, "M1249 619l-17-9-4-6 0-8 15-17 59-11 6-6 3-13 8-4 14-19 20 0-5 12 24 5 22-6 10-8 3 2 8-4 3 4-1 14-5 4-12 6-4 10-6 2 0 11-6 0-3 5 6-2 2 6-8 2 3 4-13 2 8 6-24 4-15 17-23 3-1 3-7 1-1 4-10-5-6 1-20-12z"],
+  21: ["Diyarbakır", 1521, 546, 54, "M1627 456l12 12 0 11 5 4 0 5-18 10-4 19 0 22-8 23-10 11 4 13-7 3-48 2-6 10-8 0-28 19-15 18-12-23-4-34-9-5-2 3-5-2-29-22-15-1-8-5 5-4 1-14-3-4-8 4-3-2 4-12-4-8 14-3 18 3 15-5 16 0 7-3 6-13 5-1 8 5 34-1 17-2 3-13 6-3 37 1z"],
+  72: ["Batman", 1645, 521, 23, "M1644 483l11-2 9 3 6 41-12 19-12 3-3 6 1 9 11 11 19 8 6 12-26 23-16 3-11-7-7-15-8-10-4-1-4-13 10-11 8-23 0-22 4-19 18-10z"],
+  56: ["Siirt", 1705, 563, 35, "M1786 531l23 4 2 20-5 26 4 10-1 7-6 7-61-11-14 0-8 8-32-5-8-4-6-12-19-8-11-11-1-9 3-6 12-3 12-19 22 5 18-6 20 15 19 7 24 16 7-5 0-14z"],
+  69: ["Bayburt", 1525, 249, 30, "M1525 281l-17-3-9 5-16 2-6-17 5-16-3-40 5-6 14 10 17 3 26-2 4-2-2-3 9 5 4 32 23 7 0 3-5 8-19 8-9 8z"],
+  29: ["Gümüşhane", 1436, 258, 42, "M1479 212l3 40-5 16 6 17-9 11-17 6-18 0-19-5-35-19-2-27 15-11 1-4-8-6-12-3-3-4 0-12 7-8 0-7 12-10 12-2 4 2 4-4 13 17 24 10 9 0 6-9z"]
+};
+/* Pairs of provinces with a common border */
+const TOUCH = "1-31 1-33 1-38 1-46 1-51 1-80 2-21 2-27 2-44 2-46 2-63 3-15 3-20 3-26 3-32 3-42 3-43 3-64 4-13 4-25 4-36 4-49 4-65 4-76 5-19 5-55 5-60 5-66 6-14 6-18 6-26 6-40 6-42 6-68 6-71 7-15 7-32 7-33 7-42 7-48 7-70 8-25 8-53 8-75 9-20 9-35 9-45 9-48 10-16 10-17 10-35 10-43 10-45 11-14 11-16 11-26 11-43 11-54 12-21 12-23 12-24 12-25 12-49 12-62 13-49 13-56 13-65 13-72 14-18 14-26 14-54 14-67 14-78 14-81 15-20 15-32 15-48 16-41 16-43 16-54 16-77 17-22 17-59 18-19 18-37 18-71 18-78 19-37 19-55 19-57 19-66 19-71 20-45 20-48 20-64 21-23 21-44 21-47 21-49 21-63 21-72 22-39 22-59 23-24 23-44 23-62 24-25 24-28 24-29 24-44 24-58 24-62 24-69 25-36 25-49 25-53 25-69 25-75 26-42 26-43 27-31 27-46 27-63 27-79 27-80 28-29 28-52 28-58 28-61 29-61 29-69 30-65 30-73 31-80 32-42 33-42 33-51 33-70 34-39 34-41 34-59 35-45 36-75 36-76 37-57 37-74 37-78 38-46 38-50 38-51 38-58 38-66 39-59 40-50 40-66 40-68 40-71 41-54 41-77 42-51 42-68 42-70 43-45 43-64 44-46 44-58 45-64 46-58 46-80 47-56 47-63 47-72 47-73 49-72 50-51 50-66 50-68 51-68 52-55 52-58 52-60 53-61 53-69 54-81 55-57 55-60 56-65 56-72 56-73 58-60 58-66 60-66 61-69 65-73 66-71 67-74 67-78 67-81 74-78".split(" ").map(q => q.split("-").map(Number));
+/* least: the fewest provinces that need the fourth colour, computed exactly; goal: enough for the star;
+   ring: a province whose neighbours form a closed ring of an odd number;
+   left: zoom buttons on the left, so that they do not cover Hakkari */
+const LEVELS = [
+  { id: "ege", least: 0, goal: 0, of: [3, 9, 20, 35, 43, 45, 48, 64] },
+  { id: "akdeniz", least: 0, goal: 0, of: [1, 7, 15, 31, 32, 33, 46, 80] },
+  { id: "guneydogu", least: 0, goal: 0, of: [2, 21, 27, 47, 56, 63, 72, 73, 79] },
+  { id: "marmara", least: 0, goal: 0, of: [10, 11, 16, 17, 22, 34, 39, 41, 54, 59, 77] },
+  { id: "ic", least: 1, goal: 1, ring: [50, 5], of: [6, 18, 26, 38, 40, 42, 50, 51, 58, 66, 68, 70, 71] },
+  { id: "dogu", least: 1, goal: 1, ring: [62, 3], left: true, of: [4, 12, 13, 23, 24, 25, 30, 36, 44, 49, 62, 65, 75, 76] },
+  { id: "karadeniz", least: 0, goal: 0, of: [5, 8, 14, 19, 28, 29, 37, 52, 53, 55, 57, 60, 61, 67, 69, 74, 78, 81] },
+  { id: "turkiye", least: 8, goal: 12, ring: [50, 5], of: Object.keys(LAND).map(Number) }
+];
+const allow = L => L.of.length > 40 ? 6 : 2;
+const NEAR = {}; Object.keys(LAND).forEach(n => { NEAR[n] = []; }); TOUCH.forEach(([a, b]) => { NEAR[a].push(b); NEAR[b].push(a); });
+
+const I18N = {
+  en: {
+    unmute: "Turn sound on", ege: "Aegean", akdeniz: "Mediterranean", guneydogu: "Southeast", marmara: "Marmara", ic: "Central Anatolia", dogu: "East", karadeniz: "Black Sea", turkiye: "All of Turkey",
+    levelL: "{k}. {n}: {p} provinces, {s} of 3 stars", num: "{p} provinces", k0: "orange", k1: "blue", k2: "green", k3: "pink", colourL: "{c}, used {k} times",
+    start0: "{n}: {p} provinces. Can you do it with only three colours?", start1: "{n}: {p} provinces. Use the fourth colour at most {g} times.", start2: "{n}: {p} provinces. The fourth colour is needed here, but once is enough.",
+    clash: "{a} and {b} are neighbours. They cannot both be {c}.", stuck: "No colour is left for {a}. Change one of its neighbours.", put: "{a}: {c}.", off: "{a} has no colour now.", closer: "{a} is small, so the map has come closer. Tap again.",
+    at: "{a}, {c}.", bare: "no colour yet", oneLeft: "One more to go!", full: "Every province has its colour.",
+    done: "The map is ready!", endThree: "You did it with three colours.", endCould: "You used the fourth colour {k} times. Three colours can be enough here.", endCould1: "You used the fourth colour once. Three colours can be enough here.",
+    endRing: "Three colours cannot do it here. {a} has a closed ring of {r} neighbours, and an odd ring takes three colours by itself.", endFourth: "Fourth colour: {k}. The fewest possible is {m}.", endGoal: "Use it at most {g} times for another star.", endGoal1: "Use it only once for another star.",
+    endMiss: "Misses: {k}", endMoreMiss: "Finish with at most {k} misses for another star.", next: "Next map", look: "Look at the map", shareText: "Four Colours, {n}: {s}, fourth colour {k}\n{u}", resumed: "You are back on this map."
+  },
+  tr: {
+    title: "Dört Renk", howTo: "Nasıl oynanır", close: "Kapat", mute: "Sesi kapat", unmute: "Sesi aç", levels: "Bütün haritalar", mapsL: "Haritalar", mapL: "Harita", coloursL: "Renkler", zoomIn: "Yaklaştır", zoomFit: "Bütün haritayı göster", undo: "Geri al", clear: "Haritayı temizle",
+    intro: "Haritayı dört renkle boya. Sınırı olan iki il aynı renk olamaz.", painted: "Boyanan", misses: "Hata", fourth: "Dördüncü renk",
+    ege: "Ege", akdeniz: "Akdeniz", guneydogu: "Güneydoğu Anadolu", marmara: "Marmara", ic: "İç Anadolu", dogu: "Doğu Anadolu", karadeniz: "Karadeniz", turkiye: "Bütün Türkiye",
+    levelL: "{k}. {n}: {p} il, 3 yıldızdan {s}", num: "{p} il", k0: "turuncu", k1: "mavi", k2: "yeşil", k3: "pembe", colourL: "{c}, {k} ilde",
+    start0: "{n}: {p} il. Yalnız üç renkle bitirebilir misin?", start1: "{n}: {p} il. Dördüncü rengi en çok {g} ilde kullan.", start2: "{n}: {p} il. Burada dördüncü renk gerekiyor ama bir il yeter.",
+    clash: "{a} ile {b} komşu. İkisi de {c} olamaz.", stuck: "{a} için renk kalmadı. Komşularından birinin rengini değiştir.", put: "{a}: {c}.", off: "{a} artık boyasız.", closer: "{a} küçük olduğu için harita yaklaştı. Yeniden dokun.",
+    at: "{a}, {c}.", bare: "boyasız", oneLeft: "Bir il kaldı!", full: "Bütün illerin rengi tamam.",
+    done: "Harita tamam!", endThree: "Üç renkle bitirdin.", endCould: "Dördüncü rengi {k} ilde kullandın. Burada üç renk de yetebilir.", endCould1: "Dördüncü rengi bir ilde kullandın. Burada üç renk de yetebilir.",
+    endRing: "Burada üç renk yetmez. {a} ilinin {r} komşusu çevresinde kapalı bir halka kuruyor. Tek sayılı bir halka tek başına üç renk ister, ortadaki ile dördüncü renk kalır.", endFourth: "Dördüncü renk: {k} il. En az {m} ilde kullanılabilir.", endGoal: "Bir yıldız daha için en çok {g} ilde kullan.", endGoal1: "Bir yıldız daha için yalnız bir ilde kullan.",
+    endMiss: "Hata: {k}", endMoreMiss: "Bir yıldız daha için en çok {k} hatayla bitir.", next: "Sonraki harita", look: "Haritaya bak", shareText: "Dört Renk, {n}: {s}, dördüncü renk {k} ilde\n{u}", resumed: "Kaldığın yerdesin.",
+    help: `
+    <p>Her ile bir renk ver. Sınırı olan iki il aynı renk olamaz. Her harita için dört renk yeter ama yolda bazı illerin rengini değiştirmen gerekebilir.</p>
+    <h3>Oynanış</h3>
+    <ul>
+      <li>Haritanın altından bir renk seç, sonra bir ile dokun. Aynı renkle bir daha dokunursan boya silinir.</li>
+      <li>Komşusunda bulunan bir rengi verirsen il boyanmaz ve bir hata yazılır.</li>
+      <li>Kesik çizgili kırmızı sınır, komşuların dört rengi de kullandığını gösterir. Komşulardan birinin rengini değiştir.</li>
+      <li>Haritayı sürükleyerek kaydır. İki parmakla, fare tekerleğiyle ya da + düğmesiyle yaklaştır.</li>
+      <li>Klavyede ok tuşlarıyla gez, 1–4 ile renk seç, Enter ya da boşluk tuşuyla boya.</li>
+    </ul>
+    <h3>Yıldızlar</h3>
+    <ul>
+      <li>Haritayı bitirirsen bir yıldız,</li>
+      <li>az hata yaparsan bir yıldız daha (bölgelerde en çok 2, bütün Türkiye'de en çok 6 hata),</li>
+      <li>dördüncü rengi, yani en az kullandığın rengi idareli kullanırsan bir yıldız daha alırsın. Beş bölgede ona hiç gerek yok, iki bölgede bir kez gerekiyor, bütün Türkiye'de en çok 12 ilde kullanabilirsin.</li>
+    </ul>
+    <h3>İpuçları</h3>
+    <ul>
+      <li>Çok sayıda sınırın birleştiği yerden başla, kıyıdaki illeri sona bırak.</li>
+      <li>Bir ilin çevresindeki komşuları sırayla izle. Kapalı bir halka kuruyorlarsa ve sayıları tekse orada üç renk yetmez.</li>
+      <li>Bütün Türkiye'de dördüncü renk en az 8 ilde kullanılabilir. Oraya inebilir misin?</li>
+    </ul>
+    <p>Bu sorunun hikâyesi <a href="/posts/2026/12/four-colours-are-enough/" hreflang="en">Four Colours Are Enough</a> adlı İngilizce blog yazısında. İl sınırları <a href="https://www.naturalearthdata.com/" rel="noopener">Natural Earth</a> verisinden sadeleştirildi.</p>
+  `
+  }
+};
+document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if (!(k in I18N.en)) I18N.en[k] = el.textContent; });
+document.querySelectorAll("[data-i18n-html]").forEach(el => { I18N.en[el.dataset.i18nHtml] = el.innerHTML; });
+document.querySelectorAll("[data-i18n-attr]").forEach(el => { const p = el.dataset.i18nAttr.split(":"); if (!(p[1] in I18N.en)) I18N.en[p[1]] = el.getAttribute(p[0]); });
+
+/* Blocking site data makes localStorage itself throw. Fall back to a memory store so the page still works. */
+let store;
+try { localStorage.getItem("_probe"); store = localStorage; }
+catch { const mem = new Map(); store = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); } }; }
+const NAME = "pz:four-colours", DONE_KEY = NAME + ":maps", NOW_KEY = NAME + ":now", SOUND_KEY = NAME + ":sound";
+const write = (k, v) => { try { store.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch {} };
+const read = k => { try { const v = JSON.parse(store.getItem(k)); return v && typeof v === "object" ? v : {}; } catch { return {}; } };
+const $ = id => document.getElementById("fcl-" + id), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* A colouring as text: one letter for each province of the map, 0-3 or a dot */
+const pack = (L, c) => L.of.map(n => c[n] === undefined ? "." : c[n]).join("");
+function unpack(L, t) {
+  const c = {}; if (typeof t !== "string" || t.length !== L.of.length || !/^[0-3.]*$/.test(t)) return null;
+  L.of.forEach((n, i) => { if (t[i] !== ".") c[n] = Number(t[i]); });
+  return L.of.every(n => c[n] === undefined || NEAR[n].every(q => c[q] !== c[n])) ? c : null;
+}
+/* For each map: s stars, m fewest misses, k fewest uses of the fourth colour, c the last finished colouring */
+function readDone() {
+  const v = read(DONE_KEY), o = {};
+  LEVELS.forEach(L => { const q = v[L.id]; if (q && q.s >= 1 && q.s <= 3) o[L.id] = { s: q.s | 0, m: Math.max(0, q.m | 0), k: Math.max(L.least, q.k | 0), c: unpack(L, q.c) ? q.c : "" }; });
+  return o;
+}
+let i18n = null, done = readDone();
+const T = (k, v) => i18n.t(k, v), nameOf = n => LAND[n][0], starText = n => "★".repeat(n) + "☆".repeat(3 - n);
+
+let at = 0, L = LEVELS[0], mine = new Set(), col = {}, past = [], misses = 0, pen = 0, full = false, menu = true, here = 0, keys = false, lastSay = null, flash = 0;
+let view = { x: 0, y: 0, s: 1 }, box = [0, 0, 1, 1], W = 1, H = 1, fitS = 1;
+
+/* ---- Sound ---- */
+const ICON = { on: "M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z", off: "M3 9v6h4l5 5V4L7 9H3zm18.3-.3-1.4-1.4-2.4 2.4-2.4-2.4-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4-2.4-2.4z" };
+let soundOn = store.getItem(SOUND_KEY) !== "off", audio = null;
+function tone(f, len, vol, later = 0, type = "sine", to = f) {
+  if (!soundOn) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume();
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + later;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .005); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len + .02);
+  } catch {}
+}
+function showSound() {
+  const b = $("sound"), label = T(soundOn ? "mute" : "unmute");
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[soundOn ? "on" : "off"]}"/></svg>`;
+  b.title = label; b.setAttribute("aria-label", label);
+}
+
+/* ---- The map ---- */
+const SVG = "http://www.w3.org/2000/svg";
+const shape = (n, cls) => { const p = document.createElementNS(SVG, "path"); p.setAttribute("d", LAND[n][4]); if (cls) p.setAttribute("class", cls); return p; };
+const probe = document.createElementNS(SVG, "svg"); probe.setAttribute("style", "position:absolute;width:0;height:0;visibility:hidden"); document.body.append(probe);
+const boxes = {}; Object.keys(LAND).forEach(n => { const p = shape(n); probe.append(p); const b = p.getBBox(); boxes[n] = [b.x, b.y, b.x + b.width, b.y + b.height]; }); probe.remove();
+const around = list => list.reduce((a, n) => [Math.min(a[0], boxes[n][0]), Math.min(a[1], boxes[n][1]), Math.max(a[2], boxes[n][2]), Math.max(a[3], boxes[n][3])], [1e9, 1e9, -1e9, -1e9]);
+const land = {}, names = {};
+Object.keys(LAND).forEach(n => { land[n] = shape(n); land[n].dataset.n = n; $("land").append(land[n]); const t = document.createElementNS(SVG, "text"); names[n] = t; $("names").append(t); });
+
+function look() {
+  const s = view.s = clamp(view.s, fitS, Math.max(fitS, 2.4)), w = W / s, h = H / s, pad = 12 / s;
+  const hold = (v, a, b, len) => b - a + 2 * pad <= len + .5 ? (a + b - len) / 2 : clamp(v, a - pad, b + pad - len);
+  view.x = hold(view.x, box[0], box[2], w); view.y = hold(view.y, box[1], box[3], h);
+  $("map").setAttribute("viewBox", [view.x, view.y, w, h].map(v => v.toFixed(2)).join(" "));
+  const f = W < 500 ? 11 : 12;
+  $("names").setAttribute("font-size", (f / s).toFixed(2));
+  Object.keys(LAND).forEach(n => {
+    const t = names[n], [name, x, y, r] = LAND[n], inn = mine.has(Number(n)), px = r * s;
+    const text = !inn ? "" : name.length * f * .56 <= px * 2.35 ? name : px >= f * .62 ? String(n).padStart(2, "0") : "";
+    if (t.textContent !== text) t.textContent = text;
+    t.setAttribute("x", x); t.setAttribute("y", y);
+  });
+  $("in").disabled = s >= 2.39; $("fit").disabled = s <= fitS * 1.01;
+}
+function size(keepView) {
+  const b = $("stage").getBoundingClientRect(); if (!b.width) return;
+  const was = view.s / fitS, cx = view.x + W / view.s / 2, cy = view.y + H / view.s / 2;
+  W = b.width; H = b.height; box = around(L.of); fitS = Math.min((W - 24) / (box[2] - box[0]), (H - 24) / (box[3] - box[1]), 2.4);
+  view.s = keepView ? fitS * was : fitS; view.x = cx - W / view.s / 2; view.y = cy - H / view.s / 2; look();
+}
+function zoom(k, px = W / 2, py = H / 2) {
+  const mx = view.x + px / view.s, my = view.y + py / view.s;
+  view.s = clamp(view.s * k, fitS, Math.max(fitS, 2.4)); view.x = mx - px / view.s; view.y = my - py / view.s; look();
+}
+
+/* ---- Drawing ---- */
+function say(key, values = {}, warn = false) {
+  lastSay = [key, values, warn]; const v = { ...values }; if (v.c) v.c = T(v.c); if (v.n) v.n = T(v.n);
+  $("say").textContent = T(key, v); $("say").classList.toggle("is-warn", warn);
+}
+const used = c => { const u = [0, 0, 0, 0]; Object.values(c).forEach(k => { u[k]++; }); return u; };
+const left = n => [0, 1, 2, 3].filter(k => NEAR[n].every(q => col[q] !== k));
+function paint() {
+  const u = used(col), marks = $("marks"); marks.textContent = "";
+  Object.keys(LAND).forEach(q => { const n = Number(q), k = col[n]; land[n].setAttribute("class", (mine.has(n) ? "is-in" : "") + (k === undefined ? "" : " c" + k)); names[n].setAttribute("class", k === undefined ? "is-bare" : ""); });
+  L.of.forEach(n => { if (col[n] === undefined && !left(n).length) marks.append(shape(n, "fcl-stuck")); });
+  if (here && keys && document.activeElement === $("map")) marks.append(shape(here, "fcl-here"));
+  $("count").textContent = Object.keys(col).length + "/" + L.of.length; $("miss").textContent = misses; $("fourth").textContent = Math.min(...u);
+  $("undo").disabled = full || !past.length; $("clear").disabled = full || !Object.keys(col).length;
+  const p = $("palette"); if (!p.children.length) for (let k = 0; k < 4; k++) { const b = document.createElement("button"); b.type = "button"; b.className = "fcl-colour"; b.style.background = `var(--c${k})`; b.addEventListener("click", () => { pen = k; paint(); }); p.append(b); }
+  [...p.children].forEach((b, k) => { /* Safari drops the click when the text changes under the finger */ if (b.textContent !== String(u[k])) b.textContent = u[k]; b.title = T("k" + k); b.setAttribute("aria-pressed", String(k === pen)); b.setAttribute("aria-label", T("colourL", { c: T("k" + k), k: u[k] })); });
+}
+function drawMenu() {
+  const list = $("list"), next = LEVELS.findIndex(q => !done[q.id]); list.textContent = "";
+  LEVELS.forEach((q, k) => {
+    const d = done[q.id], b = document.createElement("button"), t = document.createElement("b"), u = document.createElement("span"), g = document.createElementNS(SVG, "svg"), m = around(q.of), c = d && unpack(q, d.c) || {};
+    b.type = "button"; b.className = "fcl-level" + (k === next ? " is-next" : ""); g.setAttribute("aria-hidden", "true"); g.setAttribute("viewBox", [m[0] - 6, m[1] - 6, m[2] - m[0] + 12, m[3] - m[1] + 12].join(" "));
+    q.of.forEach(n => g.append(shape(n, c[n] === undefined ? "" : "c" + c[n])));
+    t.textContent = T(q.id); u.textContent = d ? starText(d.s) : T("num", { p: q.of.length }); b.append(g, t, u);
+    b.setAttribute("aria-label", T("levelL", { k: k + 1, n: T(q.id), p: q.of.length, s: d ? d.s : 0 })); b.addEventListener("click", () => begin(k)); list.append(b);
+  });
+}
+function show() {
+  $("menu").hidden = !menu; $("play").hidden = menu; $("levels").hidden = menu;
+  if (menu) drawMenu(); else { size(true); paint(); }
+}
+
+/* ---- Playing ---- */
+/* The map you are on, so that a reload does not lose it */
+function keep() { write(NOW_KEY, menu || full || !Object.keys(col).length ? {} : { id: L.id, c: pack(L, col), m: misses }); }
+function begin(k) {
+  GameEnd.close(); at = k; L = LEVELS[k]; mine = new Set(L.of); col = {}; past = []; misses = 0; full = false; menu = false; here = 0; document.querySelector(".fcl-zoom").classList.toggle("is-left", !!L.left);
+  show(); size(false); hello(); keep(); window.scrollTo(0, 0);
+}
+const hello = () => say(L.least ? L.goal === 1 ? "start2" : "start1" : "start0", { n: L.id, p: L.of.length, g: L.goal });
+function red(list) {
+  clearTimeout(flash); document.querySelectorAll(".fcl-flash").forEach(q => q.remove()); list.forEach(n => $("marks").append(shape(n, "fcl-flash")));
+  flash = setTimeout(() => document.querySelectorAll(".fcl-flash").forEach(q => q.remove()), 950);
+}
+function tap(n) {
+  if (full) { say("at", { a: nameOf(n), c: "k" + col[n] }); return; }
+  const old = col[n];
+  if (old === pen) { past.push([n, old]); delete col[n]; tone(330, .07, .05); say("off", { a: nameOf(n) }); paint(); keep(); return; }
+  const bad = NEAR[n].filter(q => col[q] === pen);
+  if (bad.length) { misses++; tone(180, .16, .08, 0, "triangle", 110); say("clash", { a: nameOf(n), b: nameOf(bad[0]), c: "k" + pen }, true); paint(); red([n, ...bad]); keep(); return; }
+  past.push([n, old]); col[n] = pen; tone([392, 440, 523, 587][pen], .1, .06);
+  const rest = L.of.length - Object.keys(col).length;
+  if (!rest) { win(); return; }
+  const stuck = L.of.filter(q => col[q] === undefined && !left(q).length), near = stuck.find(q => NEAR[n].includes(q)) || stuck[0];
+  if (near) say("stuck", { a: nameOf(near) }, true); else if (rest === 1) say("oneLeft"); else say("put", { a: nameOf(n), c: "k" + pen });
+  paint(); keep();
+}
+function win() {
+  full = true; const k = Math.min(...used(col)), m = misses, id = L.id, lv = at, G = L, old = (done = readDone())[id], u = location.origin + location.pathname;
+  const s = 1 + (m <= allow(L) ? 1 : 0) + (k <= L.goal ? 1 : 0);
+  /* another tab may have written meanwhile */
+  done[id] = { s: Math.max(s, old ? old.s : 0), m: old ? Math.min(old.m, m) : m, k: old ? Math.min(old.k, k) : k, c: pack(L, col) }; write(DONE_KEY, done);
+  [523, 659, 784, 1047].forEach((f, q) => tone(f, .22, .07, q * .11, "triangle"));
+  view.s = fitS; look(); paint(); say("full"); keep();
+  const more = lv < LEVELS.length - 1, lines = [];
+  if (!G.least) lines.push(T(!k ? "endThree" : k === 1 ? "endCould1" : "endCould", { k }));
+  else { lines.push(T("endRing", { a: nameOf(G.ring[0]), r: G.ring[1] })); lines.push(T("endFourth", { k, m: G.least })); if (k > G.goal) lines.push(T(G.goal === 1 ? "endGoal1" : "endGoal", { g: G.goal })); }
+  lines.push(T("endMiss", { k: m })); if (m > allow(G)) lines.push(T("endMoreMiss", { k: allow(G) }));
+  GameEnd.open({
+    label: T(id), title: T("done"), score: starText(s), record: !!old && (s > old.s || k < old.k), lines,
+    again: () => begin(more ? lv + 1 : lv), againLabel: more ? T("next") : undefined,
+    share: () => T("shareText", { n: T(id), s: starText(s), k, u }), closeLabel: T("look"), delay: 1100
+  });
+}
+
+/* ---- Mouse, finger, keyboard ---- */
+const fingers = new Map(); let moved = false, start = null, gap = 0;
+const spot = e => { const b = $("map").getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+/* The province under a point, or the nearest one when the finger lands in the sea */
+function under(x, y, reach) {
+  const hit = (a, b) => { const q = document.elementFromPoint(a, b), n = q && q.dataset ? Number(q.dataset.n) : 0; return n && mine.has(n) && q.closest("#fcl-land") ? n : 0; };
+  let n = hit(x, y); for (let r = 4; !n && r <= reach; r += 4) for (let k = 0; !n && k < 8; k++) n = hit(x + r * Math.cos(k * Math.PI / 4), y + r * Math.sin(k * Math.PI / 4));
+  return n;
+}
+$("map").addEventListener("pointerdown", e => {
+  if (e.button) return;
+  if (keys) { keys = false; paint(); }
+  try { $("map").setPointerCapture(e.pointerId); } catch {}
+  fingers.set(e.pointerId, spot(e)); if (fingers.size === 1) { moved = false; start = spot(e); } else { moved = true; gap = 0; }
+});
+$("map").addEventListener("pointermove", e => {
+  if (!fingers.has(e.pointerId)) return;
+  const old = fingers.get(e.pointerId), p = spot(e);
+  if (fingers.size === 1) {
+    if (!moved && Math.hypot(p[0] - start[0], p[1] - start[1]) < 8) return;
+    moved = true; $("map").classList.add("is-drag"); view.x -= (p[0] - old[0]) / view.s; view.y -= (p[1] - old[1]) / view.s; fingers.set(e.pointerId, p); look(); return;
+  }
+  const mid = () => { const [a, b] = [...fingers.values()]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.hypot(a[0] - b[0], a[1] - b[1])]; }, a = mid();
+  fingers.set(e.pointerId, p); const b = mid(); view.x -= (b[0] - a[0]) / view.s; view.y -= (b[1] - a[1]) / view.s; zoom(b[2] / Math.max(20, a[2]), b[0], b[1]);
+});
+function lift(e, good) {
+  if (!fingers.delete(e.pointerId)) return;
+  if (fingers.size) return;
+  $("map").classList.remove("is-drag"); if (!good || moved) return;
+  const n = under(e.clientX, e.clientY, e.pointerType === "mouse" ? 6 : 16); if (!n) return;
+  here = n; const room = LAND[n][3];
+  /* too small for a finger: come closer first */
+  if (e.pointerType !== "mouse" && !full && room * view.s < 9 && view.s < 2.3) {
+    view.s = clamp(17 / room, Math.max(view.s, .7), 2.4); view.x = LAND[n][1] - W / view.s / 2; view.y = LAND[n][2] - H / view.s / 2; look(); say("closer", { a: nameOf(n) }); return;
+  }
+  tap(n);
+}
+$("map").addEventListener("pointerup", e => lift(e, true)); $("map").addEventListener("pointercancel", e => lift(e, false));
+$("map").addEventListener("wheel", e => { if (e.deltaY > 0 && view.s <= fitS * 1.01) return; e.preventDefault(); const p = spot(e); zoom(Math.exp(-clamp(e.deltaY, -120, 120) / 400), p[0], p[1]); }, { passive: false });
+function step(dx, dy) {
+  if (!here) { here = L.of.reduce((a, n) => boxes[n][0] < boxes[a][0] ? n : a); return; }
+  const [, x, y] = LAND[here]; let best = 0, low = 1e9;
+  L.of.forEach(n => { if (n === here) return; const a = LAND[n][1] - x, b = LAND[n][2] - y, go = a * dx + b * dy, side = Math.abs(a * dy - b * dx); if (go <= 0 || side > go * 1.6) return; const v = go + side * 1.4 - (NEAR[here].includes(n) ? 60 : 0); if (v < low) { low = v; best = n; } });
+  if (best) here = best;
+}
+$("map").addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const go = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key];
+  if (go) {
+    keys = true;
+    step(...go); const [a, x, y] = LAND[here], w = W / view.s, h = H / view.s; if (x < view.x + w * .1 || x > view.x + w * .9) view.x = x - w / 2; if (y < view.y + h * .1 || y > view.y + h * .9) view.y = y - h / 2;
+    look(); paint(); say("at", { a, c: col[here] === undefined ? "bare" : "k" + col[here] });
+  } else if (/^[1-4]$/.test(e.key)) { pen = Number(e.key) - 1; paint(); }
+  else if (e.key === "Enter" || e.key === " ") { if (here) tap(here); }
+  else if (e.key === "+") zoom(1.4); else if (e.key === "-") zoom(1 / 1.4); else return;
+  e.preventDefault();
+});
+["focus", "blur"].forEach(k => $("map").addEventListener(k, () => { if (!menu) paint(); }));
+
+/* ---- Buttons ---- */
+$("in").addEventListener("click", () => zoom(1.6));
+$("fit").addEventListener("click", () => { view.s = fitS; look(); });
+$("undo").addEventListener("click", () => { const p = past.pop(); if (!p || full) return; if (p[1] === undefined) delete col[p[0]]; else col[p[0]] = p[1]; tone(330, .07, .05); say("at", { a: nameOf(p[0]), c: p[1] === undefined ? "bare" : "k" + p[1] }); paint(); keep(); });
+$("clear").addEventListener("click", () => { col = {}; past = []; hello(); paint(); keep(); });
+$("levels").addEventListener("click", () => { menu = true; done = readDone(); show(); });
+$("sound").addEventListener("click", () => { soundOn = !soundOn; write(SOUND_KEY, soundOn ? "on" : "off"); showSound(); tone(520, .1, .06); });
+const helpDialog = $("help-dialog");
+$("help").addEventListener("click", () => helpDialog.showModal());
+helpDialog.addEventListener("click", e => { if (e.target === helpDialog || e.target.closest("[data-close]")) helpDialog.close(); });
+window.addEventListener("storage", e => { if (e.key !== DONE_KEY && e.key !== null) return; done = readDone(); if (menu) drawMenu(); });
+new ResizeObserver(() => { if (!menu) size(true); }).observe($("stage"));
+
+i18n = ToolI18n.setup(I18N, () => { if (!i18n) return; showSound(); show(); if (lastSay) say(...lastSay); });
+showSound();
+{
+  const now = read(NOW_KEY), k = LEVELS.findIndex(q => q.id === now.id), c = k >= 0 ? unpack(LEVELS[k], now.c) : null;
+  if (c && Object.keys(c).length && Object.keys(c).length < LEVELS[k].of.length) { begin(k); col = c; misses = Math.max(0, now.m | 0); paint(); say("resumed"); keep(); }
+}
+show();
+})();
+</script>

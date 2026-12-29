@@ -52,6 +52,7 @@ CARDS = {
     '/game/retro-car-race/': ('8-bit racing with three lives and coins.', 'Üç canla, 8 bit piksel yarışta altın toplayın.'),
     '/game/melon-run/': ('Drive five watermelons over the hills to market.', 'Beş karpuzu tepelerden aşırıp pazara götürün.'),
     '/game/rc-car-race/': ('Toy cars race through the house and garden.', 'Oyuncak arabalarla evde ve bahçede yarışın.'),
+    '/game/four-colours/': ('A map of Turkey, four colours, no matching neighbours.', 'Türkiye haritasını dört renkle boyayın.'),
     '/game/fifty-one-numbers/': ('Half the numbers, and none divides another.', 'Birbirini bölmeyen sayılardan yarısını seçin.'),
     '/game/peg-solitaire/': ('Leave one peg, or make the computer do it.', 'Tek taş bırakın ya da bilgisayara bıraktırın.'),
     '/game/toy-towers/': ('Send wind-up toys over the bridges, topple towers.', 'Kurmalı oyuncakları yollayın, rakibin kulelerini yıkın.'),

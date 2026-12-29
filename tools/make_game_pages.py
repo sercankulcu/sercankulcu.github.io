@@ -36,7 +36,7 @@ GROUPS = [
     ('🧠', 'Puzzle & logic', '#2f8a6b', 'Puzzle', [
         ('🍒', '/game/harvest-match/', 'en', 'harvest-match'),
         ('💣', '/game/minesweeper/', 'en', 'minesweeper'), ('🔢', '/game/sudoku/', 'en', 'sudoku'),
-        ('📦', '/game/fifty-one-numbers/', 'en', 'fifty-one-numbers'), ('🟤', '/game/peg-solitaire/', 'en', 'peg-solitaire'), ('🧩', '/game/connections/', 'en', 'connections'), ('🧶', '/game/tr/tema-avi/', 'tr', 'strands'),
+        ('🗺️', '/game/four-colours/', 'en', 'four-colours'), ('📦', '/game/fifty-one-numbers/', 'en', 'fifty-one-numbers'), ('🟤', '/game/peg-solitaire/', 'en', 'peg-solitaire'), ('🧩', '/game/connections/', 'en', 'connections'), ('🧶', '/game/tr/tema-avi/', 'tr', 'strands'),
         ('🃏', '/game/memory/', 'en', 'memory'), ('🐂', '/game/bulls-and-cows/', 'en', 'bulls-and-cows'),
         ('🔀', '/game/tr/kaydirmali-bulmaca/', 'tr', 'sliding-puzzle'), ('⚓', '/game/tr/amiral-batti/', 'tr', 'battleship')]),
     ('🔤', 'Word games', '#1f6fb2', 'Word game', [
@@ -110,6 +110,7 @@ SEO = {
     '/game/tr/pixar-renk-milyoneri/': 'Pixar Renk Milyoneri · Renklerden Film Tahmini',
     '/game/melon-run/': 'Melon Run · Free Off-Road Hill Driving Game',
     '/game/rc-car-race/': 'RC Car Race · Free Toy Car Racing Game',
+    '/game/four-colours/': 'Four Colours · A Map Colouring Game of Turkey',
     '/game/fifty-one-numbers/': 'Fifty-One Numbers · A Divisibility Puzzle Game',
     '/game/peg-solitaire/': 'Peg Solitaire Online · Play or Watch It Solved',
     '/game/toy-towers/': 'Toy Towers · Free Real-Time Card Battle',
