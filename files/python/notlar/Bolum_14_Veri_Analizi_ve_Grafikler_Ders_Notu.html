@@ -1,0 +1,388 @@
+---
+layout: without-sidebar
+title: "Bölüm 14: Veri Analizi ve Grafikler — Ders Notu"
+permalink: /files/python/notlar/Bolum_14_Veri_Analizi_ve_Grafikler_Ders_Notu.html
+excerpt: "Python ile Programlama dersi Bölüm 14 ders notu: pandas tabloları, seçme, gruplama, eksik veri ve Matplotlib grafikleri; tarayıcıda çalışan örnekler."
+lang: tr
+seo_title: "Bölüm 14: Veri Analizi ve Grafikler · Python ile Programlama Ders Notu"
+og_image: https://sercankulcu.github.io/images/og/programming-with-python.jpg
+hreflang:
+  tr: /files/python/notlar/Bolum_14_Veri_Analizi_ve_Grafikler_Ders_Notu.html
+  en: /files/python/notes/Chapter_14_Data_Analysis_and_Charts_Lecture_Notes.html
+resource: "Lecture notes"
+course:
+  name: "Python ile Programlama"
+  url: "/teaching/programming-with-python/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+<link rel="stylesheet" href="../notlar/notlar.css">
+<link rel="stylesheet" href="../slides/deck/python.css">
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Python ile Programlama · Ders Notu</p>
+  <h1>Bölüm 14: Veri Analizi ve Grafikler</h1>
+  <p class="nt-lead">Dersin son bölümünde önceki konular gerçek bir iş üzerinde bir araya gelir: bir dosyadaki veriyi okumak, düzeltmek, özetlemek ve grafiğini çizmek. Tablolar için pandas, grafikler için Matplotlib kullanılır. Bölümün sonunda küçük bir veri kümesi baştan sona çözümlenir. Kod kutuları ilk çalıştırıldığında bu iki kütüphane de indirildiği için sonuç, önceki bölümlerdekinden geç gelir.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar"><li><a href="../sunumlar/Bolum_14_Veri_Analizi_ve_Grafikler.html">Sunum</a></li><li><a href="../sunumlar/Bolum_14_Veri_Analizi_ve_Grafikler_Calisma_Sorulari.html">Çalışma soruları</a></li></ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl><dt>Tablo okuma</dt><dd>CSV dosyasını DataFrame'e almak; biçimini, veri tiplerini ve eksik değerlerini denetlemek.</dd><dt>Seçme ve gruplama</dt><dd>Satır ve sütun seçmek, koşulla süzmek, <code>groupby</code> ile gruplara göre özetlemek.</dd><dt>Eksik veri</dt><dd>Eksik değerleri bulmak, silmenin ve doldurmanın sonuca etkisini açıklamak.</dd><dt>Grafik</dt><dd>Soruya uygun grafik türünü seçmek ve Matplotlib ile okunaklı bir grafik çizmek.</dd></dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol><li><a href="#s14-1">14.1 pandas ile tablolar</a><ol><li><a href="#s14-1-1">14.1.1 DataFrame ve Series</a></li><li><a href="#s14-1-2">14.1.2 CSV dosyası okuma</a></li><li><a href="#s14-1-3">14.1.3 İlk inceleme</a></li></ol></li>
+<li><a href="#s14-2">14.2 Seçme, süzme ve sıralama</a><ol><li><a href="#s14-2-1">14.2.1 Sütunlar</a></li><li><a href="#s14-2-2">14.2.2 Satırlar</a></li></ol></li>
+<li><a href="#s14-3">14.3 Gruplama</a></li>
+<li><a href="#s14-4">14.4 Eksik veri</a></li>
+<li><a href="#s14-5">14.5 Matplotlib ile grafik</a><ol><li><a href="#s14-5-1">14.5.1 Çizgi grafik</a></li><li><a href="#s14-5-2">14.5.2 Grafik türünü seçme</a></li><li><a href="#s14-5-3">14.5.3 Dağılım grafiği</a></li></ol></li>
+<li><a href="#s14-6">14.6 Uygulama: hava durumu verisi</a></li>
+<li><a href="#s14-7">14.7 Özet</a></li>
+<li><a href="#s14-8">14.8 Kendini dene</a></li>
+<li><a href="#s14-9">14.9 Kaynaklar</a></li></ol>
+</nav>
+
+<h2 id="s14-1"><span class="nt-num">14.1</span>pandas ile tablolar</h2>
+<h3 id="s14-1-1"><span class="nt-num">14.1.1</span>DataFrame ve Series</h3>
+<p>NumPy dizisinin bütün öğeleri aynı tiptedir. Günlük veride ise bir sütunda ad, ötekinde tarih, bir başkasında sayı bulunur. pandas bu tür tablolar için geliştirilmiştir. Python ile birlikte gelmez; Matplotlib ile birlikte <code>pip install pandas matplotlib</code> komutuyla kurulur.</p>
+<div class="nt-box nt-box--tanim"><span class="nt-box__title">Tanım 14.1</span>
+<p><strong>DataFrame</strong>, sütunları adlandırılmış iki boyutlu bir tablodur. Her sütunu bir <strong>Series</strong>'tir. Satırların etiketlerine <strong>dizin</strong> (<span lang="en">index</span>) denir.</p></div>
+<p>Küçük bir tablo sözlükten oluşturulabilir. Anahtarlar sütun adı, listeler sütunun değerleri olur:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="st">"sehir"</span>: [<span class="st">"Giresun"</span>, <span class="st">"Ankara"</span>, <span class="st">"Giresun"</span>, <span class="st">"İzmir"</span>, <span class="st">"Ankara"</span>],
+    <span class="st">"urun"</span>: [<span class="st">"fındık"</span>, <span class="st">"simit"</span>, <span class="st">"çay"</span>, <span class="st">"simit"</span>, <span class="st">"çay"</span>],
+    <span class="st">"adet"</span>: [12, 30, 25, 40, 10],
+    <span class="st">"fiyat"</span>: [240, 15, 180, 15, 185],
+})
+print(df)
+print(df.shape)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>     sehir    urun  adet  fiyat
+0  Giresun  fındık    12    240
+1   Ankara   simit    30     15
+2  Giresun     çay    25    180
+3    İzmir   simit    40     15
+4   Ankara     çay    10    185
+(5, 4)</pre></div></div>
+<p>Soldaki 0–4 sayıları verinin parçası değil, dizindir. Dizin verilmediğinde pandas satırları sıfırdan başlayarak numaralandırır.</p>
+<h3 id="s14-1-2"><span class="nt-num">14.1.2</span>CSV dosyası okuma</h3>
+<p>Bölüm 9'da CSV dosyaları <code>csv</code> modülüyle satır satır okunmuş, sayılar elle dönüştürülmüştü. <code>read_csv</code> bu işi tek çağrıda yapar: ilk satırı sütun adı kabul eder, sayısal sütunları tanır. Aşağıdaki program önce küçük bir dosya yazar, sonra onu okur.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+Path(<span class="st">"hava.csv"</span>).write_text(<span class="st">"""gun,sehir,sicaklik,yagis
+Pzt,Giresun,14,8.5
+Sal,Giresun,12,15.0
+Çar,Giresun,,3.2
+Pzt,Ankara,6,0.0
+Sal,Ankara,4,1.5
+Çar,Ankara,9,0.0
+"""</span>, encoding=<span class="st">"utf8"</span>)
+
+df = pd.read_csv(<span class="st">"hava.csv"</span>)
+print(df.head(3))
+print(df.dtypes)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>   gun    sehir  sicaklik  yagis
+0  Pzt  Giresun      14.0    8.5
+1  Sal  Giresun      12.0   15.0
+2  Çar  Giresun       NaN    3.2
+gun          object
+sehir        object
+sicaklik    float64
+yagis       float64
+dtype: object</pre></div></div>
+<p>Çarşamba günü Giresun'da sıcaklık ölçülmemiştir. Boş alan <code>NaN</code> (<span lang="en">not a number</span>) olarak okunur. <code>NaN</code> bir ondalıklı sayı değeri olduğu için sıcaklık sütununun tamamı <code>float64</code> olmuştur; 14 yerine 14.0 yazılması bundandır.</p>
+<p>Metin sütunlarının tipi <code>object</code> olarak görünür. Sayı olması beklenen bir sütun <code>object</code> ise dosyada sayıya çevrilemeyen bir değer vardır. Türkiye'de hazırlanan dosyalarda bunun sık görülen nedeni ondalık virgülüdür. Alanları noktalı virgülle ayrılmış böyle dosyalar <code>pd.read_csv(ad, sep=";", decimal=",")</code> ile okunur.</p>
+<h3 id="s14-1-3"><span class="nt-num">14.1.3</span>İlk inceleme</h3>
+<div class="nt-tablewrap"><table class="nt-table"><caption>Tablo 14.1: Yeni bir tabloda ilk bakılacaklar.</caption>
+<thead><tr><th scope="col">Komut</th><th scope="col">Gösterdiği</th></tr></thead><tbody>
+<tr><th scope="row"><code>df.shape</code></th><td>Satır ve sütun sayısı</td></tr>
+<tr><th scope="row"><code>df.head()</code></th><td>İlk beş satır</td></tr>
+<tr><th scope="row"><code>df.dtypes</code></th><td>Sütunların veri tipleri</td></tr>
+<tr><th scope="row"><code>df.isna().sum()</code></th><td>Her sütundaki eksik değer sayısı</td></tr>
+<tr><th scope="row"><code>df.describe()</code></th><td>Sayısal sütunların özeti</td></tr>
+<tr><th scope="row"><code>df["sehir"].unique()</code></th><td>Sütundaki farklı değerler</td></tr>
+</tbody></table></div>
+<p>Bu denetimler birkaç saniye sürer ve hataları erken gösterir. <code>describe</code> çıktısında en büyük yaşın 340 görünmesi ya da <code>unique</code> sonucunda hem "Ankara" hem "ankara" bulunması, verinin düzeltilmesi gerektiğini gösterir.</p>
+
+<h2 id="s14-2"><span class="nt-num">14.2</span>Seçme, süzme ve sıralama</h2>
+<h3 id="s14-2-1"><span class="nt-num">14.2.1</span>Sütunlar</h3>
+<p>Köşeli ayraç içinde sütun adı yazıldığında o sütun Series olarak alınır. Birkaç sütun için ad listesi verilir ve sonuç yine DataFrame olur. Var olmayan bir ada atama yapmak yeni sütun ekler:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="st">"sehir"</span>: [<span class="st">"Giresun"</span>, <span class="st">"Ankara"</span>, <span class="st">"Giresun"</span>, <span class="st">"İzmir"</span>, <span class="st">"Ankara"</span>],
+    <span class="st">"urun"</span>: [<span class="st">"fındık"</span>, <span class="st">"simit"</span>, <span class="st">"çay"</span>, <span class="st">"simit"</span>, <span class="st">"çay"</span>],
+    <span class="st">"adet"</span>: [12, 30, 25, 40, 10],
+    <span class="st">"fiyat"</span>: [240, 15, 180, 15, 185],
+})
+df[<span class="st">"tutar"</span>] = df[<span class="st">"adet"</span>] * df[<span class="st">"fiyat"</span>]
+print(df[[<span class="st">"sehir"</span>, <span class="st">"tutar"</span>]])
+print(<span class="st">"Toplam:"</span>, df[<span class="st">"tutar"</span>].sum())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>     sehir  tutar
+0  Giresun   2880
+1   Ankara    450
+2  Giresun   4500
+3    İzmir    600
+4   Ankara   1850
+Toplam: 10280</pre></div></div>
+<h3 id="s14-2-2"><span class="nt-num">14.2.2</span>Satırlar</h3>
+<p>Süzme, NumPy maskeleriyle aynı biçimde yapılır. Karşılaştırma her satır için bir doğruluk değeri üretir ve yalnız <code>True</code> olan satırlar alınır:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="st">"sehir"</span>: [<span class="st">"Giresun"</span>, <span class="st">"Ankara"</span>, <span class="st">"Giresun"</span>, <span class="st">"İzmir"</span>, <span class="st">"Ankara"</span>],
+    <span class="st">"urun"</span>: [<span class="st">"fındık"</span>, <span class="st">"simit"</span>, <span class="st">"çay"</span>, <span class="st">"simit"</span>, <span class="st">"çay"</span>],
+    <span class="st">"adet"</span>: [12, 30, 25, 40, 10],
+    <span class="st">"fiyat"</span>: [240, 15, 180, 15, 185],
+})
+print(df[df[<span class="st">"adet"</span>] &gt; 20])
+print(df[(df[<span class="st">"sehir"</span>] == <span class="st">"Ankara"</span>) &amp; (df[<span class="st">"urun"</span>] == <span class="st">"çay"</span>)])</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>     sehir   urun  adet  fiyat
+1   Ankara  simit    30     15
+2  Giresun    çay    25    180
+3    İzmir  simit    40     15
+    sehir urun  adet  fiyat
+4  Ankara  çay    10    185</pre></div></div>
+<p>Süzülen satırların dizin numaraları değişmez. 0'dan başlayan yeni numaralar istenirse <code>reset_index(drop=True)</code> kullanılır.</p>
+<p><code>loc</code> satır ve sütunu birlikte seçer; satır için maske ya da etiket, sütun için ad verilir. <code>iloc</code> aynı işi sıra numarasıyla yapar. <code>sort_values</code> bir sütuna göre sıralanmış yeni bir tablo döndürür:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="st">"sehir"</span>: [<span class="st">"Giresun"</span>, <span class="st">"Ankara"</span>, <span class="st">"Giresun"</span>, <span class="st">"İzmir"</span>, <span class="st">"Ankara"</span>],
+    <span class="st">"urun"</span>: [<span class="st">"fındık"</span>, <span class="st">"simit"</span>, <span class="st">"çay"</span>, <span class="st">"simit"</span>, <span class="st">"çay"</span>],
+    <span class="st">"adet"</span>: [12, 30, 25, 40, 10],
+    <span class="st">"fiyat"</span>: [240, 15, 180, 15, 185],
+})
+print(df.loc[df[<span class="st">"urun"</span>] == <span class="st">"simit"</span>, <span class="st">"adet"</span>])
+print(df.iloc[0, 2])
+print(df.sort_values(<span class="st">"fiyat"</span>, ascending=<span class="kw">False</span>).head(2))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>1    30
+3    40
+Name: adet, dtype: int64
+12
+     sehir    urun  adet  fiyat
+0  Giresun  fındık    12    240
+4   Ankara     çay    10    185</pre></div></div>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
+<p>Süzülmüş tabloya zincirleme atama yapmak: <code>df[df["adet"] &gt; 20]["fiyat"] = 0</code>. İlk köşeli ayraç yeni bir tablo üretir, atama bu geçici tabloya yapılır ve asıl tablo değişmez. Doğrusu tek adımda yazmaktır: <code>df.loc[df["adet"] &gt; 20, "fiyat"] = 0</code>.</p></div>
+
+<h2 id="s14-3"><span class="nt-num">14.3</span>Gruplama</h2>
+<p>Veri analizindeki soruların çoğunda "her … için" ifadesi geçer: her şehir için toplam satış, her sınıf için ortalama not. <code>groupby</code> bu işi üç adımda yapar. Satırları verilen sütunun değerlerine göre ayırır, her gruba bir özet uygular ve sonuçları tek bir tabloda birleştirir.</p>
+<figure class="nt-fig"><svg class="ds-svg" viewBox="0 0 546 84" role="img" aria-label="Ayır :  sehir değerine göre → Uygula :  her gruba sum → Birleştir :  tek tablo" style="display:block;margin:0 auto;max-width:546px;width:100%;height:auto"><rect class="box" x="2" y="10" width="150" height="64" rx="8"/><text class="lbl" x="77" y="38" text-anchor="middle">Ayır</text><text class="txt" style="font-size:12.5px" x="77" y="59" text-anchor="middle">sehir değerine göre</text><rect class="box" x="198" y="10" width="150" height="64" rx="8"/><text class="lbl" x="273" y="38" text-anchor="middle">Uygula</text><text class="txt" style="font-size:12.5px" x="273" y="59" text-anchor="middle">her gruba sum</text><path class="line" d="M156 42h30"/><path class="ah" d="M186 36l10 6l-10 6z"/><rect class="box" x="394" y="10" width="150" height="64" rx="8"/><text class="lbl" x="469" y="38" text-anchor="middle">Birleştir</text><text class="txt" style="font-size:12.5px" x="469" y="59" text-anchor="middle">tek tablo</text><path class="line" d="M352 42h30"/><path class="ah" d="M382 36l10 6l-10 6z"/></svg><figcaption>Şekil 14.1: Gruplamanın üç adımı.</figcaption></figure>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="st">"sehir"</span>: [<span class="st">"Giresun"</span>, <span class="st">"Ankara"</span>, <span class="st">"Giresun"</span>, <span class="st">"İzmir"</span>, <span class="st">"Ankara"</span>],
+    <span class="st">"urun"</span>: [<span class="st">"fındık"</span>, <span class="st">"simit"</span>, <span class="st">"çay"</span>, <span class="st">"simit"</span>, <span class="st">"çay"</span>],
+    <span class="st">"adet"</span>: [12, 30, 25, 40, 10],
+    <span class="st">"fiyat"</span>: [240, 15, 180, 15, 185],
+})
+print(df.groupby(<span class="st">"sehir"</span>)[<span class="st">"adet"</span>].sum())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>sehir
+Ankara     40
+Giresun    37
+İzmir      40
+Name: adet, dtype: int64</pre></div></div>
+<p>Sonuç bir Series'tir ve şehir adları dizin olmuştur. Aynı iş Bölüm 8'de sözlükle, her satırda anahtarın değeri artırılarak yapılmıştı.</p>
+<p>Bir grup için birden çok özet gerekiyorsa <code>agg</code> kullanılır. Her argümanın adı yeni sütunun adıdır; değeri, kaynak sütun ile özet fonksiyonundan oluşan bir demettir.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="st">"sehir"</span>: [<span class="st">"Giresun"</span>, <span class="st">"Ankara"</span>, <span class="st">"Giresun"</span>, <span class="st">"İzmir"</span>, <span class="st">"Ankara"</span>],
+    <span class="st">"urun"</span>: [<span class="st">"fındık"</span>, <span class="st">"simit"</span>, <span class="st">"çay"</span>, <span class="st">"simit"</span>, <span class="st">"çay"</span>],
+    <span class="st">"adet"</span>: [12, 30, 25, 40, 10],
+    <span class="st">"fiyat"</span>: [240, 15, 180, 15, 185],
+})
+ozet = df.groupby(<span class="st">"urun"</span>).agg(
+    satis=(<span class="st">"adet"</span>, <span class="st">"sum"</span>),
+    ortalama_fiyat=(<span class="st">"fiyat"</span>, <span class="st">"mean"</span>),
+)
+print(ozet)
+print(df[<span class="st">"sehir"</span>].value_counts())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>        satis  ortalama_fiyat
+urun                         
+fındık     12           240.0
+simit      70            15.0
+çay        35           182.5
+sehir
+Giresun    2
+Ankara     2
+İzmir      1
+Name: count, dtype: int64</pre></div></div>
+<p><code>value_counts</code> bir sütundaki değerleri sayar ve çoktan aza sıralar. Veriyi tanımak için ilk kullanılan komutlardan biridir.</p>
+
+<h2 id="s14-4"><span class="nt-num">14.4</span>Eksik veri</h2>
+<p>Gerçek verilerde boş alan sık görülür: algılayıcı bozulmuş, soru yanıtsız bırakılmış ya da kayıt silinmiş olabilir. pandas bu değerleri <code>NaN</code> ile gösterir ve özet fonksiyonlarında hesaba katmaz.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+s = pd.Series([14.0, 12.0, <span class="kw">None</span>, 6.0])
+print(s.isna().sum(), <span class="st">"eksik değer"</span>)
+print(<span class="st">"Eksikler atlanınca  :"</span>, round(s.mean(), 2))
+print(<span class="st">"Sıfırla doldurulunca:"</span>, s.fillna(0).mean())
+print(<span class="st">"Kalan ölçüm sayısı  :"</span>, len(s.dropna()))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>1 eksik değer
+Eksikler atlanınca  : 10.67
+Sıfırla doldurulunca: 8.0
+Kalan ölçüm sayısı  : 3</pre></div></div>
+<p>İki ortalama arasındaki fark, yapılan seçimin sonucu nasıl değiştirdiğini gösterir. Ölçülmemiş bir sıcaklığı 0 saymak yanlıştır, çünkü 0 derece de geçerli bir ölçümdür. Buna karşılık satış kaydında boş bırakılmış iade sayısı gerçekten sıfır anlamına gelebilir. Doğru yöntem verinin nasıl toplandığına bağlıdır:</p>
+<ul>
+<li>Az sayıda satır eksikse ve eksiklik rastgeleyse satırlar <code>dropna</code> ile çıkarılabilir.</li>
+<li>Boşluğun anlamı biliniyorsa <code>fillna</code> ile uygun değer yazılır.</li>
+<li>Eksiklik belirli bir grupta toplanıyorsa, satırları silmek sonucu o grubun aleyhine kaydırır. Bu durum raporda belirtilmelidir.</li>
+</ul>
+<p>Eşitlik denetimi <code>NaN</code> için çalışmaz; <code>NaN == NaN</code> sonucu <code>False</code>'tur. Bu nedenle eksik değerler her zaman <code>isna</code> ile aranır.</p>
+
+<h2 id="s14-5"><span class="nt-num">14.5</span>Matplotlib ile grafik</h2>
+<h3 id="s14-5-1"><span class="nt-num">14.5.1</span>Çizgi grafik</h3>
+<p>Matplotlib'de <code>plt.subplots()</code> iki nesne döndürür: <code>fig</code> bütün resimdir, <code>ax</code> ise eksenleriyle birlikte çizim alanıdır. Çizim ve yazılar <code>ax</code> üzerinden eklenir. Aşağıdaki değerler gerçek ölçüm değil, örnek veridir.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+ay = [<span class="st">"Oca"</span>, <span class="st">"Şub"</span>, <span class="st">"Mar"</span>, <span class="st">"Nis"</span>, <span class="st">"May"</span>, <span class="st">"Haz"</span>]
+giresun = [7, 7, 8, 12, 16, 20]
+ankara = [1, 2, 6, 11, 16, 21]
+
+fig, ax = plt.subplots()
+ax.plot(ay, giresun, marker=<span class="st">"o"</span>, label=<span class="st">"Giresun"</span>)
+ax.plot(ay, ankara, marker=<span class="st">"s"</span>, label=<span class="st">"Ankara"</span>)
+ax.set_ylabel(<span class="st">"Sıcaklık (°C)"</span>)
+ax.set_title(<span class="st">"Aylık ortalama sıcaklık (örnek veri)"</span>)
+ax.legend()
+plt.show()</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre></pre><img class="py-grafik" src="../grafik/6719ae92bdfe.webp" width="692" height="429" alt="Ocak-Haziran arası Giresun ve Ankara için iki çizgi; Ankara kışın daha soğuk, haziranda daha sıcak." loading="lazy"></div></div>
+<p>Program bilgisayarda çalıştırıldığında <code>plt.show()</code> grafiği bir pencerede açar. <code>fig.savefig("sicaklik.png")</code> ise dosyaya kaydeder; bu satır <code>show</code> satırından önce yazılmalıdır.</p>
+<h3 id="s14-5-2"><span class="nt-num">14.5.2</span>Grafik türünü seçme</h3>
+<div class="nt-tablewrap"><table class="nt-table"><caption>Tablo 14.2: Soruya göre grafik türü.</caption>
+<thead><tr><th scope="col">Soru</th><th scope="col">Grafik</th><th scope="col">Komut</th></tr></thead><tbody>
+<tr><th scope="row">Zamanla nasıl değişti?</th><td>Çizgi</td><td><code>ax.plot(x, y)</code></td></tr>
+<tr><th scope="row">Hangi grup daha büyük?</th><td>Sütun</td><td><code>ax.bar(ad, deger)</code></td></tr>
+<tr><th scope="row">İki büyüklük arasında ilişki var mı?</th><td>Dağılım</td><td><code>ax.scatter(x, y)</code></td></tr>
+<tr><th scope="row">Değerler nasıl dağılıyor?</th><td>Histogram</td><td><code>ax.hist(x, bins=20)</code></td></tr>
+</tbody></table></div>
+<p>Çizgi, noktalar arasında bir süreklilik bulunduğunu düşündürür. Bu yüzden şehirler gibi sıralı olmayan gruplar çizgiyle birleştirilmez, sütunla gösterilir.</p>
+<h3 id="s14-5-3"><span class="nt-num">14.5.3</span>Dağılım grafiği</h3>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+rng = np.random.default_rng(5)
+saat = rng.uniform(0, 10, 60)
+puan = 40 + 5 * saat + rng.normal(0, 8, 60)
+
+fig, ax = plt.subplots()
+ax.scatter(saat, puan)
+ax.set_xlabel(<span class="st">"Çalışma süresi (saat)"</span>)
+ax.set_ylabel(<span class="st">"Not"</span>)
+plt.show()
+print(<span class="st">"Korelasyon:"</span>, round(np.corrcoef(saat, puan)[0, 1], 2))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>Korelasyon: 0.92</pre><img class="py-grafik" src="../grafik/10f8b43aa5ca.webp" width="676" height="429" alt="Çalışma saati arttıkça not yükseliyor; noktalar yukarı doğru uzanan geniş bir şerit oluşturuyor." loading="lazy"></div></div>
+<p>Her nokta bir öğrencidir ve veri rastgele sayılarla üretilmiştir. Korelasyon katsayısı −1 ile 1 arasındadır ve doğrusal ilişkinin gücünü ölçer. Yüksek korelasyon, bir büyüklüğün ötekine neden olduğunu göstermez; ikisini birden etkileyen üçüncü bir neden bulunabilir.</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
+<p>Eksenleri adsız ve birimsiz bırakmak. Grafiği çizen kişi 20 sayısının derece mi, milimetre mi olduğunu bilir; okuyan bilemez. Sütun grafiğinde dikey ekseni sıfırdan başlatmamak da küçük farkları büyük gösterir.</p></div>
+
+<h2 id="s14-6"><span class="nt-num">14.6</span>Uygulama: hava durumu verisi</h2>
+<p>Bölümün başındaki hava durumu dosyası bu kez baştan sona incelenir. İki soru vardır: hangi şehir daha çok yağış almıştır ve ortalama sıcaklıklar nedir?</p>
+<div class="nt-box nt-box--ornek"><span class="nt-box__title">Örnek 14.1: Oku ve denetle</span>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+Path(<span class="st">"hava.csv"</span>).write_text(<span class="st">"""gun,sehir,sicaklik,yagis
+Pzt,Giresun,14,8.5
+Sal,Giresun,12,15.0
+Çar,Giresun,,3.2
+Pzt,Ankara,6,0.0
+Sal,Ankara,4,1.5
+Çar,Ankara,9,0.0
+"""</span>, encoding=<span class="st">"utf8"</span>)
+
+df = pd.read_csv(<span class="st">"hava.csv"</span>)
+print(df.shape)
+print(df.isna().sum())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>(6, 4)
+gun         0
+sehir       0
+sicaklik    1
+yagis       0
+dtype: int64</pre></div></div>
+<p>Altı satırın birinde sıcaklık eksiktir. Yağış sütunu tamdır. Eksik satır tamamen silinirse Giresun'un 3,2 mm'lik yağışı da kaybolur; bu nedenle satır silinmez, sıcaklık ortalaması eldeki iki ölçümle hesaplanır.</p></div>
+<div class="nt-box nt-box--ornek"><span class="nt-box__title">Örnek 14.2: Özetle ve çiz</span>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+Path(<span class="st">"hava.csv"</span>).write_text(<span class="st">"""gun,sehir,sicaklik,yagis
+Pzt,Giresun,14,8.5
+Sal,Giresun,12,15.0
+Çar,Giresun,,3.2
+Pzt,Ankara,6,0.0
+Sal,Ankara,4,1.5
+Çar,Ankara,9,0.0
+"""</span>, encoding=<span class="st">"utf8"</span>)
+
+df = pd.read_csv(<span class="st">"hava.csv"</span>)
+ozet = df.groupby(<span class="st">"sehir"</span>).agg(
+    olcum=(<span class="st">"sicaklik"</span>, <span class="st">"count"</span>),
+    sicaklik=(<span class="st">"sicaklik"</span>, <span class="st">"mean"</span>),
+    yagis=(<span class="st">"yagis"</span>, <span class="st">"sum"</span>),
+)
+ozet = ozet.sort_values(<span class="st">"yagis"</span>, ascending=<span class="kw">False</span>)
+print(ozet.round(1))
+
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+fig, ax = plt.subplots()
+ax.bar(ozet.index, ozet[<span class="st">"yagis"</span>])
+ax.set_ylabel(<span class="st">"Üç günlük yağış (mm)"</span>)
+ax.set_title(<span class="st">"Şehirlere göre yağış"</span>)
+plt.show()</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>         olcum  sicaklik  yagis
+sehir                          
+Giresun      2      13.0   26.7
+Ankara       3       6.3    1.5</pre><img class="py-grafik" src="../grafik/c643f0f99b94.webp" width="678" height="430" alt="Şehirlere göre toplam yağış: Giresun 26,7 mm, Ankara 1,5 mm." loading="lazy"></div></div>
+<p><code>count</code> yalnız dolu değerleri sayar. <code>olcum</code> sütunu, Giresun ortalamasının iki ölçüme dayandığını okuyana gösterir. Üç günlük veri iki şehrin iklimi hakkında genel bir sonuç çıkarmaya yetmez; yalnız bu üç gün için konuşulabilir.</p></div>
+
+<h2 id="s14-7"><span class="nt-num">14.7</span>Özet</h2>
+<ul>
+<li>DataFrame adlandırılmış sütunlardan oluşan bir tablodur; <code>read_csv</code> dosyadan tablo oluşturur.</li>
+<li>İlk iş olarak biçim, veri tipleri ve eksik değerler denetlenir.</li>
+<li>Maske satırları süzer, <code>loc</code> etiketle, <code>iloc</code> sıra numarasıyla seçer. Değer değiştirirken tek bir <code>loc</code> kullanılır.</li>
+<li><code>groupby</code> ayırma, uygulama ve birleştirme adımlarından oluşur; <code>agg</code> birkaç özeti birlikte hesaplar.</li>
+<li>Eksik değerler <code>isna</code> ile bulunur. Silme ya da doldurma kararı verinin anlamına göre verilir ve belirtilir.</li>
+<li>Değişim için çizgi, karşılaştırma için sütun, ilişki için dağılım, tek büyüklüğün yayılımı için histogram kullanılır.</li>
+</ul>
+<p>Böylece ders, ekrana tek satır yazan bir programla başlayıp veriyi okuyan, özetleyen ve çizen bir programla tamamlanmış olur. Sonraki adım için en verimli yol, ilgi duyulan küçük bir veri kümesi seçip bir soruyu bu yöntemle yanıtlamaktır.</p>
+
+<h2 id="s14-8"><span class="nt-num">14.8</span>Kendini dene</h2>
+<ol class="nt-quiz"><li><p>Bölümün satış tablosunda her şehrin toplam cirosu (adet × fiyat) nasıl bulunur?</p><details><summary>Cevap</summary><div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="st">"sehir"</span>: [<span class="st">"Giresun"</span>, <span class="st">"Ankara"</span>, <span class="st">"Giresun"</span>, <span class="st">"İzmir"</span>, <span class="st">"Ankara"</span>],
+    <span class="st">"urun"</span>: [<span class="st">"fındık"</span>, <span class="st">"simit"</span>, <span class="st">"çay"</span>, <span class="st">"simit"</span>, <span class="st">"çay"</span>],
+    <span class="st">"adet"</span>: [12, 30, 25, 40, 10],
+    <span class="st">"fiyat"</span>: [240, 15, 180, 15, 185],
+})
+df[<span class="st">"tutar"</span>] = df[<span class="st">"adet"</span>] * df[<span class="st">"fiyat"</span>]
+print(df.groupby(<span class="st">"sehir"</span>)[<span class="st">"tutar"</span>].sum())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>sehir
+Ankara     2300
+Giresun    7380
+İzmir       600
+Name: tutar, dtype: int64</pre></div></div></details></li><li><p>Bir sütunda [5, NaN, 7] değerleri vardır. <code>sum()</code>, <code>mean()</code> ve <code>count()</code> ne verir?</p><details><summary>Cevap</summary><p><code>sum()</code> 12, <code>mean()</code> 6, <code>count()</code> 2 verir. Üçü de eksik değeri atlar; ortalama 12 / 2 olarak hesaplanır.</p></details></li><li><p>Beş farklı marketteki süt fiyatını karşılaştırmak için hangi grafik uygundur? Aynı marketteki fiyatın bir yıllık değişimi için hangisi uygundur?</p><details><summary>Cevap</summary><p>İlki için sütun grafiği uygundur; marketler arasında doğal bir sıra yoktur. İkincisi zamana bağlı bir değişimdir ve çizgi grafikle gösterilir.</p></details></li><li><p>"fiyat" sütununun tipi <code>object</code> görünüyor ve ortalama alınamıyor. Olası neden ve çözüm nedir?</p><details><summary>Cevap</summary><p>Sütunda sayıya çevrilemeyen değerler vardır; örneğin <code>12,50</code> biçiminde ondalık virgülü ya da "yok" yazısı. Dosya <code>decimal=","</code> seçeneğiyle okunabilir. Kalan metinler <code>pd.to_numeric(df["fiyat"], errors="coerce")</code> ile <code>NaN</code> yapılır ve kaç değerin kaybolduğu denetlenir.</p></details></li></ol>
+
+<h2 id="s14-9"><span class="nt-num">14.9</span>Kaynaklar</h2>
+<ol class="nt-refs"><li>pandas geliştiricileri, <em>10 minutes to pandas</em>, <a href="https://pandas.pydata.org/docs/user_guide/10min.html">pandas.pydata.org</a>.</li><li>Matplotlib geliştiricileri, <em>Quick start guide</em>, <a href="https://matplotlib.org/stable/users/explain/quick_start.html">matplotlib.org</a>.</li><li>W. McKinney, <em>Python for Data Analysis</em>, 3. baskı, O'Reilly, 2022.</li><li>J. VanderPlas, <em>Python Data Science Handbook</em>, 2. baskı, O'Reilly, 2022.</li></ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_14_Veri_Analizi_ve_Grafikler.html">Sunum</a> · <a href="../sunumlar/Bolum_14_Veri_Analizi_ve_Grafikler_Calisma_Sorulari.html">Çalışma soruları</a> · © Sercan Külcü. Tüm hakları saklıdır.</p>
+</article>
+
+<script src="../slides/deck/not.js"></script>
+<script src="../slides/deck/calistir.js"></script>

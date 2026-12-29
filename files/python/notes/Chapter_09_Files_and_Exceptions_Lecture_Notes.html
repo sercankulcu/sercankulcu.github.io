@@ -1,0 +1,413 @@
+---
+layout: without-sidebar
+title: "Chapter 9: Files and Exceptions — Lecture Notes"
+permalink: /files/python/notes/Chapter_09_Files_and_Exceptions_Lecture_Notes.html
+excerpt: "Lecture notes for Chapter 9 of Programming with Python: file modes, with, reading line by line, CSV, exceptions, else, finally and raise, with runnable code."
+lang: en
+seo_title: "Chapter 9: Files and Exceptions · Programming with Python Lecture Notes"
+og_image: https://sercankulcu.github.io/images/og/programming-with-python.jpg
+hreflang:
+  tr: /files/python/notlar/Bolum_09_Dosyalar_ve_Istisnalar_Ders_Notu.html
+  en: /files/python/notes/Chapter_09_Files_and_Exceptions_Lecture_Notes.html
+resource: "Lecture notes"
+course:
+  name: "Programming with Python"
+  url: "/teaching/programming-with-python/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+<link rel="stylesheet" href="../notlar/notlar.css">
+<link rel="stylesheet" href="../slides/deck/python.css">
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Programming with Python · Lecture Notes</p>
+  <h1>Chapter 9: Files and Exceptions</h1>
+  <p class="nt-lead">So far everything our programs learned was forgotten when they ended. In this chapter they get a memory: you will write text to files and read it back, and do the same with tables in the CSV format. Files also bring trouble from outside. The file may be missing, a line may be damaged, a user may type “lots” when you ask for a number. The second half of the chapter shows how a program can notice such problems and carry on. The examples on this page create their files in the memory of the browser, so nothing on your own disk is touched.</p>
+  <ul class="nt-links" aria-label="Related links"><li><a href="../slides/Chapter_09_Files_and_Exceptions.html">Slides</a></li><li><a href="../slides/Chapter_09_Files_and_Exceptions_Study_Questions.html">Study questions</a></li></ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl><dt>Text files</dt><dd>Open a file with <code>with</code>, choose the right mode and read the file line by line.</dd><dt>CSV files</dt><dd>Read and write tables with the <code>csv</code> module.</dd><dt>Catching errors</dt><dd>Deal with expected exceptions using <code>try</code>, <code>except</code>, <code>else</code> and <code>finally</code>.</dd><dt>Raising errors</dt><dd>Report a bad value with <code>raise</code>, and explain how an exception travels to the caller.</dd></dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol><li><a href="#s9-1">9.1 Writing to files</a><ol><li><a href="#s9-1-1">9.1.1 open and with</a></li><li><a href="#s9-1-2">9.1.2 Modes</a></li></ol></li>
+<li><a href="#s9-2">9.2 Reading from files</a><ol><li><a href="#s9-2-1">9.2.1 One line at a time</a></li><li><a href="#s9-2-2">9.2.2 Everything at once</a></li><li><a href="#s9-2-3">9.2.3 Encodings</a></li><li><a href="#s9-2-4">9.2.4 Where does Python look?</a></li></ol></li>
+<li><a href="#s9-3">9.3 CSV files</a><ol><li><a href="#s9-3-1">9.3.1 A table as plain text</a></li><li><a href="#s9-3-2">9.3.2 Writing and reading</a></li><li><a href="#s9-3-3">9.3.3 Rows as dictionaries</a></li></ol></li>
+<li><a href="#s9-4">9.4 Catching errors</a><ol><li><a href="#s9-4-1">9.4.1 try and except</a></li><li><a href="#s9-4-2">9.4.2 Different kinds of error</a></li><li><a href="#s9-4-3">9.4.3 else and finally</a></li><li><a href="#s9-4-4">9.4.4 Missing files</a></li></ol></li>
+<li><a href="#s9-5">9.5 Raising errors, and catching the right ones</a><ol><li><a href="#s9-5-1">9.5.1 raise</a></li><li><a href="#s9-5-2">9.5.2 How an exception travels</a></li><li><a href="#s9-5-3">9.5.3 Check first, or try and catch?</a></li><li><a href="#s9-5-4">9.5.4 Do not catch too much</a></li></ol></li>
+<li><a href="#s9-6">9.6 Putting it together</a></li>
+<li><a href="#s9-7">9.7 Summary</a></li>
+<li><a href="#s9-8">9.8 Test yourself</a></li>
+<li><a href="#s9-9">9.9 References</a></li></ol>
+</nav>
+
+<h2 id="s9-1"><span class="nt-num">9.1</span>Writing to files</h2>
+<h3 id="s9-1-1"><span class="nt-num">9.1.1</span>open and with</h3>
+<p>Working with a file is a bit like working with a book. You open it, you read or write, and you close it again. In Python the function <code>open</code> returns a <strong>file object</strong>, and you do the rest with its methods.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">with</span> open(<span class="st">"diary.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    file.write(<span class="st">"Monday: ran 5 km\n"</span>)
+    file.write(<span class="st">"Tuesday: rested\n"</span>)
+print(<span class="st">"Is it closed?"</span>, file.closed)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>Is it closed? True</pre></div></div>
+<p>The first argument is the name of the file. The second, <code>"w"</code>, is the <strong>mode</strong> and says that we want to write. After <code>as</code> comes the name we choose for the file object. <code>write</code> puts exactly your text into the file and nothing more, so you have to add the <code>\n</code> yourself. It accepts only strings. If you have a number, use <code>str()</code> or an f-string.</p>
+<p>Who closes the file? The <code>with</code> statement does, as soon as the block ends. This matters more than it seems. To save time, Python collects what you write in memory and sends it to the disk in larger portions. If a file is never closed properly, the last portion may be missing. And <code>with</code> closes the file even when the block ends with an error. You can check this yourself (we will come to <code>try</code> and <code>except</code> later in the chapter):</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">try</span>:
+    <span class="kw">with</span> open(<span class="st">"test.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+        file.write(<span class="st">"first line\n"</span>)
+        number = int(<span class="st">"ten"</span>)
+<span class="kw">except</span> ValueError:
+    print(<span class="st">"There was an error. Closed?"</span>, file.closed)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>There was an error. Closed? True</pre></div></div>
+<div class="nt-box nt-box--tanim"><span class="nt-box__title">Definition 9.1</span>
+<p>The <strong>with</strong> statement keeps something open for the length of a block and makes sure that it is released afterwards, however the block ends. For a file, being released means being closed.</p></div>
+<h3 id="s9-1-2"><span class="nt-num">9.1.2</span>Modes</h3>
+<div class="nt-tablewrap"><table class="nt-table"><caption>Table 9.1: Modes for text files.</caption>
+<thead><tr><th scope="col">Mode</th><th scope="col">Use it to</th><th scope="col">If the file exists</th><th scope="col">If it does not</th></tr></thead><tbody>
+<tr><th scope="row"><code>"r"</code></th><td>read (the default)</td><td>Reading starts at the top</td><td><code>FileNotFoundError</code></td></tr>
+<tr><th scope="row"><code>"w"</code></th><td>write</td><td>The old content is deleted</td><td>It is created</td></tr>
+<tr><th scope="row"><code>"a"</code></th><td>append</td><td>New text goes at the end</td><td>It is created</td></tr>
+<tr><th scope="row"><code>"x"</code></th><td>write a new file only</td><td><code>FileExistsError</code></td><td>It is created</td></tr>
+</tbody></table></div>
+<p>The next program opens the same file three times: to write, to append and to read. It also shows a second way of writing. If you give <code>print</code> the argument <code>file</code>, its output goes to the file and not to the screen, with spaces and new lines as usual.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">with</span> open(<span class="st">"todo.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    print(<span class="st">"water the plants"</span>, file=file)
+<span class="kw">with</span> open(<span class="st">"todo.txt"</span>, <span class="st">"a"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    print(<span class="st">"buy"</span>, 2, <span class="st">"tickets"</span>, file=file)
+<span class="kw">with</span> open(<span class="st">"todo.txt"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    print(file.read())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>water the plants
+buy 2 tickets</pre></div></div>
+<p>Pictures, music and zip files are not text. For those you add a <code>b</code> to the mode, as in <code>"rb"</code>, and you get bytes instead of strings. We shall not need this here.</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
+<p>Opening a file with <code>"w"</code> when you wanted to add something to it. The old text is gone the moment the file is opened, and there is no undo. When a file must never be overwritten, use <code>"x"</code>; it refuses to open a file that already exists.</p></div>
+
+<h2 id="s9-2"><span class="nt-num">9.2</span>Reading from files</h2>
+<h3 id="s9-2-1"><span class="nt-num">9.2.1</span>One line at a time</h3>
+<p>A file object works in a <code>for</code> loop, and each step gives you the next line. The function <code>repr</code> shows a string with its quotation marks and special characters, so here you can see what a line really looks like:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">with</span> open(<span class="st">"planets.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    file.write(<span class="st">"Mars\nVenus\nSaturn\n"</span>)
+
+<span class="kw">with</span> open(<span class="st">"planets.txt"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    <span class="kw">for</span> line <span class="kw">in</span> file:
+        print(repr(line), <span class="st">"-&gt;"</span>, line.strip())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>'Mars\n' -&gt; Mars
+'Venus\n' -&gt; Venus
+'Saturn\n' -&gt; Saturn</pre></div></div>
+<p>The <code>\n</code> belongs to the line, and you will nearly always want to remove it. <code>strip()</code> takes away all spaces at both ends as well. If the spaces at the start mean something, use <code>rstrip("\n")</code>. Since the loop holds only one line at a time, you can go through a file that is bigger than the memory of your computer.</p>
+<h3 id="s9-2-2"><span class="nt-num">9.2.2</span>Everything at once</h3>
+<p>For a small file it is easier to get the whole text with <code>read()</code>. You can then cut it into lines with <code>splitlines()</code>, which leaves out the <code>\n</code> characters.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">with</span> open(<span class="st">"points.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    file.write(<span class="st">"12\n7\n21\n"</span>)
+
+<span class="kw">with</span> open(<span class="st">"points.txt"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    points = [int(s) <span class="kw">for</span> s <span class="kw">in</span> file.read().splitlines()]
+    rest = file.read()
+print(points, sum(points))
+print(repr(rest))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>[12, 7, 21] 40
+''</pre></div></div>
+<p>Why is <code>rest</code> empty? A file object remembers how far you have read, and the first <code>read()</code> took you to the end. There is nothing left for the second one. If you need the text twice, keep it in a variable.</p>
+<h3 id="s9-2-3"><span class="nt-num">9.2.3</span>Encodings</h3>
+<p>What is stored on the disk are bytes and not letters. An <strong>encoding</strong> is the rule that connects the two. If you write with one rule and read with another, letters outside the English alphabet turn into nonsense. You have probably seen something like this in an old e-mail:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">with</span> open(<span class="st">"order.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    file.write(<span class="st">"café"</span>)
+<span class="kw">with</span> open(<span class="st">"order.txt"</span>, encoding=<span class="st">"latin-1"</span>) <span class="kw">as</span> file:
+    print(file.read())
+<span class="kw">with</span> open(<span class="st">"order.txt"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    print(file.read())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>cafÃ©
+café</pre></div></div>
+<p>If you do not name an encoding, the choice may depend on the settings of the computer. The program then works for you and fails for a friend. Make it a habit to write <code>encoding="utf-8"</code>.</p>
+<h3 id="s9-2-4"><span class="nt-num">9.2.4</span>Where does Python look?</h3>
+<p>If you give only a name, Python looks in the <strong>working folder</strong>, that is, the folder from which the program was started. It is often a different folder from the one with your <code>.py</code> file. When Python cannot find a file that you can clearly see, this is the first thing to check. To reach another folder, write a path such as <code>"data/planets.txt"</code>. Forward slashes are fine on Windows too.</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
+<p>Copying a Windows path into a string: <code>"C:\data\new.txt"</code>. Inside a string <code>\n</code> is a new line, so Python looks for a file with a very strange name. Use <code>"C:/data/new.txt"</code>.</p></div>
+
+<h2 id="s9-3"><span class="nt-num">9.3</span>CSV files</h2>
+<h3 id="s9-3-1"><span class="nt-num">9.3.1</span>A table as plain text</h3>
+<p>If you save a spreadsheet as <strong>CSV</strong> (comma-separated values) and open it in a text editor, you can read it. Each row is a line, commas separate the columns, and the first line usually holds the names of the columns. Because the format is so simple, almost every program that deals with tables understands it.</p>
+<p>It is tempting to read such a file with <code>split(",")</code>. That works until a value contains a comma. CSV puts quotation marks around such a value, but <code>split</code> knows nothing about them. The <code>csv</code> module does. It comes with Python, and the line <code>import csv</code> makes it available; Chapter 10 explains modules properly.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> csv
+line = <span class="st">'"Me, Myself",A. Reader,2020'</span>
+print(line.split(<span class="st">","</span>))
+print(next(csv.reader([line])))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>['"Me', ' Myself"', 'A. Reader', '2020']
+['Me, Myself', 'A. Reader', '2020']</pre></div></div>
+<p>You give <code>csv.reader</code> a list of lines or an open file, and it hands you the rows one by one. Here there is only one row, and <code>next</code> asks for it.</p>
+<h3 id="s9-3-2"><span class="nt-num">9.3.2</span>Writing and reading</h3>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> csv
+rows = [[<span class="st">"title"</span>, <span class="st">"year"</span>], [<span class="st">"Dracula"</span>, 1897], [<span class="st">"Me, Myself"</span>, 2020]]
+<span class="kw">with</span> open(<span class="st">"books.csv"</span>, <span class="st">"w"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    writer = csv.writer(file)
+    <span class="kw">for</span> row <span class="kw">in</span> rows:
+        writer.writerow(row)
+
+<span class="kw">with</span> open(<span class="st">"books.csv"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    <span class="kw">for</span> row <span class="kw">in</span> csv.reader(file):
+        print(row)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>['title', 'year']
+['Dracula', '1897']
+['Me, Myself', '2020']</pre></div></div>
+<p><code>writerow</code> makes a line from a list and adds quotation marks where they are necessary. Look closely at what comes back. We wrote the number 1897 and got the string <code>'1897'</code>, because a CSV file does not record types. Converting is your job.</p>
+<p>And what is <code>newline=""</code> for? It tells <code>open</code> not to touch the line endings, because the <code>csv</code> module takes care of them itself. If you leave it out, files written on Windows have an empty line after every row.</p>
+<h3 id="s9-3-3"><span class="nt-num">9.3.3</span>Rows as dictionaries</h3>
+<p>Column numbers are hard to read and easy to get wrong. <code>DictReader</code> uses the first line of the file as keys and gives you each row as a dictionary, so you can write <code>row["max"]</code>. The program keeps working if someone adds or moves a column.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> csv
+<span class="kw">with</span> open(<span class="st">"weather.csv"</span>, <span class="st">"w"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    file.write(<span class="st">"city,min,max\nOslo,-4,3\nRome,8,17\n"</span>)
+
+<span class="kw">with</span> open(<span class="st">"weather.csv"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    <span class="kw">for</span> row <span class="kw">in</span> csv.DictReader(file):
+        middle = (int(row[<span class="st">"min"</span>]) + int(row[<span class="st">"max"</span>])) / 2
+        print(row[<span class="st">"city"</span>], middle)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>Oslo -0.5
+Rome 12.5</pre></div></div>
+<p>In much of Europe the comma is the decimal sign, and spreadsheet programs there often put semicolons between the columns. You can read such a file with <code>csv.reader(file, delimiter=";")</code>. A number like <code>4,25</code> needs one more step: <code>float(text.replace(",", "."))</code>.</p>
+
+<h2 id="s9-4"><span class="nt-num">9.4</span>Catching errors</h2>
+<h3 id="s9-4-1"><span class="nt-num">9.4.1</span>try and except</h3>
+<div class="nt-box nt-box--tanim"><span class="nt-box__title">Definition 9.2</span>
+<p>An <strong>exception</strong> is an event that interrupts a running program because something could not be done. If no part of the program catches it, the program ends with an error message.</p></div>
+<p>Imagine a ticket machine that breaks down whenever somebody types “lots”. The sensible reaction is to ask again. In Python you put the line that may fail in a <code>try</code> block and the reaction in an <code>except</code> block:</p>
+<div class="py-kod" data-girdi="lots&#10;3"><pre class="nt-code"><code><span class="kw">while</span> <span class="kw">True</span>:
+    <span class="kw">try</span>:
+        count = int(input(<span class="st">"How many tickets? "</span>))
+        <span class="kw">break</span>
+    <span class="kw">except</span> ValueError:
+        print(<span class="st">"Please type a whole number."</span>)
+print(<span class="st">"That is"</span>, count * 12, <span class="st">"euros."</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>How many tickets? lots
+Please type a whole number.
+How many tickets? 3
+That is 36 euros.</pre></div></div>
+<p>With the first answer, <code>int</code> raises a <code>ValueError</code>. Python leaves the <code>try</code> block immediately, so it never gets to <code>break</code>, and the loop asks again. With the second answer nothing goes wrong. Python skips the <code>except</code> block, and <code>break</code> ends the loop.</p>
+<h3 id="s9-4-2"><span class="nt-num">9.4.2</span>Different kinds of error</h3>
+<p>You can write several <code>except</code> blocks. Python goes through them from top to bottom and uses the first one that fits. The word <code>as</code> gives the exception a name, and if you print it, you see the explanation.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> share(cake, people):
+    <span class="kw">try</span>:
+        <span class="kw">return</span> float(cake) / float(people)
+    <span class="kw">except</span> ValueError <span class="kw">as</span> error:
+        print(<span class="st">"Not a number:"</span>, error)
+    <span class="kw">except</span> ZeroDivisionError:
+        print(<span class="st">"Nobody came!"</span>)
+
+print(share(<span class="st">"6"</span>, <span class="st">"4"</span>))
+print(share(<span class="st">"6"</span>, <span class="st">"two"</span>))
+print(share(<span class="st">"6"</span>, <span class="st">"0"</span>))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>1.5
+Not a number: could not convert string to float: 'two'
+None
+Nobody came!
+None</pre></div></div>
+<p>In the last two calls the function reaches its end without a <code>return</code>, which is why you see <code>None</code>. If the reaction is the same for several errors, list them in parentheses: <code>except (ValueError, ZeroDivisionError):</code>.</p>
+<div class="nt-tablewrap"><table class="nt-table"><caption>Table 9.2: Exceptions that programs often catch.</caption>
+<thead><tr><th scope="col">Exception</th><th scope="col">What happened</th><th scope="col">Example</th></tr></thead><tbody>
+<tr><th scope="row"><code>ValueError</code></th><td>Right type, impossible value</td><td><code>int("ten")</code></td></tr>
+<tr><th scope="row"><code>KeyError</code></th><td>No such key in the dictionary</td><td><code>{}["a"]</code></td></tr>
+<tr><th scope="row"><code>IndexError</code></th><td>No such position in the list</td><td><code>[1, 2][5]</code></td></tr>
+<tr><th scope="row"><code>ZeroDivisionError</code></th><td>Division by zero</td><td><code>10 / 0</code></td></tr>
+<tr><th scope="row"><code>FileNotFoundError</code></th><td>No such file</td><td><code>open("nofile.txt")</code></td></tr>
+<tr><th scope="row"><code>PermissionError</code></th><td>You may not use this file</td><td>writing to a protected file</td></tr>
+</tbody></table></div>
+<h3 id="s9-4-3"><span class="nt-num">9.4.3</span>else and finally</h3>
+<p>Two more blocks are possible. <code>else</code> runs when the <code>try</code> block has finished without an exception, so you can keep the <code>try</code> block down to the one risky line. <code>finally</code> runs at the end no matter what happened, and it is the place for tidying up.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">for</span> text <span class="kw">in</span> [<span class="st">"42"</span>, <span class="st">"forty"</span>]:
+    <span class="kw">try</span>:
+        n = int(text)
+    <span class="kw">except</span> ValueError:
+        print(text, <span class="st">"is not a number"</span>)
+    <span class="kw">else</span>:
+        print(<span class="st">"got"</span>, n)
+    <span class="kw">finally</span>:
+        print(<span class="st">"finished"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>got 42
+finished
+forty is not a number
+finished</pre></div></div>
+<p>With files you will rarely write <code>finally</code>, since <code>with</code> already does the tidying up.</p>
+<h3 id="s9-4-4"><span class="nt-num">9.4.4</span>Missing files</h3>
+<p>This is what you see when a file is not there. The number in square brackets comes from the operating system and can be different on your computer.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">with</span> open(<span class="st">"missing.txt"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    print(file.read())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>Traceback (most recent call last):
+  File "program.py", line 1, in &lt;module&gt;
+    with open("missing.txt", encoding="utf-8") as file:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'missing.txt'</pre></div></div>
+<p>Sometimes that is no reason to stop. A program that keeps a to-do list has no file yet on the first day, and an empty list is the right way to begin:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> read_lines(name):
+    <span class="kw">try</span>:
+        <span class="kw">with</span> open(name, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+            <span class="kw">return</span> file.read().splitlines()
+    <span class="kw">except</span> FileNotFoundError:
+        print(<span class="st">"There is no"</span>, name, <span class="st">"yet. Starting with an empty list."</span>)
+        <span class="kw">return</span> []
+
+tasks = read_lines(<span class="st">"missing.txt"</span>)
+print(tasks)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>There is no missing.txt yet. Starting with an empty list.
+[]</pre></div></div>
+<p>Exceptions come in families. <code>FileNotFoundError</code> and <code>PermissionError</code> are both kinds of <code>OSError</code>, and <code>except OSError</code> catches either. If you use a general and a special type together, put the special one first. Otherwise the general one takes everything and the special one never gets its turn.</p>
+
+<h2 id="s9-5"><span class="nt-num">9.5</span>Raising errors, and catching the right ones</h2>
+<h3 id="s9-5-1"><span class="nt-num">9.5.1</span>raise</h3>
+<p>What should a function do when it is given a value that makes no sense? Printing a message is not enough. The code that called the function cannot read the screen, so it would go on with a wrong result. The function should raise an exception:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> average(marks):
+    <span class="kw">if</span> <span class="kw">not</span> marks:
+        <span class="kw">raise</span> ValueError(<span class="st">"there are no marks"</span>)
+    <span class="kw">for</span> m <span class="kw">in</span> marks:
+        <span class="kw">if</span> m &lt; 0 <span class="kw">or</span> m &gt; 10:
+            <span class="kw">raise</span> ValueError(<span class="st">f"impossible mark: {m}"</span>)
+    <span class="kw">return</span> sum(marks) / len(marks)
+
+<span class="kw">for</span> marks <span class="kw">in</span> [[7, 9], [], [8, 85]]:
+    <span class="kw">try</span>:
+        print(average(marks))
+    <span class="kw">except</span> ValueError <span class="kw">as</span> error:
+        print(<span class="st">"Problem:"</span>, error)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>8.0
+Problem: there are no marks
+Problem: impossible mark: 85</pre></div></div>
+<p><code>raise</code> ends the function at that point, and no value is returned. There is usually a built-in type that fits: <code>ValueError</code> for a bad value, <code>TypeError</code> for a value of the wrong type. Put the bad value into the message. Whoever has to find the mistake will be grateful, and it may well be you.</p>
+<h3 id="s9-5-2"><span class="nt-num">9.5.2</span>How an exception travels</h3>
+<p>If a function does not catch an exception, the function ends and the exception goes to the code that called it. If that code does not catch it either, it goes up another level. When there are no levels left, the program stops. The lines you see in the error message are the route:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> square(text):
+    <span class="kw">return</span> int(text) ** 2
+
+<span class="kw">def</span> sum_of_squares(texts):
+    <span class="kw">return</span> sum([square(t) <span class="kw">for</span> t <span class="kw">in</span> texts])
+
+print(sum_of_squares([<span class="st">"3"</span>, <span class="st">"4"</span>]))
+print(sum_of_squares([<span class="st">"3"</span>, <span class="st">"x"</span>]))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>25
+Traceback (most recent call last):
+  File "program.py", line 8, in &lt;module&gt;
+    print(sum_of_squares(["3", "x"]))
+          ~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "program.py", line 5, in sum_of_squares
+    return sum([square(t) for t in texts])
+                ~~~~~~^^^
+  File "program.py", line 2, in square
+    return int(text) ** 2
+           ~~~^^^^^^
+ValueError: invalid literal for int() with base 10: 'x'</pre></div></div>
+<p>So you do not have to catch an error where it happens. Catch it where you know what to do about it. The function <code>square</code> cannot decide whether a bad value should be skipped or whether the user should be asked again. The program that uses it can.</p>
+<h3 id="s9-5-3"><span class="nt-num">9.5.3</span>Check first, or try and catch?</h3>
+<p>You can often choose. To avoid dividing by zero, you could test the number with <code>if</code> before you divide, or you could divide and catch the exception. When the test is short and obvious, as it is here, <code>if</code> is easier to read. But how would you test whether a text can be turned into a number? You would have to think of minus signs, decimal points and spaces. It is simpler to call <code>float</code> and see.</p>
+<p>For files, trying is also safer. Between the moment you check that a file exists and the moment you open it, another program may delete it.</p>
+<h3 id="s9-5-4"><span class="nt-num">9.5.4</span>Do not catch too much</h3>
+<p>An <code>except</code> without a type catches everything, including your own typing mistakes:</p>
+<div class="py-kod"><pre class="nt-code"><code>price = <span class="st">"45"</span>
+<span class="kw">try</span>:
+    print(int(prise) * 2)
+<span class="kw">except</span>:
+    print(<span class="st">"bad price"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>bad price</pre></div></div>
+<p>The price is fine. The name is wrong, and the program sends you looking in the wrong place. With <code>except ValueError:</code> the <code>NameError</code> would have appeared, together with the line number. A program that stops is annoying, but a program that hides its mistakes is worse.</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
+<p>Putting the whole program in one <code>try</code> block with <code>except: pass</code> at the end. The word <code>pass</code> means “do nothing”, so every error vanishes without a trace while its cause is still there. Keep the block short and name the error you expect.</p></div>
+
+<h2 id="s9-6"><span class="nt-num">9.6</span>Putting it together</h2>
+<div class="nt-box nt-box--ornek"><span class="nt-box__title">Example 9.1: A week of steps</span>
+<p>A watch writes the number of steps for each day into a CSV file. Some days are missing or damaged. The program calculates the average of the good days and tells us about the others:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> csv
+<span class="kw">with</span> open(<span class="st">"steps.csv"</span>, <span class="st">"w"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    file.write(<span class="st">"Mon,8200\nTue,battery empty\nWed,10400\nThu\n"</span>)
+
+steps = []
+<span class="kw">with</span> open(<span class="st">"steps.csv"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    <span class="kw">for</span> number, row <span class="kw">in</span> enumerate(csv.reader(file), start=1):
+        <span class="kw">try</span>:
+            steps.append(int(row[1]))
+        <span class="kw">except</span> ValueError:
+            print(<span class="st">f"Line {number}: not a number ({row[1]})"</span>)
+        <span class="kw">except</span> IndexError:
+            print(<span class="st">f"Line {number}: no value at all"</span>)
+<span class="kw">if</span> steps:
+    print(<span class="st">f"Average of {len(steps)} days:"</span>, sum(steps) / len(steps))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>Line 2: not a number (battery empty)
+Line 4: no value at all
+Average of 2 days: 9300.0</pre></div></div>
+<p>The <code>try</code> block is inside the loop, so each line gets its own chance. If you moved it outside, the first bad line would end the reading, and Wednesday would be lost. The test <code>if steps:</code> protects the last line, because with no good days at all we would divide by zero.</p></div>
+<div class="nt-box nt-box--ornek"><span class="nt-box__title">Example 9.2: From one file to another</span>
+<p>Many useful programs read a file, work something out and write a new file. This one adds up the working hours of each person, using the counting pattern from Chapter 8:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> csv
+<span class="kw">with</span> open(<span class="st">"hours.csv"</span>, <span class="st">"w"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    file.write(<span class="st">"name,hours\nEmma,6\nTom,4.5\nEmma,3\nTom,2\n"</span>)
+
+totals = {}
+<span class="kw">with</span> open(<span class="st">"hours.csv"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    <span class="kw">for</span> row <span class="kw">in</span> csv.DictReader(file):
+        name = row[<span class="st">"name"</span>]
+        totals[name] = totals.get(name, 0) + float(row[<span class="st">"hours"</span>])
+
+<span class="kw">with</span> open(<span class="st">"totals.csv"</span>, <span class="st">"w"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    writer = csv.writer(file)
+    writer.writerow([<span class="st">"name"</span>, <span class="st">"total"</span>])
+    <span class="kw">for</span> name, total <span class="kw">in</span> totals.items():
+        writer.writerow([name, total])
+
+<span class="kw">with</span> open(<span class="st">"totals.csv"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    print(file.read())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>name,total
+Emma,9.0
+Tom,6.5</pre></div></div>
+<p>The results go into a second file. You could write them over the first one, but then a mistake in the program would destroy your data. Keep the original, at least until you trust the result.</p></div>
+
+<h2 id="s9-7"><span class="nt-num">9.7</span>Summary</h2>
+<ul>
+<li><code>open</code> opens a file and <code>with</code> closes it at the end of the block. Without a mode, the file is opened for reading.</li>
+<li>Mode <code>"w"</code> wipes out what was there, and <code>"a"</code> adds to it. <code>write</code> does not add new lines.</li>
+<li>Loop over a file to get its lines. Each one ends in <code>\n</code>, except perhaps the last.</li>
+<li>Always name the encoding of a text file: <code>encoding="utf-8"</code>.</li>
+<li><code>csv.reader</code> gives you lists and <code>csv.DictReader</code> gives you dictionaries. The values are strings in both cases.</li>
+<li>An <code>except</code> block catches only the types it names. <code>else</code> is for the case without errors, and <code>finally</code> runs every time.</li>
+<li><code>raise</code> reports a problem. An exception that nobody catches moves up from caller to caller and finally stops the program.</li>
+</ul>
+
+<h2 id="s9-8"><span class="nt-num">9.8</span>Test yourself</h2>
+<ol class="nt-quiz"><li><p>What is in the file when this program ends?</p><div class="py-kod"><pre class="nt-code"><code><span class="kw">for</span> day <span class="kw">in</span> [<span class="st">"Mon"</span>, <span class="st">"Tue"</span>, <span class="st">"Wed"</span>]:
+    <span class="kw">with</span> open(<span class="st">"d.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+        file.write(day)</code></pre></div><details><summary>Answer</summary><p>Only <code>Wed</code>. The file is opened again in every step, and mode <code>"w"</code> empties it each time. Open it once before the loop, or use mode <code>"a"</code>, and all three days will be there.</p></details></li><li><p>How would you find the longest line in a text file?</p><details><summary>Answer</summary><div class="py-kod"><pre class="nt-code"><code><span class="kw">with</span> open(<span class="st">"poem.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    file.write(<span class="st">"a short one\na much longer line\nthe end\n"</span>)
+
+longest = <span class="st">""</span>
+<span class="kw">with</span> open(<span class="st">"poem.txt"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> file:
+    <span class="kw">for</span> line <span class="kw">in</span> file:
+        line = line.rstrip(<span class="st">"\n"</span>)
+        <span class="kw">if</span> len(line) &gt; len(longest):
+            longest = line
+print(longest, len(longest))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>a much longer line 18</pre></div></div><p>Remove the <code>\n</code> before you measure, or every length will be one too large.</p></details></li><li><p>What does this program print?</p><div class="py-kod"><pre class="nt-code"><code><span class="kw">try</span>:
+    numbers = [10, 20]
+    print(numbers[1])
+    print(numbers[2])
+    print(<span class="st">"done"</span>)
+<span class="kw">except</span> IndexError:
+    print(<span class="st">"no such item"</span>)</code></pre></div><details><summary>Answer</summary><p>It prints <code>20</code> and then <code>no such item</code>. What was printed before the error stays on the screen. The line with <code>"done"</code> comes after the error and is skipped.</p></details></li><li><p>Write a function <code>read_month(text)</code> that returns a whole number from 1 to 12 and raises an exception for anything else.</p><details><summary>Answer</summary><div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> read_month(text):
+    month = int(text)
+    <span class="kw">if</span> <span class="kw">not</span> 1 &lt;= month &lt;= 12:
+        <span class="kw">raise</span> ValueError(<span class="st">f"no such month: {month}"</span>)
+    <span class="kw">return</span> month
+
+<span class="kw">for</span> t <span class="kw">in</span> [<span class="st">"7"</span>, <span class="st">"13"</span>, <span class="st">"May"</span>]:
+    <span class="kw">try</span>:
+        print(read_month(t))
+    <span class="kw">except</span> ValueError <span class="kw">as</span> error:
+        print(<span class="st">"Problem:"</span>, error)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>7
+Problem: no such month: 13
+Problem: invalid literal for int() with base 10: 'May'</pre></div></div><p>For <code>"May"</code> you do not need a test of your own, because <code>int</code> raises a <code>ValueError</code> by itself. Using the same type for the range check means that the caller needs only one <code>except</code>.</p></details></li><li><p>Someone writes <code>except Exception:</code> first and <code>except ValueError:</code> below it. Why is the second block useless?</p><details><summary>Answer</summary><p>Almost every error is a kind of <code>Exception</code>, and <code>ValueError</code> is no different. Python takes the first block that fits, so the second is never reached. Put special types above general ones.</p></details></li></ol>
+
+<h2 id="s9-9"><span class="nt-num">9.9</span>References</h2>
+<ol class="nt-refs"><li>Python Software Foundation, <em>The Python Tutorial</em>, “Input and Output”, <a href="https://docs.python.org/3/tutorial/inputoutput.html">docs.python.org/3/tutorial/inputoutput.html</a>.</li><li>Python Software Foundation, <em>The Python Tutorial</em>, “Errors and Exceptions”, <a href="https://docs.python.org/3/tutorial/errors.html">docs.python.org/3/tutorial/errors.html</a>.</li><li>Python Software Foundation, <em>csv — CSV File Reading and Writing</em>, <a href="https://docs.python.org/3/library/csv.html">docs.python.org/3/library/csv.html</a>.</li><li>A. B. Downey, <em>Think Python</em>, 3rd ed., O'Reilly, 2024.</li><li>E. Matthes, <em>Python Crash Course</em>, 3rd ed., No Starch Press, 2023.</li></ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_09_Files_and_Exceptions.html">Slides</a> · <a href="../slides/Chapter_09_Files_and_Exceptions_Study_Questions.html">Study questions</a> · © Sercan Külcü. All rights reserved.</p>
+</article>
+
+<script src="../slides/deck/not.js"></script>
+<script src="../slides/deck/calistir.js"></script>

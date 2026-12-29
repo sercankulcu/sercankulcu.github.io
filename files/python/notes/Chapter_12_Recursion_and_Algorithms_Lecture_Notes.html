@@ -1,0 +1,474 @@
+---
+layout: without-sidebar
+title: "Chapter 12: Recursion and Algorithms — Lecture Notes"
+permalink: /files/python/notes/Chapter_12_Recursion_and_Algorithms_Lecture_Notes.html
+excerpt: "Lecture notes for Chapter 12 of Programming with Python: recursive functions, the call stack, searching and sorting, counting steps and big O notation."
+lang: en
+seo_title: "Chapter 12: Recursion and Algorithms · Programming with Python Lecture Notes"
+og_image: https://sercankulcu.github.io/images/og/programming-with-python.jpg
+hreflang:
+  tr: /files/python/notlar/Bolum_12_Ozyineleme_ve_Algoritmalar_Ders_Notu.html
+  en: /files/python/notes/Chapter_12_Recursion_and_Algorithms_Lecture_Notes.html
+resource: "Lecture notes"
+course:
+  name: "Programming with Python"
+  url: "/teaching/programming-with-python/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+<link rel="stylesheet" href="../notlar/notlar.css">
+<link rel="stylesheet" href="../slides/deck/python.css">
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Programming with Python · Lecture Notes</p>
+  <h1>Chapter 12: Recursion and Algorithms</h1>
+  <p class="nt-lead">Two programs can give the same answer and still be very different: one finishes at once, the other keeps you waiting until tomorrow. This chapter is about seeing that difference before you run them. We start with recursion, a way of solving a problem by solving a smaller copy of it. Then we search and sort lists in several ways and count what each method does. We never use a stopwatch, only step counts, so you will get the same numbers as we do here.</p>
+  <ul class="nt-links" aria-label="Related links"><li><a href="../slides/Chapter_12_Recursion_and_Algorithms.html">Slides</a></li><li><a href="../slides/Chapter_12_Recursion_and_Algorithms_Study_Questions.html">Study questions</a></li></ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl><dt>Recursion</dt><dd>Write functions with a base case and a recursive case, and follow their calls on the stack.</dd><dt>Searching</dt><dd>Write linear and binary search, and explain why binary search needs a sorted list.</dd><dt>Sorting</dt><dd>Write selection sort and insertion sort, and explain the idea behind merge sort.</dd><dt>Running time</dt><dd>Count the steps of an algorithm and describe their growth in big O notation.</dd></dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol><li><a href="#s12-1">12.1 Recursive functions</a><ol><li><a href="#s12-1-1">12.1.1 A smaller copy of the same problem</a></li><li><a href="#s12-1-2">12.1.2 Never reaching the base case</a></li></ol></li>
+<li><a href="#s12-2">12.2 The call stack</a></li>
+<li><a href="#s12-3">12.3 Where recursion helps</a><ol><li><a href="#s12-3-1">12.3.1 Nested data</a></li><li><a href="#s12-3-2">12.3.2 When recursion repeats itself</a></li></ol></li>
+<li><a href="#s12-4">12.4 Searching</a><ol><li><a href="#s12-4-1">12.4.1 Linear search</a></li><li><a href="#s12-4-2">12.4.2 Binary search</a></li></ol></li>
+<li><a href="#s12-5">12.5 Sorting</a><ol><li><a href="#s12-5-1">12.5.1 Selection sort</a></li><li><a href="#s12-5-2">12.5.2 Insertion sort</a></li><li><a href="#s12-5-3">12.5.3 Merge sort</a></li></ol></li>
+<li><a href="#s12-6">12.6 How running time grows</a><ol><li><a href="#s12-6-1">12.6.1 Why count steps?</a></li><li><a href="#s12-6-2">12.6.2 Big O notation</a></li><li><a href="#s12-6-3">12.6.3 Reading the growth from the code</a></li></ol></li>
+<li><a href="#s12-7">12.7 A phone book</a></li>
+<li><a href="#s12-8">12.8 Summary</a></li>
+<li><a href="#s12-9">12.9 Test yourself</a></li>
+<li><a href="#s12-10">12.10 References</a></li></ol>
+</nav>
+
+<h2 id="s12-1"><span class="nt-num">12.1</span>Recursive functions</h2>
+<h3 id="s12-1-1"><span class="nt-num">12.1.1</span>A smaller copy of the same problem</h3>
+<p>A function may call any other function, and nothing forbids it to call itself. This is useful when a problem contains a smaller version of itself. Think of adding up a list of numbers. If somebody told you the total of everything after the first number, you would only need to add the first one.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> total(numbers):
+    <span class="kw">if</span> numbers == []:
+        <span class="kw">return</span> 0
+    <span class="kw">return</span> numbers[0] + total(numbers[1:])
+
+print(total([4, 7, 2]))
+print(total([]))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>13
+0</pre></div></div>
+<p>The slice <code>numbers[1:]</code> is the list without its first item, so each call gets a shorter list. In the end the list is empty, and the total of an empty list is simply 0.</p>
+<div class="nt-box nt-box--tanim"><span class="nt-box__title">Definition 12.1</span>
+<p>A function is <strong>recursive</strong> if it calls itself, directly or through another function. The <strong>base case</strong> is an input it can answer without a further call. In the <strong>recursive case</strong> it calls itself on something smaller.</p></div>
+<p>To write one, ask yourself two questions. For which input do I know the answer at once? And if I had the answer for a slightly smaller input, how would I finish the job? Here is the same recipe for factorials, where 5! means 5 × 4 × 3 × 2 × 1, or 5 × 4!:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> factorial(n):
+    <span class="kw">if</span> n == 0:
+        <span class="kw">return</span> 1
+    <span class="kw">return</span> n * factorial(n - 1)
+
+print(factorial(5))
+print(factorial(20))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>120
+2432902008176640000</pre></div></div>
+<p>It helps to trust the inner call. When you check this function, do not follow all the calls in your head. Assume that <code>factorial(n - 1)</code> is right, and check only that multiplying by <code>n</code> gives <code>n!</code>.</p>
+<h3 id="s12-1-2"><span class="nt-num">12.1.2</span>Never reaching the base case</h3>
+<p>What if the chain of calls has no end? Python allows only a limited number of calls inside one another. Beyond that it gives up with a <code>RecursionError</code>:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> countdown(n):
+    <span class="kw">if</span> n == 0:
+        <span class="kw">return</span> <span class="st">"Lift-off!"</span>
+    <span class="kw">return</span> countdown(n - 1)
+
+print(countdown(10))
+<span class="kw">try</span>:
+    print(countdown(2.5))
+<span class="kw">except</span> RecursionError <span class="kw">as</span> error:
+    print(<span class="st">"Error:"</span>, error)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>Lift-off!
+Error: maximum recursion depth exceeded</pre></div></div>
+<p>There is a base case, but this call jumps over it. The values run 2.5, 1.5, 0.5, −0.5 and never hit zero. Testing <code>n &lt;= 0</code> would be safer.</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
+<p>Forgetting <code>return</code> in front of the recursive call:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> first_digit(n):
+    <span class="kw">if</span> n &lt; 10:
+        <span class="kw">return</span> n
+    first_digit(n // 10)
+
+print(first_digit(7), first_digit(7384))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>7 None</pre></div></div>
+<p>For 7384 the innermost call does find 7, and hands it to the call above, which throws it away. A function that ends without <code>return</code> gives back <code>None</code>. The last line should be <code>return first_digit(n // 10)</code>.</p></div>
+
+<h2 id="s12-2"><span class="nt-num">12.2</span>The call stack</h2>
+<p>When a function calls another, it has to wait for the answer. Meanwhile Python must remember its local variables and the place where it stopped. It keeps one record for each waiting call and puts them on top of each other, like plates. This is the <strong>call stack</strong>. A new call goes on top, and when it finishes, its record is taken off again.</p>
+<p>We can make the stack visible by printing a line when a call begins and another when it ends, and moving each level a little to the right:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> total(numbers, indent=<span class="st">""</span>):
+    print(indent + <span class="st">f"total({numbers}) starts"</span>)
+    <span class="kw">if</span> numbers == []:
+        answer = 0
+    <span class="kw">else</span>:
+        answer = numbers[0] + total(numbers[1:], indent + <span class="st">"  "</span>)
+    print(indent + <span class="st">f"total({numbers}) = {answer}"</span>)
+    <span class="kw">return</span> answer
+
+total([4, 7, 2])</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>total([4, 7, 2]) starts
+  total([7, 2]) starts
+    total([2]) starts
+      total([]) starts
+      total([]) = 0
+    total([2]) = 2
+  total([7, 2]) = 9
+total([4, 7, 2]) = 13</pre></div></div>
+<p>During the first four lines nothing is added at all. The calls just pile up. Only when the empty list returns 0 can the call above it finish, and then the one above that. All the adding happens on the way back.</p>
+<div class="nt-tablewrap"><table class="nt-table"><caption>Table 12.1: The stack during <code>total([4, 7, 2])</code>. The newest call is on the right.</caption>
+<thead><tr><th scope="col">What happens</th><th scope="col">Waiting or running</th><th scope="col">Answer passed back</th></tr></thead><tbody>
+<tr><th scope="row">The first call starts</th><td>[4, 7, 2]</td><td></td></tr>
+<tr><th scope="row">The calls pile up</th><td>[4, 7, 2] · [7, 2] · [2] · []</td><td></td></tr>
+<tr><th scope="row">The base case ends</th><td>[4, 7, 2] · [7, 2] · [2]</td><td>0</td></tr>
+<tr><th scope="row">[2] ends</th><td>[4, 7, 2] · [7, 2]</td><td>2 + 0 = 2</td></tr>
+<tr><th scope="row">[7, 2] ends</th><td>[4, 7, 2]</td><td>7 + 2 = 9</td></tr>
+<tr><th scope="row">[4, 7, 2] ends</th><td>empty</td><td>4 + 9 = 13</td></tr>
+</tbody></table></div>
+<p>At the deepest point there are four variables called <code>numbers</code>, one in each record, and they do not disturb each other. This is just the rule about local names from Chapter 5, applied four times.</p>
+<p>All these records take memory, which is why there is a limit. In CPython it is normally 1000, and <code>sys.getrecursionlimit()</code> tells you the current value. So our <code>total</code> would fail on a list of 5000 numbers, where an ordinary loop has no trouble.</p>
+
+<h2 id="s12-3"><span class="nt-num">12.3</span>Where recursion helps</h2>
+<h3 id="s12-3-1"><span class="nt-num">12.3.1</span>Nested data</h3>
+<p>Imagine a parcel that contains some objects and some smaller boxes, and those boxes contain objects and boxes again. We write an object as its weight and a box as a list. How heavy is the parcel?</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> weigh(box):
+    kilos = 0
+    <span class="kw">for</span> item <span class="kw">in</span> box:
+        <span class="kw">if</span> isinstance(item, list):
+            kilos += weigh(item)
+        <span class="kw">else</span>:
+            kilos += item
+    <span class="kw">return</span> kilos
+
+parcel = [2, [3, 4], [1, [5]]]
+print(weigh(parcel), <span class="st">"kg"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>15 kg</pre></div></div>
+<p>One loop inside another would handle boxes inside the parcel, a third loop would handle boxes inside those, and you could never be sure you had enough. With recursion the depth does not matter. The base case is hidden here: in a box without boxes, no further call is made. Folders on a disk, comments with replies, and the tags of a web page have the same shape.</p>
+<h3 id="s12-3-2"><span class="nt-num">12.3.2</span>When recursion repeats itself</h3>
+<p>In the Fibonacci sequence, 0, 1, 1, 2, 3, 5, 8 and so on, each number is the sum of the two before it. The definition turns into code almost word for word. We record every call in a list so that we can count them:</p>
+<div class="py-kod"><pre class="nt-code"><code>calls = []
+
+<span class="kw">def</span> fib(n):
+    calls.append(n)
+    <span class="kw">if</span> n &lt; 2:
+        <span class="kw">return</span> n
+    <span class="kw">return</span> fib(n - 1) + fib(n - 2)
+
+print(fib(5), len(calls), calls.count(2))
+<span class="kw">for</span> n <span class="kw">in</span> [10, 15, 20]:
+    calls.clear()
+    print(n, fib(n), len(calls))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>5 15 3
+10 55 177
+15 610 1973
+20 6765 21891</pre></div></div>
+<p>Even <code>fib(5)</code> makes 15 calls and works out <code>fib(2)</code> three separate times. Add 5 to <code>n</code>, and the number of calls grows about eleven times. At that rate <code>fib(50)</code> would need some 40 billion calls.</p>
+<p>The remedy is to write down each answer the first time we find it:</p>
+<div class="py-kod"><pre class="nt-code"><code>known = {0: 0, 1: 1}
+
+<span class="kw">def</span> fib(n):
+    <span class="kw">if</span> n <span class="kw">not</span> <span class="kw">in</span> known:
+        known[n] = fib(n - 1) + fib(n - 2)
+    <span class="kw">return</span> known[n]
+
+print(fib(50))
+print(len(known))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>12586269025
+51</pre></div></div>
+<p>Now there are 51 entries, one for each number from 0 to 50, and the answer comes immediately. This trick is common enough to have a place in the standard library: put <code>@cache</code> from the module <code>functools</code> above a function, and Python keeps the answers for you.</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
+<p>Using recursion because it looks clever. We added up a list recursively in order to learn how it works, but a <code>for</code> loop or <code>sum</code> is shorter, faster and has no limit. Save recursion for nested data and for problems that split naturally into smaller ones.</p></div>
+
+<h2 id="s12-4"><span class="nt-num">12.4</span>Searching</h2>
+<h3 id="s12-4-1"><span class="nt-num">12.4.1</span>Linear search</h3>
+<p>You have a list of names and want to know where one of them is. The obvious method is to start at the front and look at every item until you find it. That is <strong>linear search</strong>. If we reach the end with empty hands, we return −1, a value that cannot be a normal answer here:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> linear_search(items, target):
+    <span class="kw">for</span> i <span class="kw">in</span> range(len(items)):
+        <span class="kw">if</span> items[i] == target:
+            <span class="kw">return</span> i
+    <span class="kw">return</span> -1
+
+names = [<span class="st">"Tom"</span>, <span class="st">"Emma"</span>, <span class="st">"Noah"</span>, <span class="st">"Alice"</span>]
+print(linear_search(names, <span class="st">"Noah"</span>))
+print(linear_search(names, <span class="st">"Zoe"</span>))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>2
+-1</pre></div></div>
+<p>Noah turns up at the third look. For Zoe we have to check all four names before we can say she is not there. With <code>n</code> items, the worst case is <code>n</code> comparisons. When you write <code>"Zoe" in names</code> or <code>names.index("Noah")</code>, Python does the same thing for you.</p>
+<h3 id="s12-4-2"><span class="nt-num">12.4.2</span>Binary search</h3>
+<p>Nobody reads a dictionary from the first page to find the word "music". You open it near the middle, see whether you are too early or too late, and forget about the other half. <strong>Binary search</strong> does this with a list, and like the dictionary, the list has to be in order.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> binary_search(items, target):
+    low, high = 0, len(items) - 1
+    <span class="kw">while</span> low &lt;= high:
+        mid = (low + high) // 2
+        print(<span class="st">"between"</span>, low, <span class="st">"and"</span>, high, <span class="st">"the middle is"</span>, items[mid])
+        <span class="kw">if</span> items[mid] == target:
+            <span class="kw">return</span> mid
+        <span class="kw">if</span> items[mid] &lt; target:
+            low = mid + 1
+        <span class="kw">else</span>:
+            high = mid - 1
+    <span class="kw">return</span> -1
+
+names = [<span class="st">"Alice"</span>, <span class="st">"Ben"</span>, <span class="st">"Clara"</span>, <span class="st">"Emma"</span>, <span class="st">"Grace"</span>, <span class="st">"Harry"</span>, <span class="st">"Lucy"</span>, <span class="st">"Noah"</span>, <span class="st">"Tom"</span>]
+print(binary_search(names, <span class="st">"Harry"</span>))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>between 0 and 8 the middle is Grace
+between 5 and 8 the middle is Lucy
+between 5 and 5 the middle is Harry
+5</pre></div></div>
+<p>Nine names, three looks. The variables <code>low</code> and <code>high</code> mark the part of the list that is still possible. If <code>low</code> ever becomes greater than <code>high</code>, nothing is left and the name is not in the list.</p>
+<p>How many looks can it take at most? Each one leaves half of the range or less, so we only have to count how often a number can be halved:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> most_steps(n):
+    steps = 0
+    <span class="kw">while</span> n &gt; 0:
+        n //= 2
+        steps += 1
+    <span class="kw">return</span> steps
+
+<span class="kw">for</span> n <span class="kw">in</span> [10, 100, 1000, 1_000_000]:
+    print(<span class="st">f"{n:&gt;9,} items: linear {n:&gt;9,}, binary {most_steps(n):&gt;3}"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>       10 items: linear        10, binary   4
+      100 items: linear       100, binary   7
+    1,000 items: linear     1,000, binary  10
+1,000,000 items: linear 1,000,000, binary  20</pre></div></div>
+<p>Twenty looks are enough for a million items. (The underscores in <code>1_000_000</code> are only there to help the reader; Python ignores them.)</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
+<p>Running a binary search on a list that is not sorted. There is no error message. You may just be told that a value is missing when it is there. In <code>[7, 3, 9, 1, 5]</code>, a search for 3 looks at 9, moves left, looks at 7, moves left again and gives up. The 3 was right next to it.</p></div>
+<p>The details are easy to get wrong. If you leave out the <code>+ 1</code> or <code>- 1</code>, the range may stop shrinking and the loop never ends. In your own programs you can rely on the module <code>bisect</code>: <code>bisect_left(items, x)</code> uses binary search to find the first place where <code>x</code> would fit in a sorted list.</p>
+
+<h2 id="s12-5"><span class="nt-num">12.5</span>Sorting</h2>
+<h3 id="s12-5-1"><span class="nt-num">12.5.1</span>Selection sort</h3>
+<p>Find the smallest item and put it first. Then find the smallest of the rest and put it second. Go on until nothing is left. That is <strong>selection sort</strong>, and it is probably how you would sort a few cards spread out on a table. The program prints the list after every round:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> selection_sort(a):
+    <span class="kw">for</span> i <span class="kw">in</span> range(len(a) - 1):
+        smallest = i
+        <span class="kw">for</span> j <span class="kw">in</span> range(i + 1, len(a)):
+            <span class="kw">if</span> a[j] &lt; a[smallest]:
+                smallest = j
+        a[i], a[smallest] = a[smallest], a[i]
+        print(a)
+
+selection_sort([64, 25, 12, 22, 11])</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>[11, 25, 12, 22, 64]
+[11, 12, 25, 22, 64]
+[11, 12, 22, 25, 64]
+[11, 12, 22, 25, 64]</pre></div></div>
+<p>After each round, one more item on the left is in its final place. In the last round 25 is already where it belongs, and nothing changes. The rounds need 4, 3, 2 and 1 comparisons, 10 altogether. For <code>n</code> items the sum is n(n − 1) / 2, and a list that is already sorted takes just as long as any other.</p>
+<h3 id="s12-5-2"><span class="nt-num">12.5.2</span>Insertion sort</h3>
+<p><strong>Insertion sort</strong> is what many people do with cards in their hand. The left part is always in order. Pick up the next card, move the larger ones to the right, and put it into the gap.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> insertion_sort(a):
+    <span class="kw">for</span> i <span class="kw">in</span> range(1, len(a)):
+        value = a[i]
+        j = i
+        <span class="kw">while</span> j &gt; 0 <span class="kw">and</span> a[j - 1] &gt; value:
+            a[j] = a[j - 1]
+            j -= 1
+        a[j] = value
+        print(a)
+
+insertion_sort([25, 64, 12, 22, 11])</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>[25, 64, 12, 22, 11]
+[12, 25, 64, 22, 11]
+[12, 22, 25, 64, 11]
+[11, 12, 22, 25, 64]</pre></div></div>
+<p>In the first round 64 is already in the right place, so one comparison settles it. This is the strength of the method: on a list that is nearly in order, most rounds end at once. A list in reverse order is the worst case. Then every item travels all the way to the front, and the number of comparisons is the same as in selection sort.</p>
+<h3 id="s12-5-3"><span class="nt-num">12.5.3</span>Merge sort</h3>
+<p>Suppose you have two piles of exam papers, each already in alphabetical order. Making one ordered pile is easy, because you only ever compare the two papers on top. <strong>Merge sort</strong> builds a whole sorting method on this idea. It splits the list in half, sorts each half by calling itself, and merges the two results. The base case is a list with one item or none.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> merge(a, b):
+    result = []
+    i = j = 0
+    <span class="kw">while</span> i &lt; len(a) <span class="kw">and</span> j &lt; len(b):
+        <span class="kw">if</span> a[i] &lt;= b[j]:
+            result.append(a[i])
+            i += 1
+        <span class="kw">else</span>:
+            result.append(b[j])
+            j += 1
+    <span class="kw">return</span> result + a[i:] + b[j:]
+
+<span class="kw">def</span> merge_sort(a):
+    <span class="kw">if</span> len(a) &lt;= 1:
+        <span class="kw">return</span> a
+    middle = len(a) // 2
+    <span class="kw">return</span> merge(merge_sort(a[:middle]), merge_sort(a[middle:]))
+
+print(merge([25, 64], [11, 12, 22]))
+print(merge_sort([64, 25, 12, 22, 11]))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>[11, 12, 22, 25, 64]
+[11, 12, 22, 25, 64]</pre></div></div>
+<p>When one pile runs out, the rest of the other can go on the end as it is. The two slices in the <code>return</code> line of <code>merge</code> do that. Unlike the first two functions, this one leaves the original list alone and returns a new one.</p>
+<p>Write these functions to understand them, and then use <code>sorted</code> or <code>list.sort</code> in real programs. Python's own method is called Timsort. It looks for stretches that are already in order, makes short ones longer with insertion sort, and merges them, so you now know both of its ingredients.</p>
+
+<h2 id="s12-6"><span class="nt-num">12.6</span>How running time grows</h2>
+<h3 id="s12-6-1"><span class="nt-num">12.6.1</span>Why count steps?</h3>
+<p>If you time a program twice, you get two different answers, and on another computer a third. The number of steps depends only on the algorithm and its input. The next program counts the comparisons made by our three sorting methods. The lists are shuffled, but <code>random.seed</code> makes sure that they are shuffled in the same way every time.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> random
+
+<span class="kw">def</span> selection(a):
+    count = 0
+    <span class="kw">for</span> i <span class="kw">in</span> range(len(a) - 1):
+        k = i
+        <span class="kw">for</span> j <span class="kw">in</span> range(i + 1, len(a)):
+            count += 1
+            <span class="kw">if</span> a[j] &lt; a[k]:
+                k = j
+        a[i], a[k] = a[k], a[i]
+    <span class="kw">return</span> count
+
+<span class="kw">def</span> insertion(a):
+    count = 0
+    <span class="kw">for</span> i <span class="kw">in</span> range(1, len(a)):
+        j = i
+        <span class="kw">while</span> j &gt; 0:
+            count += 1
+            <span class="kw">if</span> a[j - 1] &lt;= a[j]:
+                <span class="kw">break</span>
+            a[j - 1], a[j] = a[j], a[j - 1]
+            j -= 1
+    <span class="kw">return</span> count
+
+<span class="kw">def</span> merging(a):
+    <span class="kw">if</span> len(a) &lt;= 1:
+        <span class="kw">return</span> a, 0
+    middle = len(a) // 2
+    left, c1 = merging(a[:middle])
+    right, c2 = merging(a[middle:])
+    count, result, i, j = c1 + c2, [], 0, 0
+    <span class="kw">while</span> i &lt; len(left) <span class="kw">and</span> j &lt; len(right):
+        count += 1
+        <span class="kw">if</span> left[i] &lt;= right[j]:
+            result.append(left[i])
+            i += 1
+        <span class="kw">else</span>:
+            result.append(right[j])
+            j += 1
+    <span class="kw">return</span> result + left[i:] + right[j:], count
+
+random.seed(7)
+print(<span class="st">"   n selection insertion  merge"</span>)
+<span class="kw">for</span> n <span class="kw">in</span> [10, 100, 1000]:
+    a = random.sample(range(n), n)
+    print(<span class="st">f"{n:&gt;4} {selection(a[:]):&gt;9} {insertion(a[:]):&gt;9} {merging(a)[1]:&gt;6}"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>   n selection insertion  merge
+  10        45        29     23
+ 100      4950      2498    549
+1000    499500    244958   8723</pre></div></div>
+<p>Look down the columns. When the list becomes 10 times as long, selection sort does about 100 times as much work. Insertion sort needs roughly half as many comparisons on a shuffled list, but it climbs at the same rate. Merge sort is in a different class. For 1000 items it makes less than one fiftieth of the comparisons of selection sort.</p>
+<h3 id="s12-6-2"><span class="nt-num">12.6.2</span>Big O notation</h3>
+<div class="nt-box nt-box--tanim"><span class="nt-box__title">Definition 12.2</span>
+<p><strong>Big O notation</strong> gives an upper limit on how fast the number of steps grows as the input gets larger. Constant factors and smaller terms are left out, so an algorithm with n(n − 1) / 2 steps is <strong>O(n²)</strong>.</p></div>
+<div class="nt-tablewrap"><table class="nt-table"><caption>Table 12.2: Common kinds of growth, with rough numbers of steps.</caption>
+<thead><tr><th scope="col">Growth</th><th scope="col">Example</th><th scope="col">n = 10</th><th scope="col">n = 1000</th><th scope="col">n = 1,000,000</th></tr></thead><tbody>
+<tr><th scope="row">O(1)</th><td><code>items[i]</code></td><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">O(log n)</th><td>binary search</td><td>4</td><td>10</td><td>20</td></tr>
+<tr><th scope="row">O(n)</th><td>linear search</td><td>10</td><td>1000</td><td>1 million</td></tr>
+<tr><th scope="row">O(n log n)</th><td>merge sort</td><td>33</td><td>9966</td><td>20 million</td></tr>
+<tr><th scope="row">O(n²)</th><td>selection sort</td><td>100</td><td>1 million</td><td>1 trillion</td></tr>
+</tbody></table></div>
+<p>With ten items, nobody cares which row you are in. With a million, 20 million steps is a short wait, while a trillion steps in plain Python takes many hours or even days. A faster computer will not rescue you from the last row. A better algorithm will.</p>
+<h3 id="s12-6-3"><span class="nt-num">12.6.3</span>Reading the growth from the code</h3>
+<p>One loop over the list is O(n). A loop inside a loop is usually O(n²). A loop that halves what is left on every round is O(log n). The difficult part is noticing loops that are hidden inside other operations. Here we look for numbers that occur in both of two lists, with the hidden loop written out so that we can count:</p>
+<div class="py-kod"><pre class="nt-code"><code>a = list(range(0, 600, 2))
+b = list(range(0, 600, 3))
+
+steps = 0
+<span class="kw">for</span> x <span class="kw">in</span> a:
+    <span class="kw">for</span> y <span class="kw">in</span> b:              <span class="cm"># "x in b" would hide this loop</span>
+        steps += 1
+        <span class="kw">if</span> x == y:
+            <span class="kw">break</span>
+print(len(a), len(b), steps)
+
+quick = set(b)
+print(len([x <span class="kw">for</span> x <span class="kw">in</span> a <span class="kw">if</span> x <span class="kw">in</span> quick]))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>300 200 50000
+100</pre></div></div>
+<p>That is 50,000 comparisons for two rather short lists. With a set we ask only 300 questions, one for each number in <code>a</code>, and each takes O(1) steps on average. Chapter 8 explained how the hash value makes that possible. One extra line, <code>quick = set(b)</code>, is all it costs.</p>
+
+<h2 id="s12-7"><span class="nt-num">12.7</span>A phone book</h2>
+<p>Our last program keeps a small phone book in alphabetical order. Two ideas from this chapter do the work. New entries are put in place with one round of insertion sort, and because the book is always sorted, we can look names up with binary search.</p>
+<div class="nt-box nt-box--ornek"><span class="nt-box__title">Example 12.1: A sorted phone book</span>
+<div class="py-kod" data-girdi="Ben Zoe"><pre class="nt-code"><code><span class="kw">def</span> add(book, name, phone):
+    book.append((name, phone))
+    i = len(book) - 1
+    <span class="kw">while</span> i &gt; 0 <span class="kw">and</span> book[i - 1] &gt; book[i]:
+        book[i - 1], book[i] = book[i], book[i - 1]
+        i -= 1
+
+<span class="kw">def</span> find(book, name):
+    low, high, looks = 0, len(book) - 1, 0
+    <span class="kw">while</span> low &lt;= high:
+        looks += 1
+        mid = (low + high) // 2
+        <span class="kw">if</span> book[mid][0] == name:
+            <span class="kw">return</span> book[mid][1], looks
+        <span class="kw">if</span> book[mid][0] &lt; name:
+            low = mid + 1
+        <span class="kw">else</span>:
+            high = mid - 1
+    <span class="kw">return</span> <span class="kw">None</span>, looks
+
+book = []
+<span class="kw">for</span> entry <span class="kw">in</span> [<span class="st">"Tom 0160"</span>, <span class="st">"Emma 0142"</span>, <span class="st">"Noah 0119"</span>, <span class="st">"Alice 0101"</span>,
+              <span class="st">"Lucy 0188"</span>, <span class="st">"Harry 0135"</span>, <span class="st">"Ben 0177"</span>]:
+    add(book, *entry.split())
+print([name <span class="kw">for</span> name, phone <span class="kw">in</span> book])
+
+<span class="kw">for</span> name <span class="kw">in</span> input(<span class="st">"Look up: "</span>).split():
+    phone, looks = find(book, name)
+    print(<span class="st">f"{name}: {phone or 'not in the book'} ({looks} looks)"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>['Alice', 'Ben', 'Emma', 'Harry', 'Lucy', 'Noah', 'Tom']
+Look up: Ben Zoe
+Ben: 0177 (2 looks)
+Zoe: not in the book (3 looks)</pre></div></div>
+</div>
+<p>Each entry is a tuple. Python compares tuples by their first items, so the book is sorted by name. The star in <code>add(book, *entry.split())</code> unpacks the list that <code>split</code> returns, which turns its two items into two arguments. And <code>phone or 'not in the book'</code> gives the text on the right when <code>phone</code> is <code>None</code>.</p>
+<p>With seven names, no search needs more than three looks. With a thousand it would be ten. A dictionary could find a name in even fewer steps, and for plain lookups it is the better choice. The sorted list earns its place when order matters, for example when you want to print the book from A to Z or show all the names from H to N.</p>
+
+<h2 id="s12-8"><span class="nt-num">12.8</span>Summary</h2>
+<ul>
+<li>A recursive function calls itself on a smaller input. The base case answers without another call.</li>
+<li>Waiting calls are kept on the call stack. If there are too many, Python raises a <code>RecursionError</code>.</li>
+<li>Recursion suits nested data. When the same answers are needed again and again, store them.</li>
+<li>Linear search works on every list and takes up to n steps. Binary search needs a sorted list, and its steps grow like log n.</li>
+<li>Selection sort always makes n(n − 1) / 2 comparisons. Insertion sort is quick on nearly sorted lists but O(n²) in the worst case. Merge sort is O(n log n).</li>
+<li>Big O notation describes how the number of steps grows with the input.</li>
+<li>For everyday work, use <code>sorted</code>, <code>bisect</code>, sets and dictionaries.</li>
+</ul>
+
+<h2 id="s12-9"><span class="nt-num">12.9</span>Test yourself</h2>
+<ol class="nt-quiz"><li><p>Write a recursive function that adds up the digits of a whole number. For 7384 it should return 22.</p><details><summary>Answer</summary><div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> digit_sum(n):
+    <span class="kw">if</span> n &lt; 10:
+        <span class="kw">return</span> n
+    <span class="kw">return</span> n % 10 + digit_sum(n // 10)
+
+print(digit_sum(7384))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>22</pre></div></div><p>A number with one digit is the base case. Otherwise <code>n % 10</code> is the last digit, and <code>n // 10</code> is the number without it.</p></details></li><li><p>What does this program print?</p><div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> show(n):
+    <span class="kw">if</span> n &gt; 0:
+        show(n - 1)
+        print(n, end=<span class="st">" "</span>)
+
+show(4)</code></pre></div><details><summary>Answer</summary><p>It prints <code>1 2 3 4</code>. The <code>print</code> comes after the recursive call, so each number has to wait until all the smaller ones are printed. If you swap the two lines, you get <code>4 3 2 1</code>.</p></details></li><li><p>What is the largest number of steps a binary search can take in a sorted list of 5000 items?</p><details><summary>Answer</summary><p>Thirteen. Halve 5000 again and again and you get 2500, 1250, 625, 312, 156, 78, 39, 19, 9, 4, 2, 1, 0, which is 13 halvings. Another way to see it: 2<sup>12</sup> = 4096 is too small and 2<sup>13</sup> = 8192 is large enough.</p></details></li><li><p>A list of 100 items is already sorted. How many comparisons do selection sort and insertion sort make?</p><details><summary>Answer</summary><p>Selection sort does not notice that the list is in order and makes 100 × 99 / 2 = 4950 comparisons. Insertion sort compares each item once with its neighbour on the left and is finished after 99.</p></details></li><li><p>This function checks whether a list contains the same value twice. How does its running time grow, and how could you improve it?</p><div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> has_double(items):
+    <span class="kw">for</span> i <span class="kw">in</span> range(len(items)):
+        <span class="kw">for</span> j <span class="kw">in</span> range(i + 1, len(items)):
+            <span class="kw">if</span> items[i] == items[j]:
+                <span class="kw">return</span> <span class="kw">True</span>
+    <span class="kw">return</span> <span class="kw">False</span></code></pre></div><details><summary>Answer</summary><p>There is a loop inside a loop, so the worst case is O(n²). A set keeps each value only once. If the set is shorter than the list, something was repeated, and building the set takes O(n) steps on average:</p><div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> has_double(items):
+    <span class="kw">return</span> len(set(items)) &lt; len(items)
+
+print(has_double([4, 7, 4]), has_double([4, 7, 2]))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>True False</pre></div></div></details></li></ol>
+
+<h2 id="s12-10"><span class="nt-num">12.10</span>References</h2>
+<ol class="nt-refs"><li>Python Software Foundation, <em>Sorting Techniques</em>, <a href="https://docs.python.org/3/howto/sorting.html">docs.python.org/3/howto/sorting.html</a>.</li><li>Python Software Foundation, <em>bisect — Array bisection algorithm</em>, <a href="https://docs.python.org/3/library/bisect.html">docs.python.org/3/library/bisect.html</a>.</li><li>Python Software Foundation, <em>The Python Tutorial</em>, "Defining Functions", <a href="https://docs.python.org/3/tutorial/controlflow.html">docs.python.org/3/tutorial/controlflow.html</a>.</li><li>A. B. Downey, <em>Think Python</em>, 3rd ed., O'Reilly, 2024.</li><li>E. Matthes, <em>Python Crash Course</em>, 3rd ed., No Starch Press, 2023.</li></ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_12_Recursion_and_Algorithms.html">Slides</a> · <a href="../slides/Chapter_12_Recursion_and_Algorithms_Study_Questions.html">Study questions</a> · © Sercan Külcü. All rights reserved.</p>
+</article>
+
+<script src="../slides/deck/not.js"></script>
+<script src="../slides/deck/calistir.js"></script>

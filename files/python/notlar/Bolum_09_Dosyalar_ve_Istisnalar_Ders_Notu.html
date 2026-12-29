@@ -1,0 +1,412 @@
+---
+layout: without-sidebar
+title: "Bölüm 9: Dosyalar ve İstisnalar — Ders Notu"
+permalink: /files/python/notlar/Bolum_09_Dosyalar_ve_Istisnalar_Ders_Notu.html
+excerpt: "Python ile Programlama dersi Bölüm 9 ders notu: dosya kipleri, with, satır satır okuma, CSV, istisnalar, else, finally ve raise; çalıştırılabilen örnekler."
+lang: tr
+seo_title: "Bölüm 9: Dosyalar ve İstisnalar · Python ile Programlama Ders Notu"
+og_image: https://sercankulcu.github.io/images/og/programming-with-python.jpg
+hreflang:
+  tr: /files/python/notlar/Bolum_09_Dosyalar_ve_Istisnalar_Ders_Notu.html
+  en: /files/python/notes/Chapter_09_Files_and_Exceptions_Lecture_Notes.html
+resource: "Lecture notes"
+course:
+  name: "Python ile Programlama"
+  url: "/teaching/programming-with-python/?lang=tr"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+<link rel="stylesheet" href="../notlar/notlar.css">
+<link rel="stylesheet" href="../slides/deck/python.css">
+
+<article class="ds-notes" id="ds-notes" lang="tr">
+<header class="nt-head">
+  <p class="nt-kicker">Python ile Programlama · Ders Notu</p>
+  <h1>Bölüm 9: Dosyalar ve İstisnalar</h1>
+  <p class="nt-lead">Program kapandığında değişkenlerdeki değerler kaybolur. Verinin kalıcı olması için dosyaya yazılması, sonraki çalışmada da oradan okunması gerekir. Bu bölümün ilk yarısında metin ve CSV dosyalarıyla çalışma anlatılır. Dosya bulunmayabilir, içindeki bir satır bozuk olabilir ya da kullanıcı sayı yerine metin yazabilir. İkinci yarıda böyle durumlarda programın durmadan devam etmesini sağlayan istisna yakalama konusu işlenir. Bu sayfadaki örnekler dosyalarını tarayıcının belleğinde oluşturur; bilgisayardaki dosyalara dokunmaz.</p>
+  <ul class="nt-links" aria-label="İlgili bağlantılar"><li><a href="../sunumlar/Bolum_09_Dosyalar_ve_Istisnalar.html">Sunum</a></li><li><a href="../sunumlar/Bolum_09_Dosyalar_ve_Istisnalar_Calisma_Sorulari.html">Çalışma soruları</a></li></ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Öğrenme çıktıları</h2>
+  <dl><dt>Metin dosyaları</dt><dd><code>with</code> ve <code>open</code> ile dosya açmak, uygun kipi seçmek, dosyayı satır satır okumak.</dd><dt>CSV dosyaları</dt><dd>Tablo biçimindeki veriyi <code>csv</code> modülüyle okumak ve yazmak.</dd><dt>Hata yakalama</dt><dd>Beklenen istisnaları <code>try</code>, <code>except</code>, <code>else</code> ve <code>finally</code> ile ele almak.</dd><dt>Hata verme</dt><dd>Geçersiz veriyi <code>raise</code> ile bildirmek ve istisnanın çağıran koda nasıl geçtiğini açıklamak.</dd></dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">İçindekiler</h2>
+  <ol><li><a href="#s9-1">9.1 Dosyaya yazma</a><ol><li><a href="#s9-1-1">9.1.1 open ve with</a></li><li><a href="#s9-1-2">9.1.2 Kipler</a></li></ol></li>
+<li><a href="#s9-2">9.2 Dosyadan okuma</a><ol><li><a href="#s9-2-1">9.2.1 Satır satır okuma</a></li><li><a href="#s9-2-2">9.2.2 İçeriğin tamamını alma</a></li><li><a href="#s9-2-3">9.2.3 Karakter kodlaması</a></li><li><a href="#s9-2-4">9.2.4 Dosya yolu</a></li></ol></li>
+<li><a href="#s9-3">9.3 CSV dosyaları</a><ol><li><a href="#s9-3-1">9.3.1 CSV biçimi</a></li><li><a href="#s9-3-2">9.3.2 Yazma ve okuma</a></li><li><a href="#s9-3-3">9.3.3 Sütun adıyla okuma</a></li></ol></li>
+<li><a href="#s9-4">9.4 Hata yakalama</a><ol><li><a href="#s9-4-1">9.4.1 try ve except</a></li><li><a href="#s9-4-2">9.4.2 Hata türleri</a></li><li><a href="#s9-4-3">9.4.3 else ve finally</a></li><li><a href="#s9-4-4">9.4.4 Dosya hataları</a></li></ol></li>
+<li><a href="#s9-5">9.5 Hata verme ve doğru yakalama</a><ol><li><a href="#s9-5-1">9.5.1 raise</a></li><li><a href="#s9-5-2">9.5.2 İstisnanın ilerleyişi</a></li><li><a href="#s9-5-3">9.5.3 Önceden denetlemek ya da yakalamak</a></li><li><a href="#s9-5-4">9.5.4 Yakalamanın sınırları</a></li></ol></li>
+<li><a href="#s9-6">9.6 Uygulama: harcama dosyası</a></li>
+<li><a href="#s9-7">9.7 Özet</a></li>
+<li><a href="#s9-8">9.8 Kendini dene</a></li>
+<li><a href="#s9-9">9.9 Kaynaklar</a></li></ol>
+</nav>
+
+<h2 id="s9-1"><span class="nt-num">9.1</span>Dosyaya yazma</h2>
+<h3 id="s9-1-1"><span class="nt-num">9.1.1</span>open ve with</h3>
+<p>Dosyayla çalışma üç adımdan oluşur: dosya açılır, okunur ya da yazılır, sonra kapatılır. <code>open</code> fonksiyonu dosyayı açar ve bir <strong>dosya nesnesi</strong> döndürür. İşlemler bu nesnenin metotlarıyla yapılır.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">with</span> open(<span class="st">"gunluk.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    dosya.write(<span class="st">"Pazartesi: 5 km\n"</span>)
+    dosya.write(<span class="st">"Salı: 3 km\n"</span>)
+print(<span class="st">"Dosya kapandı mı?"</span>, dosya.closed)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>Dosya kapandı mı? True</pre></div></div>
+<p>İlk argüman dosyanın adı, ikincisi açma kipidir. <code>"w"</code> yazma kipini gösterir. <code>as dosya</code> kısmı dosya nesnesine bir ad verir. <code>write</code> yalnız kendisine verilen metni yazar; <code>print</code> gibi satır sonu eklemez. Yazılacak değer dizgi olmalıdır, sayılar <code>str()</code> ya da f-dizgisiyle metne çevrilir.</p>
+<p>Kapatma işini <code>with</code> yapar. Blok bittiğinde ya da blokta bir hata oluştuğunda dosya kapatılır. Bu önemlidir, çünkü yazılanlar hız için önce bellekte biriktirilir ve dosyaya sonra aktarılır. Kapatılmayan bir dosyada son satırlar eksik kalabilir.</p>
+<p>Bloğun içinde hata çıksa bile dosyanın kapandığı aşağıdaki denemede görülür. Hatanın programı durdurmaması için kullanılan <code>try</code> ve <code>except</code> bu bölümün ikinci yarısında açıklanır:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">try</span>:
+    <span class="kw">with</span> open(<span class="st">"deneme.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+        dosya.write(<span class="st">"ilk satır\n"</span>)
+        sayi = int(<span class="st">"on"</span>)
+<span class="kw">except</span> ValueError:
+    print(<span class="st">"Hata oluştu, dosya kapalı:"</span>, dosya.closed)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>Hata oluştu, dosya kapalı: True</pre></div></div>
+<div class="nt-box nt-box--tanim"><span class="nt-box__title">Tanım 9.1</span>
+<p><strong>with</strong> deyimi, kullanımdan sonra bırakılması gereken bir kaynağı blok süresince açık tutar ve bloktan nasıl çıkılırsa çıkılsın bırakılmasını sağlar. Dosyalarda bırakma, dosyanın kapatılmasıdır.</p></div>
+<h3 id="s9-1-2"><span class="nt-num">9.1.2</span>Kipler</h3>
+<div class="nt-tablewrap"><table class="nt-table"><caption>Tablo 9.1: Metin dosyalarında açma kipleri.</caption>
+<thead><tr><th scope="col">Kip</th><th scope="col">İşlem</th><th scope="col">Dosya varsa</th><th scope="col">Dosya yoksa</th></tr></thead><tbody>
+<tr><th scope="row"><code>"r"</code></th><td>Okuma (varsayılan)</td><td>Baştan okunur</td><td><code>FileNotFoundError</code></td></tr>
+<tr><th scope="row"><code>"w"</code></th><td>Yazma</td><td>İçeriği silinir</td><td>Oluşturulur</td></tr>
+<tr><th scope="row"><code>"a"</code></th><td>Sona ekleme</td><td>İçeriği korunur</td><td>Oluşturulur</td></tr>
+<tr><th scope="row"><code>"x"</code></th><td>Yeni dosya yazma</td><td><code>FileExistsError</code></td><td>Oluşturulur</td></tr>
+</tbody></table></div>
+<p>Aşağıdaki program aynı dosyayı önce yazma, sonra ekleme kipinde açar. <code>print</code> fonksiyonunun <code>file</code> argümanı çıktıyı ekran yerine dosyaya yönlendirir ve satır sonunu da ekler:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">with</span> open(<span class="st">"liste.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    print(<span class="st">"ekmek"</span>, file=dosya)
+<span class="kw">with</span> open(<span class="st">"liste.txt"</span>, <span class="st">"a"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    print(<span class="st">"süt"</span>, 2, <span class="st">"litre"</span>, file=dosya)
+<span class="kw">with</span> open(<span class="st">"liste.txt"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    print(dosya.read())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>ekmek
+süt 2 litre</pre></div></div>
+<p>İkinci satırdaki <code>"a"</code> yerine <code>"w"</code> yazılsaydı dosyada yalnız süt satırı kalırdı. Resim, ses ve sıkıştırılmış dosya gibi metin olmayan içerikte kipe <code>b</code> eklenir (<code>"rb"</code>, <code>"wb"</code>); bu durumda dizgi yerine baytlarla çalışılır.</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
+<p>Var olan bir dosyaya ekleme yapmak isterken <code>"w"</code> kipini kullanmak. Dosya açıldığı anda boşalır ve eski içerik geri alınamaz. Üzerine yazılması istenmeyen dosyalarda <code>"x"</code> kipi güvenlidir; dosya zaten varsa hata verir.</p></div>
+
+<h2 id="s9-2"><span class="nt-num">9.2</span>Dosyadan okuma</h2>
+<h3 id="s9-2-1"><span class="nt-num">9.2.1</span>Satır satır okuma</h3>
+<p>Dosya nesnesi bir <code>for</code> döngüsüne verildiğinde her adımda bir satır üretir. Satırın sonundaki <code>\n</code> karakteri de dizginin parçasıdır. <code>repr</code>, dizgiyi tırnakları ve özel karakterleriyle birlikte gösterdiği için bu durum aşağıda görülebilir:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">with</span> open(<span class="st">"iller.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    dosya.write(<span class="st">"Giresun\nOrdu\nTrabzon\n"</span>)
+
+<span class="kw">with</span> open(<span class="st">"iller.txt"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    <span class="kw">for</span> satir <span class="kw">in</span> dosya:
+        print(repr(satir), <span class="st">"-&gt;"</span>, satir.strip())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>'Giresun\n' -&gt; Giresun
+'Ordu\n' -&gt; Ordu
+'Trabzon\n' -&gt; Trabzon</pre></div></div>
+<p><code>strip()</code> baştaki ve sondaki bütün boşlukları atar. Baştaki boşluklar anlamlıysa <code>rstrip("\n")</code> yazılır. Döngü bir anda yalnız bir satırla ilgilendiği için bellekten büyük dosyalar da bu yolla işlenebilir.</p>
+<h3 id="s9-2-2"><span class="nt-num">9.2.2</span>İçeriğin tamamını alma</h3>
+<p>Küçük dosyalarda <code>read()</code> bütün içeriği tek dizgi olarak verir. <code>splitlines()</code> bu dizgiyi satır sonları olmadan listeye ayırır.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">with</span> open(<span class="st">"puan.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    dosya.write(<span class="st">"70\n85\n40\n"</span>)
+
+<span class="kw">with</span> open(<span class="st">"puan.txt"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    puanlar = [int(s) <span class="kw">for</span> s <span class="kw">in</span> dosya.read().splitlines()]
+    kalan = dosya.read()
+print(puanlar, sum(puanlar))
+print(repr(kalan))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>[70, 85, 40] 195
+''</pre></div></div>
+<p>İkinci <code>read()</code> boş dizgi vermiştir. Dosya nesnesi en son nerede kalındığını tutar ve okuma hep ileriye doğru gider. İçerik yeniden gerekiyorsa bir değişkende saklanmalı ya da dosya yeniden açılmalıdır.</p>
+<h3 id="s9-2-3"><span class="nt-num">9.2.3</span>Karakter kodlaması</h3>
+<p>Dosyada harfler değil baytlar bulunur. Hangi baytın hangi harfe karşılık geldiğini <strong>karakter kodlaması</strong> belirler. Bir dosya yazıldığı kodlamayla okunmazsa Türkçe harfler bozulur:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">with</span> open(<span class="st">"icecek.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    dosya.write(<span class="st">"çay"</span>)
+<span class="kw">with</span> open(<span class="st">"icecek.txt"</span>, encoding=<span class="st">"latin-1"</span>) <span class="kw">as</span> dosya:
+    print(dosya.read())
+<span class="kw">with</span> open(<span class="st">"icecek.txt"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    print(dosya.read())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>Ã§ay
+çay</pre></div></div>
+<p><code>encoding</code> yazılmadığında kullanılan kodlama bilgisayarın ayarlarına bağlı olabilir. Programın her yerde aynı davranması için <code>encoding="utf-8"</code> açıkça belirtilir.</p>
+<h3 id="s9-2-4"><span class="nt-num">9.2.4</span>Dosya yolu</h3>
+<p>Yalnız dosya adı verildiğinde dosya <strong>çalışma klasöründe</strong>, yani programın başlatıldığı klasörde aranır. Bu klasör <code>.py</code> dosyasının bulunduğu yer olmayabilir; var olduğu bilinen bir dosyanın bulunamamasının en yaygın nedeni budur. Başka bir klasördeki dosya için yol yazılır: <code>"veri/iller.txt"</code>. Eğik çizgi Windows'ta da çalışır.</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
+<p>Windows yolunu <code>"C:\veri\notlar.txt"</code> biçiminde yazmak. Dizgi içindeki <code>\n</code> yeni satır karakteri sayılır ve yol bozulur. <code>"C:/veri/notlar.txt"</code> yazımında bu sorun yoktur.</p></div>
+
+<h2 id="s9-3"><span class="nt-num">9.3</span>CSV dosyaları</h2>
+<h3 id="s9-3-1"><span class="nt-num">9.3.1</span>CSV biçimi</h3>
+<p>Tablo biçimindeki verinin düz metin olarak saklanmasında en yaygın biçim <strong>CSV</strong>'dir (<span lang="en">comma-separated values</span>). Her satır bir kayıttır, sütunlar virgülle ayrılır ve ilk satırda çoğunlukla sütun adları bulunur. Hesap tablosu programları tablolarını CSV olarak kaydedebilir.</p>
+<p>Böyle bir satırı <code>split(",")</code> ile bölmek ilk bakışta yeterli görünür. Değerin kendisinde virgül varsa sonuç yanlış olur. CSV biçiminde bu değerler tırnağa alınır ve standart kütüphanedeki <code>csv</code> modülü tırnakları dikkate alır. <code>import csv</code> satırı bu modülü programa dâhil eder; modüller Bölüm 10'da ayrıntılı anlatılır.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> csv
+satir = <span class="st">'"Kaya, Deniz",55,65'</span>
+print(satir.split(<span class="st">","</span>))
+print(next(csv.reader([satir])))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>['"Kaya', ' Deniz"', '55', '65']
+['Kaya, Deniz', '55', '65']</pre></div></div>
+<p><code>csv.reader</code> satırlardan oluşan bir liste ya da bir dosya alır ve satırları tek tek üretir; <code>next</code> bunlardan ilkini ister.</p>
+<h3 id="s9-3-2"><span class="nt-num">9.3.2</span>Yazma ve okuma</h3>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> csv
+kayitlar = [[<span class="st">"ad"</span>, <span class="st">"vize"</span>, <span class="st">"final"</span>], [<span class="st">"Zeynep"</span>, 80, 90], [<span class="st">"Kaya, Deniz"</span>, 55, 65]]
+<span class="kw">with</span> open(<span class="st">"notlar.csv"</span>, <span class="st">"w"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    yazici = csv.writer(dosya)
+    <span class="kw">for</span> kayit <span class="kw">in</span> kayitlar:
+        yazici.writerow(kayit)
+
+<span class="kw">with</span> open(<span class="st">"notlar.csv"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    <span class="kw">for</span> satir <span class="kw">in</span> csv.reader(dosya):
+        print(satir)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>['ad', 'vize', 'final']
+['Zeynep', '80', '90']
+['Kaya, Deniz', '55', '65']</pre></div></div>
+<p><code>writerow</code> bir listeyi satıra dönüştürür ve gerekli yerlere tırnak ekler. Okumada her satır liste olarak gelir. 80 sayı olarak yazılmıştı, <code>'80'</code> dizgisi olarak geri geldi; CSV dosyasında tip bilgisi tutulmaz, dönüşümü program yapar.</p>
+<p><code>newline=""</code> argümanı satır sonlarının yönetimini <code>csv</code> modülüne bırakır. Yazılmazsa Windows'ta oluşturulan dosyada kayıtların arasına boş satırlar girer.</p>
+<h3 id="s9-3-3"><span class="nt-num">9.3.3</span>Sütun adıyla okuma</h3>
+<p><code>DictReader</code> ilk satırı başlık sayar ve her kaydı, anahtarları sütun adları olan bir sözlük olarak verir. Böylece kodda <code>satir[2]</code> yerine <code>kayit["final"]</code> yazılır ve sütunların sırası değişse de program doğru çalışır.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> csv
+<span class="kw">with</span> open(<span class="st">"notlar.csv"</span>, <span class="st">"w"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    dosya.write(<span class="st">"ad,vize,final\nZeynep,80,90\nMert,70,60\n"</span>)
+
+<span class="kw">with</span> open(<span class="st">"notlar.csv"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    <span class="kw">for</span> kayit <span class="kw">in</span> csv.DictReader(dosya):
+        ort = int(kayit[<span class="st">"vize"</span>]) * 0.4 + int(kayit[<span class="st">"final"</span>]) * 0.6
+        print(kayit[<span class="st">"ad"</span>], <span class="st">f"{ort:.1f}"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>Zeynep 86.0
+Mert 64.0</pre></div></div>
+<p>Türkçe ayarlı Excel, virgül ondalık ayracı olduğu için CSV dosyalarında sütunları çoğunlukla noktalı virgülle ayırır. Bu dosyalar <code>csv.reader(dosya, delimiter=";")</code> ile okunur. Sayılar da <code>45,5</code> biçimindeyse <code>float</code> öncesinde virgül noktaya çevrilmelidir: <code>float(metin.replace(",", "."))</code>.</p>
+
+<h2 id="s9-4"><span class="nt-num">9.4</span>Hata yakalama</h2>
+<h3 id="s9-4-1"><span class="nt-num">9.4.1</span>try ve except</h3>
+<div class="nt-box nt-box--tanim"><span class="nt-box__title">Tanım 9.2</span>
+<p><strong>İstisna</strong> (<span lang="en">exception</span>), program çalışırken ortaya çıkan ve olağan akışı kesen durumdur. Yakalanmayan istisna programı sona erdirir ve hata iletisi yazılır.</p></div>
+<p>Kullanıcıdan sayı isteyen bir program, metin yazıldığında <code>ValueError</code> ile durur. Oysa yapılması gereken, soruyu yinelemektir. Hata verebilecek satır <code>try</code> bloğuna, hata oluştuğunda yapılacak iş <code>except</code> bloğuna yazılır:</p>
+<div class="py-kod" data-girdi="yirmi&#10;20"><pre class="nt-code"><code><span class="kw">while</span> <span class="kw">True</span>:
+    <span class="kw">try</span>:
+        yas = int(input(<span class="st">"Yaş: "</span>))
+        <span class="kw">break</span>
+    <span class="kw">except</span> ValueError:
+        print(<span class="st">"Tam sayı bekleniyor."</span>)
+print(<span class="st">"Gelecek yıl:"</span>, yas + 1)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>Yaş: yirmi
+Tam sayı bekleniyor.
+Yaş: 20
+Gelecek yıl: 21</pre></div></div>
+<p>İlk yanıtta <code>int</code> hata verir. <code>try</code> bloğunun kalanı atlanır, bu yüzden <code>break</code> çalışmaz ve döngü yeniden sorar. İkinci yanıtta hata oluşmaz; <code>except</code> bloğu atlanır, <code>break</code> döngüyü bitirir.</p>
+<h3 id="s9-4-2"><span class="nt-num">9.4.2</span>Hata türleri</h3>
+<p>Bir <code>try</code> bloğunun ardına birden çok <code>except</code> yazılabilir. Yukarıdan aşağıya bakılır ve ilk uyan blok çalışır. <code>as</code> ile hata nesnesine ad verilir; bu nesne yazdırıldığında hatanın açıklaması görünür.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> bol(a, b):
+    <span class="kw">try</span>:
+        <span class="kw">return</span> float(a) / float(b)
+    <span class="kw">except</span> ValueError <span class="kw">as</span> hata:
+        print(<span class="st">"Sayı değil:"</span>, hata)
+    <span class="kw">except</span> ZeroDivisionError:
+        print(<span class="st">"Bölen sıfır olamaz"</span>)
+
+print(bol(<span class="st">"9"</span>, <span class="st">"2"</span>))
+print(bol(<span class="st">"9"</span>, <span class="st">"iki"</span>))
+print(bol(<span class="st">"9"</span>, <span class="st">"0"</span>))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>4.5
+Sayı değil: could not convert string to float: 'iki'
+None
+Bölen sıfır olamaz
+None</pre></div></div>
+<p>Hata durumunda fonksiyon bir değer döndürmediğinden sonuç <code>None</code> olur. Farklı türlerde aynı iş yapılacaksa türler parantez içinde yazılır: <code>except (ValueError, ZeroDivisionError):</code>.</p>
+<div class="nt-tablewrap"><table class="nt-table"><caption>Tablo 9.2: Sık yakalanan istisnalar.</caption>
+<thead><tr><th scope="col">İstisna</th><th scope="col">Nedeni</th><th scope="col">Örnek</th></tr></thead><tbody>
+<tr><th scope="row"><code>ValueError</code></th><td>Tür uygun, değer uygun değil</td><td><code>int("on")</code></td></tr>
+<tr><th scope="row"><code>KeyError</code></th><td>Sözlükte anahtar yok</td><td><code>{}["a"]</code></td></tr>
+<tr><th scope="row"><code>IndexError</code></th><td>Dizin sınırın dışında</td><td><code>[1, 2][5]</code></td></tr>
+<tr><th scope="row"><code>ZeroDivisionError</code></th><td>Sıfıra bölme</td><td><code>10 / 0</code></td></tr>
+<tr><th scope="row"><code>FileNotFoundError</code></th><td>Dosya bulunamadı</td><td><code>open("yok.txt")</code></td></tr>
+<tr><th scope="row"><code>PermissionError</code></th><td>Dosyaya erişim izni yok</td><td>korunan bir dosyaya yazma</td></tr>
+</tbody></table></div>
+<h3 id="s9-4-3"><span class="nt-num">9.4.3</span>else ve finally</h3>
+<p><code>else</code> bloğu, <code>try</code> bloğu hatasız tamamlandığında çalışır. Böylece <code>try</code> içinde yalnız hata verebilecek satır kalır. <code>finally</code> bloğu hata oluşsa da oluşmasa da en sonda çalışır ve temizlik işleri için kullanılır.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">for</span> metin <span class="kw">in</span> [<span class="st">"42"</span>, <span class="st">"kırk"</span>]:
+    <span class="kw">try</span>:
+        n = int(metin)
+    <span class="kw">except</span> ValueError:
+        print(metin, <span class="st">"sayı değil"</span>)
+    <span class="kw">else</span>:
+        print(<span class="st">"okundu:"</span>, n)
+    <span class="kw">finally</span>:
+        print(<span class="st">"işlem bitti"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>okundu: 42
+işlem bitti
+kırk sayı değil
+işlem bitti</pre></div></div>
+<p>Dosyalarda <code>finally</code> yazmaya çoğunlukla gerek kalmaz, çünkü kapatma işini <code>with</code> üstlenir.</p>
+<h3 id="s9-4-4"><span class="nt-num">9.4.4</span>Dosya hataları</h3>
+<p>Okunacak dosya bulunamazsa <code>open</code> istisna verir. Köşeli ayraç içindeki hata numarası işletim sistemine göre değişebilir:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">with</span> open(<span class="st">"olmayan.txt"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    print(dosya.read())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>Traceback (most recent call last):
+  File "program.py", line 1, in &lt;module&gt;
+    with open("olmayan.txt", encoding="utf-8") as dosya:
+         ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'olmayan.txt'</pre></div></div>
+<p>Dosyanın bulunmaması olağan bir durumsa, örneğin program ilk kez çalışıyorsa, hata yakalanıp boş bir liste ile devam edilebilir:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> satirlari_oku(ad):
+    <span class="kw">try</span>:
+        <span class="kw">with</span> open(ad, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+            <span class="kw">return</span> dosya.read().splitlines()
+    <span class="kw">except</span> FileNotFoundError:
+        print(ad, <span class="st">"bulunamadı, boş liste ile başlanıyor"</span>)
+        <span class="kw">return</span> []
+
+gorevler = satirlari_oku(<span class="st">"olmayan.txt"</span>)
+print(gorevler)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>olmayan.txt bulunamadı, boş liste ile başlanıyor
+[]</pre></div></div>
+<p><code>FileNotFoundError</code> ve <code>PermissionError</code>, daha genel olan <code>OSError</code> türünün alt türleridir. <code>except OSError</code> bütün dosya hatalarını yakalar. Genel tür ile özel tür birlikte kullanılıyorsa özel olan üste yazılır, yoksa sıra ona hiç gelmez.</p>
+
+<h2 id="s9-5"><span class="nt-num">9.5</span>Hata verme ve doğru yakalama</h2>
+<h3 id="s9-5-1"><span class="nt-num">9.5.1</span>raise</h3>
+<p>Bir fonksiyon kendisine verilen değerle doğru bir sonuç üretemiyorsa bunu bildirmelidir. Ekrana ileti yazmak yetmez, çünkü çağıran kod iletiyi okuyamaz ve yanlış değerle devam eder. <code>raise</code> bir istisna oluşturur ve fonksiyonu o noktada bitirir:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> ortalama(notlar):
+    <span class="kw">if</span> <span class="kw">not</span> notlar:
+        <span class="kw">raise</span> ValueError(<span class="st">"not listesi boş"</span>)
+    <span class="kw">for</span> n <span class="kw">in</span> notlar:
+        <span class="kw">if</span> n &lt; 0 <span class="kw">or</span> n &gt; 100:
+            <span class="kw">raise</span> ValueError(<span class="st">f"geçersiz not: {n}"</span>)
+    <span class="kw">return</span> sum(notlar) / len(notlar)
+
+<span class="kw">for</span> liste <span class="kw">in</span> [[70, 90], [], [80, 850]]:
+    <span class="kw">try</span>:
+        print(ortalama(liste))
+    <span class="kw">except</span> ValueError <span class="kw">as</span> hata:
+        print(<span class="st">"Hata:"</span>, hata)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>80.0
+Hata: not listesi boş
+Hata: geçersiz not: 850</pre></div></div>
+<p>Uygun hazır tür çoğunlukla vardır: değer geçersizse <code>ValueError</code>, tür yanlışsa <code>TypeError</code> seçilir. İletide geçersiz değerin kendisinin de yazması hatanın bulunmasını kolaylaştırır.</p>
+<h3 id="s9-5-2"><span class="nt-num">9.5.2</span>İstisnanın ilerleyişi</h3>
+<p>Bir fonksiyonda oluşan istisna orada yakalanmazsa fonksiyon biter ve istisna, onu çağıran koda geçer. Orada da yakalanmazsa bir üst düzeye ilerler. Hiçbir düzeyde yakalanmayan istisna programı durdurur. Hata iletisinde alt alta görünen satırlar bu yoldur:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> kareye_cevir(metin):
+    <span class="kw">return</span> int(metin) ** 2
+
+<span class="kw">def</span> kareleri_topla(metinler):
+    <span class="kw">return</span> sum([kareye_cevir(m) <span class="kw">for</span> m <span class="kw">in</span> metinler])
+
+print(kareleri_topla([<span class="st">"3"</span>, <span class="st">"4"</span>]))
+print(kareleri_topla([<span class="st">"3"</span>, <span class="st">"x"</span>]))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>25
+Traceback (most recent call last):
+  File "program.py", line 8, in &lt;module&gt;
+    print(kareleri_topla(["3", "x"]))
+          ~~~~~~~~~~~~~~^^^^^^^^^^^^
+  File "program.py", line 5, in kareleri_topla
+    return sum([kareye_cevir(m) for m in metinler])
+                ~~~~~~~~~~~~^^^
+  File "program.py", line 2, in kareye_cevir
+    return int(metin) ** 2
+           ~~~^^^^^^^
+ValueError: invalid literal for int() with base 10: 'x'</pre></div></div>
+<p>Bu nedenle hata, oluştuğu yerde değil, ne yapılacağına karar verilebilen yerde yakalanır. <code>kareye_cevir</code> bozuk bir değerle karşılaşıldığında atlanacak mı, sorulacak mı bilemez; onu kullanan program bilir.</p>
+<h3 id="s9-5-3"><span class="nt-num">9.5.3</span>Önceden denetlemek ya da yakalamak</h3>
+<p>Aynı durum çoğu zaman iki yolla ele alınabilir. Sıfıra bölme, bölmeden önce <code>if b != 0:</code> ile önlenebilir ya da oluştuktan sonra yakalanabilir. Denetim basit ve kesinse <code>if</code> daha okunaklıdır. Bir metnin sayıya çevrilip çevrilemeyeceği ise kolayca denetlenemez: eksi işareti, ondalık nokta ve baştaki boşluklar ayrı ayrı düşünülmelidir. Bu durumda çevirmeyi deneyip hatayı yakalamak daha kısa ve güvenilirdir.</p>
+<p>Dosyalarda da yakalama yeğlenir. Dosyanın var olduğu denetlendikten sonra, açılmasından önce başka bir program onu silebilir. Denetim ile kullanım arasındaki bu boşluk, açma işlemi <code>try</code> içinde yapıldığında ortadan kalkar.</p>
+<h3 id="s9-5-4"><span class="nt-num">9.5.4</span>Yakalamanın sınırları</h3>
+<p>Türü belirtilmeyen <code>except:</code> her hatayı yakalar. Aşağıdaki programda değişken adı yanlış yazılmıştır, ama program fiyatın hatalı olduğunu söyler:</p>
+<div class="py-kod"><pre class="nt-code"><code>fiyat = <span class="st">"45"</span>
+<span class="kw">try</span>:
+    print(int(fiyta) * 2)
+<span class="kw">except</span>:
+    print(<span class="st">"fiyat hatalı"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>fiyat hatalı</pre></div></div>
+<p><code>except ValueError:</code> yazılsaydı <code>NameError</code> yakalanmaz, yanlış ad hata iletisinde görünürdü. Beklenmeyen bir hatanın programı durdurması, sonucun fark edilmeden yanlış çıkmasından iyidir.</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
+<p>Bütün programı tek bir <code>try</code> bloğuna almak ve <code>except: pass</code> yazmak. <code>pass</code> hiçbir şey yapmayan bir deyimdir; hata görünmez olur, ama nedeni yerinde durur. <code>try</code> bloğu kısa tutulur ve yalnız beklenen tür yakalanır.</p></div>
+
+<h2 id="s9-6"><span class="nt-num">9.6</span>Uygulama: harcama dosyası</h2>
+<div class="nt-box nt-box--ornek"><span class="nt-box__title">Örnek 9.1: Bozuk satırları atlayan toplam</span>
+<p>Bir CSV dosyasında harcamalar tutulur. Elle yazılan bu dosyada bazı satırlar hatalıdır. Program geçerli tutarları toplar ve atlanan satırları numarasıyla bildirir:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> csv
+<span class="kw">with</span> open(<span class="st">"harcama.csv"</span>, <span class="st">"w"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    dosya.write(<span class="st">"simit,15\nkitap,iki yüz\ndefter,45.5\nkalem\n"</span>)
+
+toplam = 0
+<span class="kw">with</span> open(<span class="st">"harcama.csv"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    <span class="kw">for</span> no, satir <span class="kw">in</span> enumerate(csv.reader(dosya), start=1):
+        <span class="kw">try</span>:
+            toplam += float(satir[1])
+        <span class="kw">except</span> ValueError:
+            print(<span class="st">f"Satır {no}: tutar sayı değil ({satir[1]})"</span>)
+        <span class="kw">except</span> IndexError:
+            print(<span class="st">f"Satır {no}: tutar yazılmamış"</span>)
+print(<span class="st">"Toplam:"</span>, toplam, <span class="st">"TL"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>Satır 2: tutar sayı değil (iki yüz)
+Satır 4: tutar yazılmamış
+Toplam: 60.5 TL</pre></div></div>
+<p><code>try</code> bloğu döngünün içindedir ve her satır için ayrı ayrı çalışır. Döngünün dışına alınsaydı ilk bozuk satırda okuma biter, <code>defter</code> toplama girmezdi. İki istisna türü, kullanıcıya iki farklı açıklama verilmesini sağlar.</p></div>
+<div class="nt-box nt-box--ornek"><span class="nt-box__title">Örnek 9.2: Türlere göre özet yazma</span>
+<p>Bu program harcamaları türlerine göre toplar (Bölüm 8'deki sayma kalıbı) ve özeti yeni bir CSV dosyasına yazar:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> csv
+<span class="kw">with</span> open(<span class="st">"harcama.csv"</span>, <span class="st">"w"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    dosya.write(<span class="st">"tur,tutar\nyemek,85\nulaşım,30\nyemek,60\nulaşım,30\n"</span>)
+
+toplamlar = {}
+<span class="kw">with</span> open(<span class="st">"harcama.csv"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    <span class="kw">for</span> kayit <span class="kw">in</span> csv.DictReader(dosya):
+        tur = kayit[<span class="st">"tur"</span>]
+        toplamlar[tur] = toplamlar.get(tur, 0) + float(kayit[<span class="st">"tutar"</span>])
+
+<span class="kw">with</span> open(<span class="st">"ozet.csv"</span>, <span class="st">"w"</span>, newline=<span class="st">""</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    yazici = csv.writer(dosya)
+    yazici.writerow([<span class="st">"tur"</span>, <span class="st">"toplam"</span>])
+    <span class="kw">for</span> tur, toplam <span class="kw">in</span> toplamlar.items():
+        yazici.writerow([tur, toplam])
+
+<span class="kw">with</span> open(<span class="st">"ozet.csv"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    print(dosya.read())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>tur,toplam
+yemek,145.0
+ulaşım,60.0</pre></div></div>
+<p>Kaynak dosya okunduktan sonra kapatılır, sonuç ayrı bir dosyaya yazılır. Okunan dosyanın üzerine yazmaktan kaçınmak, programda bir hata olduğunda asıl verinin yerinde kalmasını sağlar.</p></div>
+
+<h2 id="s9-7"><span class="nt-num">9.7</span>Özet</h2>
+<ul>
+<li><code>open</code> dosyayı açar, <code>with</code> bloğun sonunda kapatır. Kip yazılmazsa dosya okumak için açılır.</li>
+<li><code>"w"</code> var olan içeriği siler, <code>"a"</code> sona ekler. <code>write</code> satır sonu eklemez.</li>
+<li><code>for satir in dosya</code> satırları sırayla verir; her satırın sonunda <code>\n</code> bulunur.</li>
+<li>Metin dosyalarında <code>encoding="utf-8"</code> açıkça yazılır.</li>
+<li><code>csv.reader</code> satırları liste, <code>csv.DictReader</code> sözlük olarak verir. Değerler dizgidir.</li>
+<li><code>except</code> yalnız belirtilen türü yakalar. <code>else</code> hata oluşmadığında, <code>finally</code> her durumda çalışır.</li>
+<li><code>raise</code> geçersiz durumu bildirir. Yakalanmayan istisna, çağıran fonksiyonlara doğru ilerler.</li>
+</ul>
+
+<h2 id="s9-8"><span class="nt-num">9.8</span>Kendini dene</h2>
+<ol class="nt-quiz"><li><p>Aşağıdaki program bittiğinde dosyada ne bulunur?</p><div class="py-kod"><pre class="nt-code"><code><span class="kw">for</span> gun <span class="kw">in</span> [<span class="st">"Pzt"</span>, <span class="st">"Sal"</span>, <span class="st">"Çar"</span>]:
+    <span class="kw">with</span> open(<span class="st">"d.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+        dosya.write(gun)</code></pre></div><details><summary>Cevap</summary><p>Yalnız <code>Çar</code> bulunur. Dosya her adımda <code>"w"</code> kipiyle yeniden açıldığı için önceki içerik silinir. Üç günün de kalması için dosya döngüden önce bir kez açılır ya da <code>"a"</code> kipi kullanılır.</p></details></li><li><p>Bir metin dosyasındaki boş olmayan satırların sayısı nasıl bulunur?</p><details><summary>Cevap</summary><div class="py-kod"><pre class="nt-code"><code><span class="kw">with</span> open(<span class="st">"siir.txt"</span>, <span class="st">"w"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    dosya.write(<span class="st">"birinci\n\nikinci\n   \nüçüncü\n"</span>)
+
+sayi = 0
+<span class="kw">with</span> open(<span class="st">"siir.txt"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> dosya:
+    <span class="kw">for</span> satir <span class="kw">in</span> dosya:
+        <span class="kw">if</span> satir.strip():
+            sayi += 1
+print(sayi)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>3</pre></div></div><p>Boş görünen satırda en az <code>\n</code> bulunduğundan satırın kendisi boş dizgi değildir. <code>strip()</code> sonrasında kalan dizgi boşsa koşul yanlış sayılır.</p></details></li><li><p>Aşağıdaki programın çıktısı nedir?</p><div class="py-kod"><pre class="nt-code"><code><span class="kw">try</span>:
+    d = {<span class="st">"a"</span>: 1}
+    print(d[<span class="st">"a"</span>])
+    print(d[<span class="st">"b"</span>])
+    print(<span class="st">"bitti"</span>)
+<span class="kw">except</span> KeyError:
+    print(<span class="st">"anahtar yok"</span>)</code></pre></div><details><summary>Cevap</summary><p>Önce <code>1</code>, sonra <code>anahtar yok</code> yazılır. Hatadan önceki satırın çıktısı kalır; hatadan sonraki <code>print("bitti")</code> satırına gelinmez.</p></details></li><li><p>Yalnız 1 ile 12 arasındaki tam sayıları kabul eden, başka değerlerde istisna veren <code>ay_oku(metin)</code> fonksiyonu nasıl yazılır?</p><details><summary>Cevap</summary><div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> ay_oku(metin):
+    ay = int(metin)
+    <span class="kw">if</span> <span class="kw">not</span> 1 &lt;= ay &lt;= 12:
+        <span class="kw">raise</span> ValueError(<span class="st">f"ay 1-12 arasında olmalı: {ay}"</span>)
+    <span class="kw">return</span> ay
+
+<span class="kw">for</span> m <span class="kw">in</span> [<span class="st">"7"</span>, <span class="st">"13"</span>, <span class="st">"mayıs"</span>]:
+    <span class="kw">try</span>:
+        print(ay_oku(m))
+    <span class="kw">except</span> ValueError <span class="kw">as</span> hata:
+        print(<span class="st">"Hata:"</span>, hata)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>7
+Hata: ay 1-12 arasında olmalı: 13
+Hata: invalid literal for int() with base 10: 'mayıs'</pre></div></div><p><code>int</code> sayı olmayan metinde zaten <code>ValueError</code> verir. Aralık denetimi de aynı türü kullandığından çağıran kodda tek <code>except</code> yeterlidir.</p></details></li><li><p><code>except Exception:</code> bloğu <code>except ValueError:</code> bloğunun üstüne yazılırsa ne olur?</p><details><summary>Cevap</summary><p><code>Exception</code> neredeyse bütün hataların genel türüdür ve <code>ValueError</code> da ona dâhildir. Bloklara yukarıdan aşağıya bakıldığı için alttaki <code>except ValueError:</code> hiç çalışmaz. Özel türler üste, genel tür alta yazılır.</p></details></li></ol>
+
+<h2 id="s9-9"><span class="nt-num">9.9</span>Kaynaklar</h2>
+<ol class="nt-refs"><li>Python Software Foundation, <em>The Python Tutorial</em>, “Input and Output”, <a href="https://docs.python.org/3/tutorial/inputoutput.html">docs.python.org/3/tutorial/inputoutput.html</a>.</li><li>Python Software Foundation, <em>The Python Tutorial</em>, “Errors and Exceptions”, <a href="https://docs.python.org/3/tutorial/errors.html">docs.python.org/3/tutorial/errors.html</a>.</li><li>Python Software Foundation, <em>csv — CSV File Reading and Writing</em>, <a href="https://docs.python.org/3/library/csv.html">docs.python.org/3/library/csv.html</a>.</li><li>A. B. Downey, <em>Think Python</em>, 3. baskı, O'Reilly, 2024.</li><li>E. Matthes, <em>Python Crash Course</em>, 3. baskı, No Starch Press, 2023.</li></ol>
+
+<p class="nt-foot">İlgili sayfalar: <a href="../sunumlar/Bolum_09_Dosyalar_ve_Istisnalar.html">Sunum</a> · <a href="../sunumlar/Bolum_09_Dosyalar_ve_Istisnalar_Calisma_Sorulari.html">Çalışma soruları</a> · © Sercan Külcü. Tüm hakları saklıdır.</p>
+</article>
+
+<script src="../slides/deck/not.js"></script>
+<script src="../slides/deck/calistir.js"></script>

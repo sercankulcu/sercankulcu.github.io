@@ -1,0 +1,388 @@
+---
+layout: without-sidebar
+title: "Chapter 14: Data Analysis and Charts — Lecture Notes"
+permalink: /files/python/notes/Chapter_14_Data_Analysis_and_Charts_Lecture_Notes.html
+excerpt: "Lecture notes for Chapter 14 of Programming with Python: pandas tables, grouping, missing values and Matplotlib charts, with examples that run in your browser."
+lang: en
+seo_title: "Chapter 14: Data Analysis and Charts · Programming with Python Lecture Notes"
+og_image: https://sercankulcu.github.io/images/og/programming-with-python.jpg
+hreflang:
+  tr: /files/python/notlar/Bolum_14_Veri_Analizi_ve_Grafikler_Ders_Notu.html
+  en: /files/python/notes/Chapter_14_Data_Analysis_and_Charts_Lecture_Notes.html
+resource: "Lecture notes"
+course:
+  name: "Programming with Python"
+  url: "/teaching/programming-with-python/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+<link rel="stylesheet" href="../notlar/notlar.css">
+<link rel="stylesheet" href="../slides/deck/python.css">
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Programming with Python · Lecture Notes</p>
+  <h1>Chapter 14: Data Analysis and Charts</h1>
+  <p class="nt-lead">This last chapter puts the whole course to work. We take data from a file, look for problems, summarise it and draw a chart, which is what many people use Python for every day. The tables are handled by pandas and the charts by Matplotlib. At the end we follow one small data set from the raw file to an answer. Your browser has to download both libraries the first time you press Run, so give it a little longer than usual.</p>
+  <ul class="nt-links" aria-label="Related links"><li><a href="../slides/Chapter_14_Data_Analysis_and_Charts.html">Slides</a></li><li><a href="../slides/Chapter_14_Data_Analysis_and_Charts_Study_Questions.html">Study questions</a></li></ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl><dt>Reading a table</dt><dd>Load a CSV file into a DataFrame and check its size, its types and its missing values.</dd><dt>Selecting and grouping</dt><dd>Choose rows and columns, filter by a condition, and summarise by group with <code>groupby</code>.</dd><dt>Missing data</dt><dd>Find missing values and explain how dropping or filling them affects a result.</dd><dt>Charts</dt><dd>Pick a chart that suits the question and draw a readable one with Matplotlib.</dd></dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol><li><a href="#s14-1">14.1 Tables with pandas</a><ol><li><a href="#s14-1-1">14.1.1 DataFrame and Series</a></li><li><a href="#s14-1-2">14.1.2 Reading a CSV file</a></li><li><a href="#s14-1-3">14.1.3 The first five minutes</a></li></ol></li>
+<li><a href="#s14-2">14.2 Selecting, filtering and sorting</a><ol><li><a href="#s14-2-1">14.2.1 Columns</a></li><li><a href="#s14-2-2">14.2.2 Rows</a></li></ol></li>
+<li><a href="#s14-3">14.3 Grouping</a></li>
+<li><a href="#s14-4">14.4 Missing data</a></li>
+<li><a href="#s14-5">14.5 Charts with Matplotlib</a><ol><li><a href="#s14-5-1">14.5.1 A line chart</a></li><li><a href="#s14-5-2">14.5.2 Choosing a chart</a></li><li><a href="#s14-5-3">14.5.3 A scatter chart</a></li></ol></li>
+<li><a href="#s14-6">14.6 A small analysis from start to finish</a></li>
+<li><a href="#s14-7">14.7 Summary</a></li>
+<li><a href="#s14-8">14.8 Test yourself</a></li>
+<li><a href="#s14-9">14.9 References</a></li></ol>
+</nav>
+
+<h2 id="s14-1"><span class="nt-num">14.1</span>Tables with pandas</h2>
+<h3 id="s14-1-1"><span class="nt-num">14.1.1</span>DataFrame and Series</h3>
+<p>All the elements of a NumPy array have the same type. Real tables are not like that: one column holds names, another dates, a third prices. pandas was written for exactly this kind of data. Like Matplotlib, it does not come with Python, and you can install both with <code>pip install pandas matplotlib</code>.</p>
+<div class="nt-box nt-box--tanim"><span class="nt-box__title">Definition 14.1</span>
+<p>A <strong>DataFrame</strong> is a two-dimensional table whose columns have names. Each column is a <strong>Series</strong>. The labels of the rows are called the <strong>index</strong>.</p></div>
+<p>For a small table you can start from a dictionary. The keys become the column names, and the lists become the columns:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="st">"city"</span>: [<span class="st">"Leeds"</span>, <span class="st">"York"</span>, <span class="st">"Leeds"</span>, <span class="st">"Bath"</span>, <span class="st">"York"</span>],
+    <span class="st">"item"</span>: [<span class="st">"coffee"</span>, <span class="st">"scone"</span>, <span class="st">"tea"</span>, <span class="st">"scone"</span>, <span class="st">"tea"</span>],
+    <span class="st">"count"</span>: [12, 30, 25, 40, 10],
+    <span class="st">"price"</span>: [3.2, 2.5, 2.0, 2.4, 2.2],
+})
+print(df)
+print(df.shape)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>    city    item  count  price
+0  Leeds  coffee     12    3.2
+1   York   scone     30    2.5
+2  Leeds     tea     25    2.0
+3   Bath   scone     40    2.4
+4   York     tea     10    2.2
+(5, 4)</pre></div></div>
+<p>Look at the numbers from 0 to 4 on the left. They are not data. They are the index, which pandas makes for you if you do not supply one.</p>
+<h3 id="s14-1-2"><span class="nt-num">14.1.2</span>Reading a CSV file</h3>
+<p>In Chapter 9 we read CSV files line by line and converted the numbers ourselves. <code>read_csv</code> does all of that in one call: it takes the column names from the first line and recognises which columns are numbers. The program below first writes a small file, so that there is something to read.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+Path(<span class="st">"weather.csv"</span>).write_text(<span class="st">"""day,city,temp,rain
+Mon,Bergen,8,12.5
+Tue,Bergen,7,20.0
+Wed,Bergen,,6.1
+Mon,Oslo,3,0.0
+Tue,Oslo,1,2.4
+Wed,Oslo,5,0.0
+"""</span>, encoding=<span class="st">"utf8"</span>)
+
+df = pd.read_csv(<span class="st">"weather.csv"</span>)
+print(df.head(3))
+print(df.dtypes)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>   day    city  temp  rain
+0  Mon  Bergen   8.0  12.5
+1  Tue  Bergen   7.0  20.0
+2  Wed  Bergen   NaN   6.1
+day      object
+city     object
+temp    float64
+rain    float64
+dtype: object</pre></div></div>
+<p>Nobody measured the temperature in Bergen on Wednesday, and the empty field has become <code>NaN</code>, short for "not a number". Since <code>NaN</code> is a kind of decimal, the whole column is now <code>float64</code>. That is why you see 8.0 where the file says 8.</p>
+<p>Columns of text have the type <code>object</code>. If you see <code>object</code> where you expected numbers, something in that column could not be read as a number. Files from countries that use a decimal comma are a common example. They often have semicolons between the fields, and you can read them with <code>pd.read_csv(name, sep=";", decimal=",")</code>.</p>
+<h3 id="s14-1-3"><span class="nt-num">14.1.3</span>The first five minutes</h3>
+<div class="nt-tablewrap"><table class="nt-table"><caption>Table 14.1: What to look at in a new table.</caption>
+<thead><tr><th scope="col">Command</th><th scope="col">What it tells you</th></tr></thead><tbody>
+<tr><th scope="row"><code>df.shape</code></th><td>The number of rows and columns</td></tr>
+<tr><th scope="row"><code>df.head()</code></th><td>The first five rows</td></tr>
+<tr><th scope="row"><code>df.dtypes</code></th><td>The type of each column</td></tr>
+<tr><th scope="row"><code>df.isna().sum()</code></th><td>How many values are missing in each column</td></tr>
+<tr><th scope="row"><code>df.describe()</code></th><td>A summary of the number columns</td></tr>
+<tr><th scope="row"><code>df["city"].unique()</code></th><td>The different values in a column</td></tr>
+</tbody></table></div>
+<p>It takes a few seconds and can save you hours. Perhaps <code>describe</code> shows that the oldest customer is 340. Perhaps <code>unique</code> lists both "York" and "york". It is much better to learn this now than after you have drawn your conclusions.</p>
+
+<h2 id="s14-2"><span class="nt-num">14.2</span>Selecting, filtering and sorting</h2>
+<h3 id="s14-2-1"><span class="nt-num">14.2.1</span>Columns</h3>
+<p>Write a column name in square brackets and you get that column as a Series. Write a list of names and you get a smaller DataFrame. If you assign to a name that does not exist yet, pandas adds a new column:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="st">"city"</span>: [<span class="st">"Leeds"</span>, <span class="st">"York"</span>, <span class="st">"Leeds"</span>, <span class="st">"Bath"</span>, <span class="st">"York"</span>],
+    <span class="st">"item"</span>: [<span class="st">"coffee"</span>, <span class="st">"scone"</span>, <span class="st">"tea"</span>, <span class="st">"scone"</span>, <span class="st">"tea"</span>],
+    <span class="st">"count"</span>: [12, 30, 25, 40, 10],
+    <span class="st">"price"</span>: [3.2, 2.5, 2.0, 2.4, 2.2],
+})
+df[<span class="st">"total"</span>] = df[<span class="st">"count"</span>] * df[<span class="st">"price"</span>]
+print(df[[<span class="st">"city"</span>, <span class="st">"total"</span>]])
+print(<span class="st">"Sum:"</span>, round(df[<span class="st">"total"</span>].sum(), 2))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>    city  total
+0  Leeds   38.4
+1   York   75.0
+2  Leeds   50.0
+3   Bath   96.0
+4   York   22.0
+Sum: 281.4</pre></div></div>
+<h3 id="s14-2-2"><span class="nt-num">14.2.2</span>Rows</h3>
+<p>Filtering works like the masks of the last chapter. A comparison gives one true or false value per row, and only the rows with <code>True</code> are kept:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="st">"city"</span>: [<span class="st">"Leeds"</span>, <span class="st">"York"</span>, <span class="st">"Leeds"</span>, <span class="st">"Bath"</span>, <span class="st">"York"</span>],
+    <span class="st">"item"</span>: [<span class="st">"coffee"</span>, <span class="st">"scone"</span>, <span class="st">"tea"</span>, <span class="st">"scone"</span>, <span class="st">"tea"</span>],
+    <span class="st">"count"</span>: [12, 30, 25, 40, 10],
+    <span class="st">"price"</span>: [3.2, 2.5, 2.0, 2.4, 2.2],
+})
+print(df[df[<span class="st">"count"</span>] &gt; 20])
+print(df[(df[<span class="st">"city"</span>] == <span class="st">"York"</span>) &amp; (df[<span class="st">"item"</span>] == <span class="st">"tea"</span>)])</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>    city   item  count  price
+1   York  scone     30    2.5
+2  Leeds    tea     25    2.0
+3   Bath  scone     40    2.4
+   city item  count  price
+4  York  tea     10    2.2</pre></div></div>
+<p>The rows that survive keep their old index numbers, so the result may start at 1 and jump to 4. If that bothers you, <code>reset_index(drop=True)</code> numbers them again from 0.</p>
+<p>With <code>loc</code> you choose rows and columns together: a mask or a label for the rows, a name for the column. <code>iloc</code> does the same with positions. To sort, call <code>sort_values</code>, which returns a new table and leaves the old one alone:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="st">"city"</span>: [<span class="st">"Leeds"</span>, <span class="st">"York"</span>, <span class="st">"Leeds"</span>, <span class="st">"Bath"</span>, <span class="st">"York"</span>],
+    <span class="st">"item"</span>: [<span class="st">"coffee"</span>, <span class="st">"scone"</span>, <span class="st">"tea"</span>, <span class="st">"scone"</span>, <span class="st">"tea"</span>],
+    <span class="st">"count"</span>: [12, 30, 25, 40, 10],
+    <span class="st">"price"</span>: [3.2, 2.5, 2.0, 2.4, 2.2],
+})
+print(df.loc[df[<span class="st">"item"</span>] == <span class="st">"scone"</span>, <span class="st">"count"</span>])
+print(df.iloc[0, 2])
+print(df.sort_values(<span class="st">"price"</span>, ascending=<span class="kw">False</span>).head(2))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>1    30
+3    40
+Name: count, dtype: int64
+12
+    city    item  count  price
+0  Leeds  coffee     12    3.2
+1   York   scone     30    2.5</pre></div></div>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
+<p>Trying to change a filtered table, as in <code>df[df["count"] &gt; 20]["price"] = 0</code>. The first pair of brackets makes a new, temporary table. Your change goes into that one and is lost. Do it in a single step: <code>df.loc[df["count"] &gt; 20, "price"] = 0</code>.</p></div>
+
+<h2 id="s14-3"><span class="nt-num">14.3</span>Grouping</h2>
+<p>Many questions about data contain the word "each". How much did each city sell? What was the average mark in each class? <code>groupby</code> answers them in three steps: it splits the rows by the values of a column, applies a summary to each group, and combines the results.</p>
+<figure class="nt-fig"><svg class="ds-svg" viewBox="0 0 546 84" role="img" aria-label="Split :  by city → Apply :  sum of each group → Combine :  one result" style="display:block;margin:0 auto;max-width:546px;width:100%;height:auto"><rect class="box" x="2" y="10" width="150" height="64" rx="8"/><text class="lbl" x="77" y="38" text-anchor="middle">Split</text><text class="txt" style="font-size:12.5px" x="77" y="59" text-anchor="middle">by city</text><rect class="box" x="198" y="10" width="150" height="64" rx="8"/><text class="lbl" x="273" y="38" text-anchor="middle">Apply</text><text class="txt" style="font-size:12.5px" x="273" y="59" text-anchor="middle">sum of each group</text><path class="line" d="M156 42h30"/><path class="ah" d="M186 36l10 6l-10 6z"/><rect class="box" x="394" y="10" width="150" height="64" rx="8"/><text class="lbl" x="469" y="38" text-anchor="middle">Combine</text><text class="txt" style="font-size:12.5px" x="469" y="59" text-anchor="middle">one result</text><path class="line" d="M352 42h30"/><path class="ah" d="M382 36l10 6l-10 6z"/></svg><figcaption>Figure 14.1: Split, apply, combine.</figcaption></figure>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="st">"city"</span>: [<span class="st">"Leeds"</span>, <span class="st">"York"</span>, <span class="st">"Leeds"</span>, <span class="st">"Bath"</span>, <span class="st">"York"</span>],
+    <span class="st">"item"</span>: [<span class="st">"coffee"</span>, <span class="st">"scone"</span>, <span class="st">"tea"</span>, <span class="st">"scone"</span>, <span class="st">"tea"</span>],
+    <span class="st">"count"</span>: [12, 30, 25, 40, 10],
+    <span class="st">"price"</span>: [3.2, 2.5, 2.0, 2.4, 2.2],
+})
+print(df.groupby(<span class="st">"city"</span>)[<span class="st">"count"</span>].sum())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>city
+Bath     40
+Leeds    37
+York     40
+Name: count, dtype: int64</pre></div></div>
+<p>The result is a Series, and the cities have become its index. You did the same job in Chapter 8 with a dictionary, adding to the value of a key on every pass through a loop.</p>
+<p>When you want more than one summary, use <code>agg</code>. The name on the left of each equals sign will be the new column. On the right, a tuple says which column to use and what to do with it.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="st">"city"</span>: [<span class="st">"Leeds"</span>, <span class="st">"York"</span>, <span class="st">"Leeds"</span>, <span class="st">"Bath"</span>, <span class="st">"York"</span>],
+    <span class="st">"item"</span>: [<span class="st">"coffee"</span>, <span class="st">"scone"</span>, <span class="st">"tea"</span>, <span class="st">"scone"</span>, <span class="st">"tea"</span>],
+    <span class="st">"count"</span>: [12, 30, 25, 40, 10],
+    <span class="st">"price"</span>: [3.2, 2.5, 2.0, 2.4, 2.2],
+})
+summary = df.groupby(<span class="st">"item"</span>).agg(
+    sold=(<span class="st">"count"</span>, <span class="st">"sum"</span>),
+    mean_price=(<span class="st">"price"</span>, <span class="st">"mean"</span>),
+)
+print(summary)
+print(df[<span class="st">"city"</span>].value_counts())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>        sold  mean_price
+item                    
+coffee    12        3.20
+scone     70        2.45
+tea       35        2.10
+city
+Leeds    2
+York     2
+Bath     1
+Name: count, dtype: int64</pre></div></div>
+<p>The last line uses <code>value_counts</code>, which counts how often each value occurs and puts the most common first. It is a quick way to get to know a column.</p>
+
+<h2 id="s14-4"><span class="nt-num">14.4</span>Missing data</h2>
+<p>Real data has holes in it. A sensor broke, someone skipped a question, a record was deleted. pandas marks these places with <code>NaN</code> and leaves them out when it calculates a sum or a mean.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+s = pd.Series([14.0, 12.0, <span class="kw">None</span>, 6.0])
+print(s.isna().sum(), <span class="st">"missing"</span>)
+print(<span class="st">"Skipping the gap:"</span>, round(s.mean(), 2))
+print(<span class="st">"Filling with 0  :"</span>, s.fillna(0).mean())
+print(<span class="st">"Values left     :"</span>, len(s.dropna()))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>1 missing
+Skipping the gap: 10.67
+Filling with 0  : 8.0
+Values left     : 3</pre></div></div>
+<p>Two different averages from the same data! If these are temperatures, filling the gap with 0 is simply wrong, because zero degrees is a real measurement and nobody made it. In a table of sales, however, an empty box under "returns" may well mean that nothing came back, and then 0 is correct. The right choice depends on how the data was collected:</p>
+<ul>
+<li>If only a few rows have gaps, and the gaps look random, you can remove those rows with <code>dropna</code>.</li>
+<li>If you know what an empty value means, write that value with <code>fillna</code>.</li>
+<li>If the gaps are mostly in one group, removing them makes that group count for less. At the very least, say so in your report.</li>
+</ul>
+<p>One more surprise: <code>NaN == NaN</code> is <code>False</code>. You cannot search for missing values with <code>==</code>, so always use <code>isna</code>.</p>
+
+<h2 id="s14-5"><span class="nt-num">14.5</span>Charts with Matplotlib</h2>
+<h3 id="s14-5-1"><span class="nt-num">14.5.1</span>A line chart</h3>
+<p>A call to <code>plt.subplots()</code> gives you two things. The first, <code>fig</code>, is the whole picture. The second, <code>ax</code>, is the drawing area with its axes, and nearly everything you do goes through it. The temperatures below are invented for the example.</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+month = [<span class="st">"Jan"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Apr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>]
+bergen = [2, 2, 4, 7, 11, 14]
+oslo = [-3, -3, 1, 6, 12, 16]
+
+fig, ax = plt.subplots()
+ax.plot(month, bergen, marker=<span class="st">"o"</span>, label=<span class="st">"Bergen"</span>)
+ax.plot(month, oslo, marker=<span class="st">"s"</span>, label=<span class="st">"Oslo"</span>)
+ax.set_ylabel(<span class="st">"Temperature (°C)"</span>)
+ax.set_title(<span class="st">"Average temperature by month (made-up data)"</span>)
+ax.legend()
+plt.show()</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre></pre><img class="py-grafik" src="../grafik/da4916d820f1.webp" width="695" height="429" alt="Two lines from January to June; Oslo is colder than Bergen in winter and a little warmer in June." loading="lazy"></div></div>
+<p>On your own computer <code>plt.show()</code> opens the chart in a window. If you want a file, write <code>fig.savefig("temperature.png")</code> before that line.</p>
+<h3 id="s14-5-2"><span class="nt-num">14.5.2</span>Choosing a chart</h3>
+<div class="nt-tablewrap"><table class="nt-table"><caption>Table 14.2: Let the question choose the chart.</caption>
+<thead><tr><th scope="col">Question</th><th scope="col">Chart</th><th scope="col">Command</th></tr></thead><tbody>
+<tr><th scope="row">How did it change over time?</th><td>Line</td><td><code>ax.plot(x, y)</code></td></tr>
+<tr><th scope="row">Which group is larger?</th><td>Bar</td><td><code>ax.bar(name, value)</code></td></tr>
+<tr><th scope="row">Are two quantities related?</th><td>Scatter</td><td><code>ax.scatter(x, y)</code></td></tr>
+<tr><th scope="row">How are the values spread?</th><td>Histogram</td><td><code>ax.hist(x, bins=20)</code></td></tr>
+</tbody></table></div>
+<p>A line suggests that there is something between the points. Between March and April there is; between Leeds and York there is not. Use bars for groups that have no natural order.</p>
+<h3 id="s14-5-3"><span class="nt-num">14.5.3</span>A scatter chart</h3>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+rng = np.random.default_rng(5)
+hours = rng.uniform(0, 10, 60)
+mark = 40 + 5 * hours + rng.normal(0, 8, 60)
+
+fig, ax = plt.subplots()
+ax.scatter(hours, mark)
+ax.set_xlabel(<span class="st">"Time spent studying (hours)"</span>)
+ax.set_ylabel(<span class="st">"Mark"</span>)
+plt.show()
+print(<span class="st">"Correlation:"</span>, round(np.corrcoef(hours, mark)[0, 1], 2))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>Correlation: 0.92</pre><img class="py-grafik" src="../grafik/b1b1fb5203bd.webp" width="676" height="429" alt="Marks rise as the hours of study increase; the points form a wide band that goes up to the right." loading="lazy"></div></div>
+<p>Each point is one student, and the data come from a random generator. The correlation is a number between −1 and 1 that tells you how closely the points follow a straight line. Even a high value does not show that one thing causes the other. Both may depend on something you have not measured.</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
+<p>Leaving the axes without names or units. You know whether 20 means degrees or millimetres, but your reader does not. Another one is a bar chart whose vertical axis does not start at zero, which turns a small difference into a dramatic one.</p></div>
+
+<h2 id="s14-6"><span class="nt-num">14.6</span>A small analysis from start to finish</h2>
+<p>Let us go back to the weather file and ask two questions. Which city had more rain, and how warm was each of them on average?</p>
+<div class="nt-box nt-box--ornek"><span class="nt-box__title">Example 14.1: Read and check</span>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+Path(<span class="st">"weather.csv"</span>).write_text(<span class="st">"""day,city,temp,rain
+Mon,Bergen,8,12.5
+Tue,Bergen,7,20.0
+Wed,Bergen,,6.1
+Mon,Oslo,3,0.0
+Tue,Oslo,1,2.4
+Wed,Oslo,5,0.0
+"""</span>, encoding=<span class="st">"utf8"</span>)
+
+df = pd.read_csv(<span class="st">"weather.csv"</span>)
+print(df.shape)
+print(df.isna().sum())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>(6, 4)
+day     0
+city    0
+temp    1
+rain    0
+dtype: int64</pre></div></div>
+<p>There are six rows, and one temperature is missing. The rain column is complete. If we dropped the whole row, we would also lose the 6.1 mm that fell in Bergen that day. So we keep the row and let the average use the two temperatures we have.</p></div>
+<div class="nt-box nt-box--ornek"><span class="nt-box__title">Example 14.2: Summarise and draw</span>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">from</span> pathlib <span class="kw">import</span> Path
+<span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+Path(<span class="st">"weather.csv"</span>).write_text(<span class="st">"""day,city,temp,rain
+Mon,Bergen,8,12.5
+Tue,Bergen,7,20.0
+Wed,Bergen,,6.1
+Mon,Oslo,3,0.0
+Tue,Oslo,1,2.4
+Wed,Oslo,5,0.0
+"""</span>, encoding=<span class="st">"utf8"</span>)
+
+df = pd.read_csv(<span class="st">"weather.csv"</span>)
+summary = df.groupby(<span class="st">"city"</span>).agg(
+    readings=(<span class="st">"temp"</span>, <span class="st">"count"</span>),
+    temp=(<span class="st">"temp"</span>, <span class="st">"mean"</span>),
+    rain=(<span class="st">"rain"</span>, <span class="st">"sum"</span>),
+)
+summary = summary.sort_values(<span class="st">"rain"</span>, ascending=<span class="kw">False</span>)
+print(summary.round(1))
+
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+fig, ax = plt.subplots()
+ax.bar(summary.index, summary[<span class="st">"rain"</span>])
+ax.set_ylabel(<span class="st">"Rain in three days (mm)"</span>)
+ax.set_title(<span class="st">"Rain by city"</span>)
+plt.show()</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>        readings  temp  rain
+city                        
+Bergen         2   7.5  38.6
+Oslo           3   3.0   2.4</pre><img class="py-grafik" src="../grafik/f9105c805215.webp" width="676" height="429" alt="Total rain by city: Bergen 38.6 mm, Oslo 2.4 mm." loading="lazy"></div></div>
+<p><code>count</code> includes only the values that are present, so the <code>readings</code> column warns the reader that the figure for Bergen rests on two measurements. How much can we conclude? Only something about these three days. Three days cannot tell you what the climate of a city is like.</p></div>
+
+<h2 id="s14-7"><span class="nt-num">14.7</span>Summary</h2>
+<ul>
+<li>A DataFrame is a table with named columns, and <code>read_csv</code> makes one from a file.</li>
+<li>Begin by checking the size, the types and the missing values.</li>
+<li>Masks filter rows; <code>loc</code> selects by label and <code>iloc</code> by position. Use a single <code>loc</code> when you change values.</li>
+<li><code>groupby</code> splits, applies and combines, and <code>agg</code> calculates several summaries together.</li>
+<li>Find missing values with <code>isna</code>. Think about what they mean before you drop or fill them, and tell your readers what you did.</li>
+<li>Use a line for change over time, bars to compare groups, a scatter chart for a relationship and a histogram for a spread of values.</li>
+</ul>
+<p>In Chapter 1 you wrote a program that printed one line. Now you can read a file, find its problems, summarise it and show the result to other people. The best next step is to find a small data set about something you like, ask it one question, and answer it with the tools you have.</p>
+
+<h2 id="s14-8"><span class="nt-num">14.8</span>Test yourself</h2>
+<ol class="nt-quiz"><li><p>In the sales table of this chapter, how do you find how much money each city took (count × price)?</p><details><summary>Answer</summary><div class="py-kod"><pre class="nt-code"><code><span class="kw">import</span> pandas <span class="kw">as</span> pd
+
+df = pd.DataFrame({
+    <span class="st">"city"</span>: [<span class="st">"Leeds"</span>, <span class="st">"York"</span>, <span class="st">"Leeds"</span>, <span class="st">"Bath"</span>, <span class="st">"York"</span>],
+    <span class="st">"item"</span>: [<span class="st">"coffee"</span>, <span class="st">"scone"</span>, <span class="st">"tea"</span>, <span class="st">"scone"</span>, <span class="st">"tea"</span>],
+    <span class="st">"count"</span>: [12, 30, 25, 40, 10],
+    <span class="st">"price"</span>: [3.2, 2.5, 2.0, 2.4, 2.2],
+})
+df[<span class="st">"total"</span>] = df[<span class="st">"count"</span>] * df[<span class="st">"price"</span>]
+print(df.groupby(<span class="st">"city"</span>)[<span class="st">"total"</span>].sum())</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>city
+Bath     96.0
+Leeds    88.4
+York     97.0
+Name: total, dtype: float64</pre></div></div></details></li><li><p>A column contains 5, NaN and 7. What do <code>sum()</code>, <code>mean()</code> and <code>count()</code> give?</p><details><summary>Answer</summary><p>They give 12, 6 and 2. All three skip the missing value, so the mean is 12 / 2.</p></details></li><li><p>Which chart would you use to compare the price of milk in five shops? And to show how the price in one shop changed during a year?</p><details><summary>Answer</summary><p>Bars for the first, because the shops have no natural order. The second is a change over time, so draw a line.</p></details></li><li><p>The type of the "price" column is <code>object</code>, and you cannot calculate its mean. What may have happened, and what can you do?</p><details><summary>Answer</summary><p>Some values could not be read as numbers. Perhaps the file uses decimal commas, or someone typed "ask in shop". Try the option <code>decimal=","</code> when you read the file. After that, <code>pd.to_numeric(df["price"], errors="coerce")</code> turns whatever is still text into <code>NaN</code>. Count how many values you lose.</p></details></li></ol>
+
+<h2 id="s14-9"><span class="nt-num">14.9</span>References</h2>
+<ol class="nt-refs"><li>pandas developers, <em>10 minutes to pandas</em>, <a href="https://pandas.pydata.org/docs/user_guide/10min.html">pandas.pydata.org</a>.</li><li>Matplotlib developers, <em>Quick start guide</em>, <a href="https://matplotlib.org/stable/users/explain/quick_start.html">matplotlib.org</a>.</li><li>W. McKinney, <em>Python for Data Analysis</em>, 3rd ed., O'Reilly, 2022.</li><li>J. VanderPlas, <em>Python Data Science Handbook</em>, 2nd ed., O'Reilly, 2022.</li></ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_14_Data_Analysis_and_Charts.html">Slides</a> · <a href="../slides/Chapter_14_Data_Analysis_and_Charts_Study_Questions.html">Study questions</a> · © Sercan Külcü. All rights reserved.</p>
+</article>
+
+<script src="../slides/deck/not.js"></script>
+<script src="../slides/deck/calistir.js"></script>

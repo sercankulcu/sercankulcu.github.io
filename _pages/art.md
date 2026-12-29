@@ -14,7 +14,7 @@ Many of the scenes are about waiting. A boat stays at its pier, a night train ne
 
 Each group follows one day, from first light to the small hours. Only the aircraft go by number, with two old propeller aircraft at the end. "Next" under a scene takes you to the following one from its first second. The sound is off until you turn it on, and then it stays on from scene to scene until you turn it off.
 
-A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full resolution and without these limits.
+A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full resolution and without these limits. There is also a small museum, [A Dalí Gallery](/art/dali/), where the pictures stand still: you walk from room to room, and each one tells the story of a work by Salvador Dalí.
 
 <nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#underwater">Underwater</a> · <a href="#rooms">Rooms</a> · <a href="#still-lifes">Still lifes</a> · <a href="#portraits">Portraits</a> · <a href="#butcher">At the butcher's</a> · <a href="#computers">Computers</a> · <a href="#cars">Cars</a> · <a href="#aircraft">Aircraft</a> · <a href="#radar">Radar</a> · <a href="#air-defence">Air defence</a> · <a href="#tanks">Tanks</a> · <a href="#helicopters">Helicopters</a></nav>
 

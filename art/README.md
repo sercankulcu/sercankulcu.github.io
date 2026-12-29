@@ -29,6 +29,17 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
 | `gl-player.js` | Bütün WebGL sahneleri: oynatıcı kabuğu (`mount`) |
 | `gl-cat.js` | WebGL sahnelerinde yürüyen kedi (`makeCat(THREE, tüy, göz)` → `group`, `pose(yol, hız, kuyruk, bakış)`): Snow Under a Lamp, Autumn Courtyard, Library at Night, Village Fountain |
 
+## Dalí galerisi (`/art/dali/`)
+
+Ayrı bir sayfa: `_pages/art-dali.html`. **Hareketsiz** piksel resimler, her biri bir salon; Previous / Next, ok tuşları,
+P / N ve parmakla kaydırma ile gezilir, adresteki `#ad` salonu tutar.
+
+- Resimler `tools/art_dali/<ad>.py` ile çizilir (ortak takım `kit.py`; `python tools/art_dali/ciz.py <ad>`), çıktı `images/art/dali/<ad>.png`.
+- Metinler `tools/art_dali/rooms/<ad>.json` içindedir; değişince `python tools/art_dali/make_rooms.py` sayfadaki salonları ve
+  küçük resimleri yeniler. Salonları sayfada elle düzeltmeyin.
+- Resimde **eserdeki nesneler ve yalnız onlar** bulunur; eserler telifli olduğu için (Dalí 1989'da öldü) yerleşim biraz değiştirilir,
+  görsel indirilip izlenmez.
+
 ## Yeni sahne eklerken
 
 1. **Dosya:** `art/<ad>.html` ya da `art/webgl/<ad>.html`; ad küçük harf, ASCII, tireli ve İngilizce,

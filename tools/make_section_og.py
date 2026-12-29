@@ -125,6 +125,8 @@ p{margin:24px 0 0;font-size:31px;line-height:1.35;color:%(SOFT)s}
 GALLERY_TEXT = {
     'art': ('Art', 'Pixel scenes drawn in the browser, one day at a time', 'images/art',
             ['aquarium.webp', 'f-5-freedom-fighter.webp', 'opel-astra.webp', 'tea-garden.webp', 'lighthouse-in-the-storm.webp', 'cup-of-coffee.webp']),
+    'art-dali': ('A Dalí Gallery', 'Still pictures in pixels, one room at a time', 'images/art/dali',
+                 ['persistence.png', 'elephants.png', 'swans.png', 'temptation.png', 'sleep.png', 'lobster.png']),
     'art-webgl': ('WebGL Studies', 'Light, glass and fog rendered in three.js', 'images/art/webgl',
                   ['balloons-at-sunrise.webp', 'heavy-swell.webp', 'aurora-over-the-ice.webp', 'mosaic-lamps.webp', 'watch-movement.webp', 'saturn-rings.webp']),
     # araç kartlarının kendisinden: images/apps/<araç>.jpg ve Türkçesi images/apps/tr/

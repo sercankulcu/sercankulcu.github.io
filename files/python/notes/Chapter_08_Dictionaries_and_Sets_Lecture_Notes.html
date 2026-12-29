@@ -1,0 +1,411 @@
+---
+layout: without-sidebar
+title: "Chapter 8: Dictionaries and Sets — Lecture Notes"
+permalink: /files/python/notes/Chapter_08_Dictionaries_and_Sets_Lecture_Notes.html
+excerpt: "Lecture notes for Chapter 8 of Programming with Python: dictionaries, counting, grouping, the idea of a hash table, and sets, with code you can run."
+lang: en
+seo_title: "Chapter 8: Dictionaries and Sets · Programming with Python Lecture Notes"
+og_image: https://sercankulcu.github.io/images/og/programming-with-python.jpg
+hreflang:
+  tr: /files/python/notlar/Bolum_08_Sozlukler_ve_Kumeler_Ders_Notu.html
+  en: /files/python/notes/Chapter_08_Dictionaries_and_Sets_Lecture_Notes.html
+resource: "Lecture notes"
+course:
+  name: "Programming with Python"
+  url: "/teaching/programming-with-python/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+<link rel="stylesheet" href="../notlar/notlar.css">
+<link rel="stylesheet" href="../slides/deck/python.css">
+
+<article class="ds-notes" id="ds-notes" lang="en">
+<header class="nt-head">
+  <p class="nt-kicker">Programming with Python · Lecture Notes</p>
+  <h1>Chapter 8: Dictionaries and Sets</h1>
+  <p class="nt-lead">Lists are good at answering “what is in position 3?” Most of the time, though, we have a different question: what does this word mean, what does this item cost, which room is Emma in? A dictionary answers that kind of question directly. In this chapter you will build dictionaries, use them to count and to group, and see what goes on inside that makes them so quick. The last part is about sets, which are close relatives of dictionaries and very good at removing duplicates.</p>
+  <ul class="nt-links" aria-label="Related links"><li><a href="../slides/Chapter_08_Dictionaries_and_Sets.html">Slides</a></li><li><a href="../slides/Chapter_08_Dictionaries_and_Sets_Study_Questions.html">Study questions</a></li></ul>
+</header>
+
+<section class="nt-goals" aria-labelledby="ciktilar">
+  <h2 id="ciktilar">Learning outcomes</h2>
+  <dl><dt>Dictionaries</dt><dd>Create a dictionary, change it, and deal with keys that may not be there.</dd><dt>Two patterns</dt><dd>Count and group items with a dictionary, and list the results in order of value.</dd><dt>Speed</dt><dd>Describe how a hash table works and why finding a key takes so little time.</dd><dt>Sets</dt><dd>Remove duplicates, and combine sets with union, intersection and difference.</dd></dl>
+</section>
+
+<nav class="nt-toc" aria-labelledby="icindekiler">
+  <h2 id="icindekiler">Contents</h2>
+  <ol><li><a href="#s8-1">8.1 Dictionaries: keys and values</a><ol><li><a href="#s8-1-1">8.1.1 Making a dictionary</a></li><li><a href="#s8-1-2">8.1.2 Missing keys</a></li><li><a href="#s8-1-3">8.1.3 Adding, changing and deleting</a></li><li><a href="#s8-1-4">8.1.4 What can be a key?</a></li></ol></li>
+<li><a href="#s8-2">8.2 Walking through a dictionary</a><ol><li><a href="#s8-2-1">8.2.1 keys, values and items</a></li><li><a href="#s8-2-2">8.2.2 Dictionary comprehensions</a></li><li><a href="#s8-2-3">8.2.3 Sorting by value</a></li></ol></li>
+<li><a href="#s8-3">8.3 Counting and grouping</a><ol><li><a href="#s8-3-1">8.3.1 Counting</a></li><li><a href="#s8-3-2">8.3.2 Grouping</a></li><li><a href="#s8-3-3">8.3.3 Dictionaries inside dictionaries</a></li></ol></li>
+<li><a href="#s8-4">8.4 Why finding a key is so fast</a><ol><li><a href="#s8-4-1">8.4.1 Searching a list</a></li><li><a href="#s8-4-2">8.4.2 The hash table</a></li><li><a href="#s8-4-3">8.4.3 Counting the comparisons</a></li></ol></li>
+<li><a href="#s8-5">8.5 Sets</a><ol><li><a href="#s8-5-1">8.5.1 Making a set</a></li><li><a href="#s8-5-2">8.5.2 Adding, removing and testing</a></li></ol></li>
+<li><a href="#s8-6">8.6 Set operations and choosing a structure</a><ol><li><a href="#s8-6-1">8.6.1 Union, intersection and difference</a></li><li><a href="#s8-6-2">8.6.2 Which structure should you use?</a></li></ol></li>
+<li><a href="#s8-7">8.7 Putting it together</a></li>
+<li><a href="#s8-8">8.8 Summary</a></li>
+<li><a href="#s8-9">8.9 Test yourself</a></li>
+<li><a href="#s8-10">8.10 References</a></li></ol>
+</nav>
+
+<h2 id="s8-1"><span class="nt-num">8.1</span>Dictionaries: keys and values</h2>
+<h3 id="s8-1-1"><span class="nt-num">8.1.1</span>Making a dictionary</h3>
+<p>Suppose a program has to know the capitals of a few countries. You could keep two lists, one with the countries and one with the cities, and make sure they stay in the same order. It works until somebody adds a country and forgets the city. From then on every answer is wrong, and Python will not complain. It is safer to store each country together with its capital.</p>
+<div class="nt-box nt-box--tanim"><span class="nt-box__title">Definition 8.1</span>
+<p>A <strong>dictionary</strong> is a collection of pairs. Each pair consists of a <strong>key</strong> and a <strong>value</strong>. No key appears twice, and you use the key to get the value. In Python the type is called <code>dict</code>.</p></div>
+<div class="py-kod"><pre class="nt-code"><code>capitals = {<span class="st">"France"</span>: <span class="st">"Paris"</span>, <span class="st">"Japan"</span>: <span class="st">"Tokyo"</span>, <span class="st">"Peru"</span>: <span class="st">"Lima"</span>}
+print(capitals[<span class="st">"Japan"</span>])
+print(len(capitals))
+print(capitals)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>Tokyo
+3
+{'France': 'Paris', 'Japan': 'Tokyo', 'Peru': 'Lima'}</pre></div></div>
+<p>The pairs go in curly brackets with commas between them. The key is on the left of each colon and the value is on the right. To look something up, use square brackets as you do with a list, but put a key in them and not a position. A pair of empty curly brackets, <code>{}</code>, is a dictionary with nothing in it.</p>
+<h3 id="s8-1-2"><span class="nt-num">8.1.2</span>Missing keys</h3>
+<p>If you ask for a key that is not there, you get a <code>KeyError</code>, and the message shows which key was the problem:</p>
+<div class="py-kod"><pre class="nt-code"><code>capitals = {<span class="st">"France"</span>: <span class="st">"Paris"</span>, <span class="st">"Japan"</span>: <span class="st">"Tokyo"</span>}
+print(capitals[<span class="st">"Chile"</span>])</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>Traceback (most recent call last):
+  File "program.py", line 2, in &lt;module&gt;
+    print(capitals["Chile"])
+          ~~~~~~~~^^^^^^^^^
+KeyError: 'Chile'</pre></div></div>
+<p>Sometimes a missing key is perfectly normal, for example when a user types it. You can check first with <code>in</code>, or you can use the method <code>get</code>, which returns <code>None</code> when it finds nothing. Give <code>get</code> a second argument and you get that back instead.</p>
+<div class="py-kod"><pre class="nt-code"><code>capitals = {<span class="st">"France"</span>: <span class="st">"Paris"</span>, <span class="st">"Japan"</span>: <span class="st">"Tokyo"</span>}
+<span class="kw">if</span> <span class="st">"Chile"</span> <span class="kw">in</span> capitals:
+    print(capitals[<span class="st">"Chile"</span>])
+<span class="kw">else</span>:
+    print(<span class="st">"Chile is not on the list"</span>)
+print(capitals.get(<span class="st">"Chile"</span>))
+print(capitals.get(<span class="st">"Chile"</span>, <span class="st">"unknown"</span>))
+print(<span class="st">"Paris"</span> <span class="kw">in</span> capitals)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>Chile is not on the list
+None
+unknown
+False</pre></div></div>
+<p>Look at the last line. Paris is in the dictionary, but as a value, and <code>in</code> only checks keys. Note too that <code>get</code> never adds anything to the dictionary. Should you use it everywhere, just to be safe? No. If the key really ought to be there, square brackets are better, because a <code>KeyError</code> shows you the mistake at once, while a quiet <code>None</code> may cause trouble much later.</p>
+<h3 id="s8-1-3"><span class="nt-num">8.1.3</span>Adding, changing and deleting</h3>
+<p>There is no separate command for adding a pair. You assign to a key. If the key is new, Python adds it; if it exists already, the new value takes the place of the old one.</p>
+<div class="py-kod"><pre class="nt-code"><code>basket = {<span class="st">"apples"</span>: 4, <span class="st">"bread"</span>: 1}
+basket[<span class="st">"milk"</span>] = 2          <span class="cm"># a new key</span>
+basket[<span class="st">"bread"</span>] = 3         <span class="cm"># an existing key</span>
+basket[<span class="st">"apples"</span>] += 1
+print(basket)
+<span class="kw">del</span> basket[<span class="st">"milk"</span>]
+count = basket.pop(<span class="st">"bread"</span>)
+print(count, basket)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>{'apples': 5, 'bread': 3, 'milk': 2}
+3 {'apples': 5}</pre></div></div>
+<p>Use <code>del</code> when you only want the pair gone and <code>pop</code> when you still need its value. Both raise a <code>KeyError</code> for a missing key, although <code>pop</code> accepts a second argument to return instead. To copy all the pairs of one dictionary into another, write <code>basket.update(other)</code>.</p>
+<p>What you learned about lists and names in Chapter 7 is true here as well. After <code>b = a</code> there is still only one dictionary, and it has two names. When you need a second one, use <code>a.copy()</code>.</p>
+<h3 id="s8-1-4"><span class="nt-num">8.1.4</span>What can be a key?</h3>
+<p>Strings and numbers can be keys, and so can tuples, as long as everything inside the tuple is allowed too. Lists, dictionaries and sets cannot, because their contents may change. Tuples are handy when it takes two facts to find something, such as the row and column of a square on a board:</p>
+<div class="py-kod"><pre class="nt-code"><code>board = {(0, 0): <span class="st">"X"</span>, (1, 1): <span class="st">"O"</span>}
+print(board[(1, 1)])
+board[[0, 2]] = <span class="st">"X"</span></code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>O
+Traceback (most recent call last):
+  File "program.py", line 3, in &lt;module&gt;
+    board[[0, 2]] = "X"
+    ~~~~~^^^^^^^^
+TypeError: unhashable type: 'list'</pre></div></div>
+<p>For values there are no such limits. A value can be a list or even another dictionary, as we shall see soon.</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
+<p>Looking up a number with the text that the user typed. In a dictionary such as <code>{404: "Not found"}</code> the key is a number, but <code>input</code> returns a string, and <code>"404"</code> is a different key from <code>404</code>. Convert the answer with <code>int()</code> first.</p></div>
+
+<h2 id="s8-2"><span class="nt-num">8.2</span>Walking through a dictionary</h2>
+<h3 id="s8-2-1"><span class="nt-num">8.2.1</span>keys, values and items</h3>
+<p>When you put a dictionary in a <code>for</code> loop, you get its keys. If you want the values, ask for <code>values()</code>. If you want both, use <code>items()</code>, which gives you tuples of two that you can unpack in the first line of the loop.</p>
+<div class="py-kod"><pre class="nt-code"><code>legs = {<span class="st">"spider"</span>: 8, <span class="st">"ant"</span>: 6, <span class="st">"dog"</span>: 4}
+<span class="kw">for</span> animal <span class="kw">in</span> legs:
+    print(animal)
+<span class="kw">for</span> animal, n <span class="kw">in</span> legs.items():
+    print(<span class="st">f"{animal:&lt;8}{n}"</span>)
+print(sum(legs.values()))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>spider
+ant
+dog
+spider  8
+ant     6
+dog     4
+18</pre></div></div>
+<p>A dictionary remembers the order in which its keys were added, and loops follow that order. Changing the value of a key does not move it. Still, a dictionary is not a list. <code>legs[0]</code> does not mean “the first pair”; it looks for a key called 0 and fails.</p>
+<h3 id="s8-2-2"><span class="nt-num">8.2.2</span>Dictionary comprehensions</h3>
+<p>You already know list comprehensions. The version for dictionaries has curly brackets and produces a <code>key: value</code> pair at each step. Two common uses are joining two lists and picking out some of the pairs:</p>
+<div class="py-kod"><pre class="nt-code"><code>names = [<span class="st">"Emma"</span>, <span class="st">"Tom"</span>, <span class="st">"Alice"</span>]
+points = [72, 48, 91]
+scores = {name: p <span class="kw">for</span> name, p <span class="kw">in</span> zip(names, points)}
+print(scores)
+passed = {name: s <span class="kw">for</span> name, s <span class="kw">in</span> scores.items() <span class="kw">if</span> s &gt;= 50}
+print(passed)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>{'Emma': 72, 'Tom': 48, 'Alice': 91}
+{'Emma': 72, 'Alice': 91}</pre></div></div>
+<p>If you only want to join two lists, <code>dict(zip(names, points))</code> is shorter still.</p>
+<h3 id="s8-2-3"><span class="nt-num">8.2.3</span>Sorting by value</h3>
+<p><code>sorted(scores)</code> gives you a sorted list of the keys, which here means the names in alphabetical order. A results table needs the best score first. For that, <code>sorted</code> has to know what to compare, so you give it a function that takes a name and returns the score:</p>
+<div class="py-kod"><pre class="nt-code"><code>scores = {<span class="st">"Emma"</span>: 72, <span class="st">"Tom"</span>: 48, <span class="st">"Alice"</span>: 91}
+print(sorted(scores))
+<span class="kw">def</span> score_of(name):
+    <span class="kw">return</span> scores[name]
+<span class="kw">for</span> name <span class="kw">in</span> sorted(scores, key=score_of, reverse=<span class="kw">True</span>):
+    print(name, scores[name])
+print(<span class="st">"Best:"</span>, max(scores, key=score_of))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>['Alice', 'Emma', 'Tom']
+Alice 91
+Emma 72
+Tom 48
+Best: Alice</pre></div></div>
+<p>There are no parentheses after <code>score_of</code> in the call to <code>sorted</code>. You are handing over the function itself, and <code>sorted</code> calls it once for each name. It works with <code>max</code> and <code>min</code> too. Many programmers write <code>key=scores.get</code> and skip the extra function, since <code>get</code> already does exactly this.</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
+<p>Adding or deleting keys while you loop over the dictionary. Python stops with a <code>RuntimeError</code>: <code>dictionary changed size during iteration</code>. Loop over a separate list of the keys, <code>for name in list(scores):</code>, or build a new dictionary with a comprehension that keeps only what you want.</p></div>
+
+<h2 id="s8-3"><span class="nt-num">8.3</span>Counting and grouping</h2>
+<h3 id="s8-3-1"><span class="nt-num">8.3.1</span>Counting</h3>
+<p>How many times does each letter appear in a word? You need one counter for each letter, but you do not know in advance which letters there will be. A dictionary solves this neatly. The letters are the keys, and the counts are the values.</p>
+<div class="py-kod"><pre class="nt-code"><code>counts = {}
+<span class="kw">for</span> letter <span class="kw">in</span> <span class="st">"level"</span>:
+    counts[letter] = counts.get(letter, 0) + 1
+    print(letter, counts)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>l {'l': 1}
+e {'l': 1, 'e': 1}
+v {'l': 1, 'e': 1, 'v': 1}
+e {'l': 1, 'e': 2, 'v': 1}
+l {'l': 2, 'e': 2, 'v': 1}</pre></div></div>
+<p>The important part is <code>get(letter, 0)</code>. The first time a letter turns up, there is no count for it yet, so <code>get</code> says 0 and we store 1. After that it returns the count so far. You will use this line again and again, for votes, for words, for exam results. Python also has a ready-made type for the job, <code>Counter</code>, in a module called <code>collections</code>. Modules are the topic of Chapter 10.</p>
+<div class="nt-box nt-box--ornek"><span class="nt-box__title">Example 8.1: The most common words</span>
+<p>This program counts the words in a tongue twister and shows the top four:</p>
+<div class="py-kod"><pre class="nt-code"><code>text = <span class="st">"How much wood would a woodchuck chuck, if a woodchuck could chuck wood?"</span>
+counts = {}
+<span class="kw">for</span> word <span class="kw">in</span> text.lower().split():
+    word = word.strip(<span class="st">",?"</span>)
+    counts[word] = counts.get(word, 0) + 1
+
+<span class="kw">def</span> count_of(word):
+    <span class="kw">return</span> counts[word]
+
+<span class="kw">for</span> word <span class="kw">in</span> sorted(counts, key=count_of, reverse=<span class="kw">True</span>)[:4]:
+    print(<span class="st">f"{word:&lt;12}{counts[word]}"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>wood        2
+a           2
+woodchuck   2
+chuck       2</pre></div></div>
+<p>Without <code>strip(",?")</code>, <code>wood</code> and <code>wood?</code> would be two different words. In the same way, <code>lower()</code> makes sure that a capital letter at the start of a sentence does not create a new word. All four words appear twice, and <code>sorted</code> keeps equal items in their original order, so they come out as they appear in the text.</p></div>
+<h3 id="s8-3-2"><span class="nt-num">8.3.2</span>Grouping</h3>
+<p>Grouping looks almost the same, except that each value is now a list. When you meet a group for the first time, give it an empty list. Then append.</p>
+<div class="py-kod"><pre class="nt-code"><code>words = [<span class="st">"bee"</span>, <span class="st">"ant"</span>, <span class="st">"bear"</span>, <span class="st">"cat"</span>, <span class="st">"ape"</span>]
+groups = {}
+<span class="kw">for</span> word <span class="kw">in</span> words:
+    first = word[0]
+    <span class="kw">if</span> first <span class="kw">not</span> <span class="kw">in</span> groups:
+        groups[first] = []
+    groups[first].append(word)
+<span class="kw">for</span> letter <span class="kw">in</span> sorted(groups):
+    print(letter, groups[letter])</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>a ['ant', 'ape']
+b ['bee', 'bear']
+c ['cat']</pre></div></div>
+<p>There is a method that combines the test and the empty list. <code>groups.setdefault(first, [])</code> returns the list for that key and creates it first if necessary, so the body of the loop can shrink to <code>groups.setdefault(first, []).append(word)</code>. Use whichever you find easier to read.</p>
+<h3 id="s8-3-3"><span class="nt-num">8.3.3</span>Dictionaries inside dictionaries</h3>
+<p>One value is often not enough. A library wants to know the title of a book, the number of copies and perhaps the shelf. Then the value can be a small dictionary of its own:</p>
+<div class="py-kod"><pre class="nt-code"><code>books = {
+    <span class="st">"B1"</span>: {<span class="st">"title"</span>: <span class="st">"Dracula"</span>, <span class="st">"copies"</span>: 3},
+    <span class="st">"B2"</span>: {<span class="st">"title"</span>: <span class="st">"Emma"</span>, <span class="st">"copies"</span>: 1},
+}
+print(books[<span class="st">"B1"</span>][<span class="st">"title"</span>])
+books[<span class="st">"B2"</span>][<span class="st">"copies"</span>] -= 1
+<span class="kw">for</span> code, book <span class="kw">in</span> books.items():
+    status = <span class="st">"available"</span> <span class="kw">if</span> book[<span class="st">"copies"</span>] &gt; 0 <span class="kw">else</span> <span class="st">"all out"</span>
+    print(code, book[<span class="st">"title"</span>], <span class="st">"-"</span>, status)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>Dracula
+B1 Dracula - available
+B2 Emma - all out</pre></div></div>
+<p>Read <code>books["B1"]["title"]</code> from the left: <code>books["B1"]</code> is one book, and <code>["title"]</code> picks a fact about it. Why use a code as the key when the title is easier to remember? Because titles repeat. If two books called Emma shared one key, the second would simply replace the first.</p>
+
+<h2 id="s8-4"><span class="nt-num">8.4</span>Why finding a key is so fast</h2>
+<h3 id="s8-4-1"><span class="nt-num">8.4.1</span>Searching a list</h3>
+<p>Think about how <code>in</code> works on a list. Python looks at the first item, then the second, and goes on until it finds a match or runs out of items. In a list of a million names that can mean a million comparisons. A dictionary with a million keys needs only a few on average, and with ten million keys it still needs only a few.</p>
+<h3 id="s8-4-2"><span class="nt-num">8.4.2</span>The hash table</h3>
+<p>The trick is to calculate where a key should be. Inside a dictionary there is a <strong>hash table</strong>, and you can picture it as a row of numbered boxes, usually called <strong>buckets</strong>. A <strong>hash function</strong> turns the key into a number, and that number chooses the bucket. When you ask for the key later, Python repeats the calculation and goes to the same bucket. The others are never opened.</p>
+<figure class="nt-fig"><svg class="ds-svg" viewBox="0 0 742 84" role="img" aria-label="Key :  &quot;plum&quot; → Hash value :  446 → Bucket :  446 % 8 = 6 → Value :  the pair stored there" style="display:block;margin:0 auto;max-width:742px;width:100%;height:auto"><rect class="box" x="2" y="10" width="150" height="64" rx="8"/><text class="lbl" x="77" y="38" text-anchor="middle">Key</text><text class="txt" style="font-size:12.5px" x="77" y="59" text-anchor="middle">"plum"</text><rect class="box" x="198" y="10" width="150" height="64" rx="8"/><text class="lbl" x="273" y="38" text-anchor="middle">Hash value</text><text class="txt" style="font-size:12.5px" x="273" y="59" text-anchor="middle">446</text><path class="line" d="M156 42h30"/><path class="ah" d="M186 36l10 6l-10 6z"/><rect class="box" x="394" y="10" width="150" height="64" rx="8"/><text class="lbl" x="469" y="38" text-anchor="middle">Bucket</text><text class="txt" style="font-size:12.5px" x="469" y="59" text-anchor="middle">446 % 8 = 6</text><path class="line" d="M352 42h30"/><path class="ah" d="M382 36l10 6l-10 6z"/><rect class="box" x="590" y="10" width="150" height="64" rx="8"/><text class="lbl" x="665" y="38" text-anchor="middle">Value</text><text class="txt" style="font-size:12.5px" x="665" y="59" text-anchor="middle">the pair stored there</text><path class="line" d="M548 42h30"/><path class="ah" d="M578 36l10 6l-10 6z"/></svg><figcaption>Figure 8.1: Finding a key in a table with eight buckets.</figcaption></figure>
+<p>Here is a very simple hash function. It adds up the Unicode numbers of the letters and takes the remainder after dividing by the number of buckets:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> bucket(key):
+    total = 0
+    <span class="kw">for</span> letter <span class="kw">in</span> key:
+        total += ord(letter)
+    <span class="kw">return</span> total % 8
+
+<span class="kw">for</span> fruit <span class="kw">in</span> [<span class="st">"apple"</span>, <span class="st">"pear"</span>, <span class="st">"plum"</span>, <span class="st">"fig"</span>]:
+    print(fruit, bucket(fruit))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>apple 2
+pear 0
+plum 6
+fig 6</pre></div></div>
+<p>The keys <code>plum</code> and <code>fig</code> land in the same bucket. This is called a <strong>collision</strong>. You cannot avoid it completely, since there are far more possible keys than buckets. So the table stores the key next to the value, and Python compares keys to pick the right pair. While each bucket holds only a few pairs, this takes hardly any time. The real table in Python deals with collisions in a different way and grows as it fills up, but the idea is the one you see here.</p>
+<h3 id="s8-4-3"><span class="nt-num">8.4.3</span>Counting the comparisons</h3>
+<p>Let us put a thousand ticket numbers in a list, put the same numbers in a simple table of buckets, and look for the last one in both:</p>
+<div class="py-kod"><pre class="nt-code"><code>tickets = list(range(50000, 51000))
+wanted = 50999
+
+steps = 0
+<span class="kw">for</span> ticket <span class="kw">in</span> tickets:
+    steps += 1
+    <span class="kw">if</span> ticket == wanted:
+        <span class="kw">break</span>
+print(<span class="st">"List:"</span>, steps, <span class="st">"comparisons"</span>)
+
+buckets = [[] <span class="kw">for</span> i <span class="kw">in</span> range(1024)]
+<span class="kw">for</span> ticket <span class="kw">in</span> tickets:
+    buckets[ticket % 1024].append(ticket)
+steps = 0
+<span class="kw">for</span> ticket <span class="kw">in</span> buckets[wanted % 1024]:
+    steps += 1
+    <span class="kw">if</span> ticket == wanted:
+        <span class="kw">break</span>
+print(<span class="st">"Table:"</span>, steps, <span class="st">"comparison"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>List: 1000 comparisons
+Table: 1 comparison</pre></div></div>
+<p>These numbers are ideal, because consecutive tickets spread out perfectly and every bucket holds one at most. If all of them fell into the same bucket, we would be back to searching a list. Good hash functions make that very unlikely.</p>
+<p>Now you can also see why a list may not be a key. Its place in the table depends on its contents. Change the contents, and the calculation would lead to a different bucket while the pair stayed in the old one. Python calls the values that it can use as keys <strong>hashable</strong>, and this is what the message <code>unhashable type: 'list'</code> is about.</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
+<p>Expecting values to be fast as well. <code>"Lima" in capitals.values()</code> checks the values one by one. If you often need to go from the city to the country, build the reverse dictionary once: <code>{city: country for country, city in capitals.items()}</code>.</p></div>
+
+<h2 id="s8-5"><span class="nt-num">8.5</span>Sets</h2>
+<h3 id="s8-5-1"><span class="nt-num">8.5.1</span>Making a set</h3>
+<div class="nt-box nt-box--tanim"><span class="nt-box__title">Definition 8.2</span>
+<p>A <strong>set</strong> is a collection without order in which no value appears more than once. In Python the type is called <code>set</code>.</p></div>
+<p>You can write the values in curly brackets, or pass a list, a tuple or a string to <code>set()</code>. Duplicates disappear by themselves:</p>
+<div class="py-kod"><pre class="nt-code"><code>rolls = [6, 2, 6, 5, 2, 6]
+seen = set(rolls)
+print(len(rolls), len(seen))
+print(sorted(seen))
+print(sorted(set(<span class="st">"banana"</span>)))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>6 3
+[2, 5, 6]
+['a', 'b', 'n']</pre></div></div>
+<p>Do not rely on the order in which a set is printed. For a set of strings it can even be different each time you run the same program. When order matters, use <code>sorted</code>, which gives you a list. And because nothing in a set is “first”, there is no <code>seen[0]</code>.</p>
+<h3 id="s8-5-2"><span class="nt-num">8.5.2</span>Adding, removing and testing</h3>
+<div class="py-kod"><pre class="nt-code"><code>guests = {<span class="st">"Emma"</span>, <span class="st">"Tom"</span>}
+guests.add(<span class="st">"Alice"</span>)
+guests.add(<span class="st">"Tom"</span>)
+print(len(guests))
+guests.discard(<span class="st">"Ben"</span>)
+guests.remove(<span class="st">"Tom"</span>)
+print(<span class="st">"Tom"</span> <span class="kw">in</span> guests, <span class="st">"Alice"</span> <span class="kw">in</span> guests)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>3
+False True</pre></div></div>
+<p>Tom was already on the list, so adding him again changed nothing. Ben was never invited, and <code>discard</code> does not mind; <code>remove</code> would have raised a <code>KeyError</code>. Sets use a hash table, as dictionaries do. That makes <code>in</code> fast, and it also means that the members have to be hashable. You cannot put a list or another set into a set. There is a type called <code>frozenset</code>, a set that never changes, for the rare case when you need a set of sets.</p>
+<div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
+<p>Writing <code>{}</code> for an empty set. Dictionaries got that notation first, so <code>{}</code> is an empty dictionary, and calling <code>add</code> on it gives an <code>AttributeError</code>. Write <code>set()</code>.</p></div>
+
+<h2 id="s8-6"><span class="nt-num">8.6</span>Set operations and choosing a structure</h2>
+<h3 id="s8-6-1"><span class="nt-num">8.6.1</span>Union, intersection and difference</h3>
+<p>Two school clubs have some members in common. With sets, questions about the two groups take one operator each:</p>
+<div class="py-kod"><pre class="nt-code"><code>chess = {<span class="st">"Emma"</span>, <span class="st">"Tom"</span>, <span class="st">"Alice"</span>}
+choir = {<span class="st">"Tom"</span>, <span class="st">"Ben"</span>}
+print(sorted(chess | choir))
+print(sorted(chess &amp; choir))
+print(sorted(chess - choir))
+print(sorted(chess ^ choir))
+print({<span class="st">"Tom"</span>} &lt;= chess)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>['Alice', 'Ben', 'Emma', 'Tom']
+['Tom']
+['Alice', 'Emma']
+['Alice', 'Ben', 'Emma']
+True</pre></div></div>
+<div class="nt-tablewrap"><table class="nt-table"><caption>Table 8.1: Set operations.</caption>
+<thead><tr><th scope="col">Operation</th><th scope="col">Operator</th><th scope="col">What you get</th></tr></thead><tbody>
+<tr><th scope="row">Union</th><td><code>a | b</code></td><td>Everything in either set, or in both</td></tr>
+<tr><th scope="row">Intersection</th><td><code>a &amp; b</code></td><td>What both sets contain</td></tr>
+<tr><th scope="row">Difference</th><td><code>a - b</code></td><td>What is in <code>a</code> but not in <code>b</code></td></tr>
+<tr><th scope="row">Symmetric difference</th><td><code>a ^ b</code></td><td>What is in exactly one of them</td></tr>
+<tr><th scope="row">Subset</th><td><code>a &lt;= b</code></td><td><code>True</code> if everything in <code>a</code> is also in <code>b</code></td></tr>
+</tbody></table></div>
+<p>The first four operations create a new set and leave the originals alone. You may swap the two sets in a union, an intersection or a symmetric difference and get the same answer. You may not do so in a difference: <code>chess - choir</code> gives the people who only play chess, while <code>choir - chess</code> gives those who only sing.</p>
+<h3 id="s8-6-2"><span class="nt-num">8.6.2</span>Which structure should you use?</h3>
+<div class="nt-tablewrap"><table class="nt-table"><caption>Table 8.2: The four basic collections.</caption>
+<thead><tr><th scope="col">Structure</th><th scope="col">Order</th><th scope="col">Can it change?</th><th scope="col">Good for</th></tr></thead><tbody>
+<tr><th scope="row">List</th><td>Yes</td><td>Yes</td><td>A sequence, possibly with repeats</td></tr>
+<tr><th scope="row">Tuple</th><td>Yes</td><td>No</td><td>A few values that belong together, such as a point</td></tr>
+<tr><th scope="row">Dictionary</th><td>As added</td><td>Yes</td><td>Anything you look up by name or number</td></tr>
+<tr><th scope="row">Set</th><td>No</td><td>Yes</td><td>Removing repeats, membership tests, comparing groups</td></tr>
+</tbody></table></div>
+<p>To choose, ask how the program will reach the data. If it always goes from beginning to end, a list is fine. If it starts from a name or a number and wants what belongs to it, use a dictionary. And if the only question is whether something is there, a set is enough.</p>
+
+<h2 id="s8-7"><span class="nt-num">8.7</span>Putting it together</h2>
+<div class="nt-box nt-box--ornek"><span class="nt-box__title">Example 8.2: Which recipes can we cook?</span>
+<p>The ingredients of each recipe form a set, and so does the content of the fridge. A recipe is possible when its ingredients are a subset of what we have. If they are not, the difference is a shopping list:</p>
+<div class="py-kod"><pre class="nt-code"><code>fridge = {<span class="st">"eggs"</span>, <span class="st">"milk"</span>, <span class="st">"flour"</span>, <span class="st">"butter"</span>}
+recipes = {
+    <span class="st">"pancakes"</span>: {<span class="st">"eggs"</span>, <span class="st">"milk"</span>, <span class="st">"flour"</span>},
+    <span class="st">"omelette"</span>: {<span class="st">"eggs"</span>, <span class="st">"cheese"</span>},
+    <span class="st">"pizza"</span>: {<span class="st">"flour"</span>, <span class="st">"cheese"</span>, <span class="st">"tomatoes"</span>},
+}
+shopping = set()
+<span class="kw">for</span> name, needed <span class="kw">in</span> recipes.items():
+    <span class="kw">if</span> needed &lt;= fridge:
+        print(name, <span class="st">"- ready to cook"</span>)
+    <span class="kw">else</span>:
+        missing = needed - fridge
+        print(name, <span class="st">"- missing:"</span>, <span class="st">", "</span>.join(sorted(missing)))
+        shopping = shopping | missing
+print(<span class="st">"Buy:"</span>, <span class="st">", "</span>.join(sorted(shopping)))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>pancakes - ready to cook
+omelette - missing: cheese
+pizza - missing: cheese, tomatoes
+Buy: cheese, tomatoes</pre></div></div>
+<p>Two recipes need cheese, yet it is on the final list only once, because a union has no duplicates. Try to imagine the same program with lists. You would need a loop inside a loop to find what is missing and another test to avoid writing cheese twice.</p></div>
+<p>The next program is one that you may want to use after a holiday with friends. Everybody has paid for something, and now the costs should be shared equally. The payments are a list of tuples, because each one has a name and an amount and the same person can appear more than once.</p>
+<div class="py-kod"><pre class="nt-code"><code>paid = [(<span class="st">"Emma"</span>, 30), (<span class="st">"Tom"</span>, 12), (<span class="st">"Emma"</span>, 6), (<span class="st">"Alice"</span>, 12)]
+totals = {}
+<span class="kw">for</span> name, amount <span class="kw">in</span> paid:
+    totals[name] = totals.get(name, 0) + amount
+
+share = sum(totals.values()) / len(totals)
+print(<span class="st">f"Each pays {share:.2f} euros"</span>)
+<span class="kw">for</span> name, total <span class="kw">in</span> totals.items():
+    <span class="kw">if</span> total &gt; share:
+        print(<span class="st">f"{name} gets back {total - share:.2f}"</span>)
+    <span class="kw">elif</span> total &lt; share:
+        print(<span class="st">f"{name} still owes {share - total:.2f}"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>Each pays 20.00 euros
+Emma gets back 16.00
+Tom still owes 8.00
+Alice still owes 8.00</pre></div></div>
+<p>The first loop is the counting pattern with a small change: it adds the amount where we used to add 1. Once the totals are in a dictionary, the rest is simple arithmetic. A friend who has paid nothing is not in the dictionary at all, however, and would not be counted in <code>len(totals)</code>. One way to include everybody is to start with <code>("Ben", 0)</code> in the list.</p>
+
+<h2 id="s8-8"><span class="nt-num">8.8</span>Summary</h2>
+<ul>
+<li>A dictionary stores pairs of keys and values. For a missing key, square brackets raise a <code>KeyError</code>, and <code>get</code> returns <code>None</code> or a value you choose.</li>
+<li>Assigning to a key adds it or replaces its value. <code>del</code> and <code>pop</code> take a pair out.</li>
+<li>A loop gives you the keys, and <code>items()</code> gives you keys and values, in the order they were added.</li>
+<li>The line <code>d[x] = d.get(x, 0) + 1</code> counts things. To group them, store a list under each key.</li>
+<li>Dictionaries and sets use a hash table. Python calculates where a key belongs, so the average lookup time does not grow with the number of items.</li>
+<li>A set keeps each value once and has no order. Four operators give you the union, intersection, difference and symmetric difference.</li>
+<li>Keys and set members have to be hashable, which rules out lists, dictionaries and ordinary sets.</li>
+</ul>
+
+<h2 id="s8-9"><span class="nt-num">8.9</span>Test yourself</h2>
+<ol class="nt-quiz"><li><p>What does this program print?</p><div class="py-kod"><pre class="nt-code"><code>d = {<span class="st">"x"</span>: 10, <span class="st">"y"</span>: 20}
+d[<span class="st">"y"</span>] = 1
+d[<span class="st">"z"</span>] = d[<span class="st">"x"</span>] + d[<span class="st">"y"</span>]
+print(len(d), d[<span class="st">"z"</span>], 10 <span class="kw">in</span> d)</code></pre></div><details><summary>Answer</summary><p>It prints <code>3 11 False</code>. The second line does not add a pair; it changes the value of <code>"y"</code> to 1. The number 10 is a value, and <code>in</code> checks only the keys.</p></details></li><li><p>A class voted for a trip: <code>["zoo", "beach", "zoo", "museum", "zoo"]</code>. How would you find the winner and its number of votes?</p><details><summary>Answer</summary><div class="py-kod"><pre class="nt-code"><code>votes = [<span class="st">"zoo"</span>, <span class="st">"beach"</span>, <span class="st">"zoo"</span>, <span class="st">"museum"</span>, <span class="st">"zoo"</span>]
+counts = {}
+<span class="kw">for</span> vote <span class="kw">in</span> votes:
+    counts[vote] = counts.get(vote, 0) + 1
+winner = max(counts, key=counts.get)
+print(winner, counts[winner])</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>zoo 3</pre></div></div><p><code>max</code> chooses among the keys, and <code>key=counts.get</code> tells it to compare their counts. If two places had the same number of votes, you would get the one that was added first.</p></details></li><li><p>Two strings are anagrams if they use the same letters the same number of times. Is <code>set(a) == set(b)</code> a correct test?</p><details><summary>Answer</summary><div class="py-kod"><pre class="nt-code"><code>a, b = <span class="st">"listen"</span>, <span class="st">"silent"</span>
+print(set(a) == set(b))
+a, b = <span class="st">"too"</span>, <span class="st">"to"</span>
+print(set(a) == set(b))
+print(sorted(a) == sorted(b))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>True
+True
+False</pre></div></div><p>No. A set forgets how often each letter occurs, so <code>too</code> and <code>to</code> look the same. Comparing the sorted letters works, and so does comparing two dictionaries of counts.</p></details></li><li><p>A program keeps 50,000 user names in a list and checks every new name with <code>in</code>. It has become slow. What is the smallest change that helps?</p><details><summary>Answer</summary><p>Turn the list into a set once, with <code>taken = set(names)</code>, and test against <code>taken</code>. In the list, a name that is free costs 50,000 comparisons, because Python has to look at all of them. In the set it takes a few on average. New names then go in with <code>taken.add(name)</code>.</p></details></li><li><p>What can go wrong if you swap keys and values with <code>{v: k for k, v in d.items()}</code>?</p><details><summary>Answer</summary><p>If two keys have the same value, that value becomes a single key, and only the last pair survives. The others are lost without a message. A list as a value would cause a <code>TypeError</code>, because a list cannot be a key. When values repeat, use the grouping pattern and collect a list of keys for each value.</p></details></li></ol>
+
+<h2 id="s8-10"><span class="nt-num">8.10</span>References</h2>
+<ol class="nt-refs"><li>Python Software Foundation, <em>The Python Tutorial</em>, “Data Structures”, <a href="https://docs.python.org/3/tutorial/datastructures.html">docs.python.org/3/tutorial/datastructures.html</a>.</li><li>Python Software Foundation, <em>The Python Standard Library</em>, “Built-in Types”, <a href="https://docs.python.org/3/library/stdtypes.html">docs.python.org/3/library/stdtypes.html</a>: the methods of <code>dict</code> and <code>set</code>.</li><li>A. B. Downey, <em>Think Python</em>, 3rd ed., O'Reilly, 2024.</li><li>E. Matthes, <em>Python Crash Course</em>, 3rd ed., No Starch Press, 2023.</li></ol>
+
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_08_Dictionaries_and_Sets.html">Slides</a> · <a href="../slides/Chapter_08_Dictionaries_and_Sets_Study_Questions.html">Study questions</a> · © Sercan Külcü. All rights reserved.</p>
+</article>
+
+<script src="../slides/deck/not.js"></script>
+<script src="../slides/deck/calistir.js"></script>
