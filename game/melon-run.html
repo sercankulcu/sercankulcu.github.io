@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Melon Run"
 permalink: /game/melon-run/
-last_modified_at: 2026-12-28
+last_modified_at: 2026-12-29
 content_width: 900
 excerpt: "Drive a little red off-roader over hills, fords, dunes and snow with five watermelons in the back, and reach the market before they roll out."
 hreflang: {en: "/game/melon-run/", tr: "/game/tr/karpuz-yolu/"}
@@ -52,14 +52,14 @@ game_genre: "Arcade"
 #mlr-brake{left:14px}#mlr-gas{right:14px}
 @media(pointer:coarse){.mlr-stage.is-live .mlr-pedal{display:grid;align-content:center;gap:4px}}
 
-.mlr-roads{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:10px}
+.mlr-roads{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-top:10px}
 .mlr-road{display:grid;justify-items:center;align-content:center;gap:2px;min-height:54px;padding:4px 2px;border:1px solid var(--game-line);border-radius:14px;background:transparent;color:var(--global-text-color);cursor:pointer}
 .mlr-road b{font-size:1.05rem;line-height:1.1}
 .mlr-road span{font-size:.82rem;line-height:1;letter-spacing:.02em;white-space:nowrap}
 .mlr-road[aria-pressed="true"]{border-color:var(--tool-primary);background:var(--tool-primary);color:#fff}
 .mlr-road:disabled{opacity:.5;cursor:default}
 @media(hover:hover){.mlr-road[aria-pressed="false"]:not(:disabled):hover{background:rgba(127,127,127,.18)}}
-@media(max-width:560px){.mlr-roads{grid-template-columns:repeat(4,minmax(0,1fr))}.mlr-stage{height:min(500px,max(270px,calc(100svh - 330px)))}.mlr-road{min-height:48px}}
+@media(max-width:560px){.mlr-roads{grid-template-columns:repeat(5,minmax(0,1fr))}.mlr-road:last-child{grid-column:span 2}.mlr-stage{height:min(500px,max(270px,calc(100svh - 330px)))}.mlr-road{min-height:48px}}
 @media(pointer:coarse){.mlr-app.is-driving .mlr-roads{display:none}.mlr-app.is-driving .mlr-stage{height:min(560px,max(230px,calc(100svh - 210px)))}}
 /* A phone held sideways: the picture fills the screen while driving */
 @media(pointer:coarse) and (max-height:480px) and (orientation:landscape){
@@ -95,8 +95,8 @@ game_genre: "Arcade"
   </header>
   <div class="mlr-stats">
     <div><small data-i18n="melons">Melons</small><strong id="mlr-melons">5/5</strong></div>
-    <div><small data-i18n="time">Time</small><strong id="mlr-time">0:00.0</strong></div>
-    <div><small data-i18n="target">Three-star time</small><strong id="mlr-par">–</strong></div>
+    <div><small id="mlr-time-l" data-i18n="time">Time</small><strong id="mlr-time">0:00.0</strong></div>
+    <div><small id="mlr-par-l" data-i18n="target">Three-star time</small><strong id="mlr-par">–</strong></div>
   </div>
   <div class="mlr-stage" id="mlr-stage">
     <canvas id="mlr-canvas" role="img" aria-label="A red off-road car with watermelons in the back, on a hilly road seen from the side" data-i18n-attr="aria-label:canvasL"></canvas>
@@ -131,6 +131,8 @@ game_genre: "Arcade"
       <li>One more for bringing four or five melons.</li>
       <li>One more for beating the time shown above the picture.</li>
     </ul>
+    <h3>The Road With No End</h3>
+    <p>It opens when you have finished the third road, and it is a new road every time. Each market on the way gives you a melon and more daylight. Your record is how far you get.</p>
     <h3>The road ends early if</h3>
     <ul>
       <li>the car lies on its roof,</li>
@@ -170,12 +172,16 @@ const LEVELS = [
   { id: "snow", par: 43, road: [["go", 30, 6], ["go", 24, 0, 0, "ice"], ["go", 30, 5, 0, "ice"], ["go", 26, -7, 0, "ice"], ["bump", 24, .4, 3], ["go", 26, 9], ["go", 28, -6, 0, "ice"], ["go", 34, 6, 0, "ice"], ["jump", 14, .9], ["go", 30, -6], ["go", 26, 7], ["go", 34, -10, 0, "ice"], ["bump", 20, .3, 3]] },
   { id: "top", par: 61, road: [["go", 24, 8], ["rock", 20, .2], ["go", 24, 9], ["go", 20, -5, 0, "mud"], ["step", 6, .5], ["step", 6, .5], ["go", 22, 8.5], ["jump", 14, 1], ["go", 28, -5], ["ford", 24, 2], ["go", 24, 9.5], ["bump", 26, .55, 3], ["go", 24, 9], ["go", 6, 0], ["go", 24, -10], ["rock", 20, .2], ["go", 24, -8, 0, "mud"], ["go", 24, 7], ["bump", 24, .4, 4]] }
 ];
-function makeRoad(n) {
-  const H = [], S = [], pools = [], L = LEVELS[n], rnd = dice(100 + n);
+/* The road with no end is built as the car drives. Each stretch borrows pieces from one of the
+   eight roads, a little steeper every time, and finishes at a market. */
+const ENDLESS = LEVELS.length;
+const STEEP = { "": .66, mud: .48, sand: .5, ice: .27 }, MOST = { bump: .85, rock: .34, step: .7, jump: 1.7, ford: 2.8 };
+function makeRoad(n, seed = 1) {
+  const H = [], S = [], pools = [], endless = n === ENDLESS, L = endless ? { id: "endless", par: 0 } : LEVELS[n], rnd = dice(endless ? seed : 100 + n);
   let h = 0;
   const flat = len => { for (let i = 0; i < len / DX; i++) { H.push(h); S.push(""); } };
   flat(26);
-  L.road.forEach(([kind, len, a = 0, b = 0, s = ""]) => {
+  const lay = ([kind, len, a = 0, b = 0, s = ""]) => {
     const N = Math.round(len / DX), h0 = h, from = H.length;
     const stones = kind === "rock" ? Array.from({ length: Math.ceil(len / 1.4) + 2 }, (_, i) => i < 2 || i > len / 1.4 - 1 ? 0 : rnd() * 2 * a) : null;
     for (let i = 1; i <= N; i++) {
@@ -190,10 +196,30 @@ function makeRoad(n) {
     }
     h = H[H.length - 1];
     if (kind === "ford") pools.push({ a: from * DX, b: H.length * DX, y: h0 - .35 });
-  });
-  const goal = H.length * DX + 8;
-  flat(44);
-  const R = { n, id: L.id, par: L.par, limit: L.par * 2.5, H, S, pools, goal, end: (H.length - 1) * DX };
+  };
+  if (!endless) L.road.forEach(lay);
+  const goal = endless ? Infinity : H.length * DX + 8;
+  if (!endless) flat(44);
+  const R = { n, id: L.id, par: L.par, limit: L.par * 2.5, H, S, pools, goal, end: (H.length - 1) * DX, endless, parts: [] };
+  if (endless) {
+    R.limit = 0;
+    R.grow = x => {
+      while (H.length * DX < x + 160) {
+        const k = R.parts.length, from = LEVELS[k % ENDLESS], list = from.road, much = .8 + .09 * k, x0 = H.length * DX;
+        for (let i = Math.floor(rnd() * list.length); H.length * DX - x0 < 130; i++) {
+          let [kind, len, a = 0, b, s = ""] = list[i % list.length]; a *= much;
+          if (kind === "go") { const most = STEEP[s] * len / (Math.PI / 2); a = clamp(a, -1.25 * most, most); } else a = clamp(a, -MOST[kind], MOST[kind]);
+          lay([kind, len, a, b, s]);
+        }
+        flat(24);
+        const stop = H.length * DX - 14;
+        /* daylight for this stretch: less and less of it */
+        R.parts.push({ a: k ? R.parts[k - 1].stop : 0, stop, id: from.id, k, sun: (stop - (k ? R.parts[k - 1].stop : START)) / (6.8 + .3 * k) + (k ? 0 : 12) });
+      }
+      R.end = (H.length - 1) * DX;
+    };
+    R.grow(0); R.limit = R.parts[0].sun;
+  }
   R.at = x => { const q = clamp(x / DX, 0, H.length - 1.001), i = Math.floor(q); return mix(H[i], H[i + 1], q - i); };
   R.ground = x => S[clamp(Math.round(x / DX), 0, S.length - 1)];
   /* The nearest point of the road to a circle; depth is above 0 when they touch. */
@@ -216,13 +242,25 @@ const CAR = { m: 1200, i: 1500, k: 46000, c: 5200, top: 17, back: 6, pull: 7800,
   hard: [[1.98, -.12], [1.9, .34], [-1.98, -.1], [-1.96, .5], [0, -.34], [.5, 1.08], [-.5, 1.14]],
   /* the wooden box behind the seats */
   box: [[-1.94, .2, -.6, .2], [-1.94, .2, -1.94, .78], [-.6, .2, -.6, .98]] };
-function makeRun(n) {
-  const R = makeRoad(n), car = { x: START, y: R.at(START) + .98, a: 0, vx: 0, vy: 0, w: 0, air: 0, over: 0, gas: 0,
+function makeRun(n, seed) {
+  const R = makeRoad(n, seed), car = { x: START, y: R.at(START) + .98, a: 0, vx: 0, vy: 0, w: 0, air: 0, over: 0, gas: 0,
     wheels: CAR.axle.map(x => ({ x, len: .36, spin: 0, turn: 0, on: false, slip: 0, load: 0, ground: "" })) };
-  const events = [], melons = [], run = { R, car, melons, events, time: 0, left: MELONS, state: "drive", saved: 0, why: "" };
+  const events = [], melons = [], run = { R, car, melons, events, time: 0, left: MELONS, state: "drive", saved: 0, why: "", stops: 0, far: 0 };
   const world = (x, y) => { const c = Math.cos(car.a), s = Math.sin(car.a); return [car.x + x * c - y * s, car.y + x * s + y * c]; };
   run.world = world;
-  [[-1.72, .42], [-1.27, .42], [-.82, .42], [-1.5, .77], [-1.05, .77]].forEach(p => { const q = world(p[0], p[1]); melons.push({ x: q[0], y: q[1], vx: 0, vy: 0, turn: 0, w: 0, state: "in" }); });
+  const SPOT = [[-1.72, .42], [-1.27, .42], [-.82, .42], [-1.5, .77], [-1.05, .77]];
+  const load = p => { const q = world(p[0], p[1]); melons.push({ x: q[0], y: q[1], vx: car.vx, vy: car.vy, turn: 0, w: 0, state: "in" }); };
+  SPOT.forEach(load);
+  /* A market hands over one melon, into the emptiest place, and daylight for the next stretch. */
+  function market() {
+    const sun = R.parts[++run.stops].sun, more = run.left < MELONS;
+    R.limit += sun;
+    if (more) {
+      const room = p => { const q = world(p[0], p[1]); return Math.min(9, ...melons.filter(m => m.state === "in").map(m => Math.hypot(m.x - q[0], m.y - q[1]))); };
+      load(SPOT.reduce((a, b) => room(b) > room(a) + .05 ? b : a)); run.left++;
+    }
+    events.push(["market", more, sun]);
+  }
   const push = (px, py, fx, fy) => { car.fx += fx; car.fy += fy; car.t += (px - car.x) * fy - (py - car.y) * fx; };
   const speedAt = (px, py) => [car.vx - car.w * (py - car.y), car.vy + car.w * (px - car.x)];
   function drive(gas) {
@@ -299,6 +337,8 @@ function makeRun(n) {
     /* At the market the car and its load slow down together, so nothing is thrown out. */
     if (run.state === "home") { const k = 1 - 2.6 * DT; car.vx *= k; car.wheels.forEach(w => { w.spin *= k; }); melons.forEach(m => { if (m.state === "in") m.vx *= k; }); }
     if (done) return;
+    run.far = Math.max(run.far, car.x - START);
+    if (R.endless) { R.grow(car.x); if (car.x > R.parts[run.stops].stop) market(); }
     if (car.x > R.goal) { run.state = "home"; run.saved = run.left; events.push(["home"]); }
     else if (car.over > 1) { run.state = "fail"; run.why = "flip"; }
     else if (!run.left) { run.state = "fail"; run.why = "melons"; }
@@ -414,16 +454,32 @@ function stall(g, x, y, t) {
   for (let k = 0; k < 8; k++) { g.fillStyle = k % 2 ? "#fff" : "#2f8a55"; g.beginPath(); g.moveTo(-1.6 + k * .4, -2.95); g.lineTo(-2 + k * .5, -2.3); g.arc(-1.75 + k * .5, -2.3, .25, Math.PI, 0, true); g.lineTo(-1.2 + k * .4, -2.95); g.closePath(); g.fill(); }
   wire(g, [2.3, 0, 2.3, -3.8], .08, "#efe6d2"); g.fillStyle = "#e23b26"; g.beginPath(); g.moveTo(2.3, -3.8); g.quadraticCurveTo(2.8, -3.95 + Math.sin(t * 5) * .08, 3.4, -3.65 + Math.sin(t * 5 + 1) * .08); g.lineTo(2.3, -3.15); g.fill(); g.restore();
 }
+/* Colours halfway between two looks, for the markets where the country changes */
+const tint = (a, b, k) => { const p = [a, b].map(c => parseInt(c.slice(1), 16)); return "#" + [16, 8, 0].map(q => Math.round(mix(p[0] >> q & 255, p[1] >> q & 255, k)).toString(16).padStart(2, "0")).join(""); };
+function between(a, b, k) {
+  if (k <= 0) return a; if (k >= 1) return b;
+  const two = n => a[n].map((c, i) => tint(c, b[n][i], k)), p = a.sun || b.sun, q = b.sun || a.sun, near = k < .5 ? a : b;
+  return { sky: two("sky"), hills: two("hills"), road: two("road"), sun: [mix(p[0], q[0], k), mix(p[1], q[1], k), tint(p[2], q[2], k)], shine: mix(a.sun ? 1 : 0, b.sun ? 1 : 0, k), wet: mix(a.fall === "rain" ? 1 : 0, b.fall === "rain" ? 1 : 0, k), fall: near.fall, falling: Math.abs(k - .5) * 2 };
+}
 function makeScene(R) {
-  const L = LOOK[R.id], rnd = dice(900 + R.n), things = [], clouds = [];
-  for (let x = 2; x < R.end; x += 3.4 + rnd() * 5) {
-    if (Math.abs(x - R.goal - 4) < 6 || R.pools.some(p => x > p.a - 1 && x < p.b + 1 && R.at(x) < p.y + .3)) continue;
+  const L = LOOK[R.id], rnd = dice(900 + R.n), things = [], clouds = [], scene = { L, things, clouds };
+  let at = 2;
+  const partAt = x => { let k = 0; while (k < R.parts.length - 1 && x > R.parts[k].stop) k++; return R.parts[k]; };
+  const grow = () => { for (; at < R.end - 2; at += 3.4 + rnd() * 5) {
+    const x = at, L = scene.L || LOOK[partAt(x).id];
+    if (Math.abs(x - R.goal - 4) < 6 || R.parts.some(p => Math.abs(x - p.stop - 4) < 6) || R.pools.some(p => x > p.a - 1 && x < p.b + 1 && R.at(x) < p.y + .3)) continue;
     const y = Math.min(R.at(x - .7), R.at(x), R.at(x + .7));
     if (Math.abs(R.at(x + .8) - R.at(x - .8)) > .95) continue;
     things.push({ x, y, k: L.things[rnd() * L.things.length | 0], r: rnd(), s: .85 + rnd() * .4 });
-  }
+  } };
+  grow();
   for (let k = 0; k < 6; k++) clouds.push([rnd(), rnd(), .6 + rnd() * .9]);
-  return { L, things, clouds };
+  if (R.endless) scene.look = x => {
+    grow();
+    const p = partAt(x), k = p.k, near = R.parts[k + 1] && x > p.stop - 12 ? [p, R.parts[k + 1], (x - p.stop + 12) / 40] : k && x < p.a + 28 ? [R.parts[k - 1], p, (x - p.a + 12) / 40] : null;
+    return near ? between(LOOK[near[0].id], LOOK[near[1].id], near[2]) : LOOK[p.id];
+  };
+  return scene;
 }
 function ridge(g, W, H, off, base, amp, len, c) {
   g.fillStyle = c; g.beginPath(); g.moveTo(0, H);
@@ -431,19 +487,20 @@ function ridge(g, W, H, off, base, amp, len, c) {
   g.lineTo(W + 12, H); g.fill();
 }
 function paint(g, view, run, scene, cam, bits, t) {
-  const R = run.R, L = scene.L, W = view.w, H = view.h, s = view.s, sky = g.createLinearGradient(0, 0, 0, H * .8);
+  const R = run.R, L = scene.look ? scene.look(cam.x) : scene.L, W = view.w, H = view.h, s = view.s, sky = g.createLinearGradient(0, 0, 0, H * .8);
   g.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
   sky.addColorStop(0, L.sky[0]); sky.addColorStop(1, L.sky[1]); g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  const late = clamp((run.time / R.limit - .5) * 2, 0, 1), lift = cam.y * s;
-  if (L.sun) { const x = L.sun[0] * W, y = (L.sun[1] + late * .3) * H, r = 24 + H * .02, q = g.createRadialGradient(x, y, r * .5, x, y, r * 4); q.addColorStop(0, L.sun[2]); q.addColorStop(1, "rgba(255,240,200,0)"); g.fillStyle = q; g.fillRect(x - r * 4, y - r * 4, r * 8, r * 8); disc(g, x, y, r, L.sun[2]); }
-  g.fillStyle = L.fall === "rain" ? "rgba(90,104,112,.55)" : "rgba(255,255,255,.7)";
+  const late = R.endless ? clamp(1 - (R.limit - run.time) / 14, 0, 1) : clamp((run.time / R.limit - .5) * 2, 0, 1), wet = L.wet === undefined ? L.fall === "rain" ? 1 : 0 : L.wet, lift = cam.y * s;
+  if (L.sun) { g.globalAlpha = L.shine === undefined ? 1 : L.shine; const x = L.sun[0] * W, y = (L.sun[1] + late * .3) * H, r = 24 + H * .02, q = g.createRadialGradient(x, y, r * .5, x, y, r * 4); q.addColorStop(0, L.sun[2]); q.addColorStop(1, "rgba(255,240,200,0)"); g.fillStyle = q; g.fillRect(x - r * 4, y - r * 4, r * 8, r * 8); disc(g, x, y, r, L.sun[2]); g.globalAlpha = 1; }
+  g.fillStyle = `rgba(${Math.round(255 - 165 * wet)},${Math.round(255 - 151 * wet)},${Math.round(255 - 143 * wet)},${.7 - .15 * wet})`;
   scene.clouds.forEach(c => { const span = W + 260, x = ((c[0] * span * 1.4 - cam.x * 2.2 * c[2] - t * 3) % span + span) % span - 130, y = 18 + c[1] * H * .3, q = 20 * c[2]; g.beginPath(); g.arc(x, y, q, 0, TAU); g.arc(x + q * 1.1, y - q * .4, q * 1.2, 0, TAU); g.arc(x + q * 2.3, y, q * .95, 0, TAU); g.rect(x, y, q * 2.3, q * .95); g.fill(); });
   ridge(g, W, H, cam.x * 3, H * .66 + lift * .06, H * .34, 150, L.hills[0]); ridge(g, W, H, cam.x * 8 + 400, H * .76 + lift * .14, H * .24, 95, L.hills[1]);
   /* from here on in metres */
   g.save(); g.translate(W * view.ax, H * view.ay); g.scale(s, s); g.translate(-cam.x, cam.y);
   const x0 = cam.x - W * view.ax / s - 1, x1 = cam.x + W * (1 - view.ax) / s + 1, deep = -(cam.y - H * (1 - view.ay) / s) + 1;
   scene.things.forEach(q => { if (q.x < x0 - 4 || q.x > x1 + 4) return; g.save(); g.translate(q.x, -q.y); g.scale(q.s, q.s); THING[q.k](g, q.r); g.restore(); });
-  stall(g, R.goal + 4, -R.at(R.goal + 4), t);
+  (R.endless ? R.parts.map(p => p.stop) : [R.goal]).forEach(x => { if (x + 9 > x0 && x < x1) stall(g, x + 4, -R.at(x + 4), t); });
+  if (scene.best) { const x = START + scene.best; if (x > x0 - 2 && x < x1 + 2) { const y = -R.at(x); wire(g, [x, y, x, y - 2.6], .08, "#f4efe6"); poly(g, [x, y - 2.6, x + 1.25, y - 2.2, x, y - 1.8], "#ffbe2c"); disc(g, x, y - 2.6, .09, "#e23b26"); } }
   wire(g, [START - 6, -R.at(START - 6), START - 6, -R.at(START - 6) - 1.5], .1, "#8a6238"); rbox(g, START - 6.8, -R.at(START - 6) - 1.95, 1.6, .7, .08, "#c8995a"); melon(g, START - 6, -R.at(START - 6) - 1.6, .22, .4);
   run.melons.forEach(m => { if (m.state === "lost") broken(g, m); });
   carPic(g, run, t);
@@ -458,10 +515,10 @@ function paint(g, view, run, scene, cam, bits, t) {
   for (let i = i0; i < i1; i++) { const k = R.S[i]; if (!WET[k] || k === "sand") continue; let j = i; while (j < i1 && R.S[j] === k) j++; g.strokeStyle = WET[k]; g.lineWidth = .26; g.lineCap = "butt"; g.beginPath(); for (let q = i; q <= j; q++) g.lineTo(q * DX, -R.H[q] + .13); g.stroke(); if (k === "ice") { g.strokeStyle = "#fff"; g.lineWidth = .05; g.setLineDash([.7, .5]); g.beginPath(); for (let q = i; q <= j; q++) g.lineTo(q * DX, -R.H[q] + .06); g.stroke(); g.setLineDash([]); } i = j; }
   bits.forEach(b => { g.globalAlpha = clamp(b.l, 0, 1) * (b.a || .7); disc(g, b.x, -b.y, b.r, b.c); }); g.globalAlpha = 1;
   g.restore();
-  if (L.fall) { const rain = L.fall === "rain"; g.strokeStyle = "rgba(220,235,245,.5)"; g.fillStyle = "rgba(255,255,255,.9)"; g.lineWidth = 1.2; g.beginPath(); for (let k = 0; k < 70; k++) { const a = k * 127.1 % W, sp = rain ? 620 + k * 7 % 200 : 42 + k * 7 % 40, x = ((a - cam.x * (rain ? 14 : 18) + (rain ? 0 : Math.sin(t + k) * 14)) % W + W) % W, y = (k * 311.7 + t * sp) % (H + 20) - 10; if (rain) { g.moveTo(x, y); g.lineTo(x - 3, y + 13); } else { g.moveTo(x + 2, y); g.arc(x, y, 1.2 + k % 3 * .7, 0, TAU); } } if (rain) g.stroke(); else g.fill(); }
+  if (L.fall) { g.globalAlpha = L.falling === undefined ? 1 : L.falling; const rain = L.fall === "rain"; g.strokeStyle = "rgba(220,235,245,.5)"; g.fillStyle = "rgba(255,255,255,.9)"; g.lineWidth = 1.2; g.beginPath(); for (let k = 0; k < 70; k++) { const a = k * 127.1 % W, sp = rain ? 620 + k * 7 % 200 : 42 + k * 7 % 40, x = ((a - cam.x * (rain ? 14 : 18) + (rain ? 0 : Math.sin(t + k) * 14)) % W + W) % W, y = (k * 311.7 + t * sp) % (H + 20) - 10; if (rain) { g.moveTo(x, y); g.lineTo(x - 3, y + 13); } else { g.moveTo(x + 2, y); g.arc(x, y, 1.2 + k % 3 * .7, 0, TAU); } } if (rain) g.stroke(); else g.fill(); g.globalAlpha = 1; }
   if (late) { g.fillStyle = `rgba(38,20,66,${late * .5})`; g.fillRect(0, 0, W, H); }
   /* how far it is */
-  const bw = Math.min(260, W * .5), bx = (W - bw) / 2, k = clamp((run.car.x - START) / (R.goal - START), 0, 1);
+  const bw = Math.min(260, W * .5), bx = (W - bw) / 2, p = R.endless && R.parts[run.stops], from = p && run.stops ? p.a : START, k = clamp((run.car.x - from) / ((p ? p.stop : R.goal) - from), 0, 1);
   rbox(g, bx - 8, H - 24, bw + 16, 14, 7, "rgba(18,18,22,.55)"); rbox(g, bx, H - 19, bw, 4, 2, "rgba(255,255,255,.4)"); rbox(g, bx, H - 19, bw * k, 4, 2, "#ffbe2c"); disc(g, bx + bw * k, H - 17, 5, "#e23b26"); disc(g, bx + bw, H - 17, 4, "#4fbf74");
 }
 
@@ -471,8 +528,9 @@ const I18N = {
     unmute: "Turn sound on", resume: "Go on", paused: "Paused", roadN: "Road {n}: {t}", locked: "locked", starsL: "{n} of 3 stars",
     field: "The Melon Field", goat: "Goat Hill", ford: "Three Fords", quarry: "The Old Quarry", dunes: "The Dunes", rain: "Rain on the Track", snow: "The Snowy Pass", top: "The Last Mountain",
     fieldH: "Five watermelons in the back. Bring them to the market.", goatH: "Steeper hills. Let go of the gas just before each top.", fordH: "Water slows the car, and mud comes after it.", quarryH: "Loose stones and ledges. Roll down them, do not jump.", dunesH: "Soft sand, with two ramps in it. Land on both wheels.", rainH: "Mud on the climbs. Take a run at them.", snowH: "The wheels spin on the ice. Brake early.", topH: "Everything at once, and the longest road of all.",
+    endless: "The Road With No End", endlessH: "It gets steeper as you go. Each market gives you a melon and more daylight.", endlessB: "Your record: {n} m. A yellow flag marks the place.", sunL: "Daylight", farL: "Distance", metres: "{n} m", marketS: "+{n} s of daylight", marketM: "+1 melon, +{n} s", endStops: "Markets passed: {n}", endRecord: "Your record: {n} m", openNow: "The Road With No End is open.", allDone: "You have driven all eight roads.", shareFar: "Melon Run, the road with no end: {n} m\n{u}",
     lost1: "A melon is gone!", airL: "Nice jump!", flip: "The car tipped over", noMelon: "Every melon is broken", late: "The sun went down", madeIt: "You made it!",
-    endMelons: "Melons: {n} of 5", endTime: "Time: {t} (three-star time: {p})", endBest: "Your best time here: {t}", endFar: "{n} m to the market", allDone: "You have driven every road.", next: "Next road", retry: "Try again", roads: "Back to the roads", moreMelons: "Bring 4 melons for another star.", moreTime: "Arrive within {p} for another star.",
+    endMelons: "Melons: {n} of 5", endTime: "Time: {t} (three-star time: {p})", endBest: "Your best time here: {t}", endFar: "{n} m to the market", next: "Next road", retry: "Try again", roads: "Back to the roads", moreMelons: "Bring 4 melons for another star.", moreTime: "Arrive within {p} for another star.",
     shareWin: "Melon Run, road {n}: {s} with {m} of 5 melons in {t}\n{u}", shareLose: "Melon Run, road {n}: my melons did not make it\n{u}"
   },
   tr: {
@@ -480,8 +538,9 @@ const I18N = {
     melons: "Karpuz", time: "Süre", target: "Üç yıldız süresi", go: "Yola çık", resume: "Devam et", paused: "Duraklatıldı", brakeL: "Fren", gasL: "Gaz", roadN: "{n}. yol: {t}", locked: "kilitli", starsL: "3 yıldızdan {n}",
     field: "Karpuz Tarlası", goat: "Keçi Tepesi", ford: "Üç Dere", quarry: "Eski Taş Ocağı", dunes: "Kumullar", rain: "Yağmurlu Yol", snow: "Karlı Geçit", top: "Son Dağ",
     fieldH: "Kasada beş karpuz var. Onları pazara götür.", goatH: "Tepeler dikleşiyor. Her tepenin hemen öncesinde gazı bırak.", fordH: "Su arabayı yavaşlatır, ardından çamur gelir.", quarryH: "Gevşek taşlar, basamaklar. Atlama, yavaşça in.", dunesH: "Yumuşak kumda iki rampa var. İki tekerleğin üstüne in.", rainH: "Yokuşlar çamurlu. Hız alıp gir.", snowH: "Buzda tekerlekler boşa döner. Erken frenle.", topH: "Hepsi bir arada, üstelik en uzun yol.",
+    endless: "Sonsuz Yol", endlessH: "İlerledikçe dikleşir. Her pazar bir karpuz ve biraz gün ışığı verir.", endlessB: "Rekorun {n} m. Yerini sarı bayrak gösteriyor.", sunL: "Gün ışığı", farL: "Mesafe", metres: "{n} m", marketS: "+{n} sn gün ışığı", marketM: "+1 karpuz, +{n} sn", endStops: "Geçilen pazar: {n}", endRecord: "Rekorun: {n} m", openNow: "Sonsuz Yol açıldı.", allDone: "Sekiz yolu da bitirdin.", shareFar: "Karpuz Yolu, Sonsuz Yol: {n} m\n{u}",
     lost1: "Bir karpuz gitti!", airL: "Güzel uçtun!", flip: "Araba devrildi", noMelon: "Sağlam karpuz kalmadı", late: "Güneş battı", madeIt: "Pazara vardın!",
-    endMelons: "Karpuz: 5'te {n}", endTime: "Süre: {t} (üç yıldız süresi: {p})", endBest: "Bu yoldaki en iyi süren: {t}", endFar: "Pazara {n} m kalmıştı", allDone: "Bütün yolları bitirdin.", next: "Sonraki yol", retry: "Yeniden dene", roads: "Yollara dön", moreMelons: "Bir yıldız daha için 4 karpuz getir.", moreTime: "Bir yıldız daha için {p} içinde var.",
+    endMelons: "Karpuz: 5'te {n}", endTime: "Süre: {t} (üç yıldız süresi: {p})", endBest: "Bu yoldaki en iyi süren: {t}", endFar: "Pazara {n} m kalmıştı", next: "Sonraki yol", retry: "Yeniden dene", roads: "Yollara dön", moreMelons: "Bir yıldız daha için 4 karpuz getir.", moreTime: "Bir yıldız daha için {p} içinde var.",
     shareWin: "Karpuz Yolu, {n}. yol: {s}, {t} sürede 5 karpuzdan {m} tanesi sağlam\n{u}", shareLose: "Karpuz Yolu, {n}. yol: karpuzlar pazara varamadı\n{u}",
     help: `
     <p>Kırmızı arabanın kasasında beş karpuz var. Onları tepelerden aşırıp devrilmeden pazar tezgâhına ulaştır.</p>
@@ -497,6 +556,8 @@ const I18N = {
       <li>dört ya da beş karpuz getirirsen bir yıldız daha,</li>
       <li>resmin üstünde yazan süreyi aşmazsan bir yıldız daha alırsın.</li>
     </ul>
+    <h3>Sonsuz Yol</h3>
+    <p>Üçüncü yolu bitirince açılır ve her denemede yeni bir yol kurulur. Yol üstündeki her pazar bir karpuz ve biraz gün ışığı verir. Ne kadar uzağa gidebilirsen rekorun o olur.</p>
     <h3>Yol ne zaman yarıda biter?</h3>
     <ul>
       <li>Araba ters dönünce,</li>
@@ -520,7 +581,8 @@ document.querySelectorAll("[data-i18n-attr]").forEach(el => { const p = el.datas
 let store;
 try { localStorage.getItem("_probe"); store = localStorage; }
 catch { const mem = new Map(); store = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); } }; }
-const NAME = "pz:melon-run", DONE_KEY = NAME + ":roads", SOUND_KEY = NAME + ":sound";
+const NAME = "pz:melon-run", DONE_KEY = NAME + ":roads", SOUND_KEY = NAME + ":sound", FAR_KEY = NAME + ":endless";
+const ROADS = [...LEVELS, { id: "endless" }];
 const write = (k, v) => { try { store.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch {} };
 /* For each road: s stars, m melons, t best time */
 function readDone() {
@@ -529,15 +591,18 @@ function readDone() {
   if (v && typeof v === "object") LEVELS.forEach(L => { const q = v[L.id]; if (q && q.s >= 1 && q.s <= 3) o[L.id] = { s: q.s | 0, m: clamp(q.m | 0, 1, MELONS), t: Number.isFinite(q.t) && q.t > 0 ? q.t : 0 }; });
   return o;
 }
+const readFar = () => { const v = Number(store.getItem(FAR_KEY)); return Number.isFinite(v) && v > 0 ? Math.floor(v) : 0; };
 const $ = id => document.getElementById("mlr-" + id);
 let i18n = null, done = readDone();
 const T = (k, v) => i18n.t(k, v);
 const clock = s => { const d = Math.floor(s * 10 + 1e-6); return Math.floor(d / 600) + ":" + String(Math.floor(d / 10) % 60).padStart(2, "0") + "." + d % 10; };
 const starText = n => "★".repeat(n) + "☆".repeat(3 - n);
-const openTo = () => { let n = 0; while (n < LEVELS.length - 1 && done[LEVELS[n].id]) n++; return n; };
+/* The road with no end opens after the third road. */
+const GATE = LEVELS[2].id;
+const openTo = () => { let n = 0; while (n < LEVELS.length && done[LEVELS[n].id]) n++; return n; };
 
 const canvas = $("canvas"), ctx = canvas.getContext("2d"), stage = $("stage");
-let road = openTo(), run = null, scene = null, view = { w: 0, h: 0, dpr: 1, s: 30, ax: .36, ay: .6 }, cam = { x: 0, y: 0 }, bits = [];
+let road = openTo(), seed = 1, best = readFar(), run = null, scene = null, view = { w: 0, h: 0, dpr: 1, s: 30, ax: .36, ay: .6 }, cam = { x: 0, y: 0 }, bits = [];
 /* phase: ready, drive, pause, end (the last second), over */
 let phase = "ready", last = 0, rest = 0, frame = 0, sayEnd = 0, wait = 0, knockAt = 0;
 function size() {
@@ -607,51 +672,58 @@ stage.addEventListener("contextmenu", e => { if (phase === "drive") e.preventDef
 
 /* ---- The game on the page ---- */
 function say(text, ms = 1300) { $("say").textContent = text; sayEnd = performance.now() + ms; }
-const nameOf = n => T("roadN", { n: n + 1, t: T(LEVELS[n].id) });
+const nameOf = n => n === ENDLESS ? T("endless") : T("roadN", { n: n + 1, t: T(ROADS[n].id) });
 function roads() {
   const box = $("roads"), top = openTo();
-  if (box.children.length !== LEVELS.length) {
+  if (box.children.length !== ROADS.length) {
     box.textContent = "";
-    LEVELS.forEach((L, n) => { const b = document.createElement("button"); b.type = "button"; b.className = "mlr-road"; b.append(document.createElement("b"), document.createElement("span")); b.addEventListener("click", () => { road = n; prepare(); }); box.append(b); });
+    ROADS.forEach((L, n) => { const b = document.createElement("button"); b.type = "button"; b.className = "mlr-road"; b.append(document.createElement("b"), document.createElement("span")); b.addEventListener("click", () => { road = n; prepare(); }); box.append(b); });
   }
-  LEVELS.forEach((L, n) => {
-    const b = box.children[n], s = done[L.id] ? done[L.id].s : 0, shut = n > top && !done[L.id];
-    b.disabled = shut; b.setAttribute("aria-pressed", String(n === road)); b.children[0].textContent = n + 1; b.children[1].textContent = shut ? "🔒" : starText(s);
-    b.setAttribute("aria-label", nameOf(n) + ", " + (shut ? T("locked") : T("starsL", { n: s }))); b.title = T(L.id);
+  ROADS.forEach((L, n) => {
+    const far = n === ENDLESS, b = box.children[n], s = done[L.id] ? done[L.id].s : 0, shut = far ? !done[GATE] : n > top && !done[L.id];
+    b.disabled = shut; b.setAttribute("aria-pressed", String(n === road)); b.children[0].textContent = far ? "∞" : n + 1; b.children[1].textContent = shut ? "🔒" : far ? T("metres", { n: best }) : starText(s);
+    b.setAttribute("aria-label", nameOf(n) + ", " + (shut ? T("locked") : far ? T("endRecord", { n: best }) : T("starsL", { n: s }))); b.title = T(L.id);
   });
 }
-function hud() { $("melons").textContent = run.left + "/" + MELONS; $("time").textContent = clock(run.time); $("par").textContent = clock(run.R.par); }
+function hud() {
+  $("melons").textContent = run.left + "/" + MELONS;
+  if (run.R.endless) { $("time").textContent = clock(Math.max(0, run.R.limit - run.time)); $("par").textContent = T("metres", { n: Math.floor(run.far) }); return; }
+  $("time").textContent = clock(run.time); $("par").textContent = clock(run.R.par);
+}
 function refresh() {
   const live = phase === "drive" || phase === "end";
   $("app").classList.toggle("is-driving", live); stage.classList.toggle("is-live", phase === "drive");
   $("pause").disabled = phase !== "drive" && phase !== "pause"; $("redo").disabled = phase === "ready";
-  $("card").hidden = live || phase === "over"; $("name").textContent = phase === "pause" ? T("paused") : nameOf(road); $("hint").textContent = phase === "pause" ? nameOf(road) : T(LEVELS[road].id + "H");
+  $("card").hidden = live || phase === "over"; $("name").textContent = phase === "pause" ? T("paused") : nameOf(road); $("hint").textContent = phase === "pause" ? nameOf(road) : T(ROADS[road].id + "H") + (road === ENDLESS && best ? " " + T("endlessB", { n: best }) : "");
+  $("time-l").textContent = T(road === ENDLESS ? "sunL" : "time"); $("par-l").textContent = T(road === ENDLESS ? "farL" : "target");
   $("go").textContent = T(phase === "pause" ? "resume" : "go");
   roads(); hud(); size();
 }
-function prepare() {
+function prepare(same) {
+  if (same !== true) seed = 1 + Math.floor(Math.random() * 1e9);
   cancelAnimationFrame(frame); GameEnd.close(); letGo();
-  run = makeRun(road); scene = makeScene(run.R); bits = []; wait = 0; phase = "ready"; $("say").textContent = "";
+  run = makeRun(road, seed); scene = makeScene(run.R); scene.best = road === ENDLESS ? best : 0; bits = []; wait = 0; phase = "ready"; $("say").textContent = "";
   /* let the car and the melons settle */
   for (let k = 0; k < 360; k++) run.step(0);
-  run.time = 0; run.events.length = 0;
+  run.time = 0; run.far = 0; run.events.length = 0;
   refresh(); cam = aim(); show(0); hum();
 }
 function start() {
   if (phase === "pause") { resume(); return; }
-  drive();
+  drive(true);
 }
-function drive() { prepare(); phase = "drive"; refresh(); cam = aim(); go(); }
+function drive(same) { prepare(same); phase = "drive"; refresh(); cam = aim(); go(); }
 function go() { cancelAnimationFrame(frame); last = 0; rest = 0; frame = requestAnimationFrame(tick); }
 function pause() { if (phase !== "drive") return; phase = "pause"; cancelAnimationFrame(frame); letGo(); refresh(); show(0); hum(); $("go").focus({ preventScroll: true }); }
 function resume() { phase = "drive"; refresh(); go(); }
 function spray(x, y, c, n, v) { for (let k = 0; k < n; k++) bits.push({ x, y, vx: (Math.random() - .5) * v, vy: Math.random() * v * .8, r: .05 + Math.random() * .08, l: .8, c, a: .9, g: 9 }); }
 function news(now) {
-  run.events.splice(0).forEach(([what, v]) => {
+  run.events.splice(0).forEach(([what, v, extra]) => {
     const quiet = now - knockAt < 110;
     if (what === "knock" && !quiet) { knockAt = now; tone(170, .07, Math.min(.12, v * .025), 0, "sine", 90); }
     if ((what === "land" || what === "scrape") && v > 1.5 && !quiet) { knockAt = now; tone(95, .16, Math.min(.22, .04 + v * .025), 0, "triangle", 45); spray(run.car.x, run.R.at(run.car.x) + .1, "#d9c6a0", 5, 3); }
     if (what === "lost") { tone(300, .2, .16, 0, "triangle", 70); tone(900, .09, .05, .02, "square", 200); spray(v.x, v.y + .1, "#e8443f", 14, 5); if (run.left) say(T("lost1"), 1100); }
+    if (what === "market") { const [more, sun] = [v, extra]; say(T(more ? "marketM" : "marketS", { n: Math.round(sun) }), 1600); [660, 880, 1100].forEach((f, k) => tone(f, .16, .07, k * .08, "triangle")); }
     if (what === "home") { say(T("madeIt"), 2500); [523, 659, 784, 1047].forEach((f, k) => tone(f, .25, .09, k * .13, "triangle")); }
   });
 }
@@ -660,7 +732,7 @@ function dust(dt) {
     if (!w.on) return;
     const v = Math.abs(run.car.vx), k = w.ground, hard = Math.abs(w.slip) > 1.2;
     if (k === "water") { if (v > 1 && Math.random() < .8) bits.push({ x: w.hx, y: w.hy + .35, vx: run.car.vx * .4 + (Math.random() - .5) * 5, vy: 1.500 + Math.random() * v * .4, r: .05 + Math.random() * .06, l: .8, c: "#dff3fb", a: .9, g: 9 }); return; }
-    if (Math.random() < (hard ? .7 : v > 5 ? .16 : 0)) { const mud = k === "mud"; bits.push({ x: w.hx - .2, y: w.hy + .1, vx: -w.slip * -.3 + (Math.random() - .5), vy: mud ? 1 + Math.random() * 3 : .5 + Math.random(), r: mud ? .06 : .12, l: .8, c: mud ? "#5a3b22" : k === "ice" || run.R.id === "snow" ? "#ffffff" : "#d9c39a", a: mud ? .9 : .45, g: mud ? 9 : -.4 }); }
+    if (Math.random() < (hard ? .7 : v > 5 ? .16 : 0)) { const mud = k === "mud"; bits.push({ x: w.hx - .2, y: w.hy + .1, vx: -w.slip * -.3 + (Math.random() - .5), vy: mud ? 1 + Math.random() * 3 : .5 + Math.random(), r: mud ? .06 : .12, l: .8, c: mud ? "#5a3b22" : k === "ice" || (run.R.endless ? run.R.parts[run.stops].id : run.R.id) === "snow" ? "#ffffff" : "#d9c39a", a: mud ? .9 : .45, g: mud ? 9 : -.4 }); }
   });
   bits = bits.filter(b => (b.l -= dt * 1.3) > 0); if (bits.length > 160) bits.splice(0, bits.length - 160);
   bits.forEach(b => { b.vy -= b.g * dt; b.x += b.vx * dt; b.y += b.vy * dt; if (b.g < 0) b.r += dt * .35; });
@@ -686,24 +758,31 @@ function finish() {
     first = !old; record = !!old && old.t > 0 && time < old.t;
     done[R.id] = { s: Math.max(s, old ? old.s : 0), m: Math.max(m, old ? old.m : 0), t: old && old.t ? Math.min(old.t, time) : time }; write(DONE_KEY, done);
   }
+  const metres = Math.floor(run.far); let newFar = false;
+  if (R.endless) { best = readFar(); newFar = best > 0 && metres > best; if (metres > best) { best = metres; write(FAR_KEY, String(best)); } }
   refresh(); show(0); hum();
   const toRoads = () => { road = n; prepare(); };
-  if (!won) {
-    GameEnd.open({ label: nameOf(n), title: T(run.why === "flip" ? "flip" : run.why === "late" ? "late" : "noMelon"), lines: [T("endFar", { n: Math.max(1, Math.round(R.goal - run.car.x)) })], again: drive, againLabel: T("retry"), share: () => T("shareLose", { n: n + 1, u }), closeLabel: T("roads"), onClose: toRoads, delay: 0 });
+  const why = T(run.why === "flip" ? "flip" : run.why === "late" ? "late" : "noMelon");
+  if (R.endless) {
+    GameEnd.open({ label: nameOf(n), title: why, score: T("metres", { n: metres }), record: newFar, lines: [T("endStops", { n: run.stops }), newFar ? "" : T("endRecord", { n: best })].filter(Boolean), again: () => drive(), againLabel: T("retry"), share: () => T("shareFar", { n: metres, u }), closeLabel: T("roads"), onClose: toRoads, delay: 0 });
     return;
   }
-  const next = n < LEVELS.length - 1, all = first && LEVELS.every(L => done[L.id]);
+  if (!won) {
+    GameEnd.open({ label: nameOf(n), title: why, lines: [T("endFar", { n: Math.max(1, Math.round(R.goal - run.car.x)) })], again: () => drive(), againLabel: T("retry"), share: () => T("shareLose", { n: n + 1, u }), closeLabel: T("roads"), onClose: toRoads, delay: 0 });
+    return;
+  }
+  const next = n + 1 <= openTo(), all = first && LEVELS.every(L => done[L.id]);
   GameEnd.open({
     label: nameOf(n), title: T("madeIt"), score: starText(s), record,
-    lines: [T("endMelons", { n: m }), T("endTime", { t, p }), m < MELONS - 1 ? T("moreMelons") : run.time > R.par ? T("moreTime", { p }) : "", all ? T("allDone") : ""].filter(Boolean),
-    again: next ? () => { road = n + 1; drive(); } : drive, againLabel: T(next ? "next" : "retry"),
+    lines: [T("endMelons", { n: m }), T("endTime", { t, p }), m < MELONS - 1 ? T("moreMelons") : run.time > R.par ? T("moreTime", { p }) : "", first && R.id === GATE ? T("openNow") : "", all ? T("allDone") : ""].filter(Boolean),
+    again: next ? () => { road = n + 1; drive(); } : () => drive(), againLabel: T(next ? "next" : "retry"),
     share: () => T("shareWin", { n: n + 1, s: starText(s), m, t, u }), closeLabel: T("roads"), onClose: toRoads, delay: 0
   });
 }
 
 /* ---- Buttons ---- */
 $("go").addEventListener("click", start);
-$("redo").addEventListener("click", drive);
+$("redo").addEventListener("click", () => drive());
 $("pause").addEventListener("click", () => { if (phase === "pause") resume(); else pause(); });
 $("sound").addEventListener("click", () => { soundOn = !soundOn; write(SOUND_KEY, soundOn ? "on" : "off"); showSound(); wake(); tone(520, .1, .06); });
 const helpDialog = $("help-dialog");
@@ -711,7 +790,7 @@ $("help").addEventListener("click", () => { pause(); helpDialog.showModal(); });
 helpDialog.addEventListener("click", e => { if (e.target === helpDialog || e.target.closest("[data-close]")) helpDialog.close(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 window.addEventListener("blur", letGo);
-window.addEventListener("storage", e => { if (e.key !== DONE_KEY && e.key !== null) return; done = readDone(); roads(); });
+window.addEventListener("storage", e => { if (e.key !== DONE_KEY && e.key !== FAR_KEY && e.key !== null) return; done = readDone(); best = readFar(); roads(); });
 new ResizeObserver(() => { if (!run) return; size(); if (phase !== "drive" && phase !== "end") { cam = aim(); show(0); } }).observe(stage);
 
 i18n = ToolI18n.setup(I18N, () => { if (i18n && run) { showSound(); refresh(); show(0); } });
