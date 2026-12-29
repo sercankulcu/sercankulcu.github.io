@@ -147,7 +147,7 @@
         upX0[x] = x0; upX1[x] = Math.min(w - 1, x0 + 1); upWX[x] = Math.min(1, Math.max(0, fx - x0));
       }
       for (y = 0; y < H; y++) {
-        var fy = (y + 0.5) / 8 - 0.5, y0 = Math.max(0, Math.floor(fy));
+        var fy = (y + 0.5) / 8 - 0.5, y0 = Math.min(h - 1, Math.max(0, Math.floor(fy)));
         upY0[y] = y0; upY1[y] = Math.min(h - 1, y0 + 1); upWY[y] = Math.min(1, Math.max(0, fy - y0));
       }
     }

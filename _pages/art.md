@@ -227,9 +227,9 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
   </a>
 
   <a class="art-card" href="/art/hagi/">
-    <img src="/images/art/hagi.webp" alt="Gheorghe Hagi in Galatasaray's red and yellow halved shirt, his left leg drawn back to strike a ball on a floodlit pitch in front of a full stand, drawn in pixels" loading="lazy" width="960" height="540">
+    <img src="/images/art/hagi.webp" alt="Gheorghe Hagi in close-up in Galatasaray's red and yellow striped shirt, with short dark hair, heavy brows and stubble, looking past the viewer in front of a blurred stand, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Hagi</span>
-    <span class="art-meta">Galatasaray's number ten on a hazy match night: he sets the ball down, waits for the whistle and bends a long free kick over the wall with his left foot · 62 colours · 48 s loop</span>
+    <span class="art-meta">Galatasaray's number ten in the striped shirt on a match night: he sets the ball down, stares at the wall until the whistle and bends a long free kick over the wall with his left foot · 62 colours · 48 s loop</span>
   </a>
 
 </div>

@@ -1,11 +1,11 @@
 ---
 layout: without-sidebar
 title: "Hagi"
-description: "Gheorghe Hagi in Galatasaray's red and yellow, drawn in pixels: he sets the ball down, waits for the whistle and curls a free kick with his left foot."
+description: "Gheorghe Hagi in Galatasaray's striped shirt, drawn in pixels: he sets the ball down, waits for the whistle and curls a free kick with his left foot."
 permalink: /art/hagi/
 header:
   image: art/hagi.png
-excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel by pixel in the browser: a night match, a full stand, a ball set down with care and a long free kick with the left foot, looping every 48 seconds."
+excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel by pixel in the browser: a stare under heavy brows, a night match, a full stand, a ball set down with care and a long free kick with the left foot, looping every 48 seconds."
 ---
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -181,15 +181,15 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
   </div>
 
   <div role="button" class="frikik-screen" id="hg-screen" tabindex="0" aria-label="Play or pause the scene">
-    <canvas id="hg-stage" width="1280" height="720" aria-label="A footballer with short dark hair in a red and yellow halved shirt with the number 10 sets a ball down on a floodlit pitch, waits with his hands on his hips and curls a free kick over the wall with his left foot in front of a full stand"></canvas>
+    <canvas id="hg-stage" width="1280" height="720" aria-label="A footballer with short dark hair, heavy brows and stubble, in a red shirt with yellow stripes and the number 10, sets a ball down on a floodlit pitch, stares at the wall and curls a free kick over the wall with his left foot in front of a full stand"></canvas>
   </div>
 
   <div class="frikik-bar">
     <button class="hg-key" id="hg-play" type="button" aria-label="Pause" title="Pause (Space)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="hg-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
     </button>
-    <input type="range" id="hg-scrub" min="0" max="1439" step="1" value="858" aria-label="Time">
-    <span class="frikik-clock" id="hg-clock">00:28 / 00:48</span>
+    <input type="range" id="hg-scrub" min="0" max="1439" step="1" value="588" aria-label="Time">
+    <span class="frikik-clock" id="hg-clock">00:19 / 00:48</span>
     <button class="hg-key" id="hg-sound" type="button" aria-label="Sound on" title="Sound on (M)">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path id="hg-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
     </button>
@@ -246,7 +246,7 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
   function mix(a, b, k) { return a + (b - a) * k; }
   function smooth(a, b, v) { var k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); }
   function pulse(t, a, b, c, d) { return smooth(a, b, t) * (1 - smooth(c, d, t)); }
-  function gauss(v, s) { v /= s; return Math.exp(-v * v * 0.5); }
+  function gauss(v, s) { v /= s; v *= v; return v > 14 ? 0 : Math.exp(-v * 0.5); }
   function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
   function mul(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
@@ -300,20 +300,25 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
 
   /* ---------- the figure: rings of points swept along the bones ---------- */
 
-  var MAXV = 9000, vp = new Float32Array(MAXV * 3), vn = new Float32Array(MAXV * 3), vt = new Float32Array(MAXV * 3), va = new Float32Array(MAXV);
+  var MAXV = 20000, vp = new Float32Array(MAXV * 3), vn = new Float32Array(MAXV * 3), vt = new Float32Array(MAXV * 3), va = new Float32Array(MAXV);
   var vx = new Float32Array(MAXV), vy = new Float32Array(MAXV), vz = new Float32Array(MAXV);
-  var ti = new Int32Array(18000 * 3), tm = new Uint8Array(18000), nv = 0, nt = 0;
+  var ti = new Int32Array(40000 * 3), tm = new Uint8Array(40000), nv = 0, nt = 0;
+
+  /* The head never changes its shape, so it is worked out once for each fineness. */
+  var SHAPED = {};
 
   /* ring: [centre, side, forward, half width, front, back, squareness, v, occlusion] */
   function loft(rings, seg, mat, shape) {
-    var base = nv, n = rings.length, i, j, k;
+    var base = nv, n = rings.length, i, j, k, kept = null, store = null;
+    if (shape) { kept = SHAPED[n * seg]; if (!kept) { store = new Float32Array(n * seg * 2); SHAPED[n * seg] = store; } }
     for (i = 0; i < n; i++) {
       var g = rings[i], c = g[0], a = g[1], b = g[2], e = 2 / g[6];
       for (j = 0; j < seg; j++) {
         var th = j / seg * TAU, s = Math.sin(th), q = Math.cos(th);
         if (g[6] !== 2) { s = (s < 0 ? -1 : 1) * Math.pow(Math.abs(s), e); q = (q < 0 ? -1 : 1) * Math.pow(Math.abs(q), e); }
         var lx = s * g[3], lz = q * (q > 0 ? g[4] : g[5]);
-        if (shape) { var w = shape(lx, g[7], lz); lx = w[0]; lz = w[1]; }
+        if (kept) { lx = kept[(i * seg + j) * 2]; lz = kept[(i * seg + j) * 2 + 1]; }
+        else if (shape) { var w = shape(lx, g[7], lz); lx = store[(i * seg + j) * 2] = w[0]; lz = store[(i * seg + j) * 2 + 1] = w[1]; }
         k = nv * 3;
         vp[k] = c[0] + a[0] * lx + b[0] * lz; vp[k + 1] = c[1] + a[1] * lx + b[1] * lz; vp[k + 2] = c[2] + a[2] * lx + b[2] * lz;
         vt[k] = lx; vt[k + 1] = g[7]; vt[k + 2] = lz; va[nv] = g[8];
@@ -365,36 +370,51 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
 
   var THIGH = 0.425, SHIN = 0.425, UPPER = 0.285, FORE = 0.25;
   var LEG = [[0, 0.092, 0.092, 0.104], [0.3, 0.09, 0.094, 0.092], [0.7, 0.07, 0.074, 0.07], [0.92, 0.059, 0.064, 0.056], [1.02, 0.057, 0.062, 0.052], [1.14, 0.056, 0.053, 0.062], [1.32, 0.064, 0.05, 0.084], [1.55, 0.054, 0.044, 0.066], [1.8, 0.041, 0.04, 0.045], [2, 0.041, 0.043, 0.045]];
-  var ARM = [[0, 0.052, 0.054, 0.054], [0.45, 0.05, 0.056, 0.05], [0.88, 0.041, 0.042, 0.042], [1, 0.041, 0.04, 0.042], [1.25, 0.046, 0.044, 0.044], [1.6, 0.037, 0.034, 0.034], [2, 0.03, 0.024, 0.024]];
+  var ARM = [[0, 0.056, 0.058, 0.058], [0.45, 0.054, 0.06, 0.054], [0.88, 0.044, 0.045, 0.045], [1, 0.044, 0.043, 0.045], [1.25, 0.05, 0.048, 0.048], [1.6, 0.04, 0.037, 0.037], [2, 0.032, 0.026, 0.026]];
   var SHORT = [[-0.12, 0.06, 0.07, 0.09], [0.1, 0.076, 0.084, 0.106], [0.24, 0.104, 0.106, 0.116], [0.45, 0.11, 0.108, 0.11], [0.68, 0.114, 0.111, 0.111]];
-  var SLEEVE = [[-0.2, 0.006, 0.006, 0.006], [-0.17, 0.034, 0.034, 0.034], [-0.1, 0.056, 0.06, 0.06], [0.08, 0.074, 0.078, 0.076], [0.4, 0.078, 0.084, 0.076], [0.84, 0.083, 0.088, 0.08]];
+  var SLEEVE = [[-0.2, 0.006, 0.006, 0.006], [-0.15, 0.024, 0.03, 0.03], [-0.08, 0.043, 0.054, 0.055], [0, 0.058, 0.071, 0.07], [0.12, 0.072, 0.081, 0.077], [0.4, 0.081, 0.089, 0.081], [0.84, 0.089, 0.093, 0.086]];
   /* height above the hips, half width, front, back */
-  var SHIRT = [[-0.12, 0.2, 0.15, 0.158], [-0.02, 0.191, 0.142, 0.15], [0.08, 0.176, 0.132, 0.126], [0.2, 0.177, 0.133, 0.12], [0.32, 0.19, 0.137, 0.124], [0.41, 0.193, 0.122, 0.12], [0.465, 0.178, 0.096, 0.106], [0.505, 0.145, 0.076, 0.092], [0.535, 0.09, 0.064, 0.078], [0.552, 0.072, 0.062, 0.07]];
+  var SHIRT = [[-0.12, 0.2, 0.15, 0.158], [-0.02, 0.193, 0.142, 0.15], [0.08, 0.186, 0.138, 0.128], [0.2, 0.192, 0.14, 0.123], [0.32, 0.208, 0.143, 0.128], [0.4, 0.217, 0.132, 0.126], [0.44, 0.213, 0.118, 0.12], [0.47, 0.194, 0.104, 0.112], [0.5, 0.164, 0.091, 0.103], [0.53, 0.129, 0.079, 0.093], [0.555, 0.1, 0.07, 0.084], [0.575, 0.083, 0.06, 0.08]];
   var FOOT = [[-0.07, 0.014, 0.022, 0.03], [-0.058, 0.03, 0.045, 0.034], [-0.03, 0.037, 0.075, 0.036], [0.01, 0.038, 0.082, 0.036], [0.05, 0.04, 0.05, 0.036], [0.1, 0.047, 0.026, 0.036], [0.15, 0.048, 0.012, 0.036], [0.185, 0.036, 0.002, 0.034], [0.205, 0.014, -0.012, 0.03]];
-  var HEAD = [[-0.119, 0.012, 0.05, -0.02], [-0.112, 0.034, 0.075, -0.004], [-0.1, 0.05, 0.085, 0.012], [-0.082, 0.063, 0.089, 0.034], [-0.06, 0.07, 0.0905, 0.056], [-0.035, 0.0745, 0.0915, 0.078], [-0.01, 0.077, 0.0925, 0.092], [0.02, 0.0785, 0.094, 0.101], [0.05, 0.078, 0.092, 0.102], [0.075, 0.0735, 0.084, 0.094], [0.095, 0.064, 0.07, 0.08], [0.11, 0.048, 0.05, 0.06], [0.12, 0.026, 0.026, 0.033], [0.123, 0.004, 0.004, 0.005]];
+  var HEAD = [[-0.121, 0.012, 0.048, -0.02], [-0.117, 0.026, 0.07, -0.006], [-0.108, 0.0375, 0.081, 0.012], [-0.09, 0.05, 0.0865, 0.034], [-0.068, 0.0625, 0.088, 0.056], [-0.04, 0.0725, 0.0895, 0.078], [-0.01, 0.0775, 0.091, 0.092], [0.02, 0.079, 0.0925, 0.101], [0.05, 0.0785, 0.0905, 0.102], [0.075, 0.0755, 0.085, 0.097], [0.096, 0.068, 0.075, 0.086], [0.112, 0.055, 0.061, 0.07], [0.123, 0.039, 0.043, 0.05], [0.13, 0.02, 0.022, 0.026], [0.132, 0.004, 0.004, 0.005]];
 
-  /* The lowest height at which the hair begins, going round the head. */
+  /* The lowest height at which the hair begins, going round the head: a low straight fringe, hardly any
+     temples, short sideburns in front of the ears. */
   function hairLow(x, z) {
-    var ax = Math.abs(x);
-    if (z > 0.05) return 0.066 + 0.009 * gauss(ax - 0.046, 0.013) - 0.002 * gauss(ax, 0.014);
-    if (z > 0.03) return mix(-0.016, 0.062, smooth(0.03, 0.05, z));
-    if (z > -0.012) return -0.016;
-    return mix(-0.016, -0.066, smooth(-0.012, -0.04, z));
+    var th = Math.atan2(Math.abs(x), z) / RAD;
+    if (th > 104) return mix(0.004, -0.07, smooth(104, 118, th));
+    if (th > 88) return mix(-0.016, 0.004, smooth(88, 92, th));
+    var side = smooth(38, 50, th), ragged = (1 - 0.6 * side) * (0.0021 * Math.sin(x * 330 + 0.6) + 0.002 * Math.sin(x * 540 + 2) + 0.0012 * Math.sin(x * 1100));
+    return 0.0862 + ragged + 0.003 * gauss(x - 0.034, 0.012) - 0.012 * side - 0.03 * smooth(50, 60, th) - 0.034 * smooth(60, 69, th) - 0.0262 * smooth(69, 74, th);
   }
   function headShape(x, y, z) {
     if (z > 0) {
-      var ax = Math.abs(x), front = smooth(0.02, 0.07, z);
-      var nose = y > -0.033 ? mix(0.007, 0.0285, smooth(0.02, -0.031, y)) * smooth(0.034, 0.012, y) : 0.0285 * smooth(-0.045, -0.034, y);
-      var d = nose * gauss(x, mix(0.0075, 0.0118, smooth(0.01, -0.03, y)));
-      d -= 0.0085 * gauss(ax - 0.031, 0.013) * gauss(y - 0.006, 0.0095);
-      d += 0.0042 * gauss(y - 0.024, 0.006) * gauss(ax - 0.026, 0.022);
-      d += 0.004 * gauss(ax - 0.05, 0.012) * gauss(y + 0.018, 0.012);
-      d += 0.005 * gauss(y + 0.057, 0.008) * gauss(x, 0.02) - 0.004 * gauss(y + 0.074, 0.005) * gauss(x, 0.02);
-      d += 0.006 * gauss(y + 0.096, 0.012) * gauss(x, 0.019);
+      var ax = Math.abs(x), front = smooth(0.015, 0.06, z), d;
+      /* nose: strong straight bridge, broad tip, wings */
+      var nose = y > -0.027 ? mix(0.0075, 0.0285, smooth(0.036, -0.024, y)) * smooth(0.043, 0.024, y) : 0.0285 * smooth(-0.0455, -0.024, y);
+      d = nose * gauss(x, mix(0.0046, 0.0098, smooth(0.006, -0.024, y)));
+      d += 0.0085 * gauss(ax - 0.0145, 0.0044) * gauss(y + 0.0275, 0.005);
+      /* the heavy brow and the eyes well back under it */
+      d += 0.0085 * gauss(y - 0.0325, 0.0068) * gauss(ax - 0.027, 0.022) + 0.004 * gauss(y - 0.033, 0.008) * gauss(x, 0.01);
+      d -= 0.0135 * gauss(ax - 0.033, 0.0145) * gauss(y - 0.0165, 0.0085);
+      d -= 0.006 * gauss(ax - 0.0165, 0.005) * gauss(y - 0.02, 0.009);
+      d += 0.0055 * gauss(ax - 0.0345, 0.0095) * gauss(y - 0.0155, 0.006);
+      /* wide cheekbones, flat cheeks below them */
+      d += 0.0056 * gauss(ax - 0.052, 0.014) * gauss(y + 0.004, 0.012) - 0.003 * gauss(ax - 0.052, 0.012) * gauss(y + 0.05, 0.017);
+      var fold = 0.0225 + (-0.03 - y) * 0.5;
+      d -= 0.0026 * gauss(ax - fold - 0.002, 0.004) * smooth(-0.022, -0.034, y) * smooth(-0.07, -0.056, y);
+      /* mouth and chin */
+      d += 0.0062 * gauss(y + 0.047, 0.009) * gauss(x, 0.024) + 0.0045 * gauss(y + 0.0515, 0.0032) * gauss(x, 0.019) + 0.0066 * gauss(y + 0.0635, 0.0048) * gauss(x, 0.018);
+      d -= 0.0042 * gauss(y + 0.0765, 0.0045) * gauss(x, 0.02);
+      d += 0.0108 * gauss(y + 0.1, 0.0125) * gauss(x, 0.024);
       z += d * front;
     }
-    var hair = smooth(-0.004, 0.012, y - hairLow(x, z));
-    if (hair > 0) { var r = 1 + 0.085 * hair; return [x * r, z * r]; }
+    var hair = smooth(-0.003, 0.009, y - hairLow(x, z));
+    if (hair > 0) {
+      /* thick on top and pushed forwards over the forehead, short at the sides */
+      var tuft = 0.012 * Math.sin(x * 260 + z * 60) + 0.009 * Math.sin(x * 470 - z * 190 + 2), thick = 0.045 + 0.08 * smooth(0.03, 0.09, y), r = 1 + hair * (thick + tuft * smooth(0.04, 0.09, y));
+      return [x * r, z * r + (z > 0 ? 0.006 * hair * smooth(0.07, 0.1, y) * smooth(0.02, 0.06, z) : 0)];
+    }
     return [x, z];
   }
 
@@ -402,7 +422,7 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
   function build(o, fine) {
     nv = 0; nt = 0;
     var P = o.pelvis, hb = o.hips, cb = o.chest, i, side;
-    var S = fine ? 16 : 8, T = fine ? 26 : 10;
+    var close = fine === 2, S = fine ? 16 : 8, T = close ? 44 : (fine ? 26 : 10);
     var mid = { s: unit(lerp3(hb.s, cb.s, 0.5)), u: unit(lerp3(hb.u, cb.u, 0.5)), f: unit(lerp3(hb.f, cb.f, 0.5)) };
     var spine1 = at(P, mid, 0, 0.18, 0), chest = spine1;
     function onSpine(h) {
@@ -414,9 +434,9 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
       var k = smooth(-0.02, 0.3, h);
       return [unit(lerp3(hb.s, cb.s, k)), unit(lerp3(hb.f, cb.f, k))];
     }
-    var rings = [], n = fine ? 20 : 9;
+    var rings = [], n = close ? 30 : (fine ? 20 : 9);
     for (i = 0; i <= n; i++) {
-      var h = mix(-0.1, 0.552, i / n), w = keyed(SHIRT, h), fr = frameAt(h);
+      var h = mix(-0.1, 0.572, i / n), w = keyed(SHIRT, h), fr = frameAt(h);
       var breath = 1 + (o.breath || 0) * gauss(h - 0.34, 0.09);
       rings.push([onSpine(h), fr[0], fr[1], w[0], w[1] * breath, w[2], h < 0.02 ? 2.75 : (h < 0.44 ? 2.35 : 2.1), h, h < 0 ? 0.9 : 1]);
     }
@@ -437,7 +457,7 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
       loft(rings, fine ? 12 : 6, 7);
       o.joints.hip.push(hip); o.joints.knee.push(leg.joint); o.joints.ankle.push(leg.end);
 
-      var hand = o.hands[side], sh = add(onSpine(0.44), mul(cb.s, sg * 0.17));
+      var hand = o.hands[side], sh = add(onSpine(0.418), mul(cb.s, sg * 0.184));
       function local(q) { return add(mul(cb.s, q[0] * sg), add(mul(cb.u, q[1]), mul(cb.f, q[2]))); }
       sh = add(sh, mul(cb.u, clamp(hand.at[1] + 0.2, 0, 0.5) * 0.1));
       var goal = add(sh, local(hand.at));
@@ -454,21 +474,24 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
     }
 
     /* neck, collar, head */
-    var HB = o.head, hc = add(top, add(mul(cb.u, 0.045), add(mul(HB.u, 0.137), mul(HB.f, 0.022))));
-    var nb = add(top, mul(cb.u, -0.03)), nt2 = at(hc, HB, 0, -0.06, -0.012);
+    var HB = o.head, hc = add(top, add(mul(cb.u, 0.004), add(mul(HB.u, 0.135), mul(HB.f, 0.034))));
+    var nb = add(top, mul(cb.u, -0.03)), nt2 = at(hc, HB, 0, -0.055, -0.014);
     var ns = unit(lerp3(cb.s, HB.s, 0.5)), nf = unit(lerp3(cb.f, HB.f, 0.5));
-    loft([[nb, ns, nf, 0.075, 0.066, 0.07, 2, 0, 0.7], [lerp3(nb, nt2, 0.5), ns, nf, 0.062, 0.057, 0.063, 2, 0.5, 0.62], [nt2, ns, nf, 0.061, 0.052, 0.066, 2, 1, 0.55]], S, 1);
-    loft([[at(top, cb, 0, -0.004, 0.002), cb.s, cb.f, 0.112, 0.096, 0.096, 2, 0, 1], [at(top, cb, 0, 0.022, 0), cb.s, cb.f, 0.092, 0.08, 0.088, 2, 0.5, 1], [at(top, cb, 0, 0.048, -0.008), cb.s, cb.f, 0.076, 0.062, 0.078, 2, 1, 1]], S, 9);
+    loft([[nb, ns, nf, 0.092, 0.075, 0.08, 2, 0, 0.9], [lerp3(nb, nt2, 0.35), ns, nf, 0.073, 0.064, 0.07, 2, 0.35, 0.8], [lerp3(nb, nt2, 0.7), ns, nf, 0.068, 0.058, 0.068, 2, 0.7, 0.62], [nt2, ns, nf, 0.068, 0.054, 0.068, 2, 1, 0.5]], fine ? 28 : 8, 13);
+    /* the collar stands up behind and lies open in front */
+    var CV = [[-0.01, -0.012, 0.127, 0.03, 0.09], [0.024, -0.014, 0.104, 0.024, 0.086], [0.06, -0.016, 0.09, 0.016, 0.077], [0.066, -0.016, 0.084, 0.012, 0.072]];
+    loft(CV.map(function (q, m) { return [at(top, cb, 0, q[0], q[1]), cb.s, cb.f, q[2], q[3], q[4], 2, m / 3, 1]; }), fine ? 28 : 8, 9);
     rings = [];
-    n = fine ? 46 : 14;
+    n = close ? 84 : (fine ? 46 : 14);
     for (i = 0; i <= n; i++) {
-      var y = mix(-0.119, 0.123, i / n), q = keyed(HEAD, y);
-      rings.push([at(hc, HB, 0, y, 0), HB.s, HB.f, q[0], q[1], q[2], 2.15, y, 1]);
+      var y = mix(-0.121, 0.132, i / n), q = keyed(HEAD, y);
+      rings.push([at(hc, HB, 0, y, 0), HB.s, HB.f, q[0], q[1], q[2], 2.2, y, 1]);
     }
-    loft(rings, fine ? 48 : 12, 8, fine ? headShape : null);
+    loft(rings, close ? 96 : (fine ? 48 : 12), 8, fine ? headShape : null);
     if (fine) for (side = -1; side < 2; side += 2) {
-      var es = unit(add(HB.s, mul(HB.f, -0.25 * side)));
-      loft([[at(hc, HB, side * 0.077, -0.032, 0.002), es, HB.f, 0.006, 0.006, 0.008, 2, 0, 0.9], [at(hc, HB, side * 0.081, -0.018, -0.002), es, HB.f, 0.009, 0.011, 0.012, 2, 0.3, 1], [at(hc, HB, side * 0.084, 0.004, -0.006), es, HB.f, 0.01, 0.015, 0.018, 2, 0.6, 1], [at(hc, HB, side * 0.084, 0.022, -0.008), es, HB.f, 0.009, 0.013, 0.017, 2, 0.9, 1], [at(hc, HB, side * 0.081, 0.032, -0.008), es, HB.f, 0.004, 0.005, 0.008, 2, 1, 0.9]], 10, 10);
+      var es = unit(add(HB.s, mul(HB.f, -0.5 * side)));
+      var EAR = [[-0.05, 0.079, 0.004, 0.004, 0.006, 0.006], [-0.044, 0.082, 0.001, 0.007, 0.01, 0.01], [-0.032, 0.086, -0.003, 0.009, 0.013, 0.014], [-0.016, 0.09, -0.007, 0.01, 0.016, 0.019], [-0.004, 0.0905, -0.009, 0.009, 0.017, 0.021], [0.005, 0.0885, -0.011, 0.007, 0.014, 0.018], [0.011, 0.084, -0.011, 0.003, 0.005, 0.008]];
+      loft(EAR.map(function (q, m) { return [at(hc, HB, side * (q[1] + 0.001), q[0] * 0.9 + 0.008, q[2] - 0.007), es, HB.f, q[3], q[4], q[5], 2, q[0], 1]; }), close ? 20 : 10, 10);
     }
     o.headAt = hc;
   }
@@ -492,12 +515,18 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
 
   /* ---------- light and cloth ---------- */
 
+  /* In the close-up the light comes over his right shoulder side and leaves the other cheek in shade. */
+  function portraitLight(on) {
+    LIGHTS[0].c = on ? [0.2, 0.17, 0.16] : [0.74, 0.73, 0.68];
+    LIGHTS[1].d = on ? unit([0.5, 0.6, 0.62]) : unit([0.7, 0.5, 0.42]); LIGHTS[1].c = on ? [0.84, 0.82, 0.76] : [0.3, 0.31, 0.34];
+  }
+
   /* Four floodlights, one of them nearer than the rest. */
   var LIGHTS = [
     { d: unit([-0.62, 0.62, 0.5]), c: [0.74, 0.73, 0.68] }, { d: unit([0.7, 0.5, 0.42]), c: [0.3, 0.31, 0.34] },
     { d: unit([-0.6, 0.45, -0.66]), c: [0.34, 0.36, 0.4] }, { d: unit([0.62, 0.5, -0.6]), c: [0.46, 0.46, 0.46] }
   ];
-  var RED = [206, 30, 28], YELLOW = [250, 184, 24], NAVY = [24, 26, 38], SKIN = [206, 146, 110], HAIR = [34, 25, 24];
+  var RED = [206, 30, 28], YELLOW = [250, 184, 24], NAVY = [24, 26, 38], SKIN = [220, 158, 124], HAIR = [27, 21, 23];
   var DIGIT = { 1: ["..##..", ".###..", "####..", "..##..", "..##..", "..##..", "..##..", "..##..", "######"], 0: [".####.", "######", "##..##", "##..##", "##..##", "##..##", "##..##", "######", ".####."] };
   var cr = 0, cg = 0, cb0 = 0, gloss = 0, wrinkle = 0;
   function tint(c, k) { cr = c[0] * k; cg = c[1] * k; cb0 = c[2] * k; }
@@ -513,21 +542,60 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
     return col >= 0 && col < 6 && DIGIT[0][row].charAt(col) === "#";
   }
 
+  var STAR = [[0, 1], [0.225, 0.31], [0.95, 0.31], [0.36, -0.12], [0.59, -0.81], [0, -0.38], [-0.59, -0.81], [-0.36, -0.12], [-0.95, 0.31], [-0.225, 0.31]];
+  function inStar(x, y) {
+    var inside = false;
+    for (var i = 0, j = 9; i < 10; j = i++) { var a = STAR[i], b = STAR[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; }
+    return inside;
+  }
+  /* Red with yellow stripes; an open neck in front, two round badges and an empty red box on the chest. */
+  function shirt(x, v, z) {
+    var ax = Math.abs(x), k, e;
+    tint(((ax + 0.021) / 0.042 | 0) % 2 === 0 ? YELLOW : RED, 1);
+    if (z < 0) {
+      var px0 = x / 0.15, py0 = (v - 0.265) / 0.15; e = px0 * px0 * px0 * px0 + py0 * py0 * py0 * py0;
+      if (e < 1) { tint(YELLOW, 1); if (numberAt(x, v)) tint([20, 18, 22], 1); }
+      else if (e < 1.35) tint([120, 14, 18], 1);
+      return;
+    }
+    if (ax < 0.071 && v > 0.195 && v < 0.308) {
+      k = Math.min(0.071 - ax, v - 0.195, 0.308 - v); wrinkle = 0.5;
+      tint(k < 0.0045 ? [244, 240, 232] : [214, 26, 34], 1);
+    }
+    e = Math.sqrt((ax - 0.088) * (ax - 0.088) + (v - 0.352) * (v - 0.352));
+    if (e < 0.031) {
+      wrinkle = 0.3;
+      if (x < 0) { tint([240, 238, 232], 1); if (e > 0.0225 && e < 0.0245) tint([196, 178, 150], 1); }
+      else {
+        tint(e > 0.0275 ? [240, 238, 232] : [212, 20, 28], 1);
+        /* seen from the front his right is on the left, so the crescent opens towards smaller x */
+        var bx = 0.093 - x, by = v - 0.352, moon = bx * bx + by * by < 0.0165 * 0.0165 && (bx - 0.0045) * (bx - 0.0045) + by * by > 0.0132 * 0.0132;
+        if (moon || inStar((bx - 0.0125) / 0.0085, by / 0.0085)) tint([246, 244, 238], 1);
+      }
+    }
+    /* the open neck */
+    var edge = ax - (v - 0.44) * 0.62;
+    if (edge < 0 && v > 0.44) { tint(SKIN, 0.92 - 0.42 * smooth(0.47, 0.54, v)); gloss = 0.08; wrinkle = 0; towards(120, 76, 58, 0.3 * gauss(x, 0.007)); }
+    else if (v > 0.43) {
+      /* a turned-down collar: a flap each side of the opening, with a thin yellow edge and its own shadow */
+      var flap = Math.min(0.047 - edge * 0.9, v - 0.49 - 0.25 * (0.045 - edge));
+      if (flap > 0) { tint(RED, 1.04); wrinkle = 0.15; if (flap > 0.0035 && flap < 0.0072) tint(YELLOW, 1); if (edge < 0.0028) tint([110, 12, 16], 1); }
+      else { if (edge < 0.012) { tint(RED, 0.95); if (edge > 0.0062) tint(YELLOW, 1); if (edge < 0.0025) tint([110, 12, 16], 1); } if (flap > -0.006) towards(70, 8, 12, 0.62); }
+    } else if (edge < 0.012) { tint(RED, 0.95); if (edge > 0.0062) tint(YELLOW, 1); }
+  }
+
   function paint(kit, mat, x, v, z) {
     gloss = 0; wrinkle = 0;
     if (mat === 2) {
       if (kit.plain) { tint(kit.shirt, 1); wrinkle = 0.5; return; }
-      tint(x > 0 ? YELLOW : RED, 1);
-      if (z < 0) {
-        var px0 = x / 0.15, py0 = (v - 0.265) / 0.15, e = px0 * px0 * px0 * px0 + py0 * py0 * py0 * py0;
-        if (e < 1) { tint(YELLOW, 1); if (numberAt(x, v)) tint([20, 18, 22], 1); }
-        else if (e < 1.35 && x < 0) tint([120, 14, 18], 1);
-      }
-      wrinkle = 1;
+      wrinkle = 1; shirt(x, v, z);
     } else if (mat === 3 || mat === 4) {
       if (kit.plain) { tint(kit.shirt, 1); wrinkle = 0.4; return; }
-      tint(mat === 3 ? RED : YELLOW, 1);
-      if (v > 0.74) tint(NAVY, 1);
+      /* broad yellow panel under the arm, red over the shoulder, a piping between them */
+      var turn = Math.atan2(mat === 3 ? -x : x, z), over = -0.12 + v * 0.95;
+      tint(turn > over || turn < over - 2.2 ? RED : YELLOW, 1);
+      if (Math.abs(turn - over - 0.95) < 0.06) tint(YELLOW, 1);
+      if (v > 0.77) tint(RED, 0.92);
       wrinkle = 0.7;
     } else if (mat === 5 || mat === 12) {
       tint(kit.plain ? kit.shorts : RED, 1);
@@ -541,57 +609,105 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
       tint([30, 30, 36], 1); gloss = 0.5;
       if (z < -0.028) tint([150, 150, 152], 1);
       else if (v > 0.03 && v < 0.11 && z > 0.02 && Math.abs(x) < 0.014) tint([190, 192, 196], 1);
-    } else if (mat === 9) { tint(kit.plain ? kit.shorts : NAVY, 1); }
+    } else if (mat === 9) { tint(kit.plain ? kit.shorts : RED, 0.96); if (!kit.plain && v > 0.3 && v < 0.46) tint(YELLOW, 1); }
+    else if (mat === 13) {
+      tint(kit.skin || SKIN, 0.96); gloss = 0.12;
+      towards(120, 76, 58, 0.4 * gauss(Math.abs(x) - 0.024 - 0.03 * v, 0.006) * (z > 0 ? 1 : 0)); towards(120, 76, 58, 0.45 * gauss(x, 0.009) * smooth(0.25, 0, v) * (z > 0 ? 1 : 0));
+      if (z < -0.02 && v > 0.8) towards(40, 30, 30, 0.7);
+    }
     else if (mat === 8) { face(kit, x, v, z); }
+    else if (mat === 10) { tint(kit.skin || SKIN, 0.82); gloss = 0; towards(180, 98, 78, 0.35); if (z > 0.002) towards(96, 54, 44, 0.75 * gauss(v + 0.014, 0.012) * smooth(0, 0.008, z)); }
     else { tint(kit.skin || SKIN, mat === 11 ? 1.02 : 1); gloss = 0.12; if (mat === 1 && v < 1.2 && v > 0.9) towards(170, 100, 80, 0.2); }
   }
 
-  var blink = 0, gazeX = 0, gazeY = 0, smile = 0;
+  var blink = 0, gazeX = 0, gazeY = 0, smile = 0, parted = 0;
+  /* His face is worked out once for each spot, except the eyes and the mouth, which move. */
+  var SKINMAP = new Float32Array(240 * 342 * 4);
   function face(kit, x, y, z) {
-    var low = hairLow(x / 1.05, z / 1.05), ax = Math.abs(x);
-    if (y > low) {
-      tint(kit.hair || HAIR, 1); gloss = 0.16;
-      if (y < low + 0.006) towards(150, 104, 82, 0.35);
-      var strand = Math.sin(x * 640 + z * 210) * Math.sin(y * 380 + z * 260);
-      cr += strand * 7; cg += strand * 6; cb0 += strand * 6;
+    if (kit.hair || z < 0.03 || y > 0.004 && y < 0.03 || y > -0.075 && y < -0.042) { feature(kit, x, y, z); return; }
+    var i = Math.floor((x + 0.09) / 0.00075), j = Math.floor((y + 0.125) / 0.00075), q = (j * 240 + i) * 4;
+    if (i < 0 || j < 0 || i > 239 || j > 341) { feature(kit, x, y, z); return; }
+    if (!SKINMAP[q]) { feature(kit, (i + 0.5) * 0.00075 - 0.09, (j + 0.5) * 0.00075 - 0.125, z); SKINMAP[q] = cr; SKINMAP[q + 1] = cg; SKINMAP[q + 2] = cb0; SKINMAP[q + 3] = gloss; return; }
+    cr = SKINMAP[q]; cg = SKINMAP[q + 1]; cb0 = SKINMAP[q + 2]; gloss = SKINMAP[q + 3];
+  }
+  function feature(kit, x, y, z) {
+    /* the shape under the hair is a little wider than what the hair is measured on */
+    var low = hairLow(x, z), ax = Math.abs(x), k, NOISY = A.BLUE;
+    var fine = NOISY[(Math.floor(x * 700 + 300) & 63) << 6 | Math.floor(y * 700 + 300) & 63] / 255 - 0.5;
+    if (y > low + 0.004 * fine) {
+      var him = !kit.hair;
+      tint(kit.hair || HAIR, 1); gloss = 0.1;
+      var comb = Math.sin(x * 420 + z * 90 + 3 * Math.sin(y * 90)) * 0.6 + Math.sin(x * 830 - z * 240) * 0.4;
+      cr += comb * 7; cg += comb * 6; cb0 += comb * 7;
+      /* a few strands that catch the light */
+      if (him) { var lock = smooth(0.55, 0.95, Math.sin(x * 390 + 40 * y + 1.5 * Math.sin(z * 70)) * (0.75 + 0.25 * Math.sin(x * 97 + z * 41))) * smooth(0.06, 0.1, y); cr += lock * 34; cg += lock * 28; cb0 += lock * 26; }
+      if (him && z > 0 && y < 0.05 && y < low + 0.009) towards(150, 104, 82, 0.34);
       return;
     }
-    tint(kit.skin || SKIN, 1); gloss = 0.2;
-    if (z < 0.02) return;
-    /* the shadow of a beard that is shaved every morning and back by kick-off */
-    var beard = smooth(-0.022, -0.042, y) * smooth(0.085, 0.06, ax + (y + 0.06) * 0.2);
-    beard = Math.max(beard * (1 - 0.65 * gauss(ax - 0.034, 0.012) * gauss(y + 0.034, 0.012)), 0.8 * smooth(-0.036, -0.041, y) * smooth(0.036, 0.026, ax));
-    towards(118, 78, 62, 0.5 * beard);
-    towards(196, 116, 92, 0.25 * gauss(ax - 0.044, 0.014) * gauss(y + 0.018, 0.012));
-    /* sockets, lids, eyes */
-    towards(120, 74, 58, 0.5 * gauss(ax - 0.029, 0.013) * gauss(y - 0.0155, 0.006));
-    towards(140, 88, 70, 0.4 * gauss(ax - 0.03, 0.013) * gauss(y + 0.007, 0.004));
-    var ex = (ax - 0.0315) / 0.0148, open = 0.0056 * (1 - blink) * (1 - ex * ex), ey = y - 0.0052;
+    tint(kit.skin || SKIN, 1); gloss = 0.16;
+    if (z < 0.004) return;
+    var S1 = 96, S2 = 58, S3 = 46;
+    /* colour: warm cheeks and nose, a paler forehead */
+    towards(196, 110, 86, 0.32 * gauss(ax - 0.045, 0.016) * gauss(y + 0.016, 0.016));
+    towards(200, 116, 92, 0.3 * gauss(x, 0.014) * gauss(y + 0.022, 0.01));
+    towards(222, 168, 134, 0.35 * gauss(x + 0.012, 0.04) * gauss(y - 0.066, 0.016));
+    /* shade in the hollows: temples, beside the nose, under the cheekbones */
+    towards(S1, S2, S3, 0.3 * smooth(0.058, 0.072, ax) * gauss(y - 0.045, 0.03));
+    towards(S1, S2, S3, 0.36 * gauss(ax - 0.0145, 0.005) * gauss(y - 0.0175, 0.01));
+    towards(S1, S2, S3, 0.4 * gauss(ax - 0.05 + (y + 0.045) * 0.35, 0.009) * gauss(y + 0.046, 0.02));
+    /* beard: dense on the chin and over the lip, thinner on the jaw, a shadow on the cheeks */
+    var chin = smooth(1.35, 0.55, Math.sqrt(x * x / (0.032 * 0.032) + (y + 0.103) * (y + 0.103) / (0.02 * 0.02)));
+    var lip = smooth(-0.0385, -0.044, y) * smooth(-0.06, -0.05, y + 0.12 * Math.max(0, ax - 0.02)) * smooth(0.041, 0.028, ax) * (1 - 0.62 * gauss(x, 0.0055));
+    var round = gauss(ax - 0.0385, 0.006) * smooth(-0.045, -0.058, y) * smooth(-0.1, -0.085, y);
+    var tuft = gauss(x, 0.011) * gauss(y + 0.077, 0.005);
+    var jaw = smooth(-0.03, -0.075, y + 0.35 * (0.07 - ax)) * smooth(0.03, 0.05, ax);
+    k = Math.max(0.76 * chin, 0.56 * lip, 0.5 * round, 0.6 * tuft, 0.46 * jaw, 0.12 * smooth(-0.02, -0.055, y));
+    k *= 1 + 0.55 * fine; towards(46, 38, 44, k); gloss *= 1 - 0.7 * k;
+    /* sockets in the shadow of the brow */
+    towards(74, 44, 36, 0.6 * gauss(ax - 0.03, 0.0175) * gauss(y - 0.0245, 0.004));
+    towards(S1, S2, S3, 0.4 * gauss(ax - 0.032, 0.013) * gauss(y - 0.0052, 0.0034));
+    /* eyes: narrow, dark, the upper lid straight */
+    var ex = (ax - 0.0338) / 0.0152, drop = 0.0014 * ex;
     if (ex > -1 && ex < 1) {
-      if (ey < open && ey > -open * 0.8) {
-        tint([214, 204, 194], 1); gloss = 0;
-        var gx = x - (x > 0 ? 0.0315 : -0.0315) - gazeX * 0.006, gy = ey - gazeY * 0.0025;
-        if (gx * gx + gy * gy < 0.0068 * 0.0068) tint([44, 28, 22], 1);
+      var shut = 1 - blink, body = 1 - ex * ex * ex * ex, topLid = 0.0182 - drop + (0.0048 * body - 0.0012) * shut - 0.0035 * blink, bottom = 0.0147 - drop - 0.0031 * (1 - ex * ex) + 0.0012 * Math.abs(ex);
+      if (y < topLid && y > bottom) {
+        tint([196, 176, 162], 1); gloss = 0; towards(84, 56, 50, 0.6 * smooth(bottom + 0.003, topLid, y) + 0.3 * ex * ex);
+        var gx0 = x - (x > 0 ? 0.0338 : -0.0338) - gazeX * 0.0055, gy0 = y - 0.0166 - gazeY * 0.002;
+        k = gx0 * gx0 + gy0 * gy0;
+        if (k < 0.006 * 0.006) tint([30, 20, 18], 1);
       }
-      if (ey >= open && ey < open + 0.0042) tint([42, 26, 22], 1);
-      if (blink > 0.5 && Math.abs(ey) < 0.002) tint([60, 36, 28], 1);
+      if (y >= topLid && y < topLid + 0.0034) tint([36, 22, 20], 1);
+      if (y <= bottom && y > bottom - 0.0016) towards(84, 48, 40, 0.75);
     }
-    /* brows: thick, almost straight, close together */
-    var by = 0.0232 + 0.0028 * smooth(0.012, 0.034, ax) - 0.006 * smooth(0.036, 0.053, ax);
-    if (ax > 0.0105 && ax < 0.052 && Math.abs(y - by) < mix(0.0046, 0.0026, smooth(0.03, 0.052, ax))) tint([36, 24, 22], 1);
-    /* nose and mouth */
-    towards(110, 62, 48, 0.75 * gauss(ax - 0.0085, 0.0042) * gauss(y + 0.0395, 0.003));
-    towards(150, 92, 72, 0.4 * gauss(ax - 0.0165, 0.003) * gauss(y + 0.031, 0.007));
-    var fold = 0.022 + (-0.03 - y) * 0.5;
-    if (y < -0.028 && y > -0.056) towards(134, 82, 66, 0.4 * gauss(ax - fold, 0.0028));
-    var my = -0.0575 + smile * 0.005 * smooth(0.008, 0.028, ax), mw = 0.0245 + smile * 0.003;
-    if (ax < mw) {
-      if (y < my + 0.006 && y > my - 0.0085) towards(168, 86, 74, 0.6);
-      if (Math.abs(y - my) < 0.0021) tint([74, 34, 30], 1);
+    /* brows: thick and straight, drawn down and together over the nose */
+    var by = 0.0284 + 0.0036 * smooth(0.008, 0.032, ax) - 0.0095 * smooth(0.038, 0.062, ax), bh = 0.0047 * smooth(0.0062, 0.0125, ax) * (1 - 0.65 * smooth(0.036, 0.06, ax));
+    if (ax < 0.061 && Math.abs(y - by) < bh * (1 + 0.5 * fine)) tint([26, 18, 18], 1);
+    else towards(60, 38, 32, 0.55 * gauss((y - by) / (bh + 0.001), 1.1) * smooth(0.064, 0.056, ax));
+    towards(S1, S2, S3, 0.5 * gauss(ax - 0.0062, 0.0017) * gauss(y - 0.038, 0.006));
+    towards(S1, S2, S3, 0.2 * gauss(y - 0.058, 0.0016) * smooth(0.05, 0.03, ax));
+    /* nose: shaded sides, dark underneath */
+    towards(S1, S2, S3, 0.42 * gauss(ax - mix(0.0095, 0.0165, smooth(0.01, -0.022, y)), 0.0036) * smooth(0.024, 0.01, y) * smooth(-0.03, -0.018, y));
+    towards(232, 184, 152, 0.3 * gauss(x, 0.0034) * smooth(-0.024, -0.014, y) * smooth(0.03, 0.012, y));
+    towards(236, 186, 154, 0.45 * gauss(x - 0.002, 0.005) * gauss(y + 0.022, 0.0045));
+    towards(60, 30, 28, 0.9 * gauss(ax - 0.0088, 0.0032) * gauss(y + 0.0345, 0.002));
+    towards(74, 42, 36, 0.1 * gauss(x, 0.012) * gauss(y + 0.036, 0.0026));
+    towards(84, 48, 40, 0.6 * gauss(ax - 0.0232, 0.0022) * gauss(y + 0.0285, 0.006));
+    /* the fold from the nose to the corner of the mouth */
+    var fold = 0.0235 + (-0.03 - y) * 0.52;
+    towards(90, 52, 42, 0.62 * gauss(ax - fold, 0.003) * smooth(-0.03, -0.036, y) * smooth(-0.066, -0.055, y));
+    /* mouth: wide, closed, the corners a little down */
+    var m = ax / 0.034, my = -0.0537 + 0.0022 * gauss(x, 0.012) - 0.0016 * m * m + smile * 0.004 * m * m;
+    if (m < 1.08) {
+      var up = 0.0068 * (1 - m * m) + 0.0016 * gauss(ax - 0.007, 0.004) - 0.0014 * gauss(x, 0.003), down = 0.013 * (1 - m * m * m * m);
+      if (y > my && y < my + up) towards(146, 74, 64, 0.9);
+      if (y < my && y > my - down - 0.0024 * parted) { towards(204, 106, 90, 0.95); gloss = 0.25; }
+      if (y - my < 0.0014 + 0.0016 * (1 - m) && my - y < 0.0014 + (0.0022 + 0.0034 * parted) * (1 - m * m)) tint([42, 20, 20], 1);
     }
-    towards(130, 82, 66, 0.4 * gauss(y + 0.0725, 0.003) * gauss(x, 0.012));
+    towards(58, 34, 32, 0.7 * gauss(ax - 0.034, 0.003) * gauss(y + 0.0575, 0.0035));
+    towards(72, 44, 38, 0.55 * gauss(y + 0.071, 0.0028) * gauss(x, 0.016));
   }
 
+  var FILL = 0;
   function shadePixel(o, kit, mat, x, v, z, nx, ny, nz, ao, dx, dy, dz) {
     paint(kit, mat, x, v, z);
     if (wrinkle > 0) {
@@ -602,10 +718,15 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
         f += 0.14 * Math.sin((v + Math.abs(x) * 0.9) * 52) * smooth(0.1, 0.19, Math.abs(x)) * smooth(0.48, 0.3, v);
       } else if (mat === 5 || mat === 12) f = 0.22 * Math.sin(Math.atan2(x, z) * 5 + v * 7);
       else f = 0.2 * Math.sin(v * 21 + x * 40);
+      if (FILL > 0.1 && mat < 5) {
+        /* seen close, the cloth hangs in a few long folds from the shoulders and under the arms */
+        var e = Math.abs(x);
+        f += mat === 2 ? 0.34 * Math.sin((e * 0.8 - v * 0.55) * 95 + 1.2 * Math.sin(v * 17 + x * 9)) * smooth(0.06, 0.15, e) * smooth(0.47, 0.36, v) + 0.2 * Math.sin(v * 70 - e * 60) * smooth(0.12, 0.2, e) : 0.4 * Math.sin(v * 13 + x * 70 + 1.1 * Math.sin(v * 9));
+      }
       f *= wrinkle; ny += f; nx += f * 0.4; nz -= f * 0.25;
       var l = 1 / Math.sqrt(nx * nx + ny * ny + nz * nz); nx *= l; ny *= l; nz *= l;
     }
-    var r = 0.17 + 0.05 * ny, g = 0.2 + 0.05 * ny, b = 0.23 + 0.06 * ny, sp = 0;
+    var r = 0.17 + 0.05 * ny + FILL, g = 0.2 + 0.05 * ny + FILL * 0.97, b = 0.23 + 0.06 * ny + FILL * 0.92, sp = 0;
     for (var i = 0; i < 4; i++) {
       var L = LIGHTS[i], q = nx * L.d[0] + ny * L.d[1] + nz * L.d[2];
       if (q > 0) {
@@ -622,8 +743,11 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
     px[o] = cr * r * ao + sp; px[o + 1] = cg * g * ao + sp; px[o + 2] = cb0 * b * ao + sp;
   }
 
+  /* First find which triangle is in front at every point, then colour each point once. */
+  var owner = new Int32Array(W * H).fill(-1), ownU = new Float32Array(W * H), ownV = new Float32Array(W * H);
+  function away(k, i) { return vn[k] * (vp[k] - cam.p[0]) + vn[k + 1] * (vp[k + 1] - cam.p[1]) + vn[k + 2] * (vp[k + 2] - cam.p[2]) > 0.3 * vz[i]; }
   function drawMesh(kit) {
-    var i, k;
+    var i, k, top = H, bottom = -1, lft = W, rgt = -1, x, y, q, mat;
     for (i = 0; i < nv; i++) { k = i * 3; project(vp[k], vp[k + 1], vp[k + 2]); vx[i] = SX; vy[i] = SY; vz[i] = SZ; }
     for (var t = 0; t < nt; t++) {
       var a = ti[t * 3], b = ti[t * 3 + 1], c = ti[t * 3 + 2];
@@ -634,20 +758,29 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
       var xa = Math.max(0, Math.ceil(Math.min(x0, x1, x2) - 0.5)), xb = Math.min(W - 1, Math.floor(Math.max(x0, x1, x2) - 0.5));
       var ya = Math.max(0, Math.ceil(Math.min(y0, y1, y2) - 0.5)), yb = Math.min(H - 1, Math.floor(Math.max(y0, y1, y2) - 0.5));
       if (xa > xb || ya > yb) continue;
-      var inv = 1 / det, a3 = a * 3, b3 = b * 3, c3 = c * 3, mat = tm[t];
-      for (var y = ya; y <= yb; y++) for (var x = xa; x <= xb; x++) {
-        var u = ((y1 - y2) * (x + 0.5 - x2) + (x2 - x1) * (y + 0.5 - y2)) * inv, v = ((y2 - y0) * (x + 0.5 - x2) + (x0 - x2) * (y + 0.5 - y2)) * inv, w = 1 - u - v;
+      mat = tm[t];
+      if ((mat === 8 || mat === 2 || mat === 13) && away(a * 3, a) && away(b * 3, b) && away(c * 3, c)) continue;
+      if (xa < lft) lft = xa; if (xb > rgt) rgt = xb; if (ya < top) top = ya; if (yb > bottom) bottom = yb;
+      var inv = 1 / det, uy = (y1 - y2) * inv, ux = (x2 - x1) * inv, vy0 = (y2 - y0) * inv, vx0 = (x0 - x2) * inv, za = vz[a], zb = vz[b], zc = vz[c];
+      for (y = ya; y <= yb; y++) for (x = xa; x <= xb; x++) {
+        var u = uy * (x + 0.5 - x2) + ux * (y + 0.5 - y2), v = vy0 * (x + 0.5 - x2) + vx0 * (y + 0.5 - y2), w = 1 - u - v;
         if (u < -1e-4 || v < -1e-4 || w < -1e-4) continue;
-        var z = u * vz[a] + v * vz[b] + w * vz[c], q = y * W + x;
+        var z = u * za + v * zb + w * zc; q = y * W + x;
         if (z >= zbuf[q]) continue;
-        zbuf[q] = z;
-        var nx = u * vn[a3] + v * vn[b3] + w * vn[c3], ny = u * vn[a3 + 1] + v * vn[b3 + 1] + w * vn[c3 + 1], nz = u * vn[a3 + 2] + v * vn[b3 + 2] + w * vn[c3 + 2];
-        var X = u * vp[a3] + v * vp[b3] + w * vp[c3] - cam.p[0], Y = u * vp[a3 + 1] + v * vp[b3 + 1] + w * vp[c3 + 1] - cam.p[1], Z = u * vp[a3 + 2] + v * vp[b3 + 2] + w * vp[c3 + 2] - cam.p[2];
-        var l = 1 / Math.sqrt(X * X + Y * Y + Z * Z), ao = u * va[a] + v * va[b] + w * va[c];
-        /* the inside of a sleeve or a trouser leg */
-        if (nx * X + ny * Y + nz * Z > 0.25 / l && (mat === 5 || mat === 12 || mat === 3 || mat === 4)) ao *= 0.35;
-        shadePixel(q * 4, kit, mat, u * vt[a3] + v * vt[b3] + w * vt[c3], u * vt[a3 + 1] + v * vt[b3 + 1] + w * vt[c3 + 1], u * vt[a3 + 2] + v * vt[b3 + 2] + w * vt[c3 + 2], nx, ny, nz, ao, X * l, Y * l, Z * l);
+        zbuf[q] = z; owner[q] = t; ownU[q] = u; ownV[q] = v;
       }
+    }
+    for (y = top; y <= bottom; y++) for (x = lft; x <= rgt; x++) {
+      q = y * W + x; t = owner[q]; if (t < 0) continue;
+      owner[q] = -1; u = ownU[q]; v = ownV[q]; w = 1 - u - v; mat = tm[t];
+      a = ti[t * 3]; b = ti[t * 3 + 1]; c = ti[t * 3 + 2];
+      var a3 = a * 3, b3 = b * 3, c3 = c * 3;
+      var nx = u * vn[a3] + v * vn[b3] + w * vn[c3], ny = u * vn[a3 + 1] + v * vn[b3 + 1] + w * vn[c3 + 1], nz = u * vn[a3 + 2] + v * vn[b3 + 2] + w * vn[c3 + 2];
+      var X = u * vp[a3] + v * vp[b3] + w * vp[c3] - cam.p[0], Y = u * vp[a3 + 1] + v * vp[b3 + 1] + w * vp[c3 + 1] - cam.p[1], Z = u * vp[a3 + 2] + v * vp[b3 + 2] + w * vp[c3 + 2] - cam.p[2];
+      var l = 1 / Math.sqrt(X * X + Y * Y + Z * Z), ao = u * va[a] + v * va[b] + w * va[c];
+      /* the inside of a sleeve or a trouser leg */
+      if (nx * X + ny * Y + nz * Z > 0.25 / l && (mat === 5 || mat === 12 || mat === 3 || mat === 4)) ao *= 0.35;
+      shadePixel(q * 4, kit, mat, u * vt[a3] + v * vt[b3] + w * vt[c3], u * vt[a3 + 1] + v * vt[b3 + 1] + w * vt[c3 + 1], u * vt[a3 + 2] + v * vt[b3 + 2] + w * vt[c3 + 2], nx, ny, nz, ao, X * l, Y * l, Z * l);
     }
   }
 
@@ -735,7 +868,7 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
   function pose(t) {
     var shot = shotAt(t), o = { feet: [], hands: [{}, {}] }, L, R, c, P, hipsA, chestA, headA, armL, armR, poleL = [0.35, 0, -1], poleR = [0.35, 0, -1];
     var curl = 0.55, ball = [0, 0.11, 0], spin = 0, palmL = null, palmR = null, aimL = null, aimR = null, gait;
-    blink = 0; gazeX = 0; gazeY = 0; smile = 0; o.breath = 0;
+    blink = 0; gazeX = 0; gazeY = 0; smile = 0; parted = 0; o.breath = 0;
     if (shot === 0 || shot === 1) {
       L = footfall(IN_L, t); R = footfall(IN_R, t); c = between(IN_L, IN_R, t);
       var down = pulse(t, 3.0, 4.2, 6.3, 7.5), yaw = FACING * smooth(8.6, 11.6, t);
@@ -766,7 +899,7 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
       }
       if (shot === 1 || t > 12.4) {
         /* hands on hips, then loose at his sides when the whistle goes */
-        var on = pulse(t, 12.4, 13.6, 23.9, 24.8);
+        var on = 0;
         var sway = 0.018 * Math.sin((t - 14) * 0.9), breathe = Math.sin((t - 14.5) * TAU / 3.2);
         P[0] += sway * on; hipsA[2] = -sway * 1.1 * on; chestA[2] = sway * 1.4;
         o.breath = 0.018 * breathe;
@@ -775,8 +908,9 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
         aimL = [-0.75 * on, -0.35 * on, 0.9 * on]; aimR = aimL; curl = mix(0.4, 0.6, on);
         palmL = palmR = lerp3([-1, 0, 0.15], [-0.75, -0.2, -0.5], on);
         var lookDown = pulse(t, 16.6, 17.3, 18.6, 19.4), aside = pulse(t, 20.4, 20.9, 21.9, 22.5), ready = smooth(23.9, 25.2, t);
-        headA = [0.06 + 0.3 * aside, (-1 + 17 * lookDown + 4 * ready) * RAD, 0.02 * Math.sin(t * 0.7)];
-        gazeX = 0.5 * aside; gazeY = -0.6 * lookDown;
+        chestA[0] = 0.12; headA = [-0.09 + 0.1 * aside, (-0.5 + 13 * lookDown + 3 * ready) * RAD, 0.02 * Math.sin(t * 0.7)];
+        gazeX = 0.28 + 0.45 * aside; gazeY = -0.6 * lookDown;
+        parted = 0.75 * Math.max(pulse(t, 17.1, 17.5, 18.2, 18.7), pulse(t, 20.5, 20.8, 21.6, 22.1), pulse(t, 22.7, 23, 23.5, 23.9), 0.35);
         chestA[1] = (2 + 5 * ready + 1.2 * breathe) * RAD; hipsA[1] = (1 + 4 * ready) * RAD;
         P[1] -= 0.02 * ready;
         [15.9, 18.75, 20.45, 22.4, 24.6].forEach(function (b) { blink = Math.max(blink, pulse(t, b, b + 0.06, b + 0.1, b + 0.18)); });
@@ -1091,6 +1225,32 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
     }
   }
 
+  /* The long lens turns everything behind him into soft colour. */
+  function drawBlur() {
+    var w = W >> 2, h = Math.ceil(H / 4), a = new Float32Array(w * h * 3), b = new Float32Array(w * h * 3), x, y, c, i, k, pass;
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) for (c = 0; c < 3; c++) {
+      var o = (Math.min(H - 3, y * 4) * W + x * 4) * 4 + c;
+      a[(y * w + x) * 3 + c] = (px[o] + px[o + 8] + px[o + W * 8] + px[o + W * 8 + 8]) * 0.25;
+    }
+    for (pass = 0; pass < 6; pass++) {
+      var along = pass & 1;
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) for (c = 0; c < 3; c++) {
+        var sum = 0;
+        for (k = -2; k <= 2; k++) sum += along ? a[(clamp(y + k, 0, h - 1) * w + x) * 3 + c] : a[(y * w + clamp(x + k, 0, w - 1)) * 3 + c];
+        b[(y * w + x) * 3 + c] = sum * 0.2;
+      }
+      var swap = a; a = b; b = swap;
+    }
+    for (y = 0; y < H; y++) {
+      var fy = Math.min(h - 1.001, y / 4), y0 = Math.floor(fy), ky = fy - y0;
+      for (x = 0; x < W; x++) {
+        var fx = Math.min(w - 1.001, x / 4), x0 = Math.floor(fx), kx = fx - x0, p = (y0 * w + x0) * 3, q = p + w * 3;
+        i = (y * W + x) * 4;
+        for (c = 0; c < 3; c++) px[i + c] = (a[p + c] * (1 - kx) + a[p + 3 + c] * kx) * (1 - ky) + (a[q + c] * (1 - kx) + a[q + 3 + c] * kx) * ky;
+      }
+    }
+  }
+
   /* Somebody always has a camera: time, stand, place along it, row. */
   var FLASHES = [[2.2, 0, -6, 7], [5.1, 0, 12, 12], [7.9, 0, -15, 14], [10.6, 0, 3, 5], [16.2, 1, -9, 9], [19.6, 1, 11, 6], [21.4, 1, 5, 15], [24.9, 1, -3, 11], [27.5, 1, 9, 9], [27.9, 1, -8, 7], [28.4, 1, 1, 12], [28.7, 3, 4, 8], [29.1, 1, 14, 6], [31.3, 0, -9, 8], [31.6, 0, 8, 15], [31.8, 0, 14, 6], [34.6, 0, -4, 10], [35.7, 0, 11, 9], [40.2, 1, -6, 8], [41.9, 1, 9, 13], [43.7, 1, -12, 11], [45.6, 1, 4, 6]];
   function drawFlashes(t) {
@@ -1199,7 +1359,7 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
         var go = 0.3 * (1 - Math.exp(-a * 2.2)), h = hash(n * 31 + i), h2 = hash(n * 17 + i * 3.1);
         var p = at(from, o.head, (h - 0.5) * (0.04 + a * 0.11) - 0.2 * a, 0.09 * a + (h2 - 0.5) * (0.02 + a * 0.08), go * (0.6 + 0.6 * h));
         if (!project(p[0], p[1], p[2])) continue;
-        var r = (0.016 + 0.045 * a) * cam.k / SZ, s2 = 0.16 * Math.exp(-a * 1.6) * smooth(0, 0.1, a) * (1 - smooth(1.2, 1.7, u));
+        var r = (0.016 + 0.045 * a) * cam.k / SZ, s2 = 0.085 * Math.exp(-a * 1.6) * smooth(0, 0.1, a) * (1 - smooth(1.2, 1.7, u));
         for (var y = Math.floor(SY - r); y <= SY + r; y++) for (var x = Math.floor(SX - r); x <= SX + r; x++) {
           var d = ((x - SX) * (x - SX) + (y - SY) * (y - SY)) / (r * r); if (d < 1) put(x, y, 206, 214, 224, s2 * (1 - d));
         }
@@ -1237,42 +1397,70 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
 
   /* ---------- one frame ---------- */
 
-  function setCamera(t, o) {
-    var shot = shotAt(t), P = o.pelvis, k;
+  function setCamera(t) {
+    var shot = shotAt(t), k;
     if (shot === 0) { k = keyed([[0, -1.5, 1.32, -4.55, 0.0, 0.82], [3.4, -1.55, 1.25, -3.9, -0.02, 0.66], [7.2, -1.35, 1.25, -4.0, 0.0, 0.8], [12.2, -0.1, 1.42, -7.0, 0.62, 1.0], [14.5, -0.05, 1.42, -6.85, 0.66, 1.0]], t); aim([k[0], k[1], k[2]], [k[3], k[4], mix(0.4, 1.5, smooth(7, 12, t))], 430); }
-    else if (shot === 1) { var s = smooth(14.5, 26, t); aim([STAND[0] - 1.62 + 0.2 * s, 1.0, STAND[1] + 2.2 - 0.32 * s], [STAND[0] + 0.3, 1.32 + 0.03 * s, STAND[1]], 470); }
+    else if (shot === 1) {
+      /* a long lens, level with his eyes, a little to the right of where he looks */
+      var s = smooth(14.5, 25, t), way = FACING + 0.25, hx = STAND[0] - 0.02, hz = STAND[1] + 0.02;
+      aim([hx + Math.sin(way) * 4.6, 1.56, hz + Math.cos(way) * 4.6], [hx, 1.445 + 0.006 * s, hz], mix(2180, 2400, s));
+    }
     else if (shot === 2) { k = keyed([[26, -2.75, 0.8, 1.35, 0.8, 0.9, -2.4, 440], [27.8, -2.55, 0.62, 1.75, 0.3, 0.86, -0.5, 490], [29.4, -2.5, 0.6, 1.85, 0.14, 0.84, 0.02, 480], [31, -2.45, 0.72, 2.2, 0.1, 0.95, 0.72, 470]], t); aim([k[0], k[1], k[2]], [k[3], k[4], k[5]], k[6]); }
     else if (shot === 3) { k = keyed([[31, 1.7, 1.62, -4.3, -0.15, 1.35, 430], [32, 1.75, 1.65, -4, -0.15, 1.6, 500], [33.5, 1.75, 1.7, -3.8, -0.1, 1.72, 560], [36, 1.7, 1.65, -3.7, -0.1, 1.68, 540], [39, 1.6, 1.6, -3.5, -0.05, 1.6, 500]], t); aim([k[0], k[1], k[2]], [k[3], k[4], 4.5], k[5]); }
-    else { var z = o.pelvis[2]; k = smooth(39, 44, t); aim([-1.15, 1.35, mix(2.7, 6.1, smooth(39, 43.8, t))], [-0.02, 1.34, mix(-0.6, 3.1, smooth(39, 43.8, t))], 480); }
+    else { aim([-1.15, 1.35, mix(2.7, 6.1, smooth(39, 43.8, t))], [-0.02, 1.34, mix(-0.6, 3.1, smooth(39, 43.8, t))], 480); }
   }
 
   var PRINT = { vig: 0.42, grain: 0.05, grainOff: 0.4, dither: 0.75 };
 
+  function scenery(t, shot) {
+    setCamera(t);
+    drawGround();
+    drawPylons(t);
+    for (var i = 0; i < 4; i++) drawStand(STANDS[i], i, t);
+    drawHaze(t);
+    if (shot === 1) {
+      drawBlur();
+      /* night air lit by the lamps: paler and cooler than the stand itself */
+      for (i = 0; i < px.length; i += 4) { px[i] = px[i] * 0.78 + 38; px[i + 1] = px[i + 1] * 0.72 + 50; px[i + 2] = px[i + 2] * 0.72 + 68; }
+    } else if (shot === 2 || shot === 4) drawSoft();
+  }
+  /* Behind the close-up there is only slow, soft colour: one picture of it serves four frames. */
+  var kept4 = new Uint8ClampedArray(W * H * 4), keptAt = -1;
+  function backdrop(fr) {
+    var at4 = Math.max(CUT[1] * FPS, fr - fr % 4);
+    if (at4 !== keptAt) { scenery(at4 / FPS, 1); kept4.set(px); keptAt = at4; }
+    else px.set(kept4);
+    zbuf.fill(1e9);
+  }
+
   function render(fr) {
     fr = fr % FRAMES;
     var t = fr / FPS, shot = shotAt(t), o = pose(t), tau = shot === 2 || shot === 3 ? kickClock(t) : (shot === 4 ? 9 : -5), i;
-    setCamera(t, o);
-    drawGround();
-    drawPylons(t);
-    for (i = 0; i < 4; i++) drawStand(STANDS[i], i, t);
-    drawHaze(t);
-    if (shot === 1 || shot === 2 || shot === 4) drawSoft();
+    if (shot === 1) backdrop(fr); else scenery(t, shot);
+    setCamera(t);
     drawFlashes(t);
     var others = [];
     if (cam.f[2] > 0) { drawGoal(tau); others = drawOthers(t, tau); }
-    build(o, true);
-    cast(bonesOf(o), 1);
-    if (o.ball) cast([[o.ball, o.ball, 0.11]], 1);
-    applyShade();
+    build(o, shot === 1 ? 2 : 1);
+    if (shot !== 1) {
+      cast(bonesOf(o), 1);
+      if (o.ball) cast([[o.ball, o.ball, 0.11]], 1);
+      applyShade();
+    }
     if (o.ball && o.ball[2] > 9.3) drawBall(o.ball, o.spin, tau < FLIGHT + 0.12 ? tau : 0);
     others.forEach(function (a) { build(a[7], false); drawMesh(a[0]); });
-    build(o, true);
+    if (others.length) build(o, 1);
+    FILL = shot === 1 ? 0.19 : 0.05; portraitLight(shot === 1);
     drawMesh({});
-    if (o.ball && o.ball[2] <= 9.3) drawBall(o.ball, o.spin, shot === 3 && tau > 0.05 ? tau : 0);
+    FILL = 0; portraitLight(false);
+    if (shot !== 1 && o.ball && o.ball[2] <= 9.3) drawBall(o.ball, o.spin, shot === 3 && tau > 0.05 ? tau : 0);
     if (shot === 2 || shot === 3) drawTurf(tau);
     if (shot === 1) drawBreath(t, o);
     drawPaper(t);
+    /* the glow works in blocks of eight and 270 is not a multiple of eight, so the last two rows keep their own colour */
+    var foot = px.slice((H - 2) * W * 4);
     A.bloom(px, W, H, { threshold: 205, strength: 0.5, radius: 9, tint: [1, 0.98, 0.94] });
+    px.set(foot, (H - 2) * W * 4);
     A.print(px, W, H, LUT, fr, PRINT);
     fctx.putImageData(frame, 0, 0);
     if (sounds) playCues(fr, t);
@@ -1363,7 +1551,7 @@ excerpt: "A portrait of Gheorghe Hagi as Galatasaray's number ten, drawn pixel b
   A.mount({
     prefix: "hg", app: "frikik-app",
     W: W, H: H, fps: FPS, frames: FRAMES,
-    frame0: Math.round(28.6 * FPS),
+    frame0: Math.round(19.6 * FPS),
     film: film, frameColor: "#07090f", gain: 0.9,
     render: render, startAudio: startAudio
   });
