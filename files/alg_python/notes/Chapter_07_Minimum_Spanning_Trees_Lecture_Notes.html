@@ -829,14 +829,12 @@ print(*[e.w <span class="kw">for</span> e <span class="kw">in</span> tree], <spa
   <p>Take <span class="m">V = 6</span> and the edges <span class="m">(1,2) = 2</span>, <span class="m">(2,3) = 3</span>, <span class="m">(4,5) = 1</span>, <span class="m">(5,6) = 4</span>, <span class="m">(4,6) = 5</span>. The graph has two components: <span class="m">{1, 2, 3}</span> and <span class="m">{4, 5, 6}</span>. The sorted list is <span class="m">(4,5), (1,2), (2,3), (5,6), (4,6)</span>. The first four edges are added, and <span class="m">(4,6)</span> forms a cycle and is skipped. Since <code>len(tree) = 4 &lt; 5</code>, the loop continues, and <code>edges[5]</code> raises an <code>IndexError</code>.</p>
 </div>
 
-<div class="py-kod" id="kod-kopuk" data-once="kod-ayrik kod-kenar kod-kruskal" data-hata><pre class="nt-code"><code>split = [Edge(1, 2, 2), Edge(2, 3, 3), Edge(4, 5, 1),
+<div class="py-kod" id="kod-kopuk" data-once="kod-ayrik kod-kenar kod-kruskal"><pre class="nt-code"><code>split = [Edge(1, 2, 2), Edge(2, 3, 3), Edge(4, 5, 1),
          Edge(5, 6, 4), Edge(4, 6, 5)]
-kruskal(6, split)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>Traceback (most recent call last):
-  File "program.py", line 3, in &lt;module&gt;
+<span class="kw">try</span>:
     kruskal(6, split)
-    ~~~~~~~^^^^^^^^^^
-  File "once.py", line 7, in kruskal
-IndexError: list index out of range</pre></div></div>
+<span class="kw">except</span> IndexError <span class="kw">as</span> error:
+    print(<span class="st">"IndexError:"</span>, error)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>IndexError: list index out of range</pre></div></div>
 
 <p>The fix is to include the list bound in the loop condition. If <code>len(tree) &lt; V − 1</code> at the end, the graph is not connected, and the chosen edges form a <strong>minimum spanning forest</strong>, with one minimum spanning tree for each component.</p>
 
@@ -942,7 +940,7 @@ total 10</pre></div></div>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
-  <p>Skipping the <code>visited</code> check in the lazy version. By the time an old entry leaves the queue, its vertex is already in the tree. Without the check the vertex would “enter the tree” a second time, its neighbors would be examined again, and the parent array could be corrupted. After every extraction from the queue, the first thing to do is check whether the vertex has already been processed.</p>
+  <p>Skipping the <code>visited</code> check in the lazy version. By the time an old entry leaves the queue, its vertex is already in the tree. Without the check the vertex would “enter the tree” a second time, and all its neighbors would be examined again. The tree would still come out right, because those edges can no longer lower any key, but the repeated scans waste time, and a program that adds up the total weight as vertices are extracted would count the same vertex twice. After every extraction from the queue, the first thing to do is check whether the vertex has already been processed.</p>
 </div>
 
 <h3 id="s4-3-5-4"><span class="nt-num">7.5.4</span>Step by step: the priority queue</h3>
@@ -1016,7 +1014,7 @@ total 10</pre></div></div>
 
 <p>The outer loop runs <span class="m">V − 1</span> times. In each round <code>min_key</code> finds the vertex outside the tree with the smallest key, which is then taken into the tree, and the inner loop visits all its neighbors. Three conditions are tested together: <code>G[u][v] != 0</code> checks that the edge exists, <code>not in_tree[v]</code> that the neighbor is not yet in the tree, and <code>G[u][v] &lt; key[v]</code> that the new edge is cheaper than the previous best. If all three hold, the key and parent are updated.</p>
 
-<p>Running the outer loop <span class="m">V − 1</span> times rather than <span class="m">V</span> is deliberate. Once <span class="m">V − 1</span> vertices are in the tree, the key and parent of the last vertex can no longer change, because the other endpoints of all its edges to the tree are in the tree and have all been examined. The last vertex is never marked in the <code>in_tree</code> array, but its <code>parent</code> value is correct. The condition is in parentheses because it runs over two lines. The code on the slides relies on a <code>min_key</code> helper, which can be written as follows:</p>
+<p>Running the outer loop <span class="m">V − 1</span> times rather than <span class="m">V</span> is deliberate. Once <span class="m">V − 1</span> vertices are in the tree, the key and parent of the last vertex can no longer change, because the other endpoints of all its edges to the tree are in the tree and have all been examined. The last vertex is never marked in the <code>in_tree</code> array, but its <code>parent</code> value is correct. The condition is in parentheses because it runs over two lines. The code here relies on a <code>min_key</code> helper, which can be written as follows:</p>
 
 <div class="py-kod" id="kod-en-kucuk"><pre class="nt-code"><code><span class="kw">def</span> min_key(key, in_tree):
     smallest = float(<span class="st">"inf"</span>)
@@ -1095,7 +1093,7 @@ w(T) = 11</pre></div></div>
 
 <h3 id="s4-3-6-3"><span class="nt-num">7.6.3</span>The lazy priority-queue version</h3>
 
-<p>On sparse graphs, scanning the whole array in every round is an unnecessary cost. Python's <code>heapq</code> module treats an ordinary list as a binary heap and removes the smallest element in <span class="m">O(log n)</span> time, and the lazy version on the slides is a Python rendering of the pseudocode. The graph is given as an adjacency list: <code>adj[u]</code> holds the edges leaving <span class="m">u</span> as tuples <code>(v, w)</code>, with <code>v</code> the neighbor and <code>w</code> the weight. The last lines run the code on the five-vertex graph of <a href="#sekil-bes">Figure 7.11</a>.</p>
+<p>On sparse graphs, scanning the whole array in every round is an unnecessary cost. Python's <code>heapq</code> module treats an ordinary list as a binary heap and removes the smallest element in <span class="m">O(log n)</span> time, and the lazy version here is a Python rendering of the pseudocode. The graph is given as an adjacency list: <code>adj[u]</code> holds the edges leaving <span class="m">u</span> as tuples <code>(v, w)</code>, with <code>v</code> the neighbor and <code>w</code> the weight. The last lines run the code on the five-vertex graph of <a href="#sekil-bes">Figure 7.11</a>.</p>
 
 <div class="py-kod" id="kod-pq"><pre class="nt-code"><code><span class="kw">import</span> heapq
 
@@ -1474,7 +1472,7 @@ total 15</pre></div></div>
 
 <p>The <span class="m">⌊c/2⌋</span> observation in the proof actually gives a slightly tighter bound. For <span class="m">V = 1000</span>, in the worst case the number of components falls as 1000, 500, 250, 125, 62, 31, 15, 7, 3, 1, so 9 rounds suffice, and <span class="m">⌈log<sub>2</sub> 1000⌉ = 10</span> is a safe upper bound. In practice there are often even fewer rounds, because more than two components can merge in a single round; the twelve-vertex example finished in 3 rounds, where <span class="m">⌈log<sub>2</sub> 12⌉ = 4</span>. Borůvka's algorithm never sorts the edges; it only compares weights.</p>
 
-<p>Equal weights pose a particular problem for Borůvka's algorithm. Take a triangle <span class="m">a, b, c</span> whose edges all have weight 1. If ties are broken arbitrarily, <span class="m">a</span> may choose <span class="m">ab</span>, <span class="m">b</span> may choose <span class="m">bc</span>, and <span class="m">c</span> may choose <span class="m">ca</span>, and adding all three edges at once creates a cycle. To prevent this, a consistent <strong>tie-breaking rule</strong> is needed, for example comparing edges of equal weight by their indices in the list. All the edges then fall into a strict order, and no cycle can form. Such a rule is essential when edges are added simultaneously, as in a parallel implementation. In the sequential code on the slides, however, the check <code>find(k1) == find(k2)</code> in the second loop already prevents cycles, since an edge whose endpoints are by now in the same component is not added.</p>
+<p>Equal weights pose a particular problem for Borůvka's algorithm. Take a triangle <span class="m">a, b, c</span> whose edges all have weight 1. If ties are broken arbitrarily, <span class="m">a</span> may choose <span class="m">ab</span>, <span class="m">b</span> may choose <span class="m">bc</span>, and <span class="m">c</span> may choose <span class="m">ca</span>, and adding all three edges at once creates a cycle. To prevent this, a consistent <strong>tie-breaking rule</strong> is needed, for example comparing edges of equal weight by their indices in the list. All the edges then fall into a strict order, and no cycle can form. Such a rule is essential when edges are added simultaneously, as in a parallel implementation. In the sequential code here, however, the check <code>find(k1) == find(k2)</code> in the second loop already prevents cycles, since an edge whose endpoints are by now in the same component is not added.</p>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
@@ -1670,6 +1668,8 @@ total 39</pre></div></div>
 
 <p>These four algorithms are not the end of the story. In 1995 Karger, Klein, and Tarjan gave a randomized algorithm with linear expected running time, and in 2000 Bernard Chazelle published a deterministic algorithm whose running time involves the inverse Ackermann function and is nearly linear. Whether a deterministic MST algorithm with strictly linear running time exists is still an open question.</p>
 
+<p>Python's standard library has <code>heapq</code> for the priority queue but no ready-made function for disjoint sets or for the MST. In practice the third-party package NetworkX fills the gap: <code>nx.minimum_spanning_tree(G)</code> uses Kruskal's algorithm by default, and its <code>algorithm</code> parameter also accepts <code>"prim"</code> and <code>"boruvka"</code>. For large sparse graphs, SciPy offers <code>minimum_spanning_tree</code> in its <code>scipy.sparse.csgraph</code> module. On a disconnected graph both return a minimum spanning forest.</p>
+
 <h2 class="nt-pb" id="s4-3-10"><span class="nt-num">7.10</span>Common mistakes</h2>
 
 <p>This section collects the warnings scattered through the chapter, along with the list of mistakes from the slides.</p>
@@ -1800,7 +1800,7 @@ total 39</pre></div></div>
   <li>
     <p>How many edges does the minimum spanning forest of a graph with 50 vertices and 3 components have? What does the Kruskal code from the slides do on this graph?</p>
     <details><summary>Answer</summary>
-      <p>Each component needs <span class="m">(component size − 1)</span> edges, for a total of <span class="m">50 − 3 = 47</span> edges. The code on the slides expects 49 edges. Once the 47 edges have been added, all remaining edges are rejected, and when the list runs out, <code>edges[k]</code> raises an <code>IndexError</code>.</p>
+      <p>Each component needs <span class="m">(component size − 1)</span> edges, for a total of <span class="m">50 − 3 = 47</span> edges. The code here expects 49 edges. Once the 47 edges have been added, all remaining edges are rejected, and when the list runs out, <code>edges[k]</code> raises an <code>IndexError</code>.</p>
     </details>
   </li>
   <li>

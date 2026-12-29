@@ -283,7 +283,7 @@ print("Average:", sum(steps) / len(steps))
 </ul>'''),
 ]
 
-GIRIS = 'So far everything our programs learned was forgotten when they ended. In this chapter they get a memory: you will write text to files and read it back, and do the same with tables in the CSV format. Files also bring trouble from outside. The file may be missing, a line may be damaged, a user may type “lots” when you ask for a number. The second half of the chapter shows how a program can notice such problems and carry on. The examples on this page create their files in the memory of the browser, so nothing on your own disk is touched.'
+GIRIS = 'So far everything our programs learned was forgotten when they ended. In this chapter they get a memory: you will write text to files and read it back, and do the same with tables in the CSV format. Files also bring trouble from outside. The file may be missing, a line may be damaged, a user may type “lots” when you ask for a number. The second half of the chapter shows how a program can notice such problems and carry on. Every example creates the files it needs. If you run one on the course page, they stay in the memory of the browser; if you run it on your own computer, they appear in your working folder.'
 CIKTILAR = [
     ('Text files', 'Open a file with <code>with</code>, choose the right mode and read the file line by line.'),
     ('CSV files', 'Read and write tables with the <code>csv</code> module.'),
@@ -413,6 +413,7 @@ with open("weather.csv", newline="", encoding="utf-8") as file:
         print(row["city"], middle)
 [[/py]]
 <p>In much of Europe the comma is the decimal sign, and spreadsheet programs there often put semicolons between the columns. You can read such a file with <code>csv.reader(file, delimiter=";")</code>. A number like <code>4,25</code> needs one more step: <code>float(text.replace(",", "."))</code>.</p>
+<p>Excel may show strange characters instead of accented letters when it opens a CSV file in UTF-8. Write the file with <code>encoding="utf-8-sig"</code>, and Python puts a small mark at the beginning that tells Excel which encoding to use. Files that Excel itself saves as “CSV UTF-8” start with the same mark. Read them with <code>"utf-8-sig"</code> too, or the mark ends up in the name of the first column.</p>
 '''),
 ('Catching errors', '''
 <h3>try and except</h3>

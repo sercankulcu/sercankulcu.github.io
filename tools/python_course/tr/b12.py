@@ -35,7 +35,7 @@ def faktoriyel(n):  #: Fonksiyon tanımlanır, henüz çalışmaz.
     if n == 0:  #: Bu çağrının <code>n</code> değeri temel durum mu?
         return 1  #: Temel durum: yeni çağrı yapılmaz, 1 döner.
     onceki = faktoriyel(n - 1)  #: Bu çağrı bekler, yığına yenisi eklenir.
-    return n * onceki  #: Alttaki sonuç geldi; çarpılıp geri verilir.
+    return n * onceki  #: Beklenen sonuç geldi; çarpılıp geri verilir.
 
 sonuc = faktoriyel(3)  #: İlk çağrı yapılır.
 print(sonuc)  #: Yığında yalnız ana program kalmıştır.
@@ -92,6 +92,26 @@ for n in [5, 10, 20]:
   <li>Son sütun çağrı sayısıdır. <code>fib(20)</code> için 21.891 çağrı yapılır.</li>
   <li>Aynı değerler yeniden hesaplanır: <code>fib(5)</code> içinde <code>fib(2)</code> üç kez çağrılır.</li>
   <li>Bulunan sonuçlar bir sözlükte saklanırsa her değer bir kez hesaplanır.</li>
+</ul>'''),
+('Özyineleme', 'Sonuçları Saklamak', '', '''
+[[py]]
+from functools import cache
+
+cagrilar = []
+
+@cache
+def fib(n):
+    cagrilar.append(n)
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(50), len(cagrilar))
+[[/py]]
+<ul style="margin-top:12px">
+  <li><code>@cache</code> süsleyicisi bulunan sonuçları saklar; aynı argüman yeniden gelirse saklanan sonuç döner. Bu yönteme <strong>sonuç saklama</strong> (<span lang="en">memoization</span>) denir.</li>
+  <li>51 çağrı yeterli olur; saklama yapılmasaydı yaklaşık 40 milyar çağrı gerekirdi.</li>
+  <li>Yalnız aynı argümana hep aynı sonucu veren fonksiyonlarda kullanılır.</li>
 </ul>'''),
 ('Arama', 'Doğrusal Arama', '', '''
 [[py]]
@@ -415,7 +435,23 @@ def fib(n):
 print(fib(50))
 print(len(bilinen))
 [[/py]]
-<p>0'dan 50'ye kadar her değer bir kez bulunmuş, sözlükte 51 kayıt oluşmuştur. Standart kütüphanedeki <code>functools.cache</code> süsleyicisi aynı saklama işini fonksiyonun üstüne yazılan tek bir satırla yapar.</p>
+<p>0'dan 50'ye kadar her değer bir kez bulunmuş, sözlükte 51 kayıt oluşmuştur. Bu yönteme <strong>sonuç saklama</strong> (<span lang="en">memoization</span>) denir. Standart kütüphanedeki <code>functools</code> modülünün <code>cache</code> süsleyicisi aynı işi tek satırla yapar ve fonksiyonun gövdesi değişmez:</p>
+[[py]]
+from functools import cache
+
+cagrilar = []
+
+@cache
+def fib(n):
+    cagrilar.append(n)
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(50), len(cagrilar))
+print(fib(50), len(cagrilar))
+[[/py]]
+<p>İlk satırda gövde 51 kez çalışmıştır. İkinci <code>fib(50)</code> çağrısında sonuç hazır olduğu için gövde hiç çalışmaz ve sayı değişmez. <code>@cache</code> iki koşulla kullanılır: fonksiyon aynı argümana hep aynı sonucu vermeli, argümanlar da sözlük anahtarı olabilen değerlerden seçilmelidir. Rastgele sayı üreten bir fonksiyon birinci koşulu, liste alan bir fonksiyon ikinci koşulu sağlamaz.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
 <p>Düz bir yinelemeyi özyinelemeyle yazmak. Bir listeyi toplamak ya da 1'den n'ye kadar saymak için <code>for</code> döngüsü yeterlidir. Özyineleme, veri iç içe olduğunda ya da problem kendiliğinden küçük parçalara ayrıldığında üstünlük sağlar.</p></div>
 '''),
@@ -468,7 +504,7 @@ for n in [10, 100, 1000, 1_000_000]:
 [[/py]]
 <p>Sayının içindeki alt çizgi yalnız okumayı kolaylaştırır; <code>1_000_000</code> ile <code>1000000</code> aynı değerdir.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
-<p>Sıralı olmayan bir listede ikili arama yapmak. Program hata vermez, ancak listede bulunan bir değer için "yok" diyebilir. <code>[7, 3, 9, 1, 5]</code> listesinde 3 aranırsa önce 9'a, sonra 7'ye bakılır ve arama sonuçsuz biter. 3 ise 7'nin hemen sağındadır.</p></div>
+<p>Sıralı olmayan bir listede ikili arama yapmak. Program hata vermez, ancak listede bulunan bir değer için “yok” diyebilir. <code>[7, 3, 9, 1, 5]</code> listesinde 3 aranırsa önce 9'a, sonra 7'ye bakılır ve arama sonuçsuz biter. 3 ise 7'nin hemen sağındadır.</p></div>
 <p>İkili aramada <code>+ 1</code> ve <code>- 1</code> terimlerini atlamak sonsuz döngüye yol açabilir. Uygulamada standart kütüphanedeki <code>bisect</code> modülü kullanılır; <code>bisect_left(liste, x)</code>, <code>x</code> değerinin sıralı listede duracağı ilk yeri ikili aramayla bulur.</p>
 '''),
 ('Sıralama', '''
@@ -642,13 +678,13 @@ for metin in input("Numaralar: ").split():
 [[/py]]
 </div>
 <p>Örnek veride numaralar 2301'den başlayıp üçer artar. Fonksiyon iki değer döndürür: salondaki sıra ve yapılan adım. 200 öğrencide adım sayısı hiçbir zaman 8'i geçmez, çünkü 200 sayısı art arda ikiye bölündüğünde 8 adımda sıfıra iner. Doğrusal aramada listenin sonundaki bir öğrenci için 200 karşılaştırma gerekirdi.</p>
-<p>Numara sayısı az ve program bir kez çalışacaksa iki yöntem arasında fark edilir bir süre farkı oluşmaz. Aynı listede binlerce arama yapılacaksa numaraları anahtar, sıraları değer olarak tutan bir sözlük de iyi bir seçimdir. Sıralı liste ise "2500'den büyük ilk numara" gibi sorulara da yanıt verebilir.</p>
+<p>Numara sayısı az ve program bir kez çalışacaksa iki yöntem arasında fark edilir bir süre farkı oluşmaz. Aynı listede binlerce arama yapılacaksa numaraları anahtar, sıraları değer olarak tutan bir sözlük de iyi bir seçimdir. Sıralı liste ise “2500'den büyük ilk numara” gibi sorulara da yanıt verebilir.</p>
 '''),
 ('Özet', '''
 <ul>
 <li>Özyineli fonksiyon kendini daha küçük bir girdiyle çağırır. Temel durum, yeni çağrı yapmadan yanıt verir.</li>
 <li>Bekleyen çağrılar çağrı yığınında tutulur. Temel duruma ulaşılamazsa <code>RecursionError</code> oluşur.</li>
-<li>Özyineleme iç içe verilerde uygundur. Aynı değer yeniden hesaplanıyorsa sonuçlar saklanır.</li>
+<li>Özyineleme iç içe verilerde uygundur. Aynı değer yeniden hesaplanıyorsa sonuçlar bir sözlükte ya da <code>@cache</code> ile saklanır.</li>
 <li>Doğrusal arama her listede çalışır ve en kötü durumda n adım yapar. İkili arama sıralı liste gerektirir; adım sayısı log n ile büyür.</li>
 <li>Seçmeli sıralama her zaman n(n − 1) / 2 karşılaştırma yapar. Eklemeli sıralama neredeyse sıralı listede hızlıdır, en kötü durumda O(n²) adım yapar. Birleştirmeli sıralama O(n log n) sınıfındadır.</li>
 <li>O gösterimi, adım sayısının girdiyle nasıl büyüdüğünü ifade eder.</li>
@@ -671,7 +707,8 @@ DENE = [
 KAYNAK = [
     'Python Software Foundation, <em>Sorting Techniques</em>, <a href="https://docs.python.org/3/howto/sorting.html">docs.python.org/3/howto/sorting.html</a>.',
     'Python Software Foundation, <em>bisect — Array bisection algorithm</em>, <a href="https://docs.python.org/3/library/bisect.html">docs.python.org/3/library/bisect.html</a>.',
-    'Python Software Foundation, <em>The Python Tutorial</em>, "Defining Functions", <a href="https://docs.python.org/3/tutorial/controlflow.html">docs.python.org/3/tutorial/controlflow.html</a>.',
+    'Python Software Foundation, <em>The Python Tutorial</em>, “Defining Functions”, <a href="https://docs.python.org/3/tutorial/controlflow.html">docs.python.org/3/tutorial/controlflow.html</a>.',
+    'Python Software Foundation, <em>functools</em>, <a href="https://docs.python.org/3/library/functools.html">docs.python.org/3/library/functools.html</a>: <code>cache</code>.',
     'A. B. Downey, <em>Think Python</em>, 3. baskı, O\'Reilly, 2024.',
     'E. Matthes, <em>Python Crash Course</em>, 3. baskı, No Starch Press, 2023.',
 ]
@@ -684,7 +721,9 @@ dict(tur='mc', konu=R, ad='Temel Durum', soru='<p class="dsq-q">Özyineli bir fo
 dict(tur='kod', konu=Y, ad='Çağrıdan Önce ve Sonra', yan=True, soru='<p class="dsq-q">Programın çıktısı nedir?</p>[[py yalniz]]\ndef f(s):\n    if s == "":\n        return\n    print(s[0], end="")\n    f(s[1:])\n    print(s[0], end="")\n\nf("kar")\n[[/py]]',
      cevap='<pre>karrak</pre><ul><li>Çağrılar birikirken ilk harfler sırayla yazılır: <code>kar</code></li><li>Çağrılar ters sırayla biter ve kalan satırlar çalışır: <code>rak</code></li></ul>'),
 dict(tur='klasik', konu=R, ad='Eksik return', yan=True, soru='<p class="dsq-q">Fonksiyon <code>2 ** 3</code> değerini bulmalıdır. Neden hata verir?</p>[[py hata]]\ndef us(a, n):\n    if n == 0:\n        return 1\n    a * us(a, n - 1)\n\nprint(us(2, 3))\n[[/py]]',
-     cevap='<p>Son satır çarpmayı yapar, ama sonucu döndürmez. <code>us(2, 1)</code> çağrısı bu yüzden <code>None</code> verir ve bir üstteki çağrı 2 ile <code>None</code> değerini çarpmaya çalışır.</p><p>Doğrusu:</p><pre>return a * us(a, n - 1)</pre>'),
+     cevap='<p>Son satır çarpmayı yapar, ama sonucu döndürmez. <code>us(2, 1)</code> çağrısı bu yüzden <code>None</code> verir ve onu bekleyen <code>us(2, 2)</code> çağrısı 2 ile <code>None</code> değerini çarpmaya çalışır.</p><p>Doğrusu:</p><pre>return a * us(a, n - 1)</pre>'),
+dict(tur='kod', konu=R, ad='Saklanan Sonuçlar', yan=True, soru='<p class="dsq-q">Programın çıktısı nedir?</p>[[py yalniz]]\nfrom functools import cache\n\ncagrilar = []\n\n@cache\ndef kare(n):\n    cagrilar.append(n)\n    return n * n\n\nfor x in [4, 6, 4, 4]:\n    kare(x)\nprint(cagrilar, kare(6))\n[[/py]]',
+     cevap='<pre>[4, 6] 36</pre><ul><li>Gövde 4 ve 6 için yalnız birer kez çalışır.</li><li>Sonraki çağrılarda <code>@cache</code> saklanan sonucu verir, listeye yeni öğe eklenmez.</li></ul>'),
 dict(tur='iz', konu=A, ad='İkili Aramayı İzlemek', soru='<p class="dsq-q">11 kaçıncı adımda bulunur? <code>sol</code>, <code>sag</code> ve <code>orta</code> hangi değerleri alır?</p>',
      kod='[[iz]]\na = [2, 5, 8, 11, 14, 17]  #: Sıralı liste, altı öğe.\nsol, sag = 0, len(a) - 1  #: Başta aralık listenin tamamıdır.\nwhile sol <= sag:  #: Aralıkta öğe kaldı mı?\n    orta = (sol + sag) // 2  #: Ortadaki dizin hesaplanır.\n    if a[orta] == 11: break  #: Ortadaki öğe aranan değer mi?\n    if a[orta] < 11:  #: Hangi yarı elenecek?\n        sol = orta + 1  #: Sol yarı elendi.\n    else:\n        sag = orta - 1  #: Sağ yarı elendi.\nprint(orta)  #: Üçüncü adımda, dizin 3\'te bulundu.\n[[/iz]]'),
 dict(tur='mc', konu=A, ad='En Çok Kaç Adım?', soru='<p class="dsq-q">Sıralı 1000 öğelik bir listede ikili arama en çok kaç öğeye bakar?</p>',

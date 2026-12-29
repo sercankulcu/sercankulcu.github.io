@@ -1,16 +1,16 @@
 OZET = {
-    'sunum': 'Slides for Chapter 10 of Programming with Python: ways to import, writing your own module, math, random, datetime and json, pip and virtual environments.',
-    'not': 'Lecture notes for Chapter 10 of Programming with Python: import, your own modules, __name__, math, random, datetime, json, pip and virtual environments.',
-    'soru': 'Study questions for Chapter 10 of Programming with Python: import, __name__, math, random, datetime, json, pip and virtual environments, with answers.',
+    'sunum': 'Slides for Chapter 10 of Programming with Python: your own modules, math, random, datetime, json and pathlib, pip and virtual environments.',
+    'not': 'Lecture notes for Chapter 10 of Programming with Python: import, your own modules, math, random, datetime, json, pathlib, pip and virtual environments.',
+    'soru': 'Study questions for Chapter 10 of Programming with Python: import, __name__, math, random, datetime, json, pathlib and pip, all with answers.',
 }
-KONULAR = ['Modules and import', 'Your own modules', 'math and random', 'datetime', 'json', 'Packages and pip']
+KONULAR = ['Modules and import', 'Your own modules', 'math and random', 'datetime', 'json', 'pathlib and more', 'Packages and pip']
 
 SUNUM = [
 ('Introduction', 'Learning Outcomes', '', '''
 <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
   <div class="ds-deck__card"><strong>import</strong><p>Know the different ways to import a module and when to use which.</p></div>
   <div class="ds-deck__card"><strong>Your own modules</strong><p>Move functions to a file of their own and use them in other programs.</p></div>
-  <div class="ds-deck__card"><strong>The standard library</strong><p>Work with <code>math</code>, <code>random</code>, <code>datetime</code> and <code>json</code>.</p></div>
+  <div class="ds-deck__card"><strong>The standard library</strong><p>Work with <code>math</code>, <code>random</code>, <code>datetime</code>, <code>json</code> and <code>pathlib</code>.</p></div>
   <div class="ds-deck__card"><strong>Packages</strong><p>Set up a virtual environment and install packages with <code>pip</code>.</p></div>
 </div>'''),
 ('Modules and import', 'What Is a Module?', '', '''
@@ -178,13 +178,31 @@ print(loaded)
   <li><code>indent=2</code> spreads the text over several lines, which is easier on the eye.</li>
   <li>Choose CSV for flat tables and JSON for nested data. JSON also remembers which values are numbers.</li>
 </ul>'''),
-('Packages and pip', 'More from the Standard Library', '', '''
+('pathlib and more', 'Files and Folders with pathlib', '', '''
+[[py]]
+from pathlib import Path
+
+diary = Path("diary")
+diary.mkdir(exist_ok=True)
+for name in ["tuesday.txt", "monday.txt", "costs.csv"]:
+    (diary / name).write_text("Draft", encoding="utf-8")
+
+for path in sorted(diary.glob("*.txt")):
+    print(path.name, path.stem, path.suffix)
+print((diary / "friday.txt").exists())
+[[/py]]
+<ul style="margin-top:12px">
+  <li>A <code>Path</code> stands for a file or a folder. The <code>/</code> joins its parts.</li>
+  <li><code>glob("*.txt")</code> finds the files whose names match the pattern.</li>
+  <li><code>write_text</code> and <code>read_text</code> open the file, do the job and close it.</li>
+</ul>'''),
+('pathlib and more', 'More from the Standard Library', '', '''
 <table class="ds-deck__table">
   <thead><tr><th>Module</th><th>What it is for</th><th>Example</th></tr></thead>
   <tbody>
     <tr><td><code>collections</code></td><td>Counting, extra data types</td><td><code>Counter("level")</code></td></tr>
     <tr><td><code>statistics</code></td><td>Mean, median, deviation</td><td><code>median([3, 9, 4])</code></td></tr>
-    <tr><td><code>pathlib</code></td><td>Files, folders and paths</td><td><code>Path("data").exists()</code></td></tr>
+    <tr><td><code>secrets</code></td><td>Passwords, secret codes</td><td><code>token_hex(8)</code></td></tr>
     <tr><td><code>time</code></td><td>Measuring time, waiting</td><td><code>perf_counter()</code></td></tr>
     <tr><td><code>re</code></td><td>Finding patterns in text</td><td><code>findall(r"\\d+", text)</code></td></tr>
     <tr><td><code>sqlite3</code></td><td>A database in a single file</td><td><code>connect("shop.db")</code></td></tr>
@@ -243,8 +261,9 @@ for name, born in json.loads(text).items():
   <li>The block under <code>if __name__ == "__main__":</code> runs only when you start the file directly.</li>
   <li>Use <code>math</code> for calculations, <code>random</code> for chance and <code>datetime</code> for the calendar.</li>
   <li><code>json</code> turns nested data into text or a file, and back again.</li>
+  <li><code>pathlib</code> joins paths and finds the files in a folder.</li>
   <li><code>pip</code> installs packages, and a virtual environment keeps them inside one project.</li>
-  <li>Never give your own file the name of a module you want to import.</li>
+  <li>Never call your own file <code>random.py</code>. Python would import it in place of the real module.</li>
 </ul>'''),
 ('Summary', 'References', '', '''
 <ul>
@@ -255,19 +274,19 @@ for name, born in json.loads(text).items():
 </ul>'''),
 ]
 
-GIRIS = 'Somebody has already written much of the code you need. Square roots, dice, calendars and common file formats all come with Python, in files called modules. This chapter shows how to import them, and how to write modules of your own once a program gets too long for one file. Then we take a tour of four modules that you will use often: <code>math</code>, <code>random</code>, <code>datetime</code> and <code>json</code>. At the end you will learn how to install packages that other people have published, and how to keep them from getting in each other\'s way.'
+GIRIS = 'Somebody has already written much of the code you need. Square roots, dice, calendars and common file formats all come with Python, in files called modules. This chapter shows how to import them, and how to write modules of your own once a program gets too long for one file. Then we take a tour of five modules that you will use often: <code>math</code>, <code>random</code>, <code>datetime</code>, <code>json</code> and <code>pathlib</code>. At the end you will learn how to install packages that other people have published, and how to keep them from getting in each other\'s way.'
 CIKTILAR = [
     ('import', 'Tell the ways of importing apart and choose a suitable one.'),
     ('Your own modules', 'Put functions in a separate file, and explain what the <code>__name__</code> test is for.'),
-    ('The standard library', 'Write small programs with <code>math</code>, <code>random</code>, <code>datetime</code> and <code>json</code>.'),
+    ('The standard library', 'Write small programs with <code>math</code>, <code>random</code>, <code>datetime</code>, <code>json</code> and <code>pathlib</code>.'),
     ('Packages', 'Create a virtual environment, install packages with <code>pip</code> and share the list with others.'),
 ]
 NOT = [
 ('Modules and import', '''
 <h3>What is a module?</h3>
 <div class="nt-box nt-box--tanim"><span class="nt-box__title">Definition 10.1</span>
-<p>A <strong>module</strong> is a Python file whose functions, values and classes can be used in other programs. A <strong>package</strong> is a folder that groups several modules under one name.</p></div>
-<p>Every <code>.py</code> file you write is a module, whether you think of it that way or not. Python itself brings about two hundred others with it, and together they are called the <strong>standard library</strong>. Thousands more can be installed from the internet.</p>
+<p>A <strong>module</strong> is a Python file whose functions, values and classes can be used in other programs. A <strong>package</strong> is a folder that groups several modules under one name. What you install with <code>pip</code> is called a package too.</p></div>
+<p>Every <code>.py</code> file you write is a module, whether you think of it that way or not. Python itself brings about two hundred others with it, and together they are called the <strong>standard library</strong>. Hundreds of thousands more can be installed from the internet.</p>
 <p>You have to import a module before you can use it. This may look like extra work, but it has a purpose. Python loads only what your program needs, and the first lines of a file tell the reader which tools to expect.</p>
 <h3>Three ways to import</h3>
 [[py]]
@@ -296,7 +315,7 @@ print(e)
 [[/py]]
 <p>Put your imports at the top of the file. To find out what a module offers, use <code>dir(math)</code> for a list of names and <code>help(math.gcd)</code> for the description of a single function.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
-<p>Saving your dice game as <code>random.py</code>. When it says <code>import random</code>, Python looks in the folder of your program first, finds your own file and imports that. You then see a message such as <code>module 'random' has no attribute 'randint'</code>, which sounds absurd until you know the reason. Rename the file and all is well.</p></div>
+<p>Saving your dice game as <code>random.py</code>. When it says <code>import random</code>, Python looks in the folder of your program first, finds your own file and imports that. You then see a message such as <code>module 'random' has no attribute 'randint'</code>, which sounds absurd until you know the reason. Newer versions of Python add a hint about the file name. Rename the file and all is well.</p></div>
 '''),
 ('Writing your own module', '''
 <h3>Splitting a program into two files</h3>
@@ -401,7 +420,7 @@ print(gap.days, "days to go")
 print(today + timedelta(weeks=2))
 print(trip > today, trip.year, trip.month)
 [[/py]]
-<p>Taking one date from another gives a <code>timedelta</code>, and its <code>days</code> attribute is the number we want. You can add a <code>timedelta</code> to a date to move forward, or subtract it to move back. Dates can also be compared, and the later one is the greater. In a real program you would get the current date from <code>date.today()</code>, or the date and time from <code>datetime.now()</code>. The examples here use fixed dates, because otherwise the output would be different every day.</p>
+<p>Taking one date from another gives a <code>timedelta</code>, and <code>gap.days</code>, written without parentheses, is the number we want. You can add a <code>timedelta</code> to a date to move forward, or subtract it to move back. Dates can also be compared, and the later one is the greater. In a real program you would get the current date from <code>date.today()</code>, or the date and time from <code>datetime.now()</code>. The examples here use fixed dates, because otherwise the output would be different every day.</p>
 <h3>From text to date and back</h3>
 <p>Inside an f-string you can describe how a date should look, using codes that start with a percent sign. The most useful are <code>%d</code> for the day, <code>%m</code> for the month as a number, <code>%B</code> for its name, <code>%Y</code> for the year, and <code>%H</code> and <code>%M</code> for hours and minutes. To go the other way, give <code>strptime</code> a text and the pattern it follows. If the text looks like <code>2027-02-14</code>, the simpler <code>fromisoformat</code> is enough.</p>
 [[py]]
@@ -458,6 +477,37 @@ with open("save.json", encoding="utf-8") as file:
 print(loaded["level"] + 1)
 [[/py]]
 <p>The level came back as a number, so we could add 1 to it at once. With CSV we would have had to convert it. If the text is not proper JSON, you get a <code>json.JSONDecodeError</code>. It is a kind of <code>ValueError</code>, so <code>except ValueError</code> will catch it.</p>
+'''),
+('Files and folders with pathlib', '''
+<h3>Path objects</h3>
+<p>In Chapter 9 we gave <code>open</code> the name of a file as a string. That is fine for a file or two. Once a program works with folders, you want to join names, take them apart and ask what is there. The module <code>pathlib</code> has a type for this, called <code>Path</code>:</p>
+[[py]]
+from pathlib import Path
+
+diary = Path("diary")
+diary.mkdir(exist_ok=True)
+for name in ["tuesday.txt", "monday.txt", "costs.csv"]:
+    (diary / name).write_text("Draft", encoding="utf-8")
+
+for path in sorted(diary.glob("*.txt")):
+    print(path.name, path.stem, path.suffix)
+print((diary / "friday.txt").exists())
+[[/py]]
+<p>The <code>/</code> does not divide anything here. Between a path and a name it builds a longer path, and Python uses the separator that your system expects. <code>mkdir</code> creates the folder; without <code>exist_ok=True</code> it would raise an error on the second run, when the folder is already there. <code>glob</code> looks for names that fit a pattern, and the star stands for any characters. That is why <code>costs.csv</code> is missing from the output. The files come in no particular order, so we sort them.</p>
+<p>For short files, <code>write_text</code> and <code>read_text</code> save you the <code>with</code> block. Like the mode <code>"w"</code>, <code>write_text</code> replaces whatever was in the file. The next program reads every text file in a folder and counts the words:</p>
+[[py]]
+from pathlib import Path
+
+folder = Path("letters")
+folder.mkdir(exist_ok=True)
+(folder / "anna.txt").write_text("Dear Anna, thank you", encoding="utf-8")
+(folder / "ben.txt").write_text("Hi Ben", encoding="utf-8")
+
+for path in sorted(folder.glob("*.txt")):
+    words = path.read_text(encoding="utf-8").split()
+    print(f"{path.stem:<6}{len(words)} words")
+[[/py]]
+<p>A <code>Path</code> also works with <code>open</code>, so everything you know from Chapter 9 still applies: <code>with open(folder / "ben.txt", encoding="utf-8") as file:</code>. A path without a folder in front of it is still looked up in the working folder. If a file seems to be missing, print <code>Path.cwd()</code> to see which folder that is.</p>
 <h3>A look at the rest</h3>
 <p>There is much more in the standard library. Remember the counting pattern from Chapter 8? <code>Counter</code> from the module <code>collections</code> does it in one step. And <code>statistics</code> has the mean, the median and similar functions ready for you.</p>
 [[py]]
@@ -467,7 +517,7 @@ print(Counter("level").most_common(2))
 rents = [500, 520, 560, 600, 1820]
 print(mean(rents), median(rents))
 [[/py]]
-<p>Other modules worth knowing by name are <code>pathlib</code> for files and folders, <code>time</code> for measuring how long something takes, <code>re</code> for finding patterns in text, and <code>sqlite3</code> for small databases. Before you spend an evening on a function, spend five minutes with the documentation. It may be there already.</p>
+<p>Other modules worth knowing by name are <code>time</code> for measuring how long something takes, <code>re</code> for finding patterns in text, and <code>sqlite3</code> for small databases. Before you spend an evening on a function, spend five minutes with the documentation. It may be there already.</p>
 '''),
 ('Packages, pip and virtual environments', '''
 <h3>Installing with pip</h3>
@@ -490,7 +540,7 @@ source .venv/bin/activate         # macOS and Linux
 python -m pip install pandas matplotlib
 python -m pip freeze &gt; requirements.txt
 deactivate</code></pre>
-<p>The first command creates the folder <code>.venv</code>. The second activates it, and you will see <code>(.venv)</code> at the start of the line. From then on <code>python</code> and <code>pip</code> use this environment, until you type <code>deactivate</code> or close the window. <code>pip freeze</code> lists the installed packages with their versions. If you save that list, another person can create an environment of their own and install the same packages with one command:</p>
+<p>The first command creates the folder <code>.venv</code>. The second activates it, and you will see <code>(.venv)</code> at the start of the line. From then on <code>python</code> and <code>pip</code> use this environment, until you type <code>deactivate</code> or close the window. On some Windows computers PowerShell refuses to run the activation script. In that case open the Command Prompt instead and type <code>.venv\\Scripts\\activate.bat</code>. <code>pip freeze</code> lists the installed packages with their versions. If you save that list, another person can create an environment of their own and install the same packages with one command:</p>
 <pre class="nt-code"><code>python -m pip install -r requirements.txt</code></pre>
 <p>Share <code>requirements.txt</code>, but not the <code>.venv</code> folder. The folder is large, and it works only on the computer where it was made.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
@@ -536,6 +586,7 @@ for day, name, age in sorted(coming):
 <li><code>randint</code> includes both ends. The same seed gives the same numbers.</li>
 <li>The difference between two dates is a <code>timedelta</code>. Use <code>strptime</code> or <code>fromisoformat</code> to read dates and <code>%</code> codes to print them.</li>
 <li>JSON is for nested data. <code>dump</code> and <code>load</code> work with files, <code>dumps</code> and <code>loads</code> with strings.</li>
+<li>A <code>Path</code> from <code>pathlib</code> joins folders and names with <code>/</code>, and <code>glob</code> finds the files that match a pattern.</li>
 <li><code>pip</code> installs packages from PyPI. Give each project its own virtual environment and list its packages in <code>requirements.txt</code>.</li>
 </ul>
 '''),
@@ -555,12 +606,12 @@ DENE = [
 KAYNAK = [
     'Python Software Foundation, <em>The Python Tutorial</em>, “Modules”, <a href="https://docs.python.org/3/tutorial/modules.html">docs.python.org/3/tutorial/modules.html</a>.',
     'Python Software Foundation, <em>The Python Tutorial</em>, “Virtual Environments and Packages”, <a href="https://docs.python.org/3/tutorial/venv.html">docs.python.org/3/tutorial/venv.html</a>.',
-    'Python Software Foundation, <em>The Python Standard Library</em>, <a href="https://docs.python.org/3/library/">docs.python.org/3/library</a>: the pages on <code>math</code>, <code>random</code>, <code>datetime</code> and <code>json</code>.',
+    'Python Software Foundation, <em>The Python Standard Library</em>, <a href="https://docs.python.org/3/library/">docs.python.org/3/library</a>: the pages on <code>math</code>, <code>random</code>, <code>datetime</code>, <code>json</code> and <code>pathlib</code>.',
     'A. B. Downey, <em>Think Python</em>, 3rd ed., O\'Reilly, 2024.',
     'E. Matthes, <em>Python Crash Course</em>, 3rd ed., No Starch Press, 2023.',
 ]
 
-M, K, R, D, J, P = 'Modules and import', 'Your own modules', 'math and random', 'datetime', 'json', 'Packages and pip'
+M, K, R, D, J, F, P = KONULAR
 SORULAR = [
 dict(tur='mc', konu=M, ad='import with as', soru='<p class="dsq-q">A program begins with <code>import math as m</code>. Which expression works?</p>',
      sik=['<code>math.sqrt(9)</code>', '<code>sqrt(9)</code>', '<code>m(sqrt(9))</code>', '<code>m.sqrt(9)</code>'], dogru=3,
@@ -586,6 +637,8 @@ dict(tur='mc', konu=J, ad='Four Similar Names', soru='<p class="dsq-q">Which fun
      neden='The <code>s</code> stands for string. <code>dump</code> writes to a file, and the two <code>load</code> functions go in the other direction.'),
 dict(tur='klasik', konu=J, ad='CSV or JSON?', soru='<p class="dsq-q">Which format would you choose for a list of daily temperatures, and which for a recipe with a title, a list of ingredients and a list of steps?</p>',
      cevap='<p><strong>Temperatures: CSV.</strong> Every row has the same columns, and you can open the file in a spreadsheet.</p><p><strong>Recipe: JSON.</strong> There are lists inside it, and their lengths differ from recipe to recipe. That does not fit in a table, but it fits in a dictionary.</p>'),
+dict(tur='kod', konu=F, ad='A Path to a Picture', yan=True, soru='<p class="dsq-q">There is no folder called <code>trip</code>. What does this program print?</p>[[py yalniz]]\nfrom pathlib import Path\np = Path("trip") / "map.png"\nprint(p.name)\nprint(p.stem)\nprint(p.exists())\n[[/py]]',
+     cevap='<pre>map.png\nmap\nFalse</pre><ul><li><code>name</code> is the last part of the path, and <code>stem</code> is the same without the ending.</li><li>Making a <code>Path</code> does not create a file or a folder. It only describes where one would be, so there is no error.</li></ul>'),
 dict(tur='klasik', konu=P, ad='Why Virtual Environments?', soru='<p class="dsq-q">Two projects on your computer need different versions of the same package. How do virtual environments help?</p>',
      cevap='<p>Each environment has its own folder for packages. Create one in each project and install the version that this project needs. While one of them is active, the other is not affected.</p><p>If you also save the versions in <code>requirements.txt</code>, you can build the same environment on another computer.</p>'),
 ]

@@ -20,13 +20,25 @@ This course teaches programming from the very beginning, using Python. No earlie
 
 ---
 
+## Ders Kitabı
+
+[📕 Python ile Programlama: İlk Programdan Veri Analizine (PDF, 4 MB)](https://sercankulcu.github.io/courses-pdfs/python/Python-ile-Programlama.pdf)
+
+---
+
+## Başlangıç Kaynakları
+
+* [Terim Sözlüğü](/files/python/Sozluk.html)
+
+---
+
 ## Kısım I: Temeller
 
 ### Bölüm 1: Python'a Giriş ve İlk Program
 
 Programın ne olduğu ve Python'un bir programı nasıl çalıştırdığı anlatılır. İlk program yazılır; print ile ekrana yazma, input ile klavyeden okuma, yorum satırları ve girinti tanıtılır. Hata iletilerinin nasıl okunacağı örneklerle gösterilir.
 
-- [🖼️ Sunum](/files/python/sunumlar/Bolum_01_Pythona_Giris_ve_Ilk_Program.html) · [📖 Ders notu](/files/python/notlar/Bolum_01_Pythona_Giris_ve_Ilk_Program_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_01_Pythona_Giris_ve_Ilk_Program_Calisma_Sorulari.html)
+- [🖼️ Sunum](/files/python/sunumlar/Bolum_01_Pythona_Giris_ve_Ilk_Program.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Bolum_01_Pythona_Giris_ve_Ilk_Program.pdf) · [📖 Ders notu](/files/python/notlar/Bolum_01_Pythona_Giris_ve_Ilk_Program_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_01_Pythona_Giris_ve_Ilk_Program_Calisma_Sorulari.html)
 
 ---
 
@@ -34,15 +46,15 @@ Programın ne olduğu ve Python'un bir programı nasıl çalıştırdığı anla
 
 Değişkenler ve atama, tam sayı, ondalıklı sayı, dizgi ve mantıksal değer tipleri, işleç önceliği ve tip dönüşümü ele alınır. Ondalıklı sayıların neden bazen beklenmedik sonuç verdiği açıklanır.
 
-- [🖼️ Sunum](/files/python/sunumlar/Bolum_02_Degiskenler_Tipler_ve_Ifadeler.html) · [📖 Ders notu](/files/python/notlar/Bolum_02_Degiskenler_Tipler_ve_Ifadeler_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_02_Degiskenler_Tipler_ve_Ifadeler_Calisma_Sorulari.html)
+- [🖼️ Sunum](/files/python/sunumlar/Bolum_02_Degiskenler_Tipler_ve_Ifadeler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Bolum_02_Degiskenler_Tipler_ve_Ifadeler.pdf) · [📖 Ders notu](/files/python/notlar/Bolum_02_Degiskenler_Tipler_ve_Ifadeler_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_02_Degiskenler_Tipler_ve_Ifadeler_Calisma_Sorulari.html)
 
 ---
 
 ### Bölüm 3: Karar Yapıları
 
-Karşılaştırma ve mantıksal işleçlerle koşul kurma, if, elif ve else yapıları, iç içe koşullar ve match deyimi işlenir.
+Karşılaştırma ve mantıksal işleçlerle koşul kurma, if, elif ve else yapıları, iç içe koşullar, değerin koşul olarak kullanılması ve match deyimi işlenir.
 
-- [🖼️ Sunum](/files/python/sunumlar/Bolum_03_Karar_Yapilari.html) · [📖 Ders notu](/files/python/notlar/Bolum_03_Karar_Yapilari_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_03_Karar_Yapilari_Calisma_Sorulari.html)
+- [🖼️ Sunum](/files/python/sunumlar/Bolum_03_Karar_Yapilari.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Bolum_03_Karar_Yapilari.pdf) · [📖 Ders notu](/files/python/notlar/Bolum_03_Karar_Yapilari_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_03_Karar_Yapilari_Calisma_Sorulari.html)
 
 ---
 
@@ -50,15 +62,15 @@ Karşılaştırma ve mantıksal işleçlerle koşul kurma, if, elif ve else yap�
 
 while ve for döngüleri, range, break ve continue, sayaç ve toplam kalıpları ile iç içe döngüler adım adım izlenir. Sonsuz döngülerin nedenleri incelenir.
 
-- [🖼️ Sunum](/files/python/sunumlar/Bolum_04_Donguler.html) · [📖 Ders notu](/files/python/notlar/Bolum_04_Donguler_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_04_Donguler_Calisma_Sorulari.html)
+- [🖼️ Sunum](/files/python/sunumlar/Bolum_04_Donguler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Bolum_04_Donguler.pdf) · [📖 Ders notu](/files/python/notlar/Bolum_04_Donguler_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_04_Donguler_Calisma_Sorulari.html)
 
 ---
 
 ### Bölüm 5: Fonksiyonlar
 
-Fonksiyon tanımlama, parametreler ve dönüş değeri, varsayılan ve adla verilen argümanlar, yerel ve genel kapsam ile bir problemi küçük fonksiyonlara bölme konuları işlenir.
+Fonksiyon tanımlama, parametreler ve dönüş değeri, varsayılan ve adla verilen argümanlar, yerel ve genel kapsam, lambda, tip ipuçları, hata ayıklama ve bir problemi küçük fonksiyonlara bölme konuları işlenir.
 
-- [🖼️ Sunum](/files/python/sunumlar/Bolum_05_Fonksiyonlar.html) · [📖 Ders notu](/files/python/notlar/Bolum_05_Fonksiyonlar_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_05_Fonksiyonlar_Calisma_Sorulari.html)
+- [🖼️ Sunum](/files/python/sunumlar/Bolum_05_Fonksiyonlar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Bolum_05_Fonksiyonlar.pdf) · [📖 Ders notu](/files/python/notlar/Bolum_05_Fonksiyonlar_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_05_Fonksiyonlar_Calisma_Sorulari.html)
 
 ---
 
@@ -68,7 +80,7 @@ Fonksiyon tanımlama, parametreler ve dönüş değeri, varsayılan ve adla veri
 
 Dizgilerde dizinleme ve dilimleme, sık kullanılan metotlar, değiştirilemezlik, f-dizgileriyle biçimleme ve Unicode anlatılır. Türkçe karakterlerle çalışırken dikkat edilecek noktalar da yer alır.
 
-- [🖼️ Sunum](/files/python/sunumlar/Bolum_06_Dizgiler.html) · [📖 Ders notu](/files/python/notlar/Bolum_06_Dizgiler_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_06_Dizgiler_Calisma_Sorulari.html)
+- [🖼️ Sunum](/files/python/sunumlar/Bolum_06_Dizgiler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Bolum_06_Dizgiler.pdf) · [📖 Ders notu](/files/python/notlar/Bolum_06_Dizgiler_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_06_Dizgiler_Calisma_Sorulari.html)
 
 ---
 
@@ -76,7 +88,7 @@ Dizgilerde dizinleme ve dilimleme, sık kullanılan metotlar, değiştirilemezli
 
 Liste oluşturma ve değiştirme, dilimleme, sıralama, liste üreteçleri, demetler ve açma işlemi incelenir. İki adın aynı listeyi göstermesinin sonuçları örneklenir.
 
-- [🖼️ Sunum](/files/python/sunumlar/Bolum_07_Listeler_ve_Demetler.html) · [📖 Ders notu](/files/python/notlar/Bolum_07_Listeler_ve_Demetler_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_07_Listeler_ve_Demetler_Calisma_Sorulari.html)
+- [🖼️ Sunum](/files/python/sunumlar/Bolum_07_Listeler_ve_Demetler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Bolum_07_Listeler_ve_Demetler.pdf) · [📖 Ders notu](/files/python/notlar/Bolum_07_Listeler_ve_Demetler_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_07_Listeler_ve_Demetler_Calisma_Sorulari.html)
 
 ---
 
@@ -84,7 +96,7 @@ Liste oluşturma ve değiştirme, dilimleme, sıralama, liste üreteçleri, deme
 
 Sözlüklerde anahtar ve değer kavramı, arama, sayma ve gruplama kalıpları ile kümeler ve küme işlemleri ele alınır. Anahtarla aramanın neden hızlı olduğu açıklanır.
 
-- [🖼️ Sunum](/files/python/sunumlar/Bolum_08_Sozlukler_ve_Kumeler.html) · [📖 Ders notu](/files/python/notlar/Bolum_08_Sozlukler_ve_Kumeler_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_08_Sozlukler_ve_Kumeler_Calisma_Sorulari.html)
+- [🖼️ Sunum](/files/python/sunumlar/Bolum_08_Sozlukler_ve_Kumeler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Bolum_08_Sozlukler_ve_Kumeler.pdf) · [📖 Ders notu](/files/python/notlar/Bolum_08_Sozlukler_ve_Kumeler_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_08_Sozlukler_ve_Kumeler_Calisma_Sorulari.html)
 
 ---
 
@@ -92,7 +104,7 @@ Sözlüklerde anahtar ve değer kavramı, arama, sayma ve gruplama kalıpları i
 
 Metin ve CSV dosyalarının okunması ve yazılması, with deyimi, try ve except ile hata yakalama ve raise kullanımı anlatılır.
 
-- [🖼️ Sunum](/files/python/sunumlar/Bolum_09_Dosyalar_ve_Istisnalar.html) · [📖 Ders notu](/files/python/notlar/Bolum_09_Dosyalar_ve_Istisnalar_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_09_Dosyalar_ve_Istisnalar_Calisma_Sorulari.html)
+- [🖼️ Sunum](/files/python/sunumlar/Bolum_09_Dosyalar_ve_Istisnalar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Bolum_09_Dosyalar_ve_Istisnalar.pdf) · [📖 Ders notu](/files/python/notlar/Bolum_09_Dosyalar_ve_Istisnalar_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_09_Dosyalar_ve_Istisnalar_Calisma_Sorulari.html)
 
 ---
 
@@ -100,9 +112,9 @@ Metin ve CSV dosyalarının okunması ve yazılması, with deyimi, try ve except
 
 ### Bölüm 10: Modüller ve Standart Kütüphane
 
-import yolları, kendi modülünü yazma, math, random, datetime ve json modülleri ile sanal ortamlar ve pip ile paket kurma tanıtılır.
+import yolları, kendi modülünü yazma, math, random, datetime, json ve pathlib modülleri ile sanal ortamlar ve pip ile paket kurma tanıtılır.
 
-- [🖼️ Sunum](/files/python/sunumlar/Bolum_10_Moduller_ve_Standart_Kutuphane.html) · [📖 Ders notu](/files/python/notlar/Bolum_10_Moduller_ve_Standart_Kutuphane_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_10_Moduller_ve_Standart_Kutuphane_Calisma_Sorulari.html)
+- [🖼️ Sunum](/files/python/sunumlar/Bolum_10_Moduller_ve_Standart_Kutuphane.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Bolum_10_Moduller_ve_Standart_Kutuphane.pdf) · [📖 Ders notu](/files/python/notlar/Bolum_10_Moduller_ve_Standart_Kutuphane_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_10_Moduller_ve_Standart_Kutuphane_Calisma_Sorulari.html)
 
 ---
 
@@ -110,15 +122,15 @@ import yolları, kendi modülünü yazma, math, random, datetime ve json modüll
 
 Sınıf ve nesne, __init__ metodu, nitelikler ve metotlar, özel metotlar, kalıtım ve veri sınıfları küçük bir uygulama üzerinde işlenir.
 
-- [🖼️ Sunum](/files/python/sunumlar/Bolum_11_Siniflar_ve_Nesneler.html) · [📖 Ders notu](/files/python/notlar/Bolum_11_Siniflar_ve_Nesneler_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_11_Siniflar_ve_Nesneler_Calisma_Sorulari.html)
+- [🖼️ Sunum](/files/python/sunumlar/Bolum_11_Siniflar_ve_Nesneler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Bolum_11_Siniflar_ve_Nesneler.pdf) · [📖 Ders notu](/files/python/notlar/Bolum_11_Siniflar_ve_Nesneler_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_11_Siniflar_ve_Nesneler_Calisma_Sorulari.html)
 
 ---
 
 ### Bölüm 12: Özyineleme ve Algoritmalar
 
-Özyineli fonksiyonlar ve çağrı yığını, doğrusal ve ikili arama, basit sıralama yöntemleri ve çalışma süresinin girdi büyüklüğüyle nasıl arttığı incelenir.
+Özyineli fonksiyonlar ve çağrı yığını, doğrusal ve ikili arama, basit sıralama yöntemleri, birleştirmeli sıralama ve çalışma süresinin girdi büyüklüğüyle nasıl arttığı incelenir.
 
-- [🖼️ Sunum](/files/python/sunumlar/Bolum_12_Ozyineleme_ve_Algoritmalar.html) · [📖 Ders notu](/files/python/notlar/Bolum_12_Ozyineleme_ve_Algoritmalar_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_12_Ozyineleme_ve_Algoritmalar_Calisma_Sorulari.html)
+- [🖼️ Sunum](/files/python/sunumlar/Bolum_12_Ozyineleme_ve_Algoritmalar.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Bolum_12_Ozyineleme_ve_Algoritmalar.pdf) · [📖 Ders notu](/files/python/notlar/Bolum_12_Ozyineleme_ve_Algoritmalar_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_12_Ozyineleme_ve_Algoritmalar_Calisma_Sorulari.html)
 
 ---
 
@@ -128,15 +140,15 @@ Sınıf ve nesne, __init__ metodu, nitelikler ve metotlar, özel metotlar, kalı
 
 NumPy dizileri, vektörel işlemler, dizinleme ve maskeler, yayımlama kuralı ve rastgele sayılarla benzetim ele alınır.
 
-- [🖼️ Sunum](/files/python/sunumlar/Bolum_13_NumPy_ile_Sayisal_Hesaplama.html) · [📖 Ders notu](/files/python/notlar/Bolum_13_NumPy_ile_Sayisal_Hesaplama_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_13_NumPy_ile_Sayisal_Hesaplama_Calisma_Sorulari.html)
+- [🖼️ Sunum](/files/python/sunumlar/Bolum_13_NumPy_ile_Sayisal_Hesaplama.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Bolum_13_NumPy_ile_Sayisal_Hesaplama.pdf) · [📖 Ders notu](/files/python/notlar/Bolum_13_NumPy_ile_Sayisal_Hesaplama_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_13_NumPy_ile_Sayisal_Hesaplama_Calisma_Sorulari.html)
 
 ---
 
 ### Bölüm 14: Veri Analizi ve Grafikler
 
-pandas ile tablo okuma, süzme, gruplama ve eksik veriyle çalışma, Matplotlib ile çizgi, sütun ve dağılım grafikleri işlenir. Bölüm küçük bir veri analizi çalışmasıyla tamamlanır.
+pandas ile tablo okuma, süzme, gruplama, tabloları birleştirme ve eksik veriyle çalışma, Matplotlib ile çizgi, sütun, dağılım grafikleri ve histogram işlenir. Bölüm küçük bir veri analizi çalışmasıyla tamamlanır.
 
-- [🖼️ Sunum](/files/python/sunumlar/Bolum_14_Veri_Analizi_ve_Grafikler.html) · [📖 Ders notu](/files/python/notlar/Bolum_14_Veri_Analizi_ve_Grafikler_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_14_Veri_Analizi_ve_Grafikler_Calisma_Sorulari.html)
+- [🖼️ Sunum](/files/python/sunumlar/Bolum_14_Veri_Analizi_ve_Grafikler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Bolum_14_Veri_Analizi_ve_Grafikler.pdf) · [📖 Ders notu](/files/python/notlar/Bolum_14_Veri_Analizi_ve_Grafikler_Ders_Notu.html) · [📝 Sorular](/files/python/sunumlar/Bolum_14_Veri_Analizi_ve_Grafikler_Calisma_Sorulari.html)
 
 </div>
 
@@ -144,13 +156,25 @@ pandas ile tablo okuma, süzme, gruplama ve eksik veriyle çalışma, Matplotlib
 
 ---
 
+## Textbook
+
+[📕 Programming with Python: From a First Program to Data Analysis — the course book (PDF, 4 MB)](https://sercankulcu.github.io/courses-pdfs/python/Programming-with-Python.pdf)
+
+---
+
+## Getting Started
+
+* [Dictionary of Terms](/files/python/Dictionary.html)
+
+---
+
 ## Part I: The Basics
 
 ### Chapter 1: Introduction and First Program
 
-What a program is, and what happens when Python runs one. You write a first program, print results, read answers from the keyboard and learn how to read an error message.
+What a program is, and what happens when Python runs one. You write a first program, print results, read answers from the keyboard, meet comments and indentation, and learn how to read an error message.
 
-- [🖼️ Slides](/files/python/slides/Chapter_01_Introduction_and_First_Program.html) · [📖 Lecture notes](/files/python/notes/Chapter_01_Introduction_and_First_Program_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_01_Introduction_and_First_Program_Study_Questions.html)
+- [🖼️ Slides](/files/python/slides/Chapter_01_Introduction_and_First_Program.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Chapter_01_Introduction_and_First_Program.pdf) · [📖 Lecture notes](/files/python/notes/Chapter_01_Introduction_and_First_Program_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_01_Introduction_and_First_Program_Study_Questions.html)
 
 ---
 
@@ -158,7 +182,7 @@ What a program is, and what happens when Python runs one. You write a first prog
 
 Variables and assignment, the basic types, the order of operations and conversion between types. The chapter also explains why decimal numbers sometimes give surprising results.
 
-- [🖼️ Slides](/files/python/slides/Chapter_02_Variables_Types_and_Expressions.html) · [📖 Lecture notes](/files/python/notes/Chapter_02_Variables_Types_and_Expressions_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_02_Variables_Types_and_Expressions_Study_Questions.html)
+- [🖼️ Slides](/files/python/slides/Chapter_02_Variables_Types_and_Expressions.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Chapter_02_Variables_Types_and_Expressions.pdf) · [📖 Lecture notes](/files/python/notes/Chapter_02_Variables_Types_and_Expressions_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_02_Variables_Types_and_Expressions_Study_Questions.html)
 
 ---
 
@@ -166,7 +190,7 @@ Variables and assignment, the basic types, the order of operations and conversio
 
 Building conditions with comparisons and logical operators, choosing between paths with if, elif and else, nested decisions and the match statement.
 
-- [🖼️ Slides](/files/python/slides/Chapter_03_Making_Decisions.html) · [📖 Lecture notes](/files/python/notes/Chapter_03_Making_Decisions_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_03_Making_Decisions_Study_Questions.html)
+- [🖼️ Slides](/files/python/slides/Chapter_03_Making_Decisions.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Chapter_03_Making_Decisions.pdf) · [📖 Lecture notes](/files/python/notes/Chapter_03_Making_Decisions_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_03_Making_Decisions_Study_Questions.html)
 
 ---
 
@@ -174,15 +198,15 @@ Building conditions with comparisons and logical operators, choosing between pat
 
 The while and for loops, range, break and continue, counting and adding up, and loops inside loops, each traced step by step. It also looks at why some loops never end.
 
-- [🖼️ Slides](/files/python/slides/Chapter_04_Loops.html) · [📖 Lecture notes](/files/python/notes/Chapter_04_Loops_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_04_Loops_Study_Questions.html)
+- [🖼️ Slides](/files/python/slides/Chapter_04_Loops.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Chapter_04_Loops.pdf) · [📖 Lecture notes](/files/python/notes/Chapter_04_Loops_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_04_Loops_Study_Questions.html)
 
 ---
 
 ### Chapter 5: Functions
 
-Defining functions, parameters and return values, default and keyword arguments, local and global names, and splitting a problem into small functions.
+Defining functions, parameters and return values, default and keyword arguments, local and global names, lambda, type hints, finding bugs, and splitting a problem into small functions.
 
-- [🖼️ Slides](/files/python/slides/Chapter_05_Functions.html) · [📖 Lecture notes](/files/python/notes/Chapter_05_Functions_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_05_Functions_Study_Questions.html)
+- [🖼️ Slides](/files/python/slides/Chapter_05_Functions.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Chapter_05_Functions.pdf) · [📖 Lecture notes](/files/python/notes/Chapter_05_Functions_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_05_Functions_Study_Questions.html)
 
 ---
 
@@ -192,7 +216,7 @@ Defining functions, parameters and return values, default and keyword arguments,
 
 Indexing and slicing, the most useful string methods, why strings cannot be changed, formatting with f-strings, and how Unicode stores the characters of the world.
 
-- [🖼️ Slides](/files/python/slides/Chapter_06_Strings.html) · [📖 Lecture notes](/files/python/notes/Chapter_06_Strings_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_06_Strings_Study_Questions.html)
+- [🖼️ Slides](/files/python/slides/Chapter_06_Strings.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Chapter_06_Strings.pdf) · [📖 Lecture notes](/files/python/notes/Chapter_06_Strings_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_06_Strings_Study_Questions.html)
 
 ---
 
@@ -200,7 +224,7 @@ Indexing and slicing, the most useful string methods, why strings cannot be chan
 
 Creating and changing lists, slicing, sorting, list comprehensions, tuples and unpacking. The chapter shows what happens when two names refer to the same list.
 
-- [🖼️ Slides](/files/python/slides/Chapter_07_Lists_and_Tuples.html) · [📖 Lecture notes](/files/python/notes/Chapter_07_Lists_and_Tuples_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_07_Lists_and_Tuples_Study_Questions.html)
+- [🖼️ Slides](/files/python/slides/Chapter_07_Lists_and_Tuples.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Chapter_07_Lists_and_Tuples.pdf) · [📖 Lecture notes](/files/python/notes/Chapter_07_Lists_and_Tuples_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_07_Lists_and_Tuples_Study_Questions.html)
 
 ---
 
@@ -208,7 +232,7 @@ Creating and changing lists, slicing, sorting, list comprehensions, tuples and u
 
 Keys and values, looking things up, counting and grouping with dictionaries, and sets with their operations. It also explains why finding a key is so fast.
 
-- [🖼️ Slides](/files/python/slides/Chapter_08_Dictionaries_and_Sets.html) · [📖 Lecture notes](/files/python/notes/Chapter_08_Dictionaries_and_Sets_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_08_Dictionaries_and_Sets_Study_Questions.html)
+- [🖼️ Slides](/files/python/slides/Chapter_08_Dictionaries_and_Sets.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Chapter_08_Dictionaries_and_Sets.pdf) · [📖 Lecture notes](/files/python/notes/Chapter_08_Dictionaries_and_Sets_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_08_Dictionaries_and_Sets_Study_Questions.html)
 
 ---
 
@@ -216,7 +240,7 @@ Keys and values, looking things up, counting and grouping with dictionaries, and
 
 Reading and writing text and CSV files, the with statement, catching errors with try and except, and raising your own.
 
-- [🖼️ Slides](/files/python/slides/Chapter_09_Files_and_Exceptions.html) · [📖 Lecture notes](/files/python/notes/Chapter_09_Files_and_Exceptions_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_09_Files_and_Exceptions_Study_Questions.html)
+- [🖼️ Slides](/files/python/slides/Chapter_09_Files_and_Exceptions.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Chapter_09_Files_and_Exceptions.pdf) · [📖 Lecture notes](/files/python/notes/Chapter_09_Files_and_Exceptions_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_09_Files_and_Exceptions_Study_Questions.html)
 
 ---
 
@@ -224,9 +248,9 @@ Reading and writing text and CSV files, the with statement, catching errors with
 
 ### Chapter 10: Modules and the Standard Library
 
-Ways to import, writing your own module, a tour of math, random, datetime and json, and installing packages with pip in a virtual environment.
+Ways to import, writing your own module, a tour of math, random, datetime, json and pathlib, and installing packages with pip in a virtual environment.
 
-- [🖼️ Slides](/files/python/slides/Chapter_10_Modules_and_the_Standard_Library.html) · [📖 Lecture notes](/files/python/notes/Chapter_10_Modules_and_the_Standard_Library_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_10_Modules_and_the_Standard_Library_Study_Questions.html)
+- [🖼️ Slides](/files/python/slides/Chapter_10_Modules_and_the_Standard_Library.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Chapter_10_Modules_and_the_Standard_Library.pdf) · [📖 Lecture notes](/files/python/notes/Chapter_10_Modules_and_the_Standard_Library_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_10_Modules_and_the_Standard_Library_Study_Questions.html)
 
 ---
 
@@ -234,15 +258,15 @@ Ways to import, writing your own module, a tour of math, random, datetime and js
 
 Classes and objects, __init__, attributes and methods, special methods, inheritance and data classes, built up through one small application.
 
-- [🖼️ Slides](/files/python/slides/Chapter_11_Classes_and_Objects.html) · [📖 Lecture notes](/files/python/notes/Chapter_11_Classes_and_Objects_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_11_Classes_and_Objects_Study_Questions.html)
+- [🖼️ Slides](/files/python/slides/Chapter_11_Classes_and_Objects.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Chapter_11_Classes_and_Objects.pdf) · [📖 Lecture notes](/files/python/notes/Chapter_11_Classes_and_Objects_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_11_Classes_and_Objects_Study_Questions.html)
 
 ---
 
 ### Chapter 12: Recursion and Algorithms
 
-Recursive functions and the call stack, linear and binary search, simple sorting methods, and how running time grows with the size of the input.
+Recursive functions and the call stack, linear and binary search, simple sorting methods and merge sort, and how running time grows with the size of the input.
 
-- [🖼️ Slides](/files/python/slides/Chapter_12_Recursion_and_Algorithms.html) · [📖 Lecture notes](/files/python/notes/Chapter_12_Recursion_and_Algorithms_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_12_Recursion_and_Algorithms_Study_Questions.html)
+- [🖼️ Slides](/files/python/slides/Chapter_12_Recursion_and_Algorithms.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Chapter_12_Recursion_and_Algorithms.pdf) · [📖 Lecture notes](/files/python/notes/Chapter_12_Recursion_and_Algorithms_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_12_Recursion_and_Algorithms_Study_Questions.html)
 
 ---
 
@@ -252,14 +276,14 @@ Recursive functions and the call stack, linear and binary search, simple sorting
 
 NumPy arrays, calculating with whole arrays at once, indexing and masks, the broadcasting rule, and simulation with random numbers.
 
-- [🖼️ Slides](/files/python/slides/Chapter_13_Numerical_Computing_with_NumPy.html) · [📖 Lecture notes](/files/python/notes/Chapter_13_Numerical_Computing_with_NumPy_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_13_Numerical_Computing_with_NumPy_Study_Questions.html)
+- [🖼️ Slides](/files/python/slides/Chapter_13_Numerical_Computing_with_NumPy.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Chapter_13_Numerical_Computing_with_NumPy.pdf) · [📖 Lecture notes](/files/python/notes/Chapter_13_Numerical_Computing_with_NumPy_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_13_Numerical_Computing_with_NumPy_Study_Questions.html)
 
 ---
 
 ### Chapter 14: Data Analysis and Charts
 
-Reading, filtering and grouping tables with pandas, dealing with missing data, and drawing line, bar and scatter charts with Matplotlib. It ends with a small analysis from start to finish.
+Reading, filtering, grouping and joining tables with pandas, dealing with missing data, and drawing line, bar and scatter charts and histograms with Matplotlib. It ends with a small analysis from start to finish.
 
-- [🖼️ Slides](/files/python/slides/Chapter_14_Data_Analysis_and_Charts.html) · [📖 Lecture notes](/files/python/notes/Chapter_14_Data_Analysis_and_Charts_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_14_Data_Analysis_and_Charts_Study_Questions.html)
+- [🖼️ Slides](/files/python/slides/Chapter_14_Data_Analysis_and_Charts.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/python/pdf/Chapter_14_Data_Analysis_and_Charts.pdf) · [📖 Lecture notes](/files/python/notes/Chapter_14_Data_Analysis_and_Charts_Lecture_Notes.html) · [📝 Questions](/files/python/slides/Chapter_14_Data_Analysis_and_Charts_Study_Questions.html)
 
 </div>

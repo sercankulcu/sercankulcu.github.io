@@ -228,6 +228,19 @@ None
 </table>
 </div>
 
+<p>A map is often visited from end to end as well. A <code>for</code> loop over a <code>dict</code> gives its keys; <code>m.items()</code> gives each key together with its value. The program below counts the words of a list, which is one of the most common uses of a map:</p>
+
+<div class="py-kod" id="kod-sayim"><pre class="nt-code"><code>words = [<span class="st">"map"</span>, <span class="st">"key"</span>, <span class="st">"map"</span>, <span class="st">"hash"</span>, <span class="st">"map"</span>, <span class="st">"key"</span>]
+counts = {}
+<span class="kw">for</span> w <span class="kw">in</span> words:
+    counts[w] = counts.get(w, 0) + 1   <span class="cm"># 0 for a new word</span>
+<span class="kw">for</span> word, n <span class="kw">in</span> counts.items():
+    print(word, n)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>map 3
+key 2
+hash 1</pre></div></div>
+
+<p>The second argument of <code>get</code> is the value to return when the key is absent, so a new word starts from 0 and becomes 1. The keys come out in the order in which they were first inserted (12.5.5). No key may be added or removed during such a loop: Python stops with a <code>RuntimeError</code>. To delete while looping, loop over a copy of the keys, <code>list(m)</code>.</p>
+
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
   <p>Reading a <code>None</code> from <code>get</code> as "the key is absent." A <code>dict</code> can store <code>None</code> as a value: after <code>m[7] = None</code>, <code>m.get(7)</code> returns <code>None</code> although 7 is in the map. To test for a key, use <code>k in m</code>.</p>
@@ -405,7 +418,7 @@ print(item)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output<
   <li><strong>Equal objects</strong> have the same hash code. Otherwise equal keys land in different buckets, and a value inserted under <code>a</code> cannot be found under <code>b</code>. Python's numbers obey this too: <code>1 == 1.0</code> is true, so <code>hash(1) == hash(1.0)</code>, and the two name the same key.</li>
   <li><strong>Equal hash codes</strong> do not imply equal objects: <code>hash(-1)</code> and <code>hash(-2)</code> are both −2. That is why the table, having reached a bucket, still compares keys with <code>==</code>.</li>
   <li><strong>Define both.</strong> A class that defines <code>__eq__</code> must define <code>__hash__</code> on the same fields. Python helps here: a class that defines only <code>__eq__</code> loses the <code>__hash__</code> it inherited, and its objects cannot be keys at all.</li>
-  <li><strong>Mutable keys.</strong> If the fields behind <code>__eq__</code>/<code>__hash__</code> change after insertion, the key's new hash code points to another bucket while the item stays in the old one. For this reason <code>list</code>, <code>dict</code>, and <code>set</code> have no hash code: <code>m[[1, 2]] = "A"</code> raises <code>TypeError: unhashable type: 'list'</code>. A tuple cannot change, so <code>m[(1, 2)] = "A"</code> works, as long as the items inside the tuple are hashable.</li>
+  <li><strong>Mutable keys.</strong> If the fields behind <code>__eq__</code>/<code>__hash__</code> change after insertion, the key's new hash code points to another bucket while the item stays in the old one. For this reason <code>list</code>, <code>dict</code>, and <code>set</code> have no hash code: <code>m[[1, 2]] = "A"</code> raises <code>TypeError: unhashable type: 'list'</code>. (Python 3.15 adds <code>frozendict</code>, a dictionary that cannot change and can therefore be a key if its values are hashable.) A tuple cannot change, so <code>m[(1, 2)] = "A"</code> works, as long as the items inside the tuple are hashable.</li>
 </ul>
 
 <p>A <strong>dataclass</strong> with <code>frozen=True</code> gets both methods right automatically:</p>
@@ -889,7 +902,7 @@ t.put(105, <span class="st">"Murat"</span>)
   <li><code>node.next = self._buckets[index]</code> links the node in front of the old chain, and <code>self._buckets[index] = node</code> points the bucket to it. The order matters.</li>
 </ul>
 
-<p>Keys are compared with <code>==</code>, not <code>is</code>, which asks whether two names refer to the same object. CPython keeps a single object for each integer from −5 to 256, so <code>is</code> seems to work there; beyond that range, equal values are often different objects and <code>is</code> gives <code>False</code>.</p>
+<p>Keys are compared with <code>==</code>, not <code>is</code>, which asks whether two names refer to the same object. CPython keeps a single object for each small integer (−5 to 256; up to 1024 since Python 3.15), so <code>is</code> seems to work there; beyond that range, equal values are often different objects and <code>is</code> gives <code>False</code>.</p>
 
 <p><strong>Cost.</strong> Finding the bucket and adding at the front are <span class="m">O(1)</span>, and the scan is proportional to chain length: <span class="m">O(1 + chain length)</span>, constant on average while chains stay short (<a href="#s12-3-10">12.3.10</a>).</p>
 
@@ -1029,7 +1042,7 @@ None 1 [(41, 'Sena')] []</pre></div></div>
 </table>
 </div>
 
-<p><code>remove(21)</code> deletes from the middle. No match at 41, so both references advance: <code>prev</code> to 41, <code>head</code> to 21. 21 matches and the loop ends; since <code>prev</code> is not <code>None</code>, <code>prev.next = head.next</code> makes 41 skip 21 and point to <code>None</code>.</p>
+<p><code>remove(21)</code> deletes a node that is not at the front. No match at 41, so both references advance: <code>prev</code> to 41, <code>head</code> to 21. 21 matches and the loop ends; since <code>prev</code> is not <code>None</code>, <code>prev.next = head.next</code> makes 41 skip 21 and point to <code>None</code>.</p>
 
 <p><code>remove(105)</code> deletes from the front. The condition fails at the first node, so the body never runs and <code>prev</code> stays <code>None</code>; the <code>else</code> branch sets <code>_buckets[5] = head.next</code>, and with nothing after 105 the bucket empties.</p>
 
@@ -1862,8 +1875,8 @@ print(two_sum([8, 3, 11, 5, 7], 12))</code></pre><div class="py-cikti"><span cla
     <tr><th scope="row">Saving <code>hash(s)</code> of a string in a file</th><td>The value is different on the next run of the program.</td><td>Save the string itself; for a fixed code use <code>zlib.crc32</code> or <code>hashlib</code>.</td></tr>
     <tr><th scope="row">Defining only <code>__eq__</code></th><td>The objects cannot be keys: <code>TypeError: unhashable type</code>.</td><td>Define <code>__eq__</code> and <code>__hash__</code> on the same fields, or use <code>@dataclass(frozen=True)</code>.</td></tr>
     <tr><th scope="row">Mutable key</th><td>A key whose hashed fields change stays in its old bucket and is lost.</td><td>Immutable keys: <code>str</code>, <code>int</code>, a tuple, a frozen dataclass.</td></tr>
-    <tr><th scope="row">Comparing keys with <code>is</code></th><td>Equal integers outside −5 … 256 may be separate objects; <code>is</code> gives <code>False</code>.</td><td><code>==</code></td></tr>
-    <tr><th scope="row">Deleting with <code>None</code> under open addressing</th><td>The probe path breaks; keys beyond it seem absent.</td><td>A tombstone (DEFUNCT)</td></tr>
+    <tr><th scope="row">Comparing keys with <code>is</code></th><td>Two equal numbers or strings may be separate objects; <code>is</code> gives <code>False</code>.</td><td><code>==</code></td></tr>
+    <tr><th scope="row">Deleting with <code>None</code> under open addressing</th><td>The probe sequence is cut short; keys beyond it seem absent.</td><td>A tombstone (DEFUNCT)</td></tr>
     <tr><th scope="row">Expecting sorted keys</th><td>A <code>dict</code> iterates in insertion order, a <code>set</code> in no fixed order; neither sorts.</td><td><code>sorted(m)</code>, or a sorted list with <code>bisect</code></td></tr>
     <tr><th scope="row">Copying the array when resizing</th><td>Keys stay at old indices and are missed under the new size.</td><td>Rehash every key.</td></tr>
     <tr><th scope="row">Reading <code>get</code>'s <code>None</code> as "key absent"</th><td>A <code>dict</code> can store <code>None</code> values.</td><td><code>k in m</code></td></tr>

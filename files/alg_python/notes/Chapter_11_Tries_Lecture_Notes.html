@@ -1238,6 +1238,23 @@ print(sorted(trie.root.children))</code></pre><div class="py-cikti"><span class=
 
 <p>Where the trie really differs is in prefix and order queries. A hash table offers no prefix support at all. A BST, being sorted, keeps the words that start with a given prefix in a contiguous range and finds the start of that range in <span class="m">O(P · log n)</span>; a trie answers the same question without the <span class="m">log n</span> factor. In exchange, the trie uses the most memory of the three. The choice depends on the kinds of query to be made: if only exact matches are needed, a hash table is enough, but if prefix and order queries are frequent, the trie is the better choice.</p>
 
+<p>Python's standard library contains no trie, but it does offer a simple alternative that has the same contiguous range as the BST: a sorted list searched with the <code>bisect</code> module. The first word of the range is found with <code>bisect_left</code>. For the end of the range, only the first <span class="m">P</span> characters of each word are compared with the prefix:</p>
+
+<div class="py-kod" id="kod-sirali-onek"><pre class="nt-code"><code><span class="kw">from</span> bisect <span class="kw">import</span> bisect_left, bisect_right, insort
+
+<span class="kw">def</span> with_prefix(words, p):  <span class="cm"># words is sorted</span>
+    lo = bisect_left(words, p)
+    hi = bisect_right(words, p, lo, key=<span class="kw">lambda</span> w: w[:len(p)])
+    <span class="kw">return</span> words[lo:hi]
+
+words = sorted([<span class="st">"dog"</span>, <span class="st">"ant"</span>, <span class="st">"do"</span>, <span class="st">"and"</span>, <span class="st">"dad"</span>])
+print(with_prefix(words, <span class="st">"do"</span>), with_prefix(words, <span class="st">"x"</span>))
+insort(words, <span class="st">"dot"</span>)        <span class="cm"># keeps the list sorted</span>
+print(with_prefix(words, <span class="st">"do"</span>))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>['do', 'dog'] []
+['do', 'dog', 'dot']</pre></div></div>
+
+<p>The two binary searches take <span class="m">O(P · log n)</span>, and copying the <span class="m">k</span> results into a new list takes <span class="m">O(k)</span>. All the memory needed is one list and the words themselves, far less than a trie uses. The weak point is insertion: <code>insort</code> finds the place quickly but then shifts the items after it, which costs <span class="m">O(n)</span>. For a dictionary that is loaded once and then only searched, the sorted list is usually the practical choice. A trie earns its memory when words are added all the time, or when the search has to branch at every letter, as in wildcard search and spelling suggestions.</p>
+
 <div class="nt-box nt-box--ornek" id="ornek-milyon">
   <span class="nt-box__title">Example 11.7</span>
   <p><strong>Question.</strong> A trie holds <span class="m">n = 1,000,000</span> words, and the word being searched for has length <span class="m">L = 8</span>. How many node steps does <code>search</code> take in the worst case? How does a balanced BST compare?</p>
@@ -1694,7 +1711,7 @@ bab True True</pre></div></div>
   <li><strong>Autocomplete:</strong> find the prefix node and traverse its subtree depth first; the results come out in alphabetical order. <span class="m">O(P + S · M)</span>. The longest common prefix is found by descending from the root through single-child, unmarked nodes.</li>
   <li><strong>Deletion:</strong> remove the marker, then delete childless, unmarked nodes from the bottom up. There are three cases: if the word is a prefix of another, only the marker is removed; if it has a tail of its own, the tail is deleted; if the word is absent, nothing changes. <span class="m">O(L · M)</span>, or <span class="m">O(L)</span> with a child count.</li>
   <li><strong>Memory:</strong> <span class="m">O(N · M)</span>; in the trie of and, ant, dad, do, 226 of the 234 references are <code>None</code>. Sparse nodes call for a <code>dict</code>, a sorted list, a ternary search trie, or a compressed trie.</li>
-  <li><strong>Comparison:</strong> for exact search, both the trie and the hash table take <span class="m">O(L)</span>; the trie stands out in prefix and order queries. A preorder traversal yields the words in lexicographic order.</li>
+  <li><strong>Comparison:</strong> for exact search, both the trie and the hash table take <span class="m">O(L)</span>; the trie stands out in prefix and order queries. A sorted list with <code>bisect</code> also answers prefix queries, in <span class="m">O(P · log n + k)</span> and with little memory, but an insertion costs <span class="m">O(n)</span>. A preorder traversal yields the words in lexicographic order.</li>
   <li><strong>Variants:</strong> the binary trie (longest-prefix match, maximum XOR), the ternary search trie (3 links per node), the compressed trie and Patricia (at most <span class="m">2n − 1</span> nodes for <span class="m">n</span> words), the suffix trie and its successors the suffix tree and suffix array, and Aho–Corasick (multi-pattern search with failure links in <span class="m">O(n + m + z)</span>).</li>
 </ul>
 

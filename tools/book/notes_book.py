@@ -376,6 +376,13 @@ class _Course:
                    lambda m: '%s="%s"' % (m.group(1), self.link(m.group(2), prefix)), b)
         b = re.sub(r'\baria-labelledby="([^"]+)"',
                    lambda m: 'aria-labelledby="%s-%s"' % (prefix, m.group(1)), b)
+        # resimler: kitap file:/// uzerinden basilir, goreli yol tam dosya adresine cevrilir
+        def img(m):
+            f = os.path.normpath(os.path.join(self.notes, m.group(2).split('?')[0]))
+            if not os.path.isfile(f):
+                raise SystemExit('kitapta resim bulunamadi: %s' % m.group(2))
+            return m.group(1) + 'file:///' + f.replace('\\', '/') + '"'
+        b = re.sub(r'(<img\b[^>]*?\bsrc=")(?!https?:|data:|file:|/)([^"]+)"', img, b)
         b = self.hy(b)
         secs = [{'id': '%s-%s' % (prefix, m.group(1)), 'num': m.group(2),
                  'title': strip_tags(m.group(3)).replace('­', '')}
@@ -590,13 +597,23 @@ def add_closing_part(c, name):
     c.outline = outline
 
 
+def notes_css(c):
+    """Notlarin ortak bicim dosyasi. Python'lu dersler baska dersin notlar.css'ini kullanir:
+    dosya ders klasorunde yoksa ilk notun <link> satirindan bulunur."""
+    f = os.path.join(c.dir, 'notlar', 'notlar.css')
+    if os.path.exists(f):
+        return f
+    src = io.open(sorted(glob.glob(os.path.join(c.notes, c.T['note_glob_all'])))[0], encoding='utf-8').read()
+    return os.path.normpath(os.path.join(c.notes, re.search(r'<link[^>]*href="([^"]*notlar\.css)"', src).group(1)))
+
+
 def setup(g, **cfg):
     """Ders modulunun globals()'ina build.py'nin bekledigi adlari yazar."""
     c = _Course(**cfg)
     en = c.lang == 'en'
     g.update(TITLE=c.title, FULL_TITLE=c.title + (': ' + c.subtitle if c.subtitle else ''), LANG=c.lang, OUTPUT=c.output, FONT=FONT, META=c.meta,
              LABELS=LABELS_EN if en else LABELS, TOC_SECTIONS=True, BOOKMARK_SECTIONS=True,
-             CSS_FILES=['book-front.css', os.path.join(c.dir, 'notlar', 'notlar.css')] + c.extra_css
+             CSS_FILES=['book-front.css', notes_css(c)] + c.extra_css
                        + ['book_notes.css'] + (['book_notes_en.css'] if en else []),
              part_number=part_number, toc_part=toc_part_en if en else toc_part,
              date_text=date_text_en if en else date_text,

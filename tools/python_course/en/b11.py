@@ -124,7 +124,27 @@ except ValueError as error:
 [[/py]]
 <ul style="margin-top:10px">
   <li>The check is inside the class, so nobody who calls <code>rate</code> can skip it.</li>
-  <li>A name like <code>_stars</code> means "internal, please leave alone". It is only a convention, and Python does not stop anyone.</li>
+  <li>A name like <code>_stars</code> means “internal, please leave alone”. It is only a convention, and Python does not stop anyone.</li>
+</ul>'''),
+('Methods', 'Read It Like an Attribute: @property', '', '''
+[[py]]
+class Song:
+    def __init__(self, title, seconds):
+        self.title, self.seconds = title, seconds
+
+    @property
+    def minutes(self):
+        return self.seconds / 60
+
+song = Song("Night Bus", 210)
+print(song.minutes)
+song.seconds = 240
+print(song.minutes)
+[[/py]]
+<ul style="margin-top:12px">
+  <li><code>@property</code> lets you read a method without parentheses, like an attribute.</li>
+  <li>The value is worked out each time you read it, so it is never out of date.</li>
+  <li>It is read-only: <code>song.minutes = 5</code> gives an <code>AttributeError</code>.</li>
 </ul>'''),
 ('Attributes', 'Class Attributes', '', '''
 [[py]]
@@ -225,8 +245,8 @@ mine.songs.append("Night Bus")
 print(mine.is_full(), isinstance(mine, Playlist))
 [[/py]]
 <ul style="margin-top:10px">
-  <li><code>FreePlaylist</code> <strong>inherits</strong> everything in <code>Playlist</code>, so you write only the difference.</li>
-  <li>If both classes define the same name, the subclass wins.</li>
+  <li><code>FreePlaylist</code> <strong>inherits</strong> everything in <code>Playlist</code>. You write only the difference.</li>
+  <li>If both define a name, the subclass wins. <code>isinstance</code> says yes for the parent class too.</li>
 </ul>'''),
 ('Inheritance', 'Calling the Parent with super', '', '''
 [[py]]
@@ -247,7 +267,7 @@ print(LiveSong("Night Bus", "Dublin").label())
 [[/py]]
 <ul style="margin-top:8px">
   <li><code>super()</code> reaches the method of the parent class, so you do not repeat its work.</li>
-  <li>Use inheritance when "is a" is true: a live song is a song.</li>
+  <li>Use inheritance when “is a” is true: a live song is a song.</li>
 </ul>'''),
 ('Data classes', 'Data Classes', '', '''
 [[py]]
@@ -300,7 +320,7 @@ print(running)
 <div class="ds-deck__callout">Not every program needs a class. A good moment to write one is when you keep passing the same group of values from function to function.</div>'''),
 ('Summary', 'References', '', '''
 <ul>
-  <li>Python Software Foundation, <em>The Python Tutorial</em>, "Classes", docs.python.org/3/tutorial/classes.html.</li>
+  <li>Python Software Foundation, <em>The Python Tutorial</em>, “Classes”, docs.python.org/3/tutorial/classes.html.</li>
   <li>Python Software Foundation, <em>dataclasses</em>, docs.python.org/3/library/dataclasses.html.</li>
   <li>A. B. Downey, <em>Think Python</em>, 3rd ed., O'Reilly, 2024.</li>
   <li>E. Matthes, <em>Python Crash Course</em>, 3rd ed., No Starch Press, 2023.</li>
@@ -310,7 +330,7 @@ print(running)
 GIRIS = 'So far you have worked with types that come with Python: numbers, strings, lists, dictionaries. In this chapter you make your own. We build a small music app and let it grow from section to section. It starts with a single song, which soon learns to count how often it is played. Then we teach Python how to print and compare songs, collect them in playlists, and add a new kind of playlist without touching the old one. At the end, data classes make the whole thing shorter.'
 CIKTILAR = [
     ('Classes and objects', 'Explain how a class differs from an object, define a class and create objects from it.'),
-    ('Attributes and methods', 'Set attributes in <code>__init__</code>, write methods that use <code>self</code>, and tell class attributes from the attributes of one object.'),
+    ('Attributes and methods', 'Set attributes in <code>__init__</code>, write methods that use <code>self</code>, offer a read-only value with <code>@property</code>, and tell class attributes from the attributes of one object.'),
     ('Special methods', 'Write <code>__str__</code>, <code>__repr__</code>, <code>__eq__</code>, <code>__lt__</code> and <code>__len__</code>.'),
     ('Inheritance and data classes', 'Extend a class, call the parent with <code>super()</code>, and use <code>@dataclass</code>.'),
 ]
@@ -359,7 +379,7 @@ print(type(Song()))
 '''),
 ('Attributes and __init__', '''
 <h3>Setting up an object</h3>
-<p>The values that an object carries are its <strong>attributes</strong>. You reach them with a dot, as in <code>first.title</code>. The place to create them is a method with the name <code>__init__</code>, short for "initialise", with two underscores on each side.</p>
+<p>The values that an object carries are its <strong>attributes</strong>. You reach them with a dot, as in <code>first.title</code>. The place to create them is a method with the name <code>__init__</code>, short for “initialise”, with two underscores on each side.</p>
 <figure class="nt-fig">[[akis]]Song("Night Bus", 215) / call > New object / still empty > __init__ / sets attributes > first / name for the object[[/akis]]<figcaption>Figure 11.1: How an object is made.</figcaption></figure>
 <p>When you call the class, Python makes an empty object and hands it to <code>__init__</code> under the name <code>self</code>. Look closely at <code>self.title = title</code>. The <code>title</code> on the right is an ordinary parameter, and it is gone when the function ends. The <code>self.title</code> on the left belongs to the object and lives as long as the object does.</p>
 <p>Parameters can have default values here too, and you can change an attribute later:</p>
@@ -487,7 +507,39 @@ for stars in [4, 11]:
 print(song.stars)
 [[/py]]
 <p>The check comes before the assignment, so a bad value never gets in, and the old rating survives.</p>
-<p>Of course, somebody could still write <code>song.stars = 11</code> and walk around the check. Python will not stop them. If an attribute is meant only for the class itself, give it a name with one leading underscore, such as <code>_stars</code>. Other programmers will read that as "please do not touch".</p>
+<p>Of course, somebody could still write <code>song.stars = 11</code> and walk around the check. Python will not stop them. If an attribute is meant only for the class itself, give it a name with one leading underscore, such as <code>_stars</code>. Other programmers will read that as “please do not touch”.</p>
+<h3>Reading a method like an attribute</h3>
+<p>If the rating is now called <code>_stars</code>, how do others read it? You could write a method <code>get_stars()</code>, but Python has a neater way. Put the line <code>@property</code> above a method, and it can be used without parentheses, just like an attribute. A line like this, with an <code>@</code> in front, is called a <strong>decorator</strong>. It changes or extends the definition below it.</p>
+[[py]]
+class Song:
+    def __init__(self, title, seconds):
+        self.title = title
+        self.seconds = seconds
+        self._stars = None
+
+    def rate(self, stars):
+        if stars < 1 or stars > 5:
+            raise ValueError("stars must be from 1 to 5")
+        self._stars = stars
+
+    @property
+    def stars(self):
+        return self._stars
+
+    @property
+    def minutes(self):
+        return self.seconds / 60
+
+song = Song("Night Bus", 210)
+song.rate(4)
+print(song.stars, song.minutes)
+try:
+    song.stars = 11
+except AttributeError as error:
+    print(error)
+[[/py]]
+<p>The two properties do different jobs. <code>stars</code> shows a value that only <code>rate</code> should change, and an assignment from outside is now refused. <code>minutes</code> is not stored anywhere. It is worked out from <code>seconds</code> each time you ask, so the two can never disagree.</p>
+<p>Do not turn every attribute into a property. A plain attribute is fine until you need a rule or a calculation. Since both are read in the same way, you can switch later, and the programs that read the value need no change.</p>
 '''),
 ('Special methods', '''
 <p>Names with two underscores at each end belong to <strong>special methods</strong>. You write them, but you rarely call them. Python does that when it meets a certain operation. You already know one: <code>__init__</code>.</p>
@@ -512,7 +564,7 @@ print([song])
 <p>Neither method prints anything; each returns a string. <code>__str__</code> is for people who use the program. <code>__repr__</code> is for people who write it, and the best ones look like the code that would make the object again. Lists use <code>__repr__</code> for their items, which explains the second line. The <code>!r</code> in the f-string asks for the <code>repr</code> form of the title, so it appears with quotation marks.</p>
 <p>If you only have time for one, write <code>__repr__</code>. When there is no <code>__str__</code>, <code>print</code> falls back on it.</p>
 <h3>Comparing objects</h3>
-<p>Are two songs with the same title and length equal? Python says no, unless you tell it otherwise. For a class without <code>__eq__</code>, <code>==</code> only asks whether both names refer to the very same object. Sorting has a similar gap: Python cannot put songs in order until it knows what "less than" means, and that is the job of <code>__lt__</code>.</p>
+<p>Are two songs with the same title and length equal? Python says no, unless you tell it otherwise. For a class without <code>__eq__</code>, <code>==</code> only asks whether both names refer to the very same object. Sorting has a similar gap: Python cannot put songs in order until it knows what “less than” means, and that is the job of <code>__lt__</code>.</p>
 [[py]]
 class Song:
     def __init__(self, title, seconds):
@@ -617,7 +669,7 @@ print(isinstance(song, LiveSong), isinstance(song, Song))
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
 <p>Writing <code>__init__</code> in the subclass and forgetting <code>super().__init__(...)</code>. The parent's version does not run by itself, so <code>title</code> and <code>seconds</code> are never set. You can still create the object without trouble. The <code>AttributeError</code> comes later, when something tries to read the title, and that makes the cause harder to find.</p></div>
 <h3>Is it, or does it have?</h3>
-<p>Before you use inheritance, say the sentence aloud. "A live song is a song" sounds right, so <code>LiveSong</code> may inherit from <code>Song</code>. "A playlist is a song" does not. A playlist <em>has</em> songs, and for that you need only an attribute, such as the list in <code>self.songs</code>. If you hesitate between the two, choose the attribute. It is usually the simpler design and the easier one to change.</p>
+<p>Before you use inheritance, say the sentence aloud. “A live song is a song” sounds right, so <code>LiveSong</code> may inherit from <code>Song</code>. “A playlist is a song” does not. A playlist <em>has</em> songs, and for that you need only an attribute, such as the list in <code>self.songs</code>. If you hesitate between the two, choose the attribute. It is usually the simpler design and the easier one to change.</p>
 '''),
 ('Data classes', '''
 <p>Many classes do little more than hold a few values. Writing <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> for each of them soon gets boring. The module <code>dataclasses</code> in the standard library does it for you:</p>
@@ -634,7 +686,7 @@ b = Song("Night Bus", 180)
 print(a)
 print(a == b)
 [[/py]]
-<p>The line that starts with <code>@</code> is a <strong>decorator</strong>. It takes the class defined below it and adds something, in this case the three methods. In the body you list the fields, one per line. Those with a default value have to come after those without.</p>
+<p>Like <code>@property</code>, <code>@dataclass</code> is a decorator. It takes the class defined below it and adds something, in this case the three methods. In the body you list the fields, one per line. Those with a default value have to come after those without.</p>
 <p>What follows the colon is a <strong>type hint</strong>. It is useful for readers and for your editor, but Python does not check it while the program runs:</p>
 [[py]]
 from dataclasses import dataclass
@@ -723,7 +775,7 @@ print(songs[0])
 <li>A class defines a new type. Call it like a function and you get an object of that type.</li>
 <li><code>__init__</code> gives a new object its attributes. In every method, <code>self</code> is the object you are working on.</li>
 <li>All objects share a class attribute. A list that belongs to one object must be created in <code>__init__</code>.</li>
-<li>Methods can check values before they store them, which keeps the object in a valid state.</li>
+<li>Methods can check values before they store them, which keeps the object in a valid state. <code>@property</code> lets others read a value without being able to assign it.</li>
 <li>With <code>__str__</code>, <code>__repr__</code>, <code>__eq__</code>, <code>__lt__</code> and <code>__len__</code> your objects can be printed, compared, sorted and measured.</li>
 <li>A subclass gets everything from its parent and defines only what is different. <code>super()</code> calls the parent's version of a method.</li>
 <li><code>@dataclass</code> writes <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> for classes that mainly hold data.</li>
@@ -743,8 +795,8 @@ DENE = [
  '<p>No. A car is not a kind of engine; it has one. Store the engine in an attribute instead: <code>self.engine = Engine(...)</code>. Inheritance would suit something like <code>class ElectricCar(Car)</code>.</p>'),
 ]
 KAYNAK = [
-    'Python Software Foundation, <em>The Python Tutorial</em>, "Classes", <a href="https://docs.python.org/3/tutorial/classes.html">docs.python.org/3/tutorial/classes.html</a>.',
-    'Python Software Foundation, <em>The Python Language Reference</em>, "Data model", <a href="https://docs.python.org/3/reference/datamodel.html">docs.python.org/3/reference/datamodel.html</a>: the full list of special methods.',
+    'Python Software Foundation, <em>The Python Tutorial</em>, “Classes”, <a href="https://docs.python.org/3/tutorial/classes.html">docs.python.org/3/tutorial/classes.html</a>.',
+    'Python Software Foundation, <em>The Python Language Reference</em>, “Data model”, <a href="https://docs.python.org/3/reference/datamodel.html">docs.python.org/3/reference/datamodel.html</a>: the full list of special methods.',
     'Python Software Foundation, <em>dataclasses — Data Classes</em>, <a href="https://docs.python.org/3/library/dataclasses.html">docs.python.org/3/library/dataclasses.html</a>.',
     'A. B. Downey, <em>Think Python</em>, 3rd ed., O\'Reilly, 2024.',
     'E. Matthes, <em>Python Crash Course</em>, 3rd ed., No Starch Press, 2023.',
@@ -762,6 +814,9 @@ dict(tur='iz', konu=S, ad='Two Names, One Object', soru='<p class="dsq-q">What i
 dict(tur='mc', konu=M, ad='The Value of self', soru='<p class="dsq-q">In the call <code>song.rate(4)</code>, what does the parameter <code>self</code> receive?</p>',
      sik=['The number <code>4</code>', 'The class <code>Song</code> itself', 'The object <code>song</code> refers to', 'The name of the method'], dogru=2,
      neden='The object to the left of the dot becomes the first argument. The 4 goes to the second parameter.'),
+dict(tur='mc', konu=M, ad='Reading a Property', soru='<p class="dsq-q">In the class <code>Song</code>, the line <code>@property</code> stands above the method <code>minutes</code>. How do you read the value for an object called <code>song</code>?</p>',
+     sik=['<code>song.minutes()</code>', '<code>song.minutes</code>', '<code>Song.minutes</code>', '<code>minutes(song)</code>'], dogru=1,
+     neden='A property is read like an attribute. With parentheses, Python would get the number first and then try to call it, which is a <code>TypeError</code>.'),
 dict(tur='kod', konu=N, ad='A Class Attribute', yan=True, soru='<p class="dsq-q">What does this program print?</p>[[py yalniz]]\nclass Playlist:\n    limit = 100\n\na = Playlist()\nb = Playlist()\na.limit = 5\nPlaylist.limit = 300\nprint(a.limit, b.limit)\n[[/py]]',
      cevap='<pre>5 300</pre><p><code>a.limit = 5</code> creates an attribute in <code>a</code> only, and Python finds that one first.</p><p><code>b</code> has nothing of its own, so Python reads the current value from the class.</p>'),
 dict(tur='klasik', konu=N, ad='A List Everyone Shares', yan=True, soru='<p class="dsq-q">Emma signs up for physics, and suddenly Tom is taking it too. What went wrong, and how do you repair it?</p>[[py]]\nclass Student:\n    courses = []\n\n    def __init__(self, name):\n        self.name = name\n\nemma = Student("Emma")\ntom = Student("Tom")\nemma.courses.append("Physics")\nprint(tom.name, tom.courses)\n[[/py]]',

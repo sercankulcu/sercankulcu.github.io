@@ -165,6 +165,7 @@ course:
       <ol>
         <li><a href="#s7-1">2.7.1 f1–f6: measured step counts</a></li>
         <li><a href="#s7-2">2.7.2 Amortized analysis</a></li>
+        <li><a href="#s7-3">2.7.3 The cost of Python's own operations</a></li>
       </ol>
     </li>
     <li><a href="#s8">2.8 Common mistakes</a></li>
@@ -219,7 +220,7 @@ linear_search(a, -1)             <span class="cm"># not in the array</span>
 end = time.perf_counter()
 print(<span class="st">f"Elapsed: {(end - start) * 1000:.0f} ms"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>Elapsed: 57 ms</pre></div></div>
 
-<p>The code measures how many milliseconds a linear search takes on an array of 10<sup>6</sup> elements; the search function itself is given in the next section. <code>time.perf_counter()</code> returns the reading of a precise clock in seconds, so the difference between the two readings is the time spent on the search. This approach is called <strong>experimental measurement</strong>. It produces a real number, but that number has three serious weaknesses.</p>
+<p>The code measures how many milliseconds a linear search takes on an array of 10<sup>6</sup> elements; the search function itself is given in the next section. <code>time.perf_counter()</code> returns the reading of a precise clock in seconds, so the difference between the two readings is the time spent on the search. This approach is called <strong>experimental measurement</strong>. (For short pieces of code the standard library also offers the <code>timeit</code> module, which repeats the run many times so that the clock's error matters less.) It produces a real number, but that number has three serious weaknesses.</p>
 
 <ul>
   <li><strong>The result depends on the machine.</strong> The same code may take 40 ms on a fast processor and 200 ms on an old laptop. In Python the version of the <strong>interpreter</strong> matters too: since version 3.11 it replaces frequently executed instructions with faster, specialized ones while the program is running, so the same program can take a different time on another version. The <strong>cache</strong>, the current load on the operating system, and when the garbage collector happens to run also affect the result.</li>
@@ -1504,6 +1505,52 @@ print(d.cost, 3 * 1000)</code></pre><div class="py-cikti"><span class="py-cikti_
   <p>Reading amortized <span class="m">Θ(1)</span> as “every insertion takes constant time.” An amortized bound says nothing about the time of an individual operation; the 9th insertion took 9 units. In real-time systems where every operation must be quick, an amortized bound is not enough, and a worst-case bound is needed.</p>
 </div>
 
+<h3 id="s7-3"><span class="nt-num">2.7.3</span>The cost of Python's own operations</h3>
+
+<p>In the step counts of this chapter every line was a simple operation. In a real Python program one short line may call a built-in operation that contains a loop of its own. To analyze such a program, the cost of the built-in operations has to be known. <a href="#tab-python">Table 2.21</a> gives the ones used most often, for a container with <span class="m">n</span> items.</p>
+
+<div class="nt-tablewrap" id="tab-python">
+<table class="nt-table nt-table--wide">
+  <caption>Table 2.21: Running times of common operations on Python's containers.</caption>
+  <thead><tr><th scope="col">Operation</th><th scope="col"><code>list</code></th><th scope="col"><code>set</code>, <code>dict</code></th></tr></thead>
+  <tbody>
+    <tr><td><code>len(x)</code></td><td><span class="m">Θ(1)</span></td><td><span class="m">Θ(1)</span></td></tr>
+    <tr><td>read <code>x[i]</code>, or <code>d[key]</code></td><td><span class="m">Θ(1)</span></td><td>average <span class="m">Θ(1)</span></td></tr>
+    <tr><td>insert: <code>append</code>, or <code>add</code> / <code>d[key] = v</code></td><td>amortized <span class="m">Θ(1)</span>, at the end</td><td>average <span class="m">Θ(1)</span></td></tr>
+    <tr><td>membership test: <code>v in x</code></td><td><b><span class="m">O(n)</span></b></td><td>average <span class="m">Θ(1)</span></td></tr>
+    <tr><td><code>pop()</code> / <code>pop(0)</code>, <code>insert(0, v)</code></td><td><span class="m">Θ(1)</span> amortized / <b><span class="m">Θ(n)</span></b></td><td>—</td></tr>
+    <tr><td>slice <code>x[a:b]</code>, a copy of k items</td><td><span class="m">Θ(k)</span></td><td>—</td></tr>
+    <tr><td><code>min(x)</code>, <code>max(x)</code>, <code>sum(x)</code></td><td><span class="m">Θ(n)</span></td><td><span class="m">Θ(n)</span></td></tr>
+    <tr><td><code>sorted(x)</code></td><td><span class="m">O(n log n)</span></td><td><span class="m">O(n log n)</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Lists keep their items side by side in an array, so an item is reached directly by its index, but removing or inserting at the front shifts all the others. Sets and dictionaries are hash tables: the position of an item is computed from its value, and so a membership test does not depend on <span class="m">n</span> on average. In the worst case, when many items collide, it can take <span class="m">Θ(n)</span>; such inputs are rare in practice.</p>
+
+<p>The two functions below check whether an array contains a repeated value. They differ only in the container that holds the values seen so far.</p>
+
+<div class="py-kod" id="kod-tekrar"><pre class="nt-code"><code><span class="kw">def</span> duplicate_list(arr):
+    seen = []
+    <span class="kw">for</span> x <span class="kw">in</span> arr:
+        <span class="kw">if</span> x <span class="kw">in</span> seen:       <span class="cm"># scans the list</span>
+            <span class="kw">return</span> <span class="kw">True</span>
+        seen.append(x)
+    <span class="kw">return</span> <span class="kw">False</span>
+
+<span class="kw">def</span> duplicate_set(arr):
+    seen = set()
+    <span class="kw">for</span> x <span class="kw">in</span> arr:
+        <span class="kw">if</span> x <span class="kw">in</span> seen:       <span class="cm"># one hash lookup</span>
+            <span class="kw">return</span> <span class="kw">True</span>
+        seen.add(x)
+    <span class="kw">return</span> <span class="kw">False</span>
+
+data = [3, 8, 1, 6, 8]
+print(duplicate_list(data), duplicate_set(data))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>True True</pre></div></div>
+
+<p>Both have a single visible loop. In the first, however, <code>x in seen</code> compares <code>x</code> with the stored items one by one. If all values are different, the list has 0, 1, 2, …, <span class="m">n − 1</span> items on successive iterations, and the total is <span class="m">n(n − 1)/2</span> comparisons, that is, <span class="m">Θ(n<sup>2</sup>)</span>. This is the third row of <a href="#tab-kalip">Table 2.12</a> with the inner loop hidden inside the word <code>in</code>. The second function makes <span class="m">n</span> lookups of average cost <span class="m">Θ(1)</span>, so it is expected <span class="m">Θ(n)</span>. For 10,000 different numbers the first took about 0.3 seconds on one computer and the second about 1 millisecond. The price of the set is <span class="m">Θ(n)</span> extra memory, but here the list needs just as much.</p>
+
 <h2 class="nt-pb" id="s8"><span class="nt-num">2.8</span>Common mistakes</h2>
 
 <p>The most important mistakes from the boxes throughout the chapter are gathered here:</p>
@@ -1538,7 +1585,7 @@ print(d.cost, 3 * 1000)</code></pre><div class="py-cikti"><span class="py-cikti_
 
 <div class="nt-tablewrap" id="tab-ozet">
 <table class="nt-table nt-table--wide">
-  <caption>Table 2.21: Summary of the six example functions.</caption>
+  <caption>Table 2.22: Summary of the six example functions.</caption>
   <thead><tr><th scope="col">Function</th><th scope="col">Structure</th><th scope="col">Analysis</th><th scope="col">Time</th><th scope="col">Auxiliary space</th></tr></thead>
   <tbody>
     <tr><th scope="row">f1</th><td>single loop</td><td>Σ 1 = n</td><td>Θ(n)</td><td>Θ(1)</td></tr>

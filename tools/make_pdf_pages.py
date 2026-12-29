@@ -52,6 +52,12 @@ BOOKS = [
     ('microprocessors/Microprocessors.pdf', 'en', '/teaching/microprocessors/?lang=en'),
     ('os/Isletim-Sistemleri.pdf', 'tr', '/teaching/operating-systems/?lang=tr'),
     ('os/Operating-Systems.pdf', 'en', '/teaching/operating-systems/?lang=en'),
+    ('python/Python-ile-Programlama.pdf', 'tr', '/teaching/programming-with-python/?lang=tr'),
+    ('python/Programming-with-Python.pdf', 'en', '/teaching/programming-with-python/?lang=en'),
+    ('ds_python/Python-ile-Veri-Yapilari.pdf', 'tr', '/teaching/data-structures-with-python/?lang=tr'),
+    ('ds_python/Data-Structures-with-Python.pdf', 'en', '/teaching/data-structures-with-python/?lang=en'),
+    ('alg_python/Python-ile-Algoritmalar.pdf', 'tr', '/teaching/algorithms-with-python/?lang=tr'),
+    ('alg_python/Algorithms-with-Python.pdf', 'en', '/teaching/algorithms-with-python/?lang=en'),
     ('c/Programming-with-C.pdf', 'en', '/teaching/programming-with-c/?lang=en'),
     ('c/C-ile-Programlama.pdf', 'tr', '/teaching/programming-with-c/?lang=tr'),
     ('ai_courses/Yapay-Zeka-ve-Veri-Dersleri-Rehberi.pdf', 'tr', '/teaching/ai-courses/?lang=tr'),
@@ -60,6 +66,12 @@ BOOKS = [
 
 # kitap PDF'i -> (ders sayfasindaki gorsel, kartin vurgu rengi)
 ART = {
+    'python/Python-ile-Programlama.pdf': ('teaching-programming-with-python.webp', '#3b5bdb'),
+    'python/Programming-with-Python.pdf': ('teaching-programming-with-python.webp', '#3b5bdb'),
+    'alg_python/Python-ile-Algoritmalar.pdf': ('teaching-algorithms-with-python.webp', '#e8590c'),
+    'alg_python/Algorithms-with-Python.pdf': ('teaching-algorithms-with-python.webp', '#e8590c'),
+    'ds_python/Python-ile-Veri-Yapilari.pdf': ('teaching-data-structures-with-python.webp', '#2f9e6e'),
+    'ds_python/Data-Structures-with-Python.pdf': ('teaching-data-structures-with-python.webp', '#2f9e6e'),
     'agt/Algoritmik-Oyun-Kurami.pdf': ('teaching-algorithmic-game-theory.webp', '#7048c8'),
     'agt/Algorithmic-Game-Theory.pdf': ('teaching-algorithmic-game-theory.webp', '#7048c8'),
     'algorithms/Algoritmalar.pdf': ('teaching-algorithms.webp', '#3b5bdb'),

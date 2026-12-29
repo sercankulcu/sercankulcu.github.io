@@ -8,7 +8,7 @@ KONULAR = ['Program ve dil', 'Python\'un tarihi', 'Çalışma ortamı', 'İlk pr
 SUNUM = [
 ('Giriş', 'Öğrenme Çıktıları', '', '''
 <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
-  <div class="ds-deck__card"><strong>Kavramlar</strong><p>Program, programlama dili ve yorumlayıcı kavramlarını açıklamak.</p></div>
+  <div class="ds-deck__card"><strong>Kavramlar</strong><p>Program, algoritma, programlama dili ve yorumlayıcı kavramlarını açıklamak.</p></div>
   <div class="ds-deck__card"><strong>Çalışma ortamı</strong><p>Bir Python programını yazmak, kaydetmek ve çalıştırmak.</p></div>
   <div class="ds-deck__card"><strong>Girdi ve çıktı</strong><p><code>print</code> ile ekrana yazmak, <code>input</code> ile klavyeden veri almak.</p></div>
   <div class="ds-deck__card"><strong>Hatalar</strong><p>Hata iletisini okumak ve hatanın türünü ayırt etmek.</p></div>
@@ -41,13 +41,13 @@ print(alan)
     <tr><td><strong>Karma</strong></td><td>Ara koda derler, sanal makine onu çalıştırır ve sık çalışan yerleri makine diline çevirir.</td><td>Java, C#</td></tr>
   </tbody>
 </table>
-<div class="ds-deck__callout">Derleyici ve yorumlayıcı dilin değil, dili çalıştıran yazılımın özelliğidir. Aynı dil için ikisi de yazılabilir.</div>'''),
+<div class="ds-deck__callout">Derlenmek ya da yorumlanmak dilin değil, dili çalıştıran yazılımın özelliğidir. Aynı dil için hem derleyici hem yorumlayıcı yazılabilir.</div>'''),
 ('Program ve dil', 'Python Bir Programı Nasıl Çalıştırır?', '', '''
 <div class="ds-deck__figure">[[akis]]Kaynak kod / merhaba.py > Bayt kodu / derleme > Sanal makine / yürütme > Çıktı / ekran[[/akis]]</div>
 <ul>
   <li>Yaygın kullanılan yorumlayıcının adı <strong>CPython</strong>'dır ve C diliyle yazılmıştır.</li>
   <li>CPython, kaynak kodu önce <strong>bayt koduna</strong> (bytecode) çevirir. Bu adım kendiliğinden olur.</li>
-  <li>Bayt kodunu <strong>Python sanal makinesi</strong> yürütür.</li>
+  <li>Bayt kodu makine dili değildir; onu <strong>Python sanal makinesi</strong> adım adım yürütür.</li>
   <li>Aynı <code>.py</code> dosyası Windows, macOS ve Linux'ta çalışır, çünkü her birinin kendi yorumlayıcısı vardır.</li>
 </ul>'''),
 ('Python\'un tarihi', 'Python\'un Kısa Tarihi', '', '''
@@ -72,8 +72,8 @@ print(alan)
 <div class="ds-deck__callout">Kullanıldığı alanlar: veri bilimi, yapay zekâ, web sunucuları, otomasyon, bilimsel hesaplama, eğitim.</div>'''),
 ('Çalışma ortamı', 'Kurulum', '', '''
 <ol>
-  <li><strong>python.org</strong> adresinden Python 3 indirilir.</li>
-  <li>Windows'ta kurulum sırasında <strong>PATH</strong> seçeneği işaretlenir; komut satırı böylece <code>python</code> komutunu bulur.</li>
+  <li>Python 3, <strong>python.org</strong> adresinden indirilir. Windows'ta önerilen araç <strong>Python install manager</strong>'dır.</li>
+  <li>Windows için eski kurulum dosyası kullanılırsa <strong>PATH</strong> seçeneği işaretlenir; <code>python</code> komutu böyle bulunur.</li>
   <li>Komut satırında sürüm denetlenir: <code>python --version</code></li>
   <li>macOS ve Linux'ta komutun adı genellikle <code>python3</code>'tür.</li>
 </ol>
@@ -157,7 +157,7 @@ print("2030 yılında", 2030 - yil, "yaşında olacaksın.")
 [[/py]]
 <ul style="margin-top:12px">
   <li><code>input</code> parantez içindeki metni yazar, kullanıcının yanıtını bekler.</li>
-  <li>Yanıt her zaman <strong>dizgi</strong> olarak gelir.</li>
+  <li>Yanıt her zaman <strong>dizgi</strong> olarak gelir; <code>"4" + "6"</code> sonucu 10 değil, <code>"46"</code> olur.</li>
   <li>Hesap yapılacaksa <code>int()</code> ile tam sayıya, <code>float()</code> ile ondalıklı sayıya çevrilir.</li>
 </ul>'''),
 ('Hatalar', 'Üç Tür Hata', '', '''
@@ -186,7 +186,7 @@ print("Küpü:", sayı ** 3)
   <li><code>NameError</code>: kullanılan ad tanımlı değildir. Burada <code>sayi</code> ile <code>sayı</code> iki ayrı addır.</li>
   <li>Hatadan önceki satırlar çalışmış, çıktıları yazılmıştır.</li>
 </ul>'''),
-('Hatalar', 'Bölümün Uygulaması: Market Fişi', '', '''
+('Uygulama', 'Bölümün Uygulaması: Market Fişi', '', '''
 [[py girdi="Defter|3|45.5"]]
 urun = input("Ürün: ")
 adet = int(input("Adet: "))
@@ -215,7 +215,7 @@ print("Tutar:", tutar, "TL")
 </ul>'''),
 ]
 
-GIRIS = 'Bu bölüm, programlamaya ilk kez başlayan biri için yazılmıştır ve önceden bilgi gerektirmez. Programın ne olduğu ve Python\'un bir programı nasıl çalıştırdığı ile başlar. Ardından ilk program yazılır, ekrana yazma ve klavyeden okuma işlemleri tanıtılır. Son kısımda hata iletilerinin nasıl okunacağı anlatılır. Kod kutularının altındaki <strong>Çalıştır</strong> düğmesi programı bu sayfada çalıştırır; <strong>Değiştir</strong> düğmesi kodu düzenlemeye açar.'
+GIRIS = 'Bu bölüm, programlamaya ilk kez başlayan biri için yazılmıştır ve önceden bilgi gerektirmez. Programın ne olduğu ve Python\'un bir programı nasıl çalıştırdığı ile başlar. Ardından ilk program yazılır, ekrana yazma ve klavyeden okuma işlemleri tanıtılır. Son kısımda hata iletilerinin nasıl okunacağı anlatılır. Her programın altında çıktısı verilmiştir. Bu notların web sayfasında programlar <strong>Çalıştır</strong> düğmesiyle çalıştırılabilir, <strong>Değiştir</strong> düğmesiyle düzenlenebilir.'
 CIKTILAR = [
     ('Kavramlar', 'Program, algoritma, programlama dili ve yorumlayıcı kavramlarını açıklamak.'),
     ('Çalışma ortamı', 'Bir Python programını yazmak, kaydetmek ve çalıştırmak.'),
@@ -245,7 +245,7 @@ print(alan)
 </ul>
 <p>Bu ayrım dilin kendisine değil, dili çalıştıran yazılıma aittir. Aynı dil için hem derleyici hem yorumlayıcı yazılabilir.</p>
 <h3>Python programı nasıl çalışır?</h3>
-<p>Python'un yaygın kullanılan yorumlayıcısı <strong>CPython</strong>'dır; python.org adresinden indirilen yazılım odur. CPython iki adımda çalışır. Önce kaynak kodu <strong>bayt koduna</strong> (<span lang="en">bytecode</span>) çevirir. Bayt kodu makine dili değildir; Python'un kendi basit komutlarından oluşur. Ardından <strong>Python sanal makinesi</strong> denen kısım bu komutları sırayla yürütür.</p>
+<p>Python'un yaygın kullanılan yorumlayıcısı <strong>CPython</strong>'dır; python.org adresinden indirilen yazılım odur. CPython iki adımda çalışır. Önce kaynak kodu <strong>bayt koduna</strong> (<span lang="en">bytecode</span>) çevirir. Bayt kodu makine dili değildir; Python'un kendi basit komutlarından oluşur. Ardından <strong>Python sanal makinesi</strong> denen kısım bu komutları sırayla yürütür. Bir derleme adımı bulunmasına karşın Python genellikle yorumlanan bir dil sayılır, çünkü programın tamamı önceden makine diline çevrilmez; bayt kodunu yine bir yazılım yürütür.</p>
 <figure class="nt-fig">[[akis]]Kaynak kod / merhaba.py > Bayt kodu / derleme > Sanal makine / yürütme > Çıktı / ekran[[/akis]]<figcaption>Şekil 1.1: Bir Python programının çalışması.</figcaption></figure>
 <p>İki adım da kendiliğinden yapılır; programı yazan kişi yalnız <code>.py</code> dosyasını çalıştırır. Her işletim sistemi için ayrı bir CPython sürümü bulunduğundan aynı dosya Windows, macOS ve Linux'ta çalışır.</p>
 '''),
@@ -257,9 +257,9 @@ print(alan)
 '''),
 ('Çalışma ortamı', '''
 <h3>Kurulum</h3>
-<p>Python 3, python.org adresinden ücretsiz indirilir. Windows'ta kurulum penceresinde Python'u <strong>PATH</strong>'e ekleyen seçenek işaretlenmelidir; işaretlenmezse komut satırı <code>python</code> komutunu bulamayabilir. Kurulumun başarılı olup olmadığı komut satırında sürüm sorularak anlaşılır:</p>
+<p>Python 3, python.org adresinden ücretsiz indirilir. Windows'ta önerilen yol, aynı adresteki <strong>Python install manager</strong> adlı kurulum aracıdır; bu araç Python'u kurar ve <code>python</code> komutunu tanıtır. Daha eski sürümlerin kurulum dosyası kullanılıyorsa Python'u <strong>PATH</strong>'e ekleyen seçenek işaretlenmelidir. İşaretlenmezse komut satırı <code>python</code> komutunu bulamayabilir. Kurulumun başarılı olup olmadığı komut satırında sürüm sorularak anlaşılır:</p>
 <pre class="nt-code"><code>python --version</code></pre>
-<p>macOS ve Linux'ta komutun adı çoğunlukla <code>python3</code>'tür. Programlar düz metin olarak yazıldığı için herhangi bir metin düzenleyici yeterlidir. IDLE Python ile birlikte gelir. VS Code ve PyCharm ise kod yazmayı kolaylaştıran daha geniş ortamlardır. Bu notlardaki örnekleri denemek için kurulum gerekmez, çünkü kod kutuları tarayıcıda çalışır.</p>
+<p>macOS ve Linux'ta komutun adı çoğunlukla <code>python3</code>'tür. Programlar düz metin olarak yazıldığı için herhangi bir metin düzenleyici yeterlidir. IDLE Python ile birlikte gelir. VS Code ve PyCharm ise kod yazmayı kolaylaştıran daha geniş ortamlardır. Örnekleri denemek için kurulum zorunlu değildir; notların web sayfasında bütün programlar tarayıcıda çalışır.</p>
 <h3>Etkileşimli kabuk</h3>
 <p>Komut satırında yalnız <code>python</code> yazıldığında etkileşimli kabuk açılır. Kabuk <code>&gt;&gt;&gt;</code> işaretiyle komut bekler, yazılan satırı hemen çalıştırır ve sonucunu gösterir:</p>
 [[repl]]
@@ -347,7 +347,7 @@ print("Bir")
 <p>Python programı çalıştırmadan önce bütünüyle okuduğu için ilk satır da çalışmamıştır.</p>
 '''),
 ('Kullanıcıdan veri alma', '''
-<p><code>input</code> fonksiyonu, parantez içindeki metni ekrana yazar ve kullanıcının bir satır yazıp Enter tuşuna basmasını bekler. Yazılan metin bir değişkende saklanır. Bu sayfada yanıtlar kodun altındaki <strong>Girdi</strong> kutusundan okunur; her satır bir <code>input</code> çağrısının yanıtıdır.</p>
+<p><code>input</code> fonksiyonu, parantez içindeki metni ekrana yazar ve kullanıcının bir satır yazıp Enter tuşuna basmasını bekler. Yazılan metin bir değişkende saklanır. Aşağıdaki çıktı, kullanıcının <code>Zeynep</code> yazdığı durumu gösterir. Web sayfasında yanıtlar kodun altındaki <strong>Girdi</strong> kutusundan değiştirilebilir; kutudaki her satır bir <code>input</code> çağrısının yanıtıdır.</p>
 [[py girdi="Zeynep"]]
 ad = input("Adın: ")
 print("Merhaba", ad)
@@ -376,7 +376,7 @@ print("Tutar:", tutar, "TL")
 <p>Ondalıklı sayıyı virgülle yazmak. <code>float("45,5")</code> hata verir; Python ondalık ayracı olarak nokta kullanır.</p></div>
 '''),
 ('Hatalar', '''
-<p>Program yazarken hata yapmak olağandır ve deneyimli programcılar için de geçerlidir. Önemli olan hatanın türünü tanımak ve iletiyi okuyabilmektir. Hatalar üç türe ayrılır.</p>
+<p>Program yazarken hata yapmak olağandır; deneyimli programcılar da sık sık hata yapar. Hatanın türünü tanımak ve iletiyi okuyabilmek düzeltmeyi hızlandırır. Hatalar üç türe ayrılır.</p>
 <h3>Söz dizimi hatası</h3>
 <p>Yazılan metin dilin kurallarına uymuyorsa program hiç başlamaz. Eksik parantez, kapanmamış tırnak ve yanlış girinti bu türdendir.</p>
 [[py hata]]
@@ -397,8 +397,8 @@ print("Küpü:", sayı ** 3)
 <tr><th scope="row"><code>SyntaxError</code></th><td>Dilin yazım kurallarına uyulmamış</td><td><code>print("Merhaba"</code></td></tr>
 <tr><th scope="row"><code>IndentationError</code></th><td>Satır başındaki boşluk yanlış</td><td>gereksiz girinti</td></tr>
 <tr><th scope="row"><code>NameError</code></th><td>Kullanılan ad tanımlı değil</td><td><code>Print("Merhaba")</code></td></tr>
-<tr><th scope="row"><code>TypeError</code></th><td>İşlem bu türdeki değerlerle yapılamaz</td><td><code>"Yaş: " + 20</code></td></tr>
-<tr><th scope="row"><code>ValueError</code></th><td>Tür doğru, değer uygun değil</td><td><code>int("on")</code></td></tr>
+<tr><th scope="row"><code>TypeError</code></th><td>İşlem bu tipteki değerlerle yapılamaz</td><td><code>"Yaş: " + 20</code></td></tr>
+<tr><th scope="row"><code>ValueError</code></th><td>Tip doğru, değer uygun değil</td><td><code>int("on")</code></td></tr>
 <tr><th scope="row"><code>ZeroDivisionError</code></th><td>Sıfıra bölme</td><td><code>10 / 0</code></td></tr>
 </tbody></table></div>
 <h3>Mantık hatası</h3>
@@ -459,7 +459,7 @@ dict(tur='kod', konu=G, ad='input ve Toplama', yan=True, soru='<p class="dsq-q">
      cevap='<p>Çıktı <strong><code>46</code></strong> olur. <code>input</code> dizgi verir; <code>+</code> iki dizgiyi uç uca ekler.</p><p>Değerler okunurken sayıya çevrilmelidir:</p><pre>x = int(input())\ny = int(input())</pre>'),
 dict(tur='mc', konu=H, ad='Hata Türü', soru='<p class="dsq-q"><code>int("on iki")</code> ifadesi hangi hatayı verir?</p>',
      sik=['<code>SyntaxError</code>', '<code>NameError</code>', '<code>ValueError</code>', '<code>TypeError</code>'], dogru=2,
-     neden='<code>int</code> dizgi alabilir, yani tür uygundur; ancak bu metin bir sayı göstermez. Türü doğru, değeri uygun olmayan durumda <code>ValueError</code> oluşur.'),
+     neden='<code>int</code> dizgi alabilir, yani tip uygundur; ancak bu metin rakamlarla yazılmış bir sayı değildir. Tipi doğru, değeri uygun olmayan durumda <code>ValueError</code> oluşur.'),
 dict(tur='kod', konu=H, ad='Hata İletisini Okumak', soru='<p class="dsq-q">Aşağıdaki program neden hata verir? Hata oluşmadan önce ekrana ne yazılır?</p>[[py hata]]\nad = "Deniz"\nprint("Merhaba", ad)\nprint("Yaş: " + 20)\n[[/py]]',
      cevap='<p>Önce <code>Merhaba Deniz</code> yazılır. Üçüncü satırda dizgi ile tam sayı <code>+</code> ile birleştirilemediği için <code>TypeError</code> oluşur. <code>print("Yaş:", 20)</code> yazılması yeterlidir.</p>'),
 dict(tur='klasik', konu=H, ad='Mantık Hatası', yan=True, soru='<p class="dsq-q">Program 150 dakikayı saat ve dakika olarak yazmalıdır. Çalışır, ama sonuç yanlıştır. Hata nerededir?</p>[[py]]\ntoplam = 150\nsaat = toplam // 60\ndakika = toplam - 60\nprint(saat, "saat", dakika, "dakika")\n[[/py]]',

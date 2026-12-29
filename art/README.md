@@ -7,7 +7,7 @@ Dosya yolu ve adlandırma kuralları `game/` ve `apps/` ile aynıdır (`game/REA
 
 | Yer | Vitrin | Nasıl çizilir |
 |---|---|---|
-| `*.html` (bu klasör) | `/art/` (`_pages/art.md`) | Her sahnenin kendi yazılımsal çizicisi; 320×180 tampon (`cold-store`, `dry-ageing`, `punched-cards`, `hard-disk`: 480×270), sabit palet (28–63 renk), çıktı büyütülürken pikseller keskin kalır. 3B kitaplık, resim ya da video yok. |
+| `*.html` (bu klasör) | `/art/` (`_pages/art.md`) | Her sahnenin kendi yazılımsal çizicisi; 320×180 tampon (`cold-store`, `dry-ageing`, `punched-cards`, `hard-disk`, `hagi`: 480×270), sabit palet (28–63 renk), çıktı büyütülürken pikseller keskin kalır. 3B kitaplık, resim ya da video yok. |
 | `webgl/*.html` | `/art/webgl/` (`_pages/art-webgl.md`) | three.js (import map ile `cdn.jsdelivr.net`, sürüm 0.170.0), tam çözünürlük, fiziksel tabanlı malzemeler |
 
 İki dizide de ortak kurallar:
@@ -54,7 +54,7 @@ P / N ve parmakla kaydırma ile gezilir, adresteki `#ad` salonu tutar.
    three.js satırı tanımaz. `check_site.py` bunu denetler.
 5. **Kart görseli:**
    - Piksel: `images/art/<ad>.png`, 960×540; 320×180 kare 3 kat en yakın komşu ile büyütülür
-     (`cold-store`, `dry-ageing`, `punched-cards` ve `hard-disk` 480×270'tir, kartları 2 kat büyütülür).
+     (`cold-store`, `dry-ageing`, `punched-cards`, `hard-disk` ve `hagi` 480×270'tir, kartları 2 kat büyütülür).
      PNG asıl dosyadır (sahne sayfasının `header.image`'ı ve paylaşım görseli). `/art/` kartı
      `images/art/<ad>.webp`'yi yükler; onu `python tools/make_art_webp.py` PNG'den kayıpsız WebP olarak
      üretir (yarı boyut, pikseller birebir aynı). Betik güncel dosyalara dokunmaz.

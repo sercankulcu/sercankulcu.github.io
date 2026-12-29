@@ -134,7 +134,7 @@ print(f"{' SON ':*^25}")
   <li>Süslü ayraç içinde iki noktadan sonra <strong>biçim</strong> yazılır: <code>{değer:biçim}</code></li>
   <li>Sayı en az genişliği, <code>&lt;</code> sola, <code>&gt;</code> sağa, <code>^</code> ortaya hizalamayı belirtir.</li>
   <li>Hizalama işaretinden önceki karakter boşluğu doldurur: <code>*^25</code></li>
-  <li>Biçim yazılmazsa metinler sola, sayılar sağa hizalanır.</li>
+  <li>Hizalama işareti yazılmazsa metinler sola, sayılar sağa hizalanır.</li>
 </ul>'''),
 ('Biçimleme', 'Sayı Biçimleri', '', '''
 <table class="ds-deck__table">
@@ -490,7 +490,7 @@ print(kucuk("İzmir") == kucuk("izmir"))
 [[/py]]
 <p>Diğer Türkçe harflerde (<code>ç</code>, <code>ğ</code>, <code>ö</code>, <code>ş</code>, <code>ü</code>) hazır metotlar doğru sonuç verir. Yazılan fonksiyonlar yalnız Türkçe metin içindir. İngilizce bir metinde <code>kucuk("INPUT")</code> sonucu <code>ınput</code> olur; dosya uzantısı ve komut adı gibi metinlerde <code>lower</code> kullanılmalıdır.</p>
 <h3>Alfabeye göre sıralama</h3>
-<p>Kod noktaları Türk alfabesinin sırasını izlemez. <code>ç</code>, <code>ğ</code>, <code>ı</code>, <code>ö</code>, <code>ş</code> ve <code>ü</code> harflerinin numaraları <code>z</code> harfininkinden büyüktür. <code>sorted</code> fonksiyonu verilen listeyi sıralar ve bu yüzden <code>çorum</code> sözcüğünü <code>van</code> sözcüğünden sonraya koyar. <code>key</code> adlı argümana bir fonksiyon verildiğinde ise kelimeler, bu fonksiyonun döndürdüğü değerlere göre karşılaştırılır:</p>
+<p>Kod noktaları Türk alfabesinin sırasını izlemez. <code>ç</code>, <code>ğ</code>, <code>ı</code>, <code>ö</code>, <code>ş</code> ve <code>ü</code> harflerinin numaraları <code>z</code> harfininkinden büyüktür. <code>sorted</code> fonksiyonu verilen listeyi sıralar ve bu yüzden <code>çorum</code> sözcüğünü <code>van</code> sözcüğünden sonraya koyar. Bölüm 5'te <code>min</code> ile kullanılan <code>key</code> argümanı burada da geçerlidir. Bir fonksiyon verildiğinde kelimeler, bu fonksiyonun döndürdüğü değerlere göre karşılaştırılır:</p>
 [[py]]
 ALFABE = "abcçdefgğhıijklmnoöprsştuüvyz"
 

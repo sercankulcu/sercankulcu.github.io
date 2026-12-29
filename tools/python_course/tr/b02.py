@@ -180,7 +180,7 @@ print(abs(toplam - 0.3) < 0.000001)
 print(round(2.5), round(3.5))
 [[/py]]
 <ul style="margin-top:12px">
-  <li><code>round(x, n)</code> sayıyı <code>n</code> basamağa yuvarlar. <code>n</code> yazılmazsa sonuç tam sayıdır.</li>
+  <li><code>round(x, n)</code> sayıyı noktadan sonra <code>n</code> basamağa yuvarlar. <code>n</code> yazılmazsa sonuç tam sayıdır.</li>
   <li>İki ondalıklı sayı <code>==</code> ile değil, aralarındaki farkın küçüklüğüyle karşılaştırılır. <code>abs</code> mutlak değeri verir.</li>
   <li>Tam ortadaki değer en yakın <strong>çift</strong> sayıya yuvarlanır.</li>
   <li>Para hesabı kuruş cinsinden tam sayıyla yapılırsa hata birikmez.</li>
@@ -289,7 +289,7 @@ print(int("5"))
 <p>Python ilk satıra izin verir; hata, fonksiyon gerektiğinde ortaya çıkar. <code>input</code>, <code>sum</code>, <code>max</code> ve <code>str</code> adlarında da aynı sorun yaşanır.</p></div>
 '''),
 ('Temel tipler', '''
-<p>Her değerin bir <strong>tipi</strong> vardır. Tip, değerin ne tür bilgi olduğunu ve onunla hangi işlemlerin yapılabileceğini belirler. Bir değerin tipi <code>type</code> fonksiyonuyla öğrenilir:</p>
+<p>Her değerin bir <strong>tipi</strong> vardır. Tip, değerin nasıl bir bilgi olduğunu ve onunla hangi işlemlerin yapılabileceğini belirler. Bir değerin tipi <code>type</code> fonksiyonuyla öğrenilir:</p>
 [[py]]
 print(type(42))
 print(type(2.0))
@@ -330,7 +330,7 @@ print(type(cevap))
 cevap = "yedi"
 print(type(cevap))
 [[/py]]
-<p>Dil buna izin verse de bir adın program boyunca aynı tür bilgiyi göstermesi, kodun izlenmesini kolaylaştırır.</p>
+<p>Dil buna izin verse de bir adın program boyunca aynı tipte değerleri göstermesi, kodun izlenmesini kolaylaştırır.</p>
 '''),
 ('İşleçler ve öncelik', '''
 <h3>Aritmetik işleçler</h3>

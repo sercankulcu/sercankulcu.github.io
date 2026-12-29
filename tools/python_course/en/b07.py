@@ -104,8 +104,9 @@ def double_all(numbers):            # changes the list it is given
         numbers[i] *= 2
 
 def doubled(numbers):               # returns a new list
-    return [n * 2 for n in numbers]
-
+    result = numbers.copy()
+    double_all(result)
+    return result
 data = [10, 20]
 print(doubled(data), data)
 double_all(data)
@@ -268,7 +269,7 @@ NOT = [
 ('Creating and reading lists', '''
 <h3>Items in order</h3>
 <div class="nt-box nt-box--tanim"><span class="nt-box__title">Definition 7.1</span>
-<p>A <strong>list</strong> is a value that holds other values in a fixed order and can be changed later. The values inside it are its <strong>items</strong>.</p></div>
+<p>A <strong>list</strong> is a value that holds other values in order and can be changed later. The values inside it are its <strong>items</strong>.</p></div>
 <p>To make a list, put the items between square brackets and separate them with commas. You already know how to read it, because everything works as it did with strings. Counting starts at 0, negative indexes count from the end, and a slice stops before its second number.</p>
 [[py]]
 temps = [14, 17, 11, 20]
@@ -278,6 +279,15 @@ print(temps[1:3])
 print(17 in temps, 30 in temps)
 [[/py]]
 <p>An index gives you one item, but a slice always gives you a list. So <code>temps[1:2]</code> is not the number 17; it is a list with 17 in it. And if you ask for an index that does not exist, you get the <code>IndexError</code> you met in Chapter 6.</p>
+<p>If you leave out the first number of a slice, it starts at the beginning; if you leave out the second, it runs to the end. A third number sets the step, and a step of <code>-1</code> goes backwards. Slices are also more forgiving than indexes. When one reaches past the end, you simply get the items that exist:</p>
+[[py]]
+temps = [14, 17, 11, 20]
+print(temps[:2], temps[-2:])
+print(temps[::2], temps[::-1])
+print(temps[2:10])
+print(temps)
+[[/py]]
+<p>The last line shows that slicing has not changed <code>temps</code>. Each slice was a new list.</p>
 <p>An empty pair of brackets, <code>[]</code>, is a list with nothing in it. The function <code>list</code> builds a list from other things that you can loop over:</p>
 [[py]]
 print(list("cat"))
@@ -439,7 +449,7 @@ animals = ["elephant", "bear", "cat", "wolf"]
 print(sorted(animals, key=len))
 print(sorted(animals, key=last_letter))
 [[/py]]
-<p>There are no parentheses after <code>len</code> or <code>last_letter</code>. We are not calling the function here; we hand it over, and <code>sorted</code> does the calling. If two items have the same key, they stay in the order they had before. That is why <code>bear</code> comes before <code>wolf</code> in the first result, and <code>elephant</code> before <code>cat</code> in the second.</p>
+<p>There are no parentheses after <code>len</code> or <code>last_letter</code>. We are not calling the function here; we hand it over, and <code>sorted</code> does the calling. If two items have the same key, they stay in the order they had before. That is why <code>bear</code> comes before <code>wolf</code> in the first result, and <code>elephant</code> before <code>cat</code> in the second. For a rule as short as <code>last_letter</code> you can also use a <code>lambda</code> from Chapter 5: <code>sorted(animals, key=lambda w: w[-1])</code>.</p>
 <h3>Smallest, largest, total</h3>
 <p>For lists of numbers you rarely need a loop to find the usual figures:</p>
 [[py]]
@@ -448,7 +458,7 @@ print(min(prices), max(prices), sum(prices) / len(prices))
 print(prices.index(12.0), prices.count(12.0))
 print("Cheapest: number", prices.index(min(prices)) + 1)
 [[/py]]
-<p><code>index</code> finds the first place where a value occurs. We add 1 in the last line because people count from one. Be careful with empty lists: <code>min</code> and <code>max</code> give an error, and the average would mean dividing by zero. If a list may be empty, check its length first.</p>
+<p><code>index</code> finds the first place where a value occurs. We add 1 in the last line because people count from one. Be careful with empty lists: <code>min</code> and <code>max</code> give an error, and the average would mean dividing by zero. If a list may be empty, check first. An empty list counts as false, so <code>if prices:</code> is all you need.</p>
 '''),
 ('List comprehensions', '''
 <p>Making a new list out of an old one is such a common job that Python has a short way to write it, the <strong>list comprehension</strong>. Inside square brackets you first say what each new item should be, and then write the loop:</p>

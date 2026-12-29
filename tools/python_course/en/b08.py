@@ -221,7 +221,7 @@ for name, total in totals.items():
 [[/py]]
 <ul style="margin-top:12px">
   <li>The list has one entry for each payment; the dictionary has one for each person.</li>
-  <li>A plus sign means that this person gets money back.</li>
+  <li>The <code>+</code> in the format shows the sign of every number. Plus means that this person gets money back.</li>
 </ul>'''),
 ('Summary', 'Summary', '', '''
 <ul>
@@ -454,7 +454,9 @@ seen = set(rolls)
 print(len(rolls), len(seen))
 print(sorted(seen))
 print(sorted(set("banana")))
+print(sorted({len(w) for w in ["tea", "jam", "milk"]}))
 [[/py]]
+<p>The last line contains a <strong>set comprehension</strong>. It looks like a dictionary comprehension, but there is a single expression where the dictionary version has a pair with a colon.</p>
 <p>Do not rely on the order in which a set is printed. For a set of strings it can even be different each time you run the same program. When order matters, use <code>sorted</code>, which gives you a list. And because nothing in a set is “first”, there is no <code>seen[0]</code>.</p>
 <h3>Adding, removing and testing</h3>
 [[py]]

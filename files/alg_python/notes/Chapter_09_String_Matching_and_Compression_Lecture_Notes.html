@@ -1076,7 +1076,7 @@ print(rabin_karp(<span class="st">"abracadabra"</span>, <span class="st">"cad"</
 
 <ul>
   <li><strong>First loop:</strong> computes <code>h = B<sup>m−1</sup> mod Q</code>, the weight of the outgoing character.</li>
-  <li><strong>Second loop:</strong> computes <code>ph</code> (the hash of the pattern) and <code>th</code> (the hash of the first window) by Horner's method, multiplying the previous value by <code>B</code> and adding the new character at each step. This loop takes <span class="m">O(m)</span>.</li>
+  <li><strong>Second loop:</strong> computes <code>ph</code> (the hash of the pattern) and <code>th</code> (the hash of the first window) by Horner's method, multiplying the previous value by <code>B</code> and adding the new character at each step. This loop takes <span class="m">O(m)</span>. It assumes <span class="m">m ≤ n</span>; if the pattern may be longer than the text, check for that first, because <code>t[i]</code> would raise an <code>IndexError</code>.</li>
   <li><strong>Main loop:</strong> for each shift the hashes are compared first, and because of <code>and</code>, the slice is taken and compared only when they are equal. If there is no match and the end of the text has not been reached, <code>th</code> is updated with the rolling formula.</li>
   <li><strong>The remainder:</strong> the expression <code>th - ord(t[s]) * h</code> is often negative, but <code>% Q</code> always gives a value between 0 and <code>Q - 1</code>, so no correction is needed.</li>
 </ul>
@@ -1202,7 +1202,7 @@ print(rk_multi(<span class="st">"abracadabra"</span>, [<span class="st">"cad"</s
   <li><strong>Brute force for short patterns and short texts.</strong> It needs no preprocessing and no extra memory, and its code is short. For patterns of a few characters, the setup cost of the other methods can outweigh what they gain.</li>
 </ul>
 
-<p>In everyday Python code the search is done by the built-in <code>t.find(p)</code> or <code>p in t</code>. In CPython these use a mix of Boyer-Moore and Horspool on ordinary inputs and switch to the linear-time Two-Way algorithm on long texts and patterns.</p>
+<p>In everyday Python code the search is done by the built-in <code>t.find(p)</code> or <code>p in t</code>. In CPython these use a mix of Boyer-Moore and Horspool on ordinary inputs and switch to the linear-time Two-Way algorithm on long texts and patterns. The method <code>t.count(p)</code> counts only occurrences that do not overlap: <code>"aaaa".count("aa")</code> is 2, although the pattern occurs at three positions. To find overlapping occurrences too, call <code>t.find(p, s + 1)</code> again after each match at position <code>s</code>, or use a KMP search that returns all matches.</p>
 
 <h2 class="nt-pb" id="s7"><span class="nt-num">9.7</span>String compression</h2>
 
@@ -1218,7 +1218,7 @@ print(rk_multi(<span class="st">"abracadabra"</span>, [<span class="st">"cad"</s
 
 <p>Lossy compression is used in JPEG images and MP3 audio, where throwing away color transitions in a photograph that the eye cannot notice saves a great deal. It is unsuitable for text, however. Changing a single character in a program breaks it, and changing a single digit in a contract changes its meaning. That is why text, programs, and PNG and GIF images are compressed losslessly. Both methods in this chapter, RLE and LZW, are lossless.</p>
 
-<p>As an example of using the ratio, if a text of 15 characters shrinks to 8 characters, the ratio is <span class="m">8/15 ≈ 0.53</span>, so the data has been roughly halved. Some sources give the ratio the other way round (original / compressed) or as a percentage saving; these notes use the definition from the slides.</p>
+<p>As an example of using the ratio, if a text of 15 characters shrinks to 8 characters, the ratio is <span class="m">8/15 ≈ 0.53</span>, so the data has been roughly halved. Some sources give the ratio the other way round (original / compressed) or as a percentage saving; these notes always use compressed / original.</p>
 
 <h3 id="s7-2"><span class="nt-num">9.7.2</span>No method shrinks every input</h3>
 
@@ -1324,6 +1324,16 @@ print(rle_decode(<span class="st">"5A3B4C3D"</span>))</code></pre><div class="py
 AAAAABBBCCCCDDD</pre></div></div>
 
 <p>In the code, <code>num</code> is the number formed by the digits read so far. Each new digit multiplies the old value by 10 and adds the digit, just as in decimal notation: for "12", first 1, then <span class="m">1 · 10 + 2 = 12</span>. When a letter arrives, it is written <code>num</code> times (<code>c * num</code> repeats a string) and <code>num</code> is reset. The call <code>rle_decode("12A3B1C")</code> produces twelve A's, three B's and one C, and <code>rle_decode("5A3B4C3D")</code> gives back the original text. The time is linear in the length of the output.</p>
+
+<p>The standard library can find the runs for us. <code>itertools.groupby</code> groups equal neighboring items, so the compression function fits in one expression. It still takes <span class="m">O(n)</span> time:</p>
+
+<div class="py-kod" id="kod-groupby"><pre class="nt-code"><code><span class="kw">from</span> itertools <span class="kw">import</span> groupby
+
+s = <span class="st">"AAAAABBBCCCCDDD"</span>
+runs = [(len(list(g)), c) <span class="kw">for</span> c, g <span class="kw">in</span> groupby(s)]
+print(runs)
+print(<span class="st">""</span>.join(<span class="st">f"{k}{c}"</span> <span class="kw">for</span> k, c <span class="kw">in</span> runs))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>[(5, 'A'), (3, 'B'), (4, 'C'), (3, 'D')]
+5A3B4C3D</pre></div></div>
 
 <p>The method has a limitation: if the text itself contains digits, the counts and the characters get mixed up. Twelve copies of the character "3" would be written "123", leaving the question "123 of what?" unanswerable. Byte-level RLE solves this by storing the counts in separate bytes.</p>
 
@@ -1704,6 +1714,8 @@ print(*lz78(<span class="st">"aabaacababacb"</span>))</code></pre><div class="py
 </div>
 
 <p>Both methods are lossless and run in linear time, although for LZW this requires storing the dictionary as a trie or as a table keyed by (code, character) rather than building the string <code>w + c</code> at every step. The structure of the data decides which to use. On images with long uniform areas, RLE stands out for its simplicity. In natural-language text or programs there are few consecutive repeats but plenty of repeated words and patterns, and there LZW is far more effective. The pigeonhole principle guarantees that both will enlarge some inputs: "abababab" for RLE and short random data for LZW are examples.</p>
+
+<p>Real programs do not write their own compressor. Python's <code>zlib</code> module provides DEFLATE, the method used in ZIP, gzip and PNG files. DEFLATE combines LZ77, a relative of LZW that points back to earlier text instead of keeping a numbered dictionary, with Huffman coding. <code>zlib.compress(data)</code> takes bytes rather than a string, and <code>zlib.decompress</code> gives the same bytes back. When the 12 characters <code>"abracadabra "</code> are repeated 1000 times, the 12,000 bytes shrink to about 60.</p>
 
 <h2 class="nt-pb" id="s10"><span class="nt-num">9.10</span>Common mistakes</h2>
 

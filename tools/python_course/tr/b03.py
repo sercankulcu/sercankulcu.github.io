@@ -155,6 +155,24 @@ print("z" not in "elma")
   <li><code>or</code>, sol taraf doğruysa sağa bakmaz. Bu davranışa <strong>kısa devre</strong> denir.</li>
   <li><code>in</code>, bir metnin başka bir metnin içinde geçip geçmediğini sorar.</li>
 </ul>'''),
+('Mantıksal işleçler', 'Değeri Koşul Olarak Kullanmak', '', '''
+[[py]]
+ad = ""
+if ad:
+    print("Merhaba", ad)
+else:
+    print("Ad girilmedi")
+
+kalan = 17 % 5
+if kalan:
+    print("Tam bölünmez, kalan:", kalan)
+[[/py]]
+<ul style="margin-top:12px">
+  <li>Koşul bir <code>bool</code> değilse Python onu kendiliğinden <code>bool</code> değerine çevirir.</li>
+  <li><code>0</code>, <code>0.0</code>, <code>""</code> ve <code>None</code> yanlış; öteki sayılar ve dizgiler doğru sayılır.</li>
+  <li><code>if ad:</code> adın boş olmadığını, <code>if not ad:</code> boş olduğunu denetler.</li>
+  <li>Klavyeden okunan <code>"0"</code> bir dizgidir ve doğru sayılır.</li>
+</ul>'''),
 ('Mantıksal işleçler', 'or ile Yapılan Hata', '', '''
 <div class="py-cols">
 <div><h3>Yanlış</h3>
@@ -246,7 +264,7 @@ match bakiye:
   <li>Satıra <code>if</code> eklenirse blok ancak bu koşul da doğruysa seçilir.</li>
   <li>Belirli değerler arasından seçim için <code>match</code>, aralıklar için <code>if</code> ve <code>elif</code> daha uygundur.</li>
 </ul>'''),
-('Uygulama', 'Bölümün Uygulaması: Otopark Ücreti', '', '''
+('elif', 'Bölümün Uygulaması: Otopark Ücreti', '', '''
 [[py girdi="3.5|e"]]
 saat = float(input("Saat: "))
 abone = input("Abone mi? (e/h): ")
@@ -267,6 +285,7 @@ print(f"Ücret: {ucret:.2f} TL")
   <li><code>if</code> bloğu koşul doğruysa, <code>else</code> bloğu yanlışsa çalışır.</li>
   <li><code>if</code>, <code>elif</code>, <code>else</code> zincirinde yalnız ilk doğru koşulun bloğu çalışır; sıra sonucu etkiler.</li>
   <li><code>and</code> iki koşulun da, <code>or</code> en az birinin doğru olmasını ister; <code>not</code> sonucu ters çevirir.</li>
+  <li>Koşulda sıfır, boş dizgi ve <code>None</code> yanlış; öteki sayılar ve dizgiler doğru sayılır.</li>
   <li>Girinti, bir satırın hangi bloğa ait olduğunu belirler.</li>
   <li><code>match</code>, bir değeri belirli seçeneklerle karşılaştırır; <code>case _</code> geri kalan her şeye uyar.</li>
 </ul>'''),
@@ -440,7 +459,15 @@ if yasli and dusuk_gelir:
 [[/py]]
 <p>Bu adlar zaten <code>True</code> ya da <code>False</code> değerini taşır. <code>if yasli == True:</code> yazmaya gerek yoktur, <code>if yasli:</code> yeterlidir.</p>
 <h3>Koşul yerine değer</h3>
-<p>Koşul bir <code>bool</code> olmak zorunda değildir. Bölüm 2'deki dönüşüm kuralı burada kendiliğinden uygulanır: sıfır, boş dizgi ve <code>None</code> yanlış, bunların dışındaki sayılar ve dizgiler doğru sayılır. <code>if ad:</code> yazımı, adın boş olup olmadığını denetlemenin yaygın yoludur.</p>
+<p>Koşul bir <code>bool</code> olmak zorunda değildir. Bölüm 2'deki dönüşüm kuralı burada kendiliğinden uygulanır: sıfır, boş dizgi ve <code>None</code> yanlış, bunların dışındaki sayılar ve dizgiler doğru sayılır. <code>if ad:</code> yazımı, adın boş olup olmadığını denetlemenin yaygın yoludur; <code>if not ad:</code> ise adın boş olduğu durumu yakalar.</p>
+[[py]]
+adet = "0"    # input ile gelen metin
+if adet:
+    print("Bir yanıt yazılmış")
+if not int(adet):
+    print("Yazılan sayı sıfır")
+[[/py]]
+<p>Dizgi olarak <code>"0"</code> boş değildir, bu yüzden ilk koşul doğrudur. Sayıya çevrilince elde edilen 0 ise yanlış sayılır, <code>not</code> bunu doğruya çevirir. Sıfırın sorulduğu yerde <code>int(adet) == 0</code> yazmak amacı daha açık gösterir.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
 <p>Karşılaştırmanın sol tarafını <code>or</code> işlecinden sonra yinelememek:</p>
 [[py]]
@@ -471,7 +498,7 @@ print(f"İndirim: %{indirim}")
 <p>4'e bölünen yıllar artık yıldır. 100'e bölünenler bu kuralın dışında kalır, 400'e bölünenler ise yine artık yıldır. Kural tek bir koşulda toplanabilir:</p>
 [[py girdi="1900"]]
 yil = int(input("Yıl: "))
-if yil % 4 == 0 and yil % 100 != 0 or yil % 400 == 0:
+if (yil % 4 == 0 and yil % 100 != 0) or yil % 400 == 0:
     print(yil, "artık yıldır, şubat 29 gün çeker.")
 else:
     print(yil, "artık yıl değildir.")
@@ -555,6 +582,7 @@ else:
 <li><code>if</code> bloğu koşul doğruysa, <code>else</code> bloğu yanlışsa çalışır. Bloğun sınırlarını girinti belirler.</li>
 <li><code>elif</code> zincirinde koşullar sırayla denenir ve yalnız ilk doğru olanın bloğu çalışır.</li>
 <li><code>and</code> iki koşulu da, <code>or</code> en az birini ister; <code>not</code> sonucu ters çevirir. Sonuç sol taraftan belliyse sağ taraf hesaplanmaz.</li>
+<li>Bir değer tek başına koşul olabilir: sıfır, boş dizgi ve <code>None</code> yanlış, öteki sayılar ve dizgiler doğru sayılır.</li>
 <li><code>x == 1 or 2</code> yazımı iki karşılaştırma yapmaz; ikinci karşılaştırma da tam yazılır.</li>
 <li>İç içe koşullar birbirine bağlı kararlar içindir; bazıları <code>and</code> ile sadeleşir.</li>
 <li>Koşullu ifade iki değerden birini seçer: <code>a if koşul else b</code>.</li>
@@ -567,7 +595,7 @@ DENE = [
  '<p><code>üç</code> ve <code>beş</code> alt alta yazılır. İki <code>if</code> birbirinden bağımsızdır, ikisi de denenir. <code>elif</code> ikinci <code>if</code> deyimine bağlıdır; onun koşulu doğru çıktığı için atlanır.</p>'),
 ('<p>Girilen üç sayının en büyüğünü yalnız <code>if</code> kullanarak bulan program nasıl yazılır?</p>',
  '[[py girdi="8|21|13"]]\na = int(input("a: "))\nb = int(input("b: "))\nc = int(input("c: "))\nen_buyuk = a\nif b > en_buyuk:\n    en_buyuk = b\nif c > en_buyuk:\n    en_buyuk = c\nprint("En büyük:", en_buyuk)\n[[/py]]<p>İlk sayı geçici olarak en büyük kabul edilir, daha büyüğü görüldükçe değer güncellenir. Aynı düşünce Bölüm 4\'te döngülerle çok sayıda değere uygulanır.</p>'),
-('<p><code>not (yas &gt;= 18 and kayitli)</code> koşulu <code>not</code> kullanılmadan ya da yalnız tek bir adın önünde kullanılarak nasıl yazılır?</p>',
+('<p><code>not (yas &gt;= 18 and kayitli)</code> koşulu, parantezin önünde <code>not</code> bulunmadan nasıl yazılır?</p>',
  '<p><code>yas &lt; 18 or not kayitli</code>. Tersi alınırken her parça ters çevrilir, <code>and</code> yerine <code>or</code> gelir.</p>'),
 ('<p>Vücut sıcaklığı 35.5 ile 37.5 arasındaysa (sınırlar dahil) <code>normal</code>, altındaysa <code>düşük</code>, üstündeyse <code>yüksek</code> yazan program nasıl olur?</p>',
  '[[py girdi="38.2"]]\nderece = float(input("Derece: "))\nif derece < 35.5:\n    print("düşük")\nelif derece <= 37.5:\n    print("normal")\nelse:\n    print("yüksek")\n[[/py]]<p>İkinci koşula gelindiğinde derecenin 35.5\'ten küçük olmadığı bilindiği için yalnız üst sınıra bakılır.</p>'),
@@ -596,8 +624,10 @@ dict(tur='klasik', konu=E, ad='Hiç Yazılmayan İleti', yan=True, soru='<p clas
 dict(tur='mc', konu=L, ad='Öncelik', soru='<p class="dsq-q"><code>True or False and False</code> ifadesinin sonucu nedir?</p>',
      sik=['<code>False</code>', '<code>None</code>', '<code>SyntaxError</code>', '<code>True</code>'], dogru=3,
      neden='<code>and</code>, <code>or</code> işlecinden önce uygulanır: <code>True or (False and False)</code>. Sol taraf doğru olduğu için sonuç <code>True</code>\'dur.'),
-dict(tur='kod', konu=L, ad='Kısa Devre', soru='<p class="dsq-q">Birinci koşul hata vermez, yer değiştirmiş hâli verir. Neden?</p>[[py]]\nkisi = 0\nif kisi > 0 and 100 / kisi > 10:\n    print("Kişi başına 10\'dan çok")\nelse:\n    print("Hesap yapılmadı ya da pay küçük")\n[[/py]]',
+dict(tur='kod', konu=L, ad='Kısa Devre', soru='<p class="dsq-q">Aşağıdaki program hatasız çalışır. <code>and</code> işlecinin iki yanı yer değiştirirse hata oluşur. Neden?</p>[[py]]\nkisi = 0\nif kisi > 0 and 100 / kisi > 10:\n    print("Kişi başına 10\'dan çok")\nelse:\n    print("Hesap yapılmadı ya da pay küçük")\n[[/py]]',
      cevap='<p><code>kisi &gt; 0</code> yanlış olduğunda <code>and</code> sağ tarafı hesaplamaz, bölme yapılmaz. <code>100 / kisi &gt; 10 and kisi &gt; 0</code> yazımında ise bölme önce gelir ve <code>ZeroDivisionError</code> oluşur.</p>'),
+dict(tur='kod', konu=L, ad='Boş ve Dolu Değerler', yan=True, soru='<p class="dsq-q">Programın çıktısı nedir?</p>[[py yalniz]]\nad = ""\npuan = 0\nif ad or puan:\n    print("Bilgi var")\nelse:\n    print("Bilgi yok")\nif "0":\n    print("Dolu")\n[[/py]]',
+     cevap='<pre>Bilgi yok\nDolu</pre><ul><li>Boş dizgi ve sıfır yanlış sayılır; <code>or</code> işlecinin iki yanı da yanlıştır.</li><li><code>"0"</code> bir karakter içeren dizgidir, bu yüzden doğru sayılır.</li></ul>'),
 dict(tur='mc', konu=L, ad='Doğru Koşul', soru='<p class="dsq-q"><code>renk</code> değişkeni <code>"mavi"</code> ya da <code>"yeşil"</code> ise doğru olan koşul hangisidir?</p>',
      sik=['<code>renk == "mavi" or "yeşil"</code>', '<code>renk == ("mavi" and "yeşil")</code>', '<code>renk == "mavi" or renk == "yeşil"</code>', '<code>renk == "mavi" and renk == "yeşil"</code>'], dogru=2,
      neden='Karşılaştırma iki yanda da tam yazılmalıdır. İlk seçenek her renkte doğru sayılır, son seçenek hiçbir renkte sağlanamaz.'),

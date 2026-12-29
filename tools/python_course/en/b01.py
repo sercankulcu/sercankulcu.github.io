@@ -8,7 +8,7 @@ KONULAR = ['Programs and languages', 'History of Python', 'Setting up', 'First p
 SUNUM = [
 ('Introduction', 'Learning Outcomes', '', '''
 <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
-  <div class="ds-deck__card"><strong>Concepts</strong><p>Explain what a program, a programming language and an interpreter are.</p></div>
+  <div class="ds-deck__card"><strong>Concepts</strong><p>Explain what a program, an algorithm, a programming language and an interpreter are.</p></div>
   <div class="ds-deck__card"><strong>Working environment</strong><p>Write, save and run a Python program.</p></div>
   <div class="ds-deck__card"><strong>Input and output</strong><p>Show results with <code>print</code> and read from the keyboard with <code>input</code>.</p></div>
   <div class="ds-deck__card"><strong>Errors</strong><p>Read an error message and tell what kind of error it reports.</p></div>
@@ -47,7 +47,7 @@ print(area)
 <ul>
   <li>The interpreter most people use is <strong>CPython</strong>, which is written in C.</li>
   <li>CPython first turns the source code into <strong>bytecode</strong>. You do not have to ask for this step.</li>
-  <li>The <strong>Python virtual machine</strong> then executes the bytecode.</li>
+  <li>Bytecode is not machine code. The <strong>Python virtual machine</strong> carries it out step by step.</li>
   <li>The same <code>.py</code> file runs on Windows, macOS and Linux because each system has its own interpreter.</li>
 </ul>'''),
 ('History of Python', 'A Short History', '', '''
@@ -72,8 +72,8 @@ print(area)
 <div class="ds-deck__callout">Where it is used: data science, artificial intelligence, web servers, automation, scientific computing, teaching.</div>'''),
 ('Setting up', 'Installing Python', '', '''
 <ol>
-  <li>Download Python 3 from <strong>python.org</strong>.</li>
-  <li>On Windows, tick the option that adds Python to <strong>PATH</strong>, so that the command line can find it.</li>
+  <li>Get Python 3 from <strong>python.org</strong>. On Windows, use its <strong>Python install manager</strong>.</li>
+  <li>With an older Windows installer, tick the option that adds Python to <strong>PATH</strong>, so that the command line can find it.</li>
   <li>Check the version on the command line: <code>python --version</code></li>
   <li>On macOS and Linux the command is usually called <code>python3</code>.</li>
 </ol>
@@ -157,7 +157,7 @@ print("In 2030 you will turn", 2030 - year)
 [[/py]]
 <ul style="margin-top:12px">
   <li><code>input</code> shows the text in the parentheses and waits for an answer.</li>
-  <li>The answer is always a <strong>string</strong>.</li>
+  <li>The answer is always a <strong>string</strong>, and <code>"4" + "6"</code> is <code>"46"</code>, not 10.</li>
   <li>To calculate with it, convert it: <code>int()</code> for whole numbers, <code>float()</code> for decimals.</li>
 </ul>'''),
 ('Errors', 'Three Kinds of Error', '', '''
@@ -186,7 +186,7 @@ print("Cube:", nunber ** 3)
   <li><code>NameError</code> means Python does not know this name. Here a letter was typed wrongly, and Python even suggests the right one.</li>
   <li>The lines before the error did run, so their output is there.</li>
 </ul>'''),
-('Errors', 'Putting It Together: A Receipt', '', '''
+('Reading input', 'Putting It Together: A Receipt', '', '''
 [[py girdi="Notebook|3|4.25"]]
 item = input("Item: ")
 count = int(input("How many: "))
@@ -215,7 +215,7 @@ print("Total:", total)
 </ul>'''),
 ]
 
-GIRIS = 'This chapter is for people who have never written a program, so it assumes nothing. We begin with what a program is and what happens when Python runs one. Then we write a first program, print results and read answers from the keyboard. The last part shows how to read error messages, which you will meet from the first day. Every code box has a <strong>Run</strong> button that runs the program on this page, and an <strong>Edit</strong> button that lets you change it.'
+GIRIS = 'This chapter is for people who have never written a program, so it assumes nothing. We begin with what a program is and what happens when Python runs one. Then we write a first program, print results and read answers from the keyboard. The last part shows how to read error messages, which you will meet from the first day. The output of each program is printed below it. On the web page of these notes you can also run every program with the <strong>Run</strong> button and change it with <strong>Edit</strong>.'
 CIKTILAR = [
     ('Concepts', 'Explain what a program, an algorithm, a programming language and an interpreter are.'),
     ('Working environment', 'Write, save and run a Python program.'),
@@ -245,7 +245,7 @@ print(area)
 </ul>
 <p>Strictly speaking, this describes the tool and not the language: nothing stops someone from writing both a compiler and an interpreter for the same language.</p>
 <h3>What happens when Python runs your program</h3>
-<p>The Python you download from python.org is called <strong>CPython</strong>. It works in two stages. First it turns your source code into <strong>bytecode</strong>, a set of simple instructions that belong to Python and not to any processor. Then a part called the <strong>Python virtual machine</strong> carries out those instructions one after another.</p>
+<p>The Python you download from python.org is called <strong>CPython</strong>. It works in two stages. First it turns your source code into <strong>bytecode</strong>, a set of simple instructions that belong to Python and not to any processor. Then a part called the <strong>Python virtual machine</strong> carries out those instructions one after another. So there is a compiler inside Python, yet people still call it an interpreted language. The reason is that your program is not turned into machine code in advance; another program, the virtual machine, reads the bytecode and does the work.</p>
 <figure class="nt-fig">[[akis]]Source code / hello.py > Bytecode / compiling > Virtual machine / running > Output / screen[[/akis]]<figcaption>Figure 1.1: How a Python program runs.</figcaption></figure>
 <p>You never have to start these stages yourself; running the <code>.py</code> file is enough. There is a version of CPython for each operating system, which is why the same file works on Windows, macOS and Linux.</p>
 '''),
@@ -257,9 +257,9 @@ print(area)
 '''),
 ('Setting up', '''
 <h3>Installing Python</h3>
-<p>Python 3 is a free download from python.org. On Windows, look for the option that adds Python to <strong>PATH</strong> and tick it, because otherwise the command line may not find the <code>python</code> command. To check that everything worked, ask for the version:</p>
+<p>Python 3 is a free download from python.org. On Windows, the site recommends the <strong>Python install manager</strong>, a small tool that installs Python and sets up the <code>python</code> command. If you use one of the older installers, look for the option that adds Python to <strong>PATH</strong> and tick it, because otherwise the command line may not find Python. To check that everything worked, ask for the version:</p>
 <pre class="nt-code"><code>python --version</code></pre>
-<p>On macOS and Linux the command is usually <code>python3</code>. A program is plain text, so any text editor will do. IDLE comes with Python, while VS Code and PyCharm are larger tools with more help for programmers. You do not need any of them to try the examples here, since the code boxes run in your browser.</p>
+<p>On macOS and Linux the command is usually <code>python3</code>. A program is plain text, so any text editor will do. IDLE comes with Python, while VS Code and PyCharm are larger tools with more help for programmers. If you would rather not install anything yet, the web page of these notes runs all the examples in your browser.</p>
 <h3>The interactive shell</h3>
 <p>Type <code>python</code> on its own at the command line and the interactive shell opens. It shows <code>&gt;&gt;&gt;</code>, waits for a line, runs it and prints the result:</p>
 [[repl]]
@@ -347,7 +347,7 @@ print("One")
 <p>The first line did not run either. Python reads the whole file before it starts, and here it stopped at that stage.</p>
 '''),
 ('Reading input', '''
-<p>The function <code>input</code> prints the text you give it, then waits until the user types a line and presses Enter. What they typed comes back as a value, and you normally store it under a name. On this page the answers are taken from the <strong>Input</strong> box under the code, one line for each call to <code>input</code>.</p>
+<p>The function <code>input</code> prints the text you give it, then waits until the user types a line and presses Enter. What they typed comes back as a value, and you normally store it under a name. The output below shows what happens when the user types <code>Emma</code>. On the web page you can change the answers in the <strong>Input</strong> box under the code, which has one line for each call to <code>input</code>.</p>
 [[py girdi="Emma"]]
 name = input("Your name: ")
 print("Hello", name)

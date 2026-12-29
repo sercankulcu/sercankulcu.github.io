@@ -11,7 +11,7 @@ SUNUM = [
   <div class="ds-deck__card"><strong>Defining</strong><p>Write a function with <code>def</code> and follow what happens when it is called.</p></div>
   <div class="ds-deck__card"><strong>Passing data</strong><p>Take values in through parameters and give a result back with <code>return</code>.</p></div>
   <div class="ds-deck__card"><strong>Arguments</strong><p>Use default values and call functions with keyword arguments.</p></div>
-  <div class="ds-deck__card"><strong>Scope and design</strong><p>Tell local names from global ones, and split a problem into small functions.</p></div>
+  <div class="ds-deck__card"><strong>Scope and design</strong><p>Tell local names from global ones, split a problem into small functions, and track down mistakes.</p></div>
 </div>'''),
 ('Defining and calling', 'Why Write Functions?', '', '''
 <div class="py-cols">
@@ -221,7 +221,7 @@ print(f)  #: Only the main program is left on the stack.
 [[py]]
 def is_leap(year):
     """Return True if year is a leap year."""
-    return year % 4 == 0 and year % 100 != 0 or year % 400 == 0
+    return (year % 4 == 0 and year % 100 != 0) or year % 400 == 0
 
 print(is_leap.__doc__)
 assert is_leap(2028)
@@ -232,6 +232,31 @@ print("All good")
   <li>A string on the first line of the body is a <strong>docstring</strong>. <code>help</code> and most editors show it.</li>
   <li><code>assert</code> does nothing when its condition is true. When it is false, the program stops with an <code>AssertionError</code>.</li>
   <li>Small functions that return a value are easy to test like this.</li>
+</ul>'''),
+('Splitting a problem', 'Type Hints and lambda', '', '''
+[[py]]
+def distance(guess: int) -> int:
+    return abs(guess - 42)
+
+print(min(30, 47, 60, key=distance))
+print(min(30, 47, 60, key=lambda guess: abs(guess - 42)))
+[[/py]]
+<ul style="margin-top:12px">
+  <li><code>guess: int</code> says which type the parameter should have, and <code>-&gt; int</code> does the same for the result. Python does not check these <strong>type hints</strong>.</li>
+  <li>Without parentheses, <code>distance</code> is the function itself, and you can pass it to another function. Here <code>min</code> picks the number with the smallest distance.</li>
+  <li><code>lambda parameter: expression</code> makes a short function without a name. It returns the value of the expression.</li>
+</ul>'''),
+('Splitting a problem', 'Debugging: Reading a Traceback', '', '''
+[[py hata]]
+def with_tip(text):
+    return float(text) * 1.1
+
+print(with_tip("20 euros"))
+[[/py]]
+<ul style="margin-top:10px">
+  <li>Start at the <strong>last line</strong>. It names the error and gives the reason.</li>
+  <li>Going up, you see the line that failed and then the calls. Line 4 needs the repair.</li>
+  <li>No message? Look at the values with <code>print</code> or <code>breakpoint()</code>.</li>
 </ul>'''),
 ('Splitting a problem', 'Putting It Together: An Online Order', '', '''
 [[py]]
@@ -257,6 +282,7 @@ print_order("Emma", 12, 5)
   <li>A default value is used when the caller leaves the argument out.</li>
   <li>Names assigned in the body are local; global names can be read from inside.</li>
   <li>Small functions with one job each are easier to read, test and reuse.</li>
+  <li>Read a traceback from the bottom: first the error, then the line, then the calls that led to it.</li>
 </ul>'''),
 ('Summary', 'References', '', '''
 <ul>
@@ -266,12 +292,13 @@ print_order("Emma", 12, 5)
 </ul>'''),
 ]
 
-GIRIS = 'You have been using functions since Chapter 1: <code>print</code>, <code>input</code> and <code>int</code> are all functions that somebody else wrote. Now you will write your own. We first follow a call from beginning to end, then look at how values get into a function and how a result comes back. After that come default and keyword arguments, and the rules that decide where a name can be used. At the end we take a problem and split it into small functions.'
+GIRIS = 'You have been using functions since Chapter 1: <code>print</code>, <code>input</code> and <code>int</code> are all functions that somebody else wrote. Now you will write your own. We first follow a call from beginning to end, then look at how values get into a function and how a result comes back. After that come default and keyword arguments, and the rules that decide where a name can be used. You will also learn how to test a function and how to find a mistake in it. At the end we take a problem and split it into small functions.'
 CIKTILAR = [
     ('Defining', 'Write a function with <code>def</code> and follow the order in which a program runs when it is called.'),
     ('Passing data', 'Take values in through parameters and give back one or more results with <code>return</code>.'),
     ('Arguments', 'Choose sensible default values and use keyword arguments to make calls clear.'),
     ('Scope', 'Tell local names from global ones and explain where an <code>UnboundLocalError</code> comes from.'),
+    ('Debugging', 'Read a traceback, and use <code>print</code> and <code>breakpoint</code> to find out why an answer is wrong.'),
     ('Splitting a problem', 'Turn a program into functions that do one job each, with a docstring and a few tests.'),
 ]
 NOT = [
@@ -507,9 +534,42 @@ def frame(outer, inner):
 
 print(frame(6, 4))
 [[/py]]
-<p>You have already seen this stack: it is the <code>Traceback</code> in an error message. The main program is at the top, and the function where the error happened is at the bottom. We will need the call stack again in Chapter 12, where functions call themselves.</p>
+<p>You have already seen this stack: it is the <code>Traceback</code> in an error message. It is printed with the oldest call first, so the main program is at the top, and the function where the error happened is at the bottom. Section 5.8 shows how to read it. We will need the call stack again in Chapter 12, where functions call themselves.</p>
+'''),
+('Passing a function to a function', '''
+<h3>Functions are values too</h3>
+<p>We said that <code>def</code> creates a function and attaches a name to it. If you write that name without parentheses, you get the function itself and not its result. This means that you can hand one function to another, just like a number or a string:</p>
+[[py]]
+def double(n):
+    return n * 2
+
+def show(f):
+    for n in range(1, 6):
+        print(f(n), end=" ")
+    print()
+
+show(double)
+show(float)
+[[/py]]
+<p>Inside <code>show</code>, the name <code>f</code> refers to whatever function you passed in. Some built-in functions work in the same way. Give <code>min</code> or <code>max</code> a function through the argument <code>key</code>, and it calls that function on every value and compares the results. Suppose that three people guess a number and the answer is 42. Who was closest?</p>
+[[py]]
+def distance(guess):
+    return abs(guess - 42)
+
+print(min(30, 47, 60))
+print(min(30, 47, 60, key=distance))
+[[/py]]
+<p>The distances are 12, 5 and 18. The smallest is 5, so the answer is 47. Notice that you get the guess back and not its distance. In Chapters 6 and 7 you will use <code>key</code> again, to choose the order in which things are sorted.</p>
+<h3>Small functions with lambda</h3>
+<p>The function <code>distance</code> has a single line in its body, and we use it once. For such cases there is a shorter form. A <code>lambda</code> expression makes a function without a name. The parameters go before the colon, and the value of the expression after the colon is returned:</p>
+[[py]]
+print(min(30, 47, 60, key=lambda guess: abs(guess - 42)))
+print(max("ant", "crocodile", "horse", key=lambda word: len(word)))
+[[/py]]
+<p>We did not really need the second <code>lambda</code>, because <code>key=len</code> does the same job. A <code>lambda</code> can hold only a single expression. As soon as you need a second step, or want to use the function somewhere else, go back to <code>def</code> and give it a good name.</p>
 '''),
 ('Documenting and testing', '''
+<h3>Docstrings</h3>
 <p>If the first line of a body is a string, Python treats it as the <strong>docstring</strong> of the function. It says in a sentence or two what the function does and what it returns. A comment is only visible in the source code, while a docstring stays with the function, so <code>help</code> and your editor can show it. Docstrings are normally written between three double quotes, which lets the text run over several lines.</p>
 [[py]]
 def is_leap(year):
@@ -523,10 +583,11 @@ def is_leap(year):
 print(is_leap.__doc__)
 print(is_leap(2028), is_leap(2100))
 [[/py]]
+<h3>Testing with assert</h3>
 <p>How do you know that the function is right? Try it on values whose answers you know. With <code>assert</code> you can keep these checks in the program. If the condition is true, nothing happens. If it is false, the program stops with an <code>AssertionError</code>.</p>
 [[py]]
 def is_leap(year):
-    return year % 400 == 0 or year % 4 == 0 and year % 100 != 0
+    return year % 400 == 0 or (year % 4 == 0 and year % 100 != 0)
 
 assert is_leap(2028)
 assert is_leap(2000)
@@ -535,6 +596,55 @@ assert not is_leap(2027)
 print("All four checks passed")
 [[/py]]
 <p>The four years were not picked at random. There is one for each part of the rule: a normal leap year, a year divisible by 400, a century that is not a leap year, and an ordinary year. When you improve the function next month, run the same checks again.</p>
+<h3>Type hints</h3>
+<p>A docstring tells the reader what a function does. A <strong>type hint</strong> tells the reader what kind of values it works with. Write a colon and a type after a parameter, and an arrow and a type before the final colon:</p>
+[[py]]
+def add_tip(bill: float, percent: int = 10) -> float:
+    """Return the bill with a tip added."""
+    return bill * (100 + percent) / 100
+
+print(add_tip(40))
+print(add_tip(40, percent=15))
+[[/py]]
+<p>As the word says, these are only hints. Python does not check them, and a call with the wrong type is still accepted. They help the people who read your code, and a good editor uses them to underline suspicious calls. You do not need them in a ten-line program, but you will often see them in large ones.</p>
+'''),
+('Finding mistakes', '''
+<h3>Reading a traceback</h3>
+<p>Every programmer makes mistakes. Finding and repairing them is called <strong>debugging</strong>. If the program stopped with an error, Python has already told you a great deal. Here is an example with two levels:</p>
+[[py hata]]
+def with_tip(text):
+    return float(text) * 1.1
+
+print(with_tip("20 euros"))
+[[/py]]
+<p>Read it from the bottom. The last line gives the type of the error, <code>ValueError</code>, and the reason: the text <code>"20 euros"</code> cannot be turned into a number. The part above it shows where this happened, in line 2, inside <code>with_tip</code>. The part above that shows who called <code>with_tip</code>, namely line 4. The signs <code>~</code> and <code>^</code> point to the exact piece of the line.</p>
+<p>The line that fails is not always the line to repair. There is nothing wrong with the function here. The call gave it a text that is not a number, and line 4 is where you have to look.</p>
+<h3>Printing values on the way</h3>
+<p>A wrong answer is harder, because there is no message at all. The next function should count the divisors of a number. The divisors of 6 are 1, 2, 3 and 6, so we expect 4, but we get 3. A temporary <code>print</code> inside the loop shows why:</p>
+[[py]]
+def count_divisors(n):
+    count = 0
+    for d in range(1, n):
+        print("d:", d, "remainder:", n % d)   # temporary
+        if n % d == 0:
+            count += 1
+    return count
+
+print(count_divisors(6))
+[[/py]]
+<p>The loop stops at 5 and never tries 6 itself. The stop value has to be <code>n + 1</code>. When you have repaired it, delete the extra line and add a check such as <code>assert count_divisors(6) == 4</code>. If the same mistake ever comes back, you will know at once.</p>
+<h3>Stopping with breakpoint</h3>
+<p>If there are many values to look at, it is easier to stop the program and ask questions. At the line <code>breakpoint()</code> the program pauses and Python opens its debugger, <code>pdb</code>. Suppose you delete the temporary <code>print</code>, put this line just before <code>return count</code> and run the program from the command line. You will see something like this:</p>
+<pre class="nt-code"><code>&gt; program.py(6)count_divisors()
+-&gt; breakpoint()
+(Pdb) p count
+3
+(Pdb) p d
+5
+(Pdb) c
+3</code></pre>
+<p>You type what comes after <code>(Pdb)</code>. The command <code>p</code> prints the value of an expression, <code>n</code> runs the next line and stops again, <code>c</code> continues, and <code>q</code> quits. Most code editors offer the same thing with the mouse: click beside a line number to set a breakpoint, and the variables appear in a panel.</p>
+<p>Whichever tool you choose, work in the same order. Find the smallest example that goes wrong. Work out by hand what each value should be, and compare. Start looking at the first value that differs. Chapter 9 shows how a program can deal with errors by itself.</p>
 '''),
 ('Splitting a problem into functions', '''
 <p>A long program written in one piece is hard to read and harder to repair. It is better to look for the separate jobs in it and to give each job a function. A few habits help:</p>
@@ -566,7 +676,7 @@ print_order("Oliver", 12, 5, express=True)
 [[/py]]
 <p>When the shop raises its delivery price, there is one function to change. And because <code>delivery</code> prints nothing, you can test it with a line like <code>assert delivery(50) == 0</code>.</p></div>
 <div class="nt-box nt-box--ornek"><span class="nt-box__title">Example 5.2: The road to 1</span>
-<p>Take a whole number. If it is even, halve it; if it is odd, multiply it by 3 and add 1. Repeat until you reach 1. The rule for one step and the counting of steps are two different jobs:</p>
+<p>In Chapter 4 there was an exercise about the Collatz problem. Halve a number if it is even, multiply it by 3 and add 1 if it is odd, and repeat until you reach 1. That program did everything in one loop. But the rule for one step and the counting of steps are two different jobs:</p>
 [[py]]
 def next_number(n):
     """Return the number that follows n."""
@@ -585,7 +695,7 @@ def count_steps(n):
 for start in range(5, 10):
     print(start, "needs", count_steps(start), "steps")
 [[/py]]
-<p>With the rule out of the way, the loop in <code>count_steps</code> is easy to read. Nobody has been able to prove that every starting number reaches 1. This open question is known as the Collatz problem.</p></div>
+<p>With the rule out of the way, the loop in <code>count_steps</code> is easy to read. We can also call it for as many starting numbers as we like.</p></div>
 '''),
 ('Summary', '''
 <ul>
@@ -595,7 +705,9 @@ for start in range(5, 10):
 <li>To return several values, separate them with commas.</li>
 <li>Parameters with a default value come last, and callers may leave them out.</li>
 <li>A name assigned in the body is local. You can read global names inside a function. Changing them needs <code>global</code>, but returning a value is usually clearer.</li>
-<li>A docstring explains a function, and <code>assert</code> checks that it gives the answers you expect.</li>
+<li>You can pass a function to another function. <code>lambda</code> makes a small one from a single expression.</li>
+<li>A docstring explains a function, and type hints say which types it expects. <code>assert</code> checks that it gives the answers you expect.</li>
+<li>The last line of a traceback names the error and the reason. When an answer is wrong, look at the values on the way with <code>print</code> or <code>breakpoint</code>.</li>
 </ul>
 '''),
 ]
@@ -610,10 +722,13 @@ DENE = [
  '[[py]]\ndef sale_price(price, discount=20):\n    """Return the price after the discount."""\n    return price * (100 - discount) / 100\n\nprint(sale_price(80))\nprint(sale_price(80, discount=50))\n[[/py]]'),
 ('<p>Inside a function, <code>print(total)</code> works with a global <code>total</code>, but <code>total = total + x</code> does not. Why?</p>',
  '<p>An assignment makes <code>total</code> local in the whole body, and the local variable has no value when the right side is worked out. That is an <code>UnboundLocalError</code>. A body that only reads <code>total</code> has no local variable of that name, so Python finds the global one.</p>'),
+('<p>Use <code>max</code> and a <code>lambda</code> to find which of the numbers 40, 52 and 47 has the largest last digit.</p>',
+ '[[py]]\nprint(max(40, 52, 47, key=lambda n: n % 10))\n[[/py]]<p>Python compares the last digits 0, 2 and 7. The 7 belongs to 47, so 47 is printed.</p>'),
 ]
 KAYNAK = [
     'Python Software Foundation, <em>The Python Tutorial</em>, "Defining Functions", <a href="https://docs.python.org/3/tutorial/controlflow.html#defining-functions">docs.python.org/3/tutorial/controlflow.html</a>.',
     'Python Software Foundation, <em>Programming FAQ</em>, <a href="https://docs.python.org/3/faq/programming.html">docs.python.org/3/faq/programming.html</a>: the rules for local and global variables.',
+    'Python Software Foundation, <em>The Python Standard Library</em>, pdb, <a href="https://docs.python.org/3/library/pdb.html">docs.python.org/3/library/pdb.html</a>: the commands of the debugger.',
     'A. B. Downey, <em>Think Python</em>, 3rd ed., O\'Reilly, 2024.',
     'E. Matthes, <em>Python Crash Course</em>, 3rd ed., No Starch Press, 2023.',
 ]
@@ -644,6 +759,8 @@ dict(tur='mc', konu=K, ad='UnboundLocalError', soru='<p class="dsq-q">Why does c
      neden='The assignment makes the name local in the whole body, so the right side asks for a local value that does not exist yet.'),
 dict(tur='klasik', konu=B, ad='Two Jobs in One Function', yan=True, soru='<p class="dsq-q">This function calculates and prints. How would you change it so that the volume can be used in other calculations too?</p>[[py]]\ndef cube(side):\n    print("Volume:", side ** 3)\n\ncube(5)\n[[/py]]',
      cevap='<p>Return the volume and let the caller print it:</p><pre>def cube_volume(side):\n    return side ** 3\n\nprint("Volume:", cube_volume(5))\nboth = cube_volume(5) + cube_volume(2)</pre><p>The new function is also easy to check with <code>assert</code>.</p>'),
+dict(tur='klasik', konu=B, ad='Reading a Traceback', yan=True, soru='<p class="dsq-q">In which line did the error happen? Is that the line to repair?</p>[[py hata]]\ndef each(total, people):\n    return total / people\n\nprint(each(90, 3))\nprint(each(60, 0))\n[[/py]]',
+     cevap='<p>The last part of the traceback says line 2, where the division is.</p><p>But the function works for 90 and 3. The part above shows the real reason: the call in line 5 gives 0 for <code>people</code>. If 0 is a value that can really occur, the function needs an <code>if</code> for that case.</p>'),
 dict(tur='klasik', konu=B, ad='Perfect Numbers', soru='<p class="dsq-q">A perfect number equals the sum of its smaller divisors, as 6 = 1 + 2 + 3. Use a function for the sum of the divisors, and find the perfect numbers up to 1000.</p>',
      cevap='[[py]]\ndef divisor_sum(n):\n    total = 0\n    for d in range(1, n // 2 + 1):\n        if n % d == 0:\n            total += d\n    return total\n\nfor n in range(2, 1001):\n    if divisor_sum(n) == n:\n        print(n, end=" ")\n[[/py]]<p>No divisor smaller than the number itself can be larger than half of it, so the loop stops at <code>n // 2</code>.</p>'),
 ]

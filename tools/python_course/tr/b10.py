@@ -1,16 +1,16 @@
 OZET = {
-    'sunum': 'Python ile Programlama dersi Bölüm 10 sunumu: import yolları, kendi modülünü yazma, math, random, datetime ve json modülleri, pip ve sanal ortamlar.',
-    'not': 'Python ile Programlama dersi Bölüm 10 ders notu: import, kendi modülünü yazma, __name__, math, random, datetime, json, pip ve sanal ortam; örneklerle.',
-    'soru': 'Python ile Programlama dersi Bölüm 10 çalışma soruları: import, __name__, math, random, datetime, json, pip ve sanal ortam üzerine cevaplı sorular.',
+    'sunum': 'Python ile Programlama dersi Bölüm 10 sunumu: import, kendi modülünü yazma, math, random, datetime, json ve pathlib, pip ve sanal ortamlar.',
+    'not': 'Python ile Programlama dersi Bölüm 10 ders notu: import, kendi modülünü yazma, math, random, datetime, json, pathlib, pip ve sanal ortam.',
+    'soru': 'Python ile Programlama dersi Bölüm 10 çalışma soruları: import, __name__, math, random, datetime, json, pathlib ve pip üzerine cevaplı sorular.',
 }
-KONULAR = ['Modül ve import', 'Kendi modülünü yazma', 'math ve random', 'datetime', 'json', 'Paketler ve pip']
+KONULAR = ['Modül ve import', 'Kendi modülünü yazma', 'math ve random', 'datetime', 'json', 'pathlib ve ötekiler', 'Paketler ve pip']
 
 SUNUM = [
 ('Giriş', 'Öğrenme Çıktıları', '', '''
 <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
   <div class="ds-deck__card"><strong>import</strong><p>Bir modülü içe aktarma yollarını ayırt etmek ve uygun olanı seçmek.</p></div>
   <div class="ds-deck__card"><strong>Kendi modülü</strong><p>Fonksiyonları ayrı bir dosyaya koymak ve başka programlardan kullanmak.</p></div>
-  <div class="ds-deck__card"><strong>Standart kütüphane</strong><p><code>math</code>, <code>random</code>, <code>datetime</code> ve <code>json</code> modüllerini kullanmak.</p></div>
+  <div class="ds-deck__card"><strong>Standart kütüphane</strong><p><code>math</code>, <code>random</code>, <code>datetime</code>, <code>json</code> ve <code>pathlib</code> modüllerini kullanmak.</p></div>
   <div class="ds-deck__card"><strong>Paketler</strong><p>Sanal ortam oluşturmak ve <code>pip</code> ile paket kurmak.</p></div>
 </div>'''),
 ('Modül ve import', 'Modül Nedir?', '', '''
@@ -178,13 +178,31 @@ print(okunan)
   <li><code>indent=2</code> dosyayı girintili yazar, böylece dosya gözle de okunur.</li>
   <li>CSV düz tablolar, JSON iç içe veriler için uygundur. JSON sayı ile metni ayırt eder.</li>
 </ul>'''),
-('Paketler ve pip', 'Standart Kütüphaneden Başka Modüller', '', '''
+('pathlib ve ötekiler', 'pathlib ile Dosya ve Klasörler', '', '''
+[[py]]
+from pathlib import Path
+
+klasor = Path("odevler")
+klasor.mkdir(exist_ok=True)
+for ad in ["hafta2.txt", "hafta1.txt", "puanlar.csv"]:
+    (klasor / ad).write_text("Taslak", encoding="utf-8")
+
+for yol in sorted(klasor.glob("*.txt")):
+    print(yol.name, yol.stem, yol.suffix)
+print((klasor / "hafta3.txt").exists())
+[[/py]]
+<ul style="margin-top:12px">
+  <li><code>Path</code> bir dosya ya da klasör yolunu tutar; yolun parçaları <code>/</code> ile birleştirilir.</li>
+  <li><code>glob("*.txt")</code> adı kalıba uyan dosyaları bulur.</li>
+  <li><code>write_text</code> ve <code>read_text</code> dosyayı açar, yazar ya da okur ve kapatır.</li>
+</ul>'''),
+('pathlib ve ötekiler', 'Standart Kütüphaneden Başka Modüller', '', '''
 <table class="ds-deck__table">
   <thead><tr><th>Modül</th><th>Kullanım alanı</th><th>Örnek</th></tr></thead>
   <tbody>
     <tr><td><code>collections</code></td><td>Sayma ve ek veri yapıları</td><td><code>Counter("yayla")</code></td></tr>
     <tr><td><code>statistics</code></td><td>Ortalama, ortanca, sapma</td><td><code>median([3, 9, 4])</code></td></tr>
-    <tr><td><code>pathlib</code></td><td>Dosya ve klasör yolları</td><td><code>Path("veri").exists()</code></td></tr>
+    <tr><td><code>secrets</code></td><td>Parola ve güvenlik kodu üretme</td><td><code>token_hex(8)</code></td></tr>
     <tr><td><code>time</code></td><td>Süre ölçme, bekleme</td><td><code>perf_counter()</code></td></tr>
     <tr><td><code>re</code></td><td>Metinde kalıp arama</td><td><code>findall(r"\\d+", metin)</code></td></tr>
     <tr><td><code>sqlite3</code></td><td>Dosyada tutulan veritabanı</td><td><code>connect("okul.db")</code></td></tr>
@@ -243,8 +261,9 @@ for ders in sorted(sinavlar, key=sinavlar.get):
   <li><code>if __name__ == "__main__":</code> bloğu yalnız dosya doğrudan çalıştırıldığında yürütülür.</li>
   <li><code>math</code> hesap, <code>random</code> rastgele seçim, <code>datetime</code> tarih işlemleri içindir.</li>
   <li><code>json</code> iç içe veriyi metne ve dosyaya çevirir, geri okur.</li>
+  <li><code>pathlib</code> yolları birleştirir ve klasördeki dosyaları bulur.</li>
   <li><code>pip</code> dış paketleri kurar, sanal ortam bunları projeye özel tutar.</li>
-  <li>Program dosyasına hazır bir modülün adı verilmez.</li>
+  <li>Program dosyasına <code>random.py</code> gibi hazır bir modülün adı verilmez; Python hazır modül yerine bu dosyayı içe aktarır.</li>
 </ul>'''),
 ('Özet', 'Kaynaklar', '', '''
 <ul>
@@ -255,18 +274,18 @@ for ders in sorted(sinavlar, key=sinavlar.get):
 </ul>'''),
 ]
 
-GIRIS = 'Bir programda gereken işlerin çoğu daha önce yazılmıştır. Karekök, rastgele sayı, tarih farkı ya da dosya biçimleri için hazır modüller Python ile birlikte gelir. Bu bölümde modüllerin nasıl içe aktarıldığı, büyüyen bir programın kendi modüllerine nasıl bölündüğü ve en çok kullanılan dört hazır modül anlatılır. Son kısımda Python ile gelmeyen paketlerin <code>pip</code> ve sanal ortam ile kurulması ele alınır.'
+GIRIS = 'Bir programda gereken işlerin çoğu daha önce yazılmıştır. Karekök, rastgele sayı, tarih farkı ya da dosya biçimleri için hazır modüller Python ile birlikte gelir. Bu bölümde modüllerin nasıl içe aktarıldığı, büyüyen bir programın kendi modüllerine nasıl bölündüğü ve sık kullanılan beş hazır modül anlatılır. Son kısımda Python ile gelmeyen paketlerin <code>pip</code> ve sanal ortam ile kurulması ele alınır.'
 CIKTILAR = [
     ('import', 'Bir modülü içe aktarma yollarını ayırt etmek ve uygun olanı seçmek.'),
     ('Kendi modülü', 'Fonksiyonları ayrı bir dosyaya koymak; <code>__name__</code> koşulunun ne işe yaradığını açıklamak.'),
-    ('Standart kütüphane', '<code>math</code>, <code>random</code>, <code>datetime</code> ve <code>json</code> modülleriyle küçük programlar yazmak.'),
+    ('Standart kütüphane', '<code>math</code>, <code>random</code>, <code>datetime</code>, <code>json</code> ve <code>pathlib</code> modülleriyle küçük programlar yazmak.'),
     ('Paketler', 'Sanal ortam oluşturmak, <code>pip</code> ile paket kurmak ve paket listesini paylaşmak.'),
 ]
 NOT = [
 ('Modül ve import', '''
 <h3>Modül nedir?</h3>
 <div class="nt-box nt-box--tanim"><span class="nt-box__title">Tanım 10.1</span>
-<p><strong>Modül</strong>, fonksiyon, değişken ve sınıf tanımları içeren, başka programlardan kullanılabilen bir Python dosyasıdır. Birden çok modülü bir klasör altında toplayan yapıya <strong>paket</strong> denir.</p></div>
+<p><strong>Modül</strong>, fonksiyon, değişken ve sınıf tanımları içeren, başka programlardan kullanılabilen bir Python dosyasıdır. Birden çok modülü bir klasör altında toplayan yapıya <strong>paket</strong> denir. <code>pip</code> ile kurulan yazılımlara da paket adı verilir.</p></div>
 <p>Modüller üç kaynaktan gelir. <strong>Standart kütüphane</strong> Python ile birlikte kurulur ve iki yüze yakın modül içerir. Dış paketler ayrıca kurulur. Bunların dışında, yazılan her <code>.py</code> dosyası da bir modüldür.</p>
 <p>Bir modülün içindekiler doğrudan kullanılamaz; önce <code>import</code> ile içe aktarılması gerekir. Python böylece her programda yalnız gerekli olan modülleri belleğe alır.</p>
 <h3>İçe aktarma yolları</h3>
@@ -296,7 +315,7 @@ print(e)
 [[/py]]
 <p><code>import</code> satırları dosyanın başına yazılır. Böylece programın hangi modüllere bağlı olduğu ilk bakışta görülür. Bir modüldeki adlar <code>dir(math)</code> ile listelenir, bir fonksiyonun açıklaması <code>help(math.gcd)</code> ile okunur.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
-<p>Program dosyasına <code>random.py</code> adını vermek. <code>import random</code> satırı çalıştığında Python önce programın bulunduğu klasöre bakar ve hazır modül yerine bu dosyayı bulur. Sonuç çoğunlukla <code>module 'random' has no attribute 'randint'</code> gibi bir iletidir. Dosyanın adını değiştirmek sorunu giderir.</p></div>
+<p>Program dosyasına <code>random.py</code> adını vermek. <code>import random</code> satırı çalıştığında Python önce programın bulunduğu klasöre bakar ve hazır modül yerine bu dosyayı bulur. Sonuç çoğunlukla <code>module 'random' has no attribute 'randint'</code> gibi bir iletidir. Yeni Python sürümleri iletiye dosya adıyla ilgili bir uyarı da ekler. Dosyanın adını değiştirmek sorunu giderir.</p></div>
 '''),
 ('Kendi modülünü yazma', '''
 <h3>İki dosyaya bölme</h3>
@@ -401,7 +420,7 @@ print(fark.days, "gün kaldı")
 print(bugun + timedelta(days=100))
 print(sinav > bugun, sinav.year, sinav.month)
 [[/py]]
-<p>İki tarihin farkı bir <code>timedelta</code> nesnesidir ve gün sayısı <code>days</code> niteliğinden okunur. Tarihler karşılaştırma işleçleriyle de karşılaştırılır; sonraki tarih daha büyük sayılır. Bugünün tarihi <code>date.today()</code>, şu anki tarih ve saat <code>datetime.now()</code> ile alınır. Bu bölümdeki örneklerde çıktılar değişmesin diye sabit tarihler kullanılmıştır.</p>
+<p>İki tarihin farkı bir <code>timedelta</code> nesnesidir ve gün sayısı <code>fark.days</code> ile okunur; sonuna parantez yazılmaz. Tarihler karşılaştırma işleçleriyle de karşılaştırılır; sonraki tarih daha büyük sayılır. Bugünün tarihi <code>date.today()</code>, şu anki tarih ve saat <code>datetime.now()</code> ile alınır. Bu bölümdeki örneklerde çıktılar değişmesin diye sabit tarihler kullanılmıştır.</p>
 <h3>Metin ve tarih dönüşümü</h3>
 <p>Tarih, f-dizgisinde <code>%</code> kodlarıyla biçimlendirilir. <code>%d</code> gün, <code>%m</code> ay, <code>%Y</code> dört haneli yıl, <code>%H</code> saat, <code>%M</code> dakikadır. Ters yönde <code>strptime</code>, verilen kalıba göre metni tarihe çevirir. Metin <code>2027-01-11</code> biçimindeyse <code>fromisoformat</code> yeterlidir.</p>
 [[py]]
@@ -460,8 +479,39 @@ okunan["ses"] += 10
 print(okunan["ses"])
 [[/py]]
 <p>CSV'den farklı olarak <code>ses</code> değeri sayı olarak geri gelmiştir ve dönüştürme gerekmez. Biçimi bozuk bir metin <code>json.JSONDecodeError</code> verir. Bu tür <code>ValueError</code>'ın alt türü olduğundan <code>except ValueError</code> ile de yakalanır.</p>
+'''),
+('pathlib ile dosya ve klasörler', '''
+<h3>Path nesnesi</h3>
+<p>Bölüm 9'da dosya adları <code>open</code> fonksiyonuna dizgi olarak verildi. Program birden çok klasörle çalışıyorsa yolların birleştirilmesi, parçalarına ayrılması ve dosyanın var olup olmadığının denetlenmesi gerekir. <code>pathlib</code> modülündeki <code>Path</code> tipi bu işler için hazırlanmıştır:</p>
+[[py]]
+from pathlib import Path
+
+klasor = Path("odevler")
+klasor.mkdir(exist_ok=True)
+for ad in ["hafta2.txt", "hafta1.txt", "puanlar.csv"]:
+    (klasor / ad).write_text("Taslak", encoding="utf-8")
+
+for yol in sorted(klasor.glob("*.txt")):
+    print(yol.name, yol.stem, yol.suffix)
+print((klasor / "hafta3.txt").exists())
+[[/py]]
+<p>Buradaki <code>/</code> bölme yapmaz, klasör yolu ile dosya adını birleştirir. Araya konacak ayırıcıyı Python işletim sistemine göre seçer. <code>mkdir</code> klasörü oluşturur; <code>exist_ok=True</code> verilmezse klasörün zaten bulunduğu ikinci çalıştırmada hata oluşur. <code>glob</code>, adı kalıba uyan dosyaları verir. Kalıptaki yıldız herhangi bir karakter dizisinin yerini tutar, bu yüzden <code>puanlar.csv</code> çıktıda yoktur. Dosyaların hangi sırayla geleceği belli olmadığından sonuç <code>sorted</code> ile sıralanmıştır.</p>
+<p>Kısa dosyalarda <code>write_text</code> ve <code>read_text</code>, <code>with</code> bloğuna gerek bırakmaz. <code>write_text</code>, <code>"w"</code> kipinde olduğu gibi dosyanın eski içeriğini siler. Aşağıdaki program, bir klasördeki metin dosyalarının sözcük sayılarını yazar:</p>
+[[py]]
+from pathlib import Path
+
+klasor = Path("siirler")
+klasor.mkdir(exist_ok=True)
+(klasor / "deniz.txt").write_text("mavi deniz uzak kıyı", encoding="utf-8")
+(klasor / "kar.txt").write_text("sessiz kar", encoding="utf-8")
+
+for yol in sorted(klasor.glob("*.txt")):
+    sozcukler = yol.read_text(encoding="utf-8").split()
+    print(f"{yol.stem:<7}{len(sozcukler)} sözcük")
+[[/py]]
+<p><code>Path</code> nesnesi <code>open</code> fonksiyonuna da verilebilir: <code>with open(klasor / "kar.txt", encoding="utf-8") as dosya:</code>. Başında klasör bulunmayan bir yol, Bölüm 9'daki gibi çalışma klasöründe aranır. Bu klasörün hangisi olduğu <code>Path.cwd()</code> ile öğrenilir.</p>
 <h3>Öteki modüller</h3>
-<p>Standart kütüphane bu dört modülle sınırlı değildir. <code>collections</code> içindeki <code>Counter</code>, Bölüm 8'de elle yazılan sayma kalıbını tek satıra indirir. <code>statistics</code> ortalama ve ortanca gibi değerleri hesaplar.</p>
+<p>Standart kütüphane bu beş modülle sınırlı değildir. <code>collections</code> içindeki <code>Counter</code>, Bölüm 8'de elle yazılan sayma kalıbını tek satıra indirir. <code>statistics</code> ortalama ve ortanca gibi değerleri hesaplar.</p>
 [[py]]
 from collections import Counter
 from statistics import mean, median
@@ -469,7 +519,7 @@ print(Counter("yayla").most_common(2))
 puanlar = [40, 55, 60, 65, 100]
 print(mean(puanlar), median(puanlar))
 [[/py]]
-<p>Bunların yanında dosya yolları için <code>pathlib</code>, süre ölçümü için <code>time</code>, metinde kalıp arama için <code>re</code>, küçük veritabanları için <code>sqlite3</code> sık kullanılır. Bir işi yapan kodu yazmaya başlamadan önce kütüphane belgelerine bakmak çoğu zaman vakit kazandırır.</p>
+<p>Bunların yanında süre ölçümü için <code>time</code>, metinde kalıp arama için <code>re</code>, küçük veritabanları için <code>sqlite3</code> sık kullanılır. Bir işi yapan kodu yazmaya başlamadan önce kütüphane belgelerine bakmak çoğu zaman vakit kazandırır.</p>
 '''),
 ('Paketler, pip ve sanal ortam', '''
 <h3>pip ile kurma</h3>
@@ -492,7 +542,7 @@ source .venv/bin/activate         # macOS ve Linux
 python -m pip install pandas matplotlib
 python -m pip freeze &gt; requirements.txt
 deactivate</code></pre>
-<p>İlk komut <code>.venv</code> klasörünü oluşturur. Etkinleştirme komutundan sonra satır başında <code>(.venv)</code> görünür ve <code>python</code> komutu bu ortamı kullanır. <code>pip freeze</code> kurulu paketleri sürümleriyle listeler. Projeyi alan kişi kendi sanal ortamını oluşturur ve aynı paketleri tek komutla kurar:</p>
+<p>İlk komut <code>.venv</code> klasörünü oluşturur. Etkinleştirme komutundan sonra satır başında <code>(.venv)</code> görünür ve <code>python</code> komutu bu ortamı kullanır. Bazı Windows bilgisayarlarda PowerShell bu komut dosyasını çalıştırmayı reddeder; o durumda Komut İstemi açılır ve <code>.venv\\Scripts\\activate.bat</code> yazılır. <code>pip freeze</code> kurulu paketleri sürümleriyle listeler. Projeyi alan kişi kendi sanal ortamını oluşturur ve aynı paketleri tek komutla kurar:</p>
 <pre class="nt-code"><code>python -m pip install -r requirements.txt</code></pre>
 <p><code>.venv</code> klasörü büyüktür ve oluşturulduğu bilgisayara özeldir; bu yüzden projeyle birlikte gönderilmez, yalnız <code>requirements.txt</code> paylaşılır.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
@@ -531,6 +581,7 @@ for ders in sorted(sinavlar, key=sinavlar.get):
 <li><code>randint</code> iki ucu da içerir. Aynı tohum aynı sayıları üretir.</li>
 <li>Tarihlerin farkı <code>timedelta</code> verir. Metin ile tarih arasında <code>strptime</code>, <code>fromisoformat</code> ve <code>%</code> kodları kullanılır.</li>
 <li>JSON iç içe veriyi saklar. <code>dump</code> ve <code>load</code> dosyayla, <code>dumps</code> ve <code>loads</code> dizgiyle çalışır.</li>
+<li><code>pathlib</code> modülündeki <code>Path</code>, klasör ve dosya adlarını <code>/</code> ile birleştirir; <code>glob</code> kalıba uyan dosyaları bulur.</li>
 <li><code>pip</code> paket kurar, sanal ortam her projenin paketlerini ayırır, <code>requirements.txt</code> paket listesini taşır.</li>
 </ul>
 '''),
@@ -550,12 +601,12 @@ DENE = [
 KAYNAK = [
     'Python Software Foundation, <em>The Python Tutorial</em>, “Modules”, <a href="https://docs.python.org/3/tutorial/modules.html">docs.python.org/3/tutorial/modules.html</a>.',
     'Python Software Foundation, <em>The Python Tutorial</em>, “Virtual Environments and Packages”, <a href="https://docs.python.org/3/tutorial/venv.html">docs.python.org/3/tutorial/venv.html</a>.',
-    'Python Software Foundation, <em>The Python Standard Library</em>, <a href="https://docs.python.org/3/library/">docs.python.org/3/library</a>: <code>math</code>, <code>random</code>, <code>datetime</code> ve <code>json</code> sayfaları.',
+    'Python Software Foundation, <em>The Python Standard Library</em>, <a href="https://docs.python.org/3/library/">docs.python.org/3/library</a>: <code>math</code>, <code>random</code>, <code>datetime</code>, <code>json</code> ve <code>pathlib</code> sayfaları.',
     'A. B. Downey, <em>Think Python</em>, 3. baskı, O\'Reilly, 2024.',
     'E. Matthes, <em>Python Crash Course</em>, 3. baskı, No Starch Press, 2023.',
 ]
 
-M, K, R, D, J, P = 'Modül ve import', 'Kendi modülünü yazma', 'math ve random', 'datetime', 'json', 'Paketler ve pip'
+M, K, R, D, J, F, P = KONULAR
 SORULAR = [
 dict(tur='mc', konu=M, ad='import Yazımı', soru='<p class="dsq-q">Programda <code>import math as m</code> satırı vardır. Hangi ifade çalışır?</p>',
      sik=['<code>sqrt(9)</code>', '<code>m.sqrt(9)</code>', '<code>math.sqrt(9)</code>', '<code>m(sqrt(9))</code>'], dogru=1,
@@ -581,6 +632,8 @@ dict(tur='mc', konu=J, ad='dump ve dumps', soru='<p class="dsq-q">Bir sözlüğ�
      neden='Sonundaki <code>s</code>, <span lang="en">string</span> sözcüğünden gelir. <code>dump</code> dosyaya yazar; <code>load</code> ve <code>loads</code> ters yönde çalışır.'),
 dict(tur='klasik', konu=J, ad='CSV mi, JSON mu?', soru='<p class="dsq-q">Bir okulun not çizelgesi ile bir oyunun kayıt dosyası (oyuncu adı, seviye, çantadaki eşyalar, ayarlar) için hangi biçim uygundur?</p>',
      cevap='<p><strong>Not çizelgesi için CSV:</strong> Her satırda aynı sütunlar vardır ve dosya hesap tablosu programında açılabilir.</p><p><strong>Oyun kaydı için JSON:</strong> Eşyalar bir liste, ayarlar bir sözlüktür; iç içe yapı tabloya sığmaz. Sayılar ve mantıksal değerler de tipleriyle geri okunur.</p>'),
+dict(tur='kod', konu=F, ad='Yolun Parçaları', yan=True, soru='<p class="dsq-q">Bilgisayarda <code>rapor</code> adlı bir klasör yoktur. Programın çıktısı nedir?</p>[[py yalniz]]\nfrom pathlib import Path\nyol = Path("rapor") / "mart.docx"\nprint(yol.name)\nprint(yol.suffix)\nprint(yol.exists())\n[[/py]]',
+     cevap='<pre>mart.docx\n.docx\nFalse</pre><ul><li><code>name</code> yolun son parçasını, <code>suffix</code> dosyanın uzantısını verir.</li><li><code>Path</code> yazmak dosya ya da klasör oluşturmaz, yalnız yolu belirtir. Bu yüzden klasör bulunmadığı hâlde hata oluşmaz.</li></ul>'),
 dict(tur='klasik', konu=P, ad='Sanal Ortamın Yararı', soru='<p class="dsq-q">Aynı bilgisayardaki iki proje bir paketin farklı sürümlerine gerek duyuyor. Sanal ortam bu sorunu nasıl çözer?</p>',
      cevap='<p>Her sanal ortamın kendi paket klasörü vardır. Proje klasörlerinde birer ortam oluşturulur ve her birine gereken sürüm kurulur; biri etkinken öteki etkilenmez.</p><p>Hangi sürümlerin kurulu olduğu <code>requirements.txt</code> dosyasına yazılırsa aynı ortam başka bir bilgisayarda da kurulabilir.</p>'),
 ]

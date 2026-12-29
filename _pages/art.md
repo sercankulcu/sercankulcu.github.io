@@ -204,7 +204,7 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
 
 </div>
 
-<h2 class="collection-year" id="portraits">Portraits <span class="collection-year__count">3</span></h2>
+<h2 class="collection-year" id="portraits">Portraits <span class="collection-year__count">4</span></h2>
 
 <div class="art-grid">
 
@@ -224,6 +224,12 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
     <img src="/images/art/the-sword.webp" alt="A bearded man holding up a long gilded sword in a red-walled shop hung with iron shields, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">The Sword</span>
     <span class="art-meta">A long gilded sword held up among embossed shields and carved wood: light runs along the blade and wavers on the iron · 62 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/hagi/">
+    <img src="/images/art/hagi.webp" alt="Gheorghe Hagi in Galatasaray's red and yellow halved shirt, his left leg drawn back to strike a ball on a floodlit pitch in front of a full stand, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Hagi</span>
+    <span class="art-meta">Galatasaray's number ten on a hazy match night: he sets the ball down, waits for the whistle and bends a long free kick over the wall with his left foot · 62 colours · 48 s loop</span>
   </a>
 
 </div>

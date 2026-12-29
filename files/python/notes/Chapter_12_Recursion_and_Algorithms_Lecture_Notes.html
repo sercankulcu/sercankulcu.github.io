@@ -113,7 +113,7 @@ Error: maximum recursion depth exceeded</pre></div></div>
     first_digit(n // 10)
 
 print(first_digit(7), first_digit(7384))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>7 None</pre></div></div>
-<p>For 7384 the innermost call does find 7, and hands it to the call above, which throws it away. A function that ends without <code>return</code> gives back <code>None</code>. The last line should be <code>return first_digit(n // 10)</code>.</p></div>
+<p>For 7384 the innermost call does find 7, and hands it back to the call that made it, which throws it away. A function that ends without <code>return</code> gives back <code>None</code>. The last line should be <code>return first_digit(n // 10)</code>.</p></div>
 
 <h2 id="s12-2"><span class="nt-num">12.2</span>The call stack</h2>
 <p>When a function calls another, it has to wait for the answer. Meanwhile Python must remember its local variables and the place where it stopped. It keeps one record for each waiting call and puts them on top of each other, like plates. This is the <strong>call stack</strong>. A new call goes on top, and when it finishes, its record is taken off again.</p>
@@ -135,7 +135,7 @@ total([4, 7, 2])</code></pre><div class="py-cikti"><span class="py-cikti__ad">Ou
     total([2]) = 2
   total([7, 2]) = 9
 total([4, 7, 2]) = 13</pre></div></div>
-<p>During the first four lines nothing is added at all. The calls just pile up. Only when the empty list returns 0 can the call above it finish, and then the one above that. All the adding happens on the way back.</p>
+<p>During the first four lines nothing is added at all. The calls just pile up. Only when the empty list returns 0 can the call that was waiting for it finish, and then the one before that. All the adding happens on the way back.</p>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Table 12.1: The stack during <code>total([4, 7, 2])</code>. The newest call is on the right.</caption>
 <thead><tr><th scope="col">What happens</th><th scope="col">Waiting or running</th><th scope="col">Answer passed back</th></tr></thead><tbody>
 <tr><th scope="row">The first call starts</th><td>[4, 7, 2]</td><td></td></tr>
@@ -192,7 +192,22 @@ print(fib(5), len(calls), calls.count(2))
 print(fib(50))
 print(len(known))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>12586269025
 51</pre></div></div>
-<p>Now there are 51 entries, one for each number from 0 to 50, and the answer comes immediately. This trick is common enough to have a place in the standard library: put <code>@cache</code> from the module <code>functools</code> above a function, and Python keeps the answers for you.</p>
+<p>Now there are 51 entries, one for each number from 0 to 50, and the answer comes immediately. This trick is called <strong>memoisation</strong>, and it is common enough to have a place in the standard library. Put the decorator <code>@cache</code> from the module <code>functools</code> above a function, and Python keeps the answers for you. The function itself stays as simple as the first version:</p>
+<div class="py-kod"><pre class="nt-code"><code><span class="kw">from</span> functools <span class="kw">import</span> cache
+
+calls = []
+
+@cache
+<span class="kw">def</span> fib(n):
+    calls.append(n)
+    <span class="kw">if</span> n &lt; 2:
+        <span class="kw">return</span> n
+    <span class="kw">return</span> fib(n - 1) + fib(n - 2)
+
+print(fib(50), len(calls))
+print(fib(50), len(calls))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>12586269025 51
+12586269025 51</pre></div></div>
+<p>The first <code>fib(50)</code> runs the body 51 times. The second does not run it at all, because the answer is already stored. There are two conditions. The same argument must always give the same answer, so a function that rolls a die is no candidate. And the arguments must be values that can be dictionary keys, which rules out lists.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
 <p>Using recursion because it looks clever. We added up a list recursively in order to learn how it works, but a <code>for</code> loop or <code>sum</code> is shorter, faster and has no limit. Save recursion for nested data and for problems that split naturally into smaller ones.</p></div>
 
@@ -211,7 +226,7 @@ print(linear_search(names, <span class="st">"Zoe"</span>))</code></pre><div clas
 -1</pre></div></div>
 <p>Noah turns up at the third look. For Zoe we have to check all four names before we can say she is not there. With <code>n</code> items, the worst case is <code>n</code> comparisons. When you write <code>"Zoe" in names</code> or <code>names.index("Noah")</code>, Python does the same thing for you.</p>
 <h3 id="s12-4-2"><span class="nt-num">12.4.2</span>Binary search</h3>
-<p>Nobody reads a dictionary from the first page to find the word "music". You open it near the middle, see whether you are too early or too late, and forget about the other half. <strong>Binary search</strong> does this with a list, and like the dictionary, the list has to be in order.</p>
+<p>Nobody reads a dictionary from the first page to find the word “music”. You open it near the middle, see whether you are too early or too late, and forget about the other half. <strong>Binary search</strong> does this with a list, and like the dictionary, the list has to be in order.</p>
 <div class="py-kod"><pre class="nt-code"><code><span class="kw">def</span> binary_search(items, target):
     low, high = 0, len(items) - 1
     <span class="kw">while</span> low &lt;= high:
@@ -436,7 +451,7 @@ Zoe: not in the book (3 looks)</pre></div></div>
 <ul>
 <li>A recursive function calls itself on a smaller input. The base case answers without another call.</li>
 <li>Waiting calls are kept on the call stack. If there are too many, Python raises a <code>RecursionError</code>.</li>
-<li>Recursion suits nested data. When the same answers are needed again and again, store them.</li>
+<li>Recursion suits nested data. When the same answers are needed again and again, store them, for example with <code>@cache</code>.</li>
 <li>Linear search works on every list and takes up to n steps. Binary search needs a sorted list, and its steps grow like log n.</li>
 <li>Selection sort always makes n(n − 1) / 2 comparisons. Insertion sort is quick on nearly sorted lists but O(n²) in the worst case. Merge sort is O(n log n).</li>
 <li>Big O notation describes how the number of steps grows with the input.</li>
@@ -465,7 +480,7 @@ show(4)</code></pre></div><details><summary>Answer</summary><p>It prints <code>1
 print(has_double([4, 7, 4]), has_double([4, 7, 2]))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>True False</pre></div></div></details></li></ol>
 
 <h2 id="s12-10"><span class="nt-num">12.10</span>References</h2>
-<ol class="nt-refs"><li>Python Software Foundation, <em>Sorting Techniques</em>, <a href="https://docs.python.org/3/howto/sorting.html">docs.python.org/3/howto/sorting.html</a>.</li><li>Python Software Foundation, <em>bisect — Array bisection algorithm</em>, <a href="https://docs.python.org/3/library/bisect.html">docs.python.org/3/library/bisect.html</a>.</li><li>Python Software Foundation, <em>The Python Tutorial</em>, "Defining Functions", <a href="https://docs.python.org/3/tutorial/controlflow.html">docs.python.org/3/tutorial/controlflow.html</a>.</li><li>A. B. Downey, <em>Think Python</em>, 3rd ed., O'Reilly, 2024.</li><li>E. Matthes, <em>Python Crash Course</em>, 3rd ed., No Starch Press, 2023.</li></ol>
+<ol class="nt-refs"><li>Python Software Foundation, <em>Sorting Techniques</em>, <a href="https://docs.python.org/3/howto/sorting.html">docs.python.org/3/howto/sorting.html</a>.</li><li>Python Software Foundation, <em>bisect — Array bisection algorithm</em>, <a href="https://docs.python.org/3/library/bisect.html">docs.python.org/3/library/bisect.html</a>.</li><li>Python Software Foundation, <em>The Python Tutorial</em>, “Defining Functions”, <a href="https://docs.python.org/3/tutorial/controlflow.html">docs.python.org/3/tutorial/controlflow.html</a>.</li><li>Python Software Foundation, <em>functools</em>, <a href="https://docs.python.org/3/library/functools.html">docs.python.org/3/library/functools.html</a>: <code>cache</code>.</li><li>A. B. Downey, <em>Think Python</em>, 3rd ed., O'Reilly, 2024.</li><li>E. Matthes, <em>Python Crash Course</em>, 3rd ed., No Starch Press, 2023.</li></ol>
 
 <p class="nt-foot">Related pages: <a href="../slides/Chapter_12_Recursion_and_Algorithms.html">Slides</a> · <a href="../slides/Chapter_12_Recursion_and_Algorithms_Study_Questions.html">Study questions</a> · © Sercan Külcü. All rights reserved.</p>
 </article>

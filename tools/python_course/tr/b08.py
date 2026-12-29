@@ -392,7 +392,7 @@ for no, kisi in ogrenciler.items():
     ort = sum(kisi["notlar"]) / len(kisi["notlar"])
     print(no, kisi["ad"], ort)
 [[/py]]
-<p>Dış anahtar olarak öğrenci numarası seçilmiştir. Ad anahtar olsaydı aynı adı taşıyan iki öğrenciden yalnız sonuncusu sözlükte kalırdı.</p>
+<p>Dıştaki anahtar olarak öğrenci numarası seçilmiştir. Ad anahtar olsaydı aynı adı taşıyan iki öğrenciden yalnız sonuncusu sözlükte kalırdı.</p>
 '''),
 ('Anahtarla arama neden hızlıdır?', '''
 <h3>Listede arama</h3>
@@ -438,7 +438,7 @@ print("Tabloda:", adim, "karşılaştırma")
 <p>Ardışık numaralar kovalara eşit dağıldığı için burada tek karşılaştırma yeter. Bütün anahtarlar aynı kovaya düşseydi arama yine liste kadar uzun sürerdi; iyi bir karma fonksiyonu anahtarları dağıtarak bu durumu çok seyrek kılar.</p>
 <p>Listenin neden anahtar olamadığı da buradan anlaşılır. Anahtarın yeri içeriğinden hesaplanır. İçerik sonradan değişseydi hesap başka bir kovayı gösterir, çift yerinde durduğu hâlde bulunamazdı. Karma değeri hesaplanabilen nesnelere İngilizcede <span lang="en">hashable</span> denir; <code>unhashable type: 'list'</code> iletisi bununla ilgilidir.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
-<p>Hızlı aramanın değerler için de geçerli olduğunu sanmak. <code>61 in plaka.values()</code> bütün değerlere tek tek bakar. Plakadan ile sık sık geçiliyorsa ters sözlük bir kez kurulur: <code>{no: il for il, no in plaka.items()}</code>.</p></div>
+<p>Hızlı aramanın değerler için de geçerli olduğunu sanmak. <code>61 in plaka.values()</code> bütün değerlere tek tek bakar. Plaka numarasından ilin adı sık sık aranıyorsa ters sözlük bir kez kurulur: <code>{no: il for il, no in plaka.items()}</code>.</p></div>
 '''),
 ('Kümeler', '''
 <h3>Küme oluşturma</h3>
@@ -451,7 +451,9 @@ tekil = set(sayilar)
 print(len(sayilar), len(tekil))
 print(sorted(tekil))
 print(sorted(set("kelebek")))
+print(sorted({len(k) for k in ["ev", "su", "dağ"]}))
 [[/py]]
+<p>Son satırda süslü ayraç içine yazılan <strong>küme üreteci</strong> kullanılmıştır. Sözlük üretecinden farkı, iki nokta ile ayrılmış bir çift yerine tek bir ifade bulunmasıdır.</p>
 <p>Kümenin yazdırılma sırasına güvenilmez; dizgilerden oluşan bir kümenin sırası programın her çalışmasında değişebilir. Düzenli bir çıktı için <code>sorted</code> kullanılır ve sonuç bir liste olur. Küme öğelerinin sırası bulunmadığı için <code>tekil[0]</code> gibi bir erişim de yoktur.</p>
 <h3>Ekleme, çıkarma ve denetim</h3>
 [[py]]
@@ -500,7 +502,7 @@ print({"Deniz"} <= fizik)
 '''),
 ('Uygulama: yoklama ve kantin', '''
 <div class="nt-box nt-box--ornek"><span class="nt-box__title">Örnek 8.2: Yoklama çizelgesi</span>
-<p>Her haftanın katılanları bir kümede tutulur. Program bütün haftalara gelenleri, hiç gelmeyenleri ve herkesin katıldığı hafta sayısını bulur:</p>
+<p>Her haftanın katılanları bir kümede tutulur. Program bütün haftalara gelenleri, hiç gelmeyenleri ve her öğrencinin kaç hafta geldiğini bulur:</p>
 [[py]]
 sinif = {"Zeynep", "Deniz", "Mert", "Elif", "Kaan"}
 haftalar = [
@@ -521,15 +523,17 @@ print("Hiç gelmeyen:", sorted(hic))
 print(katilim)
 [[/py]]
 <p><code>hep</code> bütün sınıfla başlar ve her hafta o gün gelenlerle kesiştirilir. Bir hafta gelmeyen kişi kümeden düşer ve bir daha giremez. <code>hic</code> kümesinden ise her hafta gelenler çıkarılır. Sayma işini sözlük yapar; bütün adlar baştan 0 ile eklendiği için <code>get</code> gerekmez.</p></div>
-<p>Aşağıdaki program klavyeden ürün adlarını okur, boş satırda durur ve hesabı yazar. Fiyatlar bir sözlükte, siparişteki adetler ikinci bir sözlüktedir. <code>while</code> satırındaki <code>:=</code> işleci okunan metni <code>urun</code> adına bağlar ve aynı zamanda koşul olarak kullanır; boş dizgi yanlış sayıldığı için döngü biter.</p>
+<p>Aşağıdaki program klavyeden ürün adlarını okur, boş satırda durur ve hesabı yazar. Fiyatlar bir sözlükte, siparişteki adetler ikinci bir sözlüktedir. Döngünün sonundaki <code>input</code> satırı bir sonraki ürünü okur; koşul da bu yeni değere göre denetlenir.</p>
 [[py girdi="simit|ayran|çay|simit|"]]
 fiyat = {"simit": 15, "çay": 20, "tost": 85}
 siparis = {}
-while urun := input("Ürün: "):
+urun = input("Ürün: ")
+while urun != "":
     if urun in fiyat:
         siparis[urun] = siparis.get(urun, 0) + 1
     else:
         print("Listede yok")
+    urun = input("Ürün: ")
 
 toplam = 0
 for urun, adet in siparis.items():

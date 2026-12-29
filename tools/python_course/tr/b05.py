@@ -11,7 +11,7 @@ SUNUM = [
   <div class="ds-deck__card"><strong>Tanımlama</strong><p><code>def</code> ile fonksiyon tanımlamak ve çağrının hangi sırayla yürüdüğünü izlemek.</p></div>
   <div class="ds-deck__card"><strong>Veri alışverişi</strong><p>Parametre ile değer almak, <code>return</code> ile sonuç döndürmek.</p></div>
   <div class="ds-deck__card"><strong>Argümanlar</strong><p>Varsayılan değerleri ve adla verilen argümanları kullanmak.</p></div>
-  <div class="ds-deck__card"><strong>Kapsam ve düzen</strong><p>Yerel ve genel adları ayırt etmek, bir problemi küçük fonksiyonlara bölmek.</p></div>
+  <div class="ds-deck__card"><strong>Kapsam ve düzen</strong><p>Yerel ve genel adları ayırt etmek, problemi küçük fonksiyonlara bölmek, hatanın yerini bulmak.</p></div>
 </div>'''),
 ('Tanımlama ve çağırma', 'Fonksiyon Neden Yazılır?', '', '''
 <div class="py-cols">
@@ -221,7 +221,7 @@ print(s)  #: Yığında yalnız ana program kalmıştır.
 [[py]]
 def artik_yil_mi(yil):
     """Yıl artık yıl ise True, değilse False döndürür."""
-    return yil % 4 == 0 and yil % 100 != 0 or yil % 400 == 0
+    return (yil % 4 == 0 and yil % 100 != 0) or yil % 400 == 0
 
 print(artik_yil_mi.__doc__)
 assert artik_yil_mi(2028)
@@ -232,6 +232,31 @@ print("Denemeler geçti")
   <li>Gövdenin ilk satırındaki dizgi <strong>belge dizgisidir</strong> (docstring); <code>help</code> ve düzenleyiciler bunu gösterir.</li>
   <li><code>assert</code> koşul doğruysa bir şey yapmaz, yanlışsa programı <code>AssertionError</code> ile durdurur.</li>
   <li>Değer döndüren küçük fonksiyonlar tek tek sınanabilir.</li>
+</ul>'''),
+('Problemi bölme', 'Tip Açıklamaları ve lambda', '', '''
+[[py]]
+def uzaklik(sayi: int) -> int:
+    return abs(sayi - 50)
+
+print(min(38, 55, 71, key=uzaklik))
+print(min(38, 55, 71, key=lambda sayi: abs(sayi - 50)))
+[[/py]]
+<ul style="margin-top:12px">
+  <li><code>sayi: int</code> parametrenin, <code>-&gt; int</code> dönüş değerinin beklenen tipini belirtir. Python bu <strong>tip açıklamalarını</strong> denetlemez.</li>
+  <li>Adı parantezsiz yazılan bir fonksiyon, başka bir fonksiyona argüman olarak verilebilir. <code>min</code> burada <code>uzaklik</code> sonucu en küçük olan sayıyı, yani 50'ye en yakın olanı seçer.</li>
+  <li><code>lambda parametre: ifade</code> adsız ve kısa bir fonksiyon oluşturur; ifadenin değeri döner.</li>
+</ul>'''),
+('Problemi bölme', 'Hata Ayıklama: Traceback Okuma', '', '''
+[[py hata]]
+def iki_kati(metin):
+    return float(metin) * 2
+
+print(iki_kati("5,5"))
+[[/py]]
+<ul style="margin-top:10px">
+  <li>Okumaya <strong>son satırdan</strong> başlanır: hatanın türü ve nedeni oradadır.</li>
+  <li>Yukarı doğru önce hatanın satırı, sonra çağrılar gelir. Düzeltilecek yer 4. satırdır.</li>
+  <li>İleti yoksa ara değerlere <code>print</code> ya da <code>breakpoint()</code> ile bakılır.</li>
 </ul>'''),
 ('Problemi bölme', 'Bölümün Uygulaması: Dönem Notu', '', '''
 [[py]]
@@ -256,7 +281,8 @@ satir_yaz("Kerem", 60, 35)
   <li><code>return</code> değer döndürür ve fonksiyonu bitirir; <code>return</code> yoksa sonuç <code>None</code> olur.</li>
   <li>Varsayılan değer, argüman verilmediğinde kullanılır.</li>
   <li>Gövdede atanan ad yereldir, genel adlar içeriden okunabilir.</li>
-  <li>Her biri tek iş yapan küçük fonksiyonlar programı okunur ve sınanabilir kılar.</li>
+  <li>Tek iş yapan küçük fonksiyonlar programın okunmasını ve sınanmasını kolaylaştırır.</li>
+  <li>Traceback sondan başa doğru okunur: önce hatanın türü, sonra oluştuğu satır, sonra çağrılar.</li>
 </ul>'''),
 ('Özet', 'Kaynaklar', '', '''
 <ul>
@@ -266,12 +292,13 @@ satir_yaz("Kerem", 60, 35)
 </ul>'''),
 ]
 
-GIRIS = 'Önceki bölümlerde <code>print</code>, <code>input</code> ve <code>int</code> gibi hazır fonksiyonlar kullanıldı. Bu bölümde yeni fonksiyonların nasıl tanımlandığı anlatılır. Önce bir çağrının hangi sırayla yürüdüğü izlenir, ardından parametreler, dönüş değeri, varsayılan ve adla verilen argümanlar ele alınır. Adların nerede geçerli olduğunu belirleyen kapsam kuralları örneklerle açıklanır. Bölüm, bir problemin küçük fonksiyonlara bölünmesiyle tamamlanır.'
+GIRIS = 'Önceki bölümlerde <code>print</code>, <code>input</code> ve <code>int</code> gibi hazır fonksiyonlar kullanıldı. Bu bölümde yeni fonksiyonların nasıl tanımlandığı anlatılır. Önce bir çağrının hangi sırayla yürüdüğü izlenir, ardından parametreler, dönüş değeri, varsayılan ve adla verilen argümanlar ele alınır. Adların nerede geçerli olduğunu belirleyen kapsam kuralları örneklerle açıklanır; fonksiyonların sınanması ve hataların bulunması gösterilir. Bölüm, bir problemin küçük fonksiyonlara bölünmesiyle tamamlanır.'
 CIKTILAR = [
     ('Tanımlama', '<code>def</code> ile fonksiyon tanımlamak ve çağrı sırasında programın akışını izlemek.'),
     ('Veri alışverişi', 'Parametre ile değer almak, <code>return</code> ile bir ya da birkaç sonuç döndürmek.'),
     ('Argümanlar', 'Varsayılan değerleri ve adla verilen argümanları yerinde kullanmak.'),
     ('Kapsam', 'Yerel ve genel adları ayırt etmek, <code>UnboundLocalError</code> hatasının nedenini açıklamak.'),
+    ('Hata ayıklama', 'Traceback okumak; <code>print</code> ve <code>breakpoint</code> ile yanlış sonucun nedenini bulmak.'),
     ('Problemi bölme', 'Bir programı tek iş yapan, belgelenmiş ve sınanabilir fonksiyonlara ayırmak.'),
 ]
 NOT = [
@@ -304,7 +331,7 @@ print("Çağrıdan sonra")
 [[/py]]
 <p>Bu sıra nedeniyle tanımın, ilk çağrıdan önce yürütülmüş olması gerekir. Tanım dosyanın altında kalırsa çağrı satırında ad henüz bilinmez ve <code>NameError</code> oluşur. Yaygın düzen, bütün tanımları dosyanın başına, onları kullanan satırları sonuna koymaktır.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
-<p>Çağrıda parantezleri unutmak. <code>selamla</code> yazmak hata vermez, ama fonksiyonu da çalıştırmaz; yalnız fonksiyonun kendisini gösterir. Çağrı <code>selamla()</code> biçiminde yazılır.</p></div>
+<p>Çağrıda parantezleri unutmak. Yalnız <code>selamla</code> yazılan bir satır hata vermez, ama fonksiyonu da çalıştırmaz; programda hiçbir şey olmaz. Çağrı <code>selamla()</code> biçiminde yazılır.</p></div>
 '''),
 ('Parametreler ve argümanlar', '''
 <p>Fonksiyonun her çağrıda farklı değerlerle çalışabilmesi için parametre kullanılır. <strong>Parametre</strong>, tanımda parantez içine yazılan addır. <strong>Argüman</strong>, çağrıda bu ada bağlanan değerdir.</p>
@@ -517,9 +544,42 @@ def kareler_toplami(a, b):
 
 print(kareler_toplami(3, 4))
 [[/py]]
-<p>Hata iletilerindeki <code>Traceback</code> bölümü bu yığını gösterir: en üstte ana program, en altta hatanın oluştuğu fonksiyon yer alır. Çağrı yığını Bölüm 12'de özyineleme anlatılırken yeniden kullanılır.</p>
+<p>Hata iletilerindeki <code>Traceback</code> bölümü bu yığını gösterir: en üstte ana program, en altta hatanın oluştuğu fonksiyon yer alır. Bu bölümün nasıl okunduğu 5.8 numaralı kısımda anlatılır. Çağrı yığını Bölüm 12'de özyineleme anlatılırken yeniden kullanılır.</p>
+'''),
+('Fonksiyonları argüman olarak verme', '''
+<h3>Fonksiyon da bir değerdir</h3>
+<p><code>def</code> bir fonksiyon oluşturur ve onu bir ada bağlar. Bu ad parantezsiz yazıldığında fonksiyon çağrılmaz, fonksiyonun kendisi kullanılır. Böylece bir fonksiyon, başka bir fonksiyona argüman olarak verilebilir:</p>
+[[py]]
+def kare(x):
+    return x * x
+
+def tablo(f):
+    for x in range(1, 5):
+        print(f(x), end=" ")
+    print()
+
+tablo(kare)
+tablo(float)
+[[/py]]
+<p><code>tablo</code> hangi fonksiyonla çalışacağını bilmez; <code>f</code> parametresine ne bağlanmışsa onu çağırır. Hazır fonksiyonların bir bölümü de bu yolla ayarlanır. <code>min</code> ve <code>max</code>, <code>key</code> adlı argümanla verilen fonksiyonu her değere uygular ve karşılaştırmayı onun sonuçlarıyla yapar. Aşağıda 50'ye en yakın sayı aranmaktadır:</p>
+[[py]]
+def uzaklik(sayi):
+    return abs(sayi - 50)
+
+print(min(38, 55, 71))
+print(min(38, 55, 71, key=uzaklik))
+[[/py]]
+<p>Uzaklıklar sırasıyla 12, 5 ve 21'dir. En küçük uzaklık 5 olduğu için sonuç 55'tir; <code>min</code> uzaklığı değil, sayının kendisini verir. Aynı argüman Bölüm 6 ve 7'de sıralama ölçütünü belirlemek için kullanılacaktır.</p>
+<h3>lambda</h3>
+<p>Yalnız bir yerde gereken kısa bir fonksiyon için ayrı bir tanım yazmak zorunlu değildir. <code>lambda</code> ifadesi, adı olmayan bir fonksiyon oluşturur. Parametreler iki noktadan önce, döndürülecek değerin ifadesi iki noktadan sonra yazılır; <code>return</code> sözcüğü kullanılmaz:</p>
+[[py]]
+print(min(38, 55, 71, key=lambda sayi: abs(sayi - 50)))
+print(max("kedi", "kaplumbağa", "at", key=lambda ad: len(ad)))
+[[/py]]
+<p>İkinci satırda <code>lambda</code> gereksizdir, çünkü <code>key=len</code> aynı işi görür. Gövdeye tek bir ifade yazılabilir. İş birkaç adım gerektiriyorsa ya da başka yerde de kullanılacaksa <code>def</code> daha uygundur.</p>
 '''),
 ('Belgeleme ve sınama', '''
+<h3>Belge dizgisi</h3>
 <p>Gövdenin ilk satırına yazılan dizgi <strong>belge dizgisi</strong> (<span lang="en">docstring</span>) adını alır. Fonksiyonun ne yaptığını, ne aldığını ve ne döndürdüğünü kısaca anlatır. Yorumdan farkı, program çalışırken de okunabilmesidir; <code>help</code> fonksiyonu ve kod düzenleyicileri bu metni gösterir. Belge dizgisi için üç çift tırnak kullanılır, böylece metin birkaç satıra yayılabilir.</p>
 [[py]]
 def artik_yil_mi(yil):
@@ -533,10 +593,11 @@ def artik_yil_mi(yil):
 print(artik_yil_mi.__doc__)
 print(artik_yil_mi(2028), artik_yil_mi(2100))
 [[/py]]
+<h3>assert ile sınama</h3>
 <p>Fonksiyonun doğru çalıştığını görmek için sonucu bilinen birkaç değerle denenmesi gerekir. <code>assert</code> deyimi bu denemeleri programa yazmayı sağlar. Koşul doğruysa bir şey olmaz, yanlışsa program <code>AssertionError</code> ile durur:</p>
 [[py]]
 def artik_yil_mi(yil):
-    return yil % 400 == 0 or yil % 4 == 0 and yil % 100 != 0
+    return yil % 400 == 0 or (yil % 4 == 0 and yil % 100 != 0)
 
 assert artik_yil_mi(2028)
 assert artik_yil_mi(2000)
@@ -544,7 +605,56 @@ assert not artik_yil_mi(2100)
 assert not artik_yil_mi(2027)
 print("Dört deneme de geçti")
 [[/py]]
-<p>Deneme değerleri kuralın her kolunu kapsayacak biçimde seçilmiştir: 4'e bölünen, 400'e bölünen, yalnız 100'e bölünen ve hiçbirine uymayan birer yıl. Fonksiyonun gövdesi daha sonra değiştirilirse aynı denemeler yeniden çalıştırılır.</p>
+<p>Deneme değerleri kuralın her kolunu kapsayacak biçimde seçilmiştir: sıradan bir artık yıl, 400'e bölünen bir yıl, 100'e bölünüp 400'e bölünmeyen bir yıl ve 4'e bölünmeyen bir yıl. Fonksiyonun gövdesi daha sonra değiştirilirse aynı denemeler yeniden çalıştırılır.</p>
+<h3>Tip açıklamaları</h3>
+<p>Parametrelerin ve dönüş değerinin hangi tipte olmasının beklendiği tanım satırına yazılabilir. Parametrenin tipi iki noktayla, dönüş değerinin tipi <code>-&gt;</code> işaretiyle belirtilir. Bunlara <strong>tip açıklaması</strong> (<span lang="en">type hint</span>) denir:</p>
+[[py]]
+def kdv_ekle(tutar: float, oran: int = 20) -> float:
+    """KDV eklenmiş tutarı döndürür."""
+    return tutar * (100 + oran) / 100
+
+print(kdv_ekle(200))
+print(kdv_ekle(200, oran=10))
+[[/py]]
+<p>Tip açıklamaları programın çalışmasını etkilemez. Python tipi uymayan bir argümanı geri çevirmez; hata, varsa, yine gövdedeki işlemde ortaya çıkar. Açıklamaların yararı, tanımı okuyan kişinin ne vereceğini hemen görmesi ve kod düzenleyicisinin uymayan çağrıları işaretleyebilmesidir. Yazılmaları zorunlu değildir. Başkalarının kullanacağı kodda ve büyük programlarda yaygındır.</p>
+'''),
+('Hata ayıklama', '''
+<h3>Traceback okuma</h3>
+<p>Bir programdaki hatanın yerini bulup düzeltme işine <strong>hata ayıklama</strong> (<span lang="en">debugging</span>) denir. Program bir hata iletisiyle durmuşsa ilk bilgi kaynağı <code>Traceback</code> bölümüdür:</p>
+[[py hata]]
+def iki_kati(metin):
+    return float(metin) * 2
+
+print(iki_kati("5,5"))
+[[/py]]
+<p>Okumaya son satırdan başlanır. Bu satır hatanın türünü (<code>ValueError</code>) ve nedenini verir: <code>"5,5"</code> metni sayıya çevrilememiştir. Bir üstteki bölüm hatanın 2. satırda, <code>iki_kati</code> çalışırken oluştuğunu gösterir. En üstteki bölüm ise bu fonksiyonun 4. satırdan çağrıldığını belirtir. <code>~</code> ve <code>^</code> işaretleri, satırın ilgili parçasını gösterir.</p>
+<p>Hatanın ortaya çıktığı satır ile düzeltilmesi gereken satır aynı olmayabilir. Burada fonksiyon doğru yazılmıştır, yanlış olan çağrıda verilen değerdir. Python ondalık ayracı olarak nokta beklediği için <code>"5.5"</code> yazılmalıdır.</p>
+<h3>Ara değerleri yazdırma</h3>
+<p>Mantık hatasında ileti çıkmaz, program yalnız yanlış sonuç verir. Aşağıdaki fonksiyonun, bir sayının kaç pozitif böleni olduğunu bulması beklenir. 6'nın bölenleri 1, 2, 3 ve 6'dır, ancak sonuç 3 çıkar. Döngüye eklenen geçici bir <code>print</code> nedeni gösterir:</p>
+[[py]]
+def bolen_sayisi(n):
+    adet = 0
+    for b in range(1, n):
+        print("b:", b, "kalan:", n % b)   # geçici satır
+        if n % b == 0:
+            adet += 1
+    return adet
+
+print(bolen_sayisi(6))
+[[/py]]
+<p>Çıktıda <code>b</code> değişkeni 5'te kalmış, 6 hiç denenmemiştir. Döngünün bitiş değeri <code>n + 1</code> olmalıdır. Hata düzeltildikten sonra geçici satır silinir ve <code>assert bolen_sayisi(6) == 4</code> gibi bir deneme eklenir. Böylece aynı hata ileride yeniden yapılırsa hemen fark edilir.</p>
+<h3>breakpoint ile durdurma</h3>
+<p>Bakılacak değişken çoksa programı istenen yerde durdurmak daha kullanışlıdır. <code>breakpoint()</code> satırına gelindiğinde program bekler ve Python'un hata ayıklayıcısı <code>pdb</code> açılır. Yukarıdaki fonksiyonda geçici <code>print</code> silinip <code>return adet</code> satırından önce <code>breakpoint()</code> yazıldığında ve program komut satırından çalıştırıldığında şuna benzer bir görüntü oluşur:</p>
+<pre class="nt-code"><code>&gt; program.py(6)bolen_sayisi()
+-&gt; breakpoint()
+(Pdb) p adet
+3
+(Pdb) p b
+5
+(Pdb) c
+3</code></pre>
+<p><code>(Pdb)</code> yazısından sonrası klavyeden girilen komuttur. <code>p</code> bir ifadenin değerini yazar, <code>n</code> sıradaki satırı çalıştırıp yeniden durur, <code>c</code> programı sürdürür, <code>q</code> çıkar. Kod düzenleyicilerinin çoğunda aynı iş, satır numarasının yanına bir durma noktası konarak yapılır; değişkenler o zaman ayrı bir pencerede görünür.</p>
+<p>Hangi yol seçilirse seçilsin sıra aynıdır. Önce hatayı ortaya çıkaran en küçük örnek bulunur, sonra ara değerler elle hesaplananlarla karşılaştırılır. Hata, ilk farkın görüldüğü yerde aranır. Hataları program içinde yakalama yolları Bölüm 9'da anlatılır.</p>
 '''),
 ('Bir problemi fonksiyonlara bölme', '''
 <p>Uzun bir programı tek parça hâlinde yazmak yerine işi parçalara ayırmak hem yazmayı hem de hata bulmayı kolaylaştırır. Bölerken şu noktalara bakılır:</p>
@@ -607,7 +717,9 @@ carpanlari_yaz(97)
 <li>Virgülle ayrılmış birden çok değer birlikte döndürülebilir.</li>
 <li>Varsayılan değerli parametreler sona yazılır ve çağrıda atlanabilir.</li>
 <li>Gövdede atanan adlar yereldir. Genel adlar içeriden okunur; değiştirmek için <code>global</code> gerekir, ancak değer döndürmek genellikle daha açıktır.</li>
-<li>Belge dizgisi fonksiyonun ne yaptığını anlatır, <code>assert</code> beklenen sonuçları denetler.</li>
+<li>Fonksiyon başka bir fonksiyona argüman olarak verilebilir. <code>lambda</code>, tek ifadelik adsız bir fonksiyon oluşturur.</li>
+<li>Belge dizgisi fonksiyonun ne yaptığını, tip açıklamaları hangi tiplerin beklendiğini anlatır. <code>assert</code> beklenen sonuçları denetler.</li>
+<li>Traceback'in son satırı hatanın türünü ve nedenini verir. Yanlış sonucun nedeni, ara değerlere <code>print</code> ya da <code>breakpoint</code> ile bakılarak bulunur.</li>
 </ul>
 '''),
 ]
@@ -622,10 +734,13 @@ DENE = [
  '[[py]]\ndef indirimli(fiyat, yuzde=10):\n    """İndirim uygulanmış fiyatı döndürür."""\n    return fiyat * (100 - yuzde) / 100\n\nprint(indirimli(400))\nprint(indirimli(400, yuzde=25))\n[[/py]]'),
 ('<p>Fonksiyon içinde <code>global</code> yazılmadan <code>toplam = toplam + x</code> satırı neden hata verir? <code>print(toplam)</code> satırı tek başına neden vermez?</p>',
  '<p>Atama bulunduğu için <code>toplam</code> gövdenin tamamında yerel sayılır ve sağ taraf okunurken henüz değeri yoktur; <code>UnboundLocalError</code> oluşur. Gövdede yalnız okuma varsa ad yerel kapsamda bulunmaz ve genel değişkenin değeri kullanılır.</p>'),
+('<p>40, 52 ve 47 sayılarından birler basamağı en büyük olanı, <code>max</code> ve <code>lambda</code> kullanılarak nasıl bulunur?</p>',
+ '[[py]]\nprint(max(40, 52, 47, key=lambda n: n % 10))\n[[/py]]<p>Karşılaştırılan değerler 0, 2 ve 7\'dir. En büyüğü 47 sayısından geldiği için sonuç 47 olur.</p>'),
 ]
 KAYNAK = [
     'Python Software Foundation, <em>The Python Tutorial</em>, "Defining Functions", <a href="https://docs.python.org/3/tutorial/controlflow.html#defining-functions">docs.python.org/3/tutorial/controlflow.html</a>.',
     'Python Software Foundation, <em>Programming FAQ</em>, <a href="https://docs.python.org/3/faq/programming.html">docs.python.org/3/faq/programming.html</a>: yerel ve genel adların kuralları.',
+    'Python Software Foundation, <em>The Python Standard Library</em>, pdb, <a href="https://docs.python.org/3/library/pdb.html">docs.python.org/3/library/pdb.html</a>: hata ayıklayıcının komutları.',
     'A. B. Downey, <em>Think Python</em>, 3. baskı, O\'Reilly, 2024.',
     'E. Matthes, <em>Python Crash Course</em>, 3. baskı, No Starch Press, 2023.',
 ]
@@ -656,6 +771,8 @@ dict(tur='mc', konu=K, ad='UnboundLocalError', soru='<p class="dsq-q"><code>arti
      neden='Gövdede atama bulunması adı yerel yapar. Sağ taraf hesaplanırken yerel <code>sayac</code> değer almamıştır.'),
 dict(tur='klasik', konu=B, ad='Fonksiyonları Ayırma', yan=True, soru='<p class="dsq-q">Fonksiyon hem hesap yapar hem yazar. Alanın başka bir hesapta da kullanılabilmesi için nasıl düzenlenmelidir?</p>[[py]]\ndef daire(r):\n    print("Alan:", 3.14 * r * r)\n\ndaire(10)\n[[/py]]',
      cevap='<p>Hesap değer döndüren bir fonksiyona alınır, yazma işi çağıran yere bırakılır:</p><pre>def daire_alani(r):\n    return 3.14 * r * r\n\nprint("Alan:", daire_alani(10))\nhalka = daire_alani(10) - daire_alani(6)</pre><p>Yeni fonksiyon <code>assert</code> ile de sınanabilir.</p>'),
+dict(tur='klasik', konu=B, ad='Traceback Okuma', yan=True, soru='<p class="dsq-q">Hata hangi satırda ortaya çıkmıştır? Düzeltilecek yer orası mıdır?</p>[[py hata]]\ndef birim(tutar, adet):\n    return tutar / adet\n\nprint(birim(90, 3))\nprint(birim(60, 0))\n[[/py]]',
+     cevap='<p>Traceback\'in son bölümüne göre hata 2. satırda, bölme sırasında ortaya çıkmıştır.</p><p>Fonksiyon 90 ve 3 için doğru çalışır. Nedeni bir üstteki bölüm gösterir: 5. satırdaki çağrıda <code>adet</code> için 0 verilmiştir. Adedin 0 olması bekleniyorsa bu durum <code>if</code> ile ayrıca ele alınır.</p>'),
 dict(tur='klasik', konu=B, ad='Mükemmel Sayı', soru='<p class="dsq-q">Kendisi dışındaki pozitif bölenlerinin toplamına eşit olan sayıya mükemmel sayı denir. Bölenleri toplayan bir fonksiyonla 1000\'e kadar olan mükemmel sayılar nasıl bulunur?</p>',
      cevap='[[py]]\ndef bolen_toplami(n):\n    toplam = 0\n    for b in range(1, n // 2 + 1):\n        if n % b == 0:\n            toplam += b\n    return toplam\n\nfor sayi in range(2, 1001):\n    if bolen_toplami(sayi) == sayi:\n        print(sayi, end=" ")\n[[/py]]<p>Bir sayının kendisi dışındaki en büyük böleni yarısını geçemez; döngü bu yüzden <code>n // 2</code> değerinde biter.</p>'),
 ]

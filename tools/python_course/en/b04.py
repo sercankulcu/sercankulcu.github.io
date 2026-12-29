@@ -261,7 +261,7 @@ while count > 0:
     count -= 1
 print("Lift-off!")
 [[/py]]
-<p>The block runs three times and the condition is checked four times, since Python has to find out that <code>count</code> has reached 0. If you forget one of the three parts, the loop may never start, or it may never end. We come back to this in Section 4.6.</p>
+<p>The block runs three times and the condition is checked four times, since Python has to find out that <code>count</code> has reached 0. Without a first value, the <code>while</code> line is a <code>NameError</code>. If the block never changes the counter, the loop never ends. We come back to such loops in Section 4.6.</p>
 '''),
 ('The for loop and range', '''
 <h3>One item after another</h3>
@@ -317,7 +317,7 @@ for i in range(2, 11, 4):
     print(i, end=" ")
 print()
 [[/py]]
-<p>One warning about <code>for</code>: giving the loop variable a new value inside the block does not change the number of iterations. At the next turn, <code>range</code> hands out its next number and your value is forgotten.</p>
+<p>One warning about <code>for</code>: giving the loop variable a new value inside the block does not change the number of iterations. In the next iteration, <code>range</code> hands out its next number and your value is forgotten.</p>
 '''),
 ('Counting and adding up', '''
 <h3>Totals</h3>
@@ -403,7 +403,7 @@ for d in range(2, number):
 else:
     print(number, "is prime")
 [[/py]]
-<p>The <code>else</code> stands in the same column as <code>for</code>. If you move it under the <code>if</code>, the program will shout "prime" at every number that fails to divide. The program is correct from 2 upwards. For 1 the loop never runs, so it wrongly says that 1 is prime. It also does far more work than it needs to, and one of the questions in "Test yourself" shows how to make it faster.</p></div>
+<p>The <code>else</code> stands in the same column as <code>for</code>. If you move it under the <code>if</code>, the program prints "is prime" again and again, once for every <code>d</code> that does not divide the number. The program is correct from 2 upwards. For 1 the loop never runs, so it wrongly says that 1 is prime. It also does far more work than it needs to, and one of the questions in "Test yourself" shows how to make it faster.</p></div>
 '''),
 ('Loops inside loops', '''
 <p>The block of a loop may contain another loop. Think of a clock: for every hour, the minute hand goes all the way round. In the same way, the inner loop runs from start to finish for each iteration of the outer one.</p>
@@ -443,7 +443,7 @@ for n in range(30, 35):
 '''),
 ('Loops that never end', '''
 <h3>Finding the reason</h3>
-<p>If the condition of a loop never becomes false, the loop runs for ever. This is called an <strong>infinite loop</strong>. You have seen a useful one, <code>while True</code> with a <code>break</code> inside. The other kind appears by accident. The program seems to hang, or it fills the screen with the same line. This one prints 1 until you lose patience:</p>
+<p>If the condition of a loop never becomes false, the loop runs for ever. This is called an endless loop, or an <strong>infinite loop</strong>. You have seen a useful one, <code>while True</code> with a <code>break</code> inside. The other kind appears by accident. The program seems to hang, or it fills the screen with the same line. This one prints 1 until you lose patience:</p>
 <pre class="nt-code"><code>i = 1
 while i &lt;= 5:
     print(i)

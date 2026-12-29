@@ -1,9 +1,9 @@
 OZET = {
-    'sunum': 'Python ile Programlama dersi Bölüm 14 sunumu: pandas ile tablo okuma, süzme ve gruplama, eksik veri, Matplotlib ile çizgi, sütun ve dağılım grafikleri.',
+    'sunum': 'Python ile Programlama dersi Bölüm 14 sunumu: pandas ile tablo okuma, süzme, gruplama ve birleştirme, eksik veri, Matplotlib ile grafik çizme.',
     'not': 'Python ile Programlama dersi Bölüm 14 ders notu: pandas tabloları, seçme, gruplama, eksik veri ve Matplotlib grafikleri; tarayıcıda çalışan örnekler.',
     'soru': 'Python ile Programlama dersi Bölüm 14 çalışma soruları: DataFrame, süzme, groupby, eksik veri ve grafik türü seçimi üzerine cevaplı çalışma soruları.',
 }
-KONULAR = ['DataFrame', 'Seçme ve süzme', 'Gruplama', 'Eksik veri', 'Grafikler', 'Uygulama']
+KONULAR = ['DataFrame', 'Seçme ve süzme', 'Gruplama ve birleştirme', 'Eksik veri', 'Grafikler', 'Uygulama']
 
 TABLO = '''import pandas as pd
 
@@ -31,7 +31,7 @@ SUNUM = [
 ('Giriş', 'Öğrenme Çıktıları', '', '''
 <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
   <div class="ds-deck__card"><strong>Tablo okuma</strong><p>CSV dosyasını DataFrame'e almak ve ilk incelemesini yapmak.</p></div>
-  <div class="ds-deck__card"><strong>Seçme ve gruplama</strong><p>Satır ve sütun seçmek, koşulla süzmek, gruplara göre özetlemek.</p></div>
+  <div class="ds-deck__card"><strong>Seçme ve gruplama</strong><p>Satır ve sütun seçmek, koşulla süzmek, gruplara göre özetlemek, tabloları birleştirmek.</p></div>
   <div class="ds-deck__card"><strong>Eksik veri</strong><p>Boş değerleri bulmak, silmenin ve doldurmanın etkisini değerlendirmek.</p></div>
   <div class="ds-deck__card"><strong>Grafik</strong><p>Veriye uygun grafik türünü seçmek ve Matplotlib ile çizmek.</p></div>
 </div>'''),
@@ -73,7 +73,7 @@ Sal,Giresun,12,15.0
     <tr><td><code>df.isna().sum()</code></td><td>Her sütundaki eksik değer sayısı</td></tr>
   </tbody>
 </table>
-<div class="ds-deck__callout">Veriyle çalışmaya başlamadan önce bu denetimler yapılır. Sayı olması gereken bir sütunun tipi <code>object</code> ise dosyada metin vardır.</div>'''),
+<div class="ds-deck__callout">Veriyle çalışmaya başlamadan önce bu denetimler yapılır. Sayı olması gereken bir sütunun tipi <code>object</code> ya da <code>str</code> ise dosyada metin vardır.</div>'''),
 ('Seçme ve süzme', 'Sütun Seçme ve Yeni Sütun', '', '[[py]]\n' + TABLO + '''df["tutar"] = df["adet"] * df["fiyat"]
 print(df[["sehir", "tutar"]])
 print(df["tutar"].sum())
@@ -97,12 +97,12 @@ print(df.iloc[0, 2], df.iloc[-1, 0])
   <li><code>iloc[satır, sütun]</code> sıra numarasıyla seçer.</li>
   <li>Değer değiştirirken tek bir <code>loc</code> kullanılır: <code>df.loc[maske, "adet"] = 0</code></li>
 </ul>'''),
-('Gruplama', 'groupby Nasıl Çalışır?', '', '''
+('Gruplama ve birleştirme', 'groupby Nasıl Çalışır?', '', '''
 <div class="ds-deck__figure">[[akis]]Ayır / sehir değerine göre > Uygula / her gruba sum > Birleştir / tek tablo[[/akis]]</div>
 [[py]]
 ''' + TABLO + '''print(df.groupby("sehir")["adet"].sum())
 [[/py]]'''),
-('Gruplama', 'Birkaç Özet Birlikte', '', '[[py]]\n' + TABLO + '''print(df.groupby("urun").agg(
+('Gruplama ve birleştirme', 'Birkaç Özet Birlikte', '', '[[py]]\n' + TABLO + '''print(df.groupby("urun").agg(
     satis=("adet", "sum"),
     ortalama_fiyat=("fiyat", "mean"),
 ))
@@ -110,6 +110,23 @@ print(df.iloc[0, 2], df.iloc[-1, 0])
 <ul style="margin-top:8px">
   <li><code>agg</code> içinde yeni sütunun adı, kaynağı ve özet fonksiyonu yazılır.</li>
   <li><code>value_counts</code> her değerin kaç kez geçtiğini sayar.</li>
+</ul>'''),
+('Gruplama ve birleştirme', 'İki Tabloyu Birleştirme', '', '''
+[[py]]
+import pandas as pd
+
+satis = pd.DataFrame({
+    "sehir": ["Giresun", "Ankara", "Giresun", "İzmir"],
+    "adet": [12, 30, 25, 40]})
+sube = pd.DataFrame({
+    "sehir": ["Giresun", "Ankara"],
+    "sorumlu": ["Zeynep", "Deniz"]})
+print(satis.merge(sube, on="sehir", how="left"))
+[[/py]]
+<ul style="margin-top:8px">
+  <li><code>on</code> iki tablodaki ortak sütundur. Aynı şehrin satırları eşleştirilir.</li>
+  <li><code>how="left"</code> soldaki tablonun bütün satırlarını tutar; karşılığı olmayan yere <code>NaN</code> yazılır.</li>
+  <li><code>how</code> verilmezse yalnız iki tabloda da bulunan şehirler kalır, İzmir satırı sonuçta yer almaz.</li>
 </ul>'''),
 ('Eksik veri', 'Boş Değerler', '', '''
 [[py]]
@@ -172,9 +189,9 @@ rng = np.random.default_rng(5)
 saat = rng.uniform(0, 10, 60)
 hata = rng.normal(0, 8, 60)
 puan = 40 + 5 * saat + hata
-
 fig, ax = plt.subplots()
 ax.scatter(saat, puan)
+ax.set_title("Örnek veri")
 ax.set_xlabel("Çalışma (saat)")
 ax.set_ylabel("Not")
 plt.show()
@@ -185,8 +202,29 @@ print(round(r[0, 1], 2))
   <li>Her nokta bir öğrencidir; veri rastgele sayılarla üretilmiştir.</li>
   <li>Korelasyon katsayısı doğrusal ilişkinin gücünü −1 ile 1 arasında ölçer. İlişkinin nedenini göstermez.</li>
 </ul>'''),
+('Grafikler', 'Histogram ve Dosyaya Kaydetme', '', '''
+[[py yan grafik="500 kişinin boyu; çan biçimli dağılım, en yüksek sütunlar 170 cm çevresinde."]]
+import matplotlib.pyplot as plt
+import numpy as np
+
+rng = np.random.default_rng(3)
+boy = rng.normal(170, 8, 500)
+
+fig, ax = plt.subplots()
+ax.hist(boy, bins=20,
+        edgecolor="white")
+ax.set_xlabel("Boy (cm)")
+ax.set_ylabel("Kişi sayısı")
+ax.set_title("Örnek veri")
+fig.savefig("boy.png")
+plt.show()
+[[/py]]
+<ul style="margin-top:12px">
+  <li>Değerler <code>bins</code> kadar eşit aralığa bölünür; sütunun yüksekliği o aralıktaki değer sayısıdır.</li>
+  <li><code>savefig</code> grafiği dosyaya yazar ve <code>show</code> satırından önce gelir.</li>
+</ul>'''),
 ('Uygulama', 'Baştan Sona Bir Analiz', '', '''
-<div class="ds-deck__figure">[[akis]]Oku / read_csv > Denetle / isna, dtypes > Düzelt / dropna > Özetle / groupby > Çiz / bar[[/akis]]</div>
+<div class="ds-deck__figure">[[akis]]Oku / read_csv > Denetle / isna, dtypes > Düzelt / dropna, fillna > Özetle / groupby > Çiz / bar[[/akis]]</div>
 [[py yan grafik="Şehirlere göre toplam yağış: Giresun 26,7 mm, Ankara 1,5 mm."]]
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -200,14 +238,19 @@ t = df.groupby("sehir")["yagis"].sum()
 fig, ax = plt.subplots()
 ax.bar(t.index, t.values)
 ax.set_ylabel("Yağış (mm)")
+ax.set_title("Üç günlük yağış")
 plt.show()
-[[/py]]'''),
+[[/py]]
+<ul style="margin-top:8px">
+  <li>Yağış sütununda eksik değer yoktur; bu analizde hiçbir satır silinmez.</li>
+</ul>'''),
 ('Özet', 'Özet', '', '''
 <ul>
   <li>DataFrame, sütunları adlandırılmış bir tablodur; her sütunu bir Series'tir.</li>
   <li>Dosya okunduktan sonra biçim, veri tipleri ve eksik değerler denetlenir.</li>
   <li>Maske satır süzer; <code>loc</code> etiketle, <code>iloc</code> sıra numarasıyla seçer.</li>
   <li><code>groupby</code> satırları ayırır, her gruba özet uygular ve sonuçları birleştirir.</li>
+  <li><code>merge</code> iki tabloyu ortak bir sütuna göre birleştirir.</li>
   <li>Eksik değerin silinmesi de doldurulması da sonucu etkiler; yapılan seçim belirtilir.</li>
   <li>Grafik türünü sorulan soru belirler.</li>
 </ul>'''),
@@ -219,12 +262,12 @@ plt.show()
 </ul>'''),
 ]
 
-GIRIS = 'Dersin son bölümünde önceki konular gerçek bir iş üzerinde bir araya gelir: bir dosyadaki veriyi okumak, düzeltmek, özetlemek ve grafiğini çizmek. Tablolar için pandas, grafikler için Matplotlib kullanılır. Bölümün sonunda küçük bir veri kümesi baştan sona çözümlenir. Kod kutuları ilk çalıştırıldığında bu iki kütüphane de indirildiği için sonuç, önceki bölümlerdekinden geç gelir.'
+GIRIS = 'Dersin son bölümünde önceki konular gerçek bir iş üzerinde bir araya gelir: bir dosyadaki veriyi okumak, düzeltmek, özetlemek ve grafiğini çizmek. Tablolar için pandas, grafikler için Matplotlib kullanılır. Bölümün sonunda küçük bir veri kümesi baştan sona çözümlenir. Örnekler web sayfasında çalıştırıldığında önce bu iki kütüphane indirilir; bu nedenle ilk sonuç önceki bölümlerdekinden geç gelir.'
 CIKTILAR = [
     ('Tablo okuma', 'CSV dosyasını DataFrame\'e almak; biçimini, veri tiplerini ve eksik değerlerini denetlemek.'),
-    ('Seçme ve gruplama', 'Satır ve sütun seçmek, koşulla süzmek, <code>groupby</code> ile gruplara göre özetlemek.'),
+    ('Seçme ve gruplama', 'Satır ve sütun seçmek, koşulla süzmek, <code>groupby</code> ile gruplara göre özetlemek, <code>merge</code> ile iki tabloyu birleştirmek.'),
     ('Eksik veri', 'Eksik değerleri bulmak, silmenin ve doldurmanın sonuca etkisini açıklamak.'),
-    ('Grafik', 'Soruya uygun grafik türünü seçmek ve Matplotlib ile okunaklı bir grafik çizmek.'),
+    ('Grafik', 'Soruya uygun grafik türünü seçmek Matplotlib ile okunaklı bir grafik çizmek ve dosyaya kaydetmek.'),
 ]
 NOT = [
 ('pandas ile tablolar', '''
@@ -247,7 +290,7 @@ print(df.head(3))
 print(df.dtypes)
 [[/py]]
 <p>Çarşamba günü Giresun'da sıcaklık ölçülmemiştir. Boş alan <code>NaN</code> (<span lang="en">not a number</span>) olarak okunur. <code>NaN</code> bir ondalıklı sayı değeri olduğu için sıcaklık sütununun tamamı <code>float64</code> olmuştur; 14 yerine 14.0 yazılması bundandır.</p>
-<p>Metin sütunlarının tipi <code>object</code> olarak görünür. Sayı olması beklenen bir sütun <code>object</code> ise dosyada sayıya çevrilemeyen bir değer vardır. Türkiye'de hazırlanan dosyalarda bunun sık görülen nedeni ondalık virgülüdür. Alanları noktalı virgülle ayrılmış böyle dosyalar <code>pd.read_csv(ad, sep=";", decimal=",")</code> ile okunur.</p>
+<p>Metin sütunlarının tipi <code>object</code>, pandas 3 ve sonrasında ise <code>str</code> olarak görünür. Sayı olması beklenen bir sütunun tipi bunlardan biriyse dosyada sayıya çevrilemeyen bir değer vardır. Türkiye'de hazırlanan dosyalarda bunun sık görülen nedeni ondalık virgülüdür. Alanları noktalı virgülle ayrılmış böyle dosyalar <code>pd.read_csv(ad, sep=";", decimal=",")</code> ile okunur.</p>
 <h3>İlk inceleme</h3>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Tablo 14.1: Yeni bir tabloda ilk bakılacaklar.</caption>
 <thead><tr><th scope="col">Komut</th><th scope="col">Gösterdiği</th></tr></thead><tbody>
@@ -259,6 +302,7 @@ print(df.dtypes)
 <tr><th scope="row"><code>df["sehir"].unique()</code></th><td>Sütundaki farklı değerler</td></tr>
 </tbody></table></div>
 <p>Bu denetimler birkaç saniye sürer ve hataları erken gösterir. <code>describe</code> çıktısında en büyük yaşın 340 görünmesi ya da <code>unique</code> sonucunda hem "Ankara" hem "ankara" bulunması, verinin düzeltilmesi gerektiğini gösterir.</p>
+<p><code>describe</code> çıktısındaki standart sapma (<code>std</code>), NumPy'nin bulduğu değerden biraz büyüktür. pandas kareler toplamını n − 1'e, NumPy ise varsayılan olarak n'ye böler.</p>
 '''),
 ('Seçme, süzme ve sıralama', '''
 <h3>Sütunlar</h3>
@@ -275,7 +319,7 @@ print("Toplam:", df["tutar"].sum())
 print(df[(df["sehir"] == "Ankara") & (df["urun"] == "çay")])
 [[/py]]
 <p>Süzülen satırların dizin numaraları değişmez. 0'dan başlayan yeni numaralar istenirse <code>reset_index(drop=True)</code> kullanılır.</p>
-<p><code>loc</code> satır ve sütunu birlikte seçer; satır için maske ya da etiket, sütun için ad verilir. <code>iloc</code> aynı işi sıra numarasıyla yapar. <code>sort_values</code> bir sütuna göre sıralanmış yeni bir tablo döndürür:</p>
+<p><code>loc</code> satır ve sütunu birlikte seçer; satır için maske ya da etiket, sütun için ad verilir. <code>iloc</code> aynı işi sıra numarasıyla yapar. Dilimlerde de bir fark vardır: <code>df.iloc[0:2]</code> ilk iki satırı alır, <code>df.loc[0:2]</code> ise bitiş etiketini de kattığı için 0, 1 ve 2 etiketli üç satırı alır. <code>sort_values</code> bir sütuna göre sıralanmış yeni bir tablo döndürür:</p>
 [[py]]
 ''' + TABLO + '''print(df.loc[df["urun"] == "simit", "adet"])
 print(df.iloc[0, 2])
@@ -284,7 +328,8 @@ print(df.sort_values("fiyat", ascending=False).head(2))
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
 <p>Süzülmüş tabloya zincirleme atama yapmak: <code>df[df["adet"] &gt; 20]["fiyat"] = 0</code>. İlk köşeli ayraç yeni bir tablo üretir, atama bu geçici tabloya yapılır ve asıl tablo değişmez. Doğrusu tek adımda yazmaktır: <code>df.loc[df["adet"] &gt; 20, "fiyat"] = 0</code>.</p></div>
 '''),
-('Gruplama', '''
+('Gruplama ve birleştirme', '''
+<h3>Gruplara göre özetleme</h3>
 <p>Veri analizindeki soruların çoğunda "her … için" ifadesi geçer: her şehir için toplam satış, her sınıf için ortalama not. <code>groupby</code> bu işi üç adımda yapar. Satırları verilen sütunun değerlerine göre ayırır, her gruba bir özet uygular ve sonuçları tek bir tabloda birleştirir.</p>
 <figure class="nt-fig">[[akis]]Ayır / sehir değerine göre > Uygula / her gruba sum > Birleştir / tek tablo[[/akis]]<figcaption>Şekil 14.1: Gruplamanın üç adımı.</figcaption></figure>
 [[py]]
@@ -301,6 +346,21 @@ print(ozet)
 print(df["sehir"].value_counts())
 [[/py]]
 <p><code>value_counts</code> bir sütundaki değerleri sayar ve çoktan aza sıralar. Veriyi tanımak için ilk kullanılan komutlardan biridir.</p>
+<h3>İki tabloyu birleştirme</h3>
+<p>Veriler çoğu zaman birden çok tabloda durur: satışlar bir dosyada, şube bilgileri başka bir dosyadadır. <code>merge</code>, iki tablonun satırlarını ortak bir sütundaki değerlere göre eşleştirir:</p>
+[[py]]
+import pandas as pd
+
+satis = pd.DataFrame({
+    "sehir": ["Giresun", "Ankara", "Giresun", "İzmir"],
+    "adet": [12, 30, 25, 40]})
+sube = pd.DataFrame({
+    "sehir": ["Giresun", "Ankara"],
+    "sorumlu": ["Zeynep", "Deniz"]})
+print(satis.merge(sube, on="sehir", how="left"))
+print(len(satis.merge(sube, on="sehir")), "satır")
+[[/py]]
+<p>Giresun'un sorumlusu iki satış satırına da yazılmıştır. İzmir şube tablosunda bulunmaz. <code>how="left"</code> soldaki tablonun bütün satırlarını tuttuğu için İzmir satırı kalmış, sorumlu sütununa <code>NaN</code> yazılmıştır. Bu seçenek verilmediğinde yalnız iki tabloda da bulunan şehirler alınır ve satır sayısı 3'e iner. Birleştirmeden önceki ve sonraki satır sayısını karşılaştırmak, sessizce kaybolan satırları ortaya çıkarır.</p>
 '''),
 ('Eksik veri', '''
 <p>Gerçek verilerde boş alan sık görülür: algılayıcı bozulmuş, soru yanıtsız bırakılmış ya da kayıt silinmiş olabilir. pandas bu değerleri <code>NaN</code> ile gösterir ve özet fonksiyonlarında hesaba katmaz.</p>
@@ -317,7 +377,7 @@ print("Kalan ölçüm sayısı  :", len(s.dropna()))
 <ul>
 <li>Az sayıda satır eksikse ve eksiklik rastgeleyse satırlar <code>dropna</code> ile çıkarılabilir.</li>
 <li>Boşluğun anlamı biliniyorsa <code>fillna</code> ile uygun değer yazılır.</li>
-<li>Eksiklik belirli bir grupta toplanıyorsa, satırları silmek sonucu o grubun aleyhine kaydırır. Bu durum raporda belirtilmelidir.</li>
+<li>Eksiklik belirli bir grupta toplanıyorsa, satırları silmek o grubun sonuçtaki payını azaltır. Bu durum raporda belirtilmelidir.</li>
 </ul>
 <p>Eşitlik denetimi <code>NaN</code> için çalışmaz; <code>NaN == NaN</code> sonucu <code>False</code>'tur. Bu nedenle eksik değerler her zaman <code>isna</code> ile aranır.</p>
 '''),
@@ -362,10 +422,29 @@ fig, ax = plt.subplots()
 ax.scatter(saat, puan)
 ax.set_xlabel("Çalışma süresi (saat)")
 ax.set_ylabel("Not")
+ax.set_title("Çalışma süresi ve not (örnek veri)")
 plt.show()
 print("Korelasyon:", round(np.corrcoef(saat, puan)[0, 1], 2))
 [[/py]]
 <p>Her nokta bir öğrencidir ve veri rastgele sayılarla üretilmiştir. Korelasyon katsayısı −1 ile 1 arasındadır ve doğrusal ilişkinin gücünü ölçer. Yüksek korelasyon, bir büyüklüğün ötekine neden olduğunu göstermez; ikisini birden etkileyen üçüncü bir neden bulunabilir.</p>
+<h3>Histogram</h3>
+<p>Histogram, tek bir sayısal büyüklüğün değerlerinin nasıl dağıldığını gösterir. Değerler eşit genişlikte aralıklara bölünür ve her aralıktaki değerler sayılır. Aşağıda 500 kişinin boyu rastgele sayılarla üretilmiştir:</p>
+[[py grafik="500 kişinin boyu; çan biçimli dağılım, en yüksek sütunlar 170 cm çevresinde."]]
+import matplotlib.pyplot as plt
+import numpy as np
+
+rng = np.random.default_rng(3)
+boy = rng.normal(170, 8, 500)
+
+fig, ax = plt.subplots()
+ax.hist(boy, bins=20, edgecolor="white")
+ax.set_xlabel("Boy (cm)")
+ax.set_ylabel("Kişi sayısı")
+ax.set_title("500 kişinin boyu (örnek veri)")
+fig.savefig("boy.png")
+plt.show()
+[[/py]]
+<p>Aralık sayısı <code>bins</code> ile verilir. Az aralık ayrıntıyı gizler, çok aralık ise rastlantısal iniş çıkışları öne çıkarır; bu yüzden birkaç değer denenir. Sütun grafiğinde her sütun ayrı bir grubu gösterir ve sütunlar arasında boşluk bulunur. Histogramda ise yatay eksen sayısaldır, aralıklar birbirini izler.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
 <p>Eksenleri adsız ve birimsiz bırakmak. Grafiği çizen kişi 20 sayısının derece mi, milimetre mi olduğunu bilir; okuyan bilemez. Sütun grafiğinde dikey ekseni sıfırdan başlatmamak da küçük farkları büyük gösterir.</p></div>
 '''),
@@ -406,8 +485,9 @@ plt.show()
 <li>İlk iş olarak biçim, veri tipleri ve eksik değerler denetlenir.</li>
 <li>Maske satırları süzer, <code>loc</code> etiketle, <code>iloc</code> sıra numarasıyla seçer. Değer değiştirirken tek bir <code>loc</code> kullanılır.</li>
 <li><code>groupby</code> ayırma, uygulama ve birleştirme adımlarından oluşur; <code>agg</code> birkaç özeti birlikte hesaplar.</li>
+<li><code>merge</code> iki tabloyu ortak sütuna göre birleştirir; <code>how="left"</code> soldaki satırların hepsini korur.</li>
 <li>Eksik değerler <code>isna</code> ile bulunur. Silme ya da doldurma kararı verinin anlamına göre verilir ve belirtilir.</li>
-<li>Değişim için çizgi, karşılaştırma için sütun, ilişki için dağılım, tek büyüklüğün yayılımı için histogram kullanılır.</li>
+<li>Değişim için çizgi, karşılaştırma için sütun, ilişki için dağılım, tek büyüklüğün dağılımı için histogram kullanılır. <code>savefig</code> grafiği dosyaya kaydeder.</li>
 </ul>
 <p>Böylece ders, ekrana tek satır yazan bir programla başlayıp veriyi okuyan, özetleyen ve çizen bir programla tamamlanmış olur. Sonraki adım için en verimli yol, ilgi duyulan küçük bir veri kümesi seçip bir soruyu bu yöntemle yanıtlamaktır.</p>
 '''),
@@ -419,7 +499,7 @@ DENE = [
  '<p><code>sum()</code> 12, <code>mean()</code> 6, <code>count()</code> 2 verir. Üçü de eksik değeri atlar; ortalama 12 / 2 olarak hesaplanır.</p>'),
 ('<p>Beş farklı marketteki süt fiyatını karşılaştırmak için hangi grafik uygundur? Aynı marketteki fiyatın bir yıllık değişimi için hangisi uygundur?</p>',
  '<p>İlki için sütun grafiği uygundur; marketler arasında doğal bir sıra yoktur. İkincisi zamana bağlı bir değişimdir ve çizgi grafikle gösterilir.</p>'),
-('<p>"fiyat" sütununun tipi <code>object</code> görünüyor ve ortalama alınamıyor. Olası neden ve çözüm nedir?</p>',
+('<p>"fiyat" sütununun tipi sayı yerine <code>object</code> görünüyor ve ortalama alınamıyor. Olası neden ve çözüm nedir?</p>',
  '<p>Sütunda sayıya çevrilemeyen değerler vardır; örneğin <code>12,50</code> biçiminde ondalık virgülü ya da "yok" yazısı. Dosya <code>decimal=","</code> seçeneğiyle okunabilir. Kalan metinler <code>pd.to_numeric(df["fiyat"], errors="coerce")</code> ile <code>NaN</code> yapılır ve kaç değerin kaybolduğu denetlenir.</p>'),
 ]
 KAYNAK = [
@@ -430,7 +510,7 @@ KAYNAK = [
 ]
 
 KISA = 'import pandas as pd\ndf = pd.DataFrame({\n    "ad": ["Ali", "Ece", "Can", "Su"],\n    "sinif": ["A", "B", "A", "B"],\n    "puan": [60, 90, 80, 70]})\n'
-F, S, G, E, C = 'DataFrame', 'Seçme ve süzme', 'Gruplama', 'Eksik veri', 'Grafikler'
+F, S, G, E, C = 'DataFrame', 'Seçme ve süzme', 'Gruplama ve birleştirme', 'Eksik veri', 'Grafikler'
 SORULAR = [
 dict(tur='mc', konu=F, ad='Series Nedir?', soru='<p class="dsq-q"><code>df["puan"]</code> ifadesi ne verir?</p>',
      sik=['Tek satırlık bir sözlük', 'Sütunun değerlerini tutan bir Series', 'Sütunun adını taşıyan bir dizgi', 'Aynı tablonun bütün satırlarının kopyası'], dogru=1,
@@ -444,6 +524,8 @@ dict(tur='kod', konu=G, ad='Grup Ortalaması', yan=True, soru='<p class="dsq-q">
      cevap='<p>Ortalamalar: A için (60 + 80) / 2 = 70, B için (90 + 70) / 2 = 80.</p><p>En büyük değerler: A için 80, B için 90.</p>'),
 dict(tur='klasik', konu=G, ad='Gruplamanın Adımları', soru='<p class="dsq-q"><code>groupby</code> işleminin üç adımı nedir? "Her sınıfın en yüksek puanı" sorusu üzerinde nasıl açıklanır?</p>',
      cevap='<ul><li><strong>Ayır:</strong> satırlar sınıf değerine göre gruplara bölünür.</li><li><strong>Uygula:</strong> her grubun puan sütununa <code>max</code> uygulanır.</li><li><strong>Birleştir:</strong> sonuçlar, dizini sınıf adı olan tek bir tabloda toplanır.</li></ul>'),
+dict(tur='kod', konu=G, ad='Birleştirme', yan=True, soru='<p class="dsq-q">Program hangi iki sayıyı yazar?</p>[[py yalniz]]\nimport pandas as pd\na = pd.DataFrame({\n    "no": [1, 2, 3],\n    "ad": ["Ali", "Ece", "Can"]})\nb = pd.DataFrame({\n    "no": [1, 3, 4],\n    "puan": [60, 80, 90]})\nx = a.merge(b, on="no")\ny = a.merge(b, on="no", how="left")\nprint(len(x), len(y))\n[[/py]]',
+     cevap='<pre>2 3</pre><p>İki tabloda da bulunan numaralar 1 ve 3\'tür; <code>x</code> iki satırdır.</p><p><code>how="left"</code> ile <code>a</code> tablosunun üç satırı da kalır. Ece\'nin puanı <code>NaN</code> olur.</p>'),
 dict(tur='mc', konu=E, ad='Eksik Değer ve Ortalama', soru='<p class="dsq-q">Değerleri 10, NaN ve 20 olan bir Series için <code>mean()</code> kaç verir?</p>',
      sik=['10', '<code>NaN</code>', '15', '30'], dogru=2,
      neden='Eksik değer atlanır: (10 + 20) / 2 = 15. Sıfır sayılsaydı sonuç 10 olurdu.'),
@@ -452,6 +534,8 @@ dict(tur='klasik', konu=E, ad='Sil ya da Doldur', soru='<p class="dsq-q">Bir ank
 dict(tur='mc', konu=C, ad='Grafik Türü', soru='<p class="dsq-q">Yüz evin alanı ile fiyatı arasındaki ilişkiyi görmek için hangi grafik uygundur?</p>',
      sik=['Dağılım grafiği', 'Çizgi grafik', 'Sütun grafiği', 'Histogram'], dogru=0,
      neden='İki sayısal büyüklük arasındaki ilişki her ev bir nokta olacak biçimde dağılım grafiğinde gösterilir.'),
+dict(tur='klasik', konu=C, ad='Histogram ve Sütun Grafiği', soru='<p class="dsq-q">Histogram ile sütun grafiği arasındaki fark nedir? <code>bins</code> değerinin çok küçük ya da çok büyük seçilmesi neye yol açar?</p>',
+     cevap='<p>Sütun grafiği ayrı grupların değerlerini karşılaştırır. Histogram tek bir sayısal büyüklüğü aralıklara böler ve her aralıktaki değerleri sayar.</p><p>Çok az aralık dağılımın biçimini gizler. Çok fazla aralıkta ise her sütuna birkaç değer düşer ve rastlantısal iniş çıkışlar öne çıkar.</p>'),
 dict(tur='klasik', konu=C, ad='Yanıltıcı Grafik', yan=True, soru='<p class="dsq-q">Grafik iki ürünün memnuniyet puanını gösterir. Neden yanıltıcıdır, nasıl düzeltilir?</p>[[py grafik="İki sütun; dikey eksen 95\'ten başladığı için B, A\'dan çok daha yüksek görünüyor."]]\nimport matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.bar(["A", "B"], [96, 98])\nax.set_ylim(95, 99)\nplt.show()\n[[/py]]',
      cevap='<p>Dikey eksen 95\'ten başladığı için B sütunu A\'nın üç katı yüksekliğinde görünür. Gerçek fark yaklaşık yüzde 2\'dir.</p><p><code>set_ylim(0, 100)</code> yazılmalı, eksene ad ve başlık eklenmelidir.</p>'),
 dict(tur='klasik', konu=C, ad='Korelasyon ve Neden', soru='<p class="dsq-q">Bir sahil kentinde dondurma satışı ile denizde boğulma sayısı arasında yüksek korelasyon bulunmuştur. Dondurma satışını yasaklamak çözüm müdür?</p>',

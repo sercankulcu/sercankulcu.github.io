@@ -54,6 +54,22 @@ print(np.linspace(0, 1, 5))
   <li><code>arange</code> takes a step and stops before the end, just like <code>range</code>.</li>
   <li><code>linspace</code> takes the number of points you want, and it does include the end.</li>
 </ul>'''),
+('NumPy arrays', 'An Array Keeps Its Type', '', '''
+[[py]]
+import numpy as np
+
+a = np.array([10, 20, 30])
+a[0] = 7.9
+print(a)
+b = a.astype(float)
+b[0] = 7.9
+print(b)
+[[/py]]
+<ul style="margin-top:12px">
+  <li>Make an array from whole numbers and it will only ever hold whole numbers.</li>
+  <li>Put 7.9 into it and you get no error. NumPy quietly drops the decimal part and stores 7.</li>
+  <li><code>astype</code> returns a new array of another type. You can also ask for decimals at the start with <code>dtype=float</code>.</li>
+</ul>'''),
 ('Array arithmetic', 'Arithmetic without a Loop', '', '''
 [[py]]
 import numpy as np
@@ -233,7 +249,7 @@ print("True probability:", round(6 / 36, 5))
 </ul>'''),
 ]
 
-GIRIS = 'A list can hold anything, and that freedom makes it slow when you have a million numbers to add up. NumPy is the library that solves this problem, and nearly all scientific work in Python rests on it. In this chapter we create arrays, calculate with all their elements at once, and pick out the parts we need. We then move to tables of numbers and see how NumPy combines arrays of different shapes. At the end we use random numbers to answer questions by experiment. The first run takes a little longer here, because the browser has to download NumPy as well.'
+GIRIS = 'A list can hold anything, and that freedom makes it slow when you have a million numbers to add up. NumPy is the library that solves this problem, and nearly all scientific work in Python rests on it. In this chapter we create arrays, calculate with all their elements at once, and pick out the parts we need. We then move to tables of numbers and see how NumPy combines arrays of different shapes. At the end we use random numbers to answer questions by experiment. If you run the examples on the web page, the first one takes a little longer, because the browser has to download NumPy as well.'
 CIKTILAR = [
     ('Arrays', 'Create NumPy arrays and explain what shape, size and data type mean.'),
     ('Array arithmetic', 'Calculate with whole arrays and summarise them without writing loops.'),
@@ -246,7 +262,7 @@ NOT = [
 <p>A Python list does not contain its elements directly. It contains references to objects that live elsewhere in memory, which is why one list can hold numbers and text together. When you add up a million numbers this way, Python has to visit a million objects, check the type of each one and create new objects for the results.</p>
 <div class="nt-box nt-box--tanim"><span class="nt-box__title">Definition 13.1</span>
 <p>A <strong>NumPy array</strong> (its type is called <code>ndarray</code>) stores elements of a single type in a regular block of memory. It can have one dimension or more.</p></div>
-<p>Because every element has the same type, NumPy checks it once and then runs a loop written in C. For large arrays this is often tens of times faster than the same loop in Python. You give up some freedom in return: the length of an array is fixed, and there is no <code>append</code> method.</p>
+<p>Because every element has the same type, NumPy checks it once and then runs a loop written in C. For large arrays this is often tens of times faster than the same loop in Python. You give up some freedom in return: the length of an array is fixed, and there is no <code>append</code> method. To join two arrays you make a new one with <code>np.concatenate([a, b])</code>.</p>
 <p>NumPy does not come with Python. You install it with <code>pip install numpy</code> and import it under the name <code>np</code>, a habit so common that you will see it in nearly every example online.</p>
 [[py]]
 import numpy as np
@@ -276,6 +292,18 @@ print(np.array([1, 2, 3], dtype=float))
 print(np.array([1.9, 2.1, 3.7]).astype(int))
 [[/py]]
 <p>Be careful with the last line: <code>astype(int)</code> does not round. It simply cuts off the decimal part.</p>
+<p>The same thing can happen without your asking for it. An array never changes its type after it has been created, so watch what happens to a decimal number in an array of whole numbers:</p>
+[[py]]
+import numpy as np
+
+a = np.array([10, 20, 30])
+a[0] = 7.9
+print(a)
+b = np.array([10, 20, 30], dtype=float)
+b[0] = 7.9
+print(b)
+[[/py]]
+<p>The first array has stored 7, and there was no warning. If an array is going to hold decimals, say so when you create it.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
 <p>Forgetting the square brackets. <code>np.array(1, 2, 3)</code> is an error, because the function wants one list and not three numbers. Write <code>np.array([1, 2, 3])</code>.</p></div>
 '''),
@@ -298,7 +326,7 @@ print(np.arange(0, 20, 5))
 print(np.linspace(0, 1, 5))
 [[/py]]
 <p>By default <code>zeros</code> and <code>ones</code> make decimals, which is why you see <code>0.</code> with a point. When there is more than one dimension, the shape is a tuple, so <code>ones((2, 3))</code> has two pairs of parentheses.</p>
-<p>How do you choose between the last two? If you know the step, take <code>arange</code>. If you know how many points you want, take <code>linspace</code>. The second is also the safer choice for decimal steps, because rounding errors can make <code>arange</code> produce one element more than you expected. In Chapter 14 we use <code>linspace</code> for the horizontal axis of our charts.</p>
+<p>How do you choose between the last two? If you know the step, take <code>arange</code>. If you know how many points you want, take <code>linspace</code>. The second is also the safer choice for decimal steps, because rounding errors can make <code>arange</code> produce one element more than you expected. It is also the usual way to get the points on the horizontal axis when you draw the graph of a function.</p>
 '''),
 ('Arithmetic with whole arrays', '''
 <h3>Element by element</h3>
@@ -504,6 +532,7 @@ for n in (100, 10_000, 1_000_000):
 ('Summary', '''
 <ul>
 <li>An array holds elements of one type. Its <code>shape</code>, <code>size</code> and <code>dtype</code> tell you what you have.</li>
+<li>An array keeps its type. A decimal number loses its decimal part when you put it into an array of whole numbers.</li>
 <li>Use <code>arange</code> when you know the step and <code>linspace</code> when you know the number of points.</li>
 <li>Operators and NumPy functions apply to every element; <code>sum</code>, <code>mean</code> and similar methods reduce an array to one value.</li>
 <li>A slice shares its memory with the original array. Call <code>copy</code> if you want your own.</li>
@@ -536,6 +565,8 @@ SORULAR = [
 dict(tur='mc', konu=D, ad='Arrays and Lists', soru='<p class="dsq-q">Which statement about NumPy arrays is true?</p>',
      sik=['All the elements have the same type', 'They can store only whole numbers', 'They grow when you call append on them', 'They cannot be sliced as lists can'], dogru=0,
      neden='An array has one <code>dtype</code> for all its elements. That is the main reason why its arithmetic is fast.'),
+dict(tur='kod', konu=D, ad='A Decimal in the Wrong Place', yan=True, soru='<p class="dsq-q">What does this program print?</p>[[py yalniz]]\nimport numpy as np\nx = np.array([1, 2, 3])\nx[1] = 9.7\ny = x / 2\nprint(x)\nprint(y)\n[[/py]]',
+     cevap='<pre>[1 9 3]\n[0.5 4.5 1.5]</pre><p><code>x</code> holds whole numbers, so 9.7 is cut to 9. Division makes a new array, and that one contains decimals.</p>'),
 dict(tur='kod', konu=V, ad='Times Three', yan=True, soru='<p class="dsq-q">What does this program print?</p>[[py yalniz]]\nimport numpy as np\na = [1, 2]\nb = np.array([1, 2])\nprint(a * 3)\nprint(b * 3)\n[[/py]]',
      cevap='<pre>[1, 2, 1, 2, 1, 2]\n[3 6]</pre><p>The list is repeated three times. In the array, each element is multiplied by 3.</p>'),
 dict(tur='mc', konu=M, ad='Adding Up a Mask', soru='<p class="dsq-q">Let <code>x = np.array([3, 8, 5, 9])</code>. What is <code>(x &gt; 4).sum()</code>?</p>',

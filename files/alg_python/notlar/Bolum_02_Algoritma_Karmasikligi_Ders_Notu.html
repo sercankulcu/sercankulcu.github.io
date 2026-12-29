@@ -165,6 +165,7 @@ course:
       <ol>
         <li><a href="#s7-1">2.7.1 f1–f6: ölçülen adım sayıları</a></li>
         <li><a href="#s7-2">2.7.2 Amortize analiz</a></li>
+        <li><a href="#s7-3">2.7.3 Python'un hazır işlemlerinin maliyeti</a></li>
       </ol>
     </li>
     <li><a href="#s8">2.8 Sık yapılan hatalar</a></li>
@@ -219,7 +220,7 @@ dogrusal_arama(a, -1)            <span class="cm"># dizide yok</span>
 bitis = time.perf_counter()
 print(<span class="st">f"Geçen süre: {(bitis - baslangic) * 1000:.0f} ms"</span>)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>Geçen süre: 57 ms</pre></div></div>
 
-<p>Kod, 10<sup>6</sup> öğeli bir dizide doğrusal aramanın kaç milisaniye sürdüğünü ölçer; arama fonksiyonunun kendisi bir sonraki alt kesimdedir. <code>time.perf_counter()</code> hassas bir saatin o anki değerini saniye olarak döndürür. İki okuma arasındaki fark, aramanın harcadığı süredir. Bu yönteme <strong>deneysel ölçüm</strong> denir. Gerçek bir sayı verir; ama bu sayının üç ciddi zayıflığı vardır.</p>
+<p>Kod, 10<sup>6</sup> öğeli bir dizide doğrusal aramanın kaç milisaniye sürdüğünü ölçer; arama fonksiyonunun kendisi bir sonraki alt kesimdedir. <code>time.perf_counter()</code> hassas bir saatin o anki değerini saniye olarak döndürür. İki okuma arasındaki fark, aramanın harcadığı süredir. Bu yönteme <strong>deneysel ölçüm</strong> denir. (Kısa kodlar için standart kitaplıkta <code>timeit</code> modülü de vardır; kodu birçok kez çalıştırır ve saatin hatasının etkisini azaltır.) Ölçüm gerçek bir sayı verir; ama bu sayının üç ciddi zayıflığı vardır.</p>
 
 <ul>
   <li><strong>Sonuç makineye bağlıdır.</strong> Aynı kod hızlı bir işlemcide 40 ms, eski bir dizüstü bilgisayarda 200 ms sürebilir. Python'da <strong>yorumlayıcının</strong> (<span lang="en">interpreter</span>) sürümü de önemlidir. Yorumlayıcı 3.11 sürümünden beri sık çalışan komutları program çalışırken daha hızlı, özelleşmiş komutlarla değiştirir; bu yüzden aynı program başka bir sürümde başka bir süre verebilir. <strong>Önbellek</strong> (<span lang="en">cache</span>), işletim sisteminin o anki yükü ve çöp toplayıcının ne zaman devreye girdiği de sonucu değiştirir.</li>
@@ -1504,6 +1505,52 @@ print(d.maliyet, 3 * 1000)</code></pre><div class="py-cikti"><span class="py-cik
   <p>Amortize <span class="m">Θ(1)</span>'i “her ekleme sabit sürer” diye okumak. Amortize sınır, tek bir işlemin süresi hakkında bir şey söylemez; 9. ekleme 9 birim sürmüştür. Her işlemin kısa sürmesi gereken gerçek zamanlı sistemlerde amortize sınır yetmez, en kötü durum sınırı gerekir.</p>
 </div>
 
+<h3 id="s7-3"><span class="nt-num">2.7.3</span>Python'un hazır işlemlerinin maliyeti</h3>
+
+<p>Bu bölümde adım sayarken her satır basit bir işlem olarak alındı. Gerçek bir Python programında ise kısa bir satır, içinde kendi döngüsü bulunan hazır bir işlemi çağırabilir. Böyle bir programı analiz etmek için hazır işlemlerin maliyetini bilmek gerekir. <a href="#tab-python">Tablo 2.21</a>, <span class="m">n</span> öğeli bir yapıda en çok kullanılan işlemlerin süresini verir.</p>
+
+<div class="nt-tablewrap" id="tab-python">
+<table class="nt-table nt-table--wide">
+  <caption>Tablo 2.21: Python'un veri yapılarında sık kullanılan işlemlerin süresi.</caption>
+  <thead><tr><th scope="col">İşlem</th><th scope="col"><code>list</code></th><th scope="col"><code>set</code>, <code>dict</code></th></tr></thead>
+  <tbody>
+    <tr><td><code>len(x)</code></td><td><span class="m">Θ(1)</span></td><td><span class="m">Θ(1)</span></td></tr>
+    <tr><td>okuma: <code>x[i]</code> ya da <code>d[anahtar]</code></td><td><span class="m">Θ(1)</span></td><td>ortalama <span class="m">Θ(1)</span></td></tr>
+    <tr><td>ekleme: <code>append</code> ya da <code>add</code> / <code>d[anahtar] = v</code></td><td>sona, amortize <span class="m">Θ(1)</span></td><td>ortalama <span class="m">Θ(1)</span></td></tr>
+    <tr><td>üyelik sorgusu: <code>v in x</code></td><td><b><span class="m">O(n)</span></b></td><td>ortalama <span class="m">Θ(1)</span></td></tr>
+    <tr><td><code>pop()</code> / <code>pop(0)</code>, <code>insert(0, v)</code></td><td>amortize <span class="m">Θ(1)</span> / <b><span class="m">Θ(n)</span></b></td><td>—</td></tr>
+    <tr><td>dilim <code>x[a:b]</code>, k öğenin kopyası</td><td><span class="m">Θ(k)</span></td><td>—</td></tr>
+    <tr><td><code>min(x)</code>, <code>max(x)</code>, <code>sum(x)</code></td><td><span class="m">Θ(n)</span></td><td><span class="m">Θ(n)</span></td></tr>
+    <tr><td><code>sorted(x)</code></td><td><span class="m">O(n log n)</span></td><td><span class="m">O(n log n)</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Liste, öğelerini bir dizide yan yana tutar. Bir öğeye indisiyle doğrudan ulaşılır; baştan silmek ya da başa eklemek ise öteki bütün öğeleri kaydırır. Küme ve sözlük birer hash tablosudur. Öğenin yeri değerinden hesaplanır; bu yüzden üyelik sorgusunun süresi ortalamada <span class="m">n</span>'ye bağlı değildir. Çok sayıda öğe çakışırsa sorgu en kötü durumda <span class="m">Θ(n)</span> sürebilir, ama uygulamada böyle girdiler seyrektir.</p>
+
+<p>Aşağıdaki iki fonksiyon, bir dizide tekrar eden değer olup olmadığına bakar. Aralarındaki tek fark, görülen değerleri tutan yapıdır.</p>
+
+<div class="py-kod" id="kod-tekrar"><pre class="nt-code"><code><span class="kw">def</span> tekrar_liste(dizi):
+    gorulen = []
+    <span class="kw">for</span> x <span class="kw">in</span> dizi:
+        <span class="kw">if</span> x <span class="kw">in</span> gorulen:       <span class="cm"># listeyi tarar</span>
+            <span class="kw">return</span> <span class="kw">True</span>
+        gorulen.append(x)
+    <span class="kw">return</span> <span class="kw">False</span>
+
+<span class="kw">def</span> tekrar_kume(dizi):
+    gorulen = set()
+    <span class="kw">for</span> x <span class="kw">in</span> dizi:
+        <span class="kw">if</span> x <span class="kw">in</span> gorulen:       <span class="cm"># tek hash sorgusu</span>
+            <span class="kw">return</span> <span class="kw">True</span>
+        gorulen.add(x)
+    <span class="kw">return</span> <span class="kw">False</span>
+
+veri = [3, 8, 1, 6, 8]
+print(tekrar_liste(veri), tekrar_kume(veri))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>True True</pre></div></div>
+
+<p>İkisinde de görünürde tek döngü vardır. Ama birinci fonksiyonda <code>x in gorulen</code> ifadesi, <code>x</code>'i listedeki öğelerle tek tek karşılaştırır. Bütün değerler farklıysa listede sırayla 0, 1, 2, …, <span class="m">n − 1</span> öğe bulunur ve toplam <span class="m">n(n − 1)/2</span> karşılaştırma yapılır; süre <span class="m">Θ(n<sup>2</sup>)</span>'dir. Bu, <a href="#tab-kalip">Tablo 2.12</a>'nin üçüncü satırındaki kalıptır; iç döngü <code>in</code> işlecinin içindedir. İkinci fonksiyon ortalama maliyeti <span class="m">Θ(1)</span> olan <span class="m">n</span> sorgu yapar ve beklenen süresi <span class="m">Θ(n)</span>'dir. Bir bilgisayarda 10.000 farklı sayı için birinci fonksiyon yaklaşık 0,3 saniye, ikincisi yaklaşık 1 milisaniye sürmüştür. Küme <span class="m">Θ(n)</span> ek bellek ister, ama burada liste de aynı ölçüde yer tutar.</p>
+
 <h2 class="nt-pb" id="s8"><span class="nt-num">2.8</span>Sık yapılan hatalar</h2>
 
 <p>Bölüm boyunca kutularda verilen hataların en önemlileri bir arada şöyledir:</p>
@@ -1538,7 +1585,7 @@ print(d.maliyet, 3 * 1000)</code></pre><div class="py-cikti"><span class="py-cik
 
 <div class="nt-tablewrap" id="tab-ozet">
 <table class="nt-table nt-table--wide">
-  <caption>Tablo 2.21: Altı örnek fonksiyonun özeti.</caption>
+  <caption>Tablo 2.22: Altı örnek fonksiyonun özeti.</caption>
   <thead><tr><th scope="col">Fonksiyon</th><th scope="col">Yapı</th><th scope="col">Analiz</th><th scope="col">Zaman</th><th scope="col">Ek bellek</th></tr></thead>
   <tbody>
     <tr><th scope="row">f1</th><td>tek döngü</td><td>Σ 1 = n</td><td>Θ(n)</td><td>Θ(1)</td></tr>

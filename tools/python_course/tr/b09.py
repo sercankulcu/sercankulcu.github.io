@@ -283,7 +283,7 @@ print("Toplam:", toplam, "TL")
 </ul>'''),
 ]
 
-GIRIS = 'Program kapandığında değişkenlerdeki değerler kaybolur. Verinin kalıcı olması için dosyaya yazılması, sonraki çalışmada da oradan okunması gerekir. Bu bölümün ilk yarısında metin ve CSV dosyalarıyla çalışma anlatılır. Dosya bulunmayabilir, içindeki bir satır bozuk olabilir ya da kullanıcı sayı yerine metin yazabilir. İkinci yarıda böyle durumlarda programın durmadan devam etmesini sağlayan istisna yakalama konusu işlenir. Bu sayfadaki örnekler dosyalarını tarayıcının belleğinde oluşturur; bilgisayardaki dosyalara dokunmaz.'
+GIRIS = 'Program kapandığında değişkenlerdeki değerler kaybolur. Verinin kalıcı olması için dosyaya yazılması, sonraki çalışmada da oradan okunması gerekir. Bu bölümün ilk yarısında metin ve CSV dosyalarıyla çalışma anlatılır. Dosya bulunmayabilir, içindeki bir satır bozuk olabilir ya da kullanıcı sayı yerine metin yazabilir. İkinci yarıda böyle durumlarda programın durmadan devam etmesini sağlayan istisna yakalama konusu işlenir. Her örnek, kullandığı dosyayı kendisi oluşturur. Programlar ders sayfasında çalıştırıldığında bu dosyalar tarayıcının belleğinde kalır; bilgisayarda çalıştırıldığında ise çalışma klasörüne yazılır.'
 CIKTILAR = [
     ('Metin dosyaları', '<code>with</code> ve <code>open</code> ile dosya açmak, uygun kipi seçmek, dosyayı satır satır okumak.'),
     ('CSV dosyaları', 'Tablo biçimindeki veriyi <code>csv</code> modülüyle okumak ve yazmak.'),
@@ -373,7 +373,7 @@ with open("icecek.txt", encoding="utf-8") as dosya:
 <h3>Dosya yolu</h3>
 <p>Yalnız dosya adı verildiğinde dosya <strong>çalışma klasöründe</strong>, yani programın başlatıldığı klasörde aranır. Bu klasör <code>.py</code> dosyasının bulunduğu yer olmayabilir; var olduğu bilinen bir dosyanın bulunamamasının en yaygın nedeni budur. Başka bir klasördeki dosya için yol yazılır: <code>"veri/iller.txt"</code>. Eğik çizgi Windows'ta da çalışır.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
-<p>Windows yolunu <code>"C:\\veri\\notlar.txt"</code> biçiminde yazmak. Dizgi içindeki <code>\\n</code> yeni satır karakteri sayılır ve yol bozulur. <code>"C:/veri/notlar.txt"</code> yazımında bu sorun yoktur.</p></div>
+<p>Windows yolunu <code>"C:\\dersler\\notlar.txt"</code> biçiminde yazmak. Dizgi içindeki <code>\\n</code> yeni satır karakteri sayılır ve yol bozulur. <code>"C:/dersler/notlar.txt"</code> yazımında bu sorun yoktur.</p></div>
 '''),
 ('CSV dosyaları', '''
 <h3>CSV biçimi</h3>
@@ -414,6 +414,7 @@ with open("notlar.csv", newline="", encoding="utf-8") as dosya:
         print(kayit["ad"], f"{ort:.1f}")
 [[/py]]
 <p>Türkçe ayarlı Excel, virgül ondalık ayracı olduğu için CSV dosyalarında sütunları çoğunlukla noktalı virgülle ayırır. Bu dosyalar <code>csv.reader(dosya, delimiter=";")</code> ile okunur. Sayılar da <code>45,5</code> biçimindeyse <code>float</code> öncesinde virgül noktaya çevrilmelidir: <code>float(metin.replace(",", "."))</code>.</p>
+<p>Excel, UTF-8 ile yazılmış bir CSV dosyasında Türkçe harfleri bozuk gösterebilir. Dosya <code>encoding="utf-8-sig"</code> ile yazılırsa başına kodlamayı belirten bir işaret konur ve harfler doğru görünür. Excel'in “CSV UTF-8” biçiminde kaydettiği dosyalar da bu işaretle başlar ve aynı kodlama adıyla okunur; <code>"utf-8"</code> kullanılırsa işaret ilk sütunun adına karışır.</p>
 '''),
 ('Hata yakalama', '''
 <h3>try ve except</h3>
@@ -448,7 +449,7 @@ print(bol("9", "0"))
 <p>Hata durumunda fonksiyon bir değer döndürmediğinden sonuç <code>None</code> olur. Farklı türlerde aynı iş yapılacaksa türler parantez içinde yazılır: <code>except (ValueError, ZeroDivisionError):</code>.</p>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Tablo 9.2: Sık yakalanan istisnalar.</caption>
 <thead><tr><th scope="col">İstisna</th><th scope="col">Nedeni</th><th scope="col">Örnek</th></tr></thead><tbody>
-<tr><th scope="row"><code>ValueError</code></th><td>Tür uygun, değer uygun değil</td><td><code>int("on")</code></td></tr>
+<tr><th scope="row"><code>ValueError</code></th><td>Tip uygun, değer uygun değil</td><td><code>int("on")</code></td></tr>
 <tr><th scope="row"><code>KeyError</code></th><td>Sözlükte anahtar yok</td><td><code>{}["a"]</code></td></tr>
 <tr><th scope="row"><code>IndexError</code></th><td>Dizin sınırın dışında</td><td><code>[1, 2][5]</code></td></tr>
 <tr><th scope="row"><code>ZeroDivisionError</code></th><td>Sıfıra bölme</td><td><code>10 / 0</code></td></tr>
@@ -508,7 +509,7 @@ for liste in [[70, 90], [], [80, 850]]:
     except ValueError as hata:
         print("Hata:", hata)
 [[/py]]
-<p>Uygun hazır tür çoğunlukla vardır: değer geçersizse <code>ValueError</code>, tür yanlışsa <code>TypeError</code> seçilir. İletide geçersiz değerin kendisinin de yazması hatanın bulunmasını kolaylaştırır.</p>
+<p>Uygun hazır tür çoğunlukla vardır: değer geçersizse <code>ValueError</code>, tip yanlışsa <code>TypeError</code> seçilir. İletide geçersiz değerin kendisinin de yazması hatanın bulunmasını kolaylaştırır.</p>
 <h3>İstisnanın ilerleyişi</h3>
 <p>Bir fonksiyonda oluşan istisna orada yakalanmazsa fonksiyon biter ve istisna, onu çağıran koda geçer. Orada da yakalanmazsa bir üst düzeye ilerler. Hiçbir düzeyde yakalanmayan istisna programı durdurur. Hata iletisinde alt alta görünen satırlar bu yoldur:</p>
 [[py hata]]
@@ -586,7 +587,7 @@ with open("ozet.csv", encoding="utf-8") as dosya:
 <ul>
 <li><code>open</code> dosyayı açar, <code>with</code> bloğun sonunda kapatır. Kip yazılmazsa dosya okumak için açılır.</li>
 <li><code>"w"</code> var olan içeriği siler, <code>"a"</code> sona ekler. <code>write</code> satır sonu eklemez.</li>
-<li><code>for satir in dosya</code> satırları sırayla verir; her satırın sonunda <code>\\n</code> bulunur.</li>
+<li><code>for satir in dosya</code> satırları sırayla verir; dosyanın son satırı dışında her satır <code>\\n</code> ile biter, son satırda bulunmayabilir.</li>
 <li>Metin dosyalarında <code>encoding="utf-8"</code> açıkça yazılır.</li>
 <li><code>csv.reader</code> satırları liste, <code>csv.DictReader</code> sözlük olarak verir. Değerler dizgidir.</li>
 <li><code>except</code> yalnız belirtilen türü yakalar. <code>else</code> hata oluşmadığında, <code>finally</code> her durumda çalışır.</li>

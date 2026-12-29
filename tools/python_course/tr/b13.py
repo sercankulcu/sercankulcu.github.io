@@ -54,6 +54,22 @@ print(np.linspace(0, 1, 5))
   <li><code>arange</code>, <code>range</code> gibi çalışır: bitiş değeri diziye girmez.</li>
   <li><code>linspace</code> iki uç arasını eşit aralıklarla böler; bitiş değeri diziye girer.</li>
 </ul>'''),
+('NumPy dizisi', 'Veri Tipi Değişmez', '', '''
+[[py]]
+import numpy as np
+
+a = np.array([10, 20, 30])
+a[0] = 7.9
+print(a)
+b = a.astype(float)
+b[0] = 7.9
+print(b)
+[[/py]]
+<ul style="margin-top:12px">
+  <li>Yalnız tam sayılardan oluşturulan dizinin tipi de tam sayıdır ve sonradan değişmez.</li>
+  <li>Böyle bir diziye ondalıklı sayı atanınca hata oluşmaz, ondalık kısım atılır.</li>
+  <li><code>astype</code> başka tipte yeni bir dizi verir. Tip, oluştururken <code>dtype=float</code> ile de belirtilebilir.</li>
+</ul>'''),
 ('Vektörel işlemler', 'Döngü Yazmadan Hesap', '', '''
 [[py]]
 import numpy as np
@@ -110,8 +126,8 @@ print(gecti.sum(), gecti.mean())
 print(notlar[(notlar >= 50) & (notlar < 80)])
 [[/py]]
 <ul style="margin-top:12px">
-  <li>Karşılaştırma, <code>True</code> ve <code>False</code> değerlerinden oluşan bir dizi verir.</li>
-  <li>Bu dizi köşeli ayraç içinde kullanılınca yalnız <code>True</code> olan yerler seçilir.</li>
+  <li>Karşılaştırma, <code>True</code> ve <code>False</code> değerlerinden oluşan bir dizi verir. Bu diziye <strong>maske</strong> denir.</li>
+  <li>Maske köşeli ayraç içinde kullanılınca yalnız <code>True</code> olan yerler seçilir.</li>
   <li>Koşullar <code>and</code> ile değil <code>&amp;</code>, <code>|</code> ve <code>~</code> ile birleştirilir; her koşul paranteze alınır.</li>
 </ul>'''),
 ('Dizinleme ve maskeler', 'where ile Koşula Göre Değer', 'Adım adım', '''
@@ -233,7 +249,7 @@ print("Hesaplanan olasılık      :", round(6 / 36, 5))
 </ul>'''),
 ]
 
-GIRIS = 'Python listeleri her türlü veriyi tutabilir, ancak büyük sayısal hesaplarda yavaş kalır. Bu bölümde sayısal hesaplama için geliştirilen NumPy kütüphanesi tanıtılır. Önce dizi oluşturma ve bütün diziyle hesap yapma anlatılır. Ardından öğe seçme, iki boyutlu diziler ve biçimleri farklı dizilerin birlikte kullanılması ele alınır. Bölüm, rastgele sayılarla yapılan küçük benzetimlerle tamamlanır. İlk çalıştırmada NumPy da indirildiği için kod kutusunun sonucu biraz geç gelebilir.'
+GIRIS = 'Python listeleri her türlü veriyi tutabilir, ancak büyük sayısal hesaplarda yavaş kalır. Bu bölümde sayısal hesaplama için geliştirilen NumPy kütüphanesi tanıtılır. Önce dizi oluşturma ve bütün diziyle hesap yapma anlatılır. Ardından öğe seçme, iki boyutlu diziler ve biçimleri farklı dizilerin birlikte kullanılması ele alınır. Bölüm, rastgele sayılarla yapılan küçük benzetimlerle tamamlanır. Örnekler web sayfasında çalıştırıldığında önce NumPy indirilir; bu nedenle ilk sonuç biraz geç gelebilir.'
 CIKTILAR = [
     ('Diziler', 'NumPy dizisi oluşturmak; biçim, boyut ve veri tipi kavramlarını açıklamak.'),
     ('Vektörel hesap', 'Döngü yazmadan bütün diziyle hesap yapmak ve diziyi özetlemek.'),
@@ -246,7 +262,7 @@ NOT = [
 <p>Python listesi, öğelerin kendisini değil, bellekte ayrı ayrı duran nesnelere başvuruları saklar. Bu sayede bir listede sayı ve metin yan yana bulunabilir. Bunun bir bedeli vardır: bir milyon sayı toplanırken Python her adımda bir nesneye gider, tipini denetler ve sonucu yeni bir nesneye yazar.</p>
 <div class="nt-box nt-box--tanim"><span class="nt-box__title">Tanım 13.1</span>
 <p><strong>NumPy dizisi</strong> (<code>ndarray</code>), aynı tipteki öğeleri bellekte düzenli biçimde saklayan, bir ya da daha çok boyutlu veri yapısıdır.</p></div>
-<p>Bütün öğeler aynı tipte olduğu için tip denetimi bir kez yapılır ve hesap C ile yazılmış bir döngüde yürütülür. Büyük dizilerde bu yöntem, aynı işi yapan Python döngüsünden genellikle onlarca kat hızlıdır. Buna karşılık dizinin uzunluğu sabittir; liste gibi <code>append</code> metodu yoktur.</p>
+<p>Bütün öğeler aynı tipte olduğu için tip denetimi bir kez yapılır ve hesap C ile yazılmış bir döngüde yürütülür. Büyük dizilerde bu yöntem, aynı işi yapan Python döngüsünden genellikle onlarca kat hızlıdır. Buna karşılık dizinin uzunluğu sabittir; liste gibi <code>append</code> metodu yoktur. İki dizi uç uca eklenecekse <code>np.concatenate([a, b])</code> yeni bir dizi oluşturur.</p>
 <p>NumPy, Python ile birlikte gelmez. Komut satırında <code>pip install numpy</code> ile kurulur ve yaygın olarak <code>np</code> kısaltmasıyla içe aktarılır.</p>
 [[py]]
 import numpy as np
@@ -276,6 +292,18 @@ print(np.array([1, 2, 3], dtype=float))
 print(np.array([1.9, 2.1, 3.7]).astype(int))
 [[/py]]
 <p><code>astype(int)</code> yuvarlama yapmaz, ondalık kısmı atar.</p>
+<p>Dizinin tipi oluşturulduktan sonra değişmez. Tam sayı dizisine ondalıklı bir sayı atandığında da hata oluşmaz, ondalık kısım yine atılır:</p>
+[[py]]
+import numpy as np
+
+a = np.array([10, 20, 30])
+a[0] = 7.9
+print(a)
+b = np.array([10, 20, 30], dtype=float)
+b[0] = 7.9
+print(b)
+[[/py]]
+<p>İlk dizide 7.9 yerine 7 saklanmıştır. Ondalıklı değer tutacak bir dizi bu nedenle baştan <code>dtype=float</code> ile oluşturulur.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
 <p>Öğeleri ayrı argümanlar olarak vermek. <code>np.array(1, 2, 3)</code> hata verir; öğeler tek bir liste içinde olmalıdır: <code>np.array([1, 2, 3])</code>.</p></div>
 '''),
@@ -298,7 +326,7 @@ print(np.arange(0, 20, 5))
 print(np.linspace(0, 1, 5))
 [[/py]]
 <p><code>zeros</code> ve <code>ones</code> varsayılan olarak ondalıklı sayı üretir; çıktıdaki <code>0.</code> yazımı bunu gösterir. Çok boyutlu biçim demet olarak verilir, bu yüzden <code>ones((2, 3))</code> yazımında iki parantez vardır.</p>
-<p>Aralığın adımı biliniyorsa <code>arange</code>, kaç nokta isteneceği biliniyorsa <code>linspace</code> uygundur. <code>arange</code> ondalıklı adımlarla kullanıldığında yuvarlama hatası yüzünden beklenenden bir fazla öğe üretebilir; bu durumda da <code>linspace</code> daha güvenlidir. Bölüm 14'te grafik çizerken x ekseninin noktaları <code>linspace</code> ile üretilecektir.</p>
+<p>Aralığın adımı biliniyorsa <code>arange</code>, kaç nokta isteneceği biliniyorsa <code>linspace</code> uygundur. <code>arange</code> ondalıklı adımlarla kullanıldığında yuvarlama hatası yüzünden beklenenden bir fazla öğe üretebilir; bu durumda da <code>linspace</code> daha güvenlidir. Bir fonksiyonun grafiği çizilirken x ekseninin noktaları da genellikle <code>linspace</code> ile üretilir.</p>
 '''),
 ('Vektörel işlemler', '''
 <h3>Öğe öğe hesap</h3>
@@ -434,7 +462,7 @@ print(a)
 print(a.T)
 print(a @ np.array([1, 0, 2]))
 [[/py]]
-<p><code>reshape</code> aynı öğelere yeni bir biçim verir; öğeler satır satır yerleştirilir ve toplam sayı değişemez. <code>T</code> satırlarla sütunların yerini değiştirir. <code>@</code> işleci matris çarpımıdır: ilk satır için 1·1 + 2·0 + 3·2 = 7 bulunur. <code>*</code> işleci iki boyutlu dizilerde de öğeleri karşılıklı çarpar, matris çarpımı yapmaz.</p>
+<p><code>reshape</code> aynı öğelere yeni bir biçim verir; öğeler satır satır yerleştirilir ve toplam sayı değişemez. <code>T</code> satırlarla sütunların yerini değiştirir; sonuca dizinin <strong>devriği</strong> denir. <code>@</code> işleci matris çarpımıdır: ilk satır için 1·1 + 2·0 + 3·2 = 7 bulunur. <code>*</code> işleci iki boyutlu dizilerde de öğeleri karşılıklı çarpar, matris çarpımı yapmaz.</p>
 '''),
 ('Yayımlama', '''
 <p>Vektörel işlemde iki dizinin biçimi aynı olmak zorunda değildir. Küçük dizinin büyük diziye uyacak biçimde yinelenmiş gibi kullanılmasına <strong>yayımlama</strong> (<span lang="en">broadcasting</span>) denir. Bellekte gerçek bir kopya oluşturulmaz.</p>
@@ -488,7 +516,7 @@ print("Oran:", (toplam == 7).mean())
 [[/py]]
 <p>Her satır bir atıştır. Satır toplamı alınır, 7 ile karşılaştırılır ve maskenin ortalaması aranan oranı verir. Programda döngü yoktur.</p>
 <div class="nt-box nt-box--ornek"><span class="nt-box__title">Örnek 13.2: Pi sayısını tahmin etme</span>
-<p>Kenarı 1 olan kareye rastgele noktalar atılır. Köşeye uzaklığı 1'den küçük olan noktalar, yarıçapı 1 olan çeyrek dairenin içindedir. Çeyrek dairenin alanı π/4 olduğundan, içeride kalan noktaların oranının dört katı π'ye yakın çıkar.</p>
+<p>Kenarı 1 olan kareye rastgele noktalar atılır. Seçilen bir köşeye uzaklığı 1'den küçük olan noktalar, yarıçapı 1 olan çeyrek dairenin içindedir. Çeyrek dairenin alanı π/4 olduğundan, içeride kalan noktaların oranının dört katı π'ye yakın çıkar.</p>
 [[py]]
 import numpy as np
 
@@ -503,6 +531,7 @@ for n in (100, 10_000, 1_000_000):
 ('Özet', '''
 <ul>
 <li>NumPy dizisi aynı tipte öğelerden oluşur; <code>shape</code>, <code>size</code> ve <code>dtype</code> ile tanınır.</li>
+<li>Dizinin veri tipi sonradan değişmez; tam sayı dizisine atanan ondalıklı sayının ondalık kısmı kaybolur.</li>
 <li><code>arange</code> adım, <code>linspace</code> nokta sayısı verilerek dizi üretir.</li>
 <li>İşleçler ve NumPy fonksiyonları bütün öğelere uygulanır; <code>sum</code> ve <code>mean</code> gibi fonksiyonlar diziyi özetler.</li>
 <li>Dilim, asıl diziyi gösteren bir görünümdür. Bağımsız dizi için <code>copy</code> gerekir.</li>
@@ -535,6 +564,8 @@ SORULAR = [
 dict(tur='mc', konu=D, ad='Dizi ve Liste', soru='<p class="dsq-q">NumPy dizisi ile Python listesi arasındaki farklardan hangisi doğrudur?</p>',
      sik=['Dizinin öğeleri aynı tiptedir', 'Dizi yalnız tam sayı saklayabilir', 'Liste en çok bin öğe alabilir', 'Dizide dilim alma işlemi yapılamaz'], dogru=0,
      neden='Dizinin bütün öğeleri tek bir <code>dtype</code> değerine sahiptir. Hesabın hızlı olmasının başlıca nedeni budur.'),
+dict(tur='kod', konu=D, ad='Tam Sayı Dizisine Atama', yan=True, soru='<p class="dsq-q">Programın çıktısı nedir?</p>[[py yalniz]]\nimport numpy as np\nx = np.array([1, 2, 3])\nx[1] = 9.7\ny = x / 2\nprint(x)\nprint(y)\n[[/py]]',
+     cevap='<pre>[1 9 3]\n[0.5 4.5 1.5]</pre><p><code>x</code> tam sayı dizisidir, 9.7 değerinin ondalık kısmı atılır. Bölme ise ondalıklı sayılardan oluşan yeni bir dizi üretir.</p>'),
 dict(tur='kod', konu=V, ad='Çarpma İşleci', yan=True, soru='<p class="dsq-q">Programın çıktısı nedir?</p>[[py yalniz]]\nimport numpy as np\na = [1, 2]\nb = np.array([1, 2])\nprint(a * 3)\nprint(b * 3)\n[[/py]]',
      cevap='<pre>[1, 2, 1, 2, 1, 2]\n[3 6]</pre><p>Liste üç kez yinelenir. Dizide ise her öğe 3 ile çarpılır.</p>'),
 dict(tur='mc', konu=M, ad='Maskenin Toplamı', soru='<p class="dsq-q"><code>x = np.array([3, 8, 5, 9])</code> için <code>(x &gt; 4).sum()</code> kaçtır?</p>',

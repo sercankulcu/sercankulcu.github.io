@@ -1,9 +1,9 @@
 OZET = {
-    'sunum': 'Slides for Chapter 14 of Programming with Python: reading, filtering and grouping tables with pandas, missing data, and line, bar and scatter charts.',
+    'sunum': 'Slides for Chapter 14 of Programming with Python: reading, filtering, grouping and merging tables with pandas, missing data, and Matplotlib charts.',
     'not': 'Lecture notes for Chapter 14 of Programming with Python: pandas tables, grouping, missing values and Matplotlib charts, with examples that run in your browser.',
     'soru': 'Study questions for Chapter 14 of Programming with Python: DataFrames, filtering, groupby, missing data and choosing the right chart, all with answers.',
 }
-KONULAR = ['DataFrames', 'Selecting and filtering', 'Grouping', 'Missing data', 'Charts', 'A small analysis']
+KONULAR = ['DataFrames', 'Selecting and filtering', 'Grouping and merging', 'Missing data', 'Charts', 'A small analysis']
 
 TABLE = '''import pandas as pd
 
@@ -31,7 +31,7 @@ SUNUM = [
 ('Introduction', 'Learning Outcomes', '', '''
 <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
   <div class="ds-deck__card"><strong>Reading a table</strong><p>Load a CSV file into a DataFrame and check what is in it.</p></div>
-  <div class="ds-deck__card"><strong>Selecting and grouping</strong><p>Choose rows and columns, filter by a condition, and summarise by group.</p></div>
+  <div class="ds-deck__card"><strong>Selecting and grouping</strong><p>Choose rows and columns, filter by a condition, summarise by group, and join two tables.</p></div>
   <div class="ds-deck__card"><strong>Missing data</strong><p>Find empty values and judge what happens when you drop or fill them.</p></div>
   <div class="ds-deck__card"><strong>Charts</strong><p>Choose a chart that answers the question, and draw it with Matplotlib.</p></div>
 </div>'''),
@@ -73,7 +73,7 @@ Wed,Bergen,,6.1</pre>
     <tr><td><code>df.isna().sum()</code></td><td>How many values are missing in each column</td></tr>
   </tbody>
 </table>
-<div class="ds-deck__callout">Do this before anything else. If a column of numbers has the type <code>object</code>, there is text hiding in it.</div>'''),
+<div class="ds-deck__callout">Do this before anything else. If a column of numbers has the type <code>object</code> or <code>str</code>, there is text hiding in it.</div>'''),
 ('Selecting and filtering', 'Columns, Old and New', '', '[[py]]\n' + TABLE + '''df["total"] = df["count"] * df["price"]
 print(df[["city", "total"]])
 print(round(df["total"].sum(), 2))
@@ -97,12 +97,12 @@ print(df.iloc[0, 2], df.iloc[-1, 0])
   <li><code>iloc[rows, columns]</code> selects by position.</li>
   <li>To change values, use a single <code>loc</code>: <code>df.loc[mask, "count"] = 0</code></li>
 </ul>'''),
-('Grouping', 'What groupby Does', '', '''
+('Grouping and merging', 'What groupby Does', '', '''
 <div class="ds-deck__figure">[[akis]]Split / by city > Apply / sum of each group > Combine / one result[[/akis]]</div>
 [[py]]
 ''' + TABLE + '''print(df.groupby("city")["count"].sum())
 [[/py]]'''),
-('Grouping', 'Several Summaries at Once', '', '[[py]]\n' + TABLE + '''print(df.groupby("item").agg(
+('Grouping and merging', 'Several Summaries at Once', '', '[[py]]\n' + TABLE + '''print(df.groupby("item").agg(
     sold=("count", "sum"),
     mean_price=("price", "mean"),
 ))
@@ -110,6 +110,23 @@ print(df.iloc[0, 2], df.iloc[-1, 0])
 <ul style="margin-top:8px">
   <li>In <code>agg</code> you name the new column and say where it comes from and how to summarise it.</li>
   <li><code>value_counts</code> tells you how often each value appears.</li>
+</ul>'''),
+('Grouping and merging', 'Joining Two Tables', '', '''
+[[py]]
+import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Leeds", "York", "Leeds", "Bath"],
+    "count": [12, 30, 25, 40]})
+shops = pd.DataFrame({
+    "city": ["Leeds", "York"],
+    "manager": ["Emma", "Tom"]})
+print(sales.merge(shops, on="city", how="left"))
+[[/py]]
+<ul style="margin-top:8px">
+  <li><code>on</code> names the column that both tables share. Rows with the same city are matched.</li>
+  <li><code>how="left"</code> keeps every row of the left table. Bath has no match, so it gets <code>NaN</code>.</li>
+  <li>Leave out <code>how</code>, and only cities found in both tables survive. Bath would disappear.</li>
 </ul>'''),
 ('Missing data', 'Empty Values', '', '''
 [[py]]
@@ -172,9 +189,9 @@ rng = np.random.default_rng(5)
 hours = rng.uniform(0, 10, 60)
 noise = rng.normal(0, 8, 60)
 mark = 40 + 5 * hours + noise
-
 fig, ax = plt.subplots()
 ax.scatter(hours, mark)
+ax.set_title("Made-up data")
 ax.set_xlabel("Study (hours)")
 ax.set_ylabel("Mark")
 plt.show()
@@ -185,8 +202,29 @@ print(round(r[0, 1], 2))
   <li>Each point is one student. The data were made with random numbers.</li>
   <li>The correlation, between −1 and 1, measures how well a straight line fits. It says nothing about causes.</li>
 </ul>'''),
+('Charts', 'A Histogram, Saved to a File', '', '''
+[[py yan grafik="Heights of 500 people; a bell-shaped spread with the tallest bars around 170 cm."]]
+import matplotlib.pyplot as plt
+import numpy as np
+
+rng = np.random.default_rng(3)
+height = rng.normal(170, 8, 500)
+
+fig, ax = plt.subplots()
+ax.hist(height, bins=20,
+        edgecolor="white")
+ax.set_xlabel("Height (cm)")
+ax.set_ylabel("People")
+ax.set_title("Made-up data")
+fig.savefig("heights.png")
+plt.show()
+[[/py]]
+<ul style="margin-top:12px">
+  <li><code>bins</code> is the number of equal intervals. Each bar counts the values that fall into one of them.</li>
+  <li><code>savefig</code> writes the chart to a file. Put it before <code>show</code>.</li>
+</ul>'''),
 ('A small analysis', 'From File to Chart', '', '''
-<div class="ds-deck__figure">[[akis]]Read / read_csv > Check / isna, dtypes > Repair / dropna > Summarise / groupby > Draw / bar[[/akis]]</div>
+<div class="ds-deck__figure">[[akis]]Read / read_csv > Check / isna, dtypes > Clean / dropna, fillna > Summarise / groupby > Draw / bar[[/akis]]</div>
 [[py yan grafik="Total rain by city: Bergen 38.6 mm, Oslo 2.4 mm."]]
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -200,14 +238,19 @@ t = df.groupby("city")["rain"].sum()
 fig, ax = plt.subplots()
 ax.bar(t.index, t.values)
 ax.set_ylabel("Rain (mm)")
+ax.set_title("Rain in three days")
 plt.show()
-[[/py]]'''),
+[[/py]]
+<ul style="margin-top:8px">
+  <li>Nothing is missing in the rain column, so this time no row has to go.</li>
+</ul>'''),
 ('Summary', 'Summary', '', '''
 <ul>
   <li>A DataFrame is a table with named columns, and each column is a Series.</li>
   <li>After reading a file, check its size, its types and its missing values.</li>
   <li>Filter rows with a mask. Select by label with <code>loc</code> and by position with <code>iloc</code>.</li>
   <li><code>groupby</code> splits the rows, summarises each group and puts the results together.</li>
+  <li><code>merge</code> joins two tables that share a column.</li>
   <li>Dropping and filling missing values both change the result, so say which one you did.</li>
   <li>Let the question decide the chart.</li>
 </ul>'''),
@@ -219,12 +262,12 @@ plt.show()
 </ul>'''),
 ]
 
-GIRIS = 'This last chapter puts the whole course to work. We take data from a file, look for problems, summarise it and draw a chart, which is what many people use Python for every day. The tables are handled by pandas and the charts by Matplotlib. At the end we follow one small data set from the raw file to an answer. Your browser has to download both libraries the first time you press Run, so give it a little longer than usual.'
+GIRIS = 'This last chapter puts the whole course to work. We take data from a file, look for problems, summarise it and draw a chart, which is what many people use Python for every day. The tables are handled by pandas and the charts by Matplotlib. At the end we follow one small data set from the raw file to an answer. If you run the examples on the web page, the first one takes longer than usual, because the browser has to download both libraries.'
 CIKTILAR = [
     ('Reading a table', 'Load a CSV file into a DataFrame and check its size, its types and its missing values.'),
-    ('Selecting and grouping', 'Choose rows and columns, filter by a condition, and summarise by group with <code>groupby</code>.'),
+    ('Selecting and grouping', 'Choose rows and columns, filter by a condition, summarise by group with <code>groupby</code>, and join two tables with <code>merge</code>.'),
     ('Missing data', 'Find missing values and explain how dropping or filling them affects a result.'),
-    ('Charts', 'Pick a chart that suits the question and draw a readable one with Matplotlib.'),
+    ('Charts', 'Pick a chart that suits the question and draw a readable one with Matplotlib, and save it to a file.'),
 ]
 NOT = [
 ('Tables with pandas', '''
@@ -247,8 +290,9 @@ print(df.head(3))
 print(df.dtypes)
 [[/py]]
 <p>Nobody measured the temperature in Bergen on Wednesday, and the empty field has become <code>NaN</code>, short for "not a number". Since <code>NaN</code> is a kind of decimal, the whole column is now <code>float64</code>. That is why you see 8.0 where the file says 8.</p>
-<p>Columns of text have the type <code>object</code>. If you see <code>object</code> where you expected numbers, something in that column could not be read as a number. Files from countries that use a decimal comma are a common example. They often have semicolons between the fields, and you can read them with <code>pd.read_csv(name, sep=";", decimal=",")</code>.</p>
-<h3>The first five minutes</h3>
+<p>Columns of text have the type <code>object</code>, or <code>str</code> from pandas 3 onwards. If you see one of these where you expected numbers, something in that column could not be read as a number. Files from countries that use a decimal comma are a common example. They often have semicolons between the fields, and you can read them with <code>pd.read_csv(name, sep=";", decimal=",")</code>.</p>
+<h3>A first look</h3>
+<p>Before you calculate anything, get to know the table. Table 14.1 lists the commands to start with.</p>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Table 14.1: What to look at in a new table.</caption>
 <thead><tr><th scope="col">Command</th><th scope="col">What it tells you</th></tr></thead><tbody>
 <tr><th scope="row"><code>df.shape</code></th><td>The number of rows and columns</td></tr>
@@ -258,7 +302,8 @@ print(df.dtypes)
 <tr><th scope="row"><code>df.describe()</code></th><td>A summary of the number columns</td></tr>
 <tr><th scope="row"><code>df["city"].unique()</code></th><td>The different values in a column</td></tr>
 </tbody></table></div>
-<p>It takes a few seconds and can save you hours. Perhaps <code>describe</code> shows that the oldest customer is 340. Perhaps <code>unique</code> lists both "York" and "york". It is much better to learn this now than after you have drawn your conclusions.</p>
+<p>These checks take a few seconds and can save you hours. Perhaps <code>describe</code> shows that the oldest customer is 340. Perhaps <code>unique</code> lists both "York" and "york". It is much better to learn this now than after you have drawn your conclusions.</p>
+<p>One detail may puzzle you. The standard deviation (<code>std</code>) in <code>describe</code> is slightly larger than the one NumPy gives for the same numbers. pandas divides the sum of squares by n − 1, while NumPy divides by n unless you tell it otherwise.</p>
 '''),
 ('Selecting, filtering and sorting', '''
 <h3>Columns</h3>
@@ -274,8 +319,8 @@ print("Sum:", round(df["total"].sum(), 2))
 ''' + TABLE + '''print(df[df["count"] > 20])
 print(df[(df["city"] == "York") & (df["item"] == "tea")])
 [[/py]]
-<p>The rows that survive keep their old index numbers, so the result may start at 1 and jump to 4. If that bothers you, <code>reset_index(drop=True)</code> numbers them again from 0.</p>
-<p>With <code>loc</code> you choose rows and columns together: a mask or a label for the rows, a name for the column. <code>iloc</code> does the same with positions. To sort, call <code>sort_values</code>, which returns a new table and leaves the old one alone:</p>
+<p>The rows that survive keep their old index numbers, so the first result starts at 1 and the second shows only a 4. If that bothers you, <code>reset_index(drop=True)</code> numbers them again from 0.</p>
+<p>With <code>loc</code> you choose rows and columns together: a mask or a label for the rows, a name for the column. <code>iloc</code> does the same with positions. Watch out for slices: <code>df.iloc[0:2]</code> gives two rows, as you would expect, but <code>df.loc[0:2]</code> includes the last label and gives the rows labelled 0, 1 and 2. To sort, call <code>sort_values</code>, which returns a new table and leaves the old one alone:</p>
 [[py]]
 ''' + TABLE + '''print(df.loc[df["item"] == "scone", "count"])
 print(df.iloc[0, 2])
@@ -284,7 +329,8 @@ print(df.sort_values("price", ascending=False).head(2))
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
 <p>Trying to change a filtered table, as in <code>df[df["count"] &gt; 20]["price"] = 0</code>. The first pair of brackets makes a new, temporary table. Your change goes into that one and is lost. Do it in a single step: <code>df.loc[df["count"] &gt; 20, "price"] = 0</code>.</p></div>
 '''),
-('Grouping', '''
+('Grouping and merging', '''
+<h3>A summary for each group</h3>
 <p>Many questions about data contain the word "each". How much did each city sell? What was the average mark in each class? <code>groupby</code> answers them in three steps: it splits the rows by the values of a column, applies a summary to each group, and combines the results.</p>
 <figure class="nt-fig">[[akis]]Split / by city > Apply / sum of each group > Combine / one result[[/akis]]<figcaption>Figure 14.1: Split, apply, combine.</figcaption></figure>
 [[py]]
@@ -301,6 +347,21 @@ print(summary)
 print(df["city"].value_counts())
 [[/py]]
 <p>The last line uses <code>value_counts</code>, which counts how often each value occurs and puts the most common first. It is a quick way to get to know a column.</p>
+<h3>Joining two tables</h3>
+<p>The facts you need are often in two places. Here the sales are in one table and the managers of the shops in another. Both have a column with the city, and <code>merge</code> uses it to match the rows:</p>
+[[py]]
+import pandas as pd
+
+sales = pd.DataFrame({
+    "city": ["Leeds", "York", "Leeds", "Bath"],
+    "count": [12, 30, 25, 40]})
+shops = pd.DataFrame({
+    "city": ["Leeds", "York"],
+    "manager": ["Emma", "Tom"]})
+print(sales.merge(shops, on="city", how="left"))
+print(len(sales.merge(shops, on="city")), "rows")
+[[/py]]
+<p>Emma appears twice, because Leeds has two rows of sales. Bath is not in the second table. With <code>how="left"</code> every row of the left table is kept, so Bath stays and its manager is <code>NaN</code>. Without that option, <code>merge</code> keeps only the cities that both tables have, and we are down to 3 rows. Nothing warns you about the lost one, so make it a habit to compare the number of rows before and after.</p>
 '''),
 ('Missing data', '''
 <p>Real data has holes in it. A sensor broke, someone skipped a question, a record was deleted. pandas marks these places with <code>NaN</code> and leaves them out when it calculates a sum or a mean.</p>
@@ -362,10 +423,29 @@ fig, ax = plt.subplots()
 ax.scatter(hours, mark)
 ax.set_xlabel("Time spent studying (hours)")
 ax.set_ylabel("Mark")
+ax.set_title("Study time and marks (made-up data)")
 plt.show()
 print("Correlation:", round(np.corrcoef(hours, mark)[0, 1], 2))
 [[/py]]
 <p>Each point is one student, and the data come from a random generator. The correlation is a number between −1 and 1 that tells you how closely the points follow a straight line. Even a high value does not show that one thing causes the other. Both may depend on something you have not measured.</p>
+<h3>A histogram</h3>
+<p>How are the values of one quantity spread out? Are most of them close together, and are there a few far away? A histogram cuts the range into intervals of equal width, called bins, and counts the values in each. The 500 heights below come from a random generator:</p>
+[[py grafik="Heights of 500 people; a bell-shaped spread with the tallest bars around 170 cm."]]
+import matplotlib.pyplot as plt
+import numpy as np
+
+rng = np.random.default_rng(3)
+height = rng.normal(170, 8, 500)
+
+fig, ax = plt.subplots()
+ax.hist(height, bins=20, edgecolor="white")
+ax.set_xlabel("Height (cm)")
+ax.set_ylabel("Number of people")
+ax.set_title("Heights of 500 people (made-up data)")
+fig.savefig("heights.png")
+plt.show()
+[[/py]]
+<p>Try a few values for <code>bins</code>. With too few, the shape is hidden; with too many, you see mostly random ups and downs. A histogram looks like a bar chart but does a different job. In a bar chart each bar is a separate group, such as a city. In a histogram the horizontal axis is a scale of numbers, and the bars follow one another without a gap.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
 <p>Leaving the axes without names or units. You know whether 20 means degrees or millimetres, but your reader does not. Another one is a bar chart whose vertical axis does not start at zero, which turns a small difference into a dramatic one.</p></div>
 '''),
@@ -406,8 +486,9 @@ plt.show()
 <li>Begin by checking the size, the types and the missing values.</li>
 <li>Masks filter rows; <code>loc</code> selects by label and <code>iloc</code> by position. Use a single <code>loc</code> when you change values.</li>
 <li><code>groupby</code> splits, applies and combines, and <code>agg</code> calculates several summaries together.</li>
+<li><code>merge</code> joins two tables on a shared column; <code>how="left"</code> keeps all the rows of the first one.</li>
 <li>Find missing values with <code>isna</code>. Think about what they mean before you drop or fill them, and tell your readers what you did.</li>
-<li>Use a line for change over time, bars to compare groups, a scatter chart for a relationship and a histogram for a spread of values.</li>
+<li>Use a line for change over time, bars to compare groups, a scatter chart for a relationship and a histogram for a spread of values. Save the result with <code>savefig</code>.</li>
 </ul>
 <p>In Chapter 1 you wrote a program that printed one line. Now you can read a file, find its problems, summarise it and show the result to other people. The best next step is to find a small data set about something you like, ask it one question, and answer it with the tools you have.</p>
 '''),
@@ -419,7 +500,7 @@ DENE = [
  '<p>They give 12, 6 and 2. All three skip the missing value, so the mean is 12 / 2.</p>'),
 ('<p>Which chart would you use to compare the price of milk in five shops? And to show how the price in one shop changed during a year?</p>',
  '<p>Bars for the first, because the shops have no natural order. The second is a change over time, so draw a line.</p>'),
-('<p>The type of the "price" column is <code>object</code>, and you cannot calculate its mean. What may have happened, and what can you do?</p>',
+('<p>The type of the "price" column is <code>object</code> and not a number type, and you cannot calculate its mean. What may have happened, and what can you do?</p>',
  '<p>Some values could not be read as numbers. Perhaps the file uses decimal commas, or someone typed "ask in shop". Try the option <code>decimal=","</code> when you read the file. After that, <code>pd.to_numeric(df["price"], errors="coerce")</code> turns whatever is still text into <code>NaN</code>. Count how many values you lose.</p>'),
 ]
 KAYNAK = [
@@ -430,7 +511,7 @@ KAYNAK = [
 ]
 
 SHORT = 'import pandas as pd\ndf = pd.DataFrame({\n    "name": ["Tom", "Eva", "Max", "Amy"],\n    "group": ["A", "B", "A", "B"],\n    "score": [60, 90, 80, 70]})\n'
-F, S, G, E, C = 'DataFrames', 'Selecting and filtering', 'Grouping', 'Missing data', 'Charts'
+F, S, G, E, C = 'DataFrames', 'Selecting and filtering', 'Grouping and merging', 'Missing data', 'Charts'
 SORULAR = [
 dict(tur='mc', konu=F, ad='One Column', soru='<p class="dsq-q">What does <code>df["score"]</code> give you?</p>',
      sik=['A dictionary with one key', 'A Series with the values of that column', 'A string with the name of that column', 'A copy of the table with all of its rows'], dogru=1,
@@ -444,6 +525,8 @@ dict(tur='kod', konu=G, ad='Mean and Maximum', yan=True, soru='<p class="dsq-q">
      cevap='<p>The means are (60 + 80) / 2 = 70 for A and (90 + 70) / 2 = 80 for B.</p><p>The highest scores are 80 for A and 90 for B.</p>'),
 dict(tur='klasik', konu=G, ad='Split, Apply, Combine', soru='<p class="dsq-q">What are the three steps of <code>groupby</code>? Explain them with the question "What is the highest score in each group?"</p>',
      cevap='<ul><li><strong>Split:</strong> the rows are divided by the value in the group column.</li><li><strong>Apply:</strong> <code>max</code> is calculated for the scores of each group.</li><li><strong>Combine:</strong> the answers are put into one result, with the group names as its index.</li></ul>'),
+dict(tur='kod', konu=G, ad='Counting Rows after a Merge', yan=True, soru='<p class="dsq-q">Which two numbers does this program print?</p>[[py yalniz]]\nimport pandas as pd\na = pd.DataFrame({\n    "id": [1, 2, 3],\n    "name": ["Tom", "Eva", "Max"]})\nb = pd.DataFrame({\n    "id": [1, 3, 4],\n    "score": [60, 80, 90]})\nx = a.merge(b, on="id")\ny = a.merge(b, on="id", how="left")\nprint(len(x), len(y))\n[[/py]]',
+     cevap='<pre>2 3</pre><p>Only 1 and 3 are in both tables, so <code>x</code> has two rows.</p><p>With <code>how="left"</code> all three rows of <code>a</code> stay, and the score of Eva is <code>NaN</code>.</p>'),
 dict(tur='mc', konu=E, ad='A Gap in the Data', soru='<p class="dsq-q">A Series contains 10, NaN and 20. What does <code>mean()</code> return?</p>',
      sik=['10', '<code>NaN</code>', '15', '30'], dogru=2,
      neden='The missing value is skipped: (10 + 20) / 2 = 15. If it counted as zero, the answer would be 10.'),
@@ -452,6 +535,8 @@ dict(tur='klasik', konu=E, ad='Drop or Keep?', soru='<p class="dsq-q">In a surve
 dict(tur='mc', konu=C, ad='Choosing a Chart', soru='<p class="dsq-q">You have the size and the price of a hundred houses. Which chart shows how the two are related?</p>',
      sik=['A scatter chart', 'A line chart', 'A bar chart', 'A histogram'], dogru=0,
      neden='Each house becomes one point, with its size on one axis and its price on the other.'),
+dict(tur='klasik', konu=C, ad='Histogram or Bar Chart?', soru='<p class="dsq-q">How does a histogram differ from a bar chart? What goes wrong if <code>bins</code> is far too small or far too large?</p>',
+     cevap='<p>A bar chart compares separate groups. A histogram takes one numerical quantity, divides its range into intervals and counts the values in each.</p><p>With too few bins you cannot see the shape. With too many, each bar holds only a few values, and you are looking at chance.</p>'),
 dict(tur='klasik', konu=C, ad='A Misleading Chart', yan=True, soru='<p class="dsq-q">The chart compares how satisfied customers are with two products. Why is it misleading, and how would you repair it?</p>[[py grafik="Two bars; because the vertical axis starts at 95, B looks far taller than A."]]\nimport matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.bar(["A", "B"], [96, 98])\nax.set_ylim(95, 99)\nplt.show()\n[[/py]]',
      cevap='<p>The axis starts at 95, so B looks three times as tall as A. The real difference is about 2 per cent.</p><p>Use <code>set_ylim(0, 100)</code>, name the axis and add a title.</p>'),
 dict(tur='klasik', konu=C, ad='Ice Cream and Drowning', soru='<p class="dsq-q">In a seaside town, ice cream sales and drowning accidents are strongly correlated. Should the town ban ice cream?</p>',

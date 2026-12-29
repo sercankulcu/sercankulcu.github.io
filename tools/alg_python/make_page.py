@@ -9,6 +9,9 @@ import os
 import re
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import sys
+sys.path.insert(0, os.path.join(REPO, 'tools'))
+import py_links  # noqa: E402
 DEGIS = [
     ("adım adım izlenir ve Java kodlarıyla çözümlenir.", "adım adım izlenir ve Python kodlarıyla çözümlenir."),
     ("analyzing each with Java code.", "analyzing each with Python code."),
@@ -50,6 +53,9 @@ KAYNAK = {'tr': '''
 '''}
 
 
+ESKI = {'tr': '* [Terim Sözlüğü](/files/algorithms/Sozluk.html)\n', 'en': '* [Dictionary of Terms](/files/algorithms/Dictionary.html)\n'}  # kendi sozlugu varsa yerine gecer
+
+
 def main():
     with open(os.path.join(REPO, '_teaching', 'algorithms.md'), encoding='utf8') as f:
         s = f.read()
@@ -70,9 +76,9 @@ def main():
             ad = os.path.basename(p[0])[:-5]; k = '/files/alg_python/'
             e = (('🖼️ Sunum', 'sunumlar/%s'), ('📖 Ders notu', 'notlar/%s_Ders_Notu'), ('📝 Sorular', 'sunumlar/%s_Calisma_Sorulari')) if dil == 'tr' else (
                 ('🖼️ Slides', 'slides/%s'), ('📖 Notes', 'notes/%s_Lecture_Notes'), ('📝 Questions', 'slides/%s_Study_Questions'))
-            return '- ' + ' · '.join('[%s](%s%s.html)' % (a, k, y % ad) for a, y in e) + '\n'
+            return '- ' + ' · '.join('[%s](%s%s.html)' % (a, k, y % ad) for a, y in e).replace(' · ', py_links.pdf('alg_python', ad) + ' · ', 1) + '\n'
         g = re.sub(r'- \[🖼️ [^\n]*\n', link, g)
-        o.append('<div data-lt="%s" lang="%s" markdown="1">\n%s\n---\n\n%s\n%s' % (dil, dil, KAYNAK[dil], g, '\n' if dil == 'tr' else ''))
+        o.append('<div data-lt="%s" lang="%s" markdown="1">\n%s\n---\n\n%s\n%s' % (dil, dil, py_links.kitap('alg_python', dil) + KAYNAK[dil].replace(ESKI[dil], py_links.sozluk('alg_python', dil) or ESKI[dil]), g, '\n' if dil == 'tr' else ''))
     t = ''.join(o)
     k = [l[:120] for l in t.split('\n') if 'Java' in l and 'with Java' not in l]
     if k:

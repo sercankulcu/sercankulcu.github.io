@@ -826,7 +826,7 @@ I D B A </pre></div></div>
   <caption>Table 9.10: Pros and cons of the array representation.</caption>
   <thead><tr><th scope="col">Pros</th><th scope="col">Cons</th></tr></thead>
   <tbody>
-    <tr><td>No references; parent and child indices computed in <span class="m">O(1)</span>.</td><td>Large waste for sparse or skewed trees: up to <span class="m">2<sup>n</sup> − 1</span> cells.</td></tr>
+    <tr><td>No references; parent and child indices computed in <span class="m">O(1)</span>.</td><td>Large waste for sparse or skewed trees: <span class="m">n</span> nodes may need <span class="m">2<sup>n</sup> − 1</span> cells.</td></tr>
     <tr><td>No gaps in complete trees: the tightest use of memory.</td><td>A full array has to grow; a Python list does this by itself, but behind the scenes it copies the elements to a larger block.</td></tr>
   </tbody>
 </table>
@@ -899,7 +899,7 @@ print(root.left.left.data, root.left.right)</code></pre><div class="py-cikti"><s
   <caption>Table 9.11: Array and linked representations compared.</caption>
   <thead><tr><th scope="col">Criterion</th><th scope="col">Array representation</th><th scope="col">Linked representation</th></tr></thead>
   <tbody>
-    <tr><th scope="row">Memory</th><td>Minimal for a complete tree; up to <span class="m">2<sup>n</sup> − 1</span> cells wasted for a sparse one</td><td>2 extra references per node; no waste</td></tr>
+    <tr><th scope="row">Memory</th><td>Minimal for a complete tree; up to <span class="m">2<sup>n</sup> − 1</span> cells for a sparse one</td><td>2 extra references per node; no waste</td></tr>
     <tr><th scope="row">Child / parent access</th><td><span class="m">O(1)</span>, by index arithmetic</td><td>Child <span class="m">O(1)</span>; parent needs an extra reference</td></tr>
     <tr><th scope="row"><span class="m">k</span>th node on level <span class="m">i</span></th><td><span class="m">O(1)</span>: index <span class="m">2<sup>i</sup> + k − 1</span> (1-based, <span class="m">k ≥ 1</span>)</td><td>Requires walking from the root</td></tr>
     <tr><th scope="row">Growth</th><td>Copied into a larger array when full</td><td>Adding a node is <span class="m">O(1)</span> (if the position is known)</td></tr>
@@ -1248,7 +1248,23 @@ postorder(root)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Out
   <figcaption><b>Figure 9.32:</b> Recursive postorder, step 6: both (empty) subtrees of 4 are done and 4 printed; 9 and 2 are not yet.</figcaption>
 </figure>
 
-<p>The output is <code>4 2 3 9</code>. Side by side, the three traces make and return the same calls in the same order — 9, 2, 4, <code>None</code>, <code>None</code>, … — and differ only in where the print falls. This is the Euler tour in code: entering a call is passing on the node's left, the gap between calls passing below, and leaving passing on its right. Any of the three can also be written as a generator, with <code>yield</code> in place of <code>print</code>; it then hands the nodes one by one to a <code>for</code> loop.</p>
+<p>The output is <code>4 2 3 9</code>. Side by side, the three traces make and return the same calls in the same order — 9, 2, 4, <code>None</code>, <code>None</code>, … — and differ only in where the print falls. This is the Euler tour in code: entering a call is passing on the node's left, the gap between calls passing below, and leaving passing on its right.</p>
+
+<p>Printing is rarely what a program wants from a traversal. A <strong>generator</strong> hands the values over one at a time instead, and the caller decides what to do with them. Two changes to <code>inorder</code> are enough: <code>yield</code> replaces <code>print</code>, and each recursive call becomes <code>yield from</code>, which passes on every value the subtree's generator produces:</p>
+
+<div class="py-kod" id="kod-uretec" data-once="kod-dugum kod-agac9"><pre class="nt-code"><code><span class="kw">def</span> inorder_items(node):
+    <span class="kw">if</span> node <span class="kw">is</span> <span class="kw">not</span> <span class="kw">None</span>:
+        <span class="kw">yield</span> <span class="kw">from</span> inorder_items(node.left)
+        <span class="kw">yield</span> node.data
+        <span class="kw">yield</span> <span class="kw">from</span> inorder_items(node.right)
+
+print(list(inorder_items(root)))
+print(sum(inorder_items(root)))
+print(2 <span class="kw">in</span> inorder_items(root))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>[4, 2, 9, 3]
+18
+True</pre></div></div>
+
+<p>One function now serves a list, a sum and a search. The search stops as soon as 2 is found, so 9 and 3 are never produced. Writing <code>inorder_items(node.left)</code> without <code>yield from</code> is the usual slip: it creates a generator and throws it away, and only the root's value comes out. Python has no ready-made tree class in its standard library, so small functions like this one are written by hand.</p>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
@@ -1300,7 +1316,7 @@ preorder_iterative(root)</code></pre><div class="py-cikti"><span class="py-cikti
   <figcaption><b>Figure 9.33:</b> Preorder with a stack. Left: after pass 2, with 1 and 2 printed, the stack holds 3, 5, 4. Right: the stack is empty; the output <code>1 2 4 5 3 6 7</code> matches the recursive version.</figcaption>
 </figure>
 
-<p>The stack is the recursion's to-do list: after pass 2, [3, 5, 4] means “4's subtree, then 5's, then 3's,” information the recursive version kept in the lines where frames 2 and 9 waited.</p>
+<p>The stack is the recursion's to-do list: after pass 2, [3, 5, 4] means “4's subtree, then 5's, then 3's,” information the recursive version kept in the lines where frames 1 and 2 waited.</p>
 
 <p>Each node is pushed and popped once: <span class="m">n</span> passes, <span class="m">O(n)</span>. The stack holds at most one waiting right sibling per level plus the top node, here at most 3 (after pass 2): <span class="m">O(h)</span> extra memory.</p>
 
@@ -1866,7 +1882,7 @@ inorder(root)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Outpu
   <li><strong>Degree</strong> is the number of children. <strong>Depth</strong> is the number of edges from the root to a node, <strong>height</strong> the number from a node to its farthest leaf. The height of a tree is that of its root, the largest depth. Sources that count nodes give every value one larger.</li>
   <li>In a <strong>binary tree</strong> every node has at most two children, and left is distinguished from right. <strong>Full</strong>: 0 or 2 children at every node. <strong>Complete</strong>: all levels but the last filled, the last filling from the left. <strong>Perfect</strong>: all leaves at the same depth; both full and complete.</li>
   <li>A binary tree has at most <span class="m">2<sup>d</sup></span> nodes at depth <span class="m">d</span> and at most <span class="m">2<sup>h+1</sup> − 1</span> nodes for height <span class="m">h</span>; <span class="m">⌊log<sub>2</sub> n⌋ ≤ h ≤ n − 1</span>. A full binary tree has one more leaf than internal nodes.</li>
-  <li>In the <strong>array representation</strong>, the 1-based index <span class="m">i</span> has children <span class="m">2i</span> and <span class="m">2i + 1</span> and parent <span class="m">⌊i/2⌋</span>; it is ideal for complete trees (heaps) and wastes up to <span class="m">2<sup>n</sup> − 1</span> cells on skewed ones. In the <strong>linked representation</strong> every node carries left and right references, <span class="m">n + 1</span> of which are <code>None</code>. General trees are stored with child lists or in first-child – next-sibling form.</li>
+  <li>In the <strong>array representation</strong>, the 1-based index <span class="m">i</span> has children <span class="m">2i</span> and <span class="m">2i + 1</span> and parent <span class="m">⌊i/2⌋</span>; it is ideal for complete trees (heaps) but may need up to <span class="m">2<sup>n</sup> − 1</span> cells for skewed ones. In the <strong>linked representation</strong> every node carries left and right references, <span class="m">n + 1</span> of which are <code>None</code>. General trees are stored with child lists or in first-child – next-sibling form.</li>
   <li><strong>Preorder</strong> visits root-left-right, <strong>inorder</strong> left-root-right, <strong>postorder</strong> left-right-root; all three are different moments of the same Euler tour. <strong>Level order</strong> scans the tree level by level with a queue.</li>
   <li>Recursive traversals use at most <span class="m">h + 2</span> frames on the call stack. The explicit-stack versions do the same work with a list: preorder pushes right before left; inorder goes left and prints as it pops; postorder uses <code>stack[-1]</code> to check whether the right subtree is finished.</li>
   <li>On an expression tree, preorder gives prefix, postorder postfix, and parenthesized inorder infix notation; the value is computed in postorder. <code>size</code>, <code>height</code>, <code>count_leaves</code>, and <code>find_max</code> follow one pattern: a base value for the empty tree, then a combination of the subtrees' results.</li>

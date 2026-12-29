@@ -13,7 +13,7 @@ SUNUM = [
   <div class="ds-deck__card"><strong>Formatting</strong><p>Use f-strings to line up columns and control how numbers look.</p></div>
   <div class="ds-deck__card"><strong>Unicode</strong><p>Explain how characters are stored, and handle letters such as é and ß.</p></div>
 </div>'''),
-('Indexes and slices', 'Every Character Has a Number', '', '''
+('Indexes and slices', 'Strings and Indexes', '', '''
 <table class="ds-deck__table">
   <tbody>
     <tr><th>Character</th><td><code>p</code></td><td><code>l</code></td><td><code>a</code></td><td><code>n</code></td><td><code>e</code></td><td><code>t</code></td></tr>
@@ -60,7 +60,7 @@ s[0] = "h"
 </ul>'''),
 ('Strings cannot change', 'Walking Through a String', 'Step by step', '''
 [[iz]]
-word = "stop"  #: The word that we want to turn round.
+word = "tide"  #: The word that we want to turn round.
 result = ""  #: We start with an empty string.
 for ch in word:  #: The loop takes the characters from left to right.
     result = ch + result  #: The new character goes in front, which makes a new string.
@@ -134,7 +134,7 @@ print(f"{' THANKS ':*^25}")
   <li>Inside the braces, a colon starts the <strong>format</strong>: <code>{value:format}</code></li>
   <li>The number is the minimum width. <code>&lt;</code> means left, <code>&gt;</code> right and <code>^</code> centre.</li>
   <li>A character before the sign fills the empty space, as the star does in <code>*^25</code>.</li>
-  <li>If you say nothing, text goes to the left and numbers to the right.</li>
+  <li>Without a sign, text goes to the left and numbers to the right.</li>
 </ul>'''),
 ('Formatting', 'Formats for Numbers', '', '''
 <table class="ds-deck__table">
@@ -478,7 +478,7 @@ print("Straße".casefold() == "STRASSE".casefold())
 [[/py]]
 <p>So changing case can change the length of a string, and <code>lower</code> is not always enough to compare two words. The method <code>casefold</code> was made for comparing. Use it whenever you want to ignore capitals and the text may not be English. Even <code>casefold</code> does not know which language it is reading. In Turkish the capital of <code>i</code> is <code>İ</code>, with a dot, and a program for Turkish text has to take care of that itself.</p>
 <h3>Sorting</h3>
-<p>The third trap is order. The function <code>sorted</code> takes a list and returns it in order, and it compares words by code points. That puts capitals first and <code>é</code> after <code>z</code>, which no dictionary does. You can give <code>sorted</code> a function through the argument <code>key</code>. It then calls the function on each word and compares the results:</p>
+<p>The third trap is order. The function <code>sorted</code> takes a list and returns it in order, and it compares words by code points. That puts capitals first and <code>é</code> after <code>z</code>, which no dictionary does. As with <code>min</code> in Chapter 5, you can give <code>sorted</code> a function through the argument <code>key</code>. It then calls the function on each word and compares the results:</p>
 [[py]]
 import unicodedata
 

@@ -155,6 +155,24 @@ print("z" not in "apple")
   <li>In the same way, <code>or</code> stops as soon as the left side is true. This is called <strong>short-circuit evaluation</strong>.</li>
   <li><code>in</code> asks whether one string appears inside another.</li>
 </ul>'''),
+('Logical operators', 'A Value as a Condition', '', '''
+[[py]]
+name = ""
+if name:
+    print("Hello", name)
+else:
+    print("You did not type a name.")
+
+left = 25 % 4
+if left:
+    print("Not a full number of teams:", left, "left")
+[[/py]]
+<ul style="margin-top:12px">
+  <li>If a condition is not a <code>bool</code>, Python converts it for you.</li>
+  <li><code>0</code>, <code>0.0</code>, <code>""</code> and <code>None</code> count as false. All other numbers and strings count as true.</li>
+  <li>So <code>if name:</code> means "if there is a name", and <code>if not name:</code> means "if it is empty".</li>
+  <li>Be careful with <code>input</code>: the answer <code>"0"</code> is a string with one character, so it counts as true.</li>
+</ul>'''),
 ('Logical operators', 'A Trap with or', '', '''
 <div class="py-cols">
 <div><h3>Wrong</h3>
@@ -245,7 +263,7 @@ match floor:
   <li>With an <code>if</code> on the same line, the block is chosen only when that condition is true as well.</li>
   <li>Use <code>match</code> for a set of fixed values. For ranges, <code>if</code> and <code>elif</code> are usually simpler.</li>
 </ul>'''),
-('match', 'Putting It Together: Bike Rental', '', '''
+('elif', 'Putting It Together: Bike Rental', '', '''
 [[py girdi="5|n"]]
 hours = float(input("Hours: "))
 helmet = input("Helmet (y/n): ")
@@ -266,6 +284,7 @@ print(f"Price: {price:.2f} euros")
   <li>The <code>if</code> block runs when the condition is true, the <code>else</code> block when it is false.</li>
   <li>In a chain with <code>elif</code>, only the first true condition counts, so the order matters.</li>
   <li><code>and</code> needs both sides, <code>or</code> needs at least one, and <code>not</code> turns the answer round.</li>
+  <li>As a condition, zero, an empty string and <code>None</code> count as false; other numbers and strings count as true.</li>
   <li>Indentation decides which block a line belongs to.</li>
   <li><code>match</code> compares one value with several cases; <code>case _</code> takes whatever is left.</li>
 </ul>'''),
@@ -331,7 +350,7 @@ if fuel < 10:
     print("Fuel is low.")
 print("Drive on.")
 [[/py]]
-<p>Try the program with 7 and then with 40. The message about fuel appears only the first time, and the last line appears both times. If you want to do something in the other case as well, add <code>else</code>:</p>
+<p>With 7 litres you see both messages. With 40, the message about fuel disappears, but the last line is still printed. If you want to do something in the other case as well, add <code>else</code>:</p>
 [[py girdi="35"]]
 rain = int(input("Chance of rain (%): "))
 if rain >= 50:
@@ -341,7 +360,7 @@ else:
 [[/py]]
 <p>There is no condition after <code>else</code>. It covers everything that the <code>if</code> did not, so exactly one of the two blocks runs.</p>
 <h3>Blocks and indentation</h3>
-<p>Lines that start in the same column, one after another, form a <strong>block</strong>. Other languages mark a block with brackets. In Python the empty space on the left does that job, and the usual amount is four spaces. Most editors put them in for you when you press Enter after a colon.</p>
+<p>Lines that start in the same column, one after another, form a <strong>block</strong>. Languages such as C and Java mark a block with curly brackets. In Python the empty space on the left does that job, and the usual amount is four spaces. Most editors put them in for you when you press Enter after a colon.</p>
 <p>This means that moving a line can change what a program does:</p>
 [[py]]
 fuel = 40
@@ -439,7 +458,15 @@ if late and low:
 [[/py]]
 <p><code>late</code> is already <code>True</code> or <code>False</code>. There is no need to write <code>if late == True:</code>, because <code>if late:</code> says the same.</p>
 <h3>Values used as conditions</h3>
-<p>A condition does not have to be a comparison. Python applies the conversion rule from Chapter 2 by itself: zero, the empty string and <code>None</code> count as false, and other numbers and strings count as true. That is why you will often see <code>if name:</code>, which means "if the user typed something".</p>
+<p>A condition does not have to be a comparison. Python applies the conversion rule from Chapter 2 by itself: zero, the empty string and <code>None</code> count as false, and other numbers and strings count as true. That is why you will often see <code>if name:</code>, which means "if the user typed something". Its opposite is <code>if not name:</code>.</p>
+[[py]]
+answer = "0"    # the text we got from input
+if answer:
+    print("You typed something.")
+if not int(answer):
+    print("The number is zero.")
+[[/py]]
+<p>Both messages appear. The string <code>"0"</code> has one character, so it counts as true. The number 0 counts as false, and <code>not</code> turns that round. When you really want to know whether a number is zero, <code>int(answer) == 0</code> is easier to read.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
 <p>Translating English word for word. "If the pet is a cat or a dog" turns into this:</p>
 [[py]]
@@ -554,6 +581,7 @@ else:
 <li>The <code>if</code> block runs when the condition is true and the <code>else</code> block when it is false. Indentation shows where a block begins and ends.</li>
 <li>In a chain with <code>elif</code>, Python runs the block of the first true condition and skips the rest.</li>
 <li><code>and</code> needs both sides, <code>or</code> needs at least one, and <code>not</code> reverses the answer. Python skips the right side when the left side already settles the matter.</li>
+<li>A value can be a condition by itself. Zero, the empty string and <code>None</code> count as false, and all other numbers and strings count as true.</li>
 <li><code>x == 1 or 2</code> does not compare <code>x</code> with 2. Write both comparisons in full.</li>
 <li>Nest one decision inside another when the second depends on the first. Otherwise <code>and</code> is often enough.</li>
 <li>A conditional expression, <code>a if condition else b</code>, picks one of two values.</li>
@@ -597,6 +625,8 @@ dict(tur='mc', konu=L, ad='Which Goes First?', soru='<p class="dsq-q">What is th
      neden='<code>and</code> comes before <code>or</code>, so this means <code>True or (False and False)</code>. The left side is true, and that is enough.'),
 dict(tur='kod', konu=L, ad='A Safe Division', soru='<p class="dsq-q">This program works. If you swap the two parts of the condition, it fails. Why?</p>[[py]]\nguests = 0\nif guests > 0 and 12 / guests >= 2:\n    print("Two slices each")\nelse:\n    print("No guests, or not enough pizza")\n[[/py]]',
      cevap='<p>When <code>guests &gt; 0</code> is false, <code>and</code> does not look at its right side, so nothing is divided. With <code>12 / guests &gt;= 2 and guests &gt; 0</code> the division comes first and gives a <code>ZeroDivisionError</code>.</p>'),
+dict(tur='kod', konu=L, ad='Empty or Not', yan=True, soru='<p class="dsq-q">What does this program print?</p>[[py yalniz]]\ntitle = ""\npages = 0\nif title or pages:\n    print("Started")\nelse:\n    print("Nothing yet")\nif "0":\n    print("Not empty")\n[[/py]]',
+     cevap='<pre>Nothing yet\nNot empty</pre><ul><li>An empty string and zero both count as false, so <code>or</code> finds nothing true.</li><li><code>"0"</code> is text with one character in it, and that counts as true.</li></ul>'),
 dict(tur='mc', konu=L, ad='The Right Condition', soru='<p class="dsq-q">Which condition is true exactly when <code>drink</code> is <code>"tea"</code> or <code>"coffee"</code>?</p>',
      sik=['<code>drink == "tea" or "coffee"</code>', '<code>drink == ("tea" and "coffee")</code>', '<code>drink == "tea" or drink == "coffee"</code>', '<code>drink == "tea" and drink == "coffee"</code>'], dogru=2,
      neden='Each side of <code>or</code> needs a full comparison. The first option counts as true for every drink, and the last one can never be true.'),

@@ -1309,7 +1309,7 @@ print(-heap.sil_max(), heap)</code></pre><div class="py-cikti"><span class="py-c
     <tr><td><code>max</code> / <code>min</code> (peek)</td><td>O(1)</td><td>Öğe her zaman <code>heap[0]</code>'dadır.</td></tr>
     <tr><td><code>ekle</code> (insert)</td><td>O(log n)<sup>*</sup></td><td>Up-heap: yapraktan köke tek yol.</td></tr>
     <tr><td><code>sil_max</code> (remove_min)</td><td>O(log n)<sup>*</sup></td><td>Down-heap: kökten yaprağa tek yol.</td></tr>
-    <tr><td>Rastgele bir öğeyi arama</td><td>O(n)</td><td>Heap sıralı değildir; arama için uygun değildir.</td></tr>
+    <tr><td>Herhangi bir öğeyi arama</td><td>O(n)</td><td>Heap sıralı değildir; arama için uygun değildir.</td></tr>
   </tbody>
 </table>
 </div>
@@ -1806,6 +1806,26 @@ sira = 0                      <span class="cm"># sıra numarası</span>
   <li><strong>Eşzamanlılık.</strong> Modül kilit kullanmaz. Birden çok iş parçacığının (<span lang="en">thread</span>) aynı kuyruğu kullandığı programlarda, aynı fonksiyonları bir kilitle koruyan <code>queue.PriorityQueue</code> sınıfı tercih edilir.</li>
   <li><strong>Eşit öncelik.</strong> Eşit öncelikli öğeler için kendiliğinden bir FIFO garantisi yoktur. Ece'nin Naz'dan önce çıkmasını sağlayan sıra numarasıdır; o olmasaydı sırayı demetin geri kalanı ya da heap içindeki yer değiştirmeler belirlerdi.</li>
 </ul>
+
+<p>Modülde bir işlem eksiktir: listede duran bir öğenin önceliğini değiştiren ya da onu silen bir fonksiyon yoktur. Kesim 11.4.12'deki uyarlanabilir öncelikli kuyruk bunu öğenin konumunu tutarak yapıyordu. <code>heapq</code> ile daha basit bir yol izlenir. Öğe yeni önceliğiyle bir kez daha eklenir, eski kayıt olduğu yerde bırakılır ve her öğenin geçerli önceliği bir sözlükte tutulur. Çıkan kaydın önceliği sözlüktekiyle aynı değilse kayıt bayattır ve atlanır. Bu yönteme <strong>tembel silme</strong> (lazy deletion) denir:</p>
+
+<div class="py-kod" id="kod-tembel"><pre class="nt-code"><code><span class="kw">from</span> heapq <span class="kw">import</span> heappush, heappop
+guncel = {<span class="st">"A"</span>: 9, <span class="st">"B"</span>: 5}
+pq = [(5, <span class="st">"B"</span>), (9, <span class="st">"A"</span>)]
+guncel[<span class="st">"A"</span>] = 3            <span class="cm"># A'nın önceliği değişir</span>
+heappush(pq, (3, <span class="st">"A"</span>))    <span class="cm"># eski (9, "A") kalır</span>
+
+<span class="kw">while</span> pq:
+    p, x = heappop(pq)
+    <span class="kw">if</span> p != guncel.get(x):   <span class="cm"># bayat kayıt</span>
+        print(<span class="st">"atlandı"</span>, p, x)
+        <span class="kw">continue</span>
+    print(<span class="st">"işlendi"</span>, p, x)
+    <span class="kw">del</span> guncel[x]</code></pre><div class="py-cikti"><span class="py-cikti__ad">Çıktı</span><pre>işlendi 3 A
+işlendi 5 B
+atlandı 9 A</pre></div></div>
+
+<p>A önce 9 önceliğiyle girmiş, sonra 3 ile yeniden eklenmiştir; bu yüzden B'den önce işlenir. Eski (9, "A") kaydı en son çıkar. O sırada A sözlükten silinmiş olduğu için <code>get</code> <code>None</code> döndürür ve kayıt atlanır. Listede aynı öğenin birden çok kaydı bulunabildiği için maliyet ekleme sayısına bağlıdır: <span class="m">m</span> ekleme ve çıkarma <span class="m">O(m log m)</span> sürer. Bölüm 14'teki Dijkstra algoritması aynı fikri kullanır.</p>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Sık yapılan hata</span>

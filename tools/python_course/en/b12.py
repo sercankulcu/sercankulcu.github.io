@@ -93,6 +93,26 @@ for n in [5, 10, 20]:
   <li>Most of this work is repeated: <code>fib(5)</code> works out <code>fib(2)</code> three times.</li>
   <li>If you keep the answers in a dictionary, each value is worked out only once.</li>
 </ul>'''),
+('Recursion', 'Keeping the Answers', '', '''
+[[py]]
+from functools import cache
+
+calls = []
+
+@cache
+def fib(n):
+    calls.append(n)
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(50), len(calls))
+[[/py]]
+<ul style="margin-top:12px">
+  <li>The decorator <code>@cache</code> stores each answer and returns it when the same argument comes again. This is called <strong>memoisation</strong>.</li>
+  <li>Now 51 calls are enough. Without it, <code>fib(50)</code> would need about 40 billion.</li>
+  <li>Use it only if the same argument always gives the same answer.</li>
+</ul>'''),
 ('Searching', 'Linear Search', '', '''
 [[py]]
 def linear_search(items, target):
@@ -340,7 +360,7 @@ def first_digit(n):
 
 print(first_digit(7), first_digit(7384))
 [[/py]]
-<p>For 7384 the innermost call does find 7, and hands it to the call above, which throws it away. A function that ends without <code>return</code> gives back <code>None</code>. The last line should be <code>return first_digit(n // 10)</code>.</p></div>
+<p>For 7384 the innermost call does find 7, and hands it back to the call that made it, which throws it away. A function that ends without <code>return</code> gives back <code>None</code>. The last line should be <code>return first_digit(n // 10)</code>.</p></div>
 '''),
 ('The call stack', '''
 <p>When a function calls another, it has to wait for the answer. Meanwhile Python must remember its local variables and the place where it stopped. It keeps one record for each waiting call and puts them on top of each other, like plates. This is the <strong>call stack</strong>. A new call goes on top, and when it finishes, its record is taken off again.</p>
@@ -357,7 +377,7 @@ def total(numbers, indent=""):
 
 total([4, 7, 2])
 [[/py]]
-<p>During the first four lines nothing is added at all. The calls just pile up. Only when the empty list returns 0 can the call above it finish, and then the one above that. All the adding happens on the way back.</p>
+<p>During the first four lines nothing is added at all. The calls just pile up. Only when the empty list returns 0 can the call that was waiting for it finish, and then the one before that. All the adding happens on the way back.</p>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Table 12.1: The stack during <code>total([4, 7, 2])</code>. The newest call is on the right.</caption>
 <thead><tr><th scope="col">What happens</th><th scope="col">Waiting or running</th><th scope="col">Answer passed back</th></tr></thead><tbody>
 <tr><th scope="row">The first call starts</th><td>[4, 7, 2]</td><td></td></tr>
@@ -416,7 +436,23 @@ def fib(n):
 print(fib(50))
 print(len(known))
 [[/py]]
-<p>Now there are 51 entries, one for each number from 0 to 50, and the answer comes immediately. This trick is common enough to have a place in the standard library: put <code>@cache</code> from the module <code>functools</code> above a function, and Python keeps the answers for you.</p>
+<p>Now there are 51 entries, one for each number from 0 to 50, and the answer comes immediately. This trick is called <strong>memoisation</strong>, and it is common enough to have a place in the standard library. Put the decorator <code>@cache</code> from the module <code>functools</code> above a function, and Python keeps the answers for you. The function itself stays as simple as the first version:</p>
+[[py]]
+from functools import cache
+
+calls = []
+
+@cache
+def fib(n):
+    calls.append(n)
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(50), len(calls))
+print(fib(50), len(calls))
+[[/py]]
+<p>The first <code>fib(50)</code> runs the body 51 times. The second does not run it at all, because the answer is already stored. There are two conditions. The same argument must always give the same answer, so a function that rolls a die is no candidate. And the arguments must be values that can be dictionary keys, which rules out lists.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
 <p>Using recursion because it looks clever. We added up a list recursively in order to learn how it works, but a <code>for</code> loop or <code>sum</code> is shorter, faster and has no limit. Save recursion for nested data and for problems that split naturally into smaller ones.</p></div>
 '''),
@@ -436,7 +472,7 @@ print(linear_search(names, "Zoe"))
 [[/py]]
 <p>Noah turns up at the third look. For Zoe we have to check all four names before we can say she is not there. With <code>n</code> items, the worst case is <code>n</code> comparisons. When you write <code>"Zoe" in names</code> or <code>names.index("Noah")</code>, Python does the same thing for you.</p>
 <h3>Binary search</h3>
-<p>Nobody reads a dictionary from the first page to find the word "music". You open it near the middle, see whether you are too early or too late, and forget about the other half. <strong>Binary search</strong> does this with a list, and like the dictionary, the list has to be in order.</p>
+<p>Nobody reads a dictionary from the first page to find the word “music”. You open it near the middle, see whether you are too early or too late, and forget about the other half. <strong>Binary search</strong> does this with a list, and like the dictionary, the list has to be in order.</p>
 [[py]]
 def binary_search(items, target):
     low, high = 0, len(items) - 1
@@ -657,7 +693,7 @@ for name in input("Look up: ").split():
 <ul>
 <li>A recursive function calls itself on a smaller input. The base case answers without another call.</li>
 <li>Waiting calls are kept on the call stack. If there are too many, Python raises a <code>RecursionError</code>.</li>
-<li>Recursion suits nested data. When the same answers are needed again and again, store them.</li>
+<li>Recursion suits nested data. When the same answers are needed again and again, store them, for example with <code>@cache</code>.</li>
 <li>Linear search works on every list and takes up to n steps. Binary search needs a sorted list, and its steps grow like log n.</li>
 <li>Selection sort always makes n(n − 1) / 2 comparisons. Insertion sort is quick on nearly sorted lists but O(n²) in the worst case. Merge sort is O(n log n).</li>
 <li>Big O notation describes how the number of steps grows with the input.</li>
@@ -680,7 +716,8 @@ DENE = [
 KAYNAK = [
     'Python Software Foundation, <em>Sorting Techniques</em>, <a href="https://docs.python.org/3/howto/sorting.html">docs.python.org/3/howto/sorting.html</a>.',
     'Python Software Foundation, <em>bisect — Array bisection algorithm</em>, <a href="https://docs.python.org/3/library/bisect.html">docs.python.org/3/library/bisect.html</a>.',
-    'Python Software Foundation, <em>The Python Tutorial</em>, "Defining Functions", <a href="https://docs.python.org/3/tutorial/controlflow.html">docs.python.org/3/tutorial/controlflow.html</a>.',
+    'Python Software Foundation, <em>The Python Tutorial</em>, “Defining Functions”, <a href="https://docs.python.org/3/tutorial/controlflow.html">docs.python.org/3/tutorial/controlflow.html</a>.',
+    'Python Software Foundation, <em>functools</em>, <a href="https://docs.python.org/3/library/functools.html">docs.python.org/3/library/functools.html</a>: <code>cache</code>.',
     'A. B. Downey, <em>Think Python</em>, 3rd ed., O\'Reilly, 2024.',
     'E. Matthes, <em>Python Crash Course</em>, 3rd ed., No Starch Press, 2023.',
 ]
@@ -693,7 +730,9 @@ dict(tur='mc', konu=R, ad='The Base Case', soru='<p class="dsq-q">What is the ba
 dict(tur='kod', konu=Y, ad='Before and After the Call', yan=True, soru='<p class="dsq-q">What does this program print?</p>[[py yalniz]]\ndef f(s):\n    if s == "":\n        return\n    print(s[0], end="")\n    f(s[1:])\n    print(s[0], end="")\n\nf("tap")\n[[/py]]',
      cevap='<pre>tappat</pre><ul><li>While the calls pile up, the letters are printed in order: <code>tap</code></li><li>The calls finish in reverse order and print their letter again: <code>pat</code></li></ul>'),
 dict(tur='klasik', konu=R, ad='A Missing Word', yan=True, soru='<p class="dsq-q">This function should work out <code>2 ** 3</code>. Why does it fail?</p>[[py hata]]\ndef power(a, n):\n    if n == 0:\n        return 1\n    a * power(a, n - 1)\n\nprint(power(2, 3))\n[[/py]]',
-     cevap='<p>The last line multiplies but does not return the result. So <code>power(2, 1)</code> gives <code>None</code>, and the call above it tries to multiply 2 by <code>None</code>.</p><p>It should be:</p><pre>return a * power(a, n - 1)</pre>'),
+     cevap='<p>The last line multiplies but does not return the result. So <code>power(2, 1)</code> gives <code>None</code>, and <code>power(2, 2)</code>, which was waiting for it, tries to multiply 2 by <code>None</code>.</p><p>It should be:</p><pre>return a * power(a, n - 1)</pre>'),
+dict(tur='kod', konu=R, ad='Stored Answers', yan=True, soru='<p class="dsq-q">What does this program print?</p>[[py yalniz]]\nfrom functools import cache\n\ncalls = []\n\n@cache\ndef square(n):\n    calls.append(n)\n    return n * n\n\nfor x in [3, 5, 3, 3]:\n    square(x)\nprint(calls, square(5))\n[[/py]]',
+     cevap='<pre>[3, 5] 25</pre><ul><li>The body runs only once for 3 and once for 5.</li><li>After that, <code>@cache</code> returns the stored answers, and nothing more is added to <code>calls</code>.</li></ul>'),
 dict(tur='iz', konu=A, ad='Following a Binary Search', soru='<p class="dsq-q">In which step is 11 found? What values do <code>low</code>, <code>high</code> and <code>mid</code> take on the way?</p>',
      kod='[[iz]]\na = [2, 5, 8, 11, 14, 17]  #: A sorted list of six numbers.\nlow, high = 0, len(a) - 1  #: At first the whole list is possible.\nwhile low <= high:  #: Is there anything left to look at?\n    mid = (low + high) // 2  #: The index in the middle.\n    if a[mid] == 11: break  #: Is this the one?\n    if a[mid] < 11:  #: Which half can we forget?\n        low = mid + 1  #: The left half is gone.\n    else:\n        high = mid - 1  #: The right half is gone.\nprint(mid)  #: Found in the third step, at index 3.\n[[/iz]]'),
 dict(tur='mc', konu=A, ad='The Worst Case', soru='<p class="dsq-q">A sorted list has 1000 items. How many of them does binary search look at in the worst case?</p>',

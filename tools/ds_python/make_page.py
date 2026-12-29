@@ -9,6 +9,9 @@ import os
 import re
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import sys
+sys.path.insert(0, os.path.join(REPO, 'tools'))
+import py_links  # noqa: E402
 DEGIS = [
     ("Java'daki ilkel ve referans tipler, referans kopyalama ve jenerikler ele alınır.", "Python'da adlar ve nesneler, referans kopyalama ve tür ipuçları ele alınır."),
     ("Java'da dizi tanımlama, kopyalama, java.util.Arrays ve çok boyutlu diziler;", "Python'da listeyi dizi olarak kullanma, kopyalama, array modülü ve çok boyutlu diziler;"),
@@ -70,6 +73,9 @@ KAYNAK = {'tr': '''
 '''}
 
 
+ESKI = {'tr': '* [Terim Sözlüğü](/files/data_structures/Sozluk.html)\n', 'en': '* [Dictionary of Terms](/files/data_structures/Dictionary.html)\n'}  # kendi sozlugu varsa yerine gecer
+
+
 def main():
     with open(os.path.join(REPO, '_teaching', 'data-structures.md'), encoding='utf8') as f:
         s = f.read()
@@ -90,9 +96,9 @@ def main():
             ad = os.path.basename(p[0])[:-5]; k = '/files/ds_python/'
             e = (('🖼️ Sunum', 'sunumlar/%s'), ('📖 Ders notu', 'notlar/%s_Ders_Notu'), ('📝 Sorular', 'sunumlar/%s_Calisma_Sorulari')) if dil == 'tr' else (
                 ('🖼️ Slides', 'slides/%s'), ('📖 Notes', 'notes/%s_Lecture_Notes'), ('📝 Questions', 'slides/%s_Study_Questions'))
-            return '- ' + ' · '.join('[%s](%s%s.html)' % (a, k, y % ad) for a, y in e) + '\n'
+            return '- ' + ' · '.join('[%s](%s%s.html)' % (a, k, y % ad) for a, y in e).replace(' · ', py_links.pdf('ds_python', ad) + ' · ', 1) + '\n'
         g = re.sub(r'- \[🖼️ [^\n]*\n', link, g)
-        o.append('<div data-lt="%s" lang="%s" markdown="1">\n%s\n---\n\n%s\n%s' % (dil, dil, KAYNAK[dil], g, '\n' if dil == 'tr' else ''))
+        o.append('<div data-lt="%s" lang="%s" markdown="1">\n%s\n---\n\n%s\n%s' % (dil, dil, py_links.kitap('ds_python', dil) + KAYNAK[dil].replace(ESKI[dil], py_links.sozluk('ds_python', dil) or ESKI[dil]), g, '\n' if dil == 'tr' else ''))
     t = ''.join(o)
     k = [l[:120] for l in t.split('\n') if 'Java' in l and 'with Java' not in l]
     if k:

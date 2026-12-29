@@ -3283,6 +3283,23 @@ print(kahn([[1], [2], [0, 3], []]))   <span class="cm"># has a cycle</span></cod
   <p>Not checking Kahn's result. On a cyclic graph it returns a short list without error; unless its length is compared with <span class="m">n</span>, the list passes for an order and the cycle's courses silently vanish from the plan.</p>
 </div>
 
+<p>For everyday work the standard library already has the tool: the <code>TopologicalSorter</code> class of the <code>graphlib</code> module. It wants the arrows the other way round. The dictionary maps each vertex to its <em>predecessors</em>, that is, to the vertices that must come before it, while our <code>adj</code> lists the vertices that come after. The first dictionary below is the course graph of <a href="#tab-kahniz">Table 14.15</a>, the second the graph of <a href="#ornek-kahndongu">Example 14.8</a>:</p>
+
+<div class="py-kod" id="kod-graphlib"><pre class="nt-code"><code><span class="kw">from</span> graphlib <span class="kw">import</span> TopologicalSorter, CycleError
+
+prereqs = {0: [2], 1: [], 2: [], 3: [0, 1],
+           4: [1, 2], 5: [3, 4]}
+print(list(TopologicalSorter(prereqs).static_order()))
+
+cyclic = {0: [2], 1: [0], 2: [1], 3: [2]}   <span class="cm"># 0 → 1 → 2 → 0</span>
+<span class="kw">try</span>:
+    list(TopologicalSorter(cyclic).static_order())
+<span class="kw">except</span> CycleError <span class="kw">as</span> e:
+    print(<span class="st">"cycle:"</span>, e.args[1])</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>[2, 1, 0, 4, 3, 5]
+cycle: [0, 1, 2, 0]</pre></div></div>
+
+<p>The order differs from the one our <code>kahn</code> found, but it is just as valid: every course still follows its prerequisites. On a cyclic graph <code>static_order</code> does not return a short list; it raises <code>CycleError</code>, whose second argument is the cycle it found. The cost is <span class="m">O(n + m)</span>, as in Kahn's algorithm.</p>
+
 <h3 id="s14-3-14"><span class="nt-num">14.3.14</span>Detecting cycles in a directed graph</h3>
 
 <p>In an undirected graph, DFS meeting a marked neighbor other than its parent means a cycle. In a directed graph an arrow to a marked vertex is not enough: the vertex must lie on the current DFS path. Three colors tell the cases apart:</p>
@@ -3785,7 +3802,7 @@ print(prev)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output<
 <ul>
   <li><strong>Input.</strong> <code>adj[u]</code> lists <span class="m">u</span>'s neighbors as <code>(v, w)</code> tuples, neighbor and weight. The example is the graph of <a href="#sekil-agirlikli">Figure 14.30</a>. The function returns two dictionaries, <code>d</code> and <code>prev</code>.</li>
   <li><strong>Setup.</strong> Every distance in <code>d</code> starts at <code>float('inf')</code>, standing for <span class="m">∞</span>; <code>d[s] = 0</code>; every <code>prev</code> value starts at <code>None</code>, “no predecessor.”</li>
-  <li><strong>Queue.</strong> <code>pq</code> is a list kept as a min-heap by <code>heapq</code>. Entries are <code>(distance, vertex)</code> tuples; they are ordered by distance, and by vertex only when distances are equal, so <code>heappop</code> returns the closest.</li>
+  <li><strong>Queue.</strong> <code>pq</code> is a list kept as a min-heap by <code>heapq</code>. Entries are <code>(distance, vertex)</code> tuples; they are ordered by distance, and by vertex only when distances are equal, so <code>heappop</code> returns the closest. Vertices must therefore be comparable, as numbers and strings are; objects of a class without <code>&lt;</code> raise <code>TypeError</code> at the first tie.</li>
   <li><strong>Stale check.</strong> <code>if dist &gt; d[u]: continue</code> skips an entry whose distance exceeds the vertex's current one.</li>
   <li><strong>Relaxation.</strong> For each neighbor, <code>alt = d[u] + w</code>; if <code>alt &lt; d[v]</code>, the distance and <code>prev</code> are updated and a new <code>(alt, v)</code> entry is added.</li>
 </ul>
@@ -5676,6 +5693,7 @@ I J 0</pre></div></div>
   <li>M. T. Goodrich, R. Tamassia, and M. H. Goldwasser, <em>Data Structures and Algorithms in Python</em> (2013), Chapter 14: the graph ADT, representations, DFS and BFS, topological sorting, Dijkstra, Kruskal, and Prim, with Python code; the airport example comes from this chapter.</li>
   <li>R. Sedgewick and K. Wayne, <em>Algorithms</em> (4th ed., 2011), Chapter 4: undirected and directed graphs, MSTs, and shortest paths in separate sections, with a comparison of the lazy and eager versions of Prim.</li>
   <li>T. H. Cormen, C. E. Leiserson, R. L. Rivest, and C. Stein, <em>Introduction to Algorithms</em> (4th ed., 2022), Chapters 20–22: formal correctness proofs for BFS and DFS, the cut property, and the Bellman-Ford algorithm; the analysis of disjoint sets is in Chapter 19.</li>
+  <li>NetworkX, a separately installed Python package for graphs. It stores a graph as adjacency dictionaries and provides BFS, DFS, topological sorting, Dijkstra, and minimum spanning trees ready-made: the practical choice in a larger project once you understand the code in this chapter.</li>
 </ul>
 
 <h2 id="s14-10"><span class="nt-num">14.10</span>References</h2>
@@ -5684,7 +5702,7 @@ I J 0</pre></div></div>
   <li>T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, <em>Introduction to Algorithms</em>, 4th ed., MIT Press, 2022.</li>
   <li>E. W. Dijkstra, “A note on two problems in connexion with graphs,” <em>Numerische Mathematik</em>, 1, 269–271, 1959.</li>
   <li>M. T. Goodrich, R. Tamassia, M. H. Goldwasser, <em>Data Structures and Algorithms in Python</em>, Wiley, 2013.</li>
-  <li>Python Software Foundation, <em>The Python Standard Library</em>: <a href="https://docs.python.org/3/library/collections.html#collections.deque"><code>collections.deque</code></a> and <a href="https://docs.python.org/3/library/heapq.html"><code>heapq</code></a>.</li>
+  <li>Python Software Foundation, <em>The Python Standard Library</em>: <a href="https://docs.python.org/3/library/collections.html#collections.deque"><code>collections.deque</code></a>, <a href="https://docs.python.org/3/library/heapq.html"><code>heapq</code></a>, and <a href="https://docs.python.org/3/library/graphlib.html"><code>graphlib</code></a>.</li>
   <li>A. B. Kahn, “Topological sorting of large networks,” <em>Communications of the ACM</em>, 5(11), 558–562, 1962.</li>
   <li>J. B. Kruskal, “On the shortest spanning subtree of a graph and the traveling salesman problem,” <em>Proceedings of the American Mathematical Society</em>, 7(1), 48–50, 1956.</li>
   <li>R. C. Prim, “Shortest connection networks and some generalizations,” <em>Bell System Technical Journal</em>, 36(6), 1389–1401, 1957.</li>

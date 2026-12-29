@@ -261,7 +261,7 @@ while kalan > 0:
     kalan -= 1
 print("Başla")
 [[/py]]
-<p>Blok üç kez çalışır, koşul ise dört kez denetlenir. Son denetimde <code>kalan</code> sıfırdır ve sonuç yanlış çıkar. Üç öğeden biri unutulursa döngü ya hiç çalışmaz ya da hiç bitmez; bu durum 4.6 numaralı kısımda ayrıca ele alınır.</p>
+<p>Blok üç kez çalışır, koşul ise dört kez denetlenir. Son denetimde <code>kalan</code> sıfırdır ve sonuç yanlış çıkar. Sayaca ilk değer verilmezse <code>while</code> satırı <code>NameError</code> verir. Sayaç blokta değiştirilmezse döngü bitmez; bu durum 4.6 numaralı kısımda ayrıca ele alınır.</p>
 '''),
 ('for döngüsü ve range', '''
 <h3>Bir diziyi dolaşmak</h3>
@@ -485,7 +485,7 @@ if adet > 0:
 else:
     print("Puan girilmedi.")
 [[/py]]
-<p>Sayaç, toplam ve en büyük değer kalıpları tek döngüde birleşmiştir. -1 bir puan olamayacağı için bitiş işareti olarak seçilmiştir. Son kısımdaki <code>if</code>, hiç puan girilmediğinde sıfıra bölünmesini önler.</p>
+<p>Sayaç, toplam ve en büyük değer kalıpları tek döngüde birleşmiştir. -1 bir puan olamayacağı için bitiş işareti olarak seçilmiştir. Son kısımdaki <code>if</code>, hiç puan girilmediğinde sıfıra bölmeyi önler.</p>
 '''),
 ('Özet', '''
 <ul>

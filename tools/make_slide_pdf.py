@@ -173,7 +173,8 @@ def is_stale(slides, pdfdir, name):
 def launch(p):
     for channel in ('chrome', 'msedge', None):
         try:
-            return p.chromium.launch(channel=channel) if channel else p.chromium.launch()
+            a = {'args': ['--disable-gpu']}          # ekran karti kullanilmaz (bilgisayar kilitlenmesin)
+            return p.chromium.launch(channel=channel, **a) if channel else p.chromium.launch(**a)
         except Exception:
             continue
     sys.exit('Chrome ya da Edge bulunamadi (ya da "playwright install chromium" calistirin).')
@@ -295,13 +296,13 @@ def main():
     with sync_playwright() as p:
         browser = launch(p)
         context = browser.new_context(viewport={'width': 1280, 'height': 900})
-        serve(context, course_dir, shell)
+        serve(context, REPO, shell)          # kok depo: baska dersin deck/ klasorunu kullanan sunumlar da cizilir
         for n in names:
             # buyuk sunumlar ara sira yuklenemiyor (zaman asimi): birkac kez dene
             for attempt in range(3):
                 page = context.new_page()
                 try:
-                    snaps, expected = render(page, '%s/%s/%s.html#1' % (BASE, where[n], n),
+                    snaps, expected = render(page, '%s/files/%s/%s/%s.html#1' % (BASE, a.course, where[n], n),
                                              '%s/files/%s/%s/%s.html' % (SITE, a.course, where[n], n))
                     break
                 except Exception as e:

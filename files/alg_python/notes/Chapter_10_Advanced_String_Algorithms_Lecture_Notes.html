@@ -345,7 +345,7 @@ print(sorted(words, key=turkish_key))</code></pre><div class="py-cikti"><span cl
 ['zeytin', 'Zonguldak', 'Çorum', 'şeker']
 ['Çorum', 'şeker', 'zeytin', 'Zonguldak']</pre></div></div>
 
-<p>The two capitals <code>I</code> and <code>İ</code> are replaced by hand because <code>lower()</code> does not know Turkish rules: <code>"I".lower()</code> gives “i” instead of “ı”, and <code>"İ".lower()</code> gives an i followed by a separate dot, a string of length 2. A letter such as ş can also be stored in two ways, as one character or as an s followed by a combining cedilla. The two look the same but are not equal; <code>unicodedata.normalize("NFC", text)</code> brings both to the one-character form.</p>
+<p>The two capitals <code>I</code> and <code>İ</code> are replaced by hand because <code>lower()</code> does not know Turkish rules: <code>"I".lower()</code> gives “i” instead of “ı”, and <code>"İ".lower()</code> gives an i followed by a separate dot, a string of length 2. A letter such as ş can also be stored in two ways, as one character or as an s followed by a combining cedilla. The two look the same but are not equal; <code>unicodedata.normalize("NFC", text)</code> brings both to the one-character form. Finally, <code>turkish_key</code> knows only the 29 letters in <code>ALPHABET</code>: for a space, a digit, or the letters q, w, and x, <code>index</code> raises a <code>ValueError</code>, so real data needs those characters added to the string.</p>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
@@ -482,6 +482,8 @@ print(b)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</sp
 
 <p>The cost of one pass is easy to see. The counting and placement loops take <span class="m">N</span> steps each, and the prefix-sum loop takes <span class="m">R = 256</span> steps. A pass therefore needs <span class="m">O(N + R)</span> time, plus <span class="m">O(N + R)</span> extra memory for the <code>aux</code> and <code>cnt</code> arrays.</p>
 
+<p>The table has 256 cells, so the code handles only characters with codes 0–255. A string containing ş (code 351) or ğ (287) stops <code>count_sort</code> with an <code>IndexError</code>. Such texts need a larger table, or a mapping from each letter to its place in the alphabet, as <code>turkish_key</code> does above.</p>
+
 <h3 id="s5-2-3-2"><span class="nt-num">10.3.2</span>LSD: right to left</h3>
 
 <p><code>lsd_sort</code> calls <code>count_sort</code> <span class="m">W</span> times, with <code>d</code> going down from <span class="m">W − 1</span> to 0. It sorts first by the last character, then by the middle one, and finally by the first. In each pass, strings with equal keys keep the order the previous pass gave them. The figures below show the three passes for our example.</p>
@@ -592,7 +594,7 @@ print(b)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</sp
 
 <h3 id="s5-2-3-5"><span class="nt-num">10.3.5</span>Complexity and choosing a method</h3>
 
-<p>LSD makes <span class="m">W</span> passes, where <span class="m">W</span> is the length of the longest string, and each pass handles <span class="m">N</span> strings and <span class="m">R</span> buckets. The total time is <span class="m">O(W · (N + R))</span>. With a fixed alphabet (<span class="m">R = 256</span>) and <span class="m">N</span> much larger than <span class="m">R</span>, this becomes <span class="m">O(W · N)</span>, the length of the longest string times the number of items. That is the same order as the total number of characters in the input, and since merely reading the input takes that long, we cannot hope to do better.</p>
+<p>LSD makes <span class="m">W</span> passes, where <span class="m">W</span> is the length of the longest string, and each pass handles <span class="m">N</span> strings and <span class="m">R</span> buckets. The total time is <span class="m">O(W · (N + R))</span>. With a fixed alphabet (<span class="m">R = 256</span>) and <span class="m">N</span> much larger than <span class="m">R</span>, this becomes <span class="m">O(W · N)</span>, the length of the longest string times the number of items. If the strings have about the same length, that is the total number of characters in the input, and since merely reading the input takes that long, no method that reads every character can do better. If a few strings are much longer than the rest, <span class="m">W · N</span> is far larger than the input, because LSD visits every string in every pass.</p>
 
 <div class="nt-tablewrap" id="tab-sirala-karsi">
 <table class="nt-table">
@@ -628,7 +630,7 @@ print(b)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</sp
 
 <p>Regular expressions are used to find the parts of a text that match a pattern, to check that a whole string matches a pattern, and to extract parts of a text or replace them. Typical applications include log analysis, form validation, data cleaning, and the lexer of a compiler, the first stage of compilation, which splits source code into pieces such as keywords, variable names, and numbers.</p>
 
-<p>Regular expressions also rest on solid theory. <strong>Kleene's theorem</strong> states that every regular expression has an equivalent finite state machine, and vice versa. The sets of strings that regular expressions can describe are called <strong>regular languages</strong>. This connection explains how regular expressions can be run efficiently: the expression is first converted into an automaton, and the text is then scanned with that automaton.</p>
+<p>Regular expressions also rest on solid theory. <strong>Kleene's theorem</strong> states that every regular expression has an equivalent finite state machine, and vice versa. The sets of strings that regular expressions can describe are called <strong>regular languages</strong>. This connection explains how regular expressions can be run efficiently: the expression is first converted into an automaton, and the text is then scanned with that automaton. Python's <code>re</code> module takes another route: it searches by backtracking, which also lets it go beyond regular languages. In <code>(\w+) \1</code>, for instance, <code>\1</code> stands for whatever group 1 matched, so the pattern finds a repeated word such as “the the”; no finite state machine can do that for words of any length.</p>
 
 <div class="nt-tablewrap" id="tab-regex-ornek">
 <table class="nt-table">
@@ -818,7 +820,7 @@ print(re.findall(<span class="st">r"[^\W\d_]+"</span>, text))</code></pre><div c
   <tbody>
     <tr><td>Email</td><td><code>^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$</code></td><td>ali.veli@giresun.edu.tr</td><td>ali@tr; a b@x.com</td></tr>
     <tr><td>Phone</td><td><code>^(\+\d{1,3}[- ]?)?\d{10}$</code></td><td>+90 5321234567; 5321234567</td><td>0532 123 45 67</td></tr>
-    <tr><td>URL</td><td><code>^https?:\/\/[^\s/$.?#][^\s]*$</code></td><td>https://giresun.edu.tr</td><td>ftp://x.com; http:// x</td></tr>
+    <tr><td>URL</td><td><code>^https?://[^\s/$.?#][^\s]*$</code></td><td>https://giresun.edu.tr</td><td>ftp://x.com; http:// x</td></tr>
   </tbody>
 </table>
 </div>
@@ -827,7 +829,7 @@ print(re.findall(<span class="st">r"[^\W\d_]+"</span>, text))</code></pre><div c
 
 <p>In the phone expression, <code>(\+\d{1,3}[- ]?)?</code> is the optional country code: a plus sign, one to three digits, and an optional hyphen or space, with the final <code>?</code> making the whole group optional. Exactly 10 digits must follow. “0532 123 45 67” does not match, because it has 11 digits and contains spaces as well.</p>
 
-<p>In the URL expression, <code>s?</code> accepts both “http” and “https”, followed by <code>:\/\/</code>. In Python the slash is not special and does not need escaping, but this spelling, borrowed from other languages, does no harm. <code>[^\s/$.?#]</code> says that the first character may not be whitespace or one of these symbols, and the last part is any run of characters without whitespace. “ftp://x.com” does not match because the scheme is neither http nor https, and “http:// x” does not match because the first character after // is a space.</p>
+<p>In the URL expression, <code>s?</code> accepts both “http” and “https”, followed by <code>://</code>. The slash is not special in Python and needs no escaping; in languages that write a regular expression between two slashes, such as JavaScript, the same part appears as <code>:\/\/</code>. <code>[^\s/$.?#]</code> says that the first character may not be whitespace or one of these symbols, and the last part is any run of characters without whitespace. “ftp://x.com” does not match because the scheme is neither http nor https, and “http:// x” does not match because the first character after // is a space.</p>
 
 <p>These expressions are practical approximations and do not cover the full standards. The complete syntax of email addresses is defined in RFC 5322 and that of URIs in RFC 3986, and both are far broader. In real applications a regular expression serves as a first filter, and the actual validation, such as sending a confirmation message to the address, is done by other means.</p>
 
@@ -1548,6 +1550,23 @@ AGGTAB GXTXAYB A</pre></div></div>
 
 <p>Distances can also be turned into a <strong>similarity ratio</strong>, which makes them comparable. A common definition is <span class="m">1 − d / max(m, n)</span>, which is 1 for identical strings and close to 0 for strings with nothing in common. For kitten · sitting it is <span class="m">1 − 3/7 ≈ 0.57</span>. A spell checker might, for example, suggest the dictionary words whose similarity exceeds 0.7.</p>
 
+<p>Python's standard library has no function for the Levenshtein distance, but its <code>difflib</code> module offers another similarity measure. <code>SequenceMatcher</code> finds the longest common substring of the two strings, then does the same on the pieces to its left and to its right, and so on until nothing matches. If <span class="m">M</span> characters were matched in all and the two strings have <span class="m">T</span> characters together, <code>ratio()</code> returns <span class="m">2M / T</span>:</p>
+
+<div class="py-kod" id="kod-difflib"><pre class="nt-code"><code><span class="kw">import</span> difflib
+
+<span class="kw">for</span> a, b <span class="kw">in</span> [(<span class="st">"kitten"</span>, <span class="st">"sitting"</span>), (<span class="st">"ercan"</span>, <span class="st">"sercan"</span>)]:
+    s = difflib.SequenceMatcher(<span class="kw">None</span>, a, b)
+    print(a, b, round(s.ratio(), 3))
+
+words = [<span class="st">"algorithm"</span>, <span class="st">"logarithm"</span>, <span class="st">"rhythm"</span>, <span class="st">"altruism"</span>]
+print(difflib.get_close_matches(<span class="st">"algorithim"</span>, words))</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>kitten sitting 0.615
+ercan sercan 0.909
+['algorithm', 'logarithm']</pre></div></div>
+
+<p>For kitten · sitting the matched pieces are “itt” and “n”, so the ratio is <span class="m">2 · 4 / 13 ≈ 0.615</span>; for ercan · sercan it is <span class="m">2 · 5 / 11 ≈ 0.909</span>. <code>get_close_matches</code> uses this ratio to pick suggestions from a list: it returns at most three words whose ratio is at least 0.6, the most similar first. The parameters <code>n</code> and <code>cutoff</code> change the two limits.</p>
+
+<p>Two points deserve attention. The ratio is not a distance in the sense of this section: it does not count edits, and swapping the two strings can change it. The method also has a price. Comparing one pair takes quadratic time in the worst case, and <code>get_close_matches</code> goes through the whole list. That is fine for the options of a command or a few thousand words; for a large dictionary, the trie-based search of Chapter 11 avoids comparing with every word.</p>
+
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
   <p>Confusing a subsequence with a substring. The LCS does not require consecutive characters, but the longest common substring does; for AGGTAB · GXTXAYB one is 4 and the other is 1. Another mistake is applying the Hamming distance to strings of different lengths: by definition it cannot be computed, and the <code>hamming</code> function above therefore raises a <code>ValueError</code> in that case.</p>
@@ -1680,7 +1699,7 @@ print(prefix_doubling(<span class="st">"mississippi"</span>))</code></pre><div c
     lo, hi = 0, len(sa)
     <span class="kw">while</span> lo &lt; hi:        <span class="cm"># first &gt;= p</span>
         mid = (lo + hi) // 2
-        <span class="kw">if</span> t[sa[mid]:] &lt; p:
+        <span class="kw">if</span> t[sa[mid]:sa[mid] + len(p)] &lt; p:
             lo = mid + 1
         <span class="kw">else</span>:
             hi = mid
@@ -1701,7 +1720,7 @@ print(first, end)
 print(sa[first:end])</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output</span><pre>1 3
 [3, 1]</pre></div></div>
 
-<p>The first loop is a classic “lower bound” binary search. If the middle suffix is smaller than <span class="m">P</span>, the end we want is to the right, so <code>lo = mid + 1</code>; otherwise it is at <code>mid</code> or to its left, so <code>hi = mid</code>. When the loop finishes, <code>lo</code> is the rank of the first suffix not smaller than <span class="m">P</span>, and it is saved in <code>first</code>. The second loop keeps <code>lo</code> where it is and resets <code>hi</code> to the end of the array. This time the question is whether the suffix begins with <span class="m">P</span>; if it does, the end of the range lies further to the right. When the loop finishes, <code>lo</code> points just past the range, and the function returns <code>first</code> and <code>lo</code>, the two ends of the half-open range <code>[first, lo)</code>. The first loop does what <code>bisect_left</code> in the <code>bisect</code> module does: <code>bisect_left(sa, p, key=lambda i: t[i:])</code> gives the same number.</p>
+<p>The first loop is a classic “lower bound” binary search. If the middle suffix is smaller than <span class="m">P</span>, the end we want is to the right, so <code>lo = mid + 1</code>; otherwise it is at <code>mid</code> or to its left, so <code>hi = mid</code>. When the loop finishes, <code>lo</code> is the rank of the first suffix not smaller than <span class="m">P</span>, and it is saved in <code>first</code>. The second loop keeps <code>lo</code> where it is and resets <code>hi</code> to the end of the array. This time the question is whether the suffix begins with <span class="m">P</span>; if it does, the end of the range lies further to the right. When the loop finishes, <code>lo</code> points just past the range, and the function returns <code>first</code> and <code>lo</code>, the two ends of the half-open range <code>[first, lo)</code>. The first loop does what <code>bisect_left</code> in the <code>bisect</code> module does: <code>bisect_left(sa, p, key=lambda i: t[i:i + len(p)])</code> gives the same number, and <code>bisect_right</code> with the same arguments gives the other end of the range. (The <code>key</code> parameter was added in Python 3.10.)</p>
 
 <figure class="nt-fig" id="sekil-ara0" style="--w:380px">
   <div class="nt-fig__box"><svg class="ds-svg" viewBox="0 0 400 166" role="img" aria-label="Suffix array of banana, p = an"><text class="t3-mu" x="96" y="16" text-anchor="middle">rank</text><text class="t3-mu" x="136" y="16" text-anchor="middle">SA</text><text class="t3-mu" x="160" y="16" text-anchor="start">suffix</text><rect class="t3-c" x="80" y="26" width="270" height="18" rx="2"/><text class="t3-chs" x="96" y="39" text-anchor="middle">0</text><text class="t3-chs" x="136" y="39" text-anchor="middle">5</text><text class="t3-chs" x="160" y="39" text-anchor="start">a</text><rect class="t3-c" x="80" y="46" width="270" height="18" rx="2"/><text class="t3-chs" x="96" y="59" text-anchor="middle">1</text><text class="t3-chs" x="136" y="59" text-anchor="middle">3</text><text class="t3-chs" x="160" y="59" text-anchor="start"><tspan class="t3-pl">an</tspan>a</text><rect class="t3-c" x="80" y="66" width="270" height="18" rx="2"/><text class="t3-chs" x="96" y="79" text-anchor="middle">2</text><text class="t3-chs" x="136" y="79" text-anchor="middle">1</text><text class="t3-chs" x="160" y="79" text-anchor="start"><tspan class="t3-pl">an</tspan>ana</text><rect class="t3-c" x="80" y="86" width="270" height="18" rx="2"/><text class="t3-chs" x="96" y="99" text-anchor="middle">3</text><text class="t3-chs" x="136" y="99" text-anchor="middle">0</text><text class="t3-chs" x="160" y="99" text-anchor="start">banana</text><rect class="t3-c" x="80" y="106" width="270" height="18" rx="2"/><text class="t3-chs" x="96" y="119" text-anchor="middle">4</text><text class="t3-chs" x="136" y="119" text-anchor="middle">4</text><text class="t3-chs" x="160" y="119" text-anchor="start">na</text><rect class="t3-c" x="80" y="126" width="270" height="18" rx="2"/><text class="t3-chs" x="96" y="139" text-anchor="middle">5</text><text class="t3-chs" x="136" y="139" text-anchor="middle">2</text><text class="t3-chs" x="160" y="139" text-anchor="start">nana</text><line class="t3-lk" x1="28" y1="35" x2="69" y2="35"/><path class="t3-ahk" d="M74 35 L68 31.7 L68 38.3 Z"/><text class="t3-pl" x="24" y="39" text-anchor="end">lo</text><line class="t3-lk" x1="28" y1="155" x2="69" y2="155"/><path class="t3-ahk" d="M74 155 L68 151.7 L68 158.3 Z"/><text class="t3-pl" x="24" y="159" text-anchor="end">hi</text><text class="t3-mu" x="215" y="159" text-anchor="middle">(end of array)</text></svg></div>
@@ -1733,7 +1752,7 @@ print(sa[first:end])</code></pre><div class="py-cikti"><span class="py-cikti__ad
   <figcaption><b>Figure 10.31:</b> The result is <code>[1, 3)</code>, selecting ranks 1 and 2, whose SA values are 3 and 1.</figcaption>
 </figure>
 
-<p>The result is <code>[1, 3)</code>, that is, ranks 1 and 2, whose SA values are 3 and 1: “an” occurs in “banana” at positions 1 and 3. The search made 5 comparisons in all. Each binary search makes at most <span class="m">⌊log<sub>2</sub> 6⌋ + 1 = 3</span> comparisons, and each comparison reads at most <span class="m">m = |P|</span> characters, so the total time is <span class="m">O(m log n)</span>. Even in a text of a billion characters, a search takes only about 60 suffix comparisons. One implementation detail: <code>t[sa[mid]:]</code> copies the whole suffix, which costs <span class="m">O(n)</span> on a long text. To actually reach the bound, take only the first m characters: <code>t[sa[mid]:sa[mid] + len(p)]</code>. A slice may run past the end of the string, so no extra check is needed.</p>
+<p>The result is <code>[1, 3)</code>, that is, ranks 1 and 2, whose SA values are 3 and 1: “an” occurs in “banana” at positions 1 and 3. The search made 5 comparisons in all. Each binary search makes at most <span class="m">⌊log<sub>2</sub> 6⌋ + 1 = 3</span> comparisons, and each comparison reads at most <span class="m">m = |P|</span> characters, so the total time is <span class="m">O(m log n)</span>. Even in a text of a billion characters, a search takes only about 60 suffix comparisons. This bound depends on a detail of the code: only the first <span class="m">m</span> characters of the suffix are cut out, with <code>t[sa[mid]:sa[mid] + len(p)]</code>. The shorter <code>t[sa[mid]:]</code> would give the same answer but copy the whole suffix, <span class="m">O(n)</span> characters, at every step. A slice may run past the end of the string, so short suffixes need no special check.</p>
 
 <p>Adding an <strong>LCP array</strong> (longest common prefix) alongside the suffix array lets us answer further questions. The LCP array stores the length of the longest common prefix of each pair of neighboring suffixes in the sorted list. For “banana”, “a” and “ana” share a 1-character prefix, and “ana” and “anana” share 3 characters. The longest substring that occurs twice in the text corresponds to the largest value in the LCP array; in “banana” it is “ana”, found with one <span class="m">O(n)</span> scan of the LCP array.</p>
 
@@ -1979,7 +1998,7 @@ mississippi</pre></div></div>
   <li><strong>Finite state machine:</strong> <span class="m">(Q, Σ, δ, q<sub>0</sub>, F)</span>. A DFA has exactly one transition per (state, symbol) pair and scans its input in <span class="m">O(n)</span>. DFAs, NFAs, and regular expressions recognize the same languages, and the subset construction produces <span class="m">2<sup>n</sup></span> states in the worst case.</li>
   <li><strong>Pattern-matching automaton:</strong> the state is the length of the longest prefix of the pattern that matches the end of the text read so far. Construction takes <span class="m">O(m · |Σ|)</span> and search <span class="m">O(n)</span>; it is the automaton form of KMP.</li>
   <li><strong>Levenshtein:</strong> copy the upper-left value if the characters are equal, otherwise take <span class="m">1 + min(delete, insert, substitute)</span>; <span class="m">O(m · n)</span> time. The edit sequence is read back from the table, and two rows are enough if only the distance is needed.</li>
-  <li><strong>Other measures:</strong> Hamming, for equal lengths, in <span class="m">O(n)</span>; LCS and longest common substring in <span class="m">O(m · n)</span>. With insertions and deletions only, the distance is <span class="m">m + n − 2 · LCS</span>.</li>
+  <li><strong>Other measures:</strong> Hamming, for equal lengths, in <span class="m">O(n)</span>; LCS and longest common substring in <span class="m">O(m · n)</span>. With insertions and deletions only, the distance is <span class="m">m + n − 2 · LCS</span>. The standard library offers <code>difflib</code>, whose ratio is <span class="m">2M / T</span>, not an edit distance.</li>
   <li><strong>Suffix array:</strong> the starting positions of the suffixes in sorted order, in <span class="m">O(n)</span> memory. It is built in <span class="m">O(n<sup>2</sup> log n)</span> by brute force, <span class="m">O(n log n)</span> by prefix doubling, and <span class="m">O(n)</span> with SA-IS. Two binary searches find a pattern in <span class="m">O(m log n)</span>.</li>
   <li><strong>BWT:</strong> the last column of the sorted rotations, plus the row index (or <span class="m">$</span>). It groups equal letters together and is inverted in <span class="m">O(n)</span> with the LF mapping. It is the core step of <code>bzip2</code>: (RLE →) BWT → move-to-front → RLE → Huffman.</li>
 </ul>

@@ -1,4 +1,4 @@
-"""/art/dali/ sayfasindaki salonlari rooms/*.json dosyalarindan yazar, kucuk resimleri uretir.
+"""/art/dali/ sayfasindaki salonlari rooms/*.json dosyalarindan yazar.
 
   python tools/art_dali/make_rooms.py
 
@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 PAGE = os.path.join(ROOT, "_pages", "art-dali.html")
 IMAGES = os.path.join(ROOT, "images", "art", "dali")
-PARTS = (("see", "What you see"), ("about", "What it is about"), ("famous", "Why it is famous"), ("differs", "How ours is different"))
+PARTS = (("see", "What you see"), ("about", "What it is about"), ("famous", "Why it is famous"))
 
 
 def room(r, first):
@@ -43,16 +43,10 @@ def main():
         if os.path.exists(os.path.join(IMAGES, r["id"] + ".png")):
             rooms.append(r)
     rooms.sort(key=lambda r: (r["order"], r["id"]))
-    os.makedirs(os.path.join(IMAGES, "thumb"), exist_ok=True)
-    for r in rooms:
-        im = Image.open(os.path.join(IMAGES, r["id"] + ".png")).convert("RGB")
-        s = min(im.size)
-        x, y = int((im.width - s) * r.get("focus", .5)), int((im.height - s) * .35)
-        im.crop((x, y, x + s, y + s)).resize((144, 144), Image.LANCZOS).save(os.path.join(IMAGES, "thumb", r["id"] + ".webp"), quality=82)
     with open(PAGE, encoding="utf-8") as f:
         page = f.read()
     body = "\n\n".join(room(r, i == 0) for i, r in enumerate(rooms))
-    new = re.sub(r'(<div id="dali-rooms">\n).*?(  </div>\n\n  <ol)', lambda m: m[1] + body + "\n" + m[2], page, flags=re.S)
+    new = re.sub(r'(<div id="dali-rooms">\n).*?(  </div>\n</div>)', lambda m: m[1] + body + "\n" + m[2], page, flags=re.S)
     if new != page:
         with open(PAGE, "w", encoding="utf-8", newline="\n") as f:
             f.write(new)

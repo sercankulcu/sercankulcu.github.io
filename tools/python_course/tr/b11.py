@@ -124,6 +124,24 @@ except ValueError as hata:
   <li>Denetim metodun içinde olunca bakiye hiçbir ödemede eksiye düşmez.</li>
   <li>Adı alt çizgiyle başlayan nitelik (<code>_bakiye</code>) sınıfın iç işidir. Python erişimi engellemez, bu bir yazım anlaşmasıdır.</li>
 </ul>'''),
+('Metotlar', 'Nitelik Gibi Okunan Metot: @property', '', '''
+[[py]]
+class Kart:
+    def __init__(self, bakiye):
+        self._bakiye = bakiye
+
+    @property
+    def bakiye(self):
+        return self._bakiye
+
+kart = Kart(50)
+print(kart.bakiye)
+[[/py]]
+<ul style="margin-top:12px">
+  <li>Üstüne <code>@property</code> yazılan metot, nitelik gibi parantezsiz okunur.</li>
+  <li>Dışarıdan atama yapılamaz: <code>kart.bakiye = 500</code> satırı <code>AttributeError</code> verir.</li>
+  <li>Hesaplanan değerler için de kullanılır; sonuç her okumada yeniden bulunur.</li>
+</ul>'''),
 ('Nitelikler', 'Sınıf Niteliği', '', '''
 [[py]]
 class Kart:
@@ -224,7 +242,7 @@ print(kart.bakiye, isinstance(kart, Kart))
 [[/py]]
 <ul style="margin-top:10px">
   <li><code>OgrenciKarti</code>, <code>Kart</code> sınıfının bütün metotlarını <strong>kalıtımla</strong> alır; yalnız farkı yazılır.</li>
-  <li>Alt sınıfta aynı adla yapılan tanım üst sınıftakinin yerine geçer.</li>
+  <li>Alt sınıfta aynı adla yapılan tanım üst sınıftakinin yerine geçer. <code>isinstance</code> üst sınıf için de <code>True</code> verir.</li>
 </ul>'''),
 ('Kalıtım', 'super ile Üst Sınıfı Çağırmak', '', '''
 [[py]]
@@ -245,7 +263,7 @@ print(OgrenciKarti("Zeynep", "Giresun Üniversitesi").bilgi())
 [[/py]]
 <ul style="margin-top:8px">
   <li><code>super()</code> üst sınıfın metoduna ulaşır; ortak iş yeniden yazılmaz.</li>
-  <li>Kalıtım "bir türüdür" ilişkisi içindir: öğrenci kartı bir karttır.</li>
+  <li>Kalıtım “bir türüdür” ilişkisi içindir: öğrenci kartı bir karttır.</li>
 </ul>'''),
 ('Veri sınıfları', 'Veri Sınıfları', '', '''
 [[py]]
@@ -299,7 +317,7 @@ print(kart)
 <div class="ds-deck__callout">İki değişkenli kısa bir program için sınıf gerekmez. Aynı veri birçok fonksiyona birlikte veriliyorsa sınıf yararlı olur.</div>'''),
 ('Özet', 'Kaynaklar', '', '''
 <ul>
-  <li>Python Software Foundation, <em>The Python Tutorial</em>, "Classes", docs.python.org/3/tutorial/classes.html.</li>
+  <li>Python Software Foundation, <em>The Python Tutorial</em>, “Classes”, docs.python.org/3/tutorial/classes.html.</li>
   <li>Python Software Foundation, <em>dataclasses</em>, docs.python.org/3/library/dataclasses.html.</li>
   <li>A. B. Downey, <em>Think Python</em>, 3. baskı, O'Reilly, 2024.</li>
   <li>E. Matthes, <em>Python Crash Course</em>, 3. baskı, No Starch Press, 2023.</li>
@@ -309,7 +327,7 @@ print(kart)
 GIRIS = 'Önceki bölümlerde sayı, dizgi, liste ve sözlük gibi Python ile gelen tipler kullanıldı. Bu bölümde yeni tiplerin nasıl tanımlandığı anlatılır. Örnekler tek bir uygulama üzerinde ilerler: şehir içi ulaşımda kullanılan bir kart. Önce kartın verisi bir sınıfta toplanır, ardından yükleme ve ödeme metotları eklenir. Sonraki kısımlarda kart ekrana düzgün yazılır, karşılaştırılır ve öğrenci kartı gibi yeni türlere genişletilir. Bölümün sonunda aynı uygulama veri sınıflarıyla kısaltılır.'
 CIKTILAR = [
     ('Sınıf ve nesne', 'Sınıf ile nesne arasındaki farkı açıklamak, sınıf tanımlamak ve nesne oluşturmak.'),
-    ('Nitelik ve metot', '<code>__init__</code> ile nitelikleri kurmak, <code>self</code> kullanan metotlar yazmak, sınıf niteliğini nesne niteliğinden ayırt etmek.'),
+    ('Nitelik ve metot', '<code>__init__</code> ile nitelikleri kurmak, <code>self</code> kullanan metotlar yazmak, <code>@property</code> ile salt okunur değer sunmak, sınıf niteliğini nesne niteliğinden ayırt etmek.'),
     ('Özel metotlar', '<code>__str__</code>, <code>__repr__</code>, <code>__eq__</code>, <code>__lt__</code> ve <code>__len__</code> metotlarını tanımlamak.'),
     ('Kalıtım ve veri sınıfı', 'Bir sınıfı kalıtımla genişletmek, <code>super()</code> ile üst sınıfı çağırmak, <code>@dataclass</code> kullanmak.'),
 ]
@@ -484,6 +502,38 @@ for i in range(2):
 [[/py]]
 <p>Denetim, bakiye değiştirilmeden önce yapılır. Hata oluştuğunda nesne eski durumunda kalır.</p>
 <p>Dışarıdan <code>kart.bakiye = -10</code> yazılmasını Python engellemez. Bir niteliğin yalnız sınıfın kendi metotlarınca değiştirilmesi isteniyorsa adı tek alt çizgiyle başlatılır: <code>_bakiye</code>. Bu işaret bir kilit değildir; niteliğin sınıfın iç işi olduğunu öteki programcılara bildirir.</p>
+<h3>Nitelik gibi okunan metot</h3>
+<p>Bakiye <code>_bakiye</code> adıyla saklandığında dışarıdan okunması için ayrı bir yol gerekir. Üstüne <code>@property</code> yazılan bir metot, parantez kullanılmadan, nitelik gibi okunur. <code>@</code> ile başlayan bu tür satırlara <strong>süsleyici</strong> (<span lang="en">decorator</span>) denir; süsleyici, altındaki tanımın davranışını değiştirir ya da genişletir.</p>
+[[py]]
+class Kart:
+    UCRET = 20
+
+    def __init__(self, bakiye):
+        self._bakiye = bakiye
+
+    def yukle(self, tutar):
+        if tutar <= 0:
+            raise ValueError("Tutar pozitif olmalı")
+        self._bakiye += tutar
+
+    @property
+    def bakiye(self):
+        return self._bakiye
+
+    @property
+    def binis_hakki(self):
+        return self._bakiye // self.UCRET
+
+kart = Kart(50)
+kart.yukle(60)
+print(kart.bakiye, kart.binis_hakki)
+try:
+    kart.bakiye = 500
+except AttributeError as hata:
+    print("Hata:", hata)
+[[/py]]
+<p><code>bakiye</code> yalnız okunabilir. Değeri değiştirmenin yolu <code>yukle</code> metodudur ve bu metot tutarı denetler. <code>binis_hakki</code> ise hiçbir yerde saklanmaz, her okunduğunda bakiyeden hesaplanır; bu yüzden bakiye değiştiğinde eski bir değer göstermez.</p>
+<p>Her nitelik için <code>@property</code> yazmak gerekmez. Denetim ya da hesap gerekmiyorsa sıradan nitelik yeterlidir. İkisi aynı biçimde okunduğundan sonradan geçiş yapılması, değeri okuyan programları etkilemez.</p>
 '''),
 ('Özel metotlar', '''
 <p>Adı iki alt çizgiyle başlayıp biten metotlara <strong>özel metot</strong> (<span lang="en">special method</span>) denir. Bunlar genellikle doğrudan çağrılmaz; belirli bir işlem yapıldığında Python tarafından çağrılır. <code>__init__</code> bunların ilkidir.</p>
@@ -508,7 +558,7 @@ print([kart])
 <p>İki metot da ekrana bir şey yazmaz, dizgi döndürür. <code>__str__</code> kullanıcının okuyacağı metni verir. <code>__repr__</code> ise programcı içindir ve elden geldiğince nesneyi yeniden oluşturacak ifadeye benzetilir. Liste, içindeki öğeleri <code>__repr__</code> ile gösterdiği için iki çıktı farklıdır. f-dizgisindeki <code>!r</code>, değerin <code>repr</code> biçimini ister; <code>Deniz</code> bu yüzden tırnak içinde yazılmıştır.</p>
 <p>Yalnız biri yazılacaksa <code>__repr__</code> yeğlenir, çünkü <code>__str__</code> bulunmadığında <code>print</code> de onu kullanır.</p>
 <h3>Karşılaştırma</h3>
-<p>Sınıfta başka bir tanım yapılmamışsa <code>==</code>, iki adın aynı nesneyi gösterip göstermediğine bakar. Niteliklerin karşılaştırılması isteniyorsa <code>__eq__</code> yazılır. <code>sorted</code> fonksiyonunun nesneleri sıralayabilmesi için de "küçüktür" işleminin karşılığı olan <code>__lt__</code> gerekir:</p>
+<p>Sınıfta başka bir tanım yapılmamışsa <code>==</code>, iki adın aynı nesneyi gösterip göstermediğine bakar. Niteliklerin karşılaştırılması isteniyorsa <code>__eq__</code> yazılır. <code>sorted</code> fonksiyonunun nesneleri sıralayabilmesi için de “küçüktür” işleminin karşılığı olan <code>__lt__</code> gerekir:</p>
 [[py]]
 class Binis:
     def __init__(self, hat, ucret):
@@ -609,7 +659,7 @@ print(isinstance(kart, OgrenciKarti), isinstance(kart, Kart))
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
 <p>Alt sınıfa <code>__init__</code> yazıp <code>super().__init__(...)</code> çağrısını unutmak. O zaman üst sınıfın <code>__init__</code> metodu çalışmaz, <code>sahip</code> ve <code>bakiye</code> nitelikleri kurulmaz. Hata nesne oluşturulurken görülmez; nitelik ilk kez okunduğunda <code>AttributeError</code> olarak ortaya çıkar.</p></div>
 <h3>Kalıtım ne zaman uygundur?</h3>
-<p>Kalıtım, iki sınıf arasında "bir türüdür" ilişkisi varsa uygundur: öğrenci kartı, kartın bir türüdür. Bir nesnenin başka nesneleri taşıması ise ayrı bir durumdur. Kartın binişleri vardır, ama kart bir biniş değildir. Bu ilişkide binişler kartın bir niteliğinde, örneğin bir listede tutulur. Emin olunamayan durumlarda nesneyi nitelik olarak tutmak çoğunlukla daha sade bir çözüm verir.</p>
+<p>Kalıtım, iki sınıf arasında “bir türüdür” ilişkisi varsa uygundur: öğrenci kartı, kartın bir türüdür. Bir nesnenin başka nesneleri taşıması ise ayrı bir durumdur. Kartın binişleri vardır, ama kart bir biniş değildir. Bu ilişkide binişler kartın bir niteliğinde, örneğin bir listede tutulur. Emin olunamayan durumlarda nesneyi nitelik olarak tutmak çoğunlukla daha sade bir çözüm verir.</p>
 '''),
 ('Veri sınıfları', '''
 <p>Bazı sınıfların asıl görevi birkaç değeri bir arada tutmaktır. Bunlar için <code>__init__</code>, <code>__repr__</code> ve <code>__eq__</code> metotlarını her seferinde yazmak aynı kodun yinelenmesi demektir. Standart kütüphanedeki <code>dataclasses</code> modülü bu metotları üretir:</p>
@@ -626,7 +676,7 @@ b = Binis("Sahil", 20)
 print(a)
 print(a == b)
 [[/py]]
-<p>Sınıfın üstündeki <code>@dataclass</code> satırına <strong>süsleyici</strong> (<span lang="en">decorator</span>) denir; hemen altındaki tanımı alır ve ona eklemeler yapar. Sınıf gövdesindeki her satır bir alanın adını ve tipini verir. Varsayılan değeri olan alanlar, olmayanlardan sonra yazılır.</p>
+<p><code>@dataclass</code> da <code>@property</code> gibi bir süsleyicidir; hemen altındaki sınıf tanımını alır ve ona eklemeler yapar. Sınıf gövdesindeki her satır bir alanın adını ve tipini verir. Varsayılan değeri olan alanlar, olmayanlardan sonra yazılır.</p>
 <p><code>hat: str</code> yazımı bir <strong>tip açıklamasıdır</strong>. Kodu okuyana ve düzenleyicilere bilgi verir, ancak program çalışırken denetlenmez:</p>
 [[py]]
 from dataclasses import dataclass
@@ -715,7 +765,7 @@ print(kartlar[1].binisler[0])
 <li>Sınıf yeni bir tip tanımlar. Sınıf çağrıldığında o tipte bir nesne oluşur.</li>
 <li><code>__init__</code> yeni nesnenin niteliklerini kurar. Metotların ilk parametresi olan <code>self</code>, üzerinde çalışılan nesnedir.</li>
 <li>Sınıf niteliği bütün nesnelerde ortaktır. Nesneye özgü listeler <code>__init__</code> içinde oluşturulur.</li>
-<li>Kuralların metotların içinde denetlenmesi, nesnenin geçersiz bir duruma düşmesini önler.</li>
+<li>Kuralların metotların içinde denetlenmesi, nesnenin geçersiz bir duruma düşmesini önler. <code>@property</code> bir değeri dışarıya salt okunur olarak sunar.</li>
 <li><code>__str__</code>, <code>__repr__</code>, <code>__eq__</code>, <code>__lt__</code> ve <code>__len__</code>, nesnenin yazdırma, karşılaştırma ve uzunluk işlemlerindeki davranışını belirler.</li>
 <li>Alt sınıf, üst sınıfın metotlarını alır ve yalnız farklarını tanımlar. <code>super()</code> üst sınıfın metodunu çağırır.</li>
 <li><code>@dataclass</code>, veri taşıyan sınıflar için <code>__init__</code>, <code>__repr__</code> ve <code>__eq__</code> metotlarını üretir.</li>
@@ -735,8 +785,8 @@ DENE = [
  '<p>Uygun değildir. Araba bir motor türü değildir; arabanın bir motoru vardır. Motor nesnesi arabanın bir niteliği olur: <code>self.motor = Motor(...)</code>. Kalıtım, <code>class ElektrikliAraba(Araba)</code> örneğindeki gibi bir tür ilişkisi için kullanılır.</p>'),
 ]
 KAYNAK = [
-    'Python Software Foundation, <em>The Python Tutorial</em>, "Classes", <a href="https://docs.python.org/3/tutorial/classes.html">docs.python.org/3/tutorial/classes.html</a>.',
-    'Python Software Foundation, <em>The Python Language Reference</em>, "Data model", <a href="https://docs.python.org/3/reference/datamodel.html">docs.python.org/3/reference/datamodel.html</a>: özel metotlar.',
+    'Python Software Foundation, <em>The Python Tutorial</em>, “Classes”, <a href="https://docs.python.org/3/tutorial/classes.html">docs.python.org/3/tutorial/classes.html</a>.',
+    'Python Software Foundation, <em>The Python Language Reference</em>, “Data model”, <a href="https://docs.python.org/3/reference/datamodel.html">docs.python.org/3/reference/datamodel.html</a>: özel metotlar.',
     'Python Software Foundation, <em>dataclasses — Data Classes</em>, <a href="https://docs.python.org/3/library/dataclasses.html">docs.python.org/3/library/dataclasses.html</a>.',
     'A. B. Downey, <em>Think Python</em>, 3. baskı, O\'Reilly, 2024.',
     'E. Matthes, <em>Python Crash Course</em>, 3. baskı, No Starch Press, 2023.',
@@ -754,6 +804,9 @@ dict(tur='iz', konu=S, ad='İki Ad, Bir Nesne', soru='<p class="dsq-q">Program s
 dict(tur='mc', konu=M, ad='self', soru='<p class="dsq-q"><code>kart.yukle(50)</code> çağrısında <code>self</code> parametresine hangi değer geçer?</p>',
      sik=['<code>50</code> sayısı', '<code>Kart</code> sınıfının kendi tanımı', '<code>kart</code> adının gösterdiği nesne', '<code>yukle</code> metodunun adı'], dogru=2,
      neden='Noktanın solundaki nesne ilk argüman olarak eklenir. 50 ise ikinci parametreye geçer.'),
+dict(tur='mc', konu=M, ad='@property', soru='<p class="dsq-q"><code>Kart</code> sınıfındaki <code>bakiye</code> metodunun üstünde <code>@property</code> satırı vardır. <code>kart</code> nesnesinin bakiyesi nasıl okunur?</p>',
+     sik=['<code>kart.bakiye()</code>', '<code>kart.bakiye</code>', '<code>Kart.bakiye</code>', '<code>bakiye(kart)</code>'], dogru=1,
+     neden='<code>@property</code> ile tanımlanan metot nitelik gibi, parantezsiz okunur. Parantez yazılırsa Python okunan sayıyı çağırmaya çalışır ve <code>TypeError</code> verir.'),
 dict(tur='kod', konu=N, ad='Sınıf Niteliği', yan=True, soru='<p class="dsq-q">Programın çıktısı nedir?</p>[[py yalniz]]\nclass Kart:\n    UCRET = 20\n\na = Kart()\nb = Kart()\na.UCRET = 5\nKart.UCRET = 30\nprint(a.UCRET, b.UCRET)\n[[/py]]',
      cevap='<pre>5 30</pre><p><code>a.UCRET = 5</code> yalnız <code>a</code> nesnesine bir nitelik ekler. Okuma sırasında nesnedeki değer önce bulunur.</p><p><code>b</code> nesnesinde böyle bir nitelik yoktur, bu yüzden sınıftaki güncel değer okunur.</p>'),
 dict(tur='klasik', konu=N, ad='Paylaşılan Liste', yan=True, soru='<p class="dsq-q">Zeynep\'in listesine eklenen ders Deniz\'in listesinde de görünmektedir. Nedeni nedir, nasıl düzeltilir?</p>[[py]]\nclass Ogrenci:\n    dersler = []\n\n    def __init__(self, ad):\n        self.ad = ad\n\nz = Ogrenci("Zeynep")\nd = Ogrenci("Deniz")\nz.dersler.append("Fizik")\nprint(d.ad, d.dersler)\n[[/py]]',
