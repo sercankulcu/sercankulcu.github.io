@@ -11,7 +11,7 @@
   if (stages.length) document.documentElement.style.scrollbarGutter = "stable";
 
   /* telefon: stage-dar.css bağlı sayfalarda sahne küçülmez, bölümler alt alta akar */
-  var narrow = document.querySelector('link[href*="stage-dar.css"]') && window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+  var narrow = document.querySelector('link[href*="stage-dar.css"]') && window.matchMedia ? window.matchMedia("(max-width: 640px), (max-width: 960px) and (max-height: 480px)") : null;
 
   stages.forEach(function (stage) {
     var frame = document.createElement("div");
@@ -21,6 +21,8 @@
     function isFull() { return document.fullscreenElement === frame; }
     function fit() {
       var flow = !!(narrow && narrow.matches) && !isFull();
+      /* yan tutulan telefon: iki sütun, çizim solda, denetimler sağda */
+      frame.classList.toggle("is-yan", flow && window.matchMedia("(min-width: 560px) and (max-width: 960px) and (max-height: 480px)").matches);
       frame.classList.toggle("is-flow", flow);
       if (flow) { stage.style.transform = ""; frame.style.height = ""; return; }
       if (isFull()) {

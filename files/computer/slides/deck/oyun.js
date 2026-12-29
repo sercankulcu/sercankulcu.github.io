@@ -15,7 +15,7 @@
     frame.appendChild(stage);
     function isFull() { return document.fullscreenElement === frame; }
     /* oyun-dar.css bağlı sayfalar telefonda küçülmez, alt alta akar */
-    var narrow = document.querySelector('link[href$="oyun-dar.css"]') && window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+    var narrow = document.querySelector('link[href$="oyun-dar.css"]') && window.matchMedia ? window.matchMedia("(max-width: 640px), (max-width: 960px) and (max-height: 480px)") : null;
     function fit() {
       if (isFull()) {
         /* tam ekran: sahne pencereye sığacak kadar büyür ve ortalanır */
@@ -26,6 +26,8 @@
         return;
       }
       var flow = !!(narrow && narrow.matches);
+      /* yan tutulan telefon: iki sütun, çizim solda, denetimler sağda */
+      frame.classList.toggle("is-yan", flow && window.matchMedia("(min-width: 560px) and (max-width: 960px) and (max-height: 480px)").matches);
       frame.classList.toggle("is-flow", flow);
       if (flow) { stage.style.transform = ""; frame.style.height = ""; return; }
       var scale = Math.min(1, frame.clientWidth / W);

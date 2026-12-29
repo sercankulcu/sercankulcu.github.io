@@ -16,7 +16,7 @@
     function isFull() { return document.fullscreenElement === frame; }
     /* simülatörler telefonda küçülmez, alt alta akar (oyun-dar.css) */
     var flows = !!document.querySelector('link[href$="oyun-dar.css"]');
-    var narrow = flows && window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+    var narrow = flows && window.matchMedia ? window.matchMedia("(max-width: 640px), (max-width: 960px) and (max-height: 480px)") : null;
     /* yana kayan kutulara klavyeyle de gelinebilsin */
     function focusable(on) {
       stage.querySelectorAll(".kay, .code, .tbl, .mem, .scr, table").forEach(function (e) {
@@ -38,6 +38,8 @@
         return;
       }
       var flow = !!(narrow && narrow.matches);
+      /* yan tutulan telefon: iki sütun, çizim solda, denetimler sağda */
+      frame.classList.toggle("is-yan", flow && window.matchMedia("(min-width: 560px) and (max-width: 960px) and (max-height: 480px)").matches);
       if (flow !== frame.classList.contains("is-flow")) { frame.classList.toggle("is-flow", flow); focusable(flow); }
       if (flow) { stage.style.transform = ""; frame.style.height = ""; return; }
       var scale = Math.min(1, frame.clientWidth / W);

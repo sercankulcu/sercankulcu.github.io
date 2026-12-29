@@ -51,7 +51,7 @@
     frame.appendChild(stage);
     /* Veri Yapıları simülatörleri telefonda küçülmez, alt alta akar (sim-dar.css) */
     var flows = !!stage.querySelector(".ds-sim__root") && !!document.querySelector('link[href$="sim-dar.css"]');
-    var narrow = flows && window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+    var narrow = flows && window.matchMedia ? window.matchMedia("(max-width: 640px), (max-width: 960px) and (max-height: 480px)") : null;
     function isFull() { return document.fullscreenElement === frame; }
     function fit() {
       if (isFull()) {
@@ -63,6 +63,8 @@
         return;
       }
       var flow = !!(narrow && narrow.matches);
+      /* yan tutulan telefon: iki sütun, çizim solda, denetimler sağda */
+      frame.classList.toggle("is-yan", flow && window.matchMedia("(min-width: 560px) and (max-width: 960px) and (max-height: 480px)").matches);
       if (flow !== frame.classList.contains("is-flow")) {
         frame.classList.toggle("is-flow", flow);
         if (flow) scrollAreas(stage);

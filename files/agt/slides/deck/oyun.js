@@ -11,13 +11,17 @@
   /* telefon düzeninde ekran enine sığdırılan sabit ölçülü tahtalar (oyun-dar.css) */
   var TAHTA = ".game-container,.game-board,.board,.drops,.board-wrapper,.hex-board";
   function boards(stage) {
+    /* yan tutulan telefonda tahta boya da sığar (başlık 50 px) */
+    var boy = stage.parentNode.classList.contains("is-yan") ? window.innerHeight - 50 : 0;
     stage.querySelectorAll(TAHTA).forEach(function (b) {
       if (b.parentNode.closest(TAHTA)) return;
       b.style.zoom = "";
       var p = b.parentNode, cs = getComputedStyle(p);
       var room = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       var need = Math.max(b.offsetWidth, b.scrollWidth);
-      if (room > 0 && need > room + 1) b.style.zoom = String(Math.floor(room / need * 1000) / 1000);
+      var oran = room > 0 && need > room + 1 ? room / need : 1;
+      if (boy > 0 && b.offsetHeight * oran > boy + 1) oran = boy / b.offsetHeight;
+      if (oran < 1) b.style.zoom = String(Math.floor(oran * 1000) / 1000);
     });
   }
 
@@ -86,16 +90,26 @@
     var pencere = stage.classList.contains("agt-oyun--pencere");
     if (pencere) frame.classList.add("agt-oyun-frame--pencere");
     /* oyun-dar.css bağlı sayfalar telefonda küçülmez, alt alta akar */
-    var narrow = !pencere && document.querySelector('link[href$="oyun-dar.css"]') && window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+    var narrow = !pencere && document.querySelector('link[href$="oyun-dar.css"]') && window.matchMedia ? window.matchMedia("(max-width: 640px), (max-width: 960px) and (max-height: 480px)") : null;
     /* telefonda başlık tek satırdır: içindeki seçimler oyunun altına iner, geniş ekranda yerine döner */
     var bas = stage.querySelector(".agt-oyun__head"), ayar = null;
     var ekler = narrow && bas ? Array.prototype.filter.call(bas.children, function (e) { return !e.matches(".agt-oyun__titles, .agt-oyun__help, .agt-oyun__back, .agt-oyun__full"); }) : [];
-    function tasi(flow) {
+    /* ayar kutusu yan düzende sağ sütunun sonuna, dik düzende oyunun altına girer;
+       gövdesini kendi betiği kuran oyunda (Poker, Monopoly) gövde dolana kadar bekler */
+    function yerles(yan) {
+      var govde = stage.querySelector(".agt-oyun__body"), kap = stage;
+      if (yan && govde) {
+        var ic = Array.prototype.filter.call(govde.children, function (e) { return e !== ayar; });
+        if (ic.length) kap = ic.length === 1 || ic[0].matches(".pk-room, .mp-layout") ? ic[0] : govde;
+      }
+      if (ayar.parentNode !== kap) kap.appendChild(ayar);
+    }
+    function tasi(flow, yan) {
       if (!ekler.length) return;
       if (!ayar) { ayar = document.createElement("div"); ayar.className = "agt-oyun__ayar"; }
       if (flow) {
         ekler.forEach(function (e) { ayar.appendChild(e); });
-        stage.appendChild(ayar);
+        yerles(yan);
       } else if (ayar.parentNode) {
         var once = bas.querySelector(".agt-oyun__titles").nextSibling;
         ekler.forEach(function (e) { bas.insertBefore(e, once); });
@@ -105,7 +119,7 @@
     var wait = 0;
     if (narrow && window.MutationObserver) new MutationObserver(function () {
       if (wait || !frame.classList.contains("is-flow")) return;
-      wait = requestAnimationFrame(function () { wait = 0; boards(stage); });
+      wait = requestAnimationFrame(function () { wait = 0; if (ayar && ayar.parentNode && frame.classList.contains("is-yan")) yerles(true); boards(stage); });
     }).observe(stage, { childList: true, subtree: true });
     /* telefon: durum yazısı tahtanın üstündedir; satır sayısı değişince tahta kaymasın diye
        kutu, gördüğü en büyük boyda kalır (ekran eni değişince sıfırlanır) */
@@ -143,9 +157,12 @@
         return;
       }
       var flow = !!(narrow && narrow.matches);
-      if (flow !== frame.classList.contains("is-flow")) {
+      /* yan tutulan telefon: iki sütun, çizim solda, denetimler sağda */
+      var yan = flow && window.matchMedia("(min-width: 560px) and (max-width: 960px) and (max-height: 480px)").matches;
+      if (flow !== frame.classList.contains("is-flow") || yan !== frame.classList.contains("is-yan")) {
+        frame.classList.toggle("is-yan", yan);
         frame.classList.toggle("is-flow", flow);
-        tasi(flow);
+        tasi(flow, yan);
         if (!flow) stage.querySelectorAll(TAHTA).forEach(function (b) { b.style.zoom = ""; });
       }
       if (flow) { stage.style.transform = ""; frame.style.height = ""; if (wide) wide.hidden = true; boards(stage); return; }

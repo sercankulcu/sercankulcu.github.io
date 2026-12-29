@@ -39,7 +39,7 @@ course:
 <!-- ds-guard:end -->
 
 <link rel="stylesheet" href="deck/oyun.css">
-<link rel="stylesheet" href="deck/oyun-dar.css" media="(max-width: 640px)">
+<link rel="stylesheet" href="deck/oyun-dar.css" media="(max-width: 640px), (max-width: 960px) and (max-height: 480px)">
 
 <style>
 .agt-oyun.c01c, #c01c-help { --ds-accent:#a61b1b; }
@@ -324,7 +324,7 @@ html[data-theme="dark"] .agt-oyun, html[data-theme="dark"] #c01c-help { --ds-acc
       '<text class="val' + (big ? ' big' : '') + '" x="188" y="' + (y + h / 2 + (big ? 8 : 5)) + '">' + value + '</text>';
   }
   /* telefon: CPU üstte, yollar dikey, bellek altta iki sütun */
-  function dar() { return window.matchMedia && window.matchMedia('(max-width: 640px)').matches; }
+  function dar() { return window.matchMedia && window.matchMedia('(max-width: 640px), (max-width: 960px) and (max-height: 480px)').matches; }
   function regD(key, y, label, value) {
     return '<rect class="reg' + (view.hot[key] ? ' hot' : '') + '" x="204" y="' + y + '" width="146" height="30" rx="8"/>' +
       '<text class="lbl" x="212" y="' + (y + 19) + '">' + label + '</text><text class="val" x="342" y="' + (y + 20) + '">' + value + '</text>';
@@ -361,6 +361,42 @@ html[data-theme="dark"] .agt-oyun, html[data-theme="dark"] #c01c-help { --ds-acc
         '<text class="ad" x="' + (x + 5) + '" y="' + (y + 15) + '">' + adr + '</text><text class="ct" x="' + (x + 40) + '" y="' + (y + 15) + '">' + txt(c) + '</text>' +
         (prog().tags[adr] ? '<text class="tag" x="' + (x + 165) + '" y="' + (y + 15) + '">' + prog().tags[adr] + '</text>' :
           (adr === S.pc && !S.halted ? '<text class="pcm" x="' + (x + 165) + '" y="' + (y + 15) + '">← PC</text>' : ''));
+    }
+    return s;
+  }
+  /* phone held sideways: CPU on the left, memory in one column on the right */
+  var YAN = window.matchMedia ? window.matchMedia('(min-width: 560px) and (max-width: 960px) and (max-height: 480px)') : { matches: false };
+  function drawYan() {
+    var s = '<rect class="box" x="2" y="2" width="190" height="286" rx="12"/><text class="ttl" x="11" y="20">CPU</text>' +
+      '<text class="lbl" x="184" y="20" text-anchor="end">' + (S.halted ? 'Stopped' : 'Next: ' + ['FETCH', 'DECODE', 'EXECUTE'][S.phase]) + '</text>';
+    s += '<rect class="reg' + (view.hot.CU ? ' hot' : '') + '" x="8" y="28" width="178" height="60" rx="8"/><text class="lbl" x="14" y="44">Control unit</text>' +
+      '<text class="cu1" x="14" y="62">' + (view.cu[0] || '') + '</text><text class="cu2" x="14" y="79">' + (view.cu[1] || '') + '</text>';
+    [['IR', S.ir === null ? '—' : txt(S.ir)], ['PC', S.pc], ['ACC', S.acc]].forEach(function (r, i) {
+      s += '<rect class="reg' + (view.hot[r[0]] ? ' hot' : '') + '" x="8" y="' + (95 + i * 36) + '" width="178" height="30" rx="8"/>' +
+        '<text class="lbl" x="16" y="' + (114 + i * 36) + '">' + r[0] + '</text><text class="val" x="178" y="' + (115 + i * 36) + '">' + r[1] + '</text>';
+    });
+    s += '<path class="reg' + (view.hot.ALU ? ' hot' : '') + '" d="M10 204 H184 L168 248 H26 Z"/><text class="lbl mid" x="97" y="221">ALU</text>' +
+      '<text class="cu1 mid" x="97" y="239">' + (view.hot.ALU && view.alu ? view.alu : '+ − AND OR') + '</text>';
+    ['FETCH', 'DECODE', 'EXECUTE'].forEach(function (p, i) {
+      var on = view.done === p;
+      s += '<rect class="pill' + (on ? ' on' : '') + '" x="' + (8 + i * 60) + '" y="257" width="58" height="23" rx="11"/><text class="pillt' + (on ? ' on' : '') + '" x="' + (37 + i * 60) + '" y="272.5">' + p + '</text>';
+    });
+    [['address bus', 70, view.addr !== undefined], ['control bus', 140, !!view.ctrl], ['data bus', 210, !!view.data]].forEach(function (b, i) {
+      s += '<line class="bus' + (b[2] ? ' on' : '') + '" x1="' + (i === 2 ? 200 : 194) + '" y1="' + b[1] + '" x2="262" y2="' + b[1] + '" marker-end="url(#c01c-ah)"' + (i === 2 ? ' marker-start="url(#c01c-ah)"' : '') + '/>' +
+        '<text class="busl' + (b[2] ? ' on' : '') + '" x="228" y="' + (b[1] - 15) + '">' + b[0] + '</text>';
+    });
+    if (view.addr !== undefined) s += packet('a', view.addr, 184, 193, 70, 0);
+    if (view.ctrl) s += packet('c', view.ctrl, 184, 193, 140, 0.15);
+    if (view.data) s += view.data.dir === 'in' ? packet('d', view.data.v, 200, 191, 210, 0.5) : packet('d', view.data.v, 184, 193, 210, 0.5);
+    s += '<rect class="box" x="266" y="2" width="176" height="286" rx="12"/><text class="ttl" x="275" y="19">Memory</text>';
+    for (var i = 0; i < SIZE; i++) {
+      var adr = BASE + i, c = S.mem[i], y = 25 + i * 16.2, cls = 'cell' + (isIns(c) ? '' : ' data');
+      if (adr === S.pc && !S.halted) cls += ' pc';
+      if (view.cell && view.cell.a === adr) cls += ' ' + view.cell.k;
+      s += '<rect class="' + cls + '" x="271" y="' + y + '" width="166" height="15.4" rx="3"/>' +
+        '<text class="ad" x="275" y="' + (y + 12) + '">' + adr + '</text><text class="ct" x="308" y="' + (y + 12) + '">' + txt(c) + '</text>' +
+        (prog().tags[adr] ? '<text class="tag" x="433" y="' + (y + 12) + '">' + prog().tags[adr] + '</text>' :
+          (adr === S.pc && !S.halted ? '<text class="pcm" x="433" y="' + (y + 12) + '">← PC</text>' : ''));
     }
     return s;
   }
@@ -402,9 +438,10 @@ html[data-theme="dark"] .agt-oyun, html[data-theme="dark"] #c01c-help { --ds-acc
           (adr === S.pc && !S.halted ? '<text class="pcm" x="501" y="' + (y + 15) + '">← PC</text>' : ''));
     }
     var svg = E('c01c-svg'), kucuk = dar();
-    svg.setAttribute('viewBox', kucuk ? '0 0 360 440' : '0 0 520 426');
-    if (kucuk) s = s.slice(0, s.indexOf('</defs>') + 7) + drawDar();
+    svg.setAttribute('viewBox', YAN.matches ? '0 0 444 290' : kucuk ? '0 0 360 440' : '0 0 520 426');
+    if (kucuk) s = s.slice(0, s.indexOf('</defs>') + 7) + (YAN.matches ? drawYan() : drawDar());
     svg.innerHTML = s;
+    if (YAN.matches) svg.querySelectorAll('.cu1:not(.mid), .cu2, .pillt').forEach(function (t) { var en = t.classList.contains('pillt') ? 48 : 167; if (t.getComputedTextLength() > en) { t.setAttribute('textLength', en); t.setAttribute('lengthAdjust', 'spacingAndGlyphs'); } });
     if (animate) {
       var dur = Math.min(0.7, speedMs() / 2600);
       var pk = svg.querySelectorAll('.pkt');
@@ -497,6 +534,7 @@ html[data-theme="dark"] .agt-oyun, html[data-theme="dark"] #c01c-help { --ds-acc
   });
   E('c01c-speed').addEventListener('input', function () { if (timer) { stop(); timer = setInterval(doStep, speedMs()); } });
   E('c01c-prog').addEventListener('change', reset);
+  [YAN, window.matchMedia && window.matchMedia('(max-width: 640px), (max-width: 960px) and (max-height: 480px)')].forEach(function (q) { if (q && q.addEventListener) q.addEventListener('change', function () { render(false); }); });
   E('c01c-n').addEventListener('change', function () { E('c01c-n').value = nVal(); reset(); });
   E('c01c-quiz').addEventListener('change', function () {
     quizOn = this.checked;

@@ -252,7 +252,7 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
 
 </div>
 
-<h2 class="collection-year" id="computers">Computers <span class="collection-year__count">9</span></h2>
+<h2 class="collection-year" id="computers">Computers <span class="collection-year__count">11</span></h2>
 
 <div class="art-grid">
 
@@ -260,6 +260,12 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
     <img src="/images/art/disk-check.webp" alt="A row of three beige CRT monitors in a school computer lab at dawn, the middle one showing a blue disk check and the lit corridor windows mirrored in the two dark ones, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Disk Check, 7 AM</span>
     <span class="art-meta">An empty computer lab after a power cut: one machine in three scans its disk and waits for Enter, while the first sun comes through the blinds and the caretaker passes in the dark glass of the others · 55 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/punched-cards/">
+    <img src="/images/art/punched-cards.webp" alt="A university computing centre around 1970 with a typist at a card punch, a line of students, blue cards spilling in the air, a card reader, a line printer, a cat in a card box, and tape drives and an operator behind a glass wall, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Punched Cards, 10 AM</span>
+    <span class="art-meta">A computing centre around 1970: a deck runs through the reader, the printer answers with one mistake, a new card is punched hole by hole, and somebody in the line drops everything · 62 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/blue-screen/">
@@ -284,6 +290,12 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
     <img src="/images/art/low-battery.webp" alt="A table by a ferry window at dusk with a thick black laptop showing an unsaved letter and a low battery warning, a glass of tea, a mobile phone and a charger whose plug lies below an empty socket, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Low Battery, 8 PM</span>
     <span class="art-meta">A ferry at dusk: an old laptop counts down to sleep over an unsaved letter, a moth walks on the screen, a lighthouse goes by and the plug lies under the socket · 63 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/hard-disk/">
+    <img src="/images/art/hard-disk.webp" alt="An opened hard disk on a wooden bench at night, two mirror-bright platters on one spindle reflecting a desk lamp, a comb of arms over them and an amber arc where a head is writing, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Hard Disk, Lid Off</span>
+    <span class="art-meta">Two platters under a desk lamp, 240 times slower than real: the arms swing together, one head at a time reads in blue or writes in amber, a speck of dust ends in the filter, and a moth finds the lamp in the mirror · 52 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/copying/">

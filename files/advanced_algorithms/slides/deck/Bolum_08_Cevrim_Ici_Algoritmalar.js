@@ -113,7 +113,7 @@
         demo.querySelector('[data-v="' + inp.dataset.k + '"]').textContent = inp.value;
       });
     }
-    var phone = window.matchMedia("(max-width: 640px)");
+    var phone = window.matchMedia("(max-width: 640px), (max-width: 960px) and (max-height: 480px)");
     /* telefonda etiket çubuğun üstünde durur; yazı küçülmez */
     function barPhone(y, label, val, max, cls) {
       var w = Math.max(2, 250 * val / max);

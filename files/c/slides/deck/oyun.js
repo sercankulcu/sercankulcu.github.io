@@ -15,7 +15,7 @@
     frame.appendChild(stage);
     /* simülatörler telefonda küçülmez, alt alta akar (oyun-dar.css) */
     var flows = !!(stage.matches(".osim") || stage.querySelector(".osim")) && !!document.querySelector('link[href$="oyun-dar.css"]');
-    var narrow = flows && window.matchMedia ? window.matchMedia("(max-width: 640px)") : null;
+    var narrow = flows && window.matchMedia ? window.matchMedia("(max-width: 640px), (max-width: 960px) and (max-height: 480px)") : null;
     /* çizim alanını saran kutu: telefonda yana kayar, geniş ekranda düzeni etkilemez */
     var areas = flows ? Array.prototype.map.call(stage.querySelectorAll(".osim-viz"), function (v) {
       var w = document.createElement("div");
@@ -35,6 +35,8 @@
         return;
       }
       var flow = !!(narrow && narrow.matches);
+      /* yan tutulan telefon: iki sütun, çizim solda, denetimler sağda */
+      frame.classList.toggle("is-yan", flow && window.matchMedia("(min-width: 560px) and (max-width: 960px) and (max-height: 480px)").matches);
       if (flow !== frame.classList.contains("is-flow")) {
         frame.classList.toggle("is-flow", flow);
         areas.forEach(function (w) {
