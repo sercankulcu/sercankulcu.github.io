@@ -65,6 +65,9 @@ def _transform(body, n, title):
     b = re.sub(r'<div class="c-wk-eyebrow">.*?</div>', '', b, flags=re.S)
     b = re.sub(r'<h1>.*?</h1>', '', b, count=1, flags=re.S)
     # GitHub seridi -> kisa satir
+    # Haftanin ikinci c-wk-code satiri bir simulatoru tanitir: metni kalir, baglantisi siteye gider
+    b = re.sub(r'<p class="c-wk-code">\s*🕹️\s*(.*?)</p>', lambda m: '<p>' + re.sub(
+        r'href="((?:slides|sunumlar)/)', r'href="https://sercankulcu.github.io/files/c/\1', m.group(1)) + '</p>', b, flags=re.S)
     b = re.sub(r'<p class="c-wk-code">.*?</p>',
                '<p class="bk-code-note"><strong>Code for this chapter:</strong> '
                'github.com/sercankulcu/programming-with-c</p>', b, flags=re.S)
