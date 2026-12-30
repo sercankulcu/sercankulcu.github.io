@@ -362,7 +362,7 @@ This PhD thesis investigates the integration of smart and directional antennas w
 
 Turkish-language course textbook on algorithmic game theory: decision theory, games and their representations, Nash equilibrium, mechanism design, auctions, online platforms, social choice and voting, network design and routing, the price of anarchy, multi-agent systems, algorithmic fairness, and learning in games.
 
-**How to cite:** Külcü, S. (2026). *Algoritmik Oyun Kuramı: Strateji, Denge ve Hesaplama* [Course textbook, 939 pages]. https://sercankulcu.github.io/books/algoritmik-oyun-kurami/
+**How to cite:** Külcü, S. (2026). *Algoritmik Oyun Kuramı: Strateji, Denge ve Hesaplama* [Course textbook, 941 pages]. https://sercankulcu.github.io/books/algoritmik-oyun-kurami/
 
 [Book](/books/algoritmik-oyun-kurami/) · [PDF](https://sercankulcu.github.io/courses-pdfs/agt/Algoritmik-Oyun-Kurami.pdf) · [Course](/teaching/algorithmic-game-theory/?lang=tr)
 
@@ -378,7 +378,7 @@ Turkish-language course textbook on algorithmic game theory: decision theory, ga
 
 English edition of Algoritmik Oyun Kuramı: decision theory, games and their representations, Nash equilibrium, mechanism design, auctions, online platforms, social choice and voting, network design and routing, the price of anarchy, multi-agent systems, algorithmic fairness, and learning in games.
 
-**How to cite:** Külcü, S. (2026). *Algorithmic Game Theory: Strategy, Equilibrium and Computation* [Course textbook, 986 pages]. https://sercankulcu.github.io/books/algorithmic-game-theory/
+**How to cite:** Külcü, S. (2026). *Algorithmic Game Theory: Strategy, Equilibrium and Computation* [Course textbook, 984 pages]. https://sercankulcu.github.io/books/algorithmic-game-theory/
 
 [Book](/books/algorithmic-game-theory/) · [PDF](https://sercankulcu.github.io/courses-pdfs/agt/Algorithmic-Game-Theory.pdf) · [Course](/teaching/algorithmic-game-theory/?lang=en)
 
@@ -394,7 +394,7 @@ English edition of Algoritmik Oyun Kuramı: decision theory, games and their rep
 
 Turkish-language course textbook on the analysis of algorithms and fundamental problems: complexity, sorting, searching, and graph and string algorithms. Its continuation is İleri Algoritmalar.
 
-**How to cite:** Külcü, S. (2026). *Algoritmalar: Tasarım, Analiz ve Java ile Uygulama* [Course textbook, 664 pages]. https://sercankulcu.github.io/books/algoritmalar/
+**How to cite:** Külcü, S. (2026). *Algoritmalar: Tasarım, Analiz ve Java ile Uygulama* [Course textbook, 665 pages]. https://sercankulcu.github.io/books/algoritmalar/
 
 [Book](/books/algoritmalar/) · [PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/Algoritmalar.pdf) · [Course](/teaching/algorithms/?lang=tr)
 
@@ -410,7 +410,7 @@ Turkish-language course textbook on the analysis of algorithms and fundamental p
 
 English edition of Algoritmalar: the analysis of algorithms and fundamental problems, complexity, sorting, searching, and graph and string algorithms, with Java implementations. Its continuation is Advanced Algorithms.
 
-**How to cite:** Külcü, S. (2026). *Algorithms: Design, Analysis and Implementation in Java* [Course textbook, 688 pages]. https://sercankulcu.github.io/books/algorithms/
+**How to cite:** Külcü, S. (2026). *Algorithms: Design, Analysis and Implementation in Java* [Course textbook, 690 pages]. https://sercankulcu.github.io/books/algorithms/
 
 [Book](/books/algorithms/) · [PDF](https://sercankulcu.github.io/courses-pdfs/algorithms/Algorithms.pdf) · [Course](/teaching/algorithms/?lang=en)
 
@@ -426,7 +426,7 @@ English edition of Algoritmalar: the analysis of algorithms and fundamental prob
 
 Turkish-language course textbook on algorithm-design paradigms and hard problems, the continuation of Algoritmalar: divide and conquer, greedy algorithms, dynamic programming, backtracking, branch and bound, and approximation, randomized, online and parallel algorithms.
 
-**How to cite:** Külcü, S. (2026). *İleri Algoritmalar: Zor Problemler İçin Teknikler* [Course textbook, 509 pages]. https://sercankulcu.github.io/books/ileri-algoritmalar/
+**How to cite:** Külcü, S. (2026). *İleri Algoritmalar: Zor Problemler İçin Teknikler* [Course textbook, 511 pages]. https://sercankulcu.github.io/books/ileri-algoritmalar/
 
 [Book](/books/ileri-algoritmalar/) · [PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/Ileri-Algoritmalar.pdf) · [Course](/teaching/advanced-algorithms/?lang=tr)
 
@@ -442,7 +442,7 @@ Turkish-language course textbook on algorithm-design paradigms and hard problems
 
 English edition of İleri Algoritmalar, the continuation of Algorithms: divide and conquer, greedy algorithms, dynamic programming, backtracking, branch and bound, and approximation, randomized, online and parallel algorithms.
 
-**How to cite:** Külcü, S. (2026). *Advanced Algorithms: Techniques for Hard Problems* [Course textbook, 530 pages]. https://sercankulcu.github.io/books/advanced-algorithms/
+**How to cite:** Külcü, S. (2026). *Advanced Algorithms: Techniques for Hard Problems* [Course textbook, 526 pages]. https://sercankulcu.github.io/books/advanced-algorithms/
 
 [Book](/books/advanced-algorithms/) · [PDF](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/Advanced-Algorithms.pdf) · [Course](/teaching/advanced-algorithms/?lang=en)
 
@@ -458,7 +458,7 @@ English edition of İleri Algoritmalar, the continuation of Algorithms: divide a
 
 Turkish-language introductory textbook covering computer hardware, operating systems, the Internet, office applications, algorithms, and programming with Java.
 
-**How to cite:** Külcü, S. (2026). *Bilgisayar ve Programlamaya Giriş: İlk Adımlar* [Course textbook, 1355 pages]. https://sercankulcu.github.io/books/bilgisayar-ve-programlamaya-giris/
+**How to cite:** Külcü, S. (2026). *Bilgisayar ve Programlamaya Giriş: İlk Adımlar* [Course textbook, 1360 pages]. https://sercankulcu.github.io/books/bilgisayar-ve-programlamaya-giris/
 
 [Book](/books/bilgisayar-ve-programlamaya-giris/) · [PDF](https://sercankulcu.github.io/courses-pdfs/computer/Bilgisayar-ve-Programlamaya-Giris.pdf) · [Course](/teaching/computer-and-introduction-to-programming/?lang=tr)
 
@@ -474,7 +474,7 @@ Turkish-language introductory textbook covering computer hardware, operating sys
 
 English edition of Bilgisayar ve Programlamaya Giriş: computer hardware, operating systems, the Internet, office applications, algorithms, and programming with Java.
 
-**How to cite:** Külcü, S. (2026). *Computer Fundamentals and Introduction to Programming: First Steps* [Course textbook, 1407 pages]. https://sercankulcu.github.io/books/computer-fundamentals-and-introduction-to-programming/
+**How to cite:** Külcü, S. (2026). *Computer Fundamentals and Introduction to Programming: First Steps* [Course textbook, 1404 pages]. https://sercankulcu.github.io/books/computer-fundamentals-and-introduction-to-programming/
 
 [Book](/books/computer-fundamentals-and-introduction-to-programming/) · [PDF](https://sercankulcu.github.io/courses-pdfs/computer/Computer-Fundamentals-and-Introduction-to-Programming.pdf) · [Course](/teaching/computer-and-introduction-to-programming/?lang=en)
 
@@ -490,7 +490,7 @@ English edition of Bilgisayar ve Programlamaya Giriş: computer hardware, operat
 
 Turkish-language course textbook on data structures in Java: algorithm analysis, arrays, recursion, linked lists, stacks and queues, trees, priority queues, hash tables, sets, and graphs.
 
-**How to cite:** Külcü, S. (2026). *Veri Yapıları: Java ile Tasarım ve Çözümleme* [Course textbook, 928 pages]. https://sercankulcu.github.io/books/veri-yapilari/
+**How to cite:** Külcü, S. (2026). *Veri Yapıları: Java ile Tasarım ve Çözümleme* [Course textbook, 931 pages]. https://sercankulcu.github.io/books/veri-yapilari/
 
 [Book](/books/veri-yapilari/) · [PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/Veri-Yapilari.pdf) · [Course](/teaching/data-structures/?lang=tr)
 
@@ -506,7 +506,7 @@ Turkish-language course textbook on data structures in Java: algorithm analysis,
 
 English edition of Veri Yapıları: data structures in Java, algorithm analysis, arrays, recursion, linked lists, stacks and queues, trees, priority queues, hash tables, sets, and graphs.
 
-**How to cite:** Külcü, S. (2026). *Data Structures: Design and Analysis with Java* [Course textbook, 868 pages]. https://sercankulcu.github.io/books/data-structures/
+**How to cite:** Külcü, S. (2026). *Data Structures: Design and Analysis with Java* [Course textbook, 869 pages]. https://sercankulcu.github.io/books/data-structures/
 
 [Book](/books/data-structures/) · [PDF](https://sercankulcu.github.io/courses-pdfs/data_structures/Data-Structures.pdf) · [Course](/teaching/data-structures/?lang=en)
 
@@ -522,7 +522,7 @@ English edition of Veri Yapıları: data structures in Java, algorithm analysis,
 
 Turkish-language textbook implementing classic data structures and algorithms in C: arrays, linked lists, stacks, queues, trees, heaps, hashing, graphs, union-find, shortest paths, and sorting.
 
-**How to cite:** Külcü, S. (2026). *C ile Veri Yapıları ve Algoritmalar: İşaretçiler, Bellek ve Verimlilik* [Course textbook, 1017 pages]. https://sercankulcu.github.io/books/c-ile-veri-yapilari-ve-algoritmalar/
+**How to cite:** Külcü, S. (2026). *C ile Veri Yapıları ve Algoritmalar: İşaretçiler, Bellek ve Verimlilik* [Course textbook, 1019 pages]. https://sercankulcu.github.io/books/c-ile-veri-yapilari-ve-algoritmalar/
 
 [Book](/books/c-ile-veri-yapilari-ve-algoritmalar/) · [PDF](https://sercankulcu.github.io/courses-pdfs/dsa_c/C-ile-Veri-Yapilari-ve-Algoritmalar.pdf) · [Course](/teaching/data-structures-and-algorithms-with-c/?lang=tr)
 
@@ -538,7 +538,7 @@ Turkish-language textbook implementing classic data structures and algorithms in
 
 English edition of C ile Veri Yapıları ve Algoritmalar: classic data structures and algorithms implemented in C, from arrays and linked lists to trees, heaps, hashing, graphs, union-find, shortest paths, and sorting.
 
-**How to cite:** Külcü, S. (2026). *Data Structures and Algorithms with C: Pointers, Memory and Efficiency* [Course textbook, 1066 pages]. https://sercankulcu.github.io/books/data-structures-and-algorithms-with-c/
+**How to cite:** Külcü, S. (2026). *Data Structures and Algorithms with C: Pointers, Memory and Efficiency* [Course textbook, 1056 pages]. https://sercankulcu.github.io/books/data-structures-and-algorithms-with-c/
 
 [Book](/books/data-structures-and-algorithms-with-c/) · [PDF](https://sercankulcu.github.io/courses-pdfs/dsa_c/Data-Structures-and-Algorithms-with-C.pdf) · [Course](/teaching/data-structures-and-algorithms-with-c/?lang=en)
 
@@ -554,7 +554,7 @@ English edition of C ile Veri Yapıları ve Algoritmalar: classic data structure
 
 Turkish-language course textbook on object-oriented programming in Java: classes, inheritance, polymorphism, collections, exceptions, testing, I/O, graphics, threads, and databases.
 
-**How to cite:** Külcü, S. (2026). *Java ile Nesne Yönelimli Programlama: Temellerden Uygulamalara* [Course textbook, 1622 pages]. https://sercankulcu.github.io/books/java-ile-nesne-yonelimli-programlama/
+**How to cite:** Külcü, S. (2026). *Java ile Nesne Yönelimli Programlama: Temellerden Uygulamalara* [Course textbook, 1627 pages]. https://sercankulcu.github.io/books/java-ile-nesne-yonelimli-programlama/
 
 [Book](/books/java-ile-nesne-yonelimli-programlama/) · [PDF](https://sercankulcu.github.io/courses-pdfs/java/Java-ile-Nesne-Yonelimli-Programlama.pdf) · [Course](/teaching/object-oriented-programming-with-java/?lang=tr)
 
@@ -570,7 +570,7 @@ Turkish-language course textbook on object-oriented programming in Java: classes
 
 English edition of Java ile Nesne Yönelimli Programlama: classes, inheritance, polymorphism, collections, exceptions, testing, I/O, graphics, threads, and databases.
 
-**How to cite:** Külcü, S. (2026). *Object-Oriented Programming with Java: From Basics to Applications* [Course textbook, 1664 pages]. https://sercankulcu.github.io/books/object-oriented-programming-with-java/
+**How to cite:** Külcü, S. (2026). *Object-Oriented Programming with Java: From Basics to Applications* [Course textbook, 1663 pages]. https://sercankulcu.github.io/books/object-oriented-programming-with-java/
 
 [Book](/books/object-oriented-programming-with-java/) · [PDF](https://sercankulcu.github.io/courses-pdfs/java/Object-Oriented-Programming-with-Java.pdf) · [Course](/teaching/object-oriented-programming-with-java/?lang=en)
 
@@ -602,7 +602,7 @@ Turkish-language course textbook on the 8086 microprocessor: architecture, regis
 
 English edition of Mikroişlemciler: the 8086 architecture, registers, assembly language, memory access, interrupts, the instruction set, stack and procedures, macros, hardware interfacing, and instruction encoding.
 
-**How to cite:** Külcü, S. (2026). *Microprocessors: Inside the Processor* [Course textbook, 1024 pages]. https://sercankulcu.github.io/books/microprocessors/
+**How to cite:** Külcü, S. (2026). *Microprocessors: Inside the Processor* [Course textbook, 1013 pages]. https://sercankulcu.github.io/books/microprocessors/
 
 [Book](/books/microprocessors/) · [PDF](https://sercankulcu.github.io/courses-pdfs/microprocessors/Microprocessors.pdf) · [Course](/teaching/microprocessors/?lang=en)
 
@@ -634,7 +634,7 @@ Turkish-language course textbook on operating systems: processes, threads, sched
 
 English edition of İşletim Sistemleri: processes, threads, scheduling, synchronization, deadlock, memory and virtual memory, file systems, I/O, security, and Linux.
 
-**How to cite:** Külcü, S. (2026). *Operating Systems: Concepts and Practice in C* [Course textbook, 1127 pages]. https://sercankulcu.github.io/books/operating-systems/
+**How to cite:** Külcü, S. (2026). *Operating Systems: Concepts and Practice in C* [Course textbook, 1125 pages]. https://sercankulcu.github.io/books/operating-systems/
 
 [Book](/books/operating-systems/) · [PDF](https://sercankulcu.github.io/courses-pdfs/os/Operating-Systems.pdf) · [Course](/teaching/operating-systems/?lang=en)
 
@@ -650,7 +650,7 @@ English edition of İşletim Sistemleri: processes, threads, scheduling, synchro
 
 Turkish edition of Programming with C: a complete course in the C programming language, in fifty-six chapters, from the first program to production code. The code listings are the same as in the English edition and its companion repository.
 
-**How to cite:** Külcü, S. (2026). *C ile Programlama: Yordamsal Düşünce ve Uygulama* [Course textbook, 807 pages]. https://sercankulcu.github.io/books/c-ile-programlama/
+**How to cite:** Külcü, S. (2026). *C ile Programlama: Yordamsal Düşünce ve Uygulama* [Course textbook, 671 pages]. https://sercankulcu.github.io/books/c-ile-programlama/
 
 [Book](/books/c-ile-programlama/) · [PDF](https://sercankulcu.github.io/courses-pdfs/c/C-ile-Programlama.pdf) · [Course](/teaching/programming-with-c/?lang=tr)
 
@@ -666,7 +666,7 @@ Turkish edition of Programming with C: a complete course in the C programming la
 
 A complete course in the C programming language, in fifty-six chapters, from the first program to production code.
 
-**How to cite:** Külcü, S. (2026). *Programming with C: Procedural Thinking and Practice* [Course textbook, 783 pages]. https://sercankulcu.github.io/books/programming-with-c/
+**How to cite:** Külcü, S. (2026). *Programming with C: Procedural Thinking and Practice* [Course textbook, 657 pages]. https://sercankulcu.github.io/books/programming-with-c/
 
 [Book](/books/programming-with-c/) · [PDF](https://sercankulcu.github.io/courses-pdfs/c/Programming-with-C.pdf) · [Course](/teaching/programming-with-c/?lang=en)
 
@@ -778,7 +778,7 @@ Counterpart of Python ile Algoritmalar in English: complexity, sorting, searchin
 
 Turkish-language guide to thirty-eight courses in artificial intelligence and data: for each course, the question it asks, three core ideas with worked examples, its relation to neighboring courses, and roadmaps for choosing electives.
 
-**How to cite:** Külcü, S. (2026). *Yapay Zekâ ve Veri Dersleri Rehberi: Alanın Haritası, Dersler ve Yol Haritaları* [Course textbook, 558 pages]. https://sercankulcu.github.io/books/yapay-zeka-ve-veri-dersleri-rehberi/
+**How to cite:** Külcü, S. (2026). *Yapay Zekâ ve Veri Dersleri Rehberi: Alanın Haritası, Dersler ve Yol Haritaları* [Course textbook, 560 pages]. https://sercankulcu.github.io/books/yapay-zeka-ve-veri-dersleri-rehberi/
 
 [Book](/books/yapay-zeka-ve-veri-dersleri-rehberi/) · [PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/Yapay-Zeka-ve-Veri-Dersleri-Rehberi.pdf) · [Course](/teaching/ai-courses/?lang=tr)
 
@@ -794,7 +794,7 @@ Turkish-language guide to thirty-eight courses in artificial intelligence and da
 
 English edition of Yapay Zekâ ve Veri Dersleri Rehberi: thirty-eight AI and data courses, each with the question it asks, three core ideas with worked examples, its relation to neighboring courses, and roadmaps for choosing electives.
 
-**How to cite:** Külcü, S. (2026). *Guide to AI and Data Courses: A Map of the Field, Its Courses and Roadmaps* [Course textbook, 579 pages]. https://sercankulcu.github.io/books/guide-to-ai-and-data-courses/
+**How to cite:** Külcü, S. (2026). *Guide to AI and Data Courses: A Map of the Field, Its Courses and Roadmaps* [Course textbook, 587 pages]. https://sercankulcu.github.io/books/guide-to-ai-and-data-courses/
 
 [Book](/books/guide-to-ai-and-data-courses/) · [PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/Guide-to-AI-and-Data-Courses.pdf) · [Course](/teaching/ai-courses/?lang=en)
 
