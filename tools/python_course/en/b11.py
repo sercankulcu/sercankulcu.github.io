@@ -99,7 +99,7 @@ class Song:  #: Python reads the class. There are no songs yet.
         self.plays = plays  #: The new object gets its <code>plays</code> attribute.
     def play(self):  #: A second method is defined.
         self.plays += 1  #: Only the object called <code>self</code> changes.
-    def __repr__(self): return str(vars(self))  #: This line lets the table show the attributes as a dictionary.
+    def __repr__(self): return str(vars(self))  #: <code>vars(self)</code> gives the attributes as a dictionary, so the table can show them. A body this short may stay on the same line.
 a = Song(0)  #: <code>__init__</code> starts. For now <code>self</code> is empty.
 b = Song(12)  #: A second object is made.
 a.play()  #: Here <code>self</code> is the object that <code>a</code> refers to.
@@ -142,7 +142,7 @@ song.seconds = 240
 print(song.minutes)
 [[/py]]
 <ul style="margin-top:12px">
-  <li><code>@property</code> lets you read a method without parentheses, like an attribute.</li>
+  <li><code>@property</code> lets you read a method without parentheses, like an attribute. A line that starts with <code>@</code> is called a <strong>decorator</strong>.</li>
   <li>The value is worked out each time you read it, so it is never out of date.</li>
   <li>It is read-only: <code>song.minutes = 5</code> gives an <code>AttributeError</code>.</li>
 </ul>'''),
@@ -245,8 +245,8 @@ mine.songs.append("Night Bus")
 print(mine.is_full(), isinstance(mine, Playlist))
 [[/py]]
 <ul style="margin-top:10px">
-  <li><code>FreePlaylist</code> <strong>inherits</strong> everything in <code>Playlist</code>. You write only the difference.</li>
-  <li>If both define a name, the subclass wins. <code>isinstance</code> says yes for the parent class too.</li>
+  <li><code>FreePlaylist</code>, the subclass, <strong>inherits</strong> everything in its parent class <code>Playlist</code>. You write only the difference.</li>
+  <li>If both define a name, the subclass wins. <code>isinstance</code> says yes for the parent too.</li>
 </ul>'''),
 ('Inheritance', 'Calling the Parent with super', '', '''
 [[py]]
@@ -364,7 +364,7 @@ second = Song("Harbour Lights", 184)
 print(first.title, first.seconds)
 print(second.title, second.seconds)
 [[/py]]
-<p>Think of the class as a blank form and the objects as filled-in copies. The definition alone gives us no songs. A song appears when we call the class as if it were a function: <code>Song("Night Bus", 215)</code>. Here we have one class and two objects, each with its own title and length.</p>
+<p>Think of the class as a blank form and the objects as filled-in copies. The definition alone gives us no songs. A song appears when we call the class as if it were a function: <code>Song("Night Bus", 215)</code>. Here we have one class and two objects, each with its own title and length. What <code>__init__</code> and <code>self</code> do inside the definition is the subject of 11.2.</p>
 <p>By convention, class names begin with a capital letter, and so does every further word in the name: <code>Song</code>, <code>FreePlaylist</code>. Variables and functions keep their small letters, so you can see at a glance what a name stands for.</p>
 <p>You have been using objects since Chapter 1. The string <code>"tea"</code> is an object of the class <code>str</code>, and <code>[1, 2]</code> is an object of the class <code>list</code>. Ask <code>type</code>, and you will see that your own class is treated in the same way:</p>
 [[py]]
@@ -375,7 +375,7 @@ print(type("tea"))
 print(type([1, 2]))
 print(type(Song()))
 [[/py]]
-<p>The word <code>pass</code> does nothing. It fills a block that would otherwise be empty. In the last line, <code>__main__</code> means that the class was defined in the file you are running.</p>
+<p>The word <code>pass</code> does nothing. It fills a block that would otherwise be empty. In the last line, <code>__main__</code> is the module name you met in Chapter 10. It means that the class was defined in the file you are running.</p>
 '''),
 ('Attributes and __init__', '''
 <h3>Setting up an object</h3>
@@ -542,7 +542,7 @@ except AttributeError as error:
 <p>Do not turn every attribute into a property. A plain attribute is fine until you need a rule or a calculation. Since both are read in the same way, you can switch later, and the programs that read the value need no change.</p>
 '''),
 ('Special methods', '''
-<p>Names with two underscores at each end belong to <strong>special methods</strong>. You write them, but you rarely call them. Python does that when it meets a certain operation. You already know one: <code>__init__</code>.</p>
+<p>Methods whose names have two underscores at each end are called <strong>special methods</strong>. You write them, but you rarely call them. Python does that when it meets a certain operation. You already know one: <code>__init__</code>.</p>
 <h3>Printing: __str__ and __repr__</h3>
 <p>If you print one of our songs now, you get the name of the class and an address in memory, which helps nobody. Two methods improve this:</p>
 [[py]]
@@ -810,7 +810,7 @@ dict(tur='mc', konu=S, ad='How Many Objects?', soru='<p class="dsq-q">Python has
 dict(tur='kod', konu=M, ad='Calling Methods', yan=True, soru='<p class="dsq-q">What does this program print?</p>[[py yalniz]]\nclass Jar:\n    def __init__(self, coins=1):\n        self.coins = coins\n\n    def add(self, n):\n        self.coins += n\n        return self.coins\n\na = Jar()\nb = Jar(5)\na.add(3)\nprint(a.coins, b.add(2), b.coins)\n[[/py]]',
      cevap='<pre>4 7 7</pre><ul><li><code>a</code> starts with the default value 1 and gets 3 more.</li><li><code>b.add(2)</code> changes the attribute to 7 and also returns it.</li><li>The two jars do not affect each other.</li></ul>'),
 dict(tur='iz', konu=S, ad='Two Names, One Object', soru='<p class="dsq-q">What is <code>a.coins</code> at the end? Is <code>b</code> a second object?</p>',
-     kod='[[iz]]\nclass Jar:  #: The class is defined.\n    def __init__(self, coins):  #: A method is defined.\n        self.coins = coins  #: The object gets its attribute.\n    def __repr__(self): return str(vars(self))  #: Shows the attributes as a dictionary.\na = Jar(1)  #: One object is made.\nb = a  #: No new object. <code>b</code> refers to the same jar.\nb.coins = 9  #: The change is visible through both names.\nprint(a.coins)  #: So <code>a.coins</code> is 9.\n[[/iz]]'),
+     kod='[[iz]]\nclass Jar:  #: The class is defined.\n    def __init__(self, coins):  #: A method is defined.\n        self.coins = coins  #: The object gets its attribute.\n    def __repr__(self): return str(vars(self))  #: <code>vars(self)</code> gives the attributes as a dictionary, so the table can show them.\na = Jar(1)  #: One object is made.\nb = a  #: No new object. <code>b</code> refers to the same jar.\nb.coins = 9  #: The change is visible through both names.\nprint(a.coins)  #: So <code>a.coins</code> is 9.\n[[/iz]]'),
 dict(tur='mc', konu=M, ad='The Value of self', soru='<p class="dsq-q">In the call <code>song.rate(4)</code>, what does the parameter <code>self</code> receive?</p>',
      sik=['The number <code>4</code>', 'The class <code>Song</code> itself', 'The object <code>song</code> refers to', 'The name of the method'], dogru=2,
      neden='The object to the left of the dot becomes the first argument. The 4 goes to the second parameter.'),

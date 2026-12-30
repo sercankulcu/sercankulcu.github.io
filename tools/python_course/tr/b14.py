@@ -178,7 +178,7 @@ plt.show()
 [[/py]]
 <ul style="margin-top:12px">
   <li><code>fig</code> bütün resim, <code>ax</code> çizimin yapıldığı alandır.</li>
-  <li><code>label</code> ile verilen adlar <code>legend</code> kutusunda görünür.</li>
+  <li><code>label</code> ile verilen adlar <code>legend</code> kutusunda görünür. <code>marker</code> noktaların işaretidir.</li>
 </ul>'''),
 ('Grafikler', 'Dağılım Grafiği', '', '''
 [[py yan grafik="Çalışma saati arttıkça not yükseliyor; noktalar yukarı doğru uzanan geniş bir şerit oluşturuyor."]]
@@ -200,10 +200,10 @@ print(round(r[0, 1], 2))
 [[/py]]
 <ul style="margin-top:12px">
   <li>Her nokta bir öğrencidir; veri rastgele sayılarla üretilmiştir.</li>
-  <li>Korelasyon katsayısı doğrusal ilişkinin gücünü −1 ile 1 arasında ölçer. İlişkinin nedenini göstermez.</li>
+  <li>Korelasyon katsayısı (<code>r[0, 1]</code>) doğrusal ilişkinin gücünü −1 ile 1 arasında ölçer. İlişkinin nedenini göstermez.</li>
 </ul>'''),
 ('Grafikler', 'Histogram ve Dosyaya Kaydetme', '', '''
-[[py yan grafik="500 kişinin boyu; çan biçimli dağılım, en yüksek sütunlar 170 cm çevresinde."]]
+[[py yan grafik="500 kişinin boyu; çan biçimli dağılım, en yüksek sütunlar 170 ve 175 cm dolayında."]]
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -243,6 +243,7 @@ plt.show()
 [[/py]]
 <ul style="margin-top:8px">
   <li>Yağış sütununda eksik değer yoktur; bu analizde hiçbir satır silinmez.</li>
+  <li><code>t.index</code> şehir adlarını, <code>t.values</code> toplamları verir.</li>
 </ul>'''),
 ('Özet', 'Özet', '', '''
 <ul>
@@ -267,7 +268,7 @@ CIKTILAR = [
     ('Tablo okuma', 'CSV dosyasını DataFrame\'e almak; biçimini, veri tiplerini ve eksik değerlerini denetlemek.'),
     ('Seçme ve gruplama', 'Satır ve sütun seçmek, koşulla süzmek, <code>groupby</code> ile gruplara göre özetlemek, <code>merge</code> ile iki tabloyu birleştirmek.'),
     ('Eksik veri', 'Eksik değerleri bulmak, silmenin ve doldurmanın sonuca etkisini açıklamak.'),
-    ('Grafik', 'Soruya uygun grafik türünü seçmek Matplotlib ile okunaklı bir grafik çizmek ve dosyaya kaydetmek.'),
+    ('Grafik', 'Soruya uygun grafik türünü seçmek, Matplotlib ile okunaklı bir grafik çizmek ve dosyaya kaydetmek.'),
 ]
 NOT = [
 ('pandas ile tablolar', '''
@@ -289,7 +290,7 @@ df = pd.read_csv("hava.csv")
 print(df.head(3))
 print(df.dtypes)
 [[/py]]
-<p>Çarşamba günü Giresun'da sıcaklık ölçülmemiştir. Boş alan <code>NaN</code> (<span lang="en">not a number</span>) olarak okunur. <code>NaN</code> bir ondalıklı sayı değeri olduğu için sıcaklık sütununun tamamı <code>float64</code> olmuştur; 14 yerine 14.0 yazılması bundandır.</p>
+<p>Üç çift tırnak, birkaç satıra yayılan bir dizgi yazmayı sağlar; dosyanın bütün satırları bu dizgidedir. Çarşamba günü Giresun'da sıcaklık ölçülmemiştir. Boş alan <code>NaN</code> (<span lang="en">not a number</span>) olarak okunur. <code>NaN</code> bir ondalıklı sayı değeri olduğu için sıcaklık sütununun tamamı <code>float64</code> olmuştur; 14 yerine 14.0 yazılması bundandır.</p>
 <p>Metin sütunlarının tipi <code>object</code>, pandas 3 ve sonrasında ise <code>str</code> olarak görünür. Sayı olması beklenen bir sütunun tipi bunlardan biriyse dosyada sayıya çevrilemeyen bir değer vardır. Türkiye'de hazırlanan dosyalarda bunun sık görülen nedeni ondalık virgülüdür. Alanları noktalı virgülle ayrılmış böyle dosyalar <code>pd.read_csv(ad, sep=";", decimal=",")</code> ile okunur.</p>
 <h3>İlk inceleme</h3>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Tablo 14.1: Yeni bir tabloda ilk bakılacaklar.</caption>
@@ -301,6 +302,7 @@ print(df.dtypes)
 <tr><th scope="row"><code>df.describe()</code></th><td>Sayısal sütunların özeti</td></tr>
 <tr><th scope="row"><code>df["sehir"].unique()</code></th><td>Sütundaki farklı değerler</td></tr>
 </tbody></table></div>
+<p><code>isna</code> her hücre için <code>True</code> ya da <code>False</code> üretir. Ardından gelen <code>sum</code>, maskelerdeki gibi <code>True</code> değerlerini sütun sütun sayar.</p>
 <p>Bu denetimler birkaç saniye sürer ve hataları erken gösterir. <code>describe</code> çıktısında en büyük yaşın 340 görünmesi ya da <code>unique</code> sonucunda hem "Ankara" hem "ankara" bulunması, verinin düzeltilmesi gerektiğini gösterir.</p>
 <p><code>describe</code> çıktısındaki standart sapma (<code>std</code>), NumPy'nin bulduğu değerden biraz büyüktür. pandas kareler toplamını n − 1'e, NumPy ise varsayılan olarak n'ye böler.</p>
 '''),
@@ -325,6 +327,7 @@ print(df[(df["sehir"] == "Ankara") & (df["urun"] == "çay")])
 print(df.iloc[0, 2])
 print(df.sort_values("fiyat", ascending=False).head(2))
 [[/py]]
+<p>İlk sonuç tek sütun seçildiği için bir Series'tir. Solda dizin, sağda değerler yazılır; en alttaki satır sütunun adını ve veri tipini gösterir.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
 <p>Süzülmüş tabloya zincirleme atama yapmak: <code>df[df["adet"] &gt; 20]["fiyat"] = 0</code>. İlk köşeli ayraç yeni bir tablo üretir, atama bu geçici tabloya yapılır ve asıl tablo değişmez. Doğrusu tek adımda yazmaktır: <code>df.loc[df["adet"] &gt; 20, "fiyat"] = 0</code>.</p></div>
 '''),
@@ -335,7 +338,7 @@ print(df.sort_values("fiyat", ascending=False).head(2))
 [[py]]
 ''' + TABLO + '''print(df.groupby("sehir")["adet"].sum())
 [[/py]]
-<p>Sonuç bir Series'tir ve şehir adları dizin olmuştur. Aynı iş Bölüm 8'de sözlükle, her satırda anahtarın değeri artırılarak yapılmıştı.</p>
+<p>Sonuç bir Series'tir ve şehir adları dizin olmuştur; gruplar bu adlara göre sıralanır. Aynı iş Bölüm 8'de sözlükle, her satırda anahtarın değeri artırılarak yapılmıştı.</p>
 <p>Bir grup için birden çok özet gerekiyorsa <code>agg</code> kullanılır. Her argümanın adı yeni sütunun adıdır; değeri, kaynak sütun ile özet fonksiyonundan oluşan bir demettir.</p>
 [[py]]
 ''' + TABLO + '''ozet = df.groupby("urun").agg(
@@ -399,6 +402,7 @@ ax.set_title("Aylık ortalama sıcaklık (örnek veri)")
 ax.legend()
 plt.show()
 [[/py]]
+<p>Her <code>plot</code> çağrısı bir çizgi ekler. İlk liste yatay, ikinci liste dikey eksendeki değerlerdir. <code>marker</code> noktaların işaretini seçer: <code>"o"</code> daire, <code>"s"</code> karedir. <code>label</code> ile verilen adlar, <code>legend</code> çağrısının eklediği açıklama kutusunda görünür.</p>
 <p>Program bilgisayarda çalıştırıldığında <code>plt.show()</code> grafiği bir pencerede açar. <code>fig.savefig("sicaklik.png")</code> ise dosyaya kaydeder; bu satır <code>show</code> satırından önce yazılmalıdır.</p>
 <h3>Grafik türünü seçme</h3>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Tablo 14.2: Soruya göre grafik türü.</caption>
@@ -426,10 +430,11 @@ ax.set_title("Çalışma süresi ve not (örnek veri)")
 plt.show()
 print("Korelasyon:", round(np.corrcoef(saat, puan)[0, 1], 2))
 [[/py]]
-<p>Her nokta bir öğrencidir ve veri rastgele sayılarla üretilmiştir. Korelasyon katsayısı −1 ile 1 arasındadır ve doğrusal ilişkinin gücünü ölçer. Yüksek korelasyon, bir büyüklüğün ötekine neden olduğunu göstermez; ikisini birden etkileyen üçüncü bir neden bulunabilir.</p>
+<p>Her nokta bir öğrencidir ve veri rastgele sayılarla üretilmiştir: <code>uniform(0, 10, 60)</code> 0 ile 10 arasında 60 sayı verir, <code>normal</code> ile eklenen sapmalar da noktaları bir doğrunun çevresine dağıtır.</p>
+<p><strong>Korelasyon katsayısı</strong> −1 ile 1 arasındadır ve doğrusal ilişkinin gücünü ölçer. Biri artarken öteki de artıyorsa katsayı artı, öteki azalıyorsa eksi olur; 0'a yakın değer doğrusal bir ilişki bulunmadığını gösterir. <code>np.corrcoef</code> 2 satır ve 2 sütunlu bir dizi döndürür; iki büyüklük arasındaki katsayı bu dizinin <code>[0, 1]</code> öğesidir. Yüksek korelasyon, bir büyüklüğün ötekine neden olduğunu göstermez; ikisini birden etkileyen üçüncü bir neden bulunabilir.</p>
 <h3>Histogram</h3>
 <p>Histogram, tek bir sayısal büyüklüğün değerlerinin nasıl dağıldığını gösterir. Değerler eşit genişlikte aralıklara bölünür ve her aralıktaki değerler sayılır. Aşağıda 500 kişinin boyu rastgele sayılarla üretilmiştir:</p>
-[[py grafik="500 kişinin boyu; çan biçimli dağılım, en yüksek sütunlar 170 cm çevresinde."]]
+[[py grafik="500 kişinin boyu; çan biçimli dağılım, en yüksek sütunlar 170 ve 175 cm dolayında."]]
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -460,7 +465,7 @@ print(df.isna().sum())
 <p>Altı satırın birinde sıcaklık eksiktir. Yağış sütunu tamdır. Eksik satır tamamen silinirse Giresun'un 3,2 mm'lik yağışı da kaybolur; bu nedenle satır silinmez, sıcaklık ortalaması eldeki iki ölçümle hesaplanır.</p></div>
 <div class="nt-box nt-box--ornek"><span class="nt-box__title">Örnek 14.2: Özetle ve çiz</span>
 [[py grafik="Şehirlere göre toplam yağış: Giresun 26,7 mm, Ankara 1,5 mm."]]
-''' + CSV + '''
+''' + CSV.replace('import pandas as pd', 'import matplotlib.pyplot as plt\nimport pandas as pd') + '''
 df = pd.read_csv("hava.csv")
 ozet = df.groupby("sehir").agg(
     olcum=("sicaklik", "count"),
@@ -470,14 +475,13 @@ ozet = df.groupby("sehir").agg(
 ozet = ozet.sort_values("yagis", ascending=False)
 print(ozet.round(1))
 
-import matplotlib.pyplot as plt
 fig, ax = plt.subplots()
 ax.bar(ozet.index, ozet["yagis"])
 ax.set_ylabel("Üç günlük yağış (mm)")
 ax.set_title("Şehirlere göre yağış")
 plt.show()
 [[/py]]
-<p><code>count</code> yalnız dolu değerleri sayar. <code>olcum</code> sütunu, Giresun ortalamasının iki ölçüme dayandığını okuyana gösterir. Üç günlük veri iki şehrin iklimi hakkında genel bir sonuç çıkarmaya yetmez; yalnız bu üç gün için konuşulabilir.</p></div>
+<p>Gruplamadan sonra şehir adları dizinde bulunduğu için sütunların adları <code>ozet.index</code> ile alınmıştır. <code>count</code> yalnız dolu değerleri sayar. <code>olcum</code> sütunu, Giresun ortalamasının iki ölçüme dayandığını okuyana gösterir. Üç günlük veri iki şehrin iklimi hakkında genel bir sonuç çıkarmaya yetmez; yalnız bu üç gün için konuşulabilir.</p></div>
 '''),
 ('Özet', '''
 <ul>
@@ -546,4 +550,6 @@ dict(tur='klasik', konu=C, ad='Yanıltıcı Grafik', yan=True, soru='<p class="d
      cevap='<p>Dikey eksen 95\'ten başladığı için B sütunu A\'nın üç katı yüksekliğinde görünür. Gerçek fark yaklaşık yüzde 2\'dir.</p><p><code>set_ylim(0, 100)</code> yazılmalı, eksene ad ve başlık eklenmelidir.</p>'),
 dict(tur='klasik', konu=C, ad='Korelasyon ve Neden', soru='<p class="dsq-q">Bir sahil kentinde dondurma satışı ile denizde boğulma sayısı arasında yüksek korelasyon bulunmuştur. Dondurma satışını yasaklamak çözüm müdür?</p>',
      cevap='<p>Hayır. İkisini birden artıran ortak bir neden vardır: sıcak havada hem dondurma satışı hem denize girenlerin sayısı artar. Korelasyon ilişkinin varlığını gösterir, nedenini göstermez.</p>'),
+dict(tur='klasik', konu=C, ad='Sütun Grafiği Çizme', soru='<p class="dsq-q">Bir sınıfta 14 öğrenci okula yürüyerek, 9 öğrenci otobüsle, 6 öğrenci arabayla, 3 öğrenci bisikletle gelmektedir. Bu verinin sütun grafiğini çizen ve grafiği <code>ulasim.png</code> dosyasına kaydeden program nasıl yazılır?</p>',
+     cevap='[[py yan grafik="Dört sütun: yürüyerek 14, otobüs 9, araba 6, bisiklet 3 öğrenci."]]\nimport matplotlib.pyplot as plt\n\nyol = ["Yürüyerek", "Otobüs",\n       "Araba", "Bisiklet"]\nkisi = [14, 9, 6, 3]\n\nfig, ax = plt.subplots()\nax.bar(yol, kisi)\nax.set_ylabel("Öğrenci sayısı")\nax.set_title("Okula ulaşım")\nfig.savefig("ulasim.png")\nplt.show()\n[[/py]]'),
 ]

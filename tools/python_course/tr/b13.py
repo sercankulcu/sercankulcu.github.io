@@ -96,7 +96,7 @@ print(x.argmax(), round(x.std(), 2))
 [[/py]]
 <ul style="margin-top:12px">
   <li><code>np.sqrt</code>, <code>np.sin</code>, <code>np.exp</code> gibi fonksiyonlar her öğeye uygulanır.</li>
-  <li><code>mean</code>, <code>min</code>, <code>max</code>, <code>sum</code> ve <code>std</code> diziyi tek bir sayıya indirger.</li>
+  <li><code>mean</code>, <code>min</code>, <code>max</code>, <code>sum</code> ve <code>std</code> diziyi tek bir sayıya indirger. <code>std</code>, yani standart sapma, değerlerin ortalamadan ne kadar uzaklaştığını ölçer.</li>
   <li><code>argmax</code> en büyük değerin kendisini değil, dizinini verir.</li>
 </ul>'''),
 ('Dizinleme ve maskeler', 'Dizin ve Dilim', '', '''
@@ -135,7 +135,7 @@ print(notlar[(notlar >= 50) & (notlar < 80)])
 import numpy as np
 x = np.array([4, -2, 7, -5])
 m = x < 0  #: Karşılaştırma dört mantıksal değer üretti.
-sayi = int(m.sum())  #: <code>True</code> 1 sayılır: iki eksi değer var.
+sayi = int(m.sum())  #: <code>True</code> 1 sayılır: iki eksi değer var. <code>int</code>, NumPy sayısını Python tam sayısına çevirir.
 y = np.where(m, 0, x)  #: Maskenin <code>True</code> olduğu yere 0, ötekilere <code>x</code> öğesi kondu.
 x[m] = 0  #: Maskeyle atama <code>x</code> dizisini yerinde değiştirir.
 print(sayi, y.sum())
@@ -183,7 +183,7 @@ print(a @ np.array([1, 0, 2]))
 <ul style="margin-top:12px">
   <li><code>reshape</code> öğeleri değiştirmeden yeni bir biçim verir; öğe sayısı aynı kalmalıdır.</li>
   <li><code>a.T</code> satırlarla sütunların yerini değiştirir.</li>
-  <li><code>@</code> matris çarpımıdır. <code>*</code> ise öğeleri karşılıklı çarpar.</li>
+  <li><code>@</code> matris çarpımıdır; ilk satır için 1·1 + 2·0 + 3·2 = 7 bulunur. <code>*</code> ise öğeleri karşılıklı çarpar.</li>
 </ul>'''),
 ('Yayımlama', 'Yayımlama Kuralı', '', '''
 <p>Biçimleri farklı iki dizinin işleme girebilmesine <strong>yayımlama</strong> (broadcasting) denir. Biçimler sağdan sola karşılaştırılır. İki boyut <strong>eşitse</strong> ya da <strong>biri 1 ise</strong> uyumludur.</p>
@@ -213,7 +213,7 @@ print(rng.normal(170, 8, size=4).round(1))
 <ul style="margin-top:12px">
   <li><code>default_rng</code> bir üreteç oluşturur. Aynı tohum değeri (42) her çalıştırmada aynı sayıları verir.</li>
   <li><code>integers(1, 7)</code> 1 ile 6 arasında tam sayı üretir, 7 dahil değildir.</li>
-  <li><code>random</code> 0 ile 1 arasında, <code>normal</code> ise verilen ortalama ve standart sapmayla değer üretir.</li>
+  <li><code>random</code> 0 ile 1 arasında, <code>normal(170, 8)</code> ise ortalaması 170, standart sapması 8 olan değerler üretir.</li>
 </ul>'''),
 ('Benzetim', 'Bölümün Uygulaması: İki Zar', '', '''
 [[py]]
@@ -351,7 +351,7 @@ print(dizi * 2, dizi + dizi)
 [[/py]]
 <p>Liste çarpıldığında yinelenir, toplandığında uç uca eklenir. Dizi ise sayı gibi davranır. Bir fonksiyonun hangisini aldığı bilinmiyorsa sonuç sessizce yanlış çıkabilir.</p>
 <h3>Matematik fonksiyonları</h3>
-<p>NumPy'nin <code>sqrt</code>, <code>exp</code>, <code>log</code>, <code>sin</code> gibi fonksiyonları bütün öğelere uygulanır. <code>math</code> modülündeki karşılıkları yalnız tek bir sayı kabul eder.</p>
+<p>NumPy'nin <code>sqrt</code>, <code>exp</code>, <code>log</code>, <code>sin</code> gibi fonksiyonları bütün öğelere uygulanır. <code>math</code> modülündeki karşılıkları yalnız tek bir sayı kabul eder. Bir dizinin <code>round(2)</code> metodu da bütün öğeleri noktadan sonra iki basamağa yuvarlar.</p>
 [[py]]
 import numpy as np
 
@@ -369,7 +369,8 @@ print("En büyük değerin dizini:", x.argmax())
 print("Standart sapma:", round(x.std(), 2))
 print(x.cumsum())
 [[/py]]
-<p><code>argmax</code> en büyük değerin dizinini verir. İki dizi aynı sırayı paylaştığında bu yararlıdır: en yüksek sıcaklığın dizini bulunur, aynı dizinle günün adı alınır. <code>cumsum</code> birikimli toplamı hesaplar; her öğe, kendisine kadar olan toplamdır.</p>
+<p><strong>Standart sapma</strong>, değerlerin ortalamadan ne kadar uzaklaştığını gösteren bir ölçüdür. Her değerin ortalamadan farkının karesi alınır, bu karelerin ortalaması bulunur ve sonucun karekökü hesaplanır. Değerler birbirine yakınsa küçük, dağınıksa büyük çıkar.</p>
+<p><code>argmax</code> en büyük, <code>argmin</code> en küçük değerin dizinini verir. İki dizi aynı sırayı paylaştığında bu yararlıdır: en yüksek sıcaklığın dizini bulunur, aynı dizinle günün adı alınır. <code>cumsum</code> birikimli toplamı hesaplar; her öğe, kendisine kadar olan toplamdır.</p>
 <div class="nt-box nt-box--ornek"><span class="nt-box__title">Örnek 13.1: Beden kütle indeksi</span>
 <p>Beden kütle indeksi, kilogram cinsinden kütlenin metre cinsinden boyun karesine bölünmesiyle bulunur. Dört kişinin değeri tek satırda hesaplanır:</p>
 [[py]]
@@ -412,7 +413,7 @@ print("Geçen sayısı:", gecti.sum())
 print("Geçme oranı :", gecti.mean())
 [[/py]]
 <p>Toplama sırasında <code>True</code> 1, <code>False</code> 0 sayılır. Bu yüzden maskenin toplamı koşulu sağlayan öğe sayısını, ortalaması da oranını verir.</p>
-<p>Birden çok koşul <code>&amp;</code> (ve), <code>|</code> (veya) ve <code>~</code> (değil) ile birleştirilir. Bu işleçlerin önceliği karşılaştırmadan yüksek olduğu için her koşul paranteze alınır.</p>
+<p>Birden çok koşul <code>&amp;</code> (ve), <code>|</code> (veya) ve <code>~</code> (değil) ile birleştirilir; örneğin <code>notlar[~gecti]</code> geçemeyenlerin notlarını seçer. Bu işleçlerin önceliği karşılaştırmadan yüksek olduğu için her koşul paranteze alınır.</p>
 [[py]]
 import numpy as np
 
@@ -423,6 +424,7 @@ notlar[notlar < 50] += 5
 print(notlar)
 [[/py]]
 <p><code>np.where</code> üç argüman alır: maske, <code>True</code> için değer, <code>False</code> için değer. Son atamada ise yalnız maskenin seçtiği öğeler değişmiştir.</p>
+<p>Maskeyle seçilen öğeler, dilimden farklı olarak görünüm değil, yeni bir dizidir. <code>x = notlar[notlar &gt;= 50]</code> satırından sonra <code>x</code> üzerinde yapılan değişiklik <code>notlar</code> dizisini etkilemez. Maske <code>notlar[notlar &lt; 50] += 5</code> satırındaki gibi atamanın sol tarafında bulunduğunda ise doğrudan <code>notlar</code> dizisi değişir.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
 <p>Maskeleri <code>and</code> ile birleştirmek. <code>and</code> tek bir doğruluk değeri bekler, dizi ise birçok değer içerir. Sonuç aşağıdaki hatadır:</p>
 <pre class="nt-code"><code>ValueError: The truth value of an array with more than one element
@@ -441,7 +443,7 @@ print(n[0, 2])
 print(n[1])
 print(n[:, 0])
 [[/py]]
-<p>Dizinler önce satır, sonra sütun olmak üzere tek bir köşeli ayraç içinde yazılır. <code>:</code> o boyuttaki bütün öğeleri seçer; <code>n[:, 0]</code> ilk sınavın notlarıdır.</p>
+<p>Dizinler önce satır, sonra sütun olmak üzere tek bir köşeli ayraç içinde yazılır. <code>:</code> o boyuttaki bütün öğeleri seçer; <code>n[:, 0]</code> ilk sınavın notlarıdır. Dizinlerin yerine dilim de yazılabilir: <code>n[0, 1:]</code> ilk öğrencinin son iki notunu verir.</p>
 <p>Özet fonksiyonları <strong>eksen</strong> (<span lang="en">axis</span>) alabilir. Eksen, hangi boyut boyunca özetleneceğini belirtir ve sonuçta o boyut ortadan kalkar.</p>
 [[py]]
 import numpy as np
@@ -462,7 +464,7 @@ print(a)
 print(a.T)
 print(a @ np.array([1, 0, 2]))
 [[/py]]
-<p><code>reshape</code> aynı öğelere yeni bir biçim verir; öğeler satır satır yerleştirilir ve toplam sayı değişemez. <code>T</code> satırlarla sütunların yerini değiştirir; sonuca dizinin <strong>devriği</strong> denir. <code>@</code> işleci matris çarpımıdır: ilk satır için 1·1 + 2·0 + 3·2 = 7 bulunur. <code>*</code> işleci iki boyutlu dizilerde de öğeleri karşılıklı çarpar, matris çarpımı yapmaz.</p>
+<p><code>reshape</code> aynı öğelere yeni bir biçim verir; öğeler satır satır yerleştirilir ve toplam sayı değişemez. <code>T</code> satırlarla sütunların yerini değiştirir; sonuca dizinin <strong>devriği</strong> denir. <code>@</code> işleci matris çarpımıdır: ilk satır için 1·1 + 2·0 + 3·2 = 7, ikinci satır için 4·1 + 5·0 + 6·2 = 16 bulunur. <code>*</code> işleci iki boyutlu dizilerde de öğeleri karşılıklı çarpar, matris çarpımı yapmaz.</p>
 '''),
 ('Yayımlama', '''
 <p>Vektörel işlemde iki dizinin biçimi aynı olmak zorunda değildir. Küçük dizinin büyük diziye uyacak biçimde yinelenmiş gibi kullanılmasına <strong>yayımlama</strong> (<span lang="en">broadcasting</span>) denir. Bellekte gerçek bir kopya oluşturulmaz.</p>
@@ -493,7 +495,7 @@ except ValueError as hata:
 '''),
 ('Rastgele sayılar ve benzetim', '''
 <h3>Rastgele sayı üreteci</h3>
-<p>NumPy'de rastgele sayılar bir üreteç nesnesinden alınır. <code>default_rng</code> çağrısına verilen sayıya <strong>tohum</strong> denir. Aynı tohum aynı sayı dizisini üretir; böylece deney başkası tarafından yinelenebilir. Tohum verilmezse her çalıştırmada farklı sayılar elde edilir.</p>
+<p>NumPy'de rastgele sayılar bir üreteç nesnesinden alınır. <code>default_rng</code> çağrısına verilen sayıya <strong>tohum</strong> denir; Bölüm 10'daki <code>random.seed</code> fonksiyonuna verilen değer de aynı işi görür. Aynı tohum aynı sayı dizisini üretir; böylece deney başkası tarafından yinelenebilir. Tohum verilmezse her çalıştırmada farklı sayılar elde edilir.</p>
 [[py]]
 import numpy as np
 
@@ -502,7 +504,7 @@ print(rng.integers(1, 7, size=10))
 print(rng.random(3).round(3))
 print(rng.normal(170, 8, size=4).round(1))
 [[/py]]
-<p><code>integers</code> verilen aralıktan tam sayı seçer ve üst sınırı dahil etmez. <code>random</code> 0 ile 1 arasında düzgün dağılmış, <code>normal</code> ise ortalaması 170 ve standart sapması 8 olan normal dağılımlı sayılar üretir.</p>
+<p><code>integers</code> verilen aralıktan tam sayı seçer ve üst sınırı dahil etmez. <code>random</code> 0 ile 1 arasında sayılar üretir ve aralığın her yerinden değer gelme olasılığı aynıdır. <code>normal</code> ise ortalaması 170, standart sapması 8 olan <strong>normal dağılımdan</strong> sayı üretir: değerlerin çoğu 170'e yakındır, uzaklaştıkça seyrekleşir. Üretilen sayıların yaklaşık üçte ikisi 162 ile 178 arasında kalır.</p>
 <h3>İki zarın toplamı</h3>
 <p>Bir olayın olasılığı, deney çok kez yinelenerek yaklaşık bulunabilir. İki zarın toplamının 7 gelme olasılığı 6/36, yani yaklaşık 0,167'dir. Benzetim yüz bin atış yapar ve oranı sayar:</p>
 [[py]]
@@ -516,7 +518,7 @@ print("Oran:", (toplam == 7).mean())
 [[/py]]
 <p>Her satır bir atıştır. Satır toplamı alınır, 7 ile karşılaştırılır ve maskenin ortalaması aranan oranı verir. Programda döngü yoktur.</p>
 <div class="nt-box nt-box--ornek"><span class="nt-box__title">Örnek 13.2: Pi sayısını tahmin etme</span>
-<p>Kenarı 1 olan kareye rastgele noktalar atılır. Seçilen bir köşeye uzaklığı 1'den küçük olan noktalar, yarıçapı 1 olan çeyrek dairenin içindedir. Çeyrek dairenin alanı π/4 olduğundan, içeride kalan noktaların oranının dört katı π'ye yakın çıkar.</p>
+<p>Kenarı 1 olan kareye rastgele noktalar atılır. Bir köşe (0, 0) noktası sayılırsa, Pisagor bağıntısına göre bu köşeye uzaklığı 1'den küçük olan noktalar x² + y² &lt; 1 koşulunu sağlar. Bu noktalar, yarıçapı 1 olan çeyrek dairenin içindedir. Çeyrek dairenin alanı π/4 olduğundan, içeride kalan noktaların oranının dört katı π'ye yakın çıkar.</p>
 [[py]]
 import numpy as np
 

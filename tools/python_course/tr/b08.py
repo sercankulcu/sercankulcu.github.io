@@ -151,8 +151,8 @@ for no, kisi in ogrenciler.items():
   <thead><tr><th>Öğe sayısı</th><th>Listede en çok karşılaştırma</th><th>Sözlükte ortalama</th></tr></thead>
   <tbody>
     <tr><td>10</td><td>10</td><td>birkaç</td></tr>
-    <tr><td>1 000</td><td>1 000</td><td>birkaç</td></tr>
-    <tr><td>1 000 000</td><td>1 000 000</td><td>birkaç</td></tr>
+    <tr><td>1.000</td><td>1.000</td><td>birkaç</td></tr>
+    <tr><td>1.000.000</td><td>1.000.000</td><td>birkaç</td></tr>
   </tbody>
 </table>
 <ul style="margin-top:14px">
@@ -192,7 +192,7 @@ kimya = {"Deniz", "Elif"}
     <tr><td><strong>Alt küme mi?</strong></td><td><code>{"Deniz"} &lt;= fizik</code></td><td><code>True</code></td></tr>
   </tbody>
 </table>
-<p style="margin-top:14px">İşlemler yeni bir küme üretir, <code>fizik</code> ve <code>kimya</code> değişmez. Farkta sıra önemlidir: <code>kimya - fizik</code> yalnız Elif'i verir.</p>'''),
+<p style="margin-top:14px">İlk dört işlem yeni bir küme üretir, <code>fizik</code> ve <code>kimya</code> değişmez. Farkta sıra önemlidir: <code>kimya - fizik</code> yalnız Elif'i verir.</p>'''),
 ('Yapı seçimi', 'Hangi Yapı Seçilir?', '', '''
 <table class="ds-deck__table">
   <thead><tr><th>Yapı</th><th>Özelliği</th><th>Uygun olduğu durum</th></tr></thead>
@@ -220,7 +220,7 @@ for urun, adet in siparis.items():
     print(f"{urun:<6}{adet} x {fiyat[urun]}")
 print("Toplam:", toplam, "TL")
 [[/py]]
-<p style="margin-top:12px">Fiyatlar bir sözlükte, adetler ikinci bir sözlüktedir. Listede olmayan <code>ayran</code> sayılmaz.</p>'''),
+<p style="margin-top:12px">Fiyatlar bir sözlükte, adetler ikinci bir sözlüktedir. <code>fiyat</code> sözlüğünde bulunmayan <code>ayran</code> sayılmaz.</p>'''),
 ('Özet', 'Özet', '', '''
 <ul>
   <li>Sözlük, anahtar ve değer çiftlerini saklar; değere anahtarla ulaşılır.</li>
@@ -289,7 +289,7 @@ del stok["silgi"]
 adet = stok.pop("defter")
 print(adet, stok)
 [[/py]]
-<p><code>del</code> çifti siler. <code>pop</code> da siler, ayrıca silinen değeri döndürür. İkisi de anahtar yoksa <code>KeyError</code> verir; <code>pop</code> için ikinci bir argüman yazılırsa hata yerine o değer döner. Bir sözlüğün çiftlerini ötekine aktarmak için <code>update</code> kullanılır: <code>stok.update(yeni_gelenler)</code>.</p>
+<p><code>del</code> çifti siler. <code>pop</code> da siler, ayrıca silinen değeri döndürür. İkisi de anahtar yoksa <code>KeyError</code> verir; <code>pop</code> için ikinci bir argüman yazılırsa hata yerine o değer döner. Bir sözlüğün çiftlerini ötekine aktarmak için <code>update</code> kullanılır: <code>stok.update(yeni_gelenler)</code>. İki sözlükte de bulunan bir anahtarın değeri toplanmaz; eskisinin yerine yeni gelen yazılır.</p>
 <p>Sözlük, liste gibi yerinde değişen bir nesnedir. Bölüm 7'de listeler için anlatılan durum burada da geçerlidir: <code>b = a</code> ataması sözlüğü kopyalamaz, aynı sözlüğe ikinci bir ad verir. Ayrı bir sözlük gerekiyorsa <code>a.copy()</code> yazılır.</p>
 <h3>Anahtar olabilen değerler</h3>
 <p>Dizgiler, sayılar ve içinde yalnız bu tür değerler bulunan demetler anahtar olabilir. Liste, sözlük ve küme anahtar olamaz, çünkü sonradan değiştirilebilir. Demet anahtar, iki bilgiyle birlikte aranan veriler için elverişlidir:</p>
@@ -467,11 +467,11 @@ print("Mert" in katilan, "Deniz" in katilan)
 [[/py]]
 <p>Kümede bulunan bir değer yeniden eklenirse hiçbir şey değişmez. <code>discard</code> olmayan öğede sessiz kalır, <code>remove</code> ise <code>KeyError</code> verir. Kümeler de karma tablosuyla çalışır. Bu nedenle <code>in</code> denetimi hızlıdır ve öğelerin sözlük anahtarlarıyla aynı koşulu sağlaması gerekir: bir küme liste ya da başka bir küme içeremez. Küme içinde küme gerekiyorsa değiştirilemeyen <code>frozenset</code> tipi kullanılır.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
-<p>Boş kümeyi <code>{}</code> ile oluşturmak. Bu yazım boş bir sözlük verir ve ardından gelen <code>add</code> çağrısı <code>AttributeError</code> ile sonuçlanır. Boş küme <code>set()</code> biçiminde yazılır.</p></div>
+<p>Boş kümeyi <code>{}</code> ile oluşturmak. Bu yazım boş bir sözlük verir ve ardından gelen <code>add</code> çağrısı <code>AttributeError</code> ile sonuçlanır. Bu hata, değerin tipinde istenen metodun bulunmadığını bildirir; sözlüklerde <code>add</code> yoktur. Boş küme <code>set()</code> biçiminde yazılır.</p></div>
 '''),
 ('Küme işlemleri ve yapı seçimi', '''
 <h3>Birleşim, kesişim ve fark</h3>
-<p>Matematikteki küme işlemlerinin her biri için bir işleç vardır. İşlemler yeni bir küme üretir, var olan kümeleri değiştirmez.</p>
+<p>Matematikteki küme işlemlerinin her biri için bir işleç vardır. Birleşim, kesişim, fark ve simetrik fark yeni bir küme üretir, var olan kümeleri değiştirmez. Alt küme denetimi ise <code>True</code> ya da <code>False</code> verir.</p>
 [[py]]
 fizik = {"Zeynep", "Deniz", "Mert"}
 kimya = {"Deniz", "Elif"}
@@ -561,8 +561,8 @@ DENE = [
  '<p>Çıktı <code>3 7 False</code> olur. İkinci satır yeni çift eklemez, <code>"a"</code> anahtarının değerini 5 yapar. <code>in</code> anahtarlara baktığı için 5 bulunmaz.</p>'),
 ('<p>Bir oylamada kullanılan oylar <code>["mavi", "yeşil", "mavi", "sarı", "mavi"]</code> listesindedir. En çok oy alan renk ve oy sayısı nasıl bulunur?</p>',
  '[[py]]\noylar = ["mavi", "yeşil", "mavi", "sarı", "mavi"]\nsayac = {}\nfor renk in oylar:\n    sayac[renk] = sayac.get(renk, 0) + 1\nkazanan = max(sayac, key=sayac.get)\nprint(kazanan, sayac[kazanan])\n[[/py]]<p><code>max</code> anahtarlar arasından seçim yapar; <code>key</code> her anahtar için karşılaştırılacak sayıyı verir.</p>'),
-('<p>Bir dizgide yinelenen harf olup olmadığı, döngü yazmadan nasıl anlaşılır?</p>',
- '[[py]]\nfor kelime in ["masa", "kitap"]:\n    print(kelime, len(set(kelime)) < len(kelime))\n[[/py]]<p>Küme yinelenen harfleri bire indirir. Kümenin uzunluğu dizgininkinden küçükse en az bir harf yinelenmiştir.</p>'),
+('<p>Bir dizgide yinelenen harf olup olmadığı, harfleri döngüyle tek tek incelemeden nasıl anlaşılır?</p>',
+ '[[py]]\nfor kelime in ["masa", "kitap"]:\n    print(kelime, len(set(kelime)) < len(kelime))\n[[/py]]<p>Döngü yalnız iki kelimeyi denemek içindir. Küme yinelenen harfleri bire indirir. Kümenin uzunluğu dizgininkinden küçükse en az bir harf yinelenmiştir.</p>'),
 ('<p>Kayıtlı 50.000 e-posta adresi bir listededir ve gelen her yeni adresin kayıtlı olup olmadığına <code>in</code> ile bakılır. Program neden yavaşlar? Hangi değişiklik yeterlidir?</p>',
  '<p>Listede <code>in</code>, adres bulunana kadar baştan ilerler; adres kayıtlı değilse 50.000 karşılaştırma yapılır. Adresler bir kez kümeye çevrilir: <code>kayitli = set(adresler)</code>. Sonraki denetimler kümede yapıldığından süre adres sayısına bağlı olarak artmaz.</p>'),
 ('<p>Değerleri yinelenen bir sözlük, <code>{d: a for a, d in sozluk.items()}</code> ile ters çevrilirse ne olur?</p>',
@@ -589,15 +589,15 @@ dict(tur='mc', konu=G, ad='Döngü Ne Verir?', soru='<p class="dsq-q"><code>for 
      neden='Sözlük doğrudan gezildiğinde anahtarlar gelir. Değerler için <code>values()</code>, çiftler için <code>items()</code> yazılır.'),
 dict(tur='kod', konu=G, ad='Döngüde Silme', soru='<p class="dsq-q">Program, stokta kalmayan ürünleri sözlükten çıkarmalıdır. Neden hata verir? Nasıl düzeltilir?</p>[[py hata]]\nstok = {"kalem": 4, "silgi": 0, "defter": 7}\nfor urun in stok:\n    if stok[urun] == 0:\n        del stok[urun]\nprint(stok)\n[[/py]]',
      cevap='<p>Döngü sözlüğün üzerinde ilerlerken <code>del</code> bir çifti silmiş, sözlüğün boyu değişmiştir. Python bu durumda <code>RuntimeError</code> verir.</p><p>Döngü, anahtarların ayrı bir listesi üzerinde kurulur:</p><pre>for urun in list(stok):</pre><p>Çıktı <code>{\'kalem\': 4, \'defter\': 7}</code> olur.</p>'),
+dict(tur='klasik', konu=S, ad='Zar Atışlarını Sayma', yan=True, soru='<p class="dsq-q">Zar atışlarının listesini alıp her sayının kaç kez geldiğini sözlük olarak döndüren <code>say</code> fonksiyonunu yazın. Bu sözlükle 1\'den 6\'ya kadar her sayının kaç kez geldiğini yazdırın; hiç gelmeyenler için 0 yazılsın.</p>',
+     cevap='[[py]]\ndef say(atislar):\n    sayac = {}\n    for a in atislar:\n        sayac[a] = sayac.get(a, 0) + 1\n    return sayac\n\nsonuc = say([3, 6, 3, 1, 6, 3])\nfor yuz in range(1, 7):\n    print(yuz, sonuc.get(yuz, 0))\n[[/py]]<p>Hiç gelmeyen sayılar sözlükte yoktur. <code>get</code> onlar için 0 verir; köşeli ayraç <code>KeyError</code> oluştururdu.</p>'),
 dict(tur='kod', konu=S, ad='Uzunluğa Göre Gruplama', yan=True, soru='<p class="dsq-q">Programın çıktısı nedir?</p>[[py yalniz]]\ng = {}\nfor k in "ev su dağ ay".split():\n    n = len(k)\n    g.setdefault(n, []).append(k)\nprint(g[2])\nprint(len(g))\n[[/py]]',
      cevap='<pre>[\'ev\', \'su\', \'ay\']\n2</pre><p>Anahtar kelimenin uzunluğudur. İki harfliler bir listede toplanır, <code>dağ</code> 3 anahtarının altındadır. Sözlükte iki anahtar olduğu için <code>len(g)</code> 2 verir.</p>'),
 dict(tur='klasik', konu=S, ad='İllerin Ortalama Sıcaklığı', soru='<p class="dsq-q">Bir listede <code>(il, sıcaklık)</code> biçiminde ölçümler vardır ve bir ilin birden çok ölçümü olabilir. Her ilin ortalama sıcaklığını sözlük olarak döndüren <code>ortalamalar</code> fonksiyonu nasıl yazılır?</p>',
      cevap='[[py]]\ndef ortalamalar(olcumler):\n    gruplar = {}\n    for il, derece in olcumler:\n        gruplar.setdefault(il, []).append(derece)\n    return {il: sum(d) / len(d) for il, d in gruplar.items()}\n\nprint(ortalamalar([("Rize", 12), ("Van", 4), ("Rize", 16)]))\n[[/py]]<p>Ölçümler önce illere göre gruplanır. Sözlük üreteci daha sonra her listeyi ortalamasına çevirir.</p>'),
 dict(tur='kod', konu=S, ad='İç İçe Sözlük', yan=True, soru='<p class="dsq-q">Programın çıktısı nedir?</p>[[py yalniz]]\nnotlar = {\n    "Ece": {"fizik": 70, "kimya": 90},\n    "Can": {"fizik": 50},\n}\nnotlar["Can"]["kimya"] = 60\nnotlar["Ece"]["fizik"] += 5\nprint(len(notlar), notlar["Ece"]["fizik"])\nprint(sum(notlar["Can"].values()))\n[[/py]]',
      cevap='<pre>2 75\n110</pre><ul><li>Dıştaki sözlükte iki kişi vardır; eklenen ders Can\'ın sözlüğüne girer, <code>len(notlar)</code> değişmez.</li><li>Can\'ın değerleri 50 ve 60\'tır, toplamları 110 eder.</li></ul>'),
-dict(tur='iz', konu=K, ad='Yinelenen Değerleri Bulma', soru='<p class="dsq-q">Her adımdan sonra <code>gorulen</code> ve <code>yinelenen</code> ne içerir?</p>',
-     kod='[[iz]]\ngorulen = set()  #: Boş küme oluşturuldu.\nyinelenen = []\nfor s in [3, 5, 3]:  #: Sıradaki sayı alınır.\n    if s in gorulen:  #: Sayı daha önce görülmüş mü?\n        yinelenen.append(s)  #: Görülmüşse listeye eklenir.\n    gorulen.add(s)  #: Var olan değeri eklemek kümeyi değiştirmez.\nprint(yinelenen)  #: Yalnız 3 yinelenmiştir.\n[[/iz]]'),
-dict(tur='mc', konu=H, ad='Arama Süresi', soru='<p class="dsq-q">Bir sözlükteki çift sayısı 1 000\'den 100 000\'e çıkarsa anahtarla arama süresi ortalamada nasıl değişir?</p>',
+dict(tur='mc', konu=H, ad='Arama Süresi', soru='<p class="dsq-q">Bir sözlükteki çift sayısı 1.000\'den 100.000\'e çıkarsa anahtarla arama süresi ortalamada nasıl değişir?</p>',
      sik=['Yaklaşık yüz katına çıkar', 'Çift sayısının karesiyle artar', 'Son eklenen anahtarlar için uzar', 'Hemen hemen aynı kalır'], dogru=3,
      neden='Anahtarın yeri karma değerinden hesaplanır, bütün çiftlere bakılmaz. Çift sayısıyla orantılı artan, listede aramadır.'),
 dict(tur='klasik', konu=H, ad='Çakışma', soru='<p class="dsq-q">Karma tablosunda çakışma nedir? Çakışma olduğunda doğru değer nasıl bulunur?</p>',
@@ -605,6 +605,8 @@ dict(tur='klasik', konu=H, ad='Çakışma', soru='<p class="dsq-q">Karma tablosu
 dict(tur='mc', konu=K, ad='Küme Farkı', soru='<p class="dsq-q"><code>a = {1, 2, 3}</code> ve <code>b = {3, 4}</code> için <code>a - b</code> nedir?</p>',
      sik=['<code>{1, 2, 4}</code>', '<code>{1, 2}</code>', '<code>{4}</code>', '<code>{3}</code>'], dogru=1,
      neden='Fark, <code>a</code>\'da olup <code>b</code>\'de olmayanları verir. <code>{4}</code> ters yöndeki farktır; <code>{3}</code> kesişim, <code>{1, 2, 4}</code> simetrik farktır.'),
+dict(tur='iz', konu=K, ad='Yinelenen Değerleri Bulma', soru='<p class="dsq-q">Her adımdan sonra <code>gorulen</code> ve <code>yinelenen</code> ne içerir?</p>',
+     kod='[[iz]]\ngorulen = set()  #: Boş küme oluşturuldu.\nyinelenen = []\nfor s in [3, 5, 3]:  #: Sıradaki sayı alınır.\n    if s in gorulen:  #: Sayı daha önce görülmüş mü?\n        yinelenen.append(s)  #: Görülmüşse listeye eklenir.\n    gorulen.add(s)  #: Var olan değeri eklemek kümeyi değiştirmez.\nprint(yinelenen)  #: Yalnız 3 yinelenmiştir.\n[[/iz]]'),
 dict(tur='kod', konu=K, ad='Boş Küme', soru='<p class="dsq-q">Program neden hata verir? Nasıl düzeltilir?</p>[[py hata]]\nharfler = {}\nfor h in "aba":\n    harfler.add(h)\n[[/py]]',
      cevap='<p><code>{}</code> boş küme değil, boş sözlüktür; sözlüğün <code>add</code> metodu yoktur. İlk satır şöyle yazılır:</p><pre>harfler = set()</pre><p>Bu düzeltmeyle küme <code>a</code> ve <code>b</code> harflerini içerir.</p>'),
 dict(tur='klasik', konu=Y, ad='Yapı Seçimi', soru='<p class="dsq-q">Şu bilgiler için hangi yapı uygundur: bir şarkı listesinin çalma sırası, ülkelerin başkentleri, bir siteye bugün giren kullanıcılar, bir noktanın x ve y değeri?</p>',

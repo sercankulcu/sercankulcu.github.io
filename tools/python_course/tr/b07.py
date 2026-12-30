@@ -24,7 +24,7 @@ print(bos, list("abc"), list(range(5)))
 [[/py]]
 <ul style="margin-top:12px">
   <li><strong>Liste</strong>, birden çok değeri sırayla bir arada tutar. Değerlere <strong>öğe</strong> denir.</li>
-  <li>Dizin, dilim, <code>len</code> ve <code>in</code> dizgilerdeki gibi çalışır.</li>
+  <li>Dizin, dilim ve <code>len</code> dizgilerdeki gibi çalışır. <code>in</code> eşit bir öğe arar, <code>sum</code> sayıları toplar.</li>
   <li>Öğeler farklı tipte olabilir; uygulamada çoğunlukla aynı tiptedir.</li>
   <li><code>list</code>, sırayla dolaşılabilen bir değerden liste oluşturur.</li>
 </ul>'''),
@@ -40,7 +40,7 @@ for il, plaka in zip(iller, plakalar):
 [[/py]]
 <ul style="margin-top:12px">
   <li>Yalnız öğeler gerekiyorsa <code>for il in iller:</code> yeterlidir.</li>
-  <li><code>enumerate</code> her öğeyi sıra numarasıyla birlikte verir. <code>start</code> yazılmazsa sayma 0'dan başlar.</li>
+  <li><code>enumerate</code> her turda iki değer verir: sıra numarası ve öğe. <code>start</code> yazılmazsa sayma 0'dan başlar.</li>
   <li><code>zip</code> aynı sıradaki öğeleri eşleştirir ve kısa olan liste bitince durur.</li>
 </ul>'''),
 ('Listeyi değiştirme', 'Öğe Ekleme, Silme ve Değiştirme', '', '''
@@ -73,7 +73,7 @@ c = a[:]  #: Dilim yeni bir liste oluşturur.
 b.append(4)  #: Ortak liste değişti; <code>a</code> da değişmiş görünür.
 a[0] = 9  #: Değişiklik <code>b</code> adından da görülür, <code>c</code> etkilenmez.
 print(a == b, a == c)  #: Liste içerikleri karşılaştırılır.
-print(a is b, a is c)  #: <code>is</code>, iki adın aynı nesneyi gösterip göstermediğini sorar.
+print(a is b, a is c)  #: <code>is</code>, iki adın aynı listeyi gösterip göstermediğini sorar.
 [[/iz]]'''),
 ('Aynı listeyi gösteren adlar', 'Kopya Alma', '', '''
 <div class="py-cols">
@@ -203,7 +203,7 @@ for urun, fiyat in [("simit", 15), ("çay", 20)]:
     <tr><td><strong>Yazılışı</strong></td><td><code>[1, 2, 3]</code></td><td><code>(1, 2, 3)</code></td></tr>
     <tr><td><strong>Değiştirme</strong></td><td>Öğe eklenir, silinir, değiştirilir</td><td>Değiştirilemez</td></tr>
     <tr><td><strong>Olağan kullanım</strong></td><td>Aynı türden, sayısı değişebilen öğeler: notlar, adlar</td><td>Bir bütünün farklı parçaları: ad, yaş ve şehir</td></tr>
-    <tr><td><strong>Sık görüldüğü yer</strong></td><td>Döngüyle doldurulan sonuçlar</td><td>Fonksiyondan dönen değerler, sözlük anahtarları</td></tr>
+    <tr><td><strong>Sık görüldüğü yer</strong></td><td>Döngüyle doldurulan sonuçlar</td><td>Fonksiyondan dönen değerler, sözlük anahtarları (Bölüm 8)</td></tr>
   </tbody>
 </table>
 <div style="margin-top:14px">[[py]]
@@ -279,6 +279,7 @@ print(notlar[1:3])
 print(85 in notlar, 100 in notlar)
 [[/py]]
 <p>Bir dizinle tek bir öğe, bir dilimle yeni bir liste elde edilir. Bu yüzden <code>notlar[1:2]</code> bir sayı değil, tek öğeli bir listedir. Olmayan bir dizin <code>IndexError</code> verir.</p>
+<p><code>in</code> işleci listede biraz farklı çalışır. Dizgide metnin herhangi bir parçasını arar; listede ise verilen değere eşit bir öğe bulunup bulunmadığına bakar. Bu nedenle <code>"elma" in "elmas"</code> doğru, <code>"elma" in ["elmas"]</code> yanlıştır.</p>
 <p>Dilimin ilk sınırı yazılmazsa listenin başından, son sınırı yazılmazsa listenin sonuna kadar alınır. Üçüncü sayı adımdır; <code>-1</code> adımı öğeleri tersten verir. Dizinden farklı olarak dilimde sınırın listeyi aşması hata değildir, var olan öğeler alınır:</p>
 [[py]]
 notlar = [70, 85, 60, 95]
@@ -296,7 +297,7 @@ print([1, 2] + [3], [0] * 4)
 [[/py]]
 <p><code>+</code> iki listeyi uç uca ekleyip yeni bir liste oluşturur, <code>*</code> öğeleri yineler. Bir listede farklı tipte öğeler bulunabilir, ancak uygulamada öğeler çoğunlukla aynı türdendir; böylece hepsine aynı işlem uygulanabilir.</p>
 <h3>Öğeler üzerinde dolaşma</h3>
-<p><code>for</code> döngüsü öğeleri sırayla verir. Öğeyle birlikte sıra numarası da gerekiyorsa <code>enumerate</code> kullanılır. İki listenin aynı sıradaki öğeleri <code>zip</code> ile birlikte alınır:</p>
+<p><code>for</code> döngüsü öğeleri sırayla verir. Öğeyle birlikte sıra numarası da gerekiyorsa <code>enumerate</code> kullanılır. İki listenin aynı sıradaki öğeleri <code>zip</code> ile birlikte alınır. İkisi de her turda iki değer verdiği için <code>for</code> sözcüğünden sonra virgülle ayrılmış iki ad yazılır; bu yazım, demetlerin anlatıldığı kesimde açıklanır.</p>
 [[py]]
 iller = ["Ordu", "Giresun", "Trabzon"]
 plakalar = [52, 28, 61]
@@ -375,7 +376,7 @@ print(a)
 print(b)
 print(a is b)
 [[/py]]
-<p><code>is</code> işleci, iki adın aynı nesneyi gösterip göstermediğini sorar. <code>==</code> ise içerikleri karşılaştırır. Aynı öğeleri taşıyan iki ayrı liste için <code>==</code> doğru, <code>is</code> yanlış sonuç verir.</p>
+<p>Python'un bellekte tuttuğu her değere <strong>nesne</strong> (<span lang="en">object</span>) denir; bir liste de bir nesnedir. Nesneler Bölüm 11'de ayrıntılı olarak ele alınır. <code>is</code> işleci, iki adın aynı nesneyi gösterip göstermediğini sorar. <code>==</code> ise içerikleri karşılaştırır. Aynı öğeleri taşıyan iki ayrı liste için <code>==</code> doğru, <code>is</code> yanlış sonuç verir.</p>
 <p>Bu davranış sayılarda ve dizgilerde fark edilmez, çünkü onlar değiştirilemez. <code>b = b + 1</code> gibi bir atama nesneyi değiştirmez, <code>b</code> adını yeni bir değere bağlar. Listede de <code>b = b + [4]</code> yazılırsa yeni bir liste oluşur ve <code>a</code> aynı kalır. <code>b += [4]</code> yazımı ise var olan listeyi yerinde değiştirir; eklenen öğe <code>a</code> adından da görülür.</p>
 <h3>Kopya alma</h3>
 <p>Listenin ayrı bir kopyası <code>copy</code> metoduyla, <code>a[:]</code> dilimiyle ya da <code>list(a)</code> çağrısıyla alınır:</p>
@@ -386,7 +387,7 @@ c.append(4)
 print(a, c)
 print(a is c, a[:] == a)
 [[/py]]
-<p>Bu kopyalar <strong>yüzeyseldir</strong>. Dıştaki liste yenidir, ancak öğeler ortaktır. Öğelerden biri liste ise, içindeki değişiklik iki yerden de görülür. İç içe listelerin tamamen ayrı bir kopyası için standart kütüphanedeki <code>copy.deepcopy</code> fonksiyonu kullanılır.</p>
+<p>Bu kopyalar <strong>yüzeyseldir</strong>. Dıştaki liste yenidir, ancak öğeler ortaktır. Öğelerden biri liste ise, içindeki değişiklik iki yerden de görülür. İç içe listelerin tamamen ayrı bir kopyası için standart kütüphanedeki <code>copy.deepcopy</code> fonksiyonu kullanılır. Bunun için programın başına <code>import copy</code> yazılır; <code>import</code> Bölüm 10'un konusudur.</p>
 [[py]]
 a = [[1, 2], [3, 4]]
 c = a.copy()
@@ -413,7 +414,8 @@ print(zamli(liste), liste)
 zam_yap(liste)
 print(liste)
 [[/py]]
-<p>İki yazım da kullanılır. Listeyi değiştiren fonksiyonun bunu adında ya da belge dizgisinde belirtmesi beklenir. Hem değiştirip hem döndürmek ise karışıklığa yol açar.</p>
+<p><code>zam_yap</code> içinde öğelere dizinle atama yapılır. Döngü <code>for f in fiyatlar</code> biçiminde kurulup gövdede <code>f += 5</code> yazılsaydı liste değişmezdi, çünkü bu atama yalnız <code>f</code> adını yeni bir sayıya bağlar.</p>
+<p>İki fonksiyon türü de kullanılır. Listeyi değiştiren fonksiyonun bunu adında ya da belge dizgisinde belirtmesi beklenir. Hem değiştirip hem döndürmek ise karışıklığa yol açar.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
 <p>Varsayılan değer olarak boş liste yazmak. Varsayılan değer, tanım okunurken bir kez oluşturulur ve bütün çağrılar aynı listeyi kullanır:</p>
 [[py]]
@@ -424,7 +426,17 @@ def ekle(x, liste=[]):
 print(ekle(1))
 print(ekle(2))
 [[/py]]
-<p>İkinci çağrıda <code>[2]</code> beklenirken eski öğe de görülür. Bunun yerine <code>liste=None</code> yazılır ve gövdede <code>if liste is None: liste = []</code> ile her çağrıda yeni liste oluşturulur.</p></div>
+<p>İkinci çağrıda <code>[2]</code> beklenirken eski öğe de görülür. Bunun yerine varsayılan değer <code>None</code> yapılır ve yeni liste gövdede oluşturulur:</p>
+[[py]]
+def ekle(x, liste=None):
+    if liste is None:
+        liste = []
+    liste.append(x)
+    return liste
+
+print(ekle(1))
+print(ekle(2))
+[[/py]]</div>
 '''),
 ('Sıralama ve özet işlemler', '''
 <h3>sort ve sorted</h3>

@@ -96,7 +96,7 @@ print(x.argmax(), round(x.std(), 2))
 [[/py]]
 <ul style="margin-top:12px">
   <li><code>np.sqrt</code>, <code>np.sin</code> and <code>np.exp</code> return a new array with the result for each element.</li>
-  <li><code>sum</code>, <code>mean</code>, <code>min</code>, <code>max</code> and <code>std</code> reduce an array to one number.</li>
+  <li><code>sum</code>, <code>mean</code>, <code>min</code>, <code>max</code> and <code>std</code> reduce an array to one number. <code>std</code> is the standard deviation: how far the values typically lie from the mean.</li>
   <li><code>argmax</code> tells you where the largest value is, not what it is.</li>
 </ul>'''),
 ('Indexing and masks', 'Slices Are Views', '', '''
@@ -135,7 +135,7 @@ print(marks[(marks >= 50) & (marks < 80)])
 import numpy as np
 x = np.array([4, -2, 7, -5])
 m = x < 0  #: One comparison gives four answers.
-count = int(m.sum())  #: <code>True</code> counts as 1, so there are two negative values.
+count = int(m.sum())  #: <code>True</code> counts as 1, so there are two negative values. <code>int</code> turns the NumPy number into an ordinary Python one.
 y = np.where(m, 0, x)  #: 0 where the mask is <code>True</code>, the element of <code>x</code> elsewhere.
 x[m] = 0  #: Assigning through a mask changes <code>x</code> itself.
 print(count, y.sum())
@@ -183,7 +183,7 @@ print(a @ np.array([1, 0, 2]))
 <ul style="margin-top:12px">
   <li><code>reshape</code> arranges the same elements in a new shape. Their number cannot change.</li>
   <li><code>a.T</code> swaps rows and columns.</li>
-  <li><code>@</code> is matrix multiplication, while <code>*</code> multiplies element by element.</li>
+  <li><code>@</code> is matrix multiplication: the first row gives 1·1 + 2·0 + 3·2 = 7. By contrast, <code>*</code> multiplies element by element.</li>
 </ul>'''),
 ('Broadcasting', 'The Broadcasting Rule', '', '''
 <p>NumPy can combine arrays of different shapes. It compares the shapes from right to left. Two lengths fit together if they are <strong>equal</strong> or if <strong>one of them is 1</strong>.</p>
@@ -213,7 +213,7 @@ print(rng.normal(170, 8, size=4).round(1))
 <ul style="margin-top:12px">
   <li><code>default_rng</code> makes a generator. The number 42 is its <strong>seed</strong>: the same seed always gives the same numbers.</li>
   <li><code>integers(1, 7)</code> gives whole numbers from 1 to 6. The upper limit is left out.</li>
-  <li><code>random</code> gives values between 0 and 1; <code>normal</code> takes a mean and a standard deviation.</li>
+  <li><code>random</code> gives values between 0 and 1; <code>normal(170, 8)</code> gives values with mean 170 and standard deviation 8.</li>
 </ul>'''),
 ('Simulation', 'Putting It Together: Two Dice', '', '''
 [[py]]
@@ -351,7 +351,7 @@ print(array * 2, array + array)
 [[/py]]
 <p>A list is repeated or joined, while an array behaves like a number. Neither gives an error, so if a list ends up where you expected an array, you may get a wrong result without any warning.</p>
 <h3>Mathematical functions</h3>
-<p>NumPy has its own versions of <code>sqrt</code>, <code>exp</code>, <code>log</code>, <code>sin</code> and many others, and they accept whole arrays. The functions in the <code>math</code> module take only one number at a time.</p>
+<p>NumPy has its own versions of <code>sqrt</code>, <code>exp</code>, <code>log</code>, <code>sin</code> and many others, and they accept whole arrays. The functions in the <code>math</code> module take only one number at a time. Arrays also have a <code>round</code> method, and <code>round(2)</code> rounds every element to two decimal places.</p>
 [[py]]
 import numpy as np
 
@@ -369,7 +369,8 @@ print("Largest value is at index", x.argmax())
 print("Standard deviation:", round(x.std(), 2))
 print(x.cumsum())
 [[/py]]
-<p>It is easy to confuse <code>max</code> and <code>argmax</code>: the first gives the value, the second its position. The position is what you need when another array holds the matching names or dates. The last method, <code>cumsum</code>, keeps a running total, so each element is the sum of everything up to that point.</p>
+<p>The <strong>standard deviation</strong> tells you how spread out the values are. Take the distance of each value from the mean, square it, find the average of the squares, and take the square root. Values that lie close together give a small result.</p>
+<p>It is easy to confuse <code>max</code> and <code>argmax</code>: the first gives the value, the second its position. For the smallest value the pair is <code>min</code> and <code>argmin</code>. The position is what you need when another array holds the matching names or dates. The last method, <code>cumsum</code>, keeps a running total, so each element is the sum of everything up to that point.</p>
 <div class="nt-box nt-box--ornek"><span class="nt-box__title">Example 13.1: Fuel consumption</span>
 <p>Four cars drove different distances. We want the number of litres each one needs for 100 kilometres:</p>
 [[py]]
@@ -413,7 +414,7 @@ print("How many passed:", passed.sum())
 print("Pass rate      :", passed.mean())
 [[/py]]
 <p>In a sum, <code>True</code> counts as 1 and <code>False</code> as 0. The sum of a mask is therefore a count, and its mean is a proportion. You will use this trick again and again.</p>
-<p>To combine conditions, use <code>&amp;</code> for "and", <code>|</code> for "or" and <code>~</code> for "not". Python applies these before comparisons, so you must put each comparison in parentheses.</p>
+<p>To combine conditions, use <code>&amp;</code> for "and", <code>|</code> for "or" and <code>~</code> for "not"; <code>marks[~passed]</code>, for instance, gives the marks of those who failed. Python applies these before comparisons, so you must put each comparison in parentheses.</p>
 [[py]]
 import numpy as np
 
@@ -424,6 +425,7 @@ marks[marks < 50] += 5
 print(marks)
 [[/py]]
 <p>The function <code>np.where</code> takes a mask and two values, and chooses the first where the mask is <code>True</code> and the second where it is <code>False</code>. In the last step we gave five extra points, but only to the students below 50.</p>
+<p>A selection made with a mask is not a view. After <code>x = marks[marks &gt;= 50]</code> you have a new array, and changing <code>x</code> does nothing to <code>marks</code>. It is different when the mask is on the left of an assignment, as in <code>marks[marks &lt; 50] += 5</code>: then <code>marks</code> itself changes.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
 <p>Joining masks with <code>and</code>. That word needs a single true or false value, and an array has many. Python answers with this message:</p>
 <pre class="nt-code"><code>ValueError: The truth value of an array with more than one element
@@ -442,7 +444,7 @@ print(m[0, 2])
 print(m[1])
 print(m[:, 0])
 [[/py]]
-<p>Both indexes go into one pair of brackets, the row first and then the column. A colon on its own means "all of them", so <code>m[:, 0]</code> gives the first exam for every student.</p>
+<p>Both indexes go into one pair of brackets, the row first and then the column. A colon on its own means "all of them", so <code>m[:, 0]</code> gives the first exam for every student. A slice can take the place of an index too: <code>m[0, 1:]</code> is the last two marks of the first student.</p>
 <p>Summary functions accept an <strong>axis</strong>, which says in which direction to work. Many people find this confusing at first. It helps to remember that the axis you name is the one that disappears.</p>
 [[py]]
 import numpy as np
@@ -463,7 +465,7 @@ print(a)
 print(a.T)
 print(a @ np.array([1, 0, 2]))
 [[/py]]
-<p><code>reshape</code> takes the same elements and lays them out row by row in a new shape; the total number must stay the same. <code>T</code> stands for transpose and swaps rows with columns. The operator <code>@</code> is matrix multiplication, so the first result is 1·1 + 2·0 + 3·2 = 7. If you know matrices from mathematics, take care: <code>*</code> does not do this, but multiplies element by element.</p>
+<p><code>reshape</code> takes the same elements and lays them out row by row in a new shape; the total number must stay the same. <code>T</code> stands for transpose and swaps rows with columns. The operator <code>@</code> is matrix multiplication, so the first result is 1·1 + 2·0 + 3·2 = 7 and the second is 4·1 + 5·0 + 6·2 = 16. If you know matrices from mathematics, take care: <code>*</code> does not do this, but multiplies element by element.</p>
 '''),
 ('Broadcasting', '''
 <p>So far our arrays had the same shape, or one of them was a single number. NumPy allows more than that. When the shapes are different but fit together, it behaves as if the smaller array were repeated until the shapes match. This is <strong>broadcasting</strong>, and no copy is actually made in memory.</p>
@@ -494,7 +496,7 @@ except ValueError as error:
 '''),
 ('Random numbers and simulation', '''
 <h3>A generator and its seed</h3>
-<p>In NumPy you first create a generator and then ask it for numbers. The number you give to <code>default_rng</code> is the <strong>seed</strong>. A generator with the same seed always produces the same sequence, which means that someone else can repeat your experiment and get your result. Leave the seed out, and every run is different.</p>
+<p>In NumPy you first create a generator and then ask it for numbers. The number you give to <code>default_rng</code> is the <strong>seed</strong>; it does the same job as <code>random.seed</code> in Chapter 10. A generator with the same seed always produces the same sequence, which means that someone else can repeat your experiment and get your result. Leave the seed out, and every run is different.</p>
 [[py]]
 import numpy as np
 
@@ -503,7 +505,7 @@ print(rng.integers(1, 7, size=10))
 print(rng.random(3).round(3))
 print(rng.normal(170, 8, size=4).round(1))
 [[/py]]
-<p>The first line rolls a die ten times; as usual, the upper limit 7 is not included. The second gives three values spread evenly between 0 and 1. The third could be the heights of four people, drawn from a normal distribution with mean 170 and standard deviation 8.</p>
+<p>The first line rolls a die ten times; as usual, the upper limit 7 is not included. The second gives three values between 0 and 1, where every part of the range is equally likely. The third could be the heights of four people. They come from a <strong>normal distribution</strong> with mean 170 and standard deviation 8: most values are close to 170, and the further away you go, the rarer they become. About two thirds of them fall between 162 and 178.</p>
 <h3>Rolling two dice</h3>
 <p>If you repeat an experiment often enough, the share of successes comes close to the probability. The chance that two dice add up to 7 is 6/36, or about 0.167. Let us check it with a hundred thousand throws:</p>
 [[py]]
@@ -517,7 +519,7 @@ print("Share of sevens:", (total == 7).mean())
 [[/py]]
 <p>Every row is one throw. We add along the rows, compare the totals with 7, and the mean of the mask is the share we were looking for. A hundred thousand throws, and not a single loop.</p>
 <div class="nt-box nt-box--ornek"><span class="nt-box__title">Example 13.2: Estimating pi</span>
-<p>Imagine throwing darts at random into a square with sides of length 1. Those that land less than 1 away from one chosen corner are inside a quarter of a circle with radius 1. Its area is π/4, so four times the share of darts inside should be close to π.</p>
+<p>Imagine throwing darts at random into a square with sides of length 1. Call one corner (0, 0). By the theorem of Pythagoras, a dart is less than 1 away from it when x² + y² &lt; 1, and those darts are inside a quarter of a circle with radius 1. Its area is π/4, so four times the share of darts inside should be close to π.</p>
 [[py]]
 import numpy as np
 

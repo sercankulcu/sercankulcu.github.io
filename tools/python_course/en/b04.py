@@ -144,7 +144,7 @@ for row in range(11, 16):
   <li><code>continue</code> skips the rest of the block and goes on with the next iteration.</li>
   <li>A <code>for</code> loop moves to the next item by itself, so nothing can go wrong there.</li>
   <li>In a <code>while</code> loop, make sure that <code>continue</code> does not skip the line that changes the counter. If it does, the loop never ends.</li>
-  <li>Often a plain <code>if</code> says the same thing more simply: <code>if row != 13: print("Row", row)</code></li>
+  <li>Often a plain <code>if</code> says the same thing more simply. A block of one line may follow the colon: <code>if row != 13: print("Row", row)</code></li>
 </ul>'''),
 ('break and continue', 'Asking Until the Answer Is Good', '', '''
 [[py girdi="0|9|4"]]
@@ -265,7 +265,7 @@ print("Lift-off!")
 '''),
 ('The for loop and range', '''
 <h3>One item after another</h3>
-<p>A <code>for</code> loop goes through a sequence from beginning to end. In each iteration, the name after <code>for</code> refers to the next item, and when there are no more items the loop is finished. A string is a sequence of characters, so we can already use it:</p>
+<p>A <strong>sequence</strong> is a number of items in a fixed order. A <code>for</code> loop goes through it from beginning to end. In each iteration, the name after <code>for</code> refers to the next item, and when there are no more items the loop is finished. A string is a sequence of characters, so we can already use it:</p>
 [[py]]
 sentence = "the rain in spain"
 spaces = 0
@@ -305,7 +305,7 @@ for i in 5:
 <p>"Not iterable" means that a <code>for</code> loop cannot take this value apart. Write <code>for i in range(5):</code> instead.</p></div>
 <h3>for or while?</h3>
 <p>Ask whether you know, before the loop starts, how many times it will run. If you do, or if you are going through a sequence, choose <code>for</code>. Everything about the counting is on one line, and you cannot forget to change the counter. If the loop has to wait for something, choose <code>while</code>. Nobody can say in advance how many times a user will type a wrong password.</p>
-<p>Compare the two forms. Both loops print the same numbers, but in the first one the counting is spread over three lines:</p>
+<p>Compare the two forms. Both loops print the same numbers, but in the first one the counting is spread over three lines. Because of <code>end=" "</code> the numbers stay on one line, and the empty <code>print()</code> after each loop ends that line:</p>
 [[py]]
 i = 2
 while i < 11:
@@ -328,7 +328,7 @@ for i in range(1, 101):
     total += i
 print(total)
 [[/py]]
-<p>This is the sum of the numbers from 1 to 100. You can check it with the formula 100 × 101 / 2. A product works in the same way, except that you must start with 1. Here is a factorial, the number of ways in which ten people can stand in a queue:</p>
+<p>This is the sum of the numbers from 1 to 100. You can check it with the formula 100 × 101 / 2. A product works in the same way, except that you must start with 1. Here is the factorial of 10, that is 1 × 2 × 3 × … × 10. It is also the number of ways in which ten people can stand in a queue:</p>
 [[py]]
 people = 10
 ways = 1
@@ -358,7 +358,7 @@ for day in range(1, 4):
         best = steps
 print("Good days:", good_days, "- Best:", best)
 [[/py]]
-<p>Is it right to start <code>best</code> at 0? For steps it is, since you cannot walk fewer than none. For winter temperatures in Helsinki it would be a mistake. If every value is below zero, none of them beats 0, and the program reports a temperature that was never measured. In such a case, use the first value as the starting point.</p>
+<p>Is it right to start <code>best</code> at 0? For steps it is, since you cannot walk fewer than none. For winter temperatures in Helsinki it would be a mistake. If every value is below zero, none of them beats 0, and the program reports a temperature that was never measured. In such a case, use the first value as the starting point, as we did for the largest of three numbers in "Test yourself" in Chapter 3.</p>
 '''),
 ('break and continue', '''
 <h3>Leaving a loop early</h3>
@@ -391,7 +391,7 @@ print()
 [[/py]]
 <p>Be careful with <code>continue</code> in a <code>while</code> loop. If it jumps over the line that changes the counter, the counter stays where it is and the loop is stuck.</p>
 <h3>A loop with else</h3>
-<p>Python has a feature that few other languages offer. You can put an <code>else</code> block after a loop, and it runs only if the loop came to its natural end, without a <code>break</code>. It helps to read it as "if we did not break".</p>
+<p>Python has a feature that few other languages offer. You can put an <code>else</code> block after a <code>for</code> or a <code>while</code> loop, and it runs only if the loop came to its natural end, without a <code>break</code>. It helps to read it as "if we did not break".</p>
 <div class="nt-box nt-box--ornek"><span class="nt-box__title">Example 4.1: Is it prime?</span>
 <p>A whole number greater than 1 is prime if only 1 and the number itself divide it. We try the numbers in between, one by one:</p>
 [[py girdi="97"]]
@@ -459,7 +459,7 @@ print(x)
 print(x == 1.0)
 [[/py]]
 <p>A loop that waits for <code>x</code> to be exactly 1.0 will wait for ever. Count with whole numbers and calculate the decimal value from the counter, for example as <code>i / 10</code>. The loop then ends when it should, and the small errors do not add up.</p>
-<p>When a program is stuck, press <strong>Ctrl + C</strong> at the command line. Python stops and shows a <code>KeyboardInterrupt</code>. Then add a <code>print</code> inside the loop that shows the variables in the condition. After a few lines of output the reason is usually clear.</p>
+<p>When a program is stuck, press <strong>Ctrl + C</strong> at the command line. Python stops and shows a <code>KeyboardInterrupt</code>. On the web page of these notes, use the <strong>Stop</strong> button instead. Then add a <code>print</code> inside the loop that shows the variables in the condition. After a few lines of output the reason is usually clear.</p>
 <h3>One too many, one too few</h3>
 <p>There is a quieter mistake as well. The loop ends, but it has run once too often or once too rarely. Programmers meet it so often that it has a name, the <strong>off-by-one error</strong>. Perhaps you wrote <code>range(1, 10)</code> and expected the 10, or used <code>&lt;</code> where you needed <code>&lt;=</code>. Test the loop with a very small case, such as three iterations, and look closely at the first and the last value.</p>
 <h3>A complete program: a shopping total</h3>
@@ -509,7 +509,7 @@ DENE = [
 ('<p>Two buses leave the station at the same time. One comes back every 4 minutes and the other every 6. Print the minutes in the first hour when both are at the station again.</p>',
  '[[py]]\nfor minute in range(1, 61):\n    if minute % 4 == 0 and minute % 6 == 0:\n        print(minute, end=" ")\nprint()\n[[/py]]<p>They meet every 12 minutes. The stop value is 61 because minute 60 belongs to the first hour as well.</p>'),
 ('<p>To check whether a number is prime, it is enough to try divisors whose square is not larger than the number. Why? How do you write the loop?</p>',
- '<p>If a number is a product of two factors, they cannot both be larger than its square root. So if you have found no factor up to the square root, there is none above it either.</p>[[py]]\nnumber = 9973\nd = 2\nwhile d * d <= number:\n    if number % d == 0:\n        print(number, "is not prime")\n        break\n    d += 1\nelse:\n    print(number, "is prime")\nprint("Last divisor tried:", d - 1)\n[[/py]]<p>Fewer than a hundred iterations do the work of almost ten thousand.</p>'),
+ '<p>If a number is a product of two factors, they cannot both be larger than its square root. So if you have found no factor up to the square root, there is none above it either.</p>[[py]]\nnumber = 9973\nd = 2\nwhile d * d <= number:\n    if number % d == 0:\n        print(number, "is not prime")\n        break\n    d += 1\nelse:\n    print(number, "is prime")\n    print("Last divisor tried:", d - 1)\n[[/py]]<p>Fewer than a hundred iterations do the work of almost ten thousand.</p>'),
 ('<p>Why does this code never finish?</p><pre class="nt-code"><code>i = 0\nwhile i &lt; 5:\n    if i == 2:\n        continue\n    print(i)\n    i += 1</code></pre>',
  '<p>When <code>i</code> is 2, <code>continue</code> jumps over the last line, so <code>i</code> stays 2 and the same thing happens again. With <code>for i in range(5)</code> there is no such danger, because the loop itself fetches the next number.</p>'),
 ]
@@ -539,6 +539,8 @@ dict(tur='klasik', konu=T, ad='A Total That Is Too Small', yan=True, soru='<p cl
      cevap='<p><code>range(1, 10)</code> ends with 9, so 10 is never added. Move the stop value up by one:</p><pre>for i in range(1, 11):</pre><p>The size of the error is a clue. The answer is exactly 10 too small, and 10 is the number that is missing.</p>'),
 dict(tur='klasik', konu=T, ad='Counting Sevens', yan=True, soru='<p class="dsq-q">Write a program that counts how many times the digit 7 appears in the numbers from 1 to 100.</p>',
      cevap='[[py]]\nsevens = 0\nfor n in range(1, 101):\n    for digit in str(n):\n        if digit == "7":\n            sevens += 1\nprint("Sevens:", sevens)\n[[/py]]<p><code>str(n)</code> turns the number into text, and the inner loop looks at its digits. The number 77 counts twice.</p>'),
+dict(tur='klasik', konu=T, ad='The Coldest Morning', yan=True, soru='<p class="dsq-q">Write a program that reads the temperature on three mornings and prints the lowest one. What goes wrong if you start the lowest value at 0?</p>',
+     cevap='[[py girdi="6|3|8"]]\nlowest = int(input("Day 1: "))\nfor day in range(2, 4):\n    degrees = int(input(f"Day {day}: "))\n    if degrees < lowest:\n        lowest = degrees\nprint("Lowest:", lowest)\n[[/py]]<p>The first morning is the lowest so far, and the loop compares the other two with it. If you start at 0, none of these mornings is colder, and the program prints 0, which nobody measured.</p>'),
 dict(tur='kod', konu=B, ad='Two Ways to Jump', yan=True, soru='<p class="dsq-q">What does this program print?</p>[[py yalniz]]\nfor i in range(1, 10):\n    if i == 3:\n        continue\n    if i == 6:\n        break\n    print(i, end=" ")\nprint("done")\n[[/py]]',
      cevap='<pre>1 2 4 5 done</pre><ul><li>At 3, the rest of the block is skipped, but the loop goes on.</li><li>At 6 the loop is over. Python never gets to 7, 8 and 9.</li></ul>'),
 dict(tur='klasik', konu=B, ad='Giving Up Too Soon', yan=True, soru='<p class="dsq-q">There is a z in "puzzle", but this program does not find it. Why?</p>[[py]]\nfor letter in "puzzle":\n    if letter == "z":\n        print("Found a z")\n        break\n    else:\n        print("No z here")\n        break\n[[/py]]',

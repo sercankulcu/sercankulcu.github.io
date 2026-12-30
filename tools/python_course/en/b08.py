@@ -193,7 +193,7 @@ choir = {"Tom", "Ben"}
     <tr><td><strong>Subset?</strong></td><td><code>{"Tom"} &lt;= chess</code></td><td><code>True</code></td></tr>
   </tbody>
 </table>
-<p style="margin-top:14px">Each operation makes a new set and leaves the two clubs as they were. For the difference, order matters: <code>choir - chess</code> is just Ben.</p>'''),
+<p style="margin-top:14px">The first four make a new set and leave the two clubs as they were. For the difference, order matters: <code>choir - chess</code> is just Ben.</p>'''),
 ('Choosing a structure', 'Which One Should You Use?', '', '''
 <table class="ds-deck__table">
   <thead><tr><th>Structure</th><th>What it is</th><th>Good for</th></tr></thead>
@@ -262,7 +262,7 @@ print(capitals)
 [[/py]]
 <p>The pairs go in curly brackets with commas between them. The key is on the left of each colon and the value is on the right. To look something up, use square brackets as you do with a list, but put a key in them and not a position. A pair of empty curly brackets, <code>{}</code>, is a dictionary with nothing in it.</p>
 <h3>Missing keys</h3>
-<p>If you ask for a key that is not there, you get a <code>KeyError</code>, and the message shows which key was the problem:</p>
+<p>If you ask for a key that is not there, Python <strong>raises</strong> a <code>KeyError</code>. That is the usual word for stopping with an error. The message shows which key was the problem:</p>
 [[py hata]]
 capitals = {"France": "Paris", "Japan": "Tokyo"}
 print(capitals["Chile"])
@@ -291,7 +291,7 @@ del basket["milk"]
 count = basket.pop("bread")
 print(count, basket)
 [[/py]]
-<p>Use <code>del</code> when you only want the pair gone and <code>pop</code> when you still need its value. Both raise a <code>KeyError</code> for a missing key, although <code>pop</code> accepts a second argument to return instead. To copy all the pairs of one dictionary into another, write <code>basket.update(other)</code>.</p>
+<p>Use <code>del</code> when you only want the pair gone and <code>pop</code> when you still need its value. Both raise a <code>KeyError</code> for a missing key, although <code>pop</code> accepts a second argument to return instead. To copy all the pairs of one dictionary into another, write <code>basket.update(other)</code>. If a key is in both, the value from <code>other</code> replaces the old one; the two are not added together.</p>
 <p>What you learned about lists and names in Chapter 7 is true here as well. After <code>b = a</code> there is still only one dictionary, and it has two names. When you need a second one, use <code>a.copy()</code>.</p>
 <h3>What can be a key?</h3>
 <p>Strings and numbers can be keys, and so can tuples, as long as everything inside the tuple is allowed too. Lists, dictionaries and sets cannot, because their contents may change. Tuples are handy when it takes two facts to find something, such as the row and column of a square on a board:</p>
@@ -470,7 +470,7 @@ print("Tom" in guests, "Alice" in guests)
 [[/py]]
 <p>Tom was already on the list, so adding him again changed nothing. Ben was never invited, and <code>discard</code> does not mind; <code>remove</code> would have raised a <code>KeyError</code>. Sets use a hash table, as dictionaries do. That makes <code>in</code> fast, and it also means that the members have to be hashable. You cannot put a list or another set into a set. There is a type called <code>frozenset</code>, a set that never changes, for the rare case when you need a set of sets.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
-<p>Writing <code>{}</code> for an empty set. Dictionaries got that notation first, so <code>{}</code> is an empty dictionary, and calling <code>add</code> on it gives an <code>AttributeError</code>. Write <code>set()</code>.</p></div>
+<p>Writing <code>{}</code> for an empty set. Dictionaries got that notation first, so <code>{}</code> is an empty dictionary, and calling <code>add</code> on it gives an <code>AttributeError</code>. The message means that a value of this type has no such method. Write <code>set()</code>.</p></div>
 '''),
 ('Set operations and choosing a structure', '''
 <h3>Union, intersection and difference</h3>
@@ -492,7 +492,7 @@ print({"Tom"} <= chess)
 <tr><th scope="row">Symmetric difference</th><td><code>a ^ b</code></td><td>What is in exactly one of them</td></tr>
 <tr><th scope="row">Subset</th><td><code>a &lt;= b</code></td><td><code>True</code> if everything in <code>a</code> is also in <code>b</code></td></tr>
 </tbody></table></div>
-<p>The first four operations create a new set and leave the originals alone. You may swap the two sets in a union, an intersection or a symmetric difference and get the same answer. You may not do so in a difference: <code>chess - choir</code> gives the people who only play chess, while <code>choir - chess</code> gives those who only sing.</p>
+<p>The first four operations create a new set and leave the originals alone. The subset test answers <code>True</code> or <code>False</code>. You may swap the two sets in a union, an intersection or a symmetric difference and get the same answer. You may not do so in a difference: <code>chess - choir</code> gives the people who only play chess, while <code>choir - chess</code> gives those who only sing.</p>
 <h3>Which structure should you use?</h3>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Table 8.2: The four basic collections.</caption>
 <thead><tr><th scope="col">Structure</th><th scope="col">Order</th><th scope="col">Can it change?</th><th scope="col">Good for</th></tr></thead><tbody>
@@ -586,14 +586,14 @@ dict(tur='mc', konu=G, ad='What the Loop Gives You', soru='<p class="dsq-q">Whic
      neden='A loop over the dictionary itself gives the keys. Use <code>values()</code> for the values and <code>items()</code> for the pairs.'),
 dict(tur='kod', konu=G, ad='Clearing Finished Tasks', soru='<p class="dsq-q">This program should remove the tasks that are done. Why does it stop with an error, and what would you write instead?</p>[[py hata]]\ntasks = {"iron": "done", "shop": "open", "cook": "done"}\nfor name in tasks:\n    if tasks[name] == "done":\n        del tasks[name]\nprint(tasks)\n[[/py]]',
      cevap='<p>You may not add or delete keys while a loop is walking through the dictionary. Python notices the new size.</p><p>Build a new dictionary with the pairs you want to keep:</p><pre>tasks = {n: s for n, s in tasks.items() if s != "done"}</pre><p>This leaves <code>{\'shop\': \'open\'}</code>.</p>'),
+dict(tur='klasik', konu=S, ad='Who Scored?', yan=True, soru='<p class="dsq-q">A list holds the name of the scorer of each goal. Write a function <code>goals</code> that returns a dictionary with the number of goals for each player. Then use it to print a line for every member of the team, with 0 for those who have not scored.</p>',
+     cevap='[[py]]\ndef goals(scorers):\n    tally = {}\n    for name in scorers:\n        tally[name] = tally.get(name, 0) + 1\n    return tally\n\nteam = ["Alice", "Ben", "Emma", "Tom"]\nresult = goals(["Emma", "Tom", "Emma"])\nfor name in team:\n    print(name, result.get(name, 0))\n[[/py]]<p>Alice and Ben are not in the dictionary, because they never appear in the list. <code>get</code> gives 0 for them, while square brackets would raise a <code>KeyError</code>.</p>'),
 dict(tur='kod', konu=S, ad='Grouping Numbers', yan=True, soru='<p class="dsq-q">What does this program print?</p>[[py yalniz]]\ng = {}\nfor n in [7, 10, 4, 13]:\n    r = n % 3\n    g.setdefault(r, []).append(n)\nprint(g[1])\nprint(len(g))\n[[/py]]',
      cevap='<pre>[7, 10, 4, 13]\n1</pre><p>The key is the remainder after dividing by 3. All four numbers leave 1, so there is a single group, and it holds everything in the original order.</p>'),
 dict(tur='klasik', konu=S, ad='Who Lives Where?', soru='<p class="dsq-q">A dictionary gives the home town of each person. Write a function <code>by_town</code> that turns it around: the towns become the keys, and each value is the list of people who live there.</p>',
      cevap='[[py]]\ndef by_town(homes):\n    towns = {}\n    for name, town in homes.items():\n        towns.setdefault(town, []).append(name)\n    return towns\n\nprint(by_town({"Emma": "Cork", "Tom": "Galway", "Alice": "Cork"}))\n[[/py]]<p>Several people can live in the same town, so one name per town is not enough. Each town needs a list, and that makes this a grouping problem.</p>'),
 dict(tur='kod', konu=S, ad='Hotel Rooms', yan=True, soru='<p class="dsq-q">What does this program print?</p>[[py yalniz]]\nrooms = {\n    "101": {"beds": 2, "guests": 1},\n    "102": {"beds": 1, "guests": 0},\n}\nrooms["101"]["guests"] += 1\nrooms["102"]["tv"] = True\nprint(rooms["101"]["guests"])\nprint(len(rooms), len(rooms["102"]))\n[[/py]]',
      cevap='<pre>2\n2 3</pre><ul><li>The first pair of brackets chooses the room, the second one chooses a fact about it.</li><li>The TV is a new key inside room 102. That room now has three pairs, but there are still two rooms.</li></ul>'),
-dict(tur='iz', konu=K, ad='Finding Repeats', soru='<p class="dsq-q">What do <code>seen</code> and <code>repeats</code> contain after each step?</p>',
-     kod='[[iz]]\nseen = set()  #: An empty set.\nrepeats = []\nfor n in [8, 1, 8]:  #: Take the next number.\n    if n in seen:  #: Have we met it before?\n        repeats.append(n)  #: Yes, so it goes on the list.\n    seen.add(n)  #: Adding a value that is already there changes nothing.\nprint(repeats)  #: Only 8 came twice.\n[[/iz]]'),
 dict(tur='mc', konu=H, ad='Growing Dictionaries', soru='<p class="dsq-q">A dictionary grows from 1,000 pairs to 100,000. What happens to the average time to look up a key?</p>',
      sik=['It is about a hundred times longer', 'It grows with the square of the size', 'It stays more or less the same', 'It gets longer for the newest keys'], dogru=2,
      neden='Python calculates where the key belongs and does not go through the pairs. The time that grows with the size is the time to search a list.'),
@@ -602,6 +602,8 @@ dict(tur='klasik', konu=H, ad='Collisions', soru='<p class="dsq-q">What is a col
 dict(tur='mc', konu=K, ad='Set Difference', soru='<p class="dsq-q">What is <code>a - b</code> if <code>a = {1, 2, 3}</code> and <code>b = {3, 4}</code>?</p>',
      sik=['<code>{1, 2}</code>', '<code>{3}</code>', '<code>{1, 2, 4}</code>', '<code>{4}</code>'], dogru=0,
      neden='The difference keeps what is in <code>a</code> but not in <code>b</code>. <code>{3}</code> is the intersection, <code>{1, 2, 4}</code> the symmetric difference, and <code>{4}</code> is <code>b - a</code>.'),
+dict(tur='iz', konu=K, ad='Finding Repeats', soru='<p class="dsq-q">What do <code>seen</code> and <code>repeats</code> contain after each step?</p>',
+     kod='[[iz]]\nseen = set()  #: An empty set.\nrepeats = []\nfor n in [8, 1, 8]:  #: Take the next number.\n    if n in seen:  #: Have we met it before?\n        repeats.append(n)  #: Yes, so it goes on the list.\n    seen.add(n)  #: Adding a value that is already there changes nothing.\nprint(repeats)  #: Only 8 came twice.\n[[/iz]]'),
 dict(tur='kod', konu=K, ad='An Empty Set?', soru='<p class="dsq-q">Why does this program fail, and how would you repair it?</p>[[py hata]]\nletters = {}\nfor c in "noon":\n    letters.add(c)\n[[/py]]',
      cevap='<p><code>{}</code> is an empty dictionary, and dictionaries have no <code>add</code> method. Change the first line:</p><pre>letters = set()</pre><p>The set then ends up with two letters, <code>n</code> and <code>o</code>.</p>'),
 dict(tur='klasik', konu=Y, ad='Choosing a Structure', soru='<p class="dsq-q">Which structure fits each of these: the songs in a playlist, the phone numbers of your friends, the countries you have visited, the width and height of a picture?</p>',

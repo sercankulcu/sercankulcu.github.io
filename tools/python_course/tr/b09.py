@@ -24,7 +24,7 @@ print("Dosya kapandı mı?", dosya.closed)
   <li>Değişkenler program bitince silinir. Kalıcı olması istenen veri dosyaya yazılır.</li>
   <li><code>open</code> dosyayı açar ve bir <strong>dosya nesnesi</strong> döndürür. <code>"w"</code> yazma kipidir.</li>
   <li><code>write</code> satır sonunu kendisi eklemez; <code>\\n</code> yazılmalıdır.</li>
-  <li><code>with</code> bloğu bitince dosya kendiliğinden kapanır, blokta hata oluşsa bile.</li>
+  <li><code>with</code> bloğu bitince dosya kendiliğinden kapanır, blokta hata oluşsa bile. Kapanan dosyada <code>closed</code> değeri <code>True</code> olur.</li>
 </ul>'''),
 ('Dosyaya yazma', 'Dosya Kipleri', '', '''
 <table class="ds-deck__table">
@@ -52,7 +52,7 @@ with open("iller.txt", encoding="utf-8") as dosya:
 [[/py]]
 <ul style="margin-top:12px">
   <li>Dosya nesnesi <code>for</code> döngüsüne verilince her adımda bir satır gelir.</li>
-  <li>Satırın sonundaki <code>\\n</code> dizginin içindedir; <code>strip()</code> ya da <code>rstrip("\\n")</code> ile atılır.</li>
+  <li><code>repr</code> dizgiyi tırnakları ve özel karakterleriyle gösterir. Satırın sonundaki <code>\\n</code> dizginin içindedir; <code>strip()</code> ya da <code>rstrip("\\n")</code> ile atılır.</li>
   <li>Dosyanın tamamı belleğe alınmaz, bu nedenle büyük dosyalar da okunabilir.</li>
 </ul>'''),
 ('Dosyadan okuma', 'Öteki Okuma Yolları ve Dosya Yolu', '', '''
@@ -205,7 +205,7 @@ print(satirlari_oku("olmayan.txt"))
 <ul style="margin-top:12px">
   <li>Dosya, program çalışırken silinebilir ya da adı değişebilir. Bu yüzden açma işlemi <code>try</code> içinde yapılır.</li>
   <li><code>FileNotFoundError</code> dosyanın bulunmadığını, <code>PermissionError</code> erişim izni olmadığını bildirir.</li>
-  <li>İkisi de <code>OSError</code> türünün alt türüdür; <code>except OSError</code> ikisini de yakalar.</li>
+  <li>İkisi de daha genel olan <code>OSError</code> türünün özel durumudur; <code>except OSError</code> ikisini de yakalar.</li>
 </ul>'''),
 ('Hata verme', 'raise ile Hata Verme', '', '''
 [[py]]
@@ -300,7 +300,7 @@ with open("gunluk.txt", "w", encoding="utf-8") as dosya:
     dosya.write("Salı: 3 km\\n")
 print("Dosya kapandı mı?", dosya.closed)
 [[/py]]
-<p>İlk argüman dosyanın adı, ikincisi açma kipidir. <code>"w"</code> yazma kipini gösterir. <code>as dosya</code> kısmı dosya nesnesine bir ad verir. <code>write</code> yalnız kendisine verilen metni yazar; <code>print</code> gibi satır sonu eklemez. Yazılacak değer dizgi olmalıdır, sayılar <code>str()</code> ya da f-dizgisiyle metne çevrilir.</p>
+<p>İlk argüman dosyanın adı, ikincisi açma kipidir. <code>"w"</code> yazma kipini gösterir. <code>as dosya</code> kısmı dosya nesnesine bir ad verir. <code>write</code> yalnız kendisine verilen metni yazar; <code>print</code> gibi satır sonu eklemez. Yazılacak değer dizgi olmalıdır, sayılar <code>str()</code> ya da f-dizgisiyle metne çevrilir. Son satırdaki <code>closed</code> bir metot değil, dosya nesnesinde tutulan bir değerdir; bu yüzden sonuna parantez yazılmaz. Dosya kapandığında <code>True</code> olur.</p>
 <p>Kapatma işini <code>with</code> yapar. Blok bittiğinde ya da blokta bir hata oluştuğunda dosya kapatılır. Bu önemlidir, çünkü yazılanlar hız için önce bellekte biriktirilir ve dosyaya sonra aktarılır. Kapatılmayan bir dosyada son satırlar eksik kalabilir.</p>
 <p>Bloğun içinde hata çıksa bile dosyanın kapandığı aşağıdaki denemede görülür. Hatanın programı durdurmaması için kullanılan <code>try</code> ve <code>except</code> bu bölümün ikinci yarısında açıklanır:</p>
 [[py]]
@@ -330,7 +330,7 @@ with open("liste.txt", "a", encoding="utf-8") as dosya:
 with open("liste.txt", encoding="utf-8") as dosya:
     print(dosya.read())
 [[/py]]
-<p>İkinci satırdaki <code>"a"</code> yerine <code>"w"</code> yazılsaydı dosyada yalnız süt satırı kalırdı. Resim, ses ve sıkıştırılmış dosya gibi metin olmayan içerikte kipe <code>b</code> eklenir (<code>"rb"</code>, <code>"wb"</code>); bu durumda dizgi yerine baytlarla çalışılır.</p>
+<p>İkinci <code>open</code> çağrısında <code>"a"</code> yerine <code>"w"</code> yazılsaydı dosyada yalnız süt satırı kalırdı. Resim, ses ve sıkıştırılmış dosya gibi metin olmayan içerikte kipe <code>b</code> eklenir (<code>"rb"</code>, <code>"wb"</code>); bu durumda dizgi yerine baytlarla çalışılır.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
 <p>Var olan bir dosyaya ekleme yapmak isterken <code>"w"</code> kipini kullanmak. Dosya açıldığı anda boşalır ve eski içerik geri alınamaz. Üzerine yazılması istenmeyen dosyalarda <code>"x"</code> kipi güvenlidir; dosya zaten varsa hata verir.</p></div>
 '''),
@@ -360,7 +360,7 @@ print(repr(kalan))
 [[/py]]
 <p>İkinci <code>read()</code> boş dizgi vermiştir. Dosya nesnesi en son nerede kalındığını tutar ve okuma hep ileriye doğru gider. İçerik yeniden gerekiyorsa bir değişkende saklanmalı ya da dosya yeniden açılmalıdır.</p>
 <h3>Karakter kodlaması</h3>
-<p>Dosyada harfler değil baytlar bulunur. Hangi baytın hangi harfe karşılık geldiğini <strong>karakter kodlaması</strong> belirler. Bir dosya yazıldığı kodlamayla okunmazsa Türkçe harfler bozulur:</p>
+<p>Dosyada harfler değil baytlar bulunur. Hangi baytın hangi harfe karşılık geldiğini <strong>karakter kodlaması</strong> belirler. Bir dosya yazıldığı kodlamayla okunmazsa Türkçe harfler bozulur. Aşağıdaki dosya UTF-8 ile yazılır, sonra bir kez yanlış, bir kez doğru kodlamayla okunur. <code>latin-1</code>, her karakteri tek baytla gösteren eski bir kodlamadır:</p>
 [[py]]
 with open("icecek.txt", "w", encoding="utf-8") as dosya:
     dosya.write("çay")
@@ -489,7 +489,7 @@ def satirlari_oku(ad):
 gorevler = satirlari_oku("olmayan.txt")
 print(gorevler)
 [[/py]]
-<p><code>FileNotFoundError</code> ve <code>PermissionError</code>, daha genel olan <code>OSError</code> türünün alt türleridir. <code>except OSError</code> bütün dosya hatalarını yakalar. Genel tür ile özel tür birlikte kullanılıyorsa özel olan üste yazılır, yoksa sıra ona hiç gelmez.</p>
+<p><code>FileNotFoundError</code> ve <code>PermissionError</code>, daha genel olan <code>OSError</code> türünün alt türleridir. Alt tür, genel bir türün özel bir durumudur; genel türü yakalayan blok alt türlerini de yakalar (türler arasındaki bu ilişki Bölüm 11'de kalıtım başlığında anlatılır). Bu nedenle <code>except OSError</code> iki hatayı da yakalar. Genel tür ile özel tür birlikte kullanılıyorsa özel olan üste yazılır, yoksa sıra ona hiç gelmez.</p>
 '''),
 ('Hata verme ve doğru yakalama', '''
 <h3>raise</h3>

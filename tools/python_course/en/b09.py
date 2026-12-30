@@ -24,7 +24,7 @@ print("Is it closed?", file.closed)
   <li>Variables disappear when a program ends. Files stay.</li>
   <li><code>open</code> gives you a <strong>file object</strong>. The mode <code>"w"</code> means that you want to write.</li>
   <li><code>write</code> does not start a new line by itself, so you add <code>\\n</code>.</li>
-  <li>At the end of the <code>with</code> block Python closes the file, even if something went wrong inside.</li>
+  <li>At the end of the <code>with</code> block Python closes the file, even if something went wrong inside. After that, <code>file.closed</code> is <code>True</code>.</li>
 </ul>'''),
 ('Writing files', 'File Modes', '', '''
 <table class="ds-deck__table">
@@ -52,7 +52,7 @@ with open("planets.txt", encoding="utf-8") as file:
 [[/py]]
 <ul style="margin-top:12px">
   <li>Loop over the file object and you get one line at a time.</li>
-  <li>Every line still has its <code>\\n</code> at the end. Remove it with <code>strip()</code> or <code>rstrip("\\n")</code>.</li>
+  <li><code>repr</code> shows a string with its quotation marks and special characters. Every line still has its <code>\\n</code> at the end. Remove it with <code>strip()</code> or <code>rstrip("\\n")</code>.</li>
   <li>Python does not load the whole file first, so even a huge one is no problem.</li>
 </ul>'''),
 ('Reading files', 'Other Ways to Read, and Where Files Are', '', '''
@@ -300,7 +300,7 @@ with open("diary.txt", "w", encoding="utf-8") as file:
     file.write("Tuesday: rested\\n")
 print("Is it closed?", file.closed)
 [[/py]]
-<p>The first argument is the name of the file. The second, <code>"w"</code>, is the <strong>mode</strong> and says that we want to write. After <code>as</code> comes the name we choose for the file object. <code>write</code> puts exactly your text into the file and nothing more, so you have to add the <code>\\n</code> yourself. It accepts only strings. If you have a number, use <code>str()</code> or an f-string.</p>
+<p>The first argument is the name of the file. The second, <code>"w"</code>, is the <strong>mode</strong> and says that we want to write. After <code>as</code> comes the name we choose for the file object. <code>write</code> puts exactly your text into the file and nothing more, so you have to add the <code>\\n</code> yourself. It accepts only strings. If you have a number, use <code>str()</code> or an f-string. Notice that <code>closed</code> in the last line has no parentheses. It is not a method but a value that the file object carries, and it becomes <code>True</code> when the file is closed.</p>
 <p>Who closes the file? The <code>with</code> statement does, as soon as the block ends. This matters more than it seems. To save time, Python collects what you write in memory and sends it to the disk in larger portions. If a file is never closed properly, the last portion may be missing. And <code>with</code> closes the file even when the block ends with an error. You can check this yourself (we will come to <code>try</code> and <code>except</code> later in the chapter):</p>
 [[py]]
 try:
@@ -359,7 +359,7 @@ print(repr(rest))
 [[/py]]
 <p>Why is <code>rest</code> empty? A file object remembers how far you have read, and the first <code>read()</code> took you to the end. There is nothing left for the second one. If you need the text twice, keep it in a variable.</p>
 <h3>Encodings</h3>
-<p>What is stored on the disk are bytes and not letters. An <strong>encoding</strong> is the rule that connects the two. If you write with one rule and read with another, letters outside the English alphabet turn into nonsense. You have probably seen something like this in an old e-mail:</p>
+<p>What is stored on the disk are bytes and not letters. An <strong>encoding</strong> is the rule that connects the two. If you write with one rule and read with another, letters outside the English alphabet turn into nonsense. You have probably seen something like this in an old e-mail. Here we write the file as UTF-8 and first read it with <code>latin-1</code>, an older encoding that uses one byte for every character:</p>
 [[py]]
 with open("order.txt", "w", encoding="utf-8") as file:
     file.write("café")
@@ -488,7 +488,7 @@ def read_lines(name):
 tasks = read_lines("missing.txt")
 print(tasks)
 [[/py]]
-<p>Exceptions come in families. <code>FileNotFoundError</code> and <code>PermissionError</code> are both kinds of <code>OSError</code>, and <code>except OSError</code> catches either. If you use a general and a special type together, put the special one first. Otherwise the general one takes everything and the special one never gets its turn.</p>
+<p>Exceptions come in families. <code>FileNotFoundError</code> and <code>PermissionError</code> are both kinds of <code>OSError</code>, and <code>except OSError</code> catches either. (Chapter 11 shows how one type can be a special kind of another.) If you use a general and a special type together, put the special one first. Otherwise the general one takes everything and the special one never gets its turn.</p>
 '''),
 ('Raising errors, and catching the right ones', '''
 <h3>raise</h3>

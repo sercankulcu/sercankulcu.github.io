@@ -41,7 +41,7 @@ print(randint(1, 6))
 <ul style="margin-top:12px">
   <li><code>import math</code>: adlar <code>math.</code> önekiyle kullanılır, nereden geldikleri bellidir.</li>
   <li><code>import ... as</code>: uzun modül adına kısa bir ad verir.</li>
-  <li><code>from ... import</code>: yalnız seçilen adları alır, önek gerekmez.</li>
+  <li><code>from ... import</code>: yalnız seçilen adları alır, önek gerekmez. Buradaki iki ad <code>random</code> modülü slaytında açıklanır.</li>
   <li><code>from math import *</code> bütün adları getirir. Var olan adların üzerine yazabileceği için kullanılmaz.</li>
 </ul>'''),
 ('Kendi modülünü yazma', 'İki Dosyalı Program', '', '''
@@ -104,7 +104,7 @@ print(math.isclose(0.1 + 0.2, 0.3))
   <li><code>floor</code> aşağıya, <code>ceil</code> yukarıya yuvarlar; <code>int</code> ondalık kısmı atar.</li>
   <li>Açılar <strong>radyan</strong> cinsindendir; <code>radians</code> dereceyi radyana çevirir.</li>
   <li><code>isclose</code>, ondalıklı sayıları küçük bir hata payıyla karşılaştırır.</li>
-  <li><code>hypot(3, 4)</code> dik kenarları 3 ve 4 olan üçgenin hipotenüsüdür.</li>
+  <li><code>hypot(3, 4)</code> dik kenarları 3 ve 4 olan üçgenin hipotenüsü, <code>factorial(5)</code> 5!, <code>gcd</code> en büyük ortak bölendir.</li>
 </ul>'''),
 ('math ve random', 'random Modülü', '', '''
 [[py]]
@@ -134,9 +134,10 @@ print(date.fromisoformat("2027-01-11") == sinav)
 [[/py]]
 <ul style="margin-top:12px">
   <li><code>date</code> yıl, ay ve günden; <code>datetime</code> bunlara ek olarak saatten oluşur.</li>
-  <li>İki tarihin farkı <code>timedelta</code> nesnesidir. Tarihe <code>timedelta</code> eklenebilir.</li>
+  <li>İki tarihin farkı bir <code>timedelta</code> (süre) nesnesidir. Tarihe <code>timedelta</code> eklenebilir.</li>
+  <li><code>%d</code> gün, <code>%m</code> ay, <code>%Y</code> yıldır. <code>fromisoformat</code> yıl-ay-gün biçimindeki metni tarihe çevirir.</li>
   <li><code>weekday()</code> pazartesi için 0, pazar için 6 verir.</li>
-  <li><code>date.today()</code> bugünün tarihini verir. Örnekte çıktı değişmesin diye sabit tarih kullanılmıştır.</li>
+  <li><code>date.today()</code> bugünün tarihini verir; örnekte sabit tarih kullanılmıştır.</li>
 </ul>'''),
 ('datetime', 'Yılın İlk Pazartesisi', 'Adım adım', '''
 [[iz]]
@@ -193,6 +194,7 @@ print((klasor / "hafta3.txt").exists())
 [[/py]]
 <ul style="margin-top:12px">
   <li><code>Path</code> bir dosya ya da klasör yolunu tutar; yolun parçaları <code>/</code> ile birleştirilir.</li>
+  <li><code>name</code> dosya adı, <code>stem</code> uzantısız ad, <code>suffix</code> uzantıdır.</li>
   <li><code>glob("*.txt")</code> adı kalıba uyan dosyaları bulur.</li>
   <li><code>write_text</code> ve <code>read_text</code> dosyayı açar, yazar ya da okur ve kapatır.</li>
 </ul>'''),
@@ -204,7 +206,7 @@ print((klasor / "hafta3.txt").exists())
     <tr><td><code>statistics</code></td><td>Ortalama, ortanca, sapma</td><td><code>median([3, 9, 4])</code></td></tr>
     <tr><td><code>secrets</code></td><td>Parola ve güvenlik kodu üretme</td><td><code>token_hex(8)</code></td></tr>
     <tr><td><code>time</code></td><td>Süre ölçme, bekleme</td><td><code>perf_counter()</code></td></tr>
-    <tr><td><code>re</code></td><td>Metinde kalıp arama</td><td><code>findall(r"\\d+", metin)</code></td></tr>
+    <tr><td><code>re</code></td><td>Metinde kalıp arama (örnekte sayılar)</td><td><code>findall("[0-9]+", metin)</code></td></tr>
     <tr><td><code>sqlite3</code></td><td>Dosyada tutulan veritabanı</td><td><code>connect("okul.db")</code></td></tr>
   </tbody>
 </table>
@@ -285,7 +287,7 @@ NOT = [
 ('Modül ve import', '''
 <h3>Modül nedir?</h3>
 <div class="nt-box nt-box--tanim"><span class="nt-box__title">Tanım 10.1</span>
-<p><strong>Modül</strong>, fonksiyon, değişken ve sınıf tanımları içeren, başka programlardan kullanılabilen bir Python dosyasıdır. Birden çok modülü bir klasör altında toplayan yapıya <strong>paket</strong> denir. <code>pip</code> ile kurulan yazılımlara da paket adı verilir.</p></div>
+<p><strong>Modül</strong>, fonksiyon, değişken ve sınıf (Bölüm 11) tanımları içeren, başka programlardan kullanılabilen bir Python dosyasıdır. Birden çok modülü bir klasör altında toplayan yapıya <strong>paket</strong> denir. <code>pip</code> ile kurulan yazılımlara da paket adı verilir.</p></div>
 <p>Modüller üç kaynaktan gelir. <strong>Standart kütüphane</strong> Python ile birlikte kurulur ve iki yüze yakın modül içerir. Dış paketler ayrıca kurulur. Bunların dışında, yazılan her <code>.py</code> dosyası da bir modüldür.</p>
 <p>Bir modülün içindekiler doğrudan kullanılamaz; önce <code>import</code> ile içe aktarılması gerekir. Python böylece her programda yalnız gerekli olan modülleri belleğe alır.</p>
 <h3>İçe aktarma yolları</h3>
@@ -299,7 +301,7 @@ print(dt.date(2026, 12, 29))
 seed(3)
 print(randint(1, 6))
 [[/py]]
-<p>Birinci yazımda modülün adı önek olarak kullanılır. <code>math.sqrt</code> yazan bir satırda fonksiyonun nereden geldiği açıktır. İkinci yazım modüle kısa bir ad verir; <code>numpy</code> için <code>np</code>, <code>pandas</code> için <code>pd</code> gibi yerleşmiş kısaltmalar vardır. Üçüncü yazım yalnız seçilen adları alır ve önek gerektirmez.</p>
+<p>Birinci yazımda modülün adı önek olarak kullanılır. <code>math.sqrt</code> yazan bir satırda fonksiyonun nereden geldiği açıktır. <code>sqrt</code> karekök alan bir fonksiyondur; <code>math.pi</code> ise π sayısını tutan bir değer olduğu için parantezsiz yazılır. İkinci yazım modüle kısa bir ad verir; Bölüm 13 ve 14'te kullanılacak <code>numpy</code> için <code>np</code>, <code>pandas</code> için <code>pd</code> gibi yerleşmiş kısaltmalar vardır. Üçüncü yazım yalnız seçilen adları alır ve önek gerektirmez. Örnekteki <code>seed</code> ve <code>randint</code>, <code>random</code> modülüyle birlikte aşağıda açıklanır.</p>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Tablo 10.1: İçe aktarma yolları.</caption>
 <thead><tr><th scope="col">Yazım</th><th scope="col">Kullanım</th><th scope="col">Uygun olduğu durum</th></tr></thead><tbody>
 <tr><th scope="row"><code>import math</code></th><td><code>math.sqrt(9)</code></td><td>Çoğu durum</td></tr>
@@ -346,10 +348,10 @@ print(f"{geometri.daire_alani(2):.2f}")
 print(geometri.kare_cevresi(5))
 print(geometri.PI)
 [[/py]]
-<p>Modüldeki adlar programdakilerle karışmaz. Programda <code>PI</code> adlı başka bir değişken tanımlansa bile <code>geometri.PI</code> değişmez; her modülün kendi ad alanı vardır.</p>
+<p>Modüldeki adlar programdakilerle karışmaz. Programda <code>PI</code> adlı başka bir değişken tanımlansa bile <code>geometri.PI</code> değişmez, çünkü her modülün adları ayrı bir yerde tutulur. Bu yere modülün <strong>ad alanı</strong> (<span lang="en">namespace</span>) denir.</p>
 <h3>Modül içe aktarılınca ne olur?</h3>
 <p><code>import</code> satırında Python modülü arar, dosyayı baştan sona çalıştırır ve oluşan adları modül nesnesinde toplar. Fonksiyon tanımları çalıştırıldığında fonksiyonlar oluşur, ama gövdeleri çağrılmadıkça yürütülmez. Aynı program içinde modül ikinci kez içe aktarılırsa dosya yeniden çalıştırılmaz, bellekteki modül kullanılır.</p>
-<p>Arama, <code>sys.path</code> listesindeki klasörlerde sırayla yapılır. Listenin başında çalıştırılan programın klasörü bulunur, ardından standart kütüphane ve kurulan paketlerin klasörleri gelir. Hiçbirinde bulunamayan modül <code>ModuleNotFoundError</code> verir:</p>
+<p>Arama, <code>sys</code> modülündeki <code>sys.path</code> listesinde yazan klasörlerde sırayla yapılır. Listenin başında çalıştırılan programın klasörü bulunur, ardından standart kütüphane ve kurulan paketlerin klasörleri gelir. Hiçbirinde bulunamayan modül <code>ModuleNotFoundError</code> verir:</p>
 [[py hata]]
 import geometrii
 [[/py]]
@@ -375,7 +377,7 @@ print(sicaklik.fahrenhayt(20))
 '''),
 ('math ve random', '''
 <h3>math</h3>
-<p><code>math</code> modülü tam ve ondalıklı sayılar için matematik fonksiyonlarını içerir.</p>
+<p><code>math</code> modülü tam ve ondalıklı sayılar için matematik fonksiyonlarını içerir. Aşağıda <code>sqrt</code> karekökü, <code>hypot</code> dik kenarları verilen üçgenin hipotenüsünü, <code>factorial</code> faktöriyeli, <code>gcd</code> iki sayının en büyük ortak bölenini hesaplar:</p>
 [[py]]
 import math
 print(math.sqrt(2), math.hypot(3, 4))
@@ -384,7 +386,7 @@ print(math.factorial(5), math.gcd(12, 18))
 print(round(math.sin(math.radians(30)), 4))
 print(math.isclose(0.1 + 0.2, 0.3))
 [[/py]]
-<p><code>floor</code> sayıdan büyük olmayan en büyük tam sayıyı, <code>ceil</code> sayıdan küçük olmayan en küçük tam sayıyı verir. Negatif sayılarda <code>floor</code> ile <code>int</code> bu nedenle farklı sonuç üretir. Trigonometri fonksiyonları radyan bekler, bu yüzden derece önce <code>radians</code> ile çevrilir. <code>isclose</code>, Bölüm 2'de anlatılan küçük yuvarlama farklarını göz ardı ederek karşılaştırma yapar.</p>
+<p><code>floor</code> sayıdan büyük olmayan en büyük tam sayıyı, <code>ceil</code> sayıdan küçük olmayan en küçük tam sayıyı verir. Negatif sayılarda <code>floor</code> ile <code>int</code> bu nedenle farklı sonuç üretir. Trigonometri fonksiyonları açıyı radyan olarak bekler (180 derece π radyandır), bu yüzden derece önce <code>radians</code> ile çevrilir. <code>isclose</code>, Bölüm 2'de anlatılan küçük yuvarlama farklarını göz ardı ederek karşılaştırma yapar.</p>
 <h3>random</h3>
 <p>Oyunlar, benzetimler ve örnekleme için rastgele sayılar gerekir. <code>random</code> modülündeki sayılar bir formülle üretilir, bu nedenle bunlara <strong>sözde rastgele</strong> sayılar denir. Üretimin başladığı değere <strong>tohum</strong> (<span lang="en">seed</span>) adı verilir.</p>
 [[py]]
@@ -410,7 +412,7 @@ for deneme in range(2):
 <p><code>adlar = random.shuffle(adlar)</code> yazmak. <code>shuffle</code> listeyi yerinde değiştirip <code>None</code> döndürdüğü için liste kaybolur. Asıl listenin korunması isteniyorsa <code>random.sample(adlar, len(adlar))</code> karıştırılmış yeni bir liste verir.</p></div>
 '''),
 ('datetime ile tarihler', '''
-<p>Tarih hesabı elle yapıldığında ayların farklı uzunlukları ve artık yıllar nedeniyle hataya açıktır. <code>datetime</code> modülü bu kuralları bilir. Modüldeki üç tip sık kullanılır: <code>date</code> yalnız tarihi, <code>datetime</code> tarih ve saati, <code>timedelta</code> ise bir süreyi tutar.</p>
+<p>Tarih hesabı elle yapıldığında ayların farklı uzunlukları ve artık yıllar nedeniyle hataya açıktır. <code>datetime</code> modülü bu kuralları bilir. Modüldeki üç tip sık kullanılır: <code>date</code> yalnız tarihi, <code>datetime</code> tarih ve saati, <code>timedelta</code> ise bir süreyi tutar. Modül ile içindeki <code>datetime</code> tipi aynı adı taşır; <code>from datetime import datetime</code> satırı modülden bu tipi alır.</p>
 [[py]]
 from datetime import date, timedelta
 bugun = date(2026, 12, 29)
@@ -495,7 +497,7 @@ for yol in sorted(klasor.glob("*.txt")):
     print(yol.name, yol.stem, yol.suffix)
 print((klasor / "hafta3.txt").exists())
 [[/py]]
-<p>Buradaki <code>/</code> bölme yapmaz, klasör yolu ile dosya adını birleştirir. Araya konacak ayırıcıyı Python işletim sistemine göre seçer. <code>mkdir</code> klasörü oluşturur; <code>exist_ok=True</code> verilmezse klasörün zaten bulunduğu ikinci çalıştırmada hata oluşur. <code>glob</code>, adı kalıba uyan dosyaları verir. Kalıptaki yıldız herhangi bir karakter dizisinin yerini tutar, bu yüzden <code>puanlar.csv</code> çıktıda yoktur. Dosyaların hangi sırayla geleceği belli olmadığından sonuç <code>sorted</code> ile sıralanmıştır.</p>
+<p>Buradaki <code>/</code> bölme yapmaz, klasör yolu ile dosya adını birleştirir. Araya konacak ayırıcıyı Python işletim sistemine göre seçer. <code>mkdir</code> klasörü oluşturur; <code>exist_ok=True</code> verilmezse klasörün zaten bulunduğu ikinci çalıştırmada hata oluşur. <code>glob</code>, adı kalıba uyan dosyaları verir. Kalıptaki yıldız herhangi bir karakter dizisinin yerini tutar, bu yüzden <code>puanlar.csv</code> çıktıda yoktur. <code>name</code> dosyanın adını, <code>stem</code> uzantısız adını, <code>suffix</code> uzantısını verir. Dosyaların hangi sırayla geleceği belli olmadığından sonuç <code>sorted</code> ile sıralanmıştır.</p>
 <p>Kısa dosyalarda <code>write_text</code> ve <code>read_text</code>, <code>with</code> bloğuna gerek bırakmaz. <code>write_text</code>, <code>"w"</code> kipinde olduğu gibi dosyanın eski içeriğini siler. Aşağıdaki program, bir klasördeki metin dosyalarının sözcük sayılarını yazar:</p>
 [[py]]
 from pathlib import Path
@@ -511,7 +513,7 @@ for yol in sorted(klasor.glob("*.txt")):
 [[/py]]
 <p><code>Path</code> nesnesi <code>open</code> fonksiyonuna da verilebilir: <code>with open(klasor / "kar.txt", encoding="utf-8") as dosya:</code>. Başında klasör bulunmayan bir yol, Bölüm 9'daki gibi çalışma klasöründe aranır. Bu klasörün hangisi olduğu <code>Path.cwd()</code> ile öğrenilir.</p>
 <h3>Öteki modüller</h3>
-<p>Standart kütüphane bu beş modülle sınırlı değildir. <code>collections</code> içindeki <code>Counter</code>, Bölüm 8'de elle yazılan sayma kalıbını tek satıra indirir. <code>statistics</code> ortalama ve ortanca gibi değerleri hesaplar.</p>
+<p>Standart kütüphane bu beş modülle sınırlı değildir. <code>collections</code> içindeki <code>Counter</code>, Bölüm 8'de elle yazılan sayma kalıbını tek satıra indirir. <code>most_common(2)</code> en çok geçen iki öğeyi sayılarıyla birlikte verir. <code>statistics</code> modülündeki <code>mean</code> ortalamayı, <code>median</code> ortancayı, yani değerler sıralandığında ortada kalanı hesaplar.</p>
 [[py]]
 from collections import Counter
 from statistics import mean, median
@@ -528,6 +530,7 @@ print(mean(puanlar), median(puanlar))
 python -m pip list
 python -m pip install --upgrade pandas
 python -m pip uninstall pandas</code></pre>
+<p>Bu komutlar sırasıyla paketi kurar, kurulu paketleri listeler, paketi yeni sürümüne geçirir ve kaldırır.</p>
 <p>Yalnız <code>pip install pandas</code> yazmak da çoğu zaman çalışır. Bilgisayarda birden çok Python kuruluysa <code>python -m pip</code> biçimi, paketin <code>python</code> komutunun gösterdiği sürüme kurulmasını sağlar. Bir paketin kurulum adı ile içe aktarma adı farklı olabilir: <code>pillow</code> kurulur, <code>import PIL</code> yazılır.</p>
 <p>PyPI'ye herkes paket yükleyebilir. Yaygın paketlerin adına çok benzeyen adlarla zararlı paketler yayımlandığı olmuştur. Paketin adı, kurulmadan önce kendi belgelerinden denetlenmelidir.</p>
 <h3>Sanal ortam</h3>
@@ -542,7 +545,7 @@ source .venv/bin/activate         # macOS ve Linux
 python -m pip install pandas matplotlib
 python -m pip freeze &gt; requirements.txt
 deactivate</code></pre>
-<p>İlk komut <code>.venv</code> klasörünü oluşturur. Etkinleştirme komutundan sonra satır başında <code>(.venv)</code> görünür ve <code>python</code> komutu bu ortamı kullanır. Bazı Windows bilgisayarlarda PowerShell bu komut dosyasını çalıştırmayı reddeder; o durumda Komut İstemi açılır ve <code>.venv\\Scripts\\activate.bat</code> yazılır. <code>pip freeze</code> kurulu paketleri sürümleriyle listeler. Projeyi alan kişi kendi sanal ortamını oluşturur ve aynı paketleri tek komutla kurar:</p>
+<p>İlk komut <code>.venv</code> klasörünü oluşturur. Etkinleştirme komutundan sonra satır başında <code>(.venv)</code> görünür ve <code>python</code> komutu bu ortamı kullanır. Bazı Windows bilgisayarlarda PowerShell bu komut dosyasını çalıştırmayı reddeder; o durumda Komut İstemi açılır ve <code>.venv\\Scripts\\activate.bat</code> yazılır. <code>pip freeze</code> kurulu paketleri sürümleriyle listeler; komutun sonundaki <code>&gt; requirements.txt</code>, bu listeyi ekran yerine dosyaya yazdırır. Projeyi alan kişi kendi sanal ortamını oluşturur ve aynı paketleri tek komutla kurar:</p>
 <pre class="nt-code"><code>python -m pip install -r requirements.txt</code></pre>
 <p><code>.venv</code> klasörü büyüktür ve oluşturulduğu bilgisayara özeldir; bu yüzden projeyle birlikte gönderilmez, yalnız <code>requirements.txt</code> paylaşılır.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
@@ -639,7 +642,7 @@ dict(tur='klasik', konu=J, ad='CSV mi, JSON mu?', soru='<p class="dsq-q">Bir oku
 dict(tur='kod', konu=F, ad='Yolun Parçaları', yan=True, soru='<p class="dsq-q">Bilgisayarda <code>rapor</code> adlı bir klasör yoktur. Programın çıktısı nedir?</p>[[py yalniz]]\nfrom pathlib import Path\nyol = Path("rapor") / "mart.docx"\nprint(yol.name)\nprint(yol.suffix)\nprint(yol.exists())\n[[/py]]',
      cevap='<pre>mart.docx\n.docx\nFalse</pre><ul><li><code>name</code> yolun son parçasını, <code>suffix</code> dosyanın uzantısını verir.</li><li><code>Path</code> yazmak dosya ya da klasör oluşturmaz, yalnız yolu belirtir. Bu yüzden klasör bulunmadığı hâlde hata oluşmaz.</li></ul>'),
 dict(tur='kod', konu=F, ad='Kalıba Uyan Dosyalar', soru='<p class="dsq-q">Program boş bir klasörde çalıştırılıyor. Çıktısı nedir?</p>[[py yalniz]]\nfrom pathlib import Path\nklasor = Path("foto")\nklasor.mkdir(exist_ok=True)\nfor ad in ["deniz.jpg", "dere.png", "ada.jpg"]:\n    (klasor / ad).write_text("deneme", encoding="utf-8")\nprint([yol.stem for yol in sorted(klasor.glob("*.jpg"))])\nprint(len(list(klasor.glob("de*"))))\n[[/py]]',
-     cevap='<pre>[\'ada\', \'deniz\']\n2</pre><ul><li>İlk kalıba uzantısı <code>.jpg</code> olan iki dosya uyar. <code>sorted</code> onları ada göre sıralar, <code>stem</code> uzantıyı atar.</li><li><code>de*</code> kalıbı uzantıya bakmaz; <code>deniz.jpg</code> ve <code>dere.png</code> uyar.</li></ul>'),
+     cevap='<pre>[\'ada\', \'deniz\']\n2</pre><ul><li>İlk kalıba uzantısı <code>.jpg</code> olan iki dosya uyar. <code>sorted</code> onları ada göre sıralar, <code>stem</code> uzantıyı atar.</li><li><code>de*</code> kalıbı uzantıya bakmaz; <code>deniz.jpg</code> ve <code>dere.png</code> uyar. <code>glob</code> liste vermediği için sonuç, <code>len</code> öncesinde <code>list</code> ile listeye çevrilir.</li></ul>'),
 dict(tur='klasik', konu=P, ad='Sanal Ortamın Yararı', soru='<p class="dsq-q">Aynı bilgisayardaki iki proje bir paketin farklı sürümlerine gerek duyuyor. Sanal ortam bu sorunu nasıl çözer?</p>',
      cevap='<p>Her sanal ortamın kendi paket klasörü vardır. Proje klasörlerinde birer ortam oluşturulur ve her birine gereken sürüm kurulur; biri etkinken öteki etkilenmez.</p><p>Hangi sürümlerin kurulu olduğu <code>requirements.txt</code> dosyasına yazılırsa aynı ortam başka bir bilgisayarda da kurulabilir.</p>'),
 ]

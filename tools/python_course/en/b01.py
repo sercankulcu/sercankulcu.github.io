@@ -74,7 +74,7 @@ print(area)
 <ol>
   <li>Get Python 3 from <strong>python.org</strong>. On Windows, use its <strong>Python install manager</strong>.</li>
   <li>With an older Windows installer, tick the option that adds Python to <strong>PATH</strong>, so that the command line can find it.</li>
-  <li>Check the version on the command line: <code>python --version</code></li>
+  <li>Open the command line (the <strong>Terminal</strong> app) and check the version: <code>python --version</code></li>
   <li>On macOS and Linux the command is usually called <code>python3</code>.</li>
 </ol>
 <table class="ds-deck__table" style="margin-top:12px">
@@ -183,7 +183,7 @@ print("Cube:", nunber ** 3)
 <ul style="margin-top:12px">
   <li>Start with the <strong>last line</strong>. It names the error and explains it.</li>
   <li>The lines above tell you the file and the line number.</li>
-  <li><code>NameError</code> means Python does not know this name. Here a letter was typed wrongly, and Python even suggests the right one.</li>
+  <li><code>NameError</code> means Python does not know this name. Here a letter was typed wrongly, and Python even suggests the right one. (<code>**</code> means "to the power of".)</li>
   <li>The lines before the error did run, so their output is there.</li>
 </ul>'''),
 ('Reading input', 'Putting It Together: A Receipt', '', '''
@@ -235,7 +235,8 @@ width = 3
 area = length * width
 print(area)
 [[/py]]
-<p>Python uses <code>*</code> for multiplication. The computer works through the lines from top to bottom and does exactly what they say. If you forget a step, it will not guess; if you write a wrong step, it will not correct you. Much of learning to program is learning to describe a job without leaving anything out.</p>
+<p>The first line gives the value 5 the name <code>length</code>. A name like this is called a <strong>variable</strong>, and giving it a value with <code>=</code> is called <strong>assignment</strong>; Chapter 2 explains both in detail. The third line multiplies the two values (Python uses <code>*</code> for multiplication), and the last line shows the answer on the screen.</p>
+<p>The computer works through the lines from top to bottom and does exactly what they say. If you forget a step, it will not guess; if you write a wrong step, it will not correct you. Much of learning to program is learning to describe a job without leaving anything out.</p>
 <h3>Machine code and high-level languages</h3>
 <p>The only language a processor can run directly is <strong>machine code</strong>. Each instruction is a number and does something tiny, such as fetching a value from memory or adding two values. Writing a long program this way is slow and easy to get wrong, and the result works on only one family of processors.</p>
 <p><strong>High-level languages</strong> such as Python, Java and C were designed for people to read. A program written in one of them has to be translated, and there are two basic ways to do that:</p>
@@ -252,12 +253,13 @@ print(area)
 ('A short history of Python', '''
 <p>Python was created by Guido van Rossum, a Dutch programmer. At the end of 1989 he was working at CWI, a research centre in Amsterdam, where he had earlier helped to build a teaching language called ABC. He wanted a language that kept ABC's clean style but was also practical for everyday work. The first version appeared on the internet in 1991. He had been reading the scripts of the comedy series Monty Python's Flying Circus at the time, and that is where the name comes from.</p>
 <p>Python 3, released in 2008, repaired some old design mistakes, and the price was that many existing programs no longer worked. The move took years, and support for Python 2 finally ended on 1 January 2020. If you find an old example online with <code>print "Hello"</code> and no parentheses, it is Python 2 and it will not run today.</p>
-<p>The Python Software Foundation supports the language, and a new version comes out every October. The examples in this course were tested with Python 3.13, although those in the early chapters also run on older versions of Python 3.</p>
-<p>Why do so many people use it? The syntax is simple, so programs tend to be short and easy to read. A large standard library comes with it, and there are extra libraries for fields such as data analysis and artificial intelligence. Speed is its weak point: a heavy calculation in pure Python takes far longer than the same one in C. In practice, libraries written in faster languages do the heavy part. NumPy, the subject of Chapter 13, is one of them.</p>
+<p>The Python Software Foundation supports the language, and a new version comes out every October. The examples in this course were tested with Python 3.13, although those in the early chapters also run on older versions of Python 3, except for <code>match</code> in Chapter 3, which needs 3.10.</p>
+<p>Why do so many people use it? The syntax is simple, so programs tend to be short and easy to read. A <strong>library</strong> is a collection of ready-made code that you can use in your own programs. Python comes with a large standard library, and there are extra libraries for fields such as data analysis and artificial intelligence. Speed is its weak point: a heavy calculation in pure Python takes far longer than the same one in C. In practice, libraries written in faster languages do the heavy part. NumPy, the subject of Chapter 13, is one of them.</p>
 '''),
 ('Setting up', '''
 <h3>Installing Python</h3>
-<p>Python 3 is a free download from python.org. On Windows, the site recommends the <strong>Python install manager</strong>, a small tool that installs Python and sets up the <code>python</code> command. If you use one of the older installers, look for the option that adds Python to <strong>PATH</strong> and tick it, because otherwise the command line may not find Python. To check that everything worked, ask for the version:</p>
+<p>Python 3 is a free download from python.org. On Windows, the site recommends the <strong>Python install manager</strong>, a small tool that installs Python and sets up the <code>python</code> command. If you use one of the older installers, look for the option that adds Python to <strong>PATH</strong> and tick it. PATH is the list of folders where the system looks for commands, and without this step it may not find Python.</p>
+<p>The <strong>command line</strong> is a window in which you type commands instead of clicking. On both Windows and macOS you open it with an app called <strong>Terminal</strong>. To check that everything worked, ask there for the version:</p>
 <pre class="nt-code"><code>python --version</code></pre>
 <p>On macOS and Linux the command is usually <code>python3</code>. A program is plain text, so any text editor will do. IDLE comes with Python, while VS Code and PyCharm are larger tools with more help for programmers. If you would rather not install anything yet, the web page of these notes runs all the examples in your browser.</p>
 <h3>The interactive shell</h3>
@@ -268,10 +270,11 @@ print(area)
 number = 12
 number / 5
 [[/repl]]
-<p>The third line shows nothing, because giving a name to a value produces no result to print. The shell is the quickest way to find out what an instruction does. It does not save your work, though. Type <code>exit()</code> to leave it.</p>
+<p>In the second command <code>*</code> repeats the text, and the shell shows text with its quotation marks. The third command shows nothing, because giving a name to a value produces no result to print. The shell is the quickest way to find out what an instruction does. It does not save your work, though. Type <code>exit()</code> to leave it.</p>
 <h3>Program files</h3>
-<p>Anything you want to keep goes into a file whose name ends in <code>.py</code>. You run it by giving its name:</p>
+<p>Anything you want to keep goes into a file whose name ends in <code>.py</code>. You run it by giving its name on the command line, in the folder where you saved the file:</p>
 <pre class="nt-code"><code>python divide.py</code></pre>
+<p>In IDLE you do not need the command line. Choose <strong>File → New File</strong>, type the program, save it and press <kbd>F5</kbd> to run it.</p>
 <p>A program in a file does not show results by itself. If you want to see a value, you have to print it:</p>
 [[py]]
 number = 12
@@ -280,7 +283,7 @@ print(number / 5)
 [[/py]]
 <p>Python does carry out the division on the second line, but nobody uses the answer, so it is thrown away.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
-<p>Calling your file <code>random.py</code> or <code>math.py</code>. These are the names of modules that come with Python, and later, when a program asks for the real module, Python may find your file first. The error messages that follow are hard to understand. It also helps to avoid spaces in file names.</p></div>
+<p>Calling your file <code>random.py</code> or <code>math.py</code>. These are the names of modules that come with Python. (A <strong>module</strong> is a unit of ready-made code that a program can load; see Chapter 10.) Later, when a program asks for the real module, Python may find your file first. The error messages that follow are hard to understand. It also helps to avoid spaces in file names.</p></div>
 '''),
 ('A first program', '''
 <h3>Printing text</h3>
@@ -329,7 +332,7 @@ print("Area:", area)
 [[/py]]
 <p>It is still 15. The line <code>area = length * width</code> is not a formula that Python remembers, as it would be in a spreadsheet. Python multiplies once, at that moment, and keeps the answer. If you want the new area, you have to calculate it again. Chapter 2 looks at variables more closely.</p>
 <h3>Comments</h3>
-<p>Python ignores everything from <code>#</code> to the end of the line. This part is a <strong>comment</strong>, and it is there for the people who read the program.</p>
+<p>Python ignores everything from <code>#</code> to the end of the line. This part is a <strong>comment</strong>, and it is there for the people who read the program. In the example below, <code>//</code> divides and keeps the whole part, and <code>%</code> gives the remainder: 135 = 2 × 60 + 15.</p>
 [[py]]
 # Turns minutes into hours and minutes
 total = 135
@@ -359,7 +362,7 @@ b = input("Second number: ")
 print(a + b)
 print(int(a) + int(b))
 [[/py]]
-<p>Use <code>int()</code> to turn text into a whole number and <code>float()</code> for a number with a decimal point. People usually convert the answer straight away, as in <code>count = int(input("How many: "))</code>. Read this from the inside out: <code>input</code> gets the text, and <code>int</code> converts it.</p>
+<p>Use <code>int()</code> to turn text into a whole number and <code>float()</code> for a number with a decimal point. Text, whole numbers and decimal numbers are different <strong>types</strong> of value, which is the subject of Chapter 2. People usually convert the answer straight away, as in <code>count = int(input("How many: "))</code>. Read this from the inside out: <code>input</code> gets the text, and <code>int</code> converts it.</p>
 <div class="nt-box nt-box--ornek"><span class="nt-box__title">Example 1.1: A receipt</span>
 <p>This program asks for an item, a quantity and a price, and works out the total:</p>
 [[py girdi="Notebook|3|4.25"]]
@@ -391,7 +394,7 @@ number = 8
 print("Square:", number * number)
 print("Cube:", nunber ** 3)
 [[/py]]
-<p>Read this kind of message from the bottom. The last line gives the type of error and a short explanation, and the lines above it say where it happened. In this program one letter is wrong, and Python guesses which name you meant.</p>
+<p>The sign <code>**</code> in the last line means "to the power of", so <code>number ** 3</code> is the cube. Read this kind of message from the bottom. The last line gives the type of error and a short explanation, and the lines above it say where it happened. In this program one letter is wrong, and Python guesses which name you meant.</p>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Table 1.1: Errors you are likely to see in the first weeks.</caption>
 <thead><tr><th scope="col">Error</th><th scope="col">What it means</th><th scope="col">Example</th></tr></thead><tbody>
 <tr><th scope="row"><code>SyntaxError</code></th><td>The text breaks the rules of the language</td><td><code>print("Hello"</code></td></tr>
@@ -467,8 +470,8 @@ dict(tur='mc', konu=H, ad='Which Error?', soru='<p class="dsq-q">Which error doe
      neden='<code>int</code> accepts strings, so the type is fine, but this text is not a number. A right type with an impossible value is a <code>ValueError</code>.'),
 dict(tur='kod', konu=H, ad='Words Without Quotes', soru='<p class="dsq-q">The second line works and the third does not. What is the difference?</p>[[py hata]]\nteam = "Leeds"\nprint(team)\nprint(Goal)\n[[/py]]',
      cevap='<p>Without quotes, Python takes a word for the name of a variable. <code>team</code> was given a value in line 1, but nothing is called <code>Goal</code>, so you get a <code>NameError</code>. To print the word itself, write <code>print("Goal")</code>.</p>'),
-dict(tur='kod', konu=H, ad='Reading the Message', soru='<p class="dsq-q">Why does this program fail, and what does it print before the error?</p>[[py hata]]\nname = "Alice"\nprint("Hello", name)\nprint("Age: " + 20)\n[[/py]]',
-     cevap='<p>It prints <code>Hello Alice</code> first. The third line then tries to join a string and a number with <code>+</code>, which is a <code>TypeError</code>. Writing <code>print("Age:", 20)</code> solves it.</p>'),
+dict(tur='kod', konu=H, ad='Reading the Message', soru='<p class="dsq-q">Why does this program fail? Which lines ran before the error, and how can you tell?</p>[[py hata]]\nname = "Alice"\nprint("Hello", name)\nprint("Age: " + 20)\n[[/py]]',
+     cevap='<p>The first two lines ran, because <code>Hello Alice</code> is in the output. The third line then tries to join a string and a number with <code>+</code>, which is a <code>TypeError</code>. In the message a string is called <code>str</code> and a whole number <code>int</code>. Writing <code>print("Age:", 20)</code> solves it.</p>'),
 dict(tur='klasik', konu=H, ad='A Logic Error', yan=True, soru='<p class="dsq-q">This program should turn 150 minutes into hours and minutes. It runs, but the answer is wrong. Where is the mistake?</p>[[py]]\ntotal = 150\nhours = total // 60\nminutes = total - 60\nprint(hours, "hours", minutes, "minutes")\n[[/py]]',
      cevap='<p>It takes away only one hour, although there are two. The remainder gives the right number:</p><pre>minutes = total % 60</pre><p>150 = 2 × 60 + 30, so the answer is 2 hours 30 minutes. Python gives no message because the code breaks no rule.</p>'),
 ]

@@ -74,7 +74,7 @@ print(alan)
 <ol>
   <li>Python 3, <strong>python.org</strong> adresinden indirilir. Windows'ta önerilen araç <strong>Python install manager</strong>'dır.</li>
   <li>Windows için eski kurulum dosyası kullanılırsa <strong>PATH</strong> seçeneği işaretlenir; <code>python</code> komutu böyle bulunur.</li>
-  <li>Komut satırında sürüm denetlenir: <code>python --version</code></li>
+  <li>Komut satırı (<strong>Terminal</strong> uygulaması) açılır, sürüm denetlenir: <code>python --version</code></li>
   <li>macOS ve Linux'ta komutun adı genellikle <code>python3</code>'tür.</li>
 </ol>
 <table class="ds-deck__table" style="margin-top:12px">
@@ -183,7 +183,7 @@ print("Küpü:", sayı ** 3)
 <ul style="margin-top:12px">
   <li>İleti <strong>son satırdan</strong> okunmaya başlanır: hatanın türü ve açıklaması oradadır.</li>
   <li>Üstündeki satırlar dosyanın adını ve satır numarasını verir.</li>
-  <li><code>NameError</code>: kullanılan ad tanımlı değildir. Burada <code>sayi</code> ile <code>sayı</code> iki ayrı addır.</li>
+  <li><code>NameError</code>: kullanılan ad tanımlı değildir. Burada <code>sayi</code> ile <code>sayı</code> iki ayrı addır. (<code>**</code> üs alma işaretidir.)</li>
   <li>Hatadan önceki satırlar çalışmış, çıktıları yazılmıştır.</li>
 </ul>'''),
 ('Uygulama', 'Bölümün Uygulaması: Market Fişi', '', '''
@@ -235,7 +235,8 @@ kisa = 3
 alan = uzun * kisa
 print(alan)
 [[/py]]
-<p>Çarpma işareti Python'da <code>*</code> ile yazılır. Bilgisayar satırları yukarıdan aşağıya, tam yazıldığı gibi uygular. Unutulan bir adımı tahmin etmez, yanlış yazılan bir adımı da düzeltmez. Programlama öğrenmenin önemli bir kısmı, bir işi hiçbir adımı atlamadan anlatmaya alışmaktır.</p>
+<p>İlk satır 5 değerine <code>uzun</code> adını verir. Böyle bir ada <strong>değişken</strong>, <code>=</code> işaretiyle ad verme işlemine <strong>atama</strong> denir; ikisi de Bölüm 2'de ayrıntılı olarak anlatılır. Üçüncü satır iki değeri çarpar (çarpma işareti Python'da <code>*</code> ile yazılır), son satır sonucu ekrana yazar.</p>
+<p>Bilgisayar satırları yukarıdan aşağıya, tam yazıldığı gibi uygular. Unutulan bir adımı tahmin etmez, yanlış yazılan bir adımı da düzeltmez. Programlama öğrenmenin önemli bir kısmı, bir işi hiçbir adımı atlamadan anlatmaya alışmaktır.</p>
 <h3>Makine dili ve yüksek düzeyli diller</h3>
 <p>İşlemcinin doğrudan çalıştırabildiği tek dil <strong>makine dilidir</strong>. Makine dilindeki her komut bir sayıdır ve çok küçük bir iş yapar: bellekten bir değer almak, iki değeri toplamak ya da başka bir komuta geçmek gibi. Bu dilde uzun program yazmak zor ve hataya açıktır. Üstelik her işlemci ailesinin makine dili farklıdır.</p>
 <p>Python, Java ve C gibi <strong>yüksek düzeyli diller</strong> insanın okuyabileceği biçimdedir. Bu dillerde yazılan programın çalışması için bir çeviri adımı gerekir. Çeviri iki temel yolla yapılır:</p>
@@ -252,12 +253,13 @@ print(alan)
 ('Python\'un kısa tarihi', '''
 <p>Python'u Hollandalı programcı Guido van Rossum yazdı. Van Rossum 1989'un sonunda Amsterdam'daki CWI araştırma merkezinde çalışıyordu ve önceki yıllarda, öğretim amaçlı bir dil olan ABC'nin geliştirilmesinde yer almıştı. ABC'nin sade yanlarını koruyan, ama günlük işlerde de kullanılabilen bir dil istiyordu. İlk sürüm 1991'de internette paylaşıldı. Dilin adı yılandan değil, van Rossum'un o sırada okuduğu Monty Python metinlerinden gelir.</p>
 <p>2008'de yayımlanan Python 3, dildeki eski tasarım kusurlarını gidermek için önceki sürümle bilerek uyumsuz bırakıldı. Programların yeni sürüme taşınması yıllar sürdü. Python 2'nin desteği 1 Ocak 2020'de sona erdi. İnternetteki eski örneklerde görülen parantezsiz <code>print "Merhaba"</code> yazımı Python 2'ye aittir ve Python 3'te çalışmaz.</p>
-<p>Dilin geliştirilmesini bugün Python Software Foundation destekler. Her yıl ekim ayında yeni bir sürüm çıkar. Bu dersteki örnekler Python 3.13 ile denenmiştir; ilk bölümlerin örnekleri daha eski Python 3 sürümlerinde de çalışır.</p>
-<p>Python'un yaygınlığının birkaç nedeni vardır. Söz dizimi sadedir, bu yüzden programlar kısa ve okunaklı olur. Standart kütüphanesi geniştir; veri analizi ve yapay zekâ gibi alanlar için ayrıca hazır kütüphaneler bulunur. Zayıf yanı hızdır: saf Python ile yazılmış yoğun bir hesap, C ile yazılmış olandan çok daha yavaştır. Bu tür işlerde hesabın ağır kısmı, C gibi dillerle yazılmış kütüphanelere bırakılır. Bölüm 13'te anlatılan NumPy bunlardan biridir.</p>
+<p>Dilin geliştirilmesini bugün Python Software Foundation destekler. Her yıl ekim ayında yeni bir sürüm çıkar. Bu dersteki örnekler Python 3.13 ile denenmiştir; ilk bölümlerin örnekleri, Bölüm 3'teki <code>match</code> dışında (3.10 ister), daha eski Python 3 sürümlerinde de çalışır.</p>
+<p>Python'un yaygınlığının birkaç nedeni vardır. Söz dizimi sadedir, bu yüzden programlar kısa ve okunaklı olur. <strong>Kütüphane</strong>, başkalarının yazıp kullanıma sunduğu hazır kodların toplamıdır. Python ile birlikte gelen standart kütüphane geniştir; veri analizi ve yapay zekâ gibi alanlar için ayrıca hazır kütüphaneler bulunur. Zayıf yanı hızdır: saf Python ile yazılmış yoğun bir hesap, C ile yazılmış olandan çok daha yavaştır. Bu tür işlerde hesabın ağır kısmı, C gibi dillerle yazılmış kütüphanelere bırakılır. Bölüm 13'te anlatılan NumPy bunlardan biridir.</p>
 '''),
 ('Çalışma ortamı', '''
 <h3>Kurulum</h3>
-<p>Python 3, python.org adresinden ücretsiz indirilir. Windows'ta önerilen yol, aynı adresteki <strong>Python install manager</strong> adlı kurulum aracıdır; bu araç Python'u kurar ve <code>python</code> komutunu tanıtır. Daha eski sürümlerin kurulum dosyası kullanılıyorsa Python'u <strong>PATH</strong>'e ekleyen seçenek işaretlenmelidir. İşaretlenmezse komut satırı <code>python</code> komutunu bulamayabilir. Kurulumun başarılı olup olmadığı komut satırında sürüm sorularak anlaşılır:</p>
+<p>Python 3, python.org adresinden ücretsiz indirilir. Windows'ta önerilen yol, aynı adresteki <strong>Python install manager</strong> adlı kurulum aracıdır; bu araç Python'u kurar ve <code>python</code> komutunu tanıtır. Daha eski sürümlerin kurulum dosyası kullanılıyorsa Python'u <strong>PATH</strong>'e, yani sistemin komutları aradığı klasörlerin listesine ekleyen seçenek işaretlenmelidir. İşaretlenmezse <code>python</code> komutu bulunamayabilir.</p>
+<p><strong>Komut satırı</strong>, komutların yazılarak verildiği penceredir. Windows'ta da macOS'ta da <strong>Terminal</strong> uygulamasıyla açılır. Kurulumun başarılı olup olmadığı burada sürüm sorularak anlaşılır:</p>
 <pre class="nt-code"><code>python --version</code></pre>
 <p>macOS ve Linux'ta komutun adı çoğunlukla <code>python3</code>'tür. Programlar düz metin olarak yazıldığı için herhangi bir metin düzenleyici yeterlidir. IDLE Python ile birlikte gelir. VS Code ve PyCharm ise kod yazmayı kolaylaştıran daha geniş ortamlardır. Örnekleri denemek için kurulum zorunlu değildir; notların web sayfasında bütün programlar tarayıcıda çalışır.</p>
 <h3>Etkileşimli kabuk</h3>
@@ -268,10 +270,11 @@ print(alan)
 sayi = 12
 sayi / 5
 [[/repl]]
-<p>Üçüncü satır bir sonuç göstermez, çünkü atama işleminin yazılacak bir değeri yoktur. Kabuk, bir komutun ne yaptığını hızla denemek için elverişlidir. Yazılanlar kaydedilmez; kabuk <code>exit()</code> ile kapatılır.</p>
+<p>İkinci komutta <code>*</code> metni iki kez yineler; kabuk metinleri tırnaklarıyla gösterir. Üçüncü komut bir sonuç göstermez, çünkü atama işleminin yazılacak bir değeri yoktur. Kabuk, bir komutun ne yaptığını hızla denemek için elverişlidir. Yazılanlar kaydedilmez; kabuk <code>exit()</code> ile kapatılır.</p>
 <h3>Program dosyası</h3>
-<p>Kalıcı programlar <code>.py</code> uzantılı bir dosyaya yazılır ve komut satırında dosyanın adı verilerek çalıştırılır:</p>
+<p>Kalıcı programlar <code>.py</code> uzantılı bir dosyaya yazılır ve komut satırında dosyanın adı verilerek çalıştırılır. Komut, dosyanın kaydedildiği klasörde verilmelidir:</p>
 <pre class="nt-code"><code>python bolme.py</code></pre>
+<p>IDLE kullanılıyorsa komut satırına gerek yoktur. <strong>File → New File</strong> ile boş bir dosya açılır, program yazılıp kaydedilir ve <kbd>F5</kbd> tuşuyla çalıştırılır.</p>
 <p>Dosyadan çalışan programda sonuçlar kendiliğinden yazılmaz. Ekranda görünmesi istenen her değer <code>print</code> ile yazılır:</p>
 [[py]]
 sayi = 12
@@ -280,7 +283,7 @@ print(sayi / 5)
 [[/py]]
 <p>İkinci satırdaki bölme yapılır, ama sonucu hiçbir yerde kullanılmadığı için kaybolur.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
-<p>Dosyaya <code>random.py</code> ya da <code>math.py</code> gibi hazır bir modülün adını vermek. Python daha sonra o modülü ararken programın kendi dosyasını bulabilir ve anlaşılması güç hatalar oluşur. Dosya adında boşluk ve Türkçe karakter kullanılmaması da kolaylık sağlar.</p></div>
+<p>Dosyaya <code>random.py</code> ya da <code>math.py</code> gibi hazır bir modülün adını vermek. <strong>Modül</strong>, adıyla çağrılıp kullanılan bir hazır kod birimidir (Bölüm 10). Python daha sonra o modülü ararken programın kendi dosyasını bulabilir ve anlaşılması güç hatalar oluşur. Dosya adında boşluk ve Türkçe karakter kullanılmaması da kolaylık sağlar.</p></div>
 '''),
 ('İlk program', '''
 <h3>print ile ekrana yazma</h3>
@@ -329,7 +332,7 @@ print("Alan:", alan)
 [[/py]]
 <p><code>alan = uzun * kisa</code> satırı bir formül tanımlamaz; o anda çarpma yapılır ve sonuç saklanır. <code>uzun</code> daha sonra değişse de <code>alan</code> kendiliğinden yeniden hesaplanmaz. Güncel alan gerekiyorsa çarpma satırı yeniden çalıştırılmalıdır. Değişkenler Bölüm 2'de ayrıntılı olarak ele alınır.</p>
 <h3>Yorum satırları</h3>
-<p><code>#</code> işaretinden satır sonuna kadar olan kısım <strong>yorumdur</strong> ve çalıştırılmaz. Yorumlar programı okuyan kişi içindir.</p>
+<p><code>#</code> işaretinden satır sonuna kadar olan kısım <strong>yorumdur</strong> ve çalıştırılmaz. Yorumlar programı okuyan kişi içindir. Aşağıdaki programda <code>//</code> bölümün tam kısmını, <code>%</code> ise bölmeden kalanı verir: 135 = 2 × 60 + 15.</p>
 [[py]]
 # Dakikayı saat ve dakikaya çevirir
 toplam = 135
@@ -359,7 +362,7 @@ b = input("İkinci sayı: ")
 print(a + b)
 print(int(a) + int(b))
 [[/py]]
-<p><code>int()</code> bir metni tam sayıya, <code>float()</code> ondalıklı sayıya çevirir. Çevirme işlemi çoğunlukla okuma satırında yapılır: <code>adet = int(input("Adet: "))</code>. Burada önce içteki <code>input</code> çalışır, onun verdiği metni <code>int</code> alır.</p>
+<p><code>int()</code> bir metni tam sayıya, <code>float()</code> ondalıklı sayıya çevirir. Metin, tam sayı ve ondalıklı sayı değerlerin ayrı <strong>tipleridir</strong>; tipler Bölüm 2'nin konusudur. Çevirme işlemi çoğunlukla okuma satırında yapılır: <code>adet = int(input("Adet: "))</code>. Burada önce içteki <code>input</code> çalışır, onun verdiği metni <code>int</code> alır.</p>
 <div class="nt-box nt-box--ornek"><span class="nt-box__title">Örnek 1.1: Market fişi</span>
 <p>Ürünün adını, adedini ve birim fiyatını alan, toplam tutarı yazan program:</p>
 [[py girdi="Defter|3|45.5"]]
@@ -391,7 +394,7 @@ sayi = 8
 print("Karesi:", sayi * sayi)
 print("Küpü:", sayı ** 3)
 [[/py]]
-<p>Bu tür iletiler son satırdan okunmaya başlanır. Son satır hatanın türünü ve açıklamasını, üstündeki satırlar yerini verir. Burada tanımlı olan ad <code>sayi</code>, kullanılan ad ise noktasız ı ile yazılmış <code>sayı</code>'dır; Python bunları iki ayrı ad sayar.</p>
+<p>Son satırdaki <code>**</code> üs alma işaretidir, <code>sayi ** 3</code> sayının küpünü verir. Bu tür iletiler son satırdan okunmaya başlanır. Son satır hatanın türünü ve açıklamasını, üstündeki satırlar yerini verir. Burada tanımlı olan ad <code>sayi</code>, kullanılan ad ise noktasız ı ile yazılmış <code>sayı</code>'dır; Python bunları iki ayrı ad sayar. <code>Did you mean</code> ile başlayan kısım Python'un önerisidir: "Bunu mu demek istediniz?"</p>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Tablo 1.1: İlk haftalarda sık görülen hata türleri.</caption>
 <thead><tr><th scope="col">Hata</th><th scope="col">Anlamı</th><th scope="col">Örnek</th></tr></thead><tbody>
 <tr><th scope="row"><code>SyntaxError</code></th><td>Dilin yazım kurallarına uyulmamış</td><td><code>print("Merhaba"</code></td></tr>
@@ -467,8 +470,8 @@ dict(tur='mc', konu=H, ad='Hata Türü', soru='<p class="dsq-q"><code>int("on ik
      neden='<code>int</code> dizgi alabilir, yani tip uygundur; ancak bu metin rakamlarla yazılmış bir sayı değildir. Tipi doğru, değeri uygun olmayan durumda <code>ValueError</code> oluşur.'),
 dict(tur='kod', konu=H, ad='Eksik Tırnak', soru='<p class="dsq-q">Son satır neden hata verir? İletide geçen ad nereden gelmektedir?</p>[[py hata]]\nsehir = "Rize"\nprint("Şehir:", sehir)\nprint(Yağmurlu)\n[[/py]]',
      cevap='<p><code>Yağmurlu</code> tırnak içinde olmadığı için dizgi değil, değişken adı sayılır. Bu adla bir değer tanımlanmadığından <code>NameError</code> oluşur. Doğrusu <code>print("Yağmurlu")</code> yazmaktır. İkinci satırdaki <code>sehir</code> ise tanımlı bir addır, tırnaksız yazılması gerekir.</p>'),
-dict(tur='kod', konu=H, ad='Hata İletisini Okumak', soru='<p class="dsq-q">Aşağıdaki program neden hata verir? Hata oluşmadan önce ekrana ne yazılır?</p>[[py hata]]\nad = "Deniz"\nprint("Merhaba", ad)\nprint("Yaş: " + 20)\n[[/py]]',
-     cevap='<p>Önce <code>Merhaba Deniz</code> yazılır. Üçüncü satırda dizgi ile tam sayı <code>+</code> ile birleştirilemediği için <code>TypeError</code> oluşur. <code>print("Yaş:", 20)</code> yazılması yeterlidir.</p>'),
+dict(tur='kod', konu=H, ad='Hata İletisini Okumak', soru='<p class="dsq-q">Aşağıdaki program neden hata verir? Hatadan önce hangi satırlar çalışmıştır, bu nereden anlaşılır?</p>[[py hata]]\nad = "Deniz"\nprint("Merhaba", ad)\nprint("Yaş: " + 20)\n[[/py]]',
+     cevap='<p>İlk iki satır çalışmıştır; <code>Merhaba Deniz</code> çıktısı bunu gösterir. Üçüncü satırda dizgi ile tam sayı <code>+</code> ile birleştirilemediği için <code>TypeError</code> oluşur. İletide dizgi <code>str</code>, tam sayı <code>int</code> adıyla geçer. <code>print("Yaş:", 20)</code> yazılması yeterlidir.</p>'),
 dict(tur='klasik', konu=H, ad='Mantık Hatası', yan=True, soru='<p class="dsq-q">Program 150 dakikayı saat ve dakika olarak yazmalıdır. Çalışır, ama sonuç yanlıştır. Hata nerededir?</p>[[py]]\ntoplam = 150\nsaat = toplam // 60\ndakika = toplam - 60\nprint(saat, "saat", dakika, "dakika")\n[[/py]]',
      cevap='<p>Kalan dakika için 60 yalnız bir kez çıkarılmıştır. Doğrusu, tam saatlerin tamamını çıkarmaktır:</p><pre>dakika = toplam % 60</pre><p>150 = 2 × 60 + 30 olduğu için sonuç 2 saat 30 dakikadır. Python ileti vermez, çünkü kod kurallara uygundur.</p>'),
 ]

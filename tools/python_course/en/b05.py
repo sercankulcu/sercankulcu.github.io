@@ -243,7 +243,7 @@ print(min(30, 47, 60, key=lambda guess: abs(guess - 42)))
 [[/py]]
 <ul style="margin-top:12px">
   <li><code>guess: int</code> says which type the parameter should have, and <code>-&gt; int</code> does the same for the result. Python does not check these <strong>type hints</strong>.</li>
-  <li>Without parentheses, <code>distance</code> is the function itself, and you can pass it to another function. Here <code>min</code> picks the number with the smallest distance.</li>
+  <li>Without parentheses, <code>distance</code> is the function itself, and you can pass it to another function. <code>min</code> finds the smallest value. Given a <code>key</code>, it compares the results of that function, so here it picks the number closest to 42.</li>
   <li><code>lambda parameter: expression</code> makes a short function without a name. It returns the value of the expression.</li>
 </ul>'''),
 ('Splitting a problem', 'Debugging: Reading a Traceback', '', '''
@@ -354,7 +354,7 @@ order(3, 2)
 order(1 + 1, 4 // 2)
 [[/py]]
 <p>Two pizzas and three drinks cost less than three pizzas and two drinks, so the order of the arguments clearly matters. The last call shows that an argument may be a calculation. Python finishes the calculation first and passes on the answers, here 2 and 2.</p>
-<p>What if you forget one? The body does not run at all, and the message tells you which value is missing:</p>
+<p>What if you forget one? The body does not run at all, and the message tells you which value is missing. A <em>positional argument</em> is one that is matched by its position, as all of ours have been so far:</p>
 [[py hata]]
 def order(pizzas, drinks):
     print(pizzas * 9 + drinks * 2)
@@ -551,7 +551,7 @@ def show(f):
 show(double)
 show(float)
 [[/py]]
-<p>Inside <code>show</code>, the name <code>f</code> refers to whatever function you passed in. Some built-in functions work in the same way. Give <code>min</code> or <code>max</code> a function through the argument <code>key</code>, and it calls that function on every value and compares the results. Suppose that three people guess a number and the answer is 42. Who was closest?</p>
+<p>Inside <code>show</code>, the name <code>f</code> refers to whatever function you passed in. Some built-in functions work in the same way. Normally <code>min</code> returns the smallest of the values you give it, and <code>max</code> the largest. Give either of them a function through the argument <code>key</code>, and it calls that function on every value and compares the results. Suppose that three people guess a number and the answer is 42. Who was closest?</p>
 [[py]]
 def distance(guess):
     return abs(guess - 42)
@@ -566,7 +566,7 @@ print(min(30, 47, 60, key=distance))
 print(min(30, 47, 60, key=lambda guess: abs(guess - 42)))
 print(max("ant", "crocodile", "horse", key=lambda word: len(word)))
 [[/py]]
-<p>We did not really need the second <code>lambda</code>, because <code>key=len</code> does the same job. A <code>lambda</code> can hold only a single expression. As soon as you need a second step, or want to use the function somewhere else, go back to <code>def</code> and give it a good name.</p>
+<p>The built-in function <code>len</code> counts the characters in a string, so the second line finds the longest word. You will meet <code>len</code> again in Chapter 6. We did not really need that <code>lambda</code>, because <code>key=len</code> does the same job. A <code>lambda</code> can hold only a single expression. As soon as you need a second step, or want to use the function somewhere else, go back to <code>def</code> and give it a good name.</p>
 '''),
 ('Documenting and testing', '''
 <h3>Docstrings</h3>
@@ -583,6 +583,7 @@ def is_leap(year):
 print(is_leap.__doc__)
 print(is_leap(2028), is_leap(2100))
 [[/py]]
+<p>To get the docstring, write the name of the function, a dot and <code>__doc__</code>, with two underscores on each side. Python reserves names of this form for its own use. You can also call <code>help(is_leap)</code> to read the same text.</p>
 <h3>Testing with assert</h3>
 <p>How do you know that the function is right? Try it on values whose answers you know. With <code>assert</code> you can keep these checks in the program. If the condition is true, nothing happens. If it is false, the program stops with an <code>AssertionError</code>.</p>
 [[py]]
@@ -643,7 +644,7 @@ print(count_divisors(6))
 5
 (Pdb) c
 3</code></pre>
-<p>You type what comes after <code>(Pdb)</code>. The command <code>p</code> prints the value of an expression, <code>n</code> runs the next line and stops again, <code>c</code> continues, and <code>q</code> quits. Most code editors offer the same thing with the mouse: click beside a line number to set a breakpoint, and the variables appear in a panel.</p>
+<p>You type what comes after <code>(Pdb)</code>. The command <code>p</code> prints the value of an expression, <code>n</code> runs the next line and stops again, <code>c</code> continues, and <code>q</code> quits. Versions before Python 3.13 stop one line later, so there the first two lines show line 7 and <code>return count</code>. Most code editors offer the same thing with the mouse: click beside a line number to set a breakpoint, and the variables appear in a panel.</p>
 <p>Whichever tool you choose, work in the same order. Find the smallest example that goes wrong. Work out by hand what each value should be, and compare. Start looking at the first value that differs. Chapter 9 shows how a program can deal with errors by itself.</p>
 '''),
 ('Splitting a problem into functions', '''
@@ -718,6 +719,8 @@ DENE = [
  '[[py]]\ndef smallest(a, b, c):\n    result = a\n    if b < result:\n        result = b\n    if c < result:\n        result = c\n    return result\n\nprint(smallest(4, 9, 7), smallest(5, -8, -3))\n[[/py]]<p>Start by assuming that the first number is the smallest, then let the other two correct you.</p>'),
 ('<p>Why does this program print <code>None</code>, and what is missing?</p>[[py]]\ndef add(a, b):\n    total = a + b\n\nprint(add(3, 4))\n[[/py]]',
  '<p>The function adds the numbers but never returns the total. Put <code>return total</code> at the end of the body.</p>'),
+('<p>Write a function that takes two numbers and returns both of them, the larger one first. How do you give each result its own name?</p>',
+ '[[py]]\ndef larger_first(a, b):\n    if a >= b:\n        return a, b\n    return b, a\n\nhigh, low = larger_first(3, 8)\nprint("High:", high)\nprint("Low:", low)\n[[/py]]<p>Separate the values with a comma after <code>return</code>, and write two names on the left of the call. The first value goes to <code>high</code> and the second to <code>low</code>.</p>'),
 ('<p>Write a function that takes a price and a discount in percent and returns the reduced price. If no discount is given, it should take off 20%.</p>',
  '[[py]]\ndef sale_price(price, discount=20):\n    """Return the price after the discount."""\n    return price * (100 - discount) / 100\n\nprint(sale_price(80))\nprint(sale_price(80, discount=50))\n[[/py]]'),
 ('<p>Inside a function, <code>print(total)</code> works with a global <code>total</code>, but <code>total = total + x</code> does not. Why?</p>',

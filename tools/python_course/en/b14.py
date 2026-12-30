@@ -158,7 +158,7 @@ print(len(s.dropna()))
   <li>Start the vertical axis of a bar chart at 0. If you do not, small differences look huge.</li>
 </ul>'''),
 ('Charts', 'A Line Chart', '', '''
-[[py yan grafik="Two lines from January to June; Oslo is colder than Bergen in winter and a little warmer in June."]]
+[[py yan grafik="Two lines from January to June; Oslo is colder than Bergen in winter and a little warmer in May and June."]]
 import matplotlib.pyplot as plt
 
 month = ["Jan", "Feb", "Mar",
@@ -178,7 +178,7 @@ plt.show()
 [[/py]]
 <ul style="margin-top:12px">
   <li><code>fig</code> is the whole picture; <code>ax</code> is the area you draw on.</li>
-  <li>The <code>label</code> of each line appears in the box that <code>legend</code> adds.</li>
+  <li>The <code>label</code> of each line appears in the box that <code>legend</code> adds. <code>marker</code> sets the symbol for the points.</li>
 </ul>'''),
 ('Charts', 'A Scatter Chart', '', '''
 [[py yan grafik="Marks rise as the hours of study increase; the points form a wide band that goes up to the right."]]
@@ -200,10 +200,10 @@ print(round(r[0, 1], 2))
 [[/py]]
 <ul style="margin-top:12px">
   <li>Each point is one student. The data were made with random numbers.</li>
-  <li>The correlation, between −1 and 1, measures how well a straight line fits. It says nothing about causes.</li>
+  <li>The correlation <code>r[0, 1]</code>, between −1 and 1, measures how well a straight line fits. It says nothing about causes.</li>
 </ul>'''),
 ('Charts', 'A Histogram, Saved to a File', '', '''
-[[py yan grafik="Heights of 500 people; a bell-shaped spread with the tallest bars around 170 cm."]]
+[[py yan grafik="Heights of 500 people; a bell-shaped spread with the tallest bars at about 170 and 175 cm."]]
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -243,6 +243,7 @@ plt.show()
 [[/py]]
 <ul style="margin-top:8px">
   <li>Nothing is missing in the rain column, so this time no row has to go.</li>
+  <li><code>t.index</code> holds the city names and <code>t.values</code> the totals.</li>
 </ul>'''),
 ('Summary', 'Summary', '', '''
 <ul>
@@ -289,7 +290,7 @@ df = pd.read_csv("weather.csv")
 print(df.head(3))
 print(df.dtypes)
 [[/py]]
-<p>Nobody measured the temperature in Bergen on Wednesday, and the empty field has become <code>NaN</code>, short for "not a number". Since <code>NaN</code> is a kind of decimal, the whole column is now <code>float64</code>. That is why you see 8.0 where the file says 8.</p>
+<p>Three double quotation marks start and end a string that runs over several lines; here it holds the whole file. Nobody measured the temperature in Bergen on Wednesday, and the empty field has become <code>NaN</code>, short for "not a number". Since <code>NaN</code> is a kind of decimal, the whole column is now <code>float64</code>. That is why you see 8.0 where the file says 8.</p>
 <p>Columns of text have the type <code>object</code>, or <code>str</code> from pandas 3 onwards. If you see one of these where you expected numbers, something in that column could not be read as a number. Files from countries that use a decimal comma are a common example. They often have semicolons between the fields, and you can read them with <code>pd.read_csv(name, sep=";", decimal=",")</code>.</p>
 <h3>A first look</h3>
 <p>Before you calculate anything, get to know the table. Table 14.1 lists the commands to start with.</p>
@@ -302,6 +303,7 @@ print(df.dtypes)
 <tr><th scope="row"><code>df.describe()</code></th><td>A summary of the number columns</td></tr>
 <tr><th scope="row"><code>df["city"].unique()</code></th><td>The different values in a column</td></tr>
 </tbody></table></div>
+<p>How does <code>df.isna().sum()</code> work? <code>isna</code> puts <code>True</code> or <code>False</code> in every cell, and <code>sum</code> then counts the <code>True</code> values in each column, as it did with masks.</p>
 <p>These checks take a few seconds and can save you hours. Perhaps <code>describe</code> shows that the oldest customer is 340. Perhaps <code>unique</code> lists both "York" and "york". It is much better to learn this now than after you have drawn your conclusions.</p>
 <p>One detail may puzzle you. The standard deviation (<code>std</code>) in <code>describe</code> is slightly larger than the one NumPy gives for the same numbers. pandas divides the sum of squares by n − 1, while NumPy divides by n unless you tell it otherwise.</p>
 '''),
@@ -326,6 +328,7 @@ print(df[(df["city"] == "York") & (df["item"] == "tea")])
 print(df.iloc[0, 2])
 print(df.sort_values("price", ascending=False).head(2))
 [[/py]]
+<p>We chose a single column in the first call, so the result is a Series. Its index is on the left and its values are on the right. The last line of the printout gives the name of the column and its type.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
 <p>Trying to change a filtered table, as in <code>df[df["count"] &gt; 20]["price"] = 0</code>. The first pair of brackets makes a new, temporary table. Your change goes into that one and is lost. Do it in a single step: <code>df.loc[df["count"] &gt; 20, "price"] = 0</code>.</p></div>
 '''),
@@ -336,7 +339,7 @@ print(df.sort_values("price", ascending=False).head(2))
 [[py]]
 ''' + TABLE + '''print(df.groupby("city")["count"].sum())
 [[/py]]
-<p>The result is a Series, and the cities have become its index. You did the same job in Chapter 8 with a dictionary, adding to the value of a key on every pass through a loop.</p>
+<p>The result is a Series, and the cities have become its index, in alphabetical order. You did the same job in Chapter 8 with a dictionary, adding to the value of a key on every pass through a loop.</p>
 <p>When you want more than one summary, use <code>agg</code>. The name on the left of each equals sign will be the new column. On the right, a tuple says which column to use and what to do with it.</p>
 [[py]]
 ''' + TABLE + '''summary = df.groupby("item").agg(
@@ -385,7 +388,7 @@ print("Values left     :", len(s.dropna()))
 ('Charts with Matplotlib', '''
 <h3>A line chart</h3>
 <p>A call to <code>plt.subplots()</code> gives you two things. The first, <code>fig</code>, is the whole picture. The second, <code>ax</code>, is the drawing area with its axes, and nearly everything you do goes through it. The temperatures below are invented for the example.</p>
-[[py grafik="Two lines from January to June; Oslo is colder than Bergen in winter and a little warmer in June."]]
+[[py grafik="Two lines from January to June; Oslo is colder than Bergen in winter and a little warmer in May and June."]]
 import matplotlib.pyplot as plt
 
 month = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
@@ -400,6 +403,7 @@ ax.set_title("Average temperature by month (made-up data)")
 ax.legend()
 plt.show()
 [[/py]]
+<p>Each call to <code>plot</code> adds one line. The first list goes along the horizontal axis and the second gives the heights. <code>marker</code> chooses the symbol for the points, <code>"o"</code> for a circle and <code>"s"</code> for a square. The names you give as <code>label</code> appear in the box that <code>legend</code> draws.</p>
 <p>On your own computer <code>plt.show()</code> opens the chart in a window. If you want a file, write <code>fig.savefig("temperature.png")</code> before that line.</p>
 <h3>Choosing a chart</h3>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Table 14.2: Let the question choose the chart.</caption>
@@ -427,10 +431,11 @@ ax.set_title("Study time and marks (made-up data)")
 plt.show()
 print("Correlation:", round(np.corrcoef(hours, mark)[0, 1], 2))
 [[/py]]
-<p>Each point is one student, and the data come from a random generator. The correlation is a number between −1 and 1 that tells you how closely the points follow a straight line. Even a high value does not show that one thing causes the other. Both may depend on something you have not measured.</p>
+<p>Each point is one student, and the data come from a random generator. <code>uniform(0, 10, 60)</code> gives 60 numbers between 0 and 10, and the values from <code>normal</code> push the points a little above or below a straight line.</p>
+<p>The <strong>correlation</strong> is a number between −1 and 1 that tells you how closely the points follow a straight line. It is positive if the two quantities rise together, negative if one falls while the other rises, and near 0 if there is no straight-line relationship. <code>np.corrcoef</code> returns a table with two rows and two columns, and the number we want is at <code>[0, 1]</code>. Even a high value does not show that one thing causes the other. Both may depend on something you have not measured.</p>
 <h3>A histogram</h3>
 <p>How are the values of one quantity spread out? Are most of them close together, and are there a few far away? A histogram cuts the range into intervals of equal width, called bins, and counts the values in each. The 500 heights below come from a random generator:</p>
-[[py grafik="Heights of 500 people; a bell-shaped spread with the tallest bars around 170 cm."]]
+[[py grafik="Heights of 500 people; a bell-shaped spread with the tallest bars at about 170 and 175 cm."]]
 import matplotlib.pyplot as plt
 import numpy as np
 
@@ -461,7 +466,7 @@ print(df.isna().sum())
 <p>There are six rows, and one temperature is missing. The rain column is complete. If we dropped the whole row, we would also lose the 6.1 mm that fell in Bergen that day. So we keep the row and let the average use the two temperatures we have.</p></div>
 <div class="nt-box nt-box--ornek"><span class="nt-box__title">Example 14.2: Summarise and draw</span>
 [[py grafik="Total rain by city: Bergen 38.6 mm, Oslo 2.4 mm."]]
-''' + CSV + '''
+''' + CSV.replace('import pandas as pd', 'import matplotlib.pyplot as plt\nimport pandas as pd') + '''
 df = pd.read_csv("weather.csv")
 summary = df.groupby("city").agg(
     readings=("temp", "count"),
@@ -471,14 +476,13 @@ summary = df.groupby("city").agg(
 summary = summary.sort_values("rain", ascending=False)
 print(summary.round(1))
 
-import matplotlib.pyplot as plt
 fig, ax = plt.subplots()
 ax.bar(summary.index, summary["rain"])
 ax.set_ylabel("Rain in three days (mm)")
 ax.set_title("Rain by city")
 plt.show()
 [[/py]]
-<p><code>count</code> includes only the values that are present, so the <code>readings</code> column warns the reader that the figure for Bergen rests on two measurements. How much can we conclude? Only something about these three days. Three days cannot tell you what the climate of a city is like.</p></div>
+<p>After grouping, the city names are in the index, so <code>summary.index</code> gives the names for the bars. <code>count</code> includes only the values that are present, so the <code>readings</code> column warns the reader that the figure for Bergen rests on two measurements. How much can we conclude? Only something about these three days. Three days cannot tell you what the climate of a city is like.</p></div>
 '''),
 ('Summary', '''
 <ul>
@@ -547,4 +551,6 @@ dict(tur='klasik', konu=C, ad='A Misleading Chart', yan=True, soru='<p class="ds
      cevap='<p>The axis starts at 95, so B looks three times as tall as A. The real difference is about 2 per cent.</p><p>Use <code>set_ylim(0, 100)</code>, name the axis and add a title.</p>'),
 dict(tur='klasik', konu=C, ad='Ice Cream and Drowning', soru='<p class="dsq-q">In a seaside town, ice cream sales and drowning accidents are strongly correlated. Should the town ban ice cream?</p>',
      cevap='<p>No. Hot weather explains both: people buy more ice cream, and more of them go swimming. Correlation tells you that two things move together. It does not tell you why.</p>'),
+dict(tur='klasik', konu=C, ad='Drinks on a Saturday', soru='<p class="dsq-q">On Saturday a café sold 75 coffees, 48 teas, 22 juices and 15 glasses of milk. Write a program that draws these numbers as a bar chart and saves it as <code>drinks.png</code>.</p>',
+     cevap='[[py yan grafik="Four bars: 75 coffees, 48 teas, 22 juices and 15 glasses of milk."]]\nimport matplotlib.pyplot as plt\n\ndrink = ["Coffee", "Tea",\n         "Juice", "Milk"]\nsold = [75, 48, 22, 15]\n\nfig, ax = plt.subplots()\nax.bar(drink, sold)\nax.set_ylabel("Number sold")\nax.set_title("Drinks sold on Saturday")\nfig.savefig("drinks.png")\nplt.show()\n[[/py]]'),
 ]

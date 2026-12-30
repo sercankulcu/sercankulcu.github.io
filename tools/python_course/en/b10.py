@@ -41,7 +41,7 @@ print(choice(["heads", "tails"]))
 <ul style="margin-top:12px">
   <li><code>import math</code>: you write <code>math.</code> in front of each name, so a reader can see where it comes from.</li>
   <li><code>import ... as</code>: the module gets a shorter name.</li>
-  <li><code>from ... import</code>: you take only the names you want and use them without a prefix.</li>
+  <li><code>from ... import</code>: you take only the names you want and use them without a prefix. We come to these two on the slide about <code>random</code>.</li>
   <li><code>from math import *</code> takes everything. Avoid it, because it can silently replace names of your own.</li>
 </ul>'''),
 ('Your own modules', 'A Program in Two Files', '', '''
@@ -104,7 +104,7 @@ print(math.isclose(1.1 + 2.2, 3.3))
   <li><code>floor</code> goes down and <code>ceil</code> goes up. <code>int</code> just cuts off the decimals.</li>
   <li>Angles are in <strong>radians</strong>, so convert degrees with <code>radians</code> first.</li>
   <li><code>isclose</code> compares two floats and forgives a tiny difference.</li>
-  <li><code>hypot(5, 12)</code> is the longest side of a right triangle with sides 5 and 12.</li>
+  <li><code>hypot(5, 12)</code> is the longest side of a right triangle with sides 5 and 12, <code>factorial(6)</code> is 6!, and <code>gcd</code> is the greatest common divisor.</li>
 </ul>'''),
 ('math and random', 'The random Module', '', '''
 [[py]]
@@ -134,9 +134,10 @@ print(date.fromisoformat("2027-02-14") == trip)
 [[/py]]
 <ul style="margin-top:12px">
   <li>A <code>date</code> has a year, a month and a day. A <code>datetime</code> also has a time.</li>
-  <li>Subtract two dates and you get a <code>timedelta</code>. You can also add one to a date.</li>
+  <li>Subtract two dates and you get a <code>timedelta</code>, a length of time. You can also add one to a date.</li>
+  <li><code>%d</code> is the day, <code>%B</code> the name of the month and <code>%Y</code> the year. <code>fromisoformat</code> reads a date written as year-month-day.</li>
   <li><code>weekday()</code> counts from 0 for Monday to 6 for Sunday.</li>
-  <li><code>date.today()</code> gives the current date. We use a fixed one here so that the output stays the same.</li>
+  <li><code>date.today()</code> gives the current date. We use a fixed one here.</li>
 </ul>'''),
 ('datetime', 'The First Monday of the Year', 'Step by step', '''
 [[iz]]
@@ -193,6 +194,7 @@ print((diary / "friday.txt").exists())
 [[/py]]
 <ul style="margin-top:12px">
   <li>A <code>Path</code> stands for a file or a folder. The <code>/</code> joins its parts.</li>
+  <li><code>name</code> is the file name, <code>stem</code> the name without its ending, and <code>suffix</code> the ending.</li>
   <li><code>glob("*.txt")</code> finds the files whose names match the pattern.</li>
   <li><code>write_text</code> and <code>read_text</code> open the file, do the job and close it.</li>
 </ul>'''),
@@ -204,7 +206,7 @@ print((diary / "friday.txt").exists())
     <tr><td><code>statistics</code></td><td>Mean, median, deviation</td><td><code>median([3, 9, 4])</code></td></tr>
     <tr><td><code>secrets</code></td><td>Passwords, secret codes</td><td><code>token_hex(8)</code></td></tr>
     <tr><td><code>time</code></td><td>Measuring time, waiting</td><td><code>perf_counter()</code></td></tr>
-    <tr><td><code>re</code></td><td>Finding patterns in text</td><td><code>findall(r"\\d+", text)</code></td></tr>
+    <tr><td><code>re</code></td><td>Finding patterns in text (here, numbers)</td><td><code>findall("[0-9]+", text)</code></td></tr>
     <tr><td><code>sqlite3</code></td><td>A database in a single file</td><td><code>connect("shop.db")</code></td></tr>
   </tbody>
 </table>
@@ -285,7 +287,7 @@ NOT = [
 ('Modules and import', '''
 <h3>What is a module?</h3>
 <div class="nt-box nt-box--tanim"><span class="nt-box__title">Definition 10.1</span>
-<p>A <strong>module</strong> is a Python file whose functions, values and classes can be used in other programs. A <strong>package</strong> is a folder that groups several modules under one name. What you install with <code>pip</code> is called a package too.</p></div>
+<p>A <strong>module</strong> is a Python file whose functions, values and classes (Chapter 11) can be used in other programs. A <strong>package</strong> is a folder that groups several modules under one name. What you install with <code>pip</code> is called a package too.</p></div>
 <p>Every <code>.py</code> file you write is a module, whether you think of it that way or not. Python itself brings about two hundred others with it, and together they are called the <strong>standard library</strong>. Hundreds of thousands more can be installed from the internet.</p>
 <p>You have to import a module before you can use it. This may look like extra work, but it has a purpose. Python loads only what your program needs, and the first lines of a file tell the reader which tools to expect.</p>
 <h3>Three ways to import</h3>
@@ -299,7 +301,7 @@ print(dt.date(2027, 5, 1))
 seed(4)
 print(choice(["heads", "tails"]))
 [[/py]]
-<p>With <code>import math</code> you write the name of the module, a dot, and the name you want. It is a little longer to type, but nobody has to wonder where <code>sqrt</code> comes from. The second line gives the module a shorter name. For some packages there is a custom that everybody follows, such as <code>np</code> for <code>numpy</code> and <code>pd</code> for <code>pandas</code>. The third line takes two names out of the module, and you can use them directly.</p>
+<p>With <code>import math</code> you write the name of the module, a dot, and the name you want. It is a little longer to type, but nobody has to wonder where <code>sqrt</code> comes from. <code>sqrt</code> is a function that gives the square root. <code>math.pi</code> is simply a number, so it has no parentheses. The second line gives the module a shorter name. For some packages there is a custom that everybody follows, such as <code>np</code> for <code>numpy</code> and <code>pd</code> for <code>pandas</code>, which you will meet in Chapters 13 and 14. The third line takes two names out of the module, and you can use them directly. What <code>seed</code> and <code>choice</code> do is explained below, in the part about <code>random</code>.</p>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Table 10.1: Ways to import.</caption>
 <thead><tr><th scope="col">You write</th><th scope="col">You use it like this</th><th scope="col">When</th></tr></thead><tbody>
 <tr><th scope="row"><code>import math</code></th><td><code>math.sqrt(9)</code></td><td>Most of the time</td></tr>
@@ -349,7 +351,7 @@ print(prices.VAT)
 <p>The names in a module live apart from the names in your program. If you have a variable <code>VAT</code> of your own, it has nothing to do with <code>prices.VAT</code>, and neither can overwrite the other by accident.</p>
 <h3>What happens during an import</h3>
 <p>Python finds the file, runs it from top to bottom, and keeps the names it has defined in a module object. Running a <code>def</code> only creates the function; the body waits until somebody calls it. If another part of the program imports the same module again, Python does not run the file a second time. It hands out the module it already has.</p>
-<p>Where does Python search? In the folders on the list <code>sys.path</code>, one after another. The folder of the program you started comes first, followed by the standard library and the installed packages. If the module is in none of them, you get this:</p>
+<p>Where does Python search? In the folders on a list called <code>sys.path</code>, which belongs to the module <code>sys</code>, one after another. The folder of the program you started comes first, followed by the standard library and the installed packages. If the module is in none of them, you get this:</p>
 [[py hata]]
 import pricess
 [[/py]]
@@ -375,7 +377,7 @@ print(distance.to_km(26))
 '''),
 ('math and random', '''
 <h3>math</h3>
-<p>The <code>math</code> module has the functions that you know from a scientific calculator, and a few more.</p>
+<p>The <code>math</code> module has the functions that you know from a scientific calculator, and a few more. In this example <code>hypot</code> finds the longest side of a right triangle from the two short ones, <code>factorial(6)</code> is 6!, and <code>gcd</code> is the greatest common divisor of two numbers.</p>
 [[py]]
 import math
 print(math.sqrt(10), math.hypot(5, 12))
@@ -384,7 +386,7 @@ print(math.factorial(6), math.gcd(24, 36))
 print(round(math.cos(math.radians(60)), 4))
 print(math.isclose(1.1 + 2.2, 3.3))
 [[/py]]
-<p>The second line of the output deserves a closer look. <code>floor</code> always goes down, so -1.2 becomes -2. <code>int</code> throws the decimals away, which for negative numbers means going up. The trigonometric functions expect radians. If you forget this and write <code>math.cos(60)</code>, you get a number, but not the one you want. Finally, <code>isclose</code> is the right way to compare floats. As you saw in Chapter 2, small rounding errors can make <code>==</code> say <code>False</code> when you would say “yes, of course”.</p>
+<p>The second line of the output deserves a closer look. <code>floor</code> always goes down, so -1.2 becomes -2. <code>int</code> throws the decimals away, which for negative numbers means going up. The trigonometric functions expect radians (180 degrees are π radians). If you forget this and write <code>math.cos(60)</code>, you get a number, but not the one you want. Finally, <code>isclose</code> is the right way to compare floats. As you saw in Chapter 2, small rounding errors can make <code>==</code> say <code>False</code> when you would say “yes, of course”.</p>
 <h3>random</h3>
 <p>Games need dice, and scientists need random samples. The numbers from the <code>random</code> module look random, but they come from a formula. That is why they are called <strong>pseudo-random</strong>. The formula starts from a number called the <strong>seed</strong>.</p>
 [[py]]
@@ -410,7 +412,7 @@ for attempt in range(2):
 <p>Writing <code>cards = random.shuffle(cards)</code>. The function changes the list in place and returns <code>None</code>, so you have just lost your cards. Call <code>random.shuffle(cards)</code> on its own line. If you want to keep the original order as well, <code>random.sample(cards, len(cards))</code> gives you a new, mixed list.</p></div>
 '''),
 ('Dates with datetime', '''
-<p>How many days are there between Christmas and Easter? Doing this by hand means remembering which months have 30 days and whether it is a leap year. The <code>datetime</code> module knows the rules of the calendar. It has three types that you will use a lot: <code>date</code> for a day, <code>datetime</code> for a day with a time, and <code>timedelta</code> for a length of time.</p>
+<p>How many days are there between Christmas and Easter? Doing this by hand means remembering which months have 30 days and whether it is a leap year. The <code>datetime</code> module knows the rules of the calendar. It has three types that you will use a lot: <code>date</code> for a day, <code>datetime</code> for a day with a time, and <code>timedelta</code> for a length of time. Yes, the module and one of its types have the same name. The line <code>from datetime import datetime</code> takes the type out of the module.</p>
 [[py]]
 from datetime import date, timedelta
 today = date(2026, 12, 29)
@@ -493,7 +495,7 @@ for path in sorted(diary.glob("*.txt")):
     print(path.name, path.stem, path.suffix)
 print((diary / "friday.txt").exists())
 [[/py]]
-<p>The <code>/</code> does not divide anything here. Between a path and a name it builds a longer path, and Python uses the separator that your system expects. <code>mkdir</code> creates the folder; without <code>exist_ok=True</code> it would raise an error on the second run, when the folder is already there. <code>glob</code> looks for names that fit a pattern, and the star stands for any characters. That is why <code>costs.csv</code> is missing from the output. The files come in no particular order, so we sort them.</p>
+<p>The <code>/</code> does not divide anything here. Between a path and a name it builds a longer path, and Python uses the separator that your system expects. <code>mkdir</code> creates the folder; without <code>exist_ok=True</code> it would raise an error on the second run, when the folder is already there. <code>glob</code> looks for names that fit a pattern, and the star stands for any characters. That is why <code>costs.csv</code> is missing from the output. For each file, <code>name</code> is the full name, <code>stem</code> is the name without the ending, and <code>suffix</code> is the ending. The files come in no particular order, so we sort them.</p>
 <p>For short files, <code>write_text</code> and <code>read_text</code> save you the <code>with</code> block. Like the mode <code>"w"</code>, <code>write_text</code> replaces whatever was in the file. The next program reads every text file in a folder and counts the words:</p>
 [[py]]
 from pathlib import Path
@@ -509,7 +511,7 @@ for path in sorted(folder.glob("*.txt")):
 [[/py]]
 <p>A <code>Path</code> also works with <code>open</code>, so everything you know from Chapter 9 still applies: <code>with open(folder / "ben.txt", encoding="utf-8") as file:</code>. A path without a folder in front of it is still looked up in the working folder. If a file seems to be missing, print <code>Path.cwd()</code> to see which folder that is.</p>
 <h3>A look at the rest</h3>
-<p>There is much more in the standard library. Remember the counting pattern from Chapter 8? <code>Counter</code> from the module <code>collections</code> does it in one step. And <code>statistics</code> has the mean, the median and similar functions ready for you.</p>
+<p>There is much more in the standard library. Remember the counting pattern from Chapter 8? <code>Counter</code> from the module <code>collections</code> does it in one step, and <code>most_common(2)</code> gives the two most frequent items with their counts. The module <code>statistics</code> has the mean, the median (the value in the middle when you put them in order) and similar functions ready for you.</p>
 [[py]]
 from collections import Counter
 from statistics import mean, median
@@ -526,6 +528,7 @@ print(mean(rents), median(rents))
 python -m pip list
 python -m pip install --upgrade pandas
 python -m pip uninstall pandas</code></pre>
+<p>In this order, the commands install a package, list everything that is installed, move a package to its newest version and remove it.</p>
 <p>Many instructions on the web say just <code>pip install pandas</code>. That usually works too. But if there is more than one Python on your computer, the longer form is safer, because it installs the package for exactly the Python that the command <code>python</code> starts. Now and then a package has one name on PyPI and another in your code: you install <code>pillow</code> and write <code>import PIL</code>.</p>
 <p>Keep in mind that anyone can publish on PyPI. There have been harmful packages with names that differ from a popular one by a single letter. Copy the name from the official documentation of the package if you are not sure.</p>
 <h3>One environment for each project</h3>
@@ -540,7 +543,7 @@ source .venv/bin/activate         # macOS and Linux
 python -m pip install pandas matplotlib
 python -m pip freeze &gt; requirements.txt
 deactivate</code></pre>
-<p>The first command creates the folder <code>.venv</code>. The second activates it, and you will see <code>(.venv)</code> at the start of the line. From then on <code>python</code> and <code>pip</code> use this environment, until you type <code>deactivate</code> or close the window. On some Windows computers PowerShell refuses to run the activation script. In that case open the Command Prompt instead and type <code>.venv\\Scripts\\activate.bat</code>. <code>pip freeze</code> lists the installed packages with their versions. If you save that list, another person can create an environment of their own and install the same packages with one command:</p>
+<p>The first command creates the folder <code>.venv</code>. The second activates it, and you will see <code>(.venv)</code> at the start of the line. From then on <code>python</code> and <code>pip</code> use this environment, until you type <code>deactivate</code> or close the window. On some Windows computers PowerShell refuses to run the activation script. In that case open the Command Prompt instead and type <code>.venv\\Scripts\\activate.bat</code>. <code>pip freeze</code> lists the installed packages with their versions, and <code>&gt; requirements.txt</code> sends the list to a file instead of the screen. With that file, another person can create an environment of their own and install the same packages with one command:</p>
 <pre class="nt-code"><code>python -m pip install -r requirements.txt</code></pre>
 <p>Share <code>requirements.txt</code>, but not the <code>.venv</code> folder. The folder is large, and it works only on the computer where it was made.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
@@ -595,7 +598,7 @@ DENE = [
 ('<p>After the line <code>from math import sqrt</code>, which of these works: <code>sqrt(16)</code> or <code>math.sqrt(16)</code>?</p>',
  '<p>Only <code>sqrt(16)</code>. This kind of import brings in the name <code>sqrt</code> but not the name <code>math</code>, so the second one is a <code>NameError</code>. If you want both, add <code>import math</code>.</p>'),
 ('<p>You toss a coin 1000 times. How would you find the longest run of heads?</p>',
- '[[py]]\nimport random\nrandom.seed(2)\nlongest = run = 0\nfor i in range(1000):\n    if random.choice("HT") == "H":\n        run += 1\n        longest = max(longest, run)\n    else:\n        run = 0\nprint(longest)\n[[/py]]<p><code>choice</code> also works with a string. The counter <code>run</code> goes back to 0 at every tail, and <code>longest</code> remembers the best run so far. Change the seed and see how the result varies. Runs of eight or more are quite normal, although most people would not expect them.</p>'),
+ '[[py]]\nimport random\nrandom.seed(2)\nlongest = 0\nrun = 0\nfor i in range(1000):\n    if random.choice("HT") == "H":\n        run += 1\n        longest = max(longest, run)\n    else:\n        run = 0\nprint(longest)\n[[/py]]<p><code>choice</code> also works with a string. The counter <code>run</code> goes back to 0 at every tail, and <code>longest</code> remembers the best run so far. Change the seed and see how the result varies. Runs of eight or more are quite normal, although most people would not expect them.</p>'),
 ('<p>How can you find out on which day of the week you were born? Take 9 November 1989 as an example.</p>',
  '[[py]]\nfrom datetime import date\nborn = date(1989, 11, 9)\nprint(f"{born:%A}")\nprint((date(2026, 12, 29) - born).days, "days ago")\n[[/py]]<p>The code <code>%A</code> gives the name of the day. The second line shows how many days had passed by 29 December 2026.</p>'),
 ('<p>You save <code>{1: "one", 2: "two"}</code> as JSON and load it again. Why does <code>back[1]</code> fail?</p>',

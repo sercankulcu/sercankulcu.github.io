@@ -79,7 +79,7 @@ print(bakiye)
 print(type(42), type("42"))
 print(type(2.0), type(True))
 [[/py]]
-<p style="margin-top:8px"><code>type</code> bir değerin tipini verir. Tırnak içindeki 42 metindir.</p>'''),
+<p style="margin-top:8px"><code>type</code> bir değerin tipini verir. Çıktıdaki <code>class</code> burada tip demektir. Tırnak içindeki 42 metindir.</p>'''),
 ('Temel tipler', 'Tam Sayılar ve Ondalıklı Sayılar', '', '''
 [[py]]
 print(2 ** 70)
@@ -111,7 +111,7 @@ print(nufus)
 [[py]]
 saniye = 7384
 saat = saniye // 3600
-dakika = saniye % 3600 // 60
+dakika = saniye % 3600 // 60   # önce %, sonra //
 kalan = saniye % 60
 print(saat, dakika, kalan)
 [[/py]]
@@ -162,12 +162,12 @@ print(kilo * 60)
 ('Ondalıklı sayılar', '0.1 + 0.2 Neden 0.3 Değildir?', '', '''
 [[py]]
 print(0.1 + 0.2)
-print(0.1 + 0.2 == 0.3)
-print(f"{0.1:.20f}")
+print(0.1 + 0.2 == 0.3)   # iki değer eşit mi?
+print(f"{0.1:.20f}")      # 20 ondalık basamak
 print(0.5 + 0.25)
 [[/py]]
 <ul style="margin-top:12px">
-  <li><code>float</code> değerleri ikilik tabanda ve sınırlı basamakla saklanır.</li>
+  <li><code>float</code> değerleri ikilik tabanda (yalnız 0 ve 1 ile) ve sınırlı basamakla saklanır.</li>
   <li>1/3 onluk tabanda nasıl sonsuza kadar sürüyorsa 0.1 de ikilik tabanda öyle sürer. Saklanan, en yakın değerdir.</li>
   <li>0.5 ve 0.25 ikinin kuvvetlerinin tersidir, tam olarak saklanır.</li>
   <li>Bu durum Python'a özgü değildir; aynı sayı biçimini kullanan dillerin çoğunda görülür.</li>
@@ -242,7 +242,7 @@ NOT = [
 <h3>Değere ad vermek</h3>
 <div class="nt-box nt-box--tanim"><span class="nt-box__title">Tanım 2.1</span>
 <p><strong>Değişken</strong>, bir değere verilen addır. Bir adı bir değere bağlama işlemine <strong>atama</strong> denir ve <code>=</code> işaretiyle yapılır.</p></div>
-<p>Atama deyiminin iki tarafı vardır. Önce sağ taraftaki ifade hesaplanır, ardından çıkan sonuç soldaki ada bağlanır:</p>
+<p>Atama satırının iki tarafı vardır. Önce sağ taraftaki işlem yapılır, ardından çıkan sonuç soldaki ada bağlanır:</p>
 [[py]]
 bilet = 18
 kisi = 4
@@ -259,7 +259,7 @@ print(bakiye)
 bakiye += 40
 print(bakiye)
 [[/py]]
-<p>İkinci satır matematikte çözümsüz bir denklem gibi görünür. Atama olarak okunduğunda anlamı açıktır: bakiyenin o anki değerinden 120 çıkarılır, sonuç yeniden <code>bakiye</code> adını alır. Bu kalıp çok sık kullanıldığı için kısa bir yazımı vardır. <code>bakiye += 40</code> satırı <code>bakiye = bakiye + 40</code> ile aynı işi yapar. Öteki aritmetik işleçlerin de <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code> gibi kısa biçimleri bulunur.</p>
+<p>İkinci satır matematikte çözümsüz bir denklem gibi görünür. Atama olarak okunduğunda anlamı açıktır: bakiyenin o anki değerinden 120 çıkarılır, sonuç yeniden <code>bakiye</code> adını alır. Bu kalıp çok sık kullanıldığı için kısa bir yazımı vardır. <code>bakiye += 40</code> satırı <code>bakiye = bakiye + 40</code> ile aynı işi yapar. <code>+</code> ve <code>*</code> gibi işlem işaretlerine <strong>işleç</strong> denir; öteki aritmetik işleçlerin de <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>//=</code> gibi kısa biçimleri bulunur.</p>
 <h3>İki değeri değiştirmek</h3>
 <p>İki değişkenin değerleri yer değiştirecekse yalnız iki atama yetmez. İlk atama, değerlerden birine ulaşan tek adı başka yere bağlar ve o değer kaybolur:</p>
 [[py]]
@@ -269,7 +269,7 @@ sol = sag
 sag = sol
 print(sol, sag)
 [[/py]]
-<p>Çözüm, ilk değeri geçici bir adla korumaktır. Python aynı işi tek satırda da yapabilir:</p>
+<p>Çözüm, ilk değeri geçici bir adla korumaktır: önce <code>gecici = sol</code>, sonra <code>sol = sag</code>, en son <code>sag = gecici</code> yazılır. Python aynı işi tek satırda da yapabilir:</p>
 [[py]]
 sol = "çay"
 sag = "su"
@@ -286,7 +286,7 @@ print(sol, sag)
 int = 12
 print(int("5"))
 [[/py]]
-<p>Python ilk satıra izin verir; hata, fonksiyon gerektiğinde ortaya çıkar. <code>input</code>, <code>sum</code>, <code>max</code> ve <code>str</code> adlarında da aynı sorun yaşanır.</p></div>
+<p>Python ilk satıra izin verir; hata, fonksiyon gerektiğinde ortaya çıkar. İletideki <code>not callable</code>, bir sayının fonksiyon gibi çağrılamayacağını söyler. <code>input</code>, <code>str</code> ve ileride kullanılacak <code>sum</code> ile <code>max</code> adlarında da aynı sorun yaşanır.</p></div>
 '''),
 ('Temel tipler', '''
 <p>Her değerin bir <strong>tipi</strong> vardır. Tip, değerin nasıl bir bilgi olduğunu ve onunla hangi işlemlerin yapılabileceğini belirler. Bir değerin tipi <code>type</code> fonksiyonuyla öğrenilir:</p>
@@ -359,6 +359,7 @@ dakika = saniye % 3600 // 60
 kalan = saniye % 60
 print(saat, dakika, kalan)
 [[/py]]
+<p>Dakika satırında önce <code>saniye % 3600</code> ile tam saatlerden artan saniyeler bulunur, sonra bunun içinde kaç tam dakika olduğu hesaplanır.</p>
 <p>Kalan işlemi başka işlerde de kullanılır. <code>n % 2</code> sonucunun 0 olması <code>n</code> sayısının çift olduğunu gösterir. Pozitif bir tam sayının son basamağı <code>n % 10</code> ile bulunur.</p>
 <p><code>//</code> ondalık kısmı silmez, aşağı yuvarlar. Pozitif sayılarda iki işlem aynı sonucu verir, negatif sayılarda vermez:</p>
 [[py]]
@@ -408,7 +409,7 @@ yanit = "3.5"    # input ile gelen metin
 kilo = int(yanit)
 print(kilo * 60)
 [[/py]]
-<p>Değer kesirli olabiliyorsa <code>float(yanit)</code> yazılır. <code>int(3.5)</code> çalıştığı hâlde <code>int("3.5")</code> hata verir; ilki bir sayıyı, ikincisi bir metni dönüştürür.</p></div>
+<p>İleti, metnin onluk tabanda (<code>base 10</code>) yazılmış bir tam sayı olmadığını söyler. Değer kesirli olabiliyorsa <code>float(yanit)</code> yazılır. <code>int(3.5)</code> çalıştığı hâlde <code>int("3.5")</code> hata verir; ilki bir sayıyı, ikincisi bir metni dönüştürür.</p></div>
 '''),
 ('Ondalıklı sayılarla çalışma', '''
 <h3>Yaklaşık değerler</h3>
@@ -417,7 +418,7 @@ print(kilo * 60)
 print(0.1 + 0.2)
 print(0.5 + 0.25)
 [[/py]]
-<p>Nedeni, <code>float</code> değerlerinin saklanma biçimidir. Bilgisayar bu sayıları ikilik tabanda ve sınırlı sayıda basamakla tutar. Onluk tabanda 1/3 sayısı 0.333... biçiminde bitmeden sürer; ikilik tabanda da 0.1 aynı durumdadır. Bu yüzden 0.1'in kendisi değil, ona en yakın ikilik sayı saklanır. Çok sayıda basamak istendiğinde fark görünür:</p>
+<p>Nedeni, <code>float</code> değerlerinin saklanma biçimidir. Bilgisayar bu sayıları ikilik tabanda, yani yalnız 0 ve 1 basamaklarıyla ve sınırlı uzunlukta tutar. Onluk tabanda 1/3 sayısı 0.333... biçiminde bitmeden sürer; ikilik tabanda da 0.1 aynı durumdadır. Bu yüzden 0.1'in kendisi değil, ona en yakın ikilik sayı saklanır. Çok sayıda basamak istendiğinde fark görünür. Aşağıdaki yazım sayıyı noktadan sonra 20 basamakla yazdırır; nasıl kurulduğu bir sonraki kesimde, f-dizgileriyle birlikte anlatılır:</p>
 [[py]]
 print(f"{0.1:.20f}")
 print(f"{0.5:.20f}")

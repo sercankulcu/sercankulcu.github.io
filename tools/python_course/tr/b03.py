@@ -245,8 +245,8 @@ match ay:
 <ul style="margin-top:12px">
   <li>Değer, <code>case</code> satırlarıyla yukarıdan aşağıya karşılaştırılır; ilk uyan blok çalışır.</li>
   <li><code>|</code> aynı bloğa giden seçenekleri ayırır.</li>
-  <li><code>_</code> her değere uyar ve en sona yazılır. C ve Java'daki <code>default</code> satırının karşılığıdır.</li>
-  <li>Blok bitince <code>match</code> deyiminden çıkılır, <code>break</code> gerekmez.</li>
+  <li><code>_</code> her değere uyar ve en sona yazılır; öteki satırlara uymayan değerleri karşılar.</li>
+  <li>Blok bitince <code>match</code> deyiminden çıkılır. Bu deyim Python 3.10 ve sonraki sürümlerde vardır.</li>
 </ul>'''),
 ('match', 'Koşullu case Satırı', '', '''
 [[py]]
@@ -361,7 +361,7 @@ else:
 [[/py]]
 <p><code>else</code> için ayrı bir koşul yazılmaz; <code>if</code> koşulunun sağlanmadığı bütün durumları kapsar. İki bloktan her zaman tam olarak biri çalışır.</p>
 <h3>Blok ve girinti</h3>
-<p>Aynı miktarda içeriden başlayan ardışık satırlar bir <strong>blok</strong> oluşturur. C ve Java gibi dillerde bloklar süslü ayraçla gösterilir, Python'da bu işi girinti görür. Geleneksel girinti dört boşluktur; düzenleyicilerin çoğu iki noktadan sonra Enter'a basıldığında bu boşluğu kendisi ekler.</p>
+<p>Aynı miktarda içeriden başlayan ardışık satırlar bir <strong>blok</strong> oluşturur. Birçok dilde bloklar süslü ayraçla gösterilir, Python'da bu işi girinti görür. Geleneksel girinti dört boşluktur; düzenleyicilerin çoğu iki noktadan sonra Enter'a basıldığında bu boşluğu kendisi ekler.</p>
 <p>Girintinin değişmesi programın anlamını değiştirir. Aşağıdaki programda ikinci <code>print</code> bloğun dışında kaldığı için stok yeterliyken de çalışır:</p>
 [[py]]
 stok = 12
@@ -370,6 +370,7 @@ if stok < 5:
 print("Sipariş verildi.")
 [[/py]]
 <p>Python bu durumda ileti vermez, çünkü iki yazım da geçerlidir. Satır, sipariş yalnız stok azaldığında verilecekse içeriden yazılmalıdır.</p>
+<p>Tek satırlık bir blok, iki noktanın ardından aynı satıra da yazılabilir: <code>if stok &lt; 5: print("Stok azaldı.")</code>. Bu derste bloklar genellikle alt satırda, girintili yazılır.</p>
 <p>Bir blok boş bırakılamaz. İçeriği daha sonra yazılacaksa hiçbir iş yapmayan <code>pass</code> deyimi yer tutar.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Sık yapılan hata</span>
 <p>Eşitliği tek <code>=</code> ile sormak. Bu işaret atama içindir ve koşulda kabul edilmez:</p>
@@ -378,7 +379,7 @@ kat = 3
 if kat = 3:
     print("Üçüncü kat")
 [[/py]]
-<p>İleti çoğu zaman düzeltmeyi de önerir: burada <code>==</code> gerekir. Koşulun sonundaki iki noktanın unutulması da aynı türden bir söz dizimi hatasıdır.</p></div>
+<p>İleti çoğu zaman düzeltmeyi de önerir: burada <code>==</code> gerekir. İletide geçen <code>:=</code> başka bir işleçtir ve bu derste kullanılmaz. Koşulun sonundaki iki noktanın unutulması da aynı türden bir söz dizimi hatasıdır.</p></div>
 '''),
 ('Çok seçenekli kararlar: elif', '''
 <p>Seçenek sayısı ikiyi aştığında <code>if</code> ile <code>else</code> arasına <code>elif</code> kısımları eklenir. Sözcük, <em>else if</em> yazımının kısaltmasıdır. Aşağıdaki program kargo ücretini paketin desisine, yani hacme göre hesaplanan büyüklüğüne bakarak bulur:</p>
@@ -428,7 +429,7 @@ print(yas < 25 and ogrenci)
 print(not ogrenci)
 [[/py]]
 <p>Bir ifadede önce aritmetik işlemler, sonra karşılaştırmalar, ardından sırasıyla <code>not</code>, <code>and</code> ve <code>or</code> uygulanır. <code>a or b and c</code> yazımı bu nedenle <code>a or (b and c)</code> anlamına gelir. İki işleç bir arada kullanıldığında parantez yazmak yanlış okumayı önler.</p>
-<p>Bir koşulun tersini alırken <code>and</code> ile <code>or</code> yer değiştirir. Puanın geçerli olması <code>puan &gt;= 0 and puan &lt;= 100</code> koşuluna bağlıysa geçersiz olması <code>puan &lt; 0 or puan &gt; 100</code> ile anlatılır.</p>
+<p>Bir koşulun tersini alırken her karşılaştırma ters çevrilir, <code>and</code> ile <code>or</code> da yer değiştirir. Puanın geçerli olması <code>puan &gt;= 0 and puan &lt;= 100</code> koşuluna bağlıysa geçersiz olması <code>puan &lt; 0 or puan &gt; 100</code> ile anlatılır.</p>
 <h3>Kısa devre</h3>
 <p><code>and</code> işlecinin sol tarafı yanlışsa sonuç bellidir ve sağ taraf hesaplanmaz. <code>or</code> işlecinde de sol taraf doğruysa sağa bakılmaz. <strong>Kısa devre</strong> denen bu davranış, hata verebilecek bir işlemi korumak için kullanılır:</p>
 [[py]]
@@ -529,7 +530,7 @@ match ay:
     case _:
         print("Böyle bir ay yok.")
 [[/py]]
-<p><code>match</code> sözcüğünden sonraki değer, <code>case</code> satırlarındaki kalıplarla sırayla karşılaştırılır. İlk uyan bloğun ardından deyimden çıkılır; C ve Java'daki eski <code>switch</code> yazımında görülen, sonraki seçeneğe düşme durumu yoktur. Dikey çizgi, aynı bloğa giden kalıpları ayırır. Alt çizgi her değere uyar ve geri kalan durumlar için en sona yazılır. <code>case _</code> bulunmuyorsa ve hiçbir kalıp uymuyorsa <code>match</code> bir şey yapmadan biter.</p>
+<p><code>match</code> sözcüğünden sonraki değer, <code>case</code> satırlarındaki kalıplarla sırayla karşılaştırılır. İlk uyan bloğun ardından deyimden çıkılır, sonraki <code>case</code> satırlarına bakılmaz. Dikey çizgi, aynı bloğa giden kalıpları ayırır. Alt çizgi her değere uyar ve geri kalan durumlar için en sona yazılır. <code>case _</code> bulunmuyorsa ve hiçbir kalıp uymuyorsa <code>match</code> bir şey yapmadan biter. Deyim dile Python 3.10 ile eklenmiştir; daha eski sürümlerde <code>SyntaxError</code> oluşur.</p>
 <h3>Kalıba koşul eklemek</h3>
 <p><code>case</code> satırında bir değer yerine yalın bir ad bulunursa gelen değer o ada bağlanır. Sonuna <code>if</code> ile bir koşul eklenebilir:</p>
 [[py]]
@@ -554,7 +555,7 @@ match isik:
     case _:
         print("Araç geçer")
 [[/py]]
-<p>Yalın ad her değere uyduğu için sonraki satıra ulaşılamaz, Python da programı başlatmadan uyarır. Karşılaştırılacak değer <code>case "kırmızı":</code> biçiminde doğrudan yazılmalı ya da <code>if isik == DUR:</code> kullanılmalıdır.</p></div>
+<p>Yalın ad her değere uyduğu için sonraki <code>case</code> satırına hiç ulaşılamaz. Python bunu söz dizimi hatası sayar ve programı başlatmaz. Karşılaştırılacak değer <code>case "kırmızı":</code> biçiminde doğrudan yazılmalı ya da <code>if isik == DUR:</code> kullanılmalıdır.</p></div>
 <h3>Uygulama: otopark ücreti</h3>
 <p>Aşağıdaki program bölümde anlatılan yapıları birleştirir. Önce verinin geçerli olup olmadığına bakılır, ücret süreye göre seçilir, en sonda abone indirimi uygulanır:</p>
 [[py girdi="3.5|e"]]

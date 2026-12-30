@@ -44,7 +44,7 @@ print(sonuc)  #: Yığında yalnız ana program kalmıştır.
 [[py]]
 def say(n):
     if n == 0:
-        return
+        return              # değer yok, çağrı biter
     print("giriş", n)
     say(n - 1)
     print("çıkış", n)
@@ -250,6 +250,7 @@ for n in [10, 100, 1000]:
 </table>
 <ul style="margin-top:12px">
   <li><strong>O gösterimi</strong> büyümenin türünü verir; sabit çarpanlar ve küçük terimler yazılmaz.</li>
+  <li>log n, n sayısının kaç kez ikiye bölünebildiğini gösterir: 1000 için yaklaşık 10.</li>
   <li>n(n − 1) / 2 karşılaştırma yapan bir yöntem O(n²) sınıfındadır.</li>
 </ul>'''),
 ('Çalışma süresi', 'Python İşlemlerinin Maliyeti', '', '''
@@ -357,7 +358,7 @@ def ilk_basamak(n):
 
 print(ilk_basamak(7), ilk_basamak(7384))
 [[/py]]
-<p>7384 için en içteki çağrı 7 değerini bulur, ama onu çağıran satır bu değeri kullanmaz. <code>return</code> deyimine gelmeden biten fonksiyon <code>None</code> verir. Doğru satır <code>return ilk_basamak(n // 10)</code> olmalıdır.</p></div>
+<p>7384 için en içteki çağrı 7 değerini bulur, ama onu çağıran satır bu değeri kullanmaz. <code>return</code> deyimine gelmeden biten fonksiyon <code>None</code> verir. Doğru satır <code>return ilk_basamak(n // 10)</code> olmalıdır. Yanında değer olmayan bir <code>return</code> de fonksiyonu hemen bitirir ve <code>None</code> verir; döndürülecek değeri olmayan fonksiyonların temel durumunda kullanılır.</p></div>
 '''),
 ('Çağrı yığını', '''
 <p>Bir fonksiyon çağrıldığında, çağıran satır sonucun gelmesini bekler. Python bekleyen her çağrı için parametreleri, yerel değişkenleri ve dönülecek yeri bir kayıtta tutar. Bu kayıtların üst üste durduğu yapıya <strong>çağrı yığını</strong> (<span lang="en">call stack</span>) denir. Yeni çağrı en üste eklenir, biten çağrı üstten kaldırılır.</p>
@@ -374,7 +375,7 @@ def faktoriyel(n, girinti=""):
 faktoriyel(3)
 [[/py]]
 <p>Girinti, yığındaki çağrı sayısıyla birlikte artar. İlk dört satırda çağrılar birikir ve hiçbir çarpma yapılmaz. Temel durumdan sonra çağrılar ters sırayla biter; çarpmalar bu dönüş sırasında yapılır.</p>
-<div class="nt-tablewrap"><table class="nt-table"><caption>Tablo 12.1: <code>faktoriyel(3)</code> hesaplanırken yığın. En üstteki çağrı en sağdadır.</caption>
+<div class="nt-tablewrap"><table class="nt-table"><caption>Tablo 12.1: <code>faktoriyel(3)</code> hesaplanırken yığın. f, <code>faktoriyel</code> yerine kullanılmıştır; en üstteki çağrı en sağdadır.</caption>
 <thead><tr><th scope="col">Olay</th><th scope="col">Yığın</th><th scope="col">Dönen değer</th></tr></thead><tbody>
 <tr><th scope="row">İlk çağrı</th><td>f(3)</td><td></td></tr>
 <tr><th scope="row">Çağrılar birikir</th><td>f(3), f(2), f(1), f(0)</td><td></td></tr>
@@ -435,7 +436,7 @@ def fib(n):
 print(fib(50))
 print(len(bilinen))
 [[/py]]
-<p>0'dan 50'ye kadar her değer bir kez bulunmuş, sözlükte 51 kayıt oluşmuştur. Bu yönteme <strong>sonuç saklama</strong> (<span lang="en">memoization</span>) denir. Standart kütüphanedeki <code>functools</code> modülünün <code>cache</code> süsleyicisi aynı işi tek satırla yapar ve fonksiyonun gövdesi değişmez:</p>
+<p>0'dan 50'ye kadar her değer bir kez bulunmuş, sözlükte 51 kayıt oluşmuştur. Bu yönteme <strong>sonuç saklama</strong> (<span lang="en">memoization</span>) denir. Standart kütüphanedeki <code>functools</code> modülünün <code>cache</code> süsleyicisi aynı işi tek satırla yapar; fonksiyonun gövdesi ilk sürümdeki gibi kalır:</p>
 [[py]]
 from functools import cache
 
@@ -563,12 +564,12 @@ def sirala(a):
 print(birlestir([10, 29], [13, 14, 37]))
 print(sirala([29, 10, 14, 37, 13]))
 [[/py]]
-<p>Önceki iki yöntem verilen listeyi değiştirir, bu fonksiyon ise yeni bir liste döndürür. Döngü bittiğinde listelerden birinde öğe kalmış olabilir; son satırdaki dilimler bunları sona ekler.</p>
+<p><code>i = j = 0</code> satırı iki ada da 0 atar; <code>i</code> birinci, <code>j</code> ikinci listede sıradaki öğeyi gösterir. Önceki iki yöntem verilen listeyi değiştirir, <code>sirala</code> ise yeni bir liste döndürür. Döngü bittiğinde listelerden birinde öğe kalmış olur; <code>birlestir</code> fonksiyonunun son satırındaki dilimler bunları sona ekler.</p>
 <p>Bu algoritmalar öğrenmek için yazılır. Gerçek programlarda <code>sorted</code> ve <code>list.sort</code> kullanılır. İkisi de Timsort adlı yönteme dayanır: listede hazır bulunan sıralı parçaları değerlendirir, kısa parçaları eklemeli sıralamayla uzatır ve parçaları birleştirir.</p>
 '''),
 ('Çalışma süresinin büyümesi', '''
 <h3>Neden adım sayılır?</h3>
-<p>Bir programın kaç saniye sürdüğü bilgisayara, o sırada çalışan öteki programlara ve Python sürümüne bağlıdır. Adım sayısı ise yalnız algoritmaya ve girdiye bağlıdır. Aşağıdaki program üç sıralama yönteminin yaptığı karşılaştırmaları sayar. Karışık listeler, her çalıştırmada aynı olması için sabit bir başlangıç değeriyle üretilir:</p>
+<p>Bir programın kaç saniye sürdüğü bilgisayara, o sırada çalışan öteki programlara ve Python sürümüne bağlıdır. Adım sayısı ise yalnız algoritmaya ve girdiye bağlıdır. Aşağıdaki program üç sıralama yönteminin yaptığı karşılaştırmaları sayar. Karışık listeler, her çalıştırmada aynı olması için sabit bir başlangıç değeriyle üretilir. <code>random.sample(range(n), n)</code>, 0'dan n − 1'e kadar olan sayıları karışık sırayla verir. İlk iki fonksiyon listeyi değiştirdiği için onlara <code>a[:]</code> ile bir kopya gönderilir. <code>birlestirmeli</code> hem sıralı listeyi hem sayıyı döndürür; <code>[1]</code> ile sayı alınır:</p>
 [[py]]
 import random
 
@@ -622,6 +623,7 @@ for n in [10, 100, 1000]:
 <h3>O gösterimi</h3>
 <div class="nt-box nt-box--tanim"><span class="nt-box__title">Tanım 12.2</span>
 <p><strong>O gösterimi</strong> (<span lang="en">big O notation</span>), girdi büyüdükçe adım sayısının en çok hangi hızla arttığını gösterir. Sabit çarpanlar ve küçük terimler yazılmaz: n(n − 1) / 2 adım yapan bir algoritma <strong>O(n²)</strong> olarak sınıflandırılır.</p></div>
+<p>Tablodaki log n, 2 tabanındaki logaritmadır ve n sayısının 1'e inene kadar kaç kez ikiye bölünebildiğini yaklaşık olarak verir. 2<sup>10</sup> = 1024 olduğundan log 1000 yaklaşık 10'dur. İkili aramanın adım sayısı bu yüzden log n ile büyür. Birleştirmeli sıralamada liste yaklaşık log n kez ikiye bölünür ve her düzeyde en çok n öğe birleştirilir; toplam n log n olur.</p>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Tablo 12.2: Sık karşılaşılan büyüme türleri ve yaklaşık adım sayıları.</caption>
 <thead><tr><th scope="col">Tür</th><th scope="col">Örnek</th><th scope="col">n = 10</th><th scope="col">n = 1000</th><th scope="col">n = 1.000.000</th></tr></thead><tbody>
 <tr><th scope="row">O(1)</th><td><code>liste[i]</code></td><td>1</td><td>1</td><td>1</td></tr>
@@ -701,6 +703,8 @@ DENE = [
  '<p>En çok 13 adım yapar. 5000 art arda ikiye bölündüğünde 2500, 1250, 625, 312, 156, 78, 39, 19, 9, 4, 2, 1, 0 elde edilir; bu 13 bölmedir. 2<sup>12</sup> = 4096 sayısı 5000\'den küçük, 2<sup>13</sup> = 8192 ise büyüktür.</p>'),
 ('<p>Zaten sıralı olan 100 öğelik bir listede seçmeli ve eklemeli sıralama kaçar karşılaştırma yapar?</p>',
  '<p>Seçmeli sıralama listenin sıralı olduğunu fark etmez ve 100 × 99 / 2 = 4950 karşılaştırma yapar. Eklemeli sıralamada her öğe yalnız solundakiyle bir kez karşılaştırılır; toplam 99 karşılaştırma yeterlidir.</p>'),
+('<p>Birleştirmeli sıralamanın birleştirme aşamasında <code>[2, 5, 9]</code> ile <code>[3, 4]</code> birleştiriliyor. Öğeler sonuca hangi sırayla geçer, kaç karşılaştırma yapılır?</p>',
+ '<p>Her adımda yalnız baştaki iki öğe karşılaştırılır. 2 ile 3 karşılaştırılır, 2 geçer. 5 ile 3 karşılaştırılır, 3 geçer. 5 ile 4 karşılaştırılır, 4 geçer. İkinci liste boşaldığı için 5 ve 9 karşılaştırılmadan sona eklenir. Sonuç <code>[2, 3, 4, 5, 9]</code> olur ve üç karşılaştırma yeterlidir.</p>'),
 ('<p>Bir listede yinelenen değer olup olmadığını bulan aşağıdaki fonksiyonun büyümesi nedir? Nasıl iyileştirilir?</p>[[py yalniz]]\ndef yinelenen_var(liste):\n    for i in range(len(liste)):\n        for j in range(i + 1, len(liste)):\n            if liste[i] == liste[j]:\n                return True\n    return False\n[[/py]]',
  '<p>İç içe iki döngü nedeniyle en kötü durumda O(n²) adım yapılır. Kümede her değer bir kez bulunduğundan uzunlukları karşılaştırmak yeterlidir ve ortalama O(n) adım gerekir:</p>[[py]]\ndef yinelenen_var(liste):\n    return len(set(liste)) < len(liste)\n\nprint(yinelenen_var([4, 7, 4]), yinelenen_var([4, 7, 2]))\n[[/py]]'),
 ]
@@ -729,7 +733,7 @@ dict(tur='klasik', konu=R, ad='Tersten Okunuşu Aynı Sözcükler', soru='<p cla
 dict(tur='kod', konu=R, ad='Saklanan Sonuçlar', yan=True, soru='<p class="dsq-q">Programın çıktısı nedir?</p>[[py yalniz]]\nfrom functools import cache\n\ncagrilar = []\n\n@cache\ndef kare(n):\n    cagrilar.append(n)\n    return n * n\n\nfor x in [4, 6, 4, 4]:\n    kare(x)\nprint(cagrilar, kare(6))\n[[/py]]',
      cevap='<pre>[4, 6] 36</pre><ul><li>Gövde 4 ve 6 için yalnız birer kez çalışır.</li><li>Sonraki çağrılarda <code>@cache</code> saklanan sonucu verir, listeye yeni öğe eklenmez.</li></ul>'),
 dict(tur='iz', konu=A, ad='İkili Aramayı İzlemek', soru='<p class="dsq-q">11 kaçıncı adımda bulunur? <code>sol</code>, <code>sag</code> ve <code>orta</code> hangi değerleri alır?</p>',
-     kod='[[iz]]\na = [2, 5, 8, 11, 14, 17]  #: Sıralı liste, altı öğe.\nsol, sag = 0, len(a) - 1  #: Başta aralık listenin tamamıdır.\nwhile sol <= sag:  #: Aralıkta öğe kaldı mı?\n    orta = (sol + sag) // 2  #: Ortadaki dizin hesaplanır.\n    if a[orta] == 11: break  #: Ortadaki öğe aranan değer mi?\n    if a[orta] < 11:  #: Hangi yarı elenecek?\n        sol = orta + 1  #: Sol yarı elendi.\n    else:\n        sag = orta - 1  #: Sağ yarı elendi.\nprint(orta)  #: Üçüncü adımda, dizin 3\'te bulundu.\n[[/iz]]'),
+     kod='[[iz]]\na = [2, 5, 8, 11, 14, 17]  #: Sıralı liste, altı öğe.\nsol, sag = 0, len(a) - 1  #: Başta aralık listenin tamamıdır.\nwhile sol <= sag:  #: Aralıkta öğe kaldı mı?\n    orta = (sol + sag) // 2  #: Ortadaki dizin hesaplanır.\n    if a[orta] == 11: break  #: Ortadaki öğe aranan değer mi? Kısa bir blok aynı satıra yazılabilir.\n    if a[orta] < 11:  #: Hangi yarı elenecek?\n        sol = orta + 1  #: Sol yarı elendi.\n    else:\n        sag = orta - 1  #: Sağ yarı elendi.\nprint(orta)  #: Üçüncü adımda, dizin 3\'te bulundu.\n[[/iz]]'),
 dict(tur='mc', konu=A, ad='En Çok Kaç Adım?', soru='<p class="dsq-q">Sıralı 1000 öğelik bir listede ikili arama en çok kaç öğeye bakar?</p>',
      sik=['7', '10', '32', '500'], dogru=1,
      neden='2<sup>9</sup> = 512 yetmez, 2<sup>10</sup> = 1024 ise 1000\'i aşar. 1000 sayısı 10 bölmede tükenir.'),

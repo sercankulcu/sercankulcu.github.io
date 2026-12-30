@@ -243,7 +243,7 @@ print(min(38, 55, 71, key=lambda sayi: abs(sayi - 50)))
 [[/py]]
 <ul style="margin-top:12px">
   <li><code>sayi: int</code> parametrenin, <code>-&gt; int</code> dönüş değerinin beklenen tipini belirtir. Python bu <strong>tip açıklamalarını</strong> denetlemez.</li>
-  <li>Adı parantezsiz yazılan bir fonksiyon, başka bir fonksiyona argüman olarak verilebilir. <code>min</code> burada <code>uzaklik</code> sonucu en küçük olan sayıyı, yani 50'ye en yakın olanı seçer.</li>
+  <li>Adı parantezsiz yazılan bir fonksiyon, başka bir fonksiyona argüman olarak verilebilir. <code>min</code> verilen değerlerin en küçüğünü bulur. <code>key</code> verilince <code>uzaklik</code> sonuçlarını karşılaştırır ve 50'ye en yakın sayıyı seçer.</li>
   <li><code>lambda parametre: ifade</code> adsız ve kısa bir fonksiyon oluşturur; ifadenin değeri döner.</li>
 </ul>'''),
 ('Problemi bölme', 'Hata Ayıklama: Traceback Okuma', '', '''
@@ -363,7 +363,7 @@ bahce_boyu = 20
 cevre(bahce_boyu, bahce_eni)
 [[/py]]
 <p>Çağrı sırasında <code>uzun</code> 20, <code>kisa</code> 12 değerini alır. Fonksiyon, bu değerlerin hangi değişkenlerden geldiğini bilmez; aynı fonksiyon bir oda ya da bir masa için de kullanılabilir.</p>
-<p>Argüman sayısı parametre sayısına uymadığında gövde hiç çalışmaz. Hata iletisi eksik kalan parametrenin adını da verir:</p>
+<p>Argüman sayısı parametre sayısına uymadığında gövde hiç çalışmaz. Hata iletisi eksik kalan parametrenin adını da verir. İletideki <span lang="en">positional argument</span>, sırayla verilen argüman demektir:</p>
 [[py hata]]
 def ucret(yetiskin, ogrenci):
     print(yetiskin * 40 + ogrenci * 20)
@@ -561,7 +561,7 @@ def tablo(f):
 tablo(kare)
 tablo(float)
 [[/py]]
-<p><code>tablo</code> hangi fonksiyonla çalışacağını bilmez; <code>f</code> parametresine ne bağlanmışsa onu çağırır. Hazır fonksiyonların bir bölümü de bu yolla ayarlanır. <code>min</code> ve <code>max</code>, <code>key</code> adlı argümanla verilen fonksiyonu her değere uygular ve karşılaştırmayı onun sonuçlarıyla yapar. Aşağıda 50'ye en yakın sayı aranmaktadır:</p>
+<p><code>tablo</code> hangi fonksiyonla çalışacağını bilmez; <code>f</code> parametresine ne bağlanmışsa onu çağırır. Hazır fonksiyonların bir bölümü de bu yolla ayarlanır. <code>min</code> verilen değerlerin en küçüğünü, <code>max</code> en büyüğünü döndürür. İkisi de <code>key</code> adlı argümanla bir fonksiyon verilirse bu fonksiyonu her değere uygular ve karşılaştırmayı onun sonuçlarıyla yapar. Aşağıda 50'ye en yakın sayı aranmaktadır:</p>
 [[py]]
 def uzaklik(sayi):
     return abs(sayi - 50)
@@ -576,7 +576,7 @@ print(min(38, 55, 71, key=uzaklik))
 print(min(38, 55, 71, key=lambda sayi: abs(sayi - 50)))
 print(max("kedi", "kaplumbağa", "at", key=lambda ad: len(ad)))
 [[/py]]
-<p>İkinci satırda <code>lambda</code> gereksizdir, çünkü <code>key=len</code> aynı işi görür. Gövdeye tek bir ifade yazılabilir. İş birkaç adım gerektiriyorsa ya da başka yerde de kullanılacaksa <code>def</code> daha uygundur.</p>
+<p><code>len</code>, bir dizginin karakter sayısını veren hazır fonksiyondur; Bölüm 6'da yeniden ele alınır. İkinci satır bu yüzden en uzun sözcüğü yazar. Buradaki <code>lambda</code> gereksizdir, çünkü <code>key=len</code> aynı işi görür. Gövdeye tek bir ifade yazılabilir. İş birkaç adım gerektiriyorsa ya da başka yerde de kullanılacaksa <code>def</code> daha uygundur.</p>
 '''),
 ('Belgeleme ve sınama', '''
 <h3>Belge dizgisi</h3>
@@ -593,6 +593,7 @@ def artik_yil_mi(yil):
 print(artik_yil_mi.__doc__)
 print(artik_yil_mi(2028), artik_yil_mi(2100))
 [[/py]]
+<p>Fonksiyonun adından sonra nokta ve <code>__doc__</code> yazılınca belge dizgisi elde edilir. Adın iki yanında ikişer alt çizgi vardır; böyle adları Python kendi kullanımı için ayırmıştır. Aynı metin <code>help(artik_yil_mi)</code> çağrısıyla da görülebilir.</p>
 <h3>assert ile sınama</h3>
 <p>Fonksiyonun doğru çalıştığını görmek için sonucu bilinen birkaç değerle denenmesi gerekir. <code>assert</code> deyimi bu denemeleri programa yazmayı sağlar. Koşul doğruysa bir şey olmaz, yanlışsa program <code>AssertionError</code> ile durur:</p>
 [[py]]
@@ -653,7 +654,7 @@ print(bolen_sayisi(6))
 5
 (Pdb) c
 3</code></pre>
-<p><code>(Pdb)</code> yazısından sonrası klavyeden girilen komuttur. <code>p</code> bir ifadenin değerini yazar, <code>n</code> sıradaki satırı çalıştırıp yeniden durur, <code>c</code> programı sürdürür, <code>q</code> çıkar. Kod düzenleyicilerinin çoğunda aynı iş, satır numarasının yanına bir durma noktası konarak yapılır; değişkenler o zaman ayrı bir pencerede görünür.</p>
+<p><code>(Pdb)</code> yazısından sonrası klavyeden girilen komuttur. <code>p</code> bir ifadenin değerini yazar, <code>n</code> sıradaki satırı çalıştırıp yeniden durur, <code>c</code> programı sürdürür, <code>q</code> çıkar. Python 3.13'ten önceki sürümler <code>breakpoint()</code> satırında değil, ondan sonraki satırda durur; ilk iki satırda 7 numarası ve <code>return adet</code> görülür. Kod düzenleyicilerinin çoğunda aynı iş, satır numarasının yanına bir durma noktası konarak yapılır; değişkenler o zaman ayrı bir pencerede görünür.</p>
 <p>Hangi yol seçilirse seçilsin sıra aynıdır. Önce hatayı ortaya çıkaran en küçük örnek bulunur, sonra ara değerler elle hesaplananlarla karşılaştırılır. Hata, ilk farkın görüldüğü yerde aranır. Hataları program içinde yakalama yolları Bölüm 9'da anlatılır.</p>
 '''),
 ('Bir problemi fonksiyonlara bölme', '''
@@ -707,7 +708,7 @@ def carpanlari_yaz(n):
 carpanlari_yaz(60)
 carpanlari_yaz(97)
 [[/py]]
-<p>Döngü bulunan çarpana bölme yaparak ilerler ve sayı 1 olunca durur. Sondaki boş <code>print()</code> yalnız satır sonu yazar. Çarpan arama işi ayrı bir fonksiyonda olduğundan ana döngü kısa kalmıştır. Bu iki fonksiyon 1'den büyük tam sayılar için yazılmıştır; <code>en_kucuk_carpan(1)</code> çağrısı sona ermez.</p></div>
+<p>Döngü bulunan çarpana bölme yaparak ilerler ve sayı 1 olunca durur. 1'den büyük en küçük bölen her zaman asaldır; asal olmasaydı ondan daha küçük bir bölen sayıyı da böler ve önce o bulunurdu. Sondaki boş <code>print()</code> yalnız satır sonu yazar. Çarpan arama işi ayrı bir fonksiyonda olduğundan ana döngü kısa kalmıştır. Bu iki fonksiyon 1'den büyük tam sayılar için yazılmıştır; <code>en_kucuk_carpan(1)</code> çağrısı sona ermez.</p></div>
 '''),
 ('Özet', '''
 <ul>
@@ -730,6 +731,8 @@ DENE = [
  '[[py]]\ndef en_buyuk(a, b, c):\n    sonuc = a\n    if b > sonuc:\n        sonuc = b\n    if c > sonuc:\n        sonuc = c\n    return sonuc\n\nprint(en_buyuk(4, 9, 7), en_buyuk(-3, -8, -5))\n[[/py]]<p>İlk değer geçici olarak en büyük sayılır, sonra ötekilerle karşılaştırılır.</p>'),
 ('<p>Program neden <code>None</code> yazar? Nasıl düzeltilir?</p>[[py]]\ndef topla(a, b):\n    sonuc = a + b\n\nprint(topla(3, 4))\n[[/py]]',
  '<p>Toplam hesaplanır, ancak döndürülmez; <code>return</code> içermeyen fonksiyon <code>None</code> verir. Gövdenin sonuna <code>return sonuc</code> eklenmesi yeterlidir.</p>'),
+('<p>İki sayı alıp önce küçüğünü, sonra büyüğünü döndüren bir fonksiyon nasıl yazılır? Dönen iki değer ayrı adlara nasıl atanır?</p>',
+ '[[py]]\ndef sirali(a, b):\n    if a <= b:\n        return a, b\n    return b, a\n\nkucuk, buyuk = sirali(9, 4)\nprint("Küçük:", kucuk)\nprint("Büyük:", buyuk)\n[[/py]]<p>Değerler <code>return</code> satırında virgülle ayrılır. Çağrının solunda da iki ad bulunduğu için ilk değer <code>kucuk</code>, ikincisi <code>buyuk</code> adına atanır.</p>'),
 ('<p>Bir ürünün fiyatını ve indirim yüzdesini alıp indirimli fiyatı döndüren fonksiyon nasıl yazılır? İndirim belirtilmediğinde %10 uygulanmalıdır.</p>',
  '[[py]]\ndef indirimli(fiyat, yuzde=10):\n    """İndirim uygulanmış fiyatı döndürür."""\n    return fiyat * (100 - yuzde) / 100\n\nprint(indirimli(400))\nprint(indirimli(400, yuzde=25))\n[[/py]]'),
 ('<p>Fonksiyon içinde <code>global</code> yazılmadan <code>toplam = toplam + x</code> satırı neden hata verir? <code>print(toplam)</code> satırı tek başına neden vermez?</p>',

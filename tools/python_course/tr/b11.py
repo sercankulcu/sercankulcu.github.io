@@ -98,7 +98,7 @@ class Kart:  #: Sınıf tanımı okunur; henüz bir kart yoktur.
         self.bakiye = bakiye  #: Yeni nesneye <code>bakiye</code> niteliği eklenir.
     def yukle(self, tutar):  #: İkinci metot tanımlanır.
         self.bakiye += tutar  #: Yalnız <code>self</code> nesnesi değişir.
-    def __repr__(self): return str(vars(self))  #: Nesnenin nitelikleri sözlük olarak görünsün diye eklendi.
+    def __repr__(self): return str(vars(self))  #: <code>vars(self)</code> nitelikleri sözlük olarak verir; nesne tabloda böyle görünsün diye eklendi. Gövde kısa olduğu için aynı satırdadır.
 a = Kart(50)  #: <code>__init__</code> çağrılır; <code>self</code> şimdilik boştur.
 b = Kart(80)  #: İkinci nesne kurulur.
 a.yukle(20)  #: <code>self</code>, <code>a</code>'nın gösterdiği nesnedir.
@@ -138,7 +138,7 @@ kart = Kart(50)
 print(kart.bakiye)
 [[/py]]
 <ul style="margin-top:12px">
-  <li>Üstüne <code>@property</code> yazılan metot, nitelik gibi parantezsiz okunur.</li>
+  <li>Üstüne <code>@property</code> yazılan metot, nitelik gibi parantezsiz okunur. <code>@</code> ile başlayan bu satıra <strong>süsleyici</strong> denir.</li>
   <li>Dışarıdan atama yapılamaz: <code>kart.bakiye = 500</code> satırı <code>AttributeError</code> verir.</li>
   <li>Hesaplanan değerler için de kullanılır; sonuç her okumada yeniden bulunur.</li>
 </ul>'''),
@@ -241,7 +241,7 @@ kart.ode()
 print(kart.bakiye, isinstance(kart, Kart))
 [[/py]]
 <ul style="margin-top:10px">
-  <li><code>OgrenciKarti</code>, <code>Kart</code> sınıfının bütün metotlarını <strong>kalıtımla</strong> alır; yalnız farkı yazılır.</li>
+  <li><code>OgrenciKarti</code> alt sınıf, <code>Kart</code> üst sınıftır. Alt sınıf bütün metotları <strong>kalıtımla</strong> alır; yalnız farkı yazılır.</li>
   <li>Alt sınıfta aynı adla yapılan tanım üst sınıftakinin yerine geçer. <code>isinstance</code> üst sınıf için de <code>True</code> verir.</li>
 </ul>'''),
 ('Kalıtım', 'super ile Üst Sınıfı Çağırmak', '', '''
@@ -362,7 +362,7 @@ print(birinci.sahip, birinci.bakiye)
 print(ikinci.sahip, ikinci.bakiye)
 [[/py]]
 <p>Tanım <code>class</code> sözcüğüyle başlar. Sınıf adlarının her sözcüğü büyük harfle başlatılır ve sözcükler bitişik yazılır: <code>Kart</code>, <code>OgrenciKarti</code>. Bu bir kural değil, Python programcılarının ortak yazım alışkanlığıdır; böylece sınıf adları değişken ve fonksiyon adlarından kolayca ayrılır.</p>
-<p>Tanımın kendisi bir kart oluşturmaz. <code>Kart("Zeynep", 100)</code> yazıldığında sınıf bir fonksiyon gibi çağrılır ve yeni bir nesne üretilir. Yukarıdaki programda bir sınıf, iki nesne vardır. İki kartın sahibi ve bakiyesi birbirinden bağımsızdır.</p>
+<p>Tanımın kendisi bir kart oluşturmaz. <code>Kart("Zeynep", 100)</code> yazıldığında sınıf bir fonksiyon gibi çağrılır ve yeni bir nesne üretilir. Yukarıdaki programda bir sınıf, iki nesne vardır. İki kartın sahibi ve bakiyesi birbirinden bağımsızdır. Tanımın içindeki <code>__init__</code> ve <code>self</code> 11.2'de açıklanır.</p>
 <p>Nesneler aslında ilk bölümden beri kullanılmaktadır. <code>"simit"</code> değeri <code>str</code> sınıfının, <code>[1, 2]</code> değeri <code>list</code> sınıfının bir nesnesidir. <code>type</code> fonksiyonu bir değerin sınıfını verir:</p>
 [[py]]
 class Kart:
@@ -372,7 +372,7 @@ print(type("simit"))
 print(type([1, 2]))
 print(type(Kart()))
 [[/py]]
-<p><code>pass</code> hiçbir iş yapmaz; içi boş bir bloğun yerini tutar. Son satırdaki <code>__main__</code>, sınıfın çalıştırılan dosyada tanımlandığını gösterir.</p>
+<p><code>pass</code> hiçbir iş yapmaz; içi boş bir bloğun yerini tutar. Son satırdaki <code>__main__</code>, Bölüm 10'da görülen modül adıdır; sınıfın çalıştırılan dosyada tanımlandığını gösterir.</p>
 '''),
 ('Nitelikler ve __init__', '''
 <h3>__init__ metodu</h3>
@@ -800,7 +800,7 @@ dict(tur='mc', konu=S, ad='Sınıf ve Nesne', soru='<p class="dsq-q"><code>class
 dict(tur='kod', konu=M, ad='Metot Çağrıları', yan=True, soru='<p class="dsq-q">Programın çıktısı nedir?</p>[[py yalniz]]\nclass Kutu:\n    def __init__(self, n=1):\n        self.n = n\n\n    def ekle(self, k):\n        self.n += k\n        return self.n\n\na = Kutu()\nb = Kutu(5)\na.ekle(3)\nprint(a.n, b.ekle(2), b.n)\n[[/py]]',
      cevap='<pre>4 7 7</pre><ul><li><code>a</code> varsayılan değerle, 1 ile başlar; 3 eklenince 4 olur.</li><li><code>b.ekle(2)</code> niteliği 7 yapar ve bu değeri döndürür.</li><li><code>a</code> ile <code>b</code> ayrı nesnelerdir.</li></ul>'),
 dict(tur='iz', konu=S, ad='İki Ad, Bir Nesne', soru='<p class="dsq-q">Program sonunda <code>a.n</code> kaçtır? <code>b</code> ayrı bir nesne midir?</p>',
-     kod='[[iz]]\nclass Kutu:  #: Sınıf tanımlanır.\n    def __init__(self, n):  #: Metot tanımlanır.\n        self.n = n  #: Nesnenin <code>n</code> niteliği kurulur.\n    def __repr__(self): return str(vars(self))  #: Nitelikler sözlük olarak gösterilir.\na = Kutu(1)  #: Bir nesne oluşturulur.\nb = a  #: Yeni nesne oluşmaz; <code>b</code> aynı nesneyi gösterir.\nb.n = 9  #: Değişiklik iki adla da görülür.\nprint(a.n)  #: <code>a</code> üzerinden 9 okunur.\n[[/iz]]'),
+     kod='[[iz]]\nclass Kutu:  #: Sınıf tanımlanır.\n    def __init__(self, n):  #: Metot tanımlanır.\n        self.n = n  #: Nesnenin <code>n</code> niteliği kurulur.\n    def __repr__(self): return str(vars(self))  #: <code>vars(self)</code> nitelikleri sözlük olarak verir; nesne tabloda böyle görünür.\na = Kutu(1)  #: Bir nesne oluşturulur.\nb = a  #: Yeni nesne oluşmaz; <code>b</code> aynı nesneyi gösterir.\nb.n = 9  #: Değişiklik iki adla da görülür.\nprint(a.n)  #: <code>a</code> üzerinden 9 okunur.\n[[/iz]]'),
 dict(tur='mc', konu=M, ad='self', soru='<p class="dsq-q"><code>kart.yukle(50)</code> çağrısında <code>self</code> parametresine hangi değer geçer?</p>',
      sik=['<code>50</code> sayısı', '<code>Kart</code> sınıfının kendi tanımı', '<code>kart</code> adının gösterdiği nesne', '<code>yukle</code> metodunun adı'], dogru=2,
      neden='Noktanın solundaki nesne ilk argüman olarak eklenir. 50 ise ikinci parametreye geçer.'),

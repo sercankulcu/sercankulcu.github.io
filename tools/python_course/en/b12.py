@@ -44,7 +44,7 @@ print(answer)  #: Only the main program is left on the stack.
 [[py]]
 def dive(depth):
     if depth == 0:
-        return
+        return               # no value, just stop
     print("down", depth)
     dive(depth - 1)
     print("up", depth)
@@ -250,6 +250,7 @@ for n in [10, 100, 1000]:
 </table>
 <ul style="margin-top:12px">
   <li><strong>Big O notation</strong> names the kind of growth. We leave out constant factors and smaller terms.</li>
+  <li>log n tells you how often n can be halved: about 10 times for 1000.</li>
   <li>So n(n − 1) / 2 comparisons count as O(n²).</li>
 </ul>'''),
 ('Running time', 'What Python Operations Cost', '', '''
@@ -360,7 +361,7 @@ def first_digit(n):
 
 print(first_digit(7), first_digit(7384))
 [[/py]]
-<p>For 7384 the innermost call does find 7, and hands it back to the call that made it, which throws it away. A function that ends without <code>return</code> gives back <code>None</code>. The last line should be <code>return first_digit(n // 10)</code>.</p></div>
+<p>For 7384 the innermost call does find 7, and hands it back to the call that made it, which throws it away. A function that ends without <code>return</code> gives back <code>None</code>. The last line should be <code>return first_digit(n // 10)</code>. You can also write <code>return</code> with nothing after it. The function then stops at once and gives back <code>None</code>, which is all you need when there is no answer to pass on.</p></div>
 '''),
 ('The call stack', '''
 <p>When a function calls another, it has to wait for the answer. Meanwhile Python must remember its local variables and the place where it stopped. It keeps one record for each waiting call and puts them on top of each other, like plates. This is the <strong>call stack</strong>. A new call goes on top, and when it finishes, its record is taken off again.</p>
@@ -564,12 +565,12 @@ def merge_sort(a):
 print(merge([25, 64], [11, 12, 22]))
 print(merge_sort([64, 25, 12, 22, 11]))
 [[/py]]
-<p>When one pile runs out, the rest of the other can go on the end as it is. The two slices in the <code>return</code> line of <code>merge</code> do that. Unlike the first two functions, this one leaves the original list alone and returns a new one.</p>
+<p>The line <code>i = j = 0</code> sets both names to 0. They mark the paper on top of each pile. When one pile runs out, the rest of the other can go on the end as it is. The two slices in the <code>return</code> line of <code>merge</code> do that. Unlike the first two functions, <code>merge_sort</code> leaves the original list alone and returns a new one.</p>
 <p>Write these functions to understand them, and then use <code>sorted</code> or <code>list.sort</code> in real programs. Python's own method is called Timsort. It looks for stretches that are already in order, makes short ones longer with insertion sort, and merges them, so you now know both of its ingredients.</p>
 '''),
 ('How running time grows', '''
 <h3>Why count steps?</h3>
-<p>If you time a program twice, you get two different answers, and on another computer a third. The number of steps depends only on the algorithm and its input. The next program counts the comparisons made by our three sorting methods. The lists are shuffled, but <code>random.seed</code> makes sure that they are shuffled in the same way every time.</p>
+<p>If you time a program twice, you get two different answers, and on another computer a third. The number of steps depends only on the algorithm and its input. The next program counts the comparisons made by our three sorting methods. The lists are shuffled, but <code>random.seed</code> makes sure that they are shuffled in the same way every time: <code>random.sample(range(n), n)</code> gives the numbers from 0 to n − 1 in a mixed order. The first two functions change their list, so we hand them a copy, <code>a[:]</code>. The third returns the sorted list together with the count, and <code>[1]</code> picks out the count.</p>
 [[py]]
 import random
 
@@ -623,6 +624,7 @@ for n in [10, 100, 1000]:
 <h3>Big O notation</h3>
 <div class="nt-box nt-box--tanim"><span class="nt-box__title">Definition 12.2</span>
 <p><strong>Big O notation</strong> gives an upper limit on how fast the number of steps grows as the input gets larger. Constant factors and smaller terms are left out, so an algorithm with n(n − 1) / 2 steps is <strong>O(n²)</strong>.</p></div>
+<p>In the table below, log n is the logarithm to base 2. Read it as “how many times can I halve n before I get to 1?” Since 2<sup>10</sup> = 1024, the answer for 1000 is about 10. That is why the steps of binary search grow like log n. Merge sort halves the list about log n times and merges at most n items on each level, which gives n log n.</p>
 <div class="nt-tablewrap"><table class="nt-table"><caption>Table 12.2: Common kinds of growth, with rough numbers of steps.</caption>
 <thead><tr><th scope="col">Growth</th><th scope="col">Example</th><th scope="col">n = 10</th><th scope="col">n = 1000</th><th scope="col">n = 1,000,000</th></tr></thead><tbody>
 <tr><th scope="row">O(1)</th><td><code>items[i]</code></td><td>1</td><td>1</td><td>1</td></tr>
@@ -738,7 +740,7 @@ dict(tur='klasik', konu=R, ad='A Word Backwards', soru='<p class="dsq-q">Write a
 dict(tur='kod', konu=R, ad='Stored Answers', yan=True, soru='<p class="dsq-q">What does this program print?</p>[[py yalniz]]\nfrom functools import cache\n\ncalls = []\n\n@cache\ndef square(n):\n    calls.append(n)\n    return n * n\n\nfor x in [3, 5, 3, 3]:\n    square(x)\nprint(calls, square(5))\n[[/py]]',
      cevap='<pre>[3, 5] 25</pre><ul><li>The body runs only once for 3 and once for 5.</li><li>After that, <code>@cache</code> returns the stored answers, and nothing more is added to <code>calls</code>.</li></ul>'),
 dict(tur='iz', konu=A, ad='Following a Binary Search', soru='<p class="dsq-q">In which step is 11 found? What values do <code>low</code>, <code>high</code> and <code>mid</code> take on the way?</p>',
-     kod='[[iz]]\na = [2, 5, 8, 11, 14, 17]  #: A sorted list of six numbers.\nlow, high = 0, len(a) - 1  #: At first the whole list is possible.\nwhile low <= high:  #: Is there anything left to look at?\n    mid = (low + high) // 2  #: The index in the middle.\n    if a[mid] == 11: break  #: Is this the one?\n    if a[mid] < 11:  #: Which half can we forget?\n        low = mid + 1  #: The left half is gone.\n    else:\n        high = mid - 1  #: The right half is gone.\nprint(mid)  #: Found in the third step, at index 3.\n[[/iz]]'),
+     kod='[[iz]]\na = [2, 5, 8, 11, 14, 17]  #: A sorted list of six numbers.\nlow, high = 0, len(a) - 1  #: At first the whole list is possible.\nwhile low <= high:  #: Is there anything left to look at?\n    mid = (low + high) // 2  #: The index in the middle.\n    if a[mid] == 11: break  #: Is this the one? A very short block may stay on the same line.\n    if a[mid] < 11:  #: Which half can we forget?\n        low = mid + 1  #: The left half is gone.\n    else:\n        high = mid - 1  #: The right half is gone.\nprint(mid)  #: Found in the third step, at index 3.\n[[/iz]]'),
 dict(tur='mc', konu=A, ad='The Worst Case', soru='<p class="dsq-q">A sorted list has 1000 items. How many of them does binary search look at in the worst case?</p>',
      sik=['7', '10', '32', '500'], dogru=1,
      neden='2<sup>9</sup> = 512 is not enough, but 2<sup>10</sup> = 1024 is. You can halve 1000 ten times before nothing is left.'),
@@ -747,7 +749,7 @@ dict(tur='kod', konu=A, ad='A List Out of Order', yan=True, soru='<p class="dsq-
 dict(tur='kod', konu=S, ad='Two Rounds of Selection Sort', yan=True, soru='<p class="dsq-q">What does the list look like after the first two rounds?</p>[[py yalniz]]\na = [6, 2, 9, 1, 5]\nfor i in range(2):\n    k = i\n    for j in range(i + 1, len(a)):\n        if a[j] < a[k]:\n            k = j\n    a[i], a[k] = a[k], a[i]\nprint(a)\n[[/py]]',
      cevap='<pre>[1, 2, 9, 6, 5]</pre><ul><li>Round one finds the 1 and swaps it with the 6.</li><li>Round two finds that 2 is the smallest of the rest. It is already in its place.</li></ul>'),
 dict(tur='iz', konu=S, ad='Merging Two Sorted Lists', soru='<p class="dsq-q">This is the merging step of merge sort. Which number moves to <code>out</code> each time, and what is left over at the end?</p>',
-     kod='[[iz]]\na, b, out = [2, 9], [4, 5], []  #: Both lists are sorted already.\nwhile a and b:  #: Go on while neither list is empty.\n    if a[0] <= b[0]:  #: Only the two front numbers are compared.\n        out.append(a.pop(0))  #: The front of <code>a</code> is smaller, so it moves.\n    else:\n        out.append(b.pop(0))  #: The front of <code>b</code> is smaller, so it moves.\nout = out + a + b  #: Only 9 is left over. It goes to the end without a comparison.\nprint(out)  #: Three comparisons were enough for four numbers.\n[[/iz]]'),
+     kod='[[iz]]\na, b, out = [2, 9], [4, 5], []  #: Both lists are sorted already.\nwhile a and b:  #: An empty list counts as false, so the loop runs while both lists have items.\n    if a[0] <= b[0]:  #: Only the two front numbers are compared.\n        out.append(a.pop(0))  #: The front of <code>a</code> is smaller, so it moves.\n    else:\n        out.append(b.pop(0))  #: The front of <code>b</code> is smaller, so it moves.\nout = out + a + b  #: Only 9 is left over. It goes to the end without a comparison.\nprint(out)  #: Three comparisons were enough for four numbers.\n[[/iz]]'),
 dict(tur='klasik', konu=S, ad='Which One Would You Use?', soru='<p class="dsq-q">A sorted list has 10,000 entries, and one new entry has just been added at the end. You want to sort it again. Which makes fewer comparisons, selection sort or insertion sort?</p>',
      cevap='<p>Insertion sort, by a long way. Every entry that is already in place needs one comparison, and only the new one has to travel. Even if it goes all the way to the front, the total is about 20,000.</p><p>Selection sort does not care that the list is nearly in order. For 10,001 entries it makes 10,001 × 10,000 / 2 comparisons, which is about 50 million.</p>'),
 dict(tur='mc', konu=C, ad='Twice the Input', soru='<p class="dsq-q">An O(n²) algorithm takes about 1 million steps for 1000 items. About how many does it take for 2000 items?</p>',

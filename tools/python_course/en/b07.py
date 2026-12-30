@@ -24,7 +24,7 @@ print(empty, list("cat"), list(range(5)))
 [[/py]]
 <ul style="margin-top:12px">
   <li>A <strong>list</strong> keeps several values together, in order. Each value is an <strong>item</strong>.</li>
-  <li>Indexes, slices, <code>len</code> and <code>in</code> work just as they do with strings.</li>
+  <li>Indexes, slices and <code>len</code> work as they do with strings. <code>in</code> looks for an equal item, and <code>sum</code> adds up numbers.</li>
   <li>The items may have different types, but usually they are all of one kind.</li>
   <li><code>list</code> makes a list from anything that a <code>for</code> loop can go through.</li>
 </ul>'''),
@@ -40,7 +40,7 @@ for name, time in zip(runners, times):
 [[/py]]
 <ul style="margin-top:12px">
   <li>If you only need the items, write <code>for name in runners:</code>.</li>
-  <li><code>enumerate</code> gives you a number with each item. Without <code>start</code> it counts from 0.</li>
+  <li><code>enumerate</code> gives you two values each time, a number and an item. Without <code>start</code> it counts from 0.</li>
   <li><code>zip</code> walks through two lists side by side. It stops when the shorter one ends.</li>
 </ul>'''),
 ('Changing a list', 'Adding, Removing and Replacing Items', '', '''
@@ -73,7 +73,7 @@ c = a[:]  #: A slice is a new list with the same items.
 b.append(4)  #: We changed the list through <code>b</code>, and <code>a</code> shows it too.
 a[0] = 9  #: The same is true the other way. Only <code>c</code> stays as it was.
 print(a == b, a == c)  #: <code>==</code> compares the items.
-print(a is b, a is c)  #: <code>is</code> asks whether both names refer to one and the same object.
+print(a is b, a is c)  #: <code>is</code> asks whether both names refer to one and the same list.
 [[/iz]]'''),
 ('Two names, one list', 'Making a Copy', '', '''
 <div class="py-cols">
@@ -203,7 +203,7 @@ for item, price in [("bread", 3), ("eggs", 4)]:
     <tr><td><strong>You write</strong></td><td><code>[1, 2, 3]</code></td><td><code>(1, 2, 3)</code></td></tr>
     <tr><td><strong>Can it change?</strong></td><td>Yes, at any time</td><td>No</td></tr>
     <tr><td><strong>Good for</strong></td><td>Any number of similar things: marks, names, prices</td><td>The parts of one thing: a name, an age and a city</td></tr>
-    <tr><td><strong>You often see it</strong></td><td>As a result that a loop fills</td><td>As the result of a function or a key in a dictionary</td></tr>
+    <tr><td><strong>You often see it</strong></td><td>As a result that a loop fills</td><td>As the result of a function or a key in a dictionary (Chapter 8)</td></tr>
   </tbody>
 </table>
 <div style="margin-top:14px">[[py]]
@@ -279,6 +279,7 @@ print(temps[1:3])
 print(17 in temps, 30 in temps)
 [[/py]]
 <p>An index gives you one item, but a slice always gives you a list. So <code>temps[1:2]</code> is not the number 17; it is a list with 17 in it. And if you ask for an index that does not exist, you get the <code>IndexError</code> you met in Chapter 6.</p>
+<p>The operator <code>in</code> is a little stricter with lists. In a string it finds any piece of the text, but in a list it looks for a whole item. So <code>"cat" in "cathedral"</code> is true, while <code>"cat" in ["cathedral"]</code> is false.</p>
 <p>If you leave out the first number of a slice, it starts at the beginning; if you leave out the second, it runs to the end. A third number sets the step, and a step of <code>-1</code> goes backwards. Slices are also more forgiving than indexes. When one reaches past the end, you simply get the items that exist:</p>
 [[py]]
 temps = [14, 17, 11, 20]
@@ -296,7 +297,7 @@ print([1, 2] + [3], [0] * 4)
 [[/py]]
 <p>With <code>+</code> you get a new list containing the items of both, and with <code>*</code> the items are repeated. Python lets you mix numbers, strings and anything else in one list. In practice most lists hold one kind of thing, since you usually want to do the same with every item.</p>
 <h3>Going through a list</h3>
-<p>A <code>for</code> loop gives you the items in order. Sometimes you also want to number them, and <code>enumerate</code> does that for you. When you have two lists that belong together, <code>zip</code> takes one item from each at every step:</p>
+<p>A <code>for</code> loop gives you the items in order. Sometimes you also want to number them, and <code>enumerate</code> does that for you. When you have two lists that belong together, <code>zip</code> takes one item from each at every step. Both hand you two values at a time, so you write two names after <code>for</code>, with a comma between them. The section on tuples explains why this works.</p>
 [[py]]
 runners = ["Emma", "Tom", "Alice"]
 times = [52, 58, 61]
@@ -375,7 +376,7 @@ print(a)
 print(b)
 print(a is b)
 [[/py]]
-<p>Think of a flat with two residents. If one of them buys a sofa, the other one has a sofa too. The operator <code>is</code> asks whether two names refer to the same object, while <code>==</code> asks whether the contents are equal. Two flats may have the same furniture and still be two flats.</p>
+<p>Think of a flat with two residents. If one of them buys a sofa, the other one has a sofa too. Every value that Python keeps in memory is called an <strong>object</strong>, and a list is one of them (Chapter 11 has much more about objects). The operator <code>is</code> asks whether two names refer to the same object, while <code>==</code> asks whether the contents are equal. Two flats may have the same furniture and still be two flats.</p>
 <p>Why did we not notice this with numbers and strings? Because they cannot change. After <code>b = b + 1</code> the name <code>b</code> refers to a new number, and nothing happens to the old one. The same is true for <code>b = b + [4]</code>, which builds a new list. The short form <code>b += [4]</code>, however, changes the list that is already there, so <code>a</code> would show the 4 as well.</p>
 <h3>Making a copy</h3>
 <p>If you want a list of your own, ask for a copy. You can write <code>a.copy()</code>, <code>a[:]</code> or <code>list(a)</code>. They all do the same job:</p>
@@ -386,7 +387,7 @@ c.append(4)
 print(a, c)
 print(a is c, a[:] == a)
 [[/py]]
-<p>There is one more thing to know. These copies are <strong>shallow</strong>: the outer list is new, but the items in it are shared. That makes no difference for numbers. If the items are lists, a change inside one of them shows up in both places. When you need a completely separate copy, use the function <code>copy.deepcopy</code> from the standard library.</p>
+<p>There is one more thing to know. These copies are <strong>shallow</strong>: the outer list is new, but the items in it are shared. That makes no difference for numbers. If the items are lists, a change inside one of them shows up in both places. When you need a completely separate copy, use the function <code>copy.deepcopy</code> from the standard library. Your program then has to begin with <code>import copy</code>, a kind of line that Chapter 10 explains.</p>
 [[py]]
 a = [[1, 2], [3, 4]]
 c = a.copy()
@@ -413,6 +414,7 @@ print(doubled(data), data)
 double_all(data)
 print(data)
 [[/py]]
+<p>Notice that <code>double_all</code> assigns to <code>numbers[i]</code>. A loop such as <code>for n in numbers</code> with <code>n *= 2</code> in the body would leave the list as it is, because the assignment only makes the name <code>n</code> refer to a new number.</p>
 <p>Both kinds of function are useful. If yours changes the list, say so in the docstring, so that nobody is surprised. Do not change the list and return it as well, because then the caller may believe that there are two lists.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
 <p>Using an empty list as a default value. Python creates the default once, when it reads the definition, and every call without that argument gets the same list:</p>
@@ -424,7 +426,17 @@ def add(x, items=[]):
 print(add(1))
 print(add(2))
 [[/py]]
-<p>You would expect <code>[2]</code> from the second call, but the 1 is still there. Write <code>items=None</code> in the definition, and begin the body with <code>if items is None: items = []</code>. Then each call gets a fresh list.</p></div>
+<p>You would expect <code>[2]</code> from the second call, but the 1 is still there. Use <code>None</code> as the default and make the list in the body. Then each call gets a fresh one:</p>
+[[py]]
+def add(x, items=None):
+    if items is None:
+        items = []
+    items.append(x)
+    return items
+
+print(add(1))
+print(add(2))
+[[/py]]</div>
 '''),
 ('Sorting and other whole-list operations', '''
 <h3>sort and sorted</h3>

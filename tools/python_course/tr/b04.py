@@ -144,7 +144,7 @@ for kat in range(11, 16):
   <li><code>continue</code> turun kalan satırlarını atlar ve sonraki tura geçer.</li>
   <li><code>for</code> döngüsünde sıradaki öğe kendiliğinden gelir.</li>
   <li><code>while</code> döngüsünde sayacı değiştiren satır <code>continue</code> deyiminden sonra kalırsa sayaç ilerlemez ve döngü bitmez.</li>
-  <li>Kısa bir <code>if</code> bloğu çoğu zaman <code>continue</code> kadar açıktır: <code>if kat != 13: print("Kat", kat)</code></li>
+  <li>Kısa bir <code>if</code> bloğu çoğu zaman <code>continue</code> kadar açıktır. Tek satırlık blok iki noktanın yanına yazılabilir: <code>if kat != 13: print("Kat", kat)</code></li>
 </ul>'''),
 ('break ve continue', 'Geçerli Veri Gelene Kadar Sormak', '', '''
 [[py girdi="150|-4|72"]]
@@ -265,7 +265,7 @@ print("Başla")
 '''),
 ('for döngüsü ve range', '''
 <h3>Bir diziyi dolaşmak</h3>
-<p><code>for</code> döngüsü bir dizideki öğeleri baştan sona sırayla ele alır. Her turda sıradaki öğe, <code>for</code> sözcüğünden sonra yazılan ada bağlanır. Öğeler bittiğinde döngü de biter. Bir dizgi, karakterlerden oluşan bir dizidir:</p>
+<p>Art arda sıralanan öğelerin bütününe burada <strong>dizi</strong> denir. <code>for</code> döngüsü bir dizideki öğeleri baştan sona sırayla ele alır. Her turda sıradaki öğe, <code>for</code> sözcüğünden sonra yazılan ada bağlanır. Öğeler bittiğinde döngü de biter. Bir dizgi, karakterlerden oluşan bir dizidir:</p>
 [[py]]
 sozcuk = "karadeniz"
 sesli = 0
@@ -304,7 +304,7 @@ for i in 5:
 <p>İletideki <em>not iterable</em> sözü, değerin öğelerinin sırayla alınamayacağını belirtir. Doğrusu <code>for i in range(5):</code> yazmaktır.</p></div>
 <h3>Hangi döngü seçilmeli?</h3>
 <p>Tur sayısı baştan belliyse ya da bir dizi dolaşılacaksa <code>for</code> uygundur. Başlangıç, sınır ve adım tek satırda toplandığı için sayacı artırmayı unutmak gibi hatalar oluşmaz. Turların ne kadar süreceği döngü sırasında ortaya çıkan bir koşula bağlıysa <code>while</code> kullanılır. Hedefe ulaşana kadar biriktirmek ya da kullanıcı çıkana kadar komut okumak bu türden işlerdir.</p>
-<p>Aşağıdaki iki döngü aynı sayıları yazar. <code>while</code> ile kurulan döngüde sayacın üç işi üç ayrı satıra dağılmıştır, <code>for</code> ile kurulanda hepsi <code>range</code> içindedir:</p>
+<p>Aşağıdaki iki döngü aynı sayıları yazar. <code>while</code> ile kurulan döngüde sayacın üç işi üç ayrı satıra dağılmıştır, <code>for</code> ile kurulanda hepsi <code>range</code> içindedir. Sayılar <code>end=" "</code> ile yan yana yazılır, döngüden sonraki boş <code>print()</code> satırı bitirir:</p>
 [[py]]
 i = 2
 while i < 11:
@@ -327,7 +327,7 @@ for i in range(1, 101):
     toplam += i
 print(toplam)
 [[/py]]
-<p>Sonuç, 100 × 101 / 2 formülünden elde edilen 5050 ile aynıdır. Çarpım kalıbında ise başlangıç değeri 1 olur. Faktöriyel hesabı buna örnektir:</p>
+<p>Sonuç, 100 × 101 / 2 formülünden elde edilen 5050 ile aynıdır. Çarpım kalıbında ise başlangıç değeri 1 olur. 1'den <code>n</code>'ye kadar olan tam sayıların çarpımı, yani faktöriyel (<code>n!</code>) buna örnektir:</p>
 [[py]]
 n = 10
 carpim = 1
@@ -357,7 +357,7 @@ for sira in range(1, 4):
         en_yuksek = puan
 print("Geçen:", gecen, "- En yüksek:", en_yuksek)
 [[/py]]
-<p>En yüksek puanın 0 ile başlatılması, puanlar negatif olamadığı için doğrudur. Hava sıcaklığı gibi negatif olabilen değerlerde bu seçim yanlış sonuç verebilir: bütün sıcaklıklar sıfırın altındaysa program en yüksek değeri 0 bulur. Bu durumda ilk okunan değerle başlamak gerekir.</p>
+<p>En yüksek puanın 0 ile başlatılması, puanlar negatif olamadığı için doğrudur. Hava sıcaklığı gibi negatif olabilen değerlerde bu seçim yanlış sonuç verebilir: bütün sıcaklıklar sıfırın altındaysa program en yüksek değeri 0 bulur. Bu durumda ilk okunan değerle başlamak gerekir; Bölüm 3'ün Kendini dene kısmındaki en büyük sayı programı da böyle yazılmıştır.</p>
 '''),
 ('break ve continue', '''
 <h3>Döngüden erken çıkmak</h3>
@@ -390,7 +390,7 @@ print()
 [[/py]]
 <p><code>while</code> döngüsünde <code>continue</code> kullanılırken dikkat edilmelidir. Sayacı değiştiren satır atlanan bölümde kalırsa sayaç aynı değerde takılır ve döngü bitmez.</p>
 <h3>Döngüye bağlı else</h3>
-<p>Python'da döngünün sonuna bir <code>else</code> bloğu eklenebilir. Bu blok, döngü <code>break</code> ile kesilmeden tamamlandığında çalışır. Bir arama sonuçsuz kaldığında yapılacak iş için uygundur.</p>
+<p>Python'da <code>for</code> ya da <code>while</code> döngüsünün sonuna bir <code>else</code> bloğu eklenebilir. Bu blok, döngü <code>break</code> ile kesilmeden tamamlandığında çalışır. Bir arama sonuçsuz kaldığında yapılacak iş için uygundur.</p>
 <div class="nt-box nt-box--ornek"><span class="nt-box__title">Örnek 4.1: Asal sayı denetimi</span>
 <p>1'den büyük bir tam sayı, yalnız 1'e ve kendisine bölünüyorsa asaldır. Program 2'den başlayarak bölen arar:</p>
 [[py girdi="97"]]
@@ -458,7 +458,7 @@ print(x)
 print(x == 1.0)
 [[/py]]
 <p><code>while x != 1.0</code> koşuluyla yazılan bir döngü bu nedenle durmaz. Turlar bir tam sayıyla sayılıp ondalıklı değer ondan hesaplanırsa, örneğin <code>i / 10</code> biçiminde, hem döngü biter hem de hatalar birikmez.</p>
-<p>Komut satırında çalışan bir program <strong>Ctrl + C</strong> ile durdurulur; Python bu durumda <code>KeyboardInterrupt</code> iletisini gösterir. Döngünün neden bitmediğini anlamak için bloğun içine geçici bir <code>print</code> eklenip koşuldaki değişkenlerin her turda nasıl değiştiğine bakılır.</p>
+<p>Komut satırında çalışan bir program <strong>Ctrl + C</strong> ile durdurulur; Python bu durumda <code>KeyboardInterrupt</code> iletisini gösterir. Notların web sayfasında aynı işi <strong>Durdur</strong> düğmesi görür. Döngünün neden bitmediğini anlamak için bloğun içine geçici bir <code>print</code> eklenip koşuldaki değişkenlerin her turda nasıl değiştiğine bakılır.</p>
 <h3>Bir eksik ya da bir fazla tur</h3>
 <p>Döngü hatalarının bir bölümü tur sayısının bir eksik ya da bir fazla olmasından kaynaklanır. <code>range(1, 10)</code> yazıldığında 10'un dahil olduğu sanılabilir. <code>&lt;</code> ile <code>&lt;=</code> karıştırıldığında da aynı durum oluşur. Program çalıştığı ve makul görünen bir sonuç verdiği için bu tür hatalar gözden kaçabilir. Bulmanın yolu, küçük değerlerle denemektir. Döngünün ilk ve son turunda değişkenlerin aldığı değerler yazılır ve elle hesaplananla karşılaştırılır.</p>
 <h3>Uygulama: sınav özeti</h3>
@@ -508,7 +508,7 @@ DENE = [
 ('<p>1 ile 50 arasında hem 4\'e hem 6\'ya bölünen sayıların toplamı nasıl bulunur?</p>',
  '[[py]]\ntoplam = 0\nfor i in range(1, 51):\n    if i % 4 == 0 and i % 6 == 0:\n        toplam += i\nprint(toplam)\n[[/py]]<p>Koşulu sağlayan sayılar 12, 24, 36 ve 48\'dir.</p>'),
 ('<p>Asal sayı denetiminde neden yalnız karesi sayıyı aşmayan bölenleri denemek yeterlidir? Döngü buna göre nasıl yazılır?</p>',
- '<p>Sayı iki çarpana ayrılıyorsa çarpanlardan en az biri karekökten büyük değildir. Bu küçük çarpan bulunamadıysa büyüğü de yoktur.</p>[[py]]\nsayi = 9973\nbolen = 2\nwhile bolen * bolen <= sayi:\n    if sayi % bolen == 0:\n        print(sayi, "asal değil")\n        break\n    bolen += 1\nelse:\n    print(sayi, "asal")\nprint("Denenen son bölen:", bolen - 1)\n[[/py]]<p>Binlerce tur yerine yüzden az tur yeterli olur.</p>'),
+ '<p>Sayı iki çarpana ayrılıyorsa çarpanlardan en az biri karekökten büyük değildir. Bu küçük çarpan bulunamadıysa büyüğü de yoktur.</p>[[py]]\nsayi = 9973\nbolen = 2\nwhile bolen * bolen <= sayi:\n    if sayi % bolen == 0:\n        print(sayi, "asal değil")\n        break\n    bolen += 1\nelse:\n    print(sayi, "asal")\n    print("Denenen son bölen:", bolen - 1)\n[[/py]]<p>Binlerce tur yerine yüzden az tur yeterli olur.</p>'),
 ('<p>Aşağıdaki parça neden hiç bitmez?</p><pre class="nt-code"><code>i = 0\nwhile i &lt; 5:\n    if i == 2:\n        continue\n    print(i)\n    i += 1</code></pre>',
  '<p><code>i</code> 2 olduğunda <code>continue</code> artırma satırını atlar. <code>i</code> 2 olarak kalır ve aynı tur sonsuza kadar yinelenir. <code>for i in range(5)</code> kullanıldığında sorun ortadan kalkar, çünkü sıradaki değer kendiliğinden gelir.</p>'),
 ]
@@ -527,7 +527,7 @@ dict(tur='iz', konu=W, ad='İkiye Bölmek', soru='<p class="dsq-q">Döngü kaç 
 dict(tur='mc', konu=W, ad='Koşulun Denetimi', soru='<p class="dsq-q">Bir <code>while</code> döngüsünün bloğu 6 kez çalışmış ve döngü koşul yanlış olduğu için bitmiştir. Koşul kaç kez denetlenmiştir?</p>',
      sik=['5', '6', '7', '12'], dogru=2,
      neden='Koşul her turdan önce bir kez, son olarak da yanlış çıktığı denetimde sınanır: 6 + 1 = 7.'),
-dict(tur='klasik', konu=W, ad='Kâğıt Katlama', yan=True, soru='<p class="dsq-q">0.1 mm kalınlığındaki bir kâğıt her katlamada iki kat kalınlaşır. İstenildiği kadar katlanabilseydi kalınlığı kaçıncı katlamada 8849 metreyi, yani Everest\'in yüksekliğini aşardı? Bunu bulan bir program yazın.</p>',
+dict(tur='klasik', konu=W, ad='Kâğıt Katlama', yan=True, soru='<p class="dsq-q">0.1 mm kalınlığındaki bir kâğıdın kalınlığı her katlamada iki katına çıkar. İstenildiği kadar katlanabilseydi kalınlığı kaçıncı katlamada 8849 metreyi, yani Everest\'in yüksekliğini aşardı? Bunu bulan bir program yazın.</p>',
      cevap='[[py]]\nkalinlik = 0.1\nkatlama = 0\nwhile kalinlik <= 8849 * 1000:\n    kalinlik *= 2\n    katlama += 1\nprint("Katlama sayısı:", katlama)\n[[/py]]<p>Tur sayısı baştan bilinmediği için <code>while</code> uygundur. Karşılaştırmanın iki yanı da milimetre olmalıdır; metre 1000 ile çarpılır.</p>'),
 dict(tur='mc', konu=R, ad='range Sınırları', soru='<p class="dsq-q"><code>range(3, 12, 4)</code> hangi sayıları üretir?</p>',
      sik=['3, 7, 11', '3, 7, 11, 15', '4, 8, 12', '3, 4, 5, 6'], dogru=0,
@@ -538,6 +538,8 @@ dict(tur='klasik', konu=T, ad='Yanlış Toplam', yan=True, soru='<p class="dsq-q
      cevap='<p><code>range(1, 10)</code> 9\'da biter, 10 toplama girmez. Bitiş değeri bir artırılmalıdır:</p><pre>for i in range(1, 11):</pre><p>Sonucun beklenenden tam 10 eksik olması, son turun yapılmadığını gösterir.</p>'),
 dict(tur='klasik', konu=T, ad='Çift Rakamları Saymak', yan=True, soru='<p class="dsq-q">8461357 sayısında kaç çift rakam bulunduğunu sayan program nasıl yazılır?</p>',
      cevap='[[py]]\ncift = 0\nfor rakam in "8461357":\n    if int(rakam) % 2 == 0:\n        cift += 1\nprint("Çift rakam:", cift)\n[[/py]]<p>Sayı dizgi olarak yazıldığında <code>for</code> rakamları tek tek verir. Her rakam bir metin olduğu için <code>int</code> ile çevrilir.</p>'),
+dict(tur='klasik', konu=T, ad='En Soğuk Gün', yan=True, soru='<p class="dsq-q">Üç günün sıcaklığını okuyup en düşüğünü yazan bir program yazın. Sıcaklıklar negatif olabilir. En düşük değer 0 ile başlatılırsa ne olur?</p>',
+     cevap='[[py girdi="7|4|9"]]\nen_dusuk = int(input("1. gün: "))\nfor gun in range(2, 4):\n    derece = int(input(f"{gun}. gün: "))\n    if derece < en_dusuk:\n        en_dusuk = derece\nprint("En düşük:", en_dusuk)\n[[/py]]<p>İlk değer döngüden önce okunur, öteki iki değer onunla karşılaştırılır. 0 ile başlanırsa 7, 4 ve 9 için sonuç 0 çıkar; bu sıcaklık hiç girilmemiştir.</p>'),
 dict(tur='kod', konu=B, ad='break ve continue', yan=True, soru='<p class="dsq-q">Programın çıktısı nedir?</p>[[py yalniz]]\nfor i in range(1, 10):\n    if i == 3:\n        continue\n    if i == 6:\n        break\n    print(i, end=" ")\nprint("bitti")\n[[/py]]',
      cevap='<pre>1 2 4 5 bitti</pre><ul><li>3 için turun kalanı atlanır, döngü sürer.</li><li>6 olduğunda döngü biter; 7, 8 ve 9\'a sıra gelmez.</li></ul>'),
 dict(tur='klasik', konu=B, ad='Erken Verilen Karar', yan=True, soru='<p class="dsq-q">Metinde 7 rakamı vardır, ancak program <code>Yok</code> yazar. Hata nerededir?</p>[[py]]\nfor rakam in "20726":\n    if rakam == "7":\n        print("Var")\n        break\n    else:\n        print("Yok")\n        break\n[[/py]]',

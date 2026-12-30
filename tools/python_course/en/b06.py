@@ -173,7 +173,7 @@ for text in ("cafe", "café", "5 €"):
     print(text, len(text), len(data), data)
 [[/py]]
 <ul style="margin-top:12px">
-  <li>Files and networks carry <strong>bytes</strong>. An <strong>encoding</strong> is the rule that turns code points into bytes.</li>
+  <li>Files and networks carry <strong>bytes</strong>, which are numbers from 0 to 255. An <strong>encoding</strong> is the rule that turns code points into bytes.</li>
   <li><strong>UTF-8</strong> is by far the most common. It uses 1 to 4 bytes for a character.</li>
   <li>An English letter takes 1 byte, <code>é</code> takes 2 and <code>€</code> takes 3.</li>
   <li>If you read a file with the wrong encoding, <code>café</code> turns into something like <code>cafÃ©</code>.</li>
@@ -356,6 +356,7 @@ print(differences("house", "mouse"), differences("cold", "warm"))
 <tr><th scope="row"><code>split(separator)</code></th><td>A list of the pieces</td><td><code>"a;b".split(";")</code> → <code>['a', 'b']</code></td></tr>
 <tr><th scope="row"><code>separator.join(list)</code></th><td>The pieces joined into one string</td><td><code>"-".join(["a", "b"])</code> → <code>"a-b"</code></td></tr>
 </tbody></table></div>
+<p>There are two more methods for capitals. <code>capitalize</code> gives a capital to the first letter of the text only, and <code>title</code> gives one to every word. Both turn the other letters into small ones, so <code>"emma WATTS".title()</code> is <code>"Emma Watts"</code>.</p>
 <h3>Cleaning up</h3>
 <p>People do not type exactly what you expect. They add spaces, and they use capitals where you did not. You can chain methods to deal with this, and each one works on what the previous one returned:</p>
 [[py girdi="  YES "]]
@@ -403,7 +404,7 @@ print(f"{'Bread':<10}{2:>6}{5.8:>9.2f}")
 print(f"{'Apples':<10}{12:>6}{3.25:>9.2f}")
 print(f"{' THANKS ':*^25}")
 [[/py]]
-<p>Notice the single quotes inside the double ones; they keep the code readable. If a value is longer than its column, Python does not cut it. The column just gets wider on that line.</p>
+<p>Notice the single quotes inside the double ones; they keep the code readable. If you leave out the sign, text goes to the left and numbers to the right. A character in front of the sign fills the empty space, which is where the stars in the last line come from. If a value is longer than its column, Python does not cut it. The column just gets wider on that line.</p>
 <h3>Numbers</h3>
 [[py]]
 print(f"{2.71828:.2f}")
@@ -412,7 +413,7 @@ print(f"{0.125:.1%}")
 print(f"{42:05d}")
 print(f"{5:b} {255:x}")
 [[/py]]
-<p>From top to bottom: <code>.2f</code> rounds to two digits after the point. The comma separates the thousands. The percent sign multiplies by 100 and adds the sign for you. <code>05d</code> fills the number up with zeros to five digits. The letters <code>b</code> and <code>x</code> write a whole number in binary and in base 16. All of this changes only the text that is printed, never the number itself.</p>
+<p>From top to bottom: <code>.2f</code> rounds to two digits after the point. The comma separates the thousands. The percent sign multiplies by 100 and adds the sign for you. <code>05d</code> fills the number up with zeros to five digits; the <code>d</code> stands for a whole number in decimal. The letters <code>b</code> and <code>x</code> write a whole number in binary and in base 16. Base 16 needs digits for ten to fifteen and uses the letters <code>a</code> to <code>f</code>, so <code>ff</code> means 15 × 16 + 15 = 255. All of this changes only the text that is printed, never the number itself.</p>
 <p>A format can be combined with a loop to print a table. The width of each column is chosen once and used in the heading and in the rows:</p>
 [[py]]
 print(f"{'km':>4}{'miles':>8}")
@@ -435,7 +436,7 @@ print(ord("A"), ord("a"), ord("é"), ord("€"))
 print(chr(66), chr(9835))
 print("\\u00e9", ord("é") == 0xe9)
 [[/py]]
-<p>Code points are usually written in base 16. The letter é has the number 233, which is e9 in that base, and you can type it in a string as <code>\\u00e9</code>. This is useful when your keyboard does not have the character.</p>
+<p>Code points are usually written in base 16. The letter é has the number 233, which is e9 in that base (14 × 16 + 9). In code, <code>0x</code> marks a number written in base 16. In a string you can type the letter as <code>\\u00e9</code>. This is useful when your keyboard does not have the character.</p>
 <p>Python also uses code points to compare strings. It starts at the left and goes on until it finds two characters that differ. Those two decide.</p>
 [[py]]
 print("carrot" < "cat")
@@ -444,7 +445,7 @@ print("10" < "9")
 [[/py]]
 <p>In the first line <code>r</code> comes before <code>t</code>. The second line surprises people: capital A to Z have smaller numbers than a to z, so any word with an English capital comes before all words in small letters. The third compares the characters <code>"1"</code> and <code>"9"</code>, not the numbers ten and nine. If you mean numbers, convert the strings first.</p>
 <h3>UTF-8</h3>
-<p>A code point is only a number on a list. To save text in a file or send it over a network, you need a rule for turning these numbers into bytes. Such a rule is an <strong>encoding</strong>, and today nearly everyone uses UTF-8. It is economical with English: letters, digits and common signs need one byte each. Other characters take two, three or four.</p>
+<p>A code point is only a number on a list. To save text in a file or send it over a network, you need a rule for turning these numbers into bytes. Such a rule is an <strong>encoding</strong>, and today nearly everyone uses UTF-8. A <strong>byte</strong> is the basic unit of storage: eight binary digits, enough for a value from 0 to 255. UTF-8 is economical with English: letters, digits and common signs need one byte each. Other characters take two, three or four. The loop below goes through three strings, written in parentheses with commas between them:</p>
 [[py]]
 for text in ("cafe", "café", "5 €"):
     data = text.encode("utf-8")
@@ -540,7 +541,7 @@ secret = caesar("Meet me at the zoo", 3)
 print(secret)
 print(caesar(secret, -3))
 [[/py]]
-<p>Shifting back by the same number gives the message again. There are only 25 useful shifts, so anyone can try them all, and the code protects nothing today.</p></div>
+<p>Shifting back by the same number gives the message again. The sum may then be negative, but that does no harm: when Python divides by a positive number, the remainder is never negative, and <code>-3 % 26</code> is 23. There are only 25 useful shifts, so anyone can try them all, and the code protects nothing today.</p></div>
 '''),
 ('Summary', '''
 <ul>

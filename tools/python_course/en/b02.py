@@ -79,7 +79,7 @@ print(battery)
 print(type(42), type("42"))
 print(type(2.0), type(True))
 [[/py]]
-<p style="margin-top:8px">Ask <code>type</code> if you are not sure. With quotation marks, 42 is text.</p>'''),
+<p style="margin-top:8px">Ask <code>type</code> if you are not sure; <code>class</code> in the output means type. With quotation marks, 42 is text.</p>'''),
 ('Basic types', 'Two Kinds of Number', '', '''
 [[py]]
 print(2 ** 80)
@@ -162,12 +162,12 @@ print(hours * 2)
 ('Decimal numbers', 'Why 0.1 + 0.2 Is Not 0.3', '', '''
 [[py]]
 print(0.1 + 0.2)
-print(0.1 + 0.2 == 0.3)
-print(f"{0.1:.20f}")
+print(0.1 + 0.2 == 0.3)   # are they equal?
+print(f"{0.1:.20f}")      # 20 decimal places
 print(0.5 + 0.25)
 [[/py]]
 <ul style="margin-top:12px">
-  <li>The computer stores a <code>float</code> in binary, with a limited number of digits.</li>
+  <li>The computer stores a <code>float</code> in binary (only 0s and 1s), with a limited number of digits.</li>
   <li>In decimal, 1/3 goes on for ever. In binary, 0.1 does the same, so Python keeps the nearest number it can store.</li>
   <li>One half and one quarter are exact in binary, so the last sum is exact too.</li>
   <li>Most other languages use the same number format and give the same result.</li>
@@ -259,7 +259,7 @@ print(battery)
 battery += 30
 print(battery)
 [[/py]]
-<p>As an equation, the second line would be nonsense. As an instruction it is perfectly sensible: take the battery level we have now, subtract 15, and use the same name for the result. Programmers do this so often that there is a shorter form. <code>battery += 30</code> means <code>battery = battery + 30</code>, and the other arithmetic operators have short forms too, such as <code>-=</code>, <code>*=</code> and <code>/=</code>.</p>
+<p>As an equation, the second line would be nonsense. As an instruction it is perfectly sensible: take the battery level we have now, subtract 15, and use the same name for the result. Programmers do this so often that there is a shorter form. <code>battery += 30</code> means <code>battery = battery + 30</code>, and the other arithmetic <strong>operators</strong> (signs such as <code>+</code> and <code>*</code>) have short forms too, such as <code>-=</code>, <code>*=</code> and <code>/=</code>.</p>
 <h3>Swapping two values</h3>
 <p>Emma and Tom want to change places in a queue. The first attempt loses somebody:</p>
 [[py]]
@@ -269,7 +269,7 @@ first = second
 second = first
 print(first, second)
 [[/py]]
-<p>After the third line no name refers to <code>"Emma"</code> any more, so the fourth line can only copy Tom back. You could save Emma under a third name first. Python also lets you do the whole swap on one line:</p>
+<p>After the third line no name refers to <code>"Emma"</code> any more, so the fourth line can only copy Tom back. You could save Emma under a third name first: <code>spare = first</code>, then <code>first = second</code>, and finally <code>second = spare</code>. Python also lets you do the whole swap on one line:</p>
 [[py]]
 first = "Emma"
 second = "Tom"
@@ -286,7 +286,7 @@ print(first, second)
 str = "Baker Street"
 print("Number " + str(221))
 [[/py]]
-<p>Python accepts the first line without a word. The trouble starts later, when you need the function. The names <code>input</code>, <code>sum</code>, <code>max</code> and <code>int</code> are popular victims.</p></div>
+<p>Python accepts the first line without a word. The trouble starts later, when you need the function. The words <code>not callable</code> in the message mean that a piece of text cannot be used like a function. The names <code>input</code> and <code>int</code> are popular victims, and so are <code>sum</code> and <code>max</code>, two functions you will meet later.</p></div>
 '''),
 ('The basic types', '''
 <p>Every value has a <strong>type</strong>. The type tells Python what sort of thing the value is and what you may do with it. You can ask for it with the function <code>type</code>:</p>
@@ -407,7 +407,7 @@ answer = "1.5"    # the text we got from input
 hours = int(answer)
 print(hours * 2)
 [[/py]]
-<p>Write <code>float(answer)</code> if the user may type half hours. It may seem odd that <code>int(1.5)</code> works and <code>int("1.5")</code> does not. The first one converts a number, and the second has to understand a piece of text.</p></div>
+<p>The message says that this text is not a whole number written in ordinary decimal digits (<code>base 10</code>). Write <code>float(answer)</code> if the user may type half hours. It may seem odd that <code>int(1.5)</code> works and <code>int("1.5")</code> does not. The first one converts a number, and the second has to understand a piece of text.</p></div>
 '''),
 ('Working with decimal numbers', '''
 <h3>Close, but not exact</h3>
@@ -416,7 +416,7 @@ print(hours * 2)
 print(0.1 + 0.2)
 print(0.5 + 0.25)
 [[/py]]
-<p>There is no bug. A computer stores a <code>float</code> in binary, using a limited number of digits. You know the same problem from ordinary decimals: 1/3 is 0.333... and never ends, so on paper you stop somewhere and accept a small error. In binary, one tenth is a number of that kind. Python stores the nearest value it can, and if you ask for twenty decimal places you can see the difference:</p>
+<p>There is no bug. A computer stores a <code>float</code> in binary, that is, with the digits 0 and 1 only, and it has room for a limited number of them. You know the same problem from ordinary decimals: 1/3 is 0.333... and never ends, so on paper you stop somewhere and accept a small error. In binary, one tenth is a number of that kind. Python stores the nearest value it can, and if you ask for twenty decimal places you can see the difference. (The notation in the next example does exactly that. It is an f-string, which the next section explains.)</p>
 [[py]]
 print(f"{0.1:.20f}")
 print(f"{0.5:.20f}")

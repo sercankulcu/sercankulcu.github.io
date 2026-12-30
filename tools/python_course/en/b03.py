@@ -244,8 +244,8 @@ match key:
 <ul style="margin-top:12px">
   <li>Python compares the value with each <code>case</code> from top to bottom and runs the first one that fits.</li>
   <li>The bar <code>|</code> means "or" between cases.</li>
-  <li>The underscore <code>_</code> fits anything, so it goes last. In C and Java this is <code>default</code>.</li>
-  <li>After one block, <code>match</code> is finished. You do not write <code>break</code>.</li>
+  <li>The underscore <code>_</code> fits anything, so it goes last. It takes the values that no other case wanted.</li>
+  <li>After one block, <code>match</code> is finished. You need Python 3.10 or later for this statement.</li>
 </ul>'''),
 ('match', 'Cases with a Condition', '', '''
 [[py]]
@@ -360,7 +360,7 @@ else:
 [[/py]]
 <p>There is no condition after <code>else</code>. It covers everything that the <code>if</code> did not, so exactly one of the two blocks runs.</p>
 <h3>Blocks and indentation</h3>
-<p>Lines that start in the same column, one after another, form a <strong>block</strong>. Languages such as C and Java mark a block with curly brackets. In Python the empty space on the left does that job, and the usual amount is four spaces. Most editors put them in for you when you press Enter after a colon.</p>
+<p>Lines that start in the same column, one after another, form a <strong>block</strong>. Many languages mark a block with curly brackets. In Python the empty space on the left does that job, and the usual amount is four spaces. Most editors put them in for you when you press Enter after a colon.</p>
 <p>This means that moving a line can change what a program does:</p>
 [[py]]
 fuel = 40
@@ -369,6 +369,7 @@ if fuel < 10:
 print("Stop at the garage.")
 [[/py]]
 <p>The driver has forty litres and is still told to stop. Python sees nothing wrong, because a line after the block is perfectly legal. Only you know that it was supposed to be inside.</p>
+<p>If a block has only one line, you may write it straight after the colon, as in <code>if fuel &lt; 10: print("Fuel is low.")</code>. In this course we usually give it a line of its own.</p>
 <p>A block must contain at least one statement. While you are still planning a program, you can write <code>pass</code> there. It does nothing and keeps Python happy.</p>
 <div class="nt-box nt-box--hata"><span class="nt-box__title">Common mistake</span>
 <p>Writing one equals sign in a condition. That is an assignment, and Python does not accept it here:</p>
@@ -377,7 +378,7 @@ floor = 3
 if floor = 3:
     print("Third floor")
 [[/py]]
-<p>The message even suggests the repair, which is <code>==</code>. Another slip that everyone makes is to leave out the colon at the end of the line. That is a syntax error too, and the message says <code>expected ':'</code>.</p></div>
+<p>The message even suggests the repair, which is <code>==</code>. (The other suggestion, <code>:=</code>, is a different operator that we do not use in this course.) Another slip that everyone makes is to leave out the colon at the end of the line. That is a syntax error too, and the message says <code>expected ':'</code>.</p></div>
 '''),
 ('Choosing between several paths', '''
 <p>Two paths are often not enough. You can add as many conditions as you need with <code>elif</code>, which is short for <em>else if</em>. Here a museum has four prices:</p>
@@ -527,7 +528,7 @@ match key:
     case _:
         print("This key does nothing.")
 [[/py]]
-<p>Python takes the value after <code>match</code> and compares it with the pattern in each <code>case</code>, from top to bottom. It runs the first block that fits and then leaves the statement. If you know the old <code>switch</code> from C or Java, notice that Python does not fall through into the next case, so there is no <code>break</code> to forget.</p>
+<p>Python takes the value after <code>match</code> and compares it with the pattern in each <code>case</code>, from top to bottom. It runs the first block that fits and then leaves the statement without looking at the other cases. Python has had <code>match</code> since version 3.10. In an older version you will get a <code>SyntaxError</code>.</p>
 <p>The bar joins patterns that lead to the same block. The underscore fits everything, so it belongs in the last case. You may leave it out. Then, if nothing fits, <code>match</code> simply does nothing.</p>
 <h3>Patterns with a condition</h3>
 <p>You can also write a name where a value would go. A name fits any value and refers to it inside the block. Add an <code>if</code>, and the case is chosen only when that condition is true too:</p>

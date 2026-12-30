@@ -173,7 +173,7 @@ for metin in ("cam", "çam", "5 €"):
     print(metin, len(metin), len(baytlar), baytlar)
 [[/py]]
 <ul style="margin-top:12px">
-  <li>Dosyada ve ağda karakterler <strong>bayt</strong> olarak bulunur. Numaraların bayta çevrilme kuralına <strong>kodlama</strong> denir.</li>
+  <li>Dosyada ve ağda karakterler <strong>bayt</strong> (0–255 arası sayı) olarak bulunur. Numaraların bayta çevrilme kuralına <strong>kodlama</strong> denir.</li>
   <li>En yaygın kodlama <strong>UTF-8</strong>'dir ve bir karakter için 1 ile 4 arasında bayt kullanır.</li>
   <li>İngilizce harfler 1, Türkçeye özgü harfler 2, <code>€</code> 3 bayttır.</li>
   <li>Dosya yanlış kodlamayla okunursa <code>çam</code> yerine <code>Ã§am</code> gibi bozuk metinler görülür.</li>
@@ -359,6 +359,7 @@ print(fark("kitap", "kitan"), fark("masa", "kasa"), fark("1011", "1101"))
 <tr><th scope="row"><code>split(ayraç)</code></th><td>Parçaların listesi</td><td><code>"a;b".split(";")</code> → <code>['a', 'b']</code></td></tr>
 <tr><th scope="row"><code>ayraç.join(liste)</code></th><td>Parçaların birleştirilmiş biçimi</td><td><code>"-".join(["a", "b"])</code> → <code>"a-b"</code></td></tr>
 </tbody></table></div>
+<p>Harf büyüklüğünü değiştiren iki metot daha vardır. <code>capitalize</code> yalnız dizginin ilk harfini, <code>title</code> her sözcüğün ilk harfini büyütür; ikisi de kalan harfleri küçültür. <code>"ada kaya".title()</code> sonucu <code>"Ada Kaya"</code> olur.</p>
 <h3>Temizleme</h3>
 <p>Kullanıcının yazdığı metinde fazladan boşluk ya da farklı harf büyüklüğü bulunabilir. Metotlar art arda yazıldığında her biri, bir öncekinin sonucu üzerinde çalışır:</p>
 [[py girdi="  EVET "]]
@@ -406,7 +407,7 @@ print(f"{'Simit':<10}{4:>5}{60:>10.2f}")
 print(f"{'Çay':<10}{12:>5}{240.5:>10.2f}")
 print(f"{' SON ':*^25}")
 [[/py]]
-<p>f-dizgisi çift tırnakla yazıldığında içindeki metinler için tek tırnak kullanmak okumayı kolaylaştırır. Değer verilen genişlikten uzunsa kesilmez, tamamı yazılır.</p>
+<p>f-dizgisi çift tırnakla yazıldığında içindeki metinler için tek tırnak kullanmak okumayı kolaylaştırır. Hizalama işareti yazılmazsa metinler sola, sayılar sağa hizalanır. İşaretten önce yazılan karakter boş yerleri doldurur; son satırdaki <code>*^25</code> bu yüzden yıldız yazar. Değer verilen genişlikten uzunsa kesilmez, tamamı yazılır.</p>
 <h3>Sayılar</h3>
 [[py]]
 print(f"{3.14159:.2f}")
@@ -415,7 +416,7 @@ print(f"{0.256:.1%}")
 print(f"{7:03d}")
 print(f"{10:b} {255:x}")
 [[/py]]
-<p><code>.2f</code> virgülden sonra iki basamak yazar ve yuvarlar. Virgül binlik gruplarını ayırır. <code>%</code> değeri 100 ile çarpıp yanına yüzde işareti koyar. <code>03d</code> sayıyı üç basamağa sıfırla tamamlar. <code>b</code> ikili, <code>x</code> on altılı tabanda yazar. Biçimleme yalnız yazılan metni etkiler, sayının kendisi değişmez.</p>
+<p><code>.2f</code> virgülden sonra iki basamak yazar ve yuvarlar. Virgül binlik gruplarını ayırır. <code>%</code> değeri 100 ile çarpıp yanına yüzde işareti koyar. <code>03d</code> sayıyı üç basamağa sıfırla tamamlar; <code>d</code> tam sayı biçimidir. <code>b</code> ikili, <code>x</code> on altılı tabanda yazar. On altılı tabanda 10'dan 15'e kadar olan değerler <code>a</code>–<code>f</code> harfleriyle gösterilir; <code>ff</code>, 15 × 16 + 15 = 255 demektir. Biçimleme yalnız yazılan metni etkiler, sayının kendisi değişmez.</p>
 <p>Python İngilizce yazımı kullanır: ondalık ayracı nokta, binlik ayracı virgüldür. Türkçe yazımda ikisi yer değiştirir. Araya geçici bir karakter konarak dönüşüm yapılabilir:</p>
 [[py]]
 def para(tutar):
@@ -443,7 +444,7 @@ print(ord("A"), ord("a"), ord("ç"), ord("€"))
 print(chr(66), chr(351))
 print("\\u015f", ord("ş") == 0x15f)
 [[/py]]
-<p>Kod noktaları çoğunlukla on altılı tabanda yazılır. <code>ş</code> harfinin numarası 351'dir ve bu sayı on altılı tabanda 15f eder. Dizgi içindeki <code>\\u015f</code> yazımı aynı karakteri gösterir.</p>
+<p>Kod noktaları çoğunlukla on altılı tabanda yazılır. <code>ş</code> harfinin numarası 351'dir ve bu sayı on altılı tabanda 15f eder: 1 × 256 + 5 × 16 + 15 = 351. Kodda başına <code>0x</code> konan sayı on altılı tabanda okunur. Dizgi içindeki <code>\\u015f</code> yazımı aynı karakteri gösterir.</p>
 <p>Dizgilerin karşılaştırılmasında da bu numaralar kullanılır. İki dizgi baştan başlayarak karakter karakter karşılaştırılır ve ilk farklı karakter sonucu belirler:</p>
 [[py]]
 print("kalem" < "kalıp")
@@ -452,7 +453,7 @@ print("10" < "9")
 [[/py]]
 <p>Birinci satırda <code>e</code> ile <code>ı</code> karşılaştırılmıştır. İkinci satır, A–Z harflerinin numaraları a–z harflerininkinden küçük olduğu için doğrudur. Üçüncü satırda sayılar değil, <code>"1"</code> ile <code>"9"</code> karakterleri karşılaştırılmıştır; sayı olarak karşılaştırma isteniyorsa değerler önce <code>int</code> ile çevrilir.</p>
 <h3>UTF-8</h3>
-<p>Kod noktası soyut bir numaradır. Metin dosyaya yazılırken ya da ağdan gönderilirken bu numaraların baytlara çevrilmesi gerekir. Çevirme kuralına <strong>kodlama</strong> denir. Bugün en yaygın kodlama UTF-8'dir. UTF-8 bir karakter için 1 ile 4 arasında bayt kullanır: İngilizce harfler ve rakamlar 1, Türkçeye özgü harfler 2 bayttır.</p>
+<p>Kod noktası soyut bir numaradır. Metin dosyaya yazılırken ya da ağdan gönderilirken bu numaraların baytlara çevrilmesi gerekir. Çevirme kuralına <strong>kodlama</strong> denir. <strong>Bayt</strong>, sekiz ikili basamaktan oluşan ve 0 ile 255 arasında değer alan saklama birimidir. Bugün en yaygın kodlama UTF-8'dir. UTF-8 bir karakter için 1 ile 4 arasında bayt kullanır: İngilizce harfler ve rakamlar 1, Türkçeye özgü harfler 2 bayttır. Aşağıdaki döngü, parantez içinde virgülle sıralanan üç dizgiyi tek tek alır:</p>
 [[py]]
 for metin in ("cam", "çam", "5 €"):
     baytlar = metin.encode("utf-8")
