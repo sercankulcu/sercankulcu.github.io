@@ -1,0 +1,209 @@
+---
+layout: without-sidebar
+title: "Turkey Road Network Simulator"
+permalink: /files/data_structures/slides/Chapter_14_Turkey_Road_Network_Simulator.html
+excerpt: "Turkey's 81 cities and the roads between them as a graph: find the shortest routes, visit the whole country with BFS and DFS, and solve the traveling salesman."
+lang: en
+seo_title: "Shortest Path and TSP on a Map of Turkey · Data Structures"
+og_image: https://sercankulcu.github.io/courses-pdfs/covers/data-structures.jpg
+hreflang:
+  tr: /files/data_structures/sunumlar/Bolum_14_Turkiye_Yol_Agi_Simulatoru.html
+  en: /files/data_structures/slides/Chapter_14_Turkey_Road_Network_Simulator.html
+resource: "Interactive simulation"
+course:
+  name: "Data Structures"
+  url: "/teaching/data-structures/?lang=en"
+---
+
+<!-- ds-guard:begin -->
+<!--
+  Copyright (c) Sercan Külcü. Tüm hakları saklıdır.
+  Bu içerik yalnızca https://sercankulcu.github.io adresinde yayımlanır.
+-->
+<script>
+(function () {
+  var HOST = "sercankulcu.github.io";
+  var izinli = function (h) { return h === HOST || h === "localhost" || h === "127.0.0.1" || h === "[::1]"; };
+  var ok = izinli(location.hostname);
+  try { if (window.top !== window.self && !izinli(window.top.location.hostname)) ok = false; } catch (e) { ok = false; }
+  if (ok) return;
+  document.documentElement.style.visibility = "hidden";
+  document.addEventListener("DOMContentLoaded", function () {
+    document.body.innerHTML = '<p style="max-width:560px;margin:60px auto;padding:0 16px;font:16px/1.6 system-ui,sans-serif;text-align:center">' +
+      'Bu içerik yalnızca <a href="https://' + HOST + '">' + HOST + '</a> adresinde görüntülenebilir.<br>' +
+      'This content is only available at <a href="https://' + HOST + '">' + HOST + '</a>.<br>&copy; Sercan Külcü</p>';
+    document.documentElement.style.visibility = "visible";
+  });
+})();
+</script>
+<!-- ds-guard:end -->
+
+<link rel="stylesheet" href="deck/oyun.css">
+<link rel="stylesheet" href="deck/sim-dar.css" media="(max-width: 640px), (max-width: 960px) and (max-height: 480px)">
+<link rel="stylesheet" href="deck/yol_agi.css">
+<style>
+/* 800x600 agt-oyun stage: shared simulator controls */
+.ds-sim.agt-oyun { font-size: 15px; }
+.ds-sim .ds-sim__body { display: flex; flex-direction: column; gap: 8px; line-height: 1.3; }
+.ds-sim .ds-sim__root { flex: 1; min-height: 0; min-width: 0; overflow: hidden; }
+.ds-sim .ds-sim__body button {
+  height: 34px;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 12px;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: none;
+}
+.ds-sim .ds-sim__body button.is-danger {
+  border-color: color-mix(in srgb, var(--ds-bad) 55%, var(--ds-border));
+  color: var(--ds-bad);
+}
+.ds-sim .ds-sim__body input,
+.ds-sim .ds-sim__body select {
+  height: 34px;
+  min-height: 0;
+  margin: 0 !important;
+  padding: 0 8px;
+  font-size: 14px;
+  box-shadow: none;
+}
+.ds-sim .ds-sim__body input[type="checkbox"],
+.ds-sim .ds-sim__body input[type="radio"] { width: auto; height: auto; padding: 0; }
+.ds-sim .ds-sim__body input[type="range"] { padding: 0; border: 0; background: none; }
+.ds-sim .ds-sim__body label {
+  margin: 0 !important;
+  padding: 0;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ds-sim .ds-sim__panel {
+  min-height: 0;
+  border: 1.5px solid var(--ds-border);
+  border-radius: 12px;
+  background: var(--ds-bg);
+}
+.ds-sim .ds-sim__status {
+  margin: 0;
+  padding: 6px 10px;
+  border: 1.5px solid var(--ds-border);
+  border-radius: 10px;
+  background: var(--ds-surface-strong);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ds-sim .ds-sim__status.is-ok { color: var(--ds-good); }
+.ds-sim .ds-sim__status.is-bad { color: var(--ds-bad); }
+.ds-sim .ds-sim__caption {
+  margin: 0 0 4px;
+  color: var(--ds-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+</style>
+
+<div class="ds-sim agt-oyun agt-oyun--stage" id="ds-sim" lang="en">
+  <header class="agt-oyun__head">
+    <div class="agt-oyun__titles"><p class="agt-oyun__kicker">Chapter 14 · Simulation</p><h1>Turkey Road Network Simulator</h1></div>
+    <button type="button" class="agt-oyun__help" aria-controls="ds-yol-help" aria-label="About this simulator">?</button>
+    <a class="agt-oyun__back" href="Chapter_14_Graphs.html">← Chapter 14</a>
+  </header>
+
+  <div class="agt-oyun__body ds-sim__body">
+    <div class="ds-sim__root ds-yol">
+      <div class="ds-yol__panel">
+        <div class="ds-yol__row">
+          <div class="ds-yol__group" role="group" aria-label="What to do">
+            <button type="button" id="ds-yol-m-route" aria-pressed="true">Between two cities</button>
+            <button type="button" id="ds-yol-m-walk" aria-pressed="false">Visit all (BFS, DFS)</button>
+            <button type="button" id="ds-yol-m-tour" aria-pressed="false">Tour (TSP)</button>
+          </div>
+          <label class="ds-yol__km" for="ds-yol-km"><input type="checkbox" id="ds-yol-km" checked> Distances</label>
+        </div>
+        <div class="ds-yol__row" id="ds-yol-route-box">
+          <div class="ds-yol__group">
+            <select id="ds-yol-from" aria-label="From"><option value="">From</option></select>
+            <button type="button" id="ds-yol-swap" aria-label="Swap the cities" title="Swap the cities">⇄</button>
+            <select id="ds-yol-to" aria-label="To"><option value="">To</option></select>
+          </div>
+          <button type="button" class="is-primary" id="ds-yol-watch">Watch Dijkstra</button>
+        </div>
+        <div class="ds-yol__row" id="ds-yol-walk-box" hidden>
+          <select id="ds-yol-root" aria-label="Starting city"><option value="">Starting city</option></select>
+          <div class="ds-yol__group">
+            <button type="button" class="is-primary" id="ds-yol-bfs">Visit with BFS</button>
+            <button type="button" class="is-primary" id="ds-yol-dfs">Visit with DFS</button>
+          </div>
+        </div>
+        <div class="ds-yol__row" id="ds-yol-tour-box" hidden>
+          <div class="ds-yol__group">
+            <select id="ds-yol-add" aria-label="Add or remove a city"><option value="">Add or remove a city</option></select>
+            <button type="button" id="ds-yol-ten">Random 10</button>
+            <button type="button" id="ds-yol-all">All 81</button>
+            <button type="button" id="ds-yol-clear">Clear</button>
+          </div>
+          <div class="ds-yol__group">
+            <button type="button" id="ds-yol-nn">Nearest neighbor</button>
+            <button type="button" id="ds-yol-opt">2-opt</button>
+            <button type="button" class="is-primary" id="ds-yol-ex">Shortest tour</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ds-yol__box ds-sim__panel">
+        <div class="ds-yol__svg"><svg id="ds-yol-svg" role="img" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <div class="ds-yol__zoom">
+          <button type="button" id="ds-yol-in" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" id="ds-yol-out" aria-label="Zoom out" title="Zoom out">−</button>
+          <button type="button" id="ds-yol-fit" aria-label="Whole map" title="Whole map">⌂</button>
+        </div>
+      </div>
+
+      <div class="ds-yol__bottom">
+        <div class="ds-yol__list" id="ds-yol-list" role="group" aria-label="Routes found"></div>
+        <p id="ds-yol-status" class="ds-sim__status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="agt-oyun__dialog" id="ds-yol-help">
+    <button type="button" class="agt-oyun__close">Close</button>
+    <h2>Turkey Road Network Simulator</h2>
+    <p>The map is a weighted, undirected graph. Its vertices are the capitals of Turkey's 81 provinces, its edges are 225 direct roads, and each weight is a length in kilometers. If no line joins two cities, the trip goes through others.</p>
+    <h3>Between two cities</h3>
+    <ul>
+      <li>Tap a city to see its direct roads and how long they are. Tap a second one and the routes between them appear. You can also choose both from the lists.</li>
+      <li>Below the map you get the three shortest routes and the one with the fewest roads. Press one to draw it. The shortest comes from <b>Dijkstra's algorithm</b>, the next two from <b>Yen's algorithm</b>, and the one with the fewest roads from the idea behind <b>BFS</b>.</li>
+      <li>Try Giresun to İzmir. One route uses only 7 roads and the shortest uses 9, yet the one with 7 is 443 km longer. BFS counts edges and never looks at the kilometers.</li>
+      <li><b>Watch Dijkstra</b> turns cities green in the order their distances become final. The search grows outward from the start, nearest cities first.</li>
+    </ul>
+    <h3>Visit all (BFS, DFS)</h3>
+    <p>Choose a city, and either algorithm will start there and visit all 81. Neighbors are tried from nearest to farthest. The green lines form the traversal tree, and the red one is the branch from the start to the current city.</p>
+    <ul>
+      <li><b>BFS</b> uses a queue. It visits every city one road away, then every city two roads away, so the map fills in rings. Yellow cities are waiting in the queue. A branch of this tree is also a route with the fewest roads.</li>
+      <li><b>DFS</b> uses a stack. It moves on to an unvisited neighbor each time and turns back when there is none left. Its tree is much deeper, and its branches are not shortest routes.</li>
+      <li>Run both, then press the rows below the map to compare the trees. Each connects the same 81 cities with 80 edges.</li>
+    </ul>
+    <h3>Tour (the traveling salesman problem)</h3>
+    <p>The goal is the shortest round trip through every city you select. The first one is where the tour begins. Between two stops we always take the shortest route, which may pass through other cities on the way.</p>
+    <table>
+      <thead><tr><th>Method</th><th>What it does</th><th>With 10 cities</th></tr></thead>
+      <tbody>
+        <tr><td>Nearest neighbor</td><td>Always goes to the closest city not yet visited.</td><td>11% longer on average</td></tr>
+        <tr><td>2-opt</td><td>Swaps two links of the tour for as long as that shortens it.</td><td>0.3% longer on average</td></tr>
+        <tr><td>Shortest tour</td><td>Held–Karp dynamic programming, up to 13 cities.</td><td>Exact</td></tr>
+      </tbody>
+    </table>
+    <p>The last column was measured on 200 random groups of ten. The work of the exact method grows exponentially: every extra city more than doubles it.</p>
+    <p><b>All 81</b> selects every city. That is far too many for this page to solve, so we found the shortest tour, 9,866 km, beforehand with integer programming. Run nearest neighbor and 2-opt and see how close they come.</p>
+    <h3>The data</h3>
+    <p>Road lengths come from the distance table of the <a href="https://www.kgm.gov.tr/Sayfalar/KGM/SiteTr/Root/Uzakliklar.aspx">General Directorate of Highways</a>, dated March 3, 2026, and the borders from Natural Earth. The lines do not follow the real bends of the roads. Not every road is on the map, so the distance between two cities differs from the official table by 12 km on average. Please don't plan a real trip with it.</p>
+  </dialog>
+</div>
+
+<script src="deck/yol_agi.js"></script>
+<script src="deck/oyun.js"></script>

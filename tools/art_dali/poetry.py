@@ -1,112 +1,157 @@
-"""Poetry of America, The Cosmic Athletes (1943) uzerine: iki futbolcu, sise ve telefon, kara leke, kule, saat, sarkan Afrika."""
+"""Poetry of America, The Cosmic Athletes (1943) uzerine: hamle yapan mavi-kirmizi sporcu, sirti donuk akli adam, sise ve kara damla, saat kulesi, Afrika postu."""
 import numpy as np
 from kit import Canvas, SS, curve
-c = Canvas(204, 276, seed=17); L = np.array([-.60, -.52, .60]); H = 190
-def cast(m, dx, dy, r, k): c.mul(c.blur(c.shift(m, dx, dy), r)*k, .15)
-# ---- gok, col, kayalar ----
-w = (c.noise(8, 50)-.5)*22
-c.fill(np.ones_like(c.X), c.ramp((c.Y+w)/H, [(0, "#2f5f80"), (.3, "#5f8f9c"), (.6, "#a9bfa6"), (.82, "#ead79c"), (1, "#f8dc8c")]))
-n = c.noise(4, 30); c.fill(np.clip((n-.58)*3, 0, 1)*(c.Y < H-10), "#f7ecca", .5)
-RK = [(0, "#5a3222"), (.35, "#a0643a"), (.62, "#d39a58"), (.85, "#f3cd86"), (1, "#fff0b8")]
-for pts, hz in (([(-9, 178), (12, 176), (15, 166), (34, 165), (38, 177), (60, 181), (110, 184), (146, 181), (150, 170), (158, 169), (176, 170), (181, 179), (215, 176)], .55), ([(-9, 170), (4, 166), (10, 172), (19, 170), (26, 179), (40, 183), (70, 187), (140, 188), (170, 184), (182, 175), (190, 178), (198, 168), (215, 165)], .15)):
-    m = c.poly(list(curve(pts, n=6))+[(215, 194), (-9, 194)]); c.solid(m, RK, L, 7, bump=c.noise(4, 1.6)*7+c.noise(1.2, 2)*1.6); c.fill(m, "#ecd296", hz)
-c.vgrad(H, 276, [(0, "#eac681"), (.12, "#d3a35c"), (.5, "#a8733c"), (1, "#5f3b20")]); g = (c.Y > H).astype(float); c.px *= 1+((c.noise(.7, 7)-.5)*.2*g)[..., None]
-# ---- kule ----
-TX = 101; b = [(TX-12, 197), (TX-8.4, 26), (TX, 15), (TX+8.4, 26), (TX+12, 197)]
-c.fill(c.blur(c.poly([(TX-10, 197), (TX+12, 196), (TX+130, 210), (TX+130, 219)]), 1.2)*g, "#3c2316", .55)
-n = c.noise(.8)*.35+c.noise(3, 2)*.3
-c.fill(c.poly([(TX-12, 197), (TX-8.4, 26), (TX+3, 27), (TX+4, 198)]), c.ramp(n+.2, [(0, "#4a2e25"), (1, "#a87048")])); c.fill(c.poly([(TX+4, 198), (TX+3, 27), (TX+8.4, 26), (TX+12, 197)]), c.ramp(n, [(0, "#1e1315"), (1, "#54342c")]))
-c.fill(c.poly([(TX-9.6, 27), (TX, 14), (TX+3.4, 28)]), "#bb7f50"); c.fill(c.poly([(TX+3.4, 28), (TX, 14), (TX+9.6, 26.6)]), "#3a2420")
-for y in range(70, 196, 13): c.fill(c.stroke([(TX-9.4-(y-26)*.02, y), (TX+3.5, y+.6), (TX+9.4+(y-26)*.02, y)], .5, False), "#24161a", .5)
-ck = c.ellipse(TX-1.5, 37, 8.6, 9); cast(ck, 1.5, 1.5, .8, .6); c.solid(ck, [(0, "#4a2c10"), (.6, "#b07a34"), (1, "#f6d98a")], L, 2); c.fill(c.ellipse(TX-1.5, 37, 7, 7.4), "#f5ebcc")
-c.fill(np.maximum.reduce([c.ellipse(TX-1.5+np.sin(a)*5.6, 37-np.cos(a)*6, .6, .6) for a in np.arange(12)*np.pi/6]), "#2a1d18"); c.fill(np.maximum(c.stroke([(TX-1.5, 37), (TX+1.6, 34)], 1.1, False), c.stroke([(TX-1.5, 37), (TX-3.6, 32)], .8, False)), "#1a1214")
-# ---- sarkan Afrika derisi ----
-af = [(.22, .03), (.36, .02), (.50, 0), (.54, .08), (.62, .11), (.70, .07), (.82, .10), (.87, .24), (.93, .37), (.97, .43), (1.09, .41), (1.05, .52), (.93, .67), (.89, .78), (.91, .90), (.81, 1.02), (.77, 1.13), (.67, 1.25), (.52, 1.29), (.47, 1.18), (.42, 1.0), (.45, .86), (.38, .73), (.38, .62), (.29, .57), (.14, .60), (.04, .51), (-.02, .40), (.02, .26), (.11, .14)]
-A = [(TX-20+x*38, 50+y*39+1.6*np.sin(x*7)) for x, y in af]; m = c.poly(A, True)
-pg = np.maximum(c.stroke([(TX-7, 43, 2), (TX-9, 50, 3.6), (TX-10, 55, 5)]), c.stroke([(TX+4.6, 43, 2), (TX+7, 50, 3.6), (TX+7, 56, 5)])); m = np.maximum(m, pg); cast(m, 4, 4, 2, .7)
-fd = np.sin((c.X-TX)*.62+np.sin(c.Y*.09)*2.2)*1.0*np.clip((c.Y-44)/20, .3, 1)+c.noise(3, 1.6)*2.4
-c.solid(m, [(0, "#3a1d12"), (.35, "#87502c"), (.6, "#c08848"), (.85, "#eac184"), (1, "#fff0c6")], L, 3.4, bump=fd)
+from figure import Fig, V, folds, unit
+W, HH, H = 230, 288, 116
+c = Canvas(W, HH, seed=17); L = np.array([-.62, -.52, .58]); g = (c.Y > H).astype(float)
+def cast(m, dx, dy, r, k, on=1.): c.mul(c.blur(c.shift(m, dx, dy), r)*k*on, .15)
+# ---- kemer icinde gece gogu ----
+n1 = c.noise(9, 34); n2 = c.noise(5, 14)
+c.fill(np.ones_like(c.X), c.ramp(np.clip(c.Y/H+(n1-.5)*.34, 0, 1), [(0, "#0b0c1c"), (.38, "#1a1c36"), (.62, "#3a3f5c"), (.8, "#7d8490"), (.93, "#cfc9ae"), (1, "#ecdca8")]))
+c.fill(np.clip((n2-.56)*3.4, 0, 1)*np.clip((H-8-c.Y)/40, 0, 1), "#54434e", .55); c.fill(np.clip((n1-.6)*4, 0, 1)*np.clip((c.Y-50)/40, 0, 1)*(1-g), "#f0e6c6", .5)
+for pts, col, hz in (([(-4, 108), (18, 104), (34, 105), (52, 101), (70, 106), (92, 110), (110, 117), (-4, 118)], "#3d5474", .1), ([(150, 117), (168, 111), (186, 106), (200, 108), (214, 101), (232, 98), (232, 118)], "#2c4163", 0)):
+    m = c.poly(pts, True)*(c.Y < H+1); c.solid(m, [(0, "#141d33"), (.6, col), (1, "#9fb0b8")], L, 4, bump=c.noise(5, 9)*4)
+# ---- hardal rengi ova ----
+c.vgrad(H, HH, [(0, "#dcb060"), (.1, "#cd973f"), (.42, "#b67c2c"), (.75, "#94601f"), (1, "#5f3a15")])
+c.px *= 1+((c.noise(.7, 8)-.5)*.13*g+(c.noise(8, 26)-.5)*.2*g)[..., None]; c.fill(c.blur(c.ellipse(120, 176, 74, 44), 12)*g, "#eec676", .42)
+# ---- kule: basamaklar, kesik piramit, kapi ----
+TX, TB = 144, 124
+for i in range(5): k = 4-i; c.fill(c.poly([(TX-26-k*5, TB-1-k*.2), (TX+26+k*4, TB-1-k*.2), (TX+30+k*8, TB+3+k*2.1), (TX-32-k*9, TB+3+k*2.1)]), ("#d6ae62", "#8d6630")[i % 2], .9)
+c.fill(c.blur(c.poly([(TX+18, TB-2), (TX+27, TB-3), (232, 130), (232, 141)]), 1)*g, "#3c2412", .6)
+nn = c.noise(1.2)*.3+c.noise(.6, 3)*.22
+c.fill(c.poly([(TX-27, TB-1), (TX-13, 28), (TX-4, 25), (TX-15, TB+2)]), c.ramp(nn+.32, [(0, "#4a4023"), (1, "#a59052")]))
+c.fill(c.poly([(TX-15, TB+2), (TX-4, 25), (TX+16, 26), (TX+27, TB)]), c.ramp(nn+.1+(TB-c.Y)/420, [(0, "#1d1812"), (1, "#5c4c33")])); c.fill(c.stroke([(TX-15, TB+2), (TX-4, 25)], .8, False), "#c3ab6a", .7)
+c.fill(c.poly([(TX, TB+1), (TX+1.6, 104), (TX+12, 104.4), (TX+13, TB+.6)]), "#0c0909"); c.fill(c.poly([(TX+3.4, TB+.6), (TX+4, 112), (TX+9.4, 112), (TX+9.8, TB+.4)]), "#ddb873"); c.fill(c.poly([(TX+4, 112), (TX+9.4, 112), (TX+9.5, 117), (TX+3.8, 117)]), "#e9e2c4")
+CX, CY = TX+6, 41; ck = c.ellipse(CX, CY, 9.6, 10); cast(ck, 1.4, 1.6, .8, .6); c.fill(ck, "#d9d3b6"); c.fill(c.ellipse(CX, CY, 6.2, 6.6), "#8d929a"); c.solid(c.ellipse(CX, CY, 6.2, 6.6), [(0, "#3b414d"), (.6, "#7f8893"), (1, "#dfe5e6")], L, 5)
+c.fill(np.maximum.reduce([c.stroke([(CX+np.sin(a)*7.2, CY-np.cos(a)*7.6), (CX+np.sin(a)*8.8, CY-np.cos(a)*9.2)], .8, False) for a in np.arange(12)*np.pi/6]), "#2a1d18"); c.fill(np.maximum(c.stroke([(CX, CY), (CX-3.8, CY+2)], 1.1, False), c.stroke([(CX, CY), (CX+2.4, CY-5)], .8, False)), "#14100f")
+# ---- saatten sarkan Afrika postu ----
+af = [(.30, .03), (.42, .02), (.50, .04), (.56, .10), (.66, .12), (.74, .10), (.82, .14), (.86, .26), (.93, .39), (.98, .44), (1.1, .42), (1.04, .54), (.92, .68), (.88, .79), (.90, .91), (.80, 1.03), (.75, 1.15), (.65, 1.27), (.54, 1.31), (.49, 1.2), (.44, 1.0), (.47, .86), (.40, .73), (.39, .62), (.30, .58), (.14, .61), (.03, .52), (-.03, .40), (.02, .26), (.13, .13)]
+A = [(CX-13.6+x*25, 58+y*31) for x, y in af]; m = c.poly(A, True); m = np.maximum(m, c.stroke([(CX, CY+5, .8), (CX-.6, 54, .9), (CX-2, 58, 3), (CX-3, 62, 6)])); cast(m, 3, 3, 1.4, .7)
+fd = np.sin((c.X-CX)*.95+np.sin(c.Y*.16)*1.7)*.75*np.clip((c.Y-52)/16, 0, 1)
+c.solid(m, [(0, "#3a200f"), (.35, "#81551f"), (.6, "#b98a38"), (.85, "#e6c46f"), (1, "#fff0ba")], L, 2.8, bump=fd); c.fill(np.maximum(c.stroke([(CX-10, 77, .7), (CX-10.4, 82, 1.2)]), c.ellipse(CX-10.4, 84, 1.3, 2)), "#f1ecd6")
+# uzakta uc kucuk insan
+for x, y in ((24, 134), (120, 141), (131, 131)): c.fill(c.stroke([(x, y, .8), (x+9, y+.8, .4)], smooth=False), "#51330f", .7); c.fill(c.stroke([(x, y-5.6, 1.1), (x, y, 2)], smooth=False), "#efe3c0"); c.fill(c.ellipse(x, y-6.8, .9, 1), "#6b4426")
+rg = np.random.default_rng(4)
+for i in range(9): x, y = rg.uniform(6, 222), rg.uniform(160, 276); c.fill(c.stroke([(x, y+.5, 1.2), (x+5, y+1, .5)], smooth=False), "#4a2c0f", .6); c.fill(c.ellipse(x, y, 1.4, .9), "#e6c27c")
+def ground(p, a=.6, r=1.3): c.fill(c.blur(c.poly(p, True), r)*g, "#2c1708", a)
+# ---- oturan adam ve direk: orta uzakta, sirti donuk ----
+SK = [(0, "#2c140a"), (.35, "#7a4526"), (.6, "#b9794a"), (.85, "#e6b480"), (1, "#ffe6bd")]; HR = [(0, "#120806"), (.6, "#3d2114"), (1, "#80502c")]
+WT = [(0, "#40382f"), (.35, "#8d8271"), (.62, "#c9bfa8"), (.85, "#f1ead6"), (1, "#ffffff")]
+ground([(190, 199), (212, 197), (232, 203), (232, 209), (206, 208)]); c.fill(c.stroke([(219.5, 201, 1), (232, 203, .8)], smooth=False), "#2c1708", .6)
+f = Fig(c, L); h = 68; pv = V(205, 196, 0)
+f.mat("ten", SK); f.mat("sac", HR, lambda p: np.sin(p[:, 0]*2.2+np.sin(p[:, 1]*2))*np.sin(p[:, 1]*2.3)*.3); f.mat("bez", WT, lambda p: np.sin(p[:, 1]*1.5+p[:, 0]*.8)*.35)
+f.ball(pv+V(0, -2, 0), (5.6, 5, 7), "ten"); ch = f.bone(pv+V(0, -3, 0), pv+V(3.6, -19, 0), [5, 4.8, 6, 5.4], "ten", bow=(-1.8, 0, 0), flat=((1, .2, 0), .8)); f.ball(ch+V(0, 2, 0), (4.6, 5, 7.6), "ten", rot=14)
+f.bone(ch, ch+V(3.4, -6, 0), [2.5, 2.2], "ten"); hd = ch+V(5.4, -9.4, 0); f.ball(hd, (3.9, 4.7, 3.6), "ten", rot=16); f.ball(hd+V(3.4, 1.6, 0), (1, 1.3, .8), "ten"); f.group(1.5); f.ball(hd+V(-1.2, -1.2, 0), (4.4, 4.9, 4.3), "sac", rot=20)
+f.group(2); f.leg(pv+V(1, -1.6, 4), (.72, -.62, .2), (.42, .9, .1), h, "ten", front=(.6, -.6, 0)); kn = pv+V(1, -1.6, 4)+unit((.72, -.62, .2))*h*.243; an = kn+unit((.42, .9, .1))*h*.235; f.foot(an, (1, .15, .3), h, "ten")
+f.group(2); f.leg(pv+V(1, -1.6, -4), (.86, -.36, -.2), (.7, .7, 0), h, "ten", front=(.5, -.8, 0)); f.group(2); f.bone(pv+V(-4, 0, 3), pv+V(9, -5.4, 5), [5.4, 5.6, 5], "bez"); f.ball(pv+V(-1, -.4, 0), (7.2, 5, 8.4), "bez")
+f.group(2); sh = ch+V(1.6, 1.6, 6); el, wr = f.arm(sh, (.62, .8, .3), (.95, -.35, -.1), h, "ten"); f.draw()
+hx, hy = 219.5, wr[1]-1; pole = c.stroke([(219.5, 28, 1), (219.5, 201, 1.5)], smooth=False); c.fill(c.shift(pole, .6, 0), "#241508", .7); c.fill(pole, "#d9cfb2")
+f = Fig(c, L); f.mat("ten", SK); f.bone(wr, V(217, hy, 1), [1.4, 1.6], "ten")
+for i in range(4): f.bone(V(217, hy-1.8+i*1.2, 2), V(221, hy-1.8+i*1.2, 1.4), [.8, .7], "ten")
+f.draw()
+# ---- beyaz bez yerde, iplerle kosesinden asili; ustunde kara damla ----
+BX = 104
+ground([(76, 252), (110, 246), (150, 250), (158, 262), (140, 280), (96, 282), (72, 268)], .5, 2)
+for p in ([(82, 226), (75, 247)], [(167, 214), (138, 238)]): c.fill(c.stroke(p, .6, False), "#e9dcb4", .9)
+cl = c.poly(list(curve([(75, 247), (84, 256), (96, 253), (108, 256), (122, 253), (131, 248), (138, 237)]))+list(curve([(138, 237), (141, 249), (149, 256), (160, 255)]))+list(curve([(160, 255), (152, 266), (142, 270), (138, 278), (126, 274), (114, 283), (104, 276), (92, 279), (88, 268), (79, 262), (75, 247)]))); cast(cl, 2, 3, 1.6, .55)
+an = np.arctan2(c.Y-238, c.X-137); a2 = np.arctan2(c.Y-247, c.X-75); fo = np.sin(an*15)*1.5*np.clip(1-np.hypot(c.X-138, c.Y-240)/30, 0, 1)+np.sin(a2*13)*1.2*np.clip(1-np.hypot(c.X-75, c.Y-247)/28, 0, 1)+c.noise(4, 7)*3.4+np.sin(c.X*.5+c.Y*.9)*.3
+c.solid(cl, [(0, "#4b4038"), (.35, "#9d907e"), (.6, "#d9ceb6"), (.85, "#f8f1df"), (1, "#ffffff")], L, 5, bump=fo)
+# ---- soldaki sporcu ----
+BL = [(0, "#050912"), (.28, "#143049"), (.52, "#2f7096"), (.76, "#69b4d3"), (.92, "#bfe6ee"), (1, "#ffffff")]; RD = [(0, "#1c0404"), (.3, "#6a130a"), (.55, "#bb2f14"), (.8, "#ec6233"), (.95, "#ffb07a"), (1, "#ffe6c4")]
+TA = [(0, "#2a130a"), (.35, "#80492a"), (.6, "#c48757"), (.85, "#efc28f"), (1, "#fff0cf")]; FL = [(0, "#5a5148"), (.4, "#a79c8a"), (.7, "#e9e1cf"), (1, "#ffffff")]; LE = [(0, "#0a0504"), (.45, "#3a2012"), (.75, "#7b4a26"), (1, "#d79a5e")]
+h = 168
+ground([(14, 268), (30, 262), (60, 266), (100, 262), (150, 272), (120, 280), (60, 278)], .55, 2.4)
+f = Fig(c, L); wrk = lambda p: folds(p, 11, .55, (.8, .5, 0), 3)
+f.mat("mavi", BL, lambda p: folds(p, 12, .8, (.7, -.5, .2), 3)); f.mat("al", RD, wrk); f.mat("ten", TA); f.mat("tuy", FL, lambda p: (np.sin(p[:, 0]*2.1+p[:, 2])*np.sin(p[:, 1]*2.3+p[:, 0])*.45)); f.mat("deri", LE, lambda p: folds(p, 7, .3, (.3, 1, 0), 2))
+pv = V(57, 190, 0); ax = unit((.36, -1, 0)); sx = unit((1, .36, .25)); fr = V(-.15, 0, 1); ch = pv+ax*42
+# kalca ve bacaklar
+f.k = 6; f.ball(pv+V(0, 1, 0), (13.4, 10, 9), "al", rot=-12); f.ball(pv+ax*8, (11.6, 9, 8), "al", rot=18)
+kn1, an1 = f.leg(pv-sx*7+V(0, 4, 0), (-.50, .80, .42), (-.30, .95, -.12), h, "al", front=(-.35, -.1, 1), fat=1.06)
+kn2, an2 = f.leg(pv+sx*7+V(0, 5, 0), (.52, .84, .30), (.84, .06, -.54), h, "al", front=(.3, .3, 1), fat=1.04)
+f.group(2); f.foot(an1, (-.62, .22, .75), h, "ten", toes=True); f.bone(an1+V(1, -7, 0), an1, [4, 3.4], "ten")
+# arkaya kalkan ayakta pabuc: tabani asagi, topuk yukarida
+f.group(2); f.foot(an2, (.25, 1, -.1), h, "deri", up=(-.9, .2, .3)); f.bone(an2-unit((.84, .06, -.54))*2, an2+V(1, 1, 0), [4.2, 4.2], "deri")
+# govde
+f.group(7); f.ball(ch+V(0, 2, -1), (17, 15.4, 10.4), "mavi", rot=20); f.bone(pv+ax*9, ch-ax*4, [10.4, 10, 11.6, 12.6], "mavi", flat=((0, 0, 1), .72)); f.k = 3
+for s in (-1, 1):
+    f.ball(ch+sx*s*6.6+ax*4+V(0, 0, 5.6), (8.2, 6, 5.2), "mavi", rot=20+s*8); f.ball(ch+sx*s*11.6-ax*5+V(0, 0, -.6), (4.4, 10, 6), "mavi", rot=20-s*6)
+    for j in range(3): f.ball(pv+ax*(13.5+j*7)+sx*s*3.5+V(0, 0, 8.2), (3.4, 3.3, 2.4), "mavi", rot=20)
+f.k = 5; s1, s2 = ch-sx*17+ax*9, ch+sx*17+ax*9
+f.bone(ch+ax*11, s1, [6, 5.4], "mavi"); f.bone(ch+ax*11, s2, [6, 5.4], "mavi")
+e1 = f.bone(s1, s1+unit((-.62, -.72, .3))*29, [7, 7, 6, 4.6], "mavi"); w1 = f.bone(e1, e1+unit((.10, -1, .35))*17, [4.8, 5.6, 4.2], "mavi")
+e2 = f.bone(s2, s2+unit((.75, .10, .65))*27, [7, 7, 6, 4.8], "mavi"); w2 = f.bone(e2, e2+unit((.62, -.62, .4))*13, [4.6, 4.8, 4], "mavi")
+nk = f.bone(ch+ax*10, ch+ax*22, [6, 5], "mavi")
+f.group(1.2)
+for w, d in ((w1, unit((.10, -1, .35))), (w2, unit((.62, -.62, .4)))):
+    f.ball(w+d*2, 5.6, "tuy")
+    for i in range(26): q = rg.normal(size=3); q /= np.linalg.norm(q); f.ball(w+d*2+q*4.8, 2.1, "tuy")
+hc = nk+V(3, -10, 2); f.group(2); f.ball(hc, (13.4, 14.6, 12), "deri", rot=14); f.ball(hc+V(-3, -2, -4), (14, 14, 9), "deri", rot=14); f.ball(hc+V(0, 0, 8), (10.6, 11.6, 13), "deri", rot=14, cut=True)
+body = f.draw(hard=1.45)
+# yirtiklar, dikis, kirmizi pantolondaki kara anahtar deligi
+hook = ch+sx*13-ax*1+V(0, 0, 6)
+for u, v in ((-7, 9), (4, 8), (-2, 0), (6, -9), (-6, -12), (9, 2)): q = ch+sx*u+ax*v; c.fill(c.ellipse(q[0]+.5, q[1]+.6, 2, 1.1, 25), "#d6eef0", .7); c.fill(c.ellipse(q[0], q[1], 1.7, .9, 25), "#081018")
+a, b = pv-sx*7+V(-3, 10, 0), kn1+V(-3, -4, 0); t = lambda k: a*(1-k)+b*k
+key = np.maximum(c.stroke([(*t(0)[:2], 1.6), (*t(.18)[:2], 5), (*t(.36)[:2], 1.6), (*t(.5)[:2], 1.6), (*t(.72)[:2], 5.4), (*t(1)[:2], 1.4)]), 0); c.fill(key, "#140506"); c.fill(c.stroke([(t(0)[0]-1, t(0)[1]), (t(.18)[0]-2.2, t(.18)[1]), (t(.4)[0]-.8, t(.4)[1])], .6), "#ffc79a", .5)
+# mum: bas oyugunun icinde
+hx, hy = hc[0], hc[1]; ho = c.ellipse(hx, hy, 10.4, 11.4, 14); c.fill(ho, "#0a0605", .72); c.fill(c.blur(c.ellipse(hx, hy-3, 5, 6), 2.4)*ho, "#c8691c", .75)
+c.solid(c.poly([(hx-2, hy+1), (hx+2, hy+1), (hx+2.4, hy+8.6), (hx-2.4, hy+8.6)]), [(0, "#8a6a48"), (.6, "#efdcb4"), (1, "#fffdf0")], L, 1.8); c.fill(c.ellipse(hx, hy+8.8, 4.6, 1.5), "#b98f58"); c.fill(c.poly([(hx, hy-9), (hx+2, hy-3.4), (hx, hy), (hx-2, hy-3.4)], True), "#ffb63a"); c.fill(c.ellipse(hx, hy-2.8, 1, 2.1), "#fff8d2")
+c.fill(c.stroke([(hx+np.sin(a)*11.2-2*np.cos(a)*0, hy-np.cos(a)*12.2) for a in np.linspace(-1.5, .9, 9)], .8), "#d9a468", .6)
+# ---- sise, iplik ve kara damla ----
+KX = hook[0]+7; k = .80; y = 212; c.fill(c.stroke([(KX, hook[1]+.6), (KX, y-54*k)], .8, False), "#f0e4c0"); c.solid(c.stroke([(hook[0]-2, hook[1]-1, 2.2), (KX+1.6, hook[1]+.4, 1.6)], smooth=False), [(0, "#0b0b0e"), (1, "#8a7a68")], L, 1)
+pr = [(3.2, -55), (3.7, -53), (3.3, -51), (3.4, -47), (4.4, -40), (7.2, -33), (8.8, -26), (8.4, -20), (7.2, -14), (7.6, -8), (8.4, -3), (7.6, 0)]
+q = curve(pr, False, 8); m = c.poly([(KX-a*k, y+b*k) for a, b in q]+[(KX+a*k, y+b*k) for a, b in q[::-1]]); cast(m, 2.4, 2, 1.4, .5)
+rib = np.cos((c.X-KX)*1.6/k)*.3*k*((c.Y > y-36*k)*(c.Y < y-24*k)+(c.Y > y-15*k)*(c.Y < y-1*k)); c.solid(m, [(0, "#080303"), (.4, "#2a100a"), (.68, "#6a2c18"), (.88, "#b87350"), (1, "#fff0d8")], L, 6*k, bump=rib); c.fill(m*(c.Y < y-43*k), "#7e9c8c", .55); c.fill(c.poly([(KX-8.7*k, y-25*k), (KX+8.7*k, y-25*k), (KX+8*k, y-16*k), (KX-8*k, y-16*k)])*m, "#8f1d16", .55)
+c.fill(c.blur(c.stroke([(KX-1.8*k, y-50*k, .7), (KX-2.2*k, y-41*k, .9), (KX-5*k, y-31*k, 1.3), (KX-5.2*k, y-21*k, 1.2), (KX-4.6*k, y-8*k, .9)]), .25)*m, "#fff6e2", .85)
+c.solid(c.poly([(KX-4*k, y-55.4*k), (KX+4*k, y-55.4*k), (KX+4.3*k, y-52*k), (KX-4.3*k, y-52*k)]), [(0, "#4a3018"), (.6, "#c09a54"), (1, "#fff3c4")], L, 1.2)
+DX = KX+4; dr = np.maximum(c.stroke([(KX, y-1, 9), (KX+.6, y+3, 7), (KX, y+9, 3.4), (KX+.8, y+16, 5), (KX+1.4, y+20, 6), (KX+1.8, y+25, 2.4), (KX+2.6, y+34, 1.8), (KX+3.2, y+42, 3), (DX, y+50, 9)]), c.poly([(DX-1.6, y+38), (DX-6, y+48), (DX-14, y+54), (DX-16.6, y+61), (DX-10, y+66), (DX+3, y+67), (DX+16, y+64), (DX+19, y+58), (DX+12, y+52), (DX+5, y+47), (DX+1.6, y+38)], True))
+cast(dr, 2, 2, 1.2, .5); c.solid(dr, [(0, "#010101"), (.6, "#0d090b"), (.82, "#3b2d33"), (.94, "#a9939a"), (1, "#ffffff")], L, 6); c.fill(c.blur(c.stroke([(DX-11, y+58, .8), (DX-7, y+53.6, 1.8), (DX-2, y+49, .8)]), .4), "#f6eee8", .8)
 
-# ---- oyuncular ----
-def player(X0, Y0, k, s, J, skin, helm, trim):
-    T = lambda q: [(X0+u*s*k, Y0+v*k)+tuple(t*k for t in r) for u, v, *r in q]; P = lambda q, sm=True: c.poly(T(q), sm)
-    al = [np.zeros_like(c.X)]; N = c.noise(5*k, 2*k)
-    def put(m, st, r, b=None, sh=0): 
-        if sh: cast(m*1, 1.6*k, 2*k, 1.1*k, sh)
-        c.solid(m, st, L, r*k, bump=b); al.append(m); return m
-    PT = [(0, "#3f2b1a"), (.35, "#8c6a42"), (.6, "#c6a26a"), (.85, "#ecd6a2"), (1, "#fffbe2")]; SHO = [(0, "#0c0808"), (.6, "#33221c"), (1, "#8d6a50")]
-    def leg(hx, kx, ky, fx, fy, dk):
-        st = c.stroke(T([(kx, ky-2, 9.4), (kx-1.6+(fx-kx)*.25, ky+11, 10), (fx-(fx-kx)*.25, fy-14, 6.4), (fx, fy-3, 5.4)])); put(st, J, 4, np.sin(c.Y*1.25/k)*.28*k)
-        for j in (0, 1): c.fill(c.stroke(T([(fx-6+(kx-fx)*.45, fy-18-j*5, 2), (fx+7+(kx-fx)*.45, fy-18-j*5, 2)]), smooth=False)*st, trim, .85)
-        put(P([(fx-4.4, fy-6), (fx+2.6, fy-6.4), (fx+6, fy-3), (fx+12, fy-.6), (fx+12.6, fy+2), (fx-4.6, fy+2)]), SHO, 2.4)
-        br = c.poly(T([(hx-10, -10), (hx+10, -10), (hx+11.6, 6), ((hx+kx)/2+11, ky*.62), (kx+7.4, ky-1), (kx+5.8, ky+4), (kx-5.8, ky+4), (kx-7.4, ky-1), ((hx+kx)/2-11, ky*.62), (hx-11, 6)]), True)
-        put(br, PT, 7, np.sin(((c.X-X0)*s/k-(hx+(kx-hx)*(c.Y-Y0)/k/ky))*1.05)*.55*k+N*1.6*k, .5)
-        if dk: c.mul(np.maximum(st, br), .72)
-        c.fill(c.stroke(T([(kx-6, ky+1.6, 1.6), (kx, ky+3, 1.8), (kx+6, ky+1.6, 1.6)])), trim)
-    # yerdeki golge
-    for fx, fy in ((-17, 74), (13, 79)):
-        a = T([(fx, fy)])[0]; c.fill(c.blur(c.stroke([(a[0]-2, a[1]+1, 5*k), (a[0]+30, a[1]+4, 7*k), (a[0]+90, a[1]+10, 10*k)], smooth=False), 1), "#2c1810", .6)
-    # arka kol belde
-    ab = [(-18, -61), (-30, -42), (-17, -23)]
-    put(c.stroke(T([(*ab[1], 6.4), (-24, -31, 5.6), (*ab[2], 4.6)])), skin, 3); put(P([(-20, -25), (-13, -24.6), (-9, -20), (-12, -16.6), (-18, -18), (-21, -21)]), skin, 2)
-    leg(-6, -12, 34, -17, 74, True); leg(6, 11, 36, 13, 79, False)
-    # govde: dolgulu forma
-    to = P([(-6, -73), (6, -73), (17, -69), (22, -61), (20, -48), (16, -34), (13, -20), (15, -8), (6, -4), (-8, -4), (-15, -8), (-13, -20), (-16, -34), (-20, -48), (-22, -61), (-17, -69)])
-    put(to, J, 11, c.bump(*T([(8, -54)])[0], 9*k, 9*k, 4*k)+c.bump(*T([(-9, -54)])[0], 8*k, 9*k, 3*k)+N*2.6*k)
-    c.fill(c.stroke(T([(2, -70, .9), (3, -46, .9), (1.4, -20, .9)]))*to, "#1d1211", .6)
-    for y in range(-66, -20, 7): c.fill(np.maximum(c.stroke(T([(-1.4, y, 1), (6, y+4, 1)]), smooth=False), c.stroke(T([(6, y, 1), (-1.4, y+4, 1)]), smooth=False))*to, trim, .9)
-    c.fill(c.stroke(T([(-15, -10, 3), (0, -7, 3.2), (15, -10, 3)]))*to, "#3a2018"); c.fill(P([(-1, -10.4), (5, -10.4), (5, -5.4), (-1, -5.4)], False), "#d6a850")
-    # boyun ve bas
-    put(c.stroke(T([(0, -70, 10), (2, -82, 8.6)])), skin, 4); c.mul(c.blur(c.ellipse(*T([(4, -78)])[0], 6*k, 2.4*k), .8)*c.stroke(T([(0, -70, 10), (2, -82, 8.6)])), .5)
-    put(c.stroke(T([(-8, -72, 3), (0, -69.4, 3.4), (9, -72, 3)])), [(0, "#6b5644"), (.5, "#d8c6a8"), (1, "#ffffff")], 1.6)
-    put(c.poly(T([(-4, -100), (4, -103), (11, -99), (13.4, -91), (12.6, -84), (9, -78.6), (4.4, -77.4), (-1, -81), (-4.6, -90)]), True), skin, 8)
-    hl = P([(12.4, -97), (9, -104), (1, -107), (-7, -103), (-10, -95), (-8.4, -86), (-4, -80.6), (0, -81.6), (1, -88), (4, -94.6), (9, -96.4)]); cast(hl, .8*k, 1.6*k, .7*k, .5); c.solid(hl, helm, L, 6*k)
-    for q in ([(9, -103, 1.2), (0, -100, 1.2), (-9, -97, 1.2)], [(-2, -106, 1.2), (-4, -96, 1.2), (-3, -84, 1.2)]): c.fill(c.stroke(T(q))*hl, "#2a1610", .7)
-    c.solid(c.ellipse(*T([(-3, -90)])[0], 2.6*k, 3.2*k), helm, L, 1.6*k); c.fill(c.ellipse(*T([(-3, -90)])[0], 1*k, 1.3*k), "#1a0e0a")
-    # on kol: ortuyu tutar; kabarik omuz
-    fa = [(18, -60), (25, -42), (33, -27)]
-    put(c.stroke(T([(24, -45, 6.8), (29, -35, 6), (33, -27, 4.6)])), skin, 3, None, .5)
-    for (sx, sy), (ex, ey) in ((fa[0], fa[1]), (ab[0], ab[1])):
-        a = np.degrees(np.arctan2((ey-sy), (ex-sx)*s)); px, py = T([((sx*.62+ex*.38), sy*.62+ey*.38)])[0]; pf = c.ellipse(px, py, 13.4*k, 9.4*k, a); u = (c.X-px)*np.sin(np.radians(a))-(c.Y-py)*np.cos(np.radians(a))
-        put(pf, J, 7, np.cos(u*1.5/k)*.6*k, .55); c.fill(pf*np.clip(np.cos(u*1.5/k)*3-1.9, 0, 1), trim, .75)
-        cf = T([(ex-3, ey-2.6*np.sign(1)), (ex+3.4, ey+.4)]); q = c.stroke([(*cf[0], 3.6*k), (*cf[1], 3.6*k)], smooth=False); put(q, [(0, "#6b5644"), (.5, "#d8c6a8"), (1, "#ffffff")], 1.6)
-    return np.maximum.reduce(al), T
-RED = [(0, "#2a0808"), (.35, "#6e1c18"), (.6, "#a93a2a"), (.85, "#dd7a52"), (1, "#ffcf9e")]; BLU = [(0, "#0c1424"), (.35, "#25405c"), (.6, "#446c88"), (.85, "#86abb4"), (1, "#dcebdc")]
-S1 = [(0, "#4a2a1c"), (.35, "#99664a"), (.6, "#cf9c74"), (.85, "#f0cba0"), (1, "#fff2d6")]; S2 = [(0, "#120a09"), (.35, "#3a2118"), (.6, "#643c29"), (.85, "#9c6a49"), (1, "#dcae82")]
-HM = [(0, "#200f09"), (.4, "#5e3219"), (.7, "#a2652f"), (.9, "#dba765"), (1, "#fff0c4")]
-# sagdaki oyuncunun sirtindan cikan uzanti ve kucuk oyuncu
-ex = c.poly([(152, 126), (164, 121), (176, 122), (188, 120.6), (196, 122), (197, 126), (190, 129), (178, 131), (168, 138), (156, 146)], True); c.solid(ex, BLU, L, 6, bump=c.noise(3, 3)*2)
-def small(x, y, h):
-    P = lambda q: [(x+u*h, y+v*h)+tuple(w*h for w in r) for u, v, *r in q]
-    cast(c.ellipse(x+3, y, 7, 1.6), 1, .6, .6, .8)
-    c.solid(c.stroke(P([(-.03, -.48, .13), (-.11, -.26, .11), (-.09, -.02, .07)])), RED, L, 2); c.solid(c.stroke(P([(.04, -.48, .13), (.13, -.30, .11), (.05, -.14, .07)])), RED, L, 2); c.solid(c.stroke(P([(-.13, -.01, .05), (-.02, -.01, .06)])), S2, L, 1)
-    c.solid(c.stroke(P([(.08, -.72, .07), (.21, -.62, .06), (.13, -.50, .05)])), S2, L, 1.4); c.solid(c.poly(P([(-.13, -.78), (.12, -.78), (.09, -.46), (-.08, -.46)]), True), [(0, "#6b5644"), (.5, "#d8c08c"), (1, "#fff6d8")], L, 2.4)
-    c.solid(c.stroke(P([(-.09, -.74, .08), (-.17, -.90, .065), (-.13, -1.08, .045), (-.13, -1.14, .02)])), S2, L, 1.4); c.solid(c.ellipse(x+.01*h, y-.88*h, .07*h, .09*h), S2, L, 2); c.solid(c.ellipse(x+.025*h, y-.92*h, .075*h, .065*h), HM, L, 2)
-    c.solid(c.ellipse(x-.13*h, y-1.21*h, .125*h, .075*h, -18), HM, L, 2.4)
-small(184, 122.6, 34)
-a1, T1 = player(47, 186, .98, 1, RED, S1, HM, "#ecd49a"); a2, T2 = player(155, 184, .98, -1, BLU, S2, HM, "#efe2b8")
-# ---- beyaz ortu, iki elin arasinda ----
-h1, h2 = T1([(33, -26)])[0], T2([(33, -26)])[0]
-cl = c.poly([(h1[0]-2, h1[1]-2), (h1[0]+6, h1[1]), (101, 164), (h2[0]-6, h2[1]), (h2[0]+2, h2[1]-2), (125, 178), (123, 204), (126, 232), (117, 236), (110, 230), (102, 238), (94, 231), (86, 237), (77, 230), (80, 204), (76, 180)], True); cast(cl, 4, 4, 2.4, .7)
-u = (c.X-101)/(1+(c.Y-160)*.004); f = np.sin(u*.62+np.sin(c.Y*.05)*.9)*1.5*np.clip((c.Y-168)/30, 0, 1)+np.sin((c.Y-(c.X-101)**2*.035)*.75)*1.1*np.clip(1-(c.Y-160)/28, 0, 1)
-WH = [(0, "#6a5a50"), (.35, "#b0a08a"), (.6, "#dfd3b8"), (.85, "#faf3de"), (1, "#ffffff")]; c.solid(cl, WH, L, 6, bump=f)
-# ---- kara leke ----
-bl = np.maximum.reduce([c.poly([(93, 156), (109, 156), (113, 164), (112, 174), (115, 182), (110, 190), (104, 187), (98, 193), (91, 186), (88, 177), (91, 167)], True)]+[c.stroke([(x, 176, w), (x+.6, y-6, w*.7), (x, y-1.6, w*.6), (x, y, w)]) for x, y, w in ((92, 206, 4), (98, 224, 5), (104, 211, 3.6), (110, 201, 3.4))])*cl
-c.solid(bl, [(0, "#020202"), (.6, "#130d0e"), (.88, "#3c2c2a"), (1, "#c0a898")], L, 3, bump=f*.7)
-# ---- eller ----
-for T, S, s in ((T1, S1, 1), (T2, S2, -1)):
-    h = c.poly(T([(30, -31), (35, -31), (40, -27), (40.6, -22), (36, -20.4), (31, -23), (29, -27)]), True); cast(h, 1, 1.4, .7, .5); c.solid(h, S, L, 2.4)
-    for v in (-28.6, -26, -23.6): c.fill(c.stroke(T([(35.6, v, .5), (40, v+.8, .6)])), S[0][1], .7)
-# ---- sise ve icine gecmis telefon ----
-def bottle(x, y, k):
-    pr = [(3.4, -55), (3.9, -53), (3.5, -51), (3.5, -47), (4.4, -40), (7.4, -33), (9.4, -26), (9, -20), (7.6, -14), (8, -8), (9, -3), (8.4, 0)]
-    q = curve(pr, False, 8); m = c.poly([(x-a*k, y+b*k) for a, b in q]+[(x+a*k, y+b*k) for a, b in q[::-1]]); m = np.maximum(m, c.ellipse(x, y, 8.4*k, 1.7*k)); cast(m, 5, 3, 2, .6)
-    rib = np.cos((c.X-x)*1.55/k)*.32*k*((c.Y > y-36*k)*(c.Y < y-24*k)+(c.Y > y-15*k)*(c.Y < y-1*k)); c.solid(m, [(0, "#0a0f0c"), (.35, "#1f3a30"), (.62, "#467261"), (.86, "#94bda4"), (1, "#f2fff0")], L, 7*k, bump=rib)
-    c.fill(c.blur(m*np.clip((c.Y-(y-39*k))*3, 0, 1), .3)*m, "#2a120c", .66); c.fill(c.stroke([(x-3.4*k, y-39*k, .6), (x, y-38.4*k, .9), (x+3.6*k, y-39*k, .6)]), "#b57a50", .8)
-    c.fill(c.blur(c.stroke([(x-1.8*k, y-50*k, .8), (x-2.2*k, y-41*k, 1.1), (x-5.4*k, y-31*k, 1.5), (x-5.6*k, y-21*k, 1.4), (x-4.8*k, y-10*k, 1)]), .3)*m, "#f4fff2", .85); c.fill(c.blur(c.stroke([(x+5.6*k, y-30*k, .6), (x+6.6*k, y-24*k, .9), (x+5.2*k, y-15*k, .5)]), .3)*m, "#a8d0b4", .6)
-    c.solid(np.maximum(c.poly([(x-4.3*k, y-55*k), (x+4.3*k, y-55*k), (x+4.6*k, y-52.4*k), (x-4.6*k, y-52.4*k)]), c.ellipse(x, y-55*k, 4.3*k, 1.3*k)), [(0, "#4a3018"), (.6, "#c09a54"), (1, "#fff3c4")], L, 1.4)
-bottle(101, 163, 1.16)
-BK = [(0, "#040304"), (.5, "#17131a"), (.78, "#47404b"), (.93, "#a69fae"), (1, "#ffffff")]
-tb = c.poly([(94, 148), (108, 148), (111, 155), (113, 163), (89, 163), (91, 155)], True); cast(tb, 2, 2, 1, .6); c.solid(tb, BK, L, 4)
-hs = np.maximum.reduce([c.stroke([(90.6, 145, 3.4), (101, 142.4, 3.2), (111.4, 145, 3.4)]), c.ellipse(90, 147.4, 3.4, 3), c.ellipse(112, 147.4, 3.4, 3)]); cast(hs, .8, 1.6, .7, .7); c.solid(hs, BK, L, 1.8); d = c.ellipse(101, 155.6, 5, 4.4); c.solid(d, [(0, "#5a5048"), (1, "#efe6d2")], L, 1.6); c.fill(np.maximum.reduce([c.ellipse(101+np.sin(a)*3.4, 155.6-np.cos(a)*2.9, .62, .56) for a in np.arange(9)*.66+.4]), "#0d0a0c"); c.fill(c.ellipse(101, 155.6, 1.4, 1.2), "#17131a")
-c.mul(np.clip((c.Y-250)/50, 0, 1), .55); c.save("poetry")
+# ---- sagdaki akli adam: sirti donuk, basini koluna dayamis ----
+GR = [(0, "#17151a"), (.28, "#4b484c"), (.52, "#88847f"), (.74, "#c4beb0"), (.92, "#f2ecdc"), (1, "#ffffff")]
+h = 156; ground([(158, 268), (176, 272), (196, 270), (232, 276), (232, 284), (180, 282)], .6, 2)
+f = Fig(c, L); f.mat("ak", GR, lambda p: folds(p, 15, 1.5, (.62, .7, .2), 3.4)); f.mat("corap", GR, lambda p: folds(p, 8, .18, (0, 1, 0), 3)); f.mat("ten", TA); f.mat("kep", FL); f.mat("kosele", [(0, "#0a090a"), (.5, "#3a3636"), (.8, "#8b8680"), (1, "#f0ece0")])
+pv = V(180, 194, 0); ax = unit((-.24, -1, -.06)); ch = pv+ax*40; f.k = 5
+f.ball(pv+V(0, 0, -1), (13, 11, 9), "ak")
+for s in (-1, 1): f.ball(pv+V(s*6, 5, 4), (7, 7.4, 6.4), "ak")
+ka, aa = f.leg(pv+V(-7, 6, 0), (-.02, 1, -.12), (-.10, 1, .16), h, "ak", "corap", front=(-.2, 0, -1), fat=1.06)
+kb, ab = f.leg(pv+V(7, 6, 0), (.12, .92, -.42), (-.34, .9, .42), h, "ak", "corap", front=(.3, 0, -1), fat=1.06)
+f.group(2); f.foot(aa, (-.75, .25, -.45), h, "kosele"); f.foot(ab, (.5, .75, -.45), h, "kosele")
+f.group(7); f.ball(ch+V(0, 1, 0), (17, 15.4, 10.4), "ak", rot=-10); f.bone(pv+ax*8, ch, [10.4, 10.4, 12, 14], "ak", flat=((0, 0, 1), .72)); f.k = 4
+for s in (-1, 1): f.ball(ch+V(s*7.6, -3, 7), (6.4, 9, 4.6), "ak", rot=s*16); f.ball(ch+V(s*11, 8, 1), (5, 11, 7), "ak", rot=s*10)
+s1, s2 = ch+V(-17, -8, 0), ch+V(17, -12, 0); f.k = 5; f.bone(ch+V(0, -11, 0), s1, [6.4, 6], "ak"); f.bone(ch+V(0, -11, 0), s2, [6.4, 6], "ak")
+e2, w2 = f.arm(s2, (.20, 1, -.12), (.04, 1, -.42), h, "ak", fat=1.12); f.bone(w2-unit((.02, 1, -.42))*5, w2, [3.8, 4.2], "ak")
+f.group(2); f.hand(w2, (-.05, 1, -.3), (-1, 0, 0), h, "ten", curl=.35, side=1)
+nk = f.bone(ch+V(0, -12, 0), ch+V(-5, -22, -1), [6, 5.2, 5], "ten")
+f.group(1.6)
+for k_, a_ in ((ka, aa), (kb, ab)): q = k_+(a_-k_)*.10; e = unit(a_-k_); f.bone(q-e*1.6, q+e*1.2, [6.1, 6.6], "ak")
+f.bone(w2-unit((.04, 1, -.42))*3, w2+unit((.04, 1, -.42))*.6, [4.4, 4.8], "ak")
+# bas sola yatik; kol kalkar, bilek alnin altina girer
+hd = ch+V(-9.6, -27.4, 0); f.group(3); f.ball(hd, (8.4, 9.6, 9), "ten", rot=-34); f.group(2); f.ball(hd+V(-1.4, -3, 1), (9.4, 9.2, 10), "kep", rot=-34); f.bone(hd+V(-9.4, 4, 4), hd+V(8, -6, 6), [2.4, 2.6, 2.4], "kep", bow=(0, 1, 5))
+f.group(4); e1, w1 = f.arm(s1, (-.80, -.66, .1), (.55, -.60, -.55), h, "ak", fat=1.12, out=(-1, 0, 0)); f.group(2); f.hand(w1, (.85, -.45, -.4), (.3, .8, .2), h, "ten", curl=.3)
+body2 = f.draw(hard=1.22)
+for i in range(7): t = i/6; q = (hd+V(-9.4, 4, 0))*(1-t)+(hd+V(8, -6, 0))*t+V(0, np.sin(np.pi*t)*1, 0); c.fill(c.ellipse(q[0], q[1], .8, .9), "#3a3230", .9)
+c.fill(c.stroke([(ch[0]+1, ch[1]-10, .7), (ch[0]+1.6, ch[1]+8, 1), (pv[0]-1, pv[1]-10, .7)]), "#2b2728", .45)
+# beldeki cekmece
+bx, by = pv[0]-9, pv[1]-13
+WD = [("#7a5228", [(bx-9, by-2), (bx+8, by-4), (bx+11, by-1), (bx-7, by+1.4)]), ("#4a2d13", [(bx-7, by+1.4), (bx+11, by-1), (bx+10.6, by+7), (bx-6.6, by+10)]), ("#2b180a", [(bx-9, by-2), (bx-7, by+1.4), (bx-6.6, by+10), (bx-8.6, by+5.6)])]
+m = c.poly([(bx-9, by-2), (bx+8, by-4), (bx+11, by-1), (bx+10.6, by+7), (bx-6.6, by+10), (bx-8.6, by+5.6)]); cast(m, 2, 3, 1.4, .7)
+for col, p in WD: c.fill(c.poly(p), col)
+c.fill(c.poly([(bx-7.2, by-1.2), (bx+7.4, by-3), (bx+9, by-1.4), (bx-6, by+.6)]), "#120a05"); c.px *= 1+((c.noise(.4, 5)-.5)*.3*m)[..., None]; c.fill(c.stroke([(bx-7, by+1.4), (bx+11, by-1)], .7, False), "#d29c58", .8); c.solid(c.ellipse(bx+2.4, by+4.2, 1.5, 1.4), [(0, "#3a2410"), (1, "#f2cd84")], L, 1.2)
+# ---- omuzundan buyuyen kucuk sporcu ----
+OL = [(0, "#0f1005"), (.32, "#474817"), (.56, "#85822c"), (.8, "#c9c062"), (1, "#fffbc4")]
+f = Fig(c, L); f.mat("z", OL); f.mat("koyu", [(0, "#070708"), (.6, "#28272b"), (1, "#7b7672")]); h = 66; ph = V(196, 117, 6); f.k = 3
+f.ball(ph, (4.6, 4.4, 3.8), "z"); cz = f.bone(ph, ph+V(-.6, -17, 0), [3.6, 3.4, 5, 5], "z", flat=((0, 0, 1), .75)); f.ball(cz, (6, 5.6, 4), "z", rot=-14)
+for s in (-1, 1): f.ball(cz+V(s*2.6, 0, 2.6), (2.8, 2.4, 1.8), "z")
+a, b = f.leg(ph+V(-2.4, 2, 0), (-.42, 1, .15), (.10, 1, -.3), h, "z", fat=1.1); f.foot(b, (-.3, .9, .2), h, "z"); a, b = f.leg(ph+V(2.4, 2, 0), (.28, 1, .2), (.36, 1, -.3), h, "z", fat=1.1); f.foot(b, (.3, .9, .2), h, "z")
+el, wr = f.arm(cz+V(5.4, -3.4, 0), (.16, -1, .1), (-.16, -1, .05), h, "z", fat=1.15); f.hand(wr, (0, -1, 0), (0, 0, 1), h, "z", curl=.1); el, wr = f.arm(cz+V(-5.4, -2.4, 0), (-.85, .55, .1), (-.45, .9, .3), h, "z", fat=1.15); f.hand(wr, (-.2, 1, 0), (1, 0, 0), h, "z", curl=.3)
+f.bone(cz+V(0, -4, 0), cz+V(-1.4, -9, 0), [2.2, 2], "z"); f.ball(cz+V(-2.6, -12.4, -.6), (3.2, 4.2, 3.6), "z", rot=-30)
+f.group(3); f.bone(cz+V(1, 5, -2), s2+V(-3, 0, 5), [2.4, 3.4, 5, 7], "koyu", bow=(5, 0, 0)); f.draw()
+eg = c.ellipse(199.5, 58, 6, 4.2, -24); c.solid(eg, [(0, "#4d566b"), (.5, "#aab6c4"), (.8, "#eaf0f0"), (1, "#ffffff")], L, 4)
+# ---- kemerin disi: boyanmamis acik koseler ----
+arch = np.where(c.Y < 112, np.clip((1-np.hypot((c.X-114)/110, (c.Y-114)/106))*110*SS*.5+.5, 0, 1), np.clip((110-abs(c.X-114))*SS+.5, 0, 1)); top = (c.Y < 112)*(1-arch)
+iv = c.ramp(np.clip(.5+(c.noise(5, 9)-.5)*.55, 0, 1), [(0, "#c2ab7c"), (.5, "#dccca4"), (1, "#efe4c6")]); c.fill(top, iv); c.fill(np.clip(1-abs(np.hypot((c.X-114)/110, (c.Y-114)/106)-1)*110/1.1, 0, 1)*(c.Y < 112), "#7a5226", .8)
+cu = np.zeros_like(c.X)
+for s in (-1, 1):
+    for x0, y0, r in ((100, 14, 8), (88, 10, 6), (105, 32, 6), (78, 6, 4), (108, 48, 4)): t = np.linspace(0, 10, 40); cu = np.maximum(cu, c.stroke([(114+s*(x0+np.cos(a)*r*(1-a/12)), y0+np.sin(a)*r*(1-a/12)) for a in t], .6, False))
+c.fill(cu*top, "#a07a48", .5); c.mul(np.clip((c.Y-262)/60, 0, 1), .6)
+c.save("poetry")

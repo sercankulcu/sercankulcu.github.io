@@ -1,169 +1,176 @@
-"""Suburbs of a Paranoiac-Critical Town (1935) uzerine: uzum uzatan Gala, kizil kubbeli yapi, delik desik kule, beyaz sokak, at kafatasi."""
+"""Suburbs of a Paranoiac-Critical Town (1935) uzerine: delikli yuksek blok ve icinden gorunen can kulesi, kirmizi blok onunde kubbeli kemerli yapi, dar sokak, uzum uzatan Gala, at kafatasi, aynali sandik."""
 import numpy as np
-from kit import Canvas as _C, SS, curve
-from scipy.ndimage import distance_transform_edt, gaussian_filter
-class Canvas(_C):  # yalniz maskenin kapladigi pencerede calisir, hizlidir
-    def box(s, m, pad=0):
-        y = np.flatnonzero(m.any(1)); x = np.flatnonzero(m.any(0))
-        if not len(y): return None
-        return slice(max(y[0]-pad, 0), y[-1]+pad+1), slice(max(x[0]-pad, 0), x[-1]+pad+1)
-    def ellipse(s, cx, cy, rx, ry, angle=0):
-        o = np.zeros((s.H, s.W)); r = max(rx, ry)+1; q = slice(max(int((cy-r)*SS), 0), max(int((cy+r)*SS)+2, 0)), slice(max(int((cx-r)*SS), 0), max(int((cx+r)*SS)+2, 0))
-        a = np.radians(angle); dx, dy = s.X[q]-cx, s.Y[q]-cy; u, v = dx*np.cos(a)+dy*np.sin(a), -dx*np.sin(a)+dy*np.cos(a)
-        o[q] = np.clip((1-np.sqrt((u/rx)**2+(v/ry)**2))*min(rx, ry)*SS+.5, 0, 1); return o
-    def bump(s, cx, cy, rx, ry, h, angle=0):
-        o = np.zeros((s.H, s.W)); r = max(rx, ry)*2.8; q = slice(max(int((cy-r)*SS), 0), max(int((cy+r)*SS), 0)), slice(max(int((cx-r)*SS), 0), max(int((cx+r)*SS), 0))
-        a = np.radians(angle); dx, dy = s.X[q]-cx, s.Y[q]-cy; u, v = dx*np.cos(a)+dy*np.sin(a), -dx*np.sin(a)+dy*np.cos(a)
-        o[q] = h*np.exp(-(u/rx)**2-(v/ry)**2); return o
-    def blur(s, m, r):
-        q = s.box(m, int(r*SS*4)+2); o = np.zeros_like(m)
-        if q: o[q] = gaussian_filter(m[q], r*SS)
-        return o
-    def fill(s, m, color, alpha=1.0):
-        if not isinstance(color, str): return _C.fill(s, m, color, alpha)
-        q = s.box(m)
-        if q: a = (m[q]*alpha)[..., None]; s.px[q] = s.px[q]*(1-a)+s.ramp(np.zeros(1), [(0, color), (1, color)])[0]*a
-    def solid(s, m, stops, light=(-.6, -.7, .55), round=8, bump=None, alpha=1.0):
-        q = s.box(m, int(round+6)*SS)
-        if not q: return
-        w = m[q]; t = np.clip(distance_transform_edt(w > .5)/SS/round, 0, 1)
-        z = gaussian_filter(np.sqrt(np.clip(1-(1-t)**2, 0, 1))*round, SS*.6+round*.08*SS)
-        if bump is not None: z = z+bump[q]
-        a = (w*alpha)[..., None]; s.px[q] = s.px[q]*(1-a)+s.ramp(np.clip((s.light(z, light)*.5+.35)/.85, 0, 1), stops)*a
-c = Canvas(288, 204, seed=17); L = np.array([-.60, -.52, .60]); L /= np.linalg.norm(L); H = 112; V = np.array([150., 112.])
-def line(pts, h, r=.8): return c.blur(c.stroke(pts), r)*h
-def rect(x0, y0, x1, y1): return c.poly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
-def arch(x0, x1, top, y1):  # yuvarlak kemerli bosluk
-    r = (x1-x0)/2; a = np.linspace(np.pi, 2*np.pi, 24); return c.poly([(x0+r+np.cos(t)*r, top+r+np.sin(t)*r) for t in a]+[(x1, y1), (x0, y1)])
-def back(p, t): return tuple(np.array(p, float)*(1-t)+V*t)  # kacis noktasina dogru
-# ---- gok ----
-c.vgrad(0, H, [(0, "#3f7fae"), (.4, "#7fb0c2"), (.72, "#bfd3bd"), (1, "#f1e3a8")])
-n = c.noise(10, 26)*.62+c.noise(4, 10)*.3+c.noise(1.6, 4)*.12; cv = np.clip(c.light(c.blur(n, 1)*30, (-.6, -.7, .45))*.8+.15, 0, 1)
-SKY = c.px.copy(); c.fill(np.clip((n+c.bump(150, 22, 90, 16, .14)-.57)*5, 0, 1)*(c.Y < H), c.ramp(cv, [(0, "#8d9299"), (.5, "#d6cdb8"), (1, "#fff8e4")]), .9); SKY = c.px.copy()
-hill = c.poly(list(curve([(0, 106), (60, 104), (110, 107), (150, 103), (190, 106), (240, 103), (288, 106)]))+[(288, 114), (0, 114)]); c.fill(hill, "#a5aa98")
-c.vgrad(H-1, 204, [(0, "#eed79c"), (.2, "#d9b77a"), (.55, "#b58d58"), (1, "#7a5836")]); G = (c.Y > H-1).astype(float)
-c.px *= 1+((c.noise(.8, 7)-.5)*.2*G)[..., None]
-def cast(pts, r=.8, a=.5): c.fill(c.blur(c.poly(pts), r)*G, "#54381f", a)
-
-# ---- ortada asinmis, geometrik bosluklu kule ----
-cast([(134, 119), (182, 119), (232, 124), (226, 128), (178, 124)], .8, .45)
-tw = c.poly([(133, 120), (135, 100), (132, 84), (137, 70), (135, 56), (141, 47), (146, 50), (150, 40), (157, 37), (162, 44), (168, 42), (173, 52), (172, 66), (178, 78), (176, 94), (181, 108), (183, 120)])
-hole = np.maximum.reduce([arch(147, 164, 82, 121), rect(143, 60, 150, 71), c.poly([(157, 56), (165, 58), (164, 70), (157, 70)]), c.poly([(168, 86), (173, 88), (174, 98), (168, 97)])])
-RK = [(0, "#4b3323"), (.35, "#8f6a45"), (.6, "#c79f68"), (.82, "#ecd09a"), (1, "#fff2cb")]
-bpx = c.noise(4, 2.6)*11+c.noise(1.5, 1.3)*2.6; c.solid(tw, RK, L, 9, bump=bpx-hole*2)
-in_ = np.clip(c.shift(hole, 2.2, 1.2), 0, 1)*hole; c.fill(hole, c.ramp(c.X*0, [(0, "#4a3426"), (1, "#4a3426")])); see = in_*(c.Y < H)
-c.fill(see, SKY); c.fill(in_*(c.Y >= 104)*(c.Y < H), "#a5aa98"); c.fill(in_*(c.Y >= H), "#e3c689")
-
-# ---- solda beyaz evler, kemerli gecit, can kulesi ----
-def wall(m, a, b_, f=.10): c.fill(m, np.clip(c.ramp(np.clip((c.Y-40)/90, 0, 1), [(0, a), (1, b_)])*(1+(c.noise(3, 1.4)-.5)*f*2)[..., None], 0, 1))
-def house(x0, y0, x1, y1, t, roof=True, col=("#fff6da", "#ecd9ae"), sh=("#a99a86", "#8c7a66")):
-    """on yuz + saga bakan golgeli yan yuz + ince sacak"""
-    s = c.poly([(x1, y0), back((x1, y0), t), back((x1, y1), t), (x1, y1)]); wall(s, *sh); wall(rect(x0, y0, x1, y1), *col)
-    if roof: c.fill(c.poly([(x0-1.4, y0-2), (x1+1.2, y0-2), back((x1+1, y0-2), t), back((x1, y0), t), (x1, y0+.8), (x0-1.4, y0+.8)]), "#a95a3a"); c.fill(rect(x0, y0+.8, x1, y0+2.2), "#8f7b60", .6)
-def win(x0, y0, x1, y1): c.fill(rect(x0-.6, y0-.6, x1+.6, y1+.6), "#cdb78d"); c.fill(rect(x0, y0, x1, y1), "#4d5358"); c.fill(rect(x0, y0, x1, y0+1.2), "#22262c", .8)
-# can kulesi, gozunde can
-house(80, 44, 97, 118, .10, False); c.fill(c.poly([(79, 44), (88.5, 35), (98.4, 44)]), "#b0623c"); c.fill(c.poly([(88.5, 35), (98.4, 44), back((98, 44), .1), (90, 36)]), "#743c28"); c.fill(rect(79.4, 71, 97.8, 73), "#d3bd90"); c.fill(rect(79.4, 73, 97.8, 74), "#7d6a53", .6)
-ho = arch(83, 94, 49, 69); c.fill(ho, "#6d5b4c"); c.fill(ho*c.shift(ho, 1.8, .8), SKY)
-c.fill(c.stroke([(83.6, 53, 1), (93.4, 53, 1)], smooth=False), "#3c281c"); bell = c.poly([(87, 54), (90, 54), (91, 58), (92, 62), (93.4, 65), (83.6, 65), (85, 62), (86, 58)], True); c.solid(bell, [(0, "#1d2320"), (.5, "#58675a"), (1, "#d9cf9a")], L, 2.4); c.fill(c.ellipse(88.5, 66, 1, 1), "#22241f")
-# arkadaki ev ve kemerli gecit
-house(56, 78, 84, 120, .12); win(61, 85, 65.4, 92); win(70, 85, 74.4, 92)
-g = arch(62, 78, 98, 120); c.fill(g, "#75624f"); c.fill(g*c.shift(g, 2.4, .8), c.ramp((c.Y-98)/22, [(0, "#e9e2b8"), (.6, "#f1e0a6"), (.64, "#e8cf94"), (1, "#d9b77a")]))
-# ortadaki ve ondeki ev
-house(30, 60, 58, 126, .13); 
-for x in (36, 47): win(x, 70, x+5, 79)
-win(36, 89, 41, 98); c.fill(rect(46, 100, 53, 126), "#5b3a28"); c.fill(rect(46, 100, 48, 126), "#2b1a14", .7)
-house(-4, 34, 31, 136, .14)
-for y in (46, 70): win(5, y, 11, y+12); win(18, y, 24, y+12)
-d_ = arch(9, 23, 98, 136); c.fill(d_, "#3a2a24"); c.fill(d_*c.shift(d_, 1.6, .8), "#6b4b36"); c.fill(rect(15.6, 105, 16.4, 136)*d_, "#2a1c16")
-cast([(31, 136), back((31, 136), .14), (86, 122), (100, 126), (74, 134), (58, 142)], 1, .42)
-# meydanda ip atlayan kiz ve iki kisi
-def tiny(x, y, h, col, skirt=False):
-    c.fill(c.stroke([(x, y, h*.10), (x+h*.9, y+h*.10, h*.08)], smooth=False), "#54381f", .5)
-    m = np.maximum.reduce([c.stroke([(x-.07*h, y, .1*h), (x, y-.45*h, .15*h)], smooth=False), c.stroke([(x+.09*h, y, .1*h), (x, y-.45*h, .15*h)], smooth=False), c.stroke([(x, y-.45*h, .24*h), (x, y-.76*h, .2*h)], smooth=False), c.ellipse(x, y-.92*h, .09*h, .105*h)])
-    if skirt: m = np.maximum(m, c.poly([(x-.08*h, y-.7*h), (x+.08*h, y-.7*h), (x+.22*h, y-.26*h), (x-.22*h, y-.26*h)]))
-    c.fill(m, col)
-tiny(65, 145, 17, "#3c3440", True); c.fill(c.stroke([(59.6, 135, .6), (55, 126, .6), (65, 121, .6), (75, 126, .6), (70.4, 135, .6)]), "#4d3828", .9); c.fill(np.maximum(c.stroke([(65, 132.6, 1.4), (59.6, 135.4, 1.1)], smooth=False), c.stroke([(65, 132.6, 1.4), (70.4, 135.4, 1.1)], smooth=False)), "#3c3440")
-tiny(72, 121, 8, "#4a4048"); tiny(76, 121, 7.4, "#5c463c", True)
-
-# ---- sagda kizil yapi: dort kemer ustunde kubbe ----
-RDF, RDS = ("#d8553a", "#a93a26"), ("#f08a5c", "#cc5a38")
-cast([(196, 152), (282, 152), (288, 158), (288, 166), (240, 164)], 1.4, .5)
-x0, x1, y0, y1, t = 204, 282, 60, 152, .16
-s = c.poly([(x0, y0), back((x0, y0), t), back((x0, y1), t), (x0, y1)]); front = rect(x0, y0, x1, y1)
-bx, by = back((x0, y0), t); sx0, sx1 = x0-7, x0-2.4
-wall(s, *RDS); so = c.poly([(sx1, 100), ((sx0+sx1)/2, 93), (sx0+.4, 101), (sx0+.4, 146.6), (sx1, 149.6)], False); c.fill(so, "#5e1f18")
-wall(front, *RDF)
-ao = arch(217, 269, 82, 152); c.fill(ao, c.ramp((c.Y-82)/70, [(0, "#4a1713"), (1, "#7c2d20")]))
-bk = arch(222, 262, 90, 146)*ao; c.fill(bk, SKY); c.fill(bk*(c.Y > 105)*(c.Y <= H), "#a5aa98"); c.fill(bk*(c.Y > H), c.ramp((c.Y-H)/36, [(0, "#eed79c"), (1, "#d0ab6c")]))
-c.fill(ao*(1-bk)*(c.Y > 146), "#9a4a30"); c.fill(c.poly([(217, 152), (222, 146), (262, 146), (269, 152)]), "#b56a42")
-for r_, col, w in ((0, "#ee8058", 1.4), (2.6, "#7e2a1c", .7)):
-    a = np.linspace(np.pi, 2*np.pi, 30); c.fill(c.stroke([(243+np.cos(q)*(27+r_), 108+np.sin(q)*(27+r_)) for q in a], w, False), col, .9)
-for px in (206, 273): c.solid(rect(px, 71, px+7, 150), [(0, "#6b2016"), (.5, "#cf5236"), (1, "#ffae80")], L, 3); c.fill(rect(px-1, 71, px+8, 74), "#ee9068"); c.fill(rect(px-1, 148, px+8, 152), "#e07a52")
-for y, w, col in ((60, 3.4, "#f5a47a"), (63.6, 1.4, "#7e2a1c"), (67.4, 1.6, "#e87c56")): c.fill(rect(x0-1.6, y-w/2, x1+2, y+w/2), col); p = back((x0, y), t); c.fill(c.poly([(x0-1.6, y-w/2), p, (p[0], p[1]+w*.8), (x0-1.6, y+w/2)]), col)
-drum = c.poly([(217, 47), (269, 47), (270, 59), (216, 59)]); c.solid(drum, [(0, "#54180f"), (.5, "#c24a30"), (1, "#ffa67a")], L, 16)
-for x in (223, 233, 243, 253, 262): c.fill(arch(x-1.8, x+1.8, 49.6, 57), "#54180f", .9)
-a = np.linspace(np.pi, 2*np.pi, 40); dome = c.poly([(243+np.cos(q)*25.4, 47+np.sin(q)*27) for q in a]); c.solid(dome, [(0, "#5a1a10"), (.4, "#b04429"), (.7, "#e88a5a"), (1, "#ffd9a8")], L, 25, bump=sum(line([(243+k*25, 47), (243+k*20, 32), (243+k*4, 21)], .8, .5) for k in (-.8, -.45, 0, .45, .8)))
-c.fill(rect(216, 46, 270, 48), "#f5a47a"); c.solid(c.ellipse(243, 17.6, 2.6, 2.8), [(0, "#6b2016"), (1, "#ffc090")], L, 2); c.fill(c.stroke([(243, 15.6, .9), (243, 8, .5)]), "#4a1a14")
-c.fill(front*np.clip((c.X-262)/40, 0, 1), "#4a1510", .4)
-
-# ---- onde masa: at kafatasi, ayna, siseler ----
-WD = [(0, "#24140c"), (.5, "#7a4b28"), (1, "#d9a266")]
-cast([(196, 196), (270, 190), (288, 196), (288, 204), (210, 204)], 2, .55)
-for x in (199, 279): c.solid(c.stroke([(x, 166, 5), (x+(1 if x < 240 else -1), 184, 3.6), (x, 204, 3)]), WD, L, 2)
-c.fill(rect(194, 164, 284, 172), c.ramp(np.clip(c.noise(.8, 7)*.6+.25, 0, 1), WD)); top = c.poly([(192, 164), (206, 152), (276, 152), (287, 164)]); c.fill(top, np.clip(c.ramp(np.clip(c.noise(.6, 9)*.5+.45, 0, 1), WD), 0, 1)); c.fill(rect(192, 163.4, 287, 165), "#eebf82", .9)
-# ayna: oval cerceve, ayak
-def onT(cx, cy, rx, ry): c.fill(c.blur(c.ellipse(cx, cy, rx, ry), .6)*top, "#23130b", .55)
-onT(268, 158.6, 9, 2); c.solid(c.stroke([(262, 156.6, 3), (262, 148, 2)]), WD, L, 1.4); c.solid(c.ellipse(262, 157, 6, 1.8), WD, L, 1.6)
-mr = c.ellipse(262, 134, 11.4, 15.4); gl = c.ellipse(262, 134, 9, 12.8); c.solid(mr, [(0, "#3a2208"), (.5, "#a8742a"), (1, "#ffe6a0")], L, 2); c.fill(gl, c.ramp(np.clip((c.Y-122+(c.X-262)*.5)/26, 0, 1), [(0, "#a9cbd2"), (.5, "#dfe6d0"), (.55, "#cfa86a"), (1, "#9c7644")])); c.fill(c.stroke([(256, 130, 1.4), (261, 125, .8)])*gl, "#ffffff", .7); c.fill(np.clip(gl-c.shift(gl, 1, 1.2), 0, 1), "#3a4a50", .6)
-# siseler
-for x, y, h, w, st in ((277, 160, 20, 3.6, [(0, "#0e2018"), (.5, "#2e6248"), (1, "#c9efc4")]), (246, 157.6, 15, 3.2, [(0, "#2a1208"), (.5, "#95532a"), (1, "#ffd99c")])):
-    onT(x+3, y, 5, 1.4); b = c.poly([(x-w, y), (x-w, y-h*.55), (x-w*.35, y-h*.72), (x-w*.35, y-h), (x+w*.35, y-h), (x+w*.35, y-h*.72), (x+w, y-h*.55), (x+w, y)]); c.solid(b, st, L, w*.8); c.fill(c.stroke([(x-w*.5, y-h*.5, .7), (x-w*.5, y-h*.2, .7)]), "#ffffff", .7)
-# at kafatasi: uzun burun sola
-onT(218, 161.6, 20, 2.6)
-BN = [(0, "#4d3a28"), (.35, "#a08863"), (.62, "#dcc89c"), (.85, "#f9edcb"), (1, "#fffdf0")]
-jaw = c.poly([(196, 158), (208, 157.4), (222, 153), (232, 149), (237, 152), (236, 159), (228, 162.4), (212, 162.4), (198, 161.6)], True); c.solid(jaw, BN, L, 3)
-sk = c.poly([(191.6, 152), (195, 148.6), (206, 145), (216, 139.6), (224, 135.6), (232, 135), (239, 138.6), (242, 145), (240, 151), (234, 152), (230, 150), (222, 153.6), (208, 157), (197, 157.4), (192, 156)], True)
-c.solid(sk, BN, L, 6, bump=line([(200, 151), (214, 148), (232, 146)], 1.4, .7)+c.bump(224, 141, 4, 3, 1.6))
-c.solid(c.ellipse(228.4, 142.6, 3.6, 2.9, 14), [(0, "#120b08"), (1, "#4a3424")], (.6, .5, .5), 2.4); c.fill(c.poly([(193, 151.4), (199, 148.6), (204, 148), (200, 151.6), (195, 153.4)], True), "#2b1b12", .92); c.fill(c.poly([(233, 146.4), (238, 145), (239, 148), (235, 149)], True), "#4a3423", .8)
-c.fill(c.stroke([(196, 158, .8), (210, 157.6, .9), (222, 154, .8)]), "#35241a", .9)
-c.fill(np.maximum.reduce([c.stroke([(206+i*2.6, 156.4-i*.62, .5), (206.2+i*2.6, 159.6-i*.62, .5)], smooth=False) for i in range(7)]), "#6b553c", .9)
-
-# ---- Gala: uzum salkimini bize uzatir ----
-gx = 122; P = lambda q: [(gx+p[0], p[1])+tuple(p[2:]) for p in q]
-FL = [(0, "#4a2a20"), (.35, "#a06a4e"), (.62, "#dba67e"), (.84, "#f5d5ae"), (1, "#fbe2bc")]
-JK = [(0, "#0b0d18"), (.4, "#1e2540"), (.72, "#3d4c70"), (.9, "#73839c"), (1, "#b4bcc4")]; HR = [(0, "#100a09"), (.5, "#3a231a"), (1, "#9a6c48")]
-cast([(gx-14, 204), (gx+20, 180), (gx+80, 186), (gx+96, 204)], 3, .45)
-bh = c.poly(P([(-9, 108), (-12, 94), (-10, 82), (-2, 76), (7, 78), (12, 86), (12, 98), (9, 109), (0, 112)]), True); c.solid(bh, HR, L, 5)
-c.solid(c.stroke(P([(0, 106, 9), (0.4, 120, 10)])), FL, L, 3.4)
-nk = c.stroke(P([(0, 106, 9), (0.4, 120, 10)])); c.fill(nk*np.clip((113.5-c.Y+(c.X-gx)*.35)/5, 0, 1), "#7d4a35", .5)
-bl = c.poly(P([(-9, 119), (0, 122), (9, 119), (10, 160), (0, 170), (-10, 160)]), True); c.solid(bl, [(0, "#7d7266"), (.5, "#e4d9c4"), (1, "#fffef4")], L, 6, bump=line(P([(-3, 124), (-4, 158)]), 1.4)+line(P([(4, 124), (4, 158)]), 1.4)); c.solid(c.poly(P([(-5, 114), (0, 116), (5, 114), (4, 123), (0, 128), (-4, 123)]), True), FL, L, 3)
-sk_ = c.poly(P([(-13, 164), (0, 162), (13, 164), (18, 184), (21, 206), (-21, 206), (-18, 184)]), True); c.solid(sk_, [(0, "#24140f"), (.4, "#6b3426"), (.7, "#ad6442"), (1, "#f2b888")], L, 8, bump=sum(line(P([(k*.6, 168), (k, 186), (k*1.3, 206)]), 2, .9) for k in (-12, -5, 2, 9, 15)))
-for sd, q, ar in ((-1, [(-8, 116), (-15, 119), (-18, 128), (-18, 146), (-15, 167), (-7, 167), (-6, 146), (-5.4, 130), (-5.6, 119)], [(-15, 122, 8), (-20, 131, 9), (-25, 145, 8), (-26, 153, 7.4)]), (1, [(8, 116), (15, 119), (18, 128), (18, 146), (15, 167), (8, 167), (7, 146), (5.6, 130), (5.6, 119)], [(15, 122, 8), (20, 131, 9), (26, 141, 8.6), (30, 144.6, 8)])):
-    m = np.maximum(c.poly(P(q), True), c.stroke(P(ar))); c.solid(m, JK, L, 6, bump=line(P([(sd*11, 130), (sd*11, 162)]), 1.6, .9)-line(P([(sd*15.6, 131), (sd*18, 141), (sd*18.6, 150)]), 1.8, .7)+line(P([(sd*18, 126), (sd*23, 142)]), 1.2, .8))
-for sg in (-1, 1): c.fill(c.stroke(P([(5.8*sg, 120, 1.2), (6*sg, 132, 1.2), (6.6*sg, 148, 1.2), (8*sg, 165, 1.2)])), "#d9b25c", .85)
-# sol kol belde
-c.solid(c.stroke(P([(-26, 150, 8), (-23, 157, 7.6), (-15, 161.6, 6.4)])), JK, L, 3.6, bump=line(P([(-26, 150), (-22, 157), (-16, 160)]), 1.4)); hm = np.maximum.reduce([c.ellipse(gx-11.6, 163, 4, 2.8, 20)]+[c.stroke(P([(-10+i*.2, 162+i*1.2, 1.9), (-5.6-i*.4, 163.4+i*1.3, 1.5)])) for i in range(4)]); c.solid(hm, FL, L, 1.9)
-# yuz
-fc = c.poly(P([(-8.4, 92), (-7.4, 84), (0, 80), (7.6, 84), (8.6, 92), (7.6, 100), (4.4, 106.4), (0, 109), (-4.4, 106.4), (-7.6, 100)]), True)
-B = lambda x, y, rx, ry, h: c.bump(gx+x, y, rx, ry, h)
-c.solid(fc, FL, L, 8, bump=B(0, 95.4, 1.3, 3.6, 1.7)+B(0, 98, 2, 1.2, .9)-B(-3.6, 92.6, 2, 1.2, 1.1)-B(3.8, 92.6, 2, 1.2, 1.1)+B(-4.6, 99, 2.4, 2, .9)+B(4.8, 99, 2.4, 2, .9)+B(0, 106.4, 2.4, 1.6, .8))
-for x in (-3.5, 3.8):
-    c.fill(c.ellipse(gx+x, 92.9, 1.75, .78), "#f3e6d0"); c.fill(c.ellipse(gx+x+.1, 92.9, .85, .85), "#2a1710"); c.fill(c.stroke(P([(x-2.1, 92.8, .5), (x, 91.9, .8), (x+2.1, 92.7, .5)])), "#22120d"); c.fill(c.stroke(P([(x-1.6, 94.1, .4), (x+1.6, 94.1, .4)])), "#8a543e", .6); c.fill(c.stroke(P([(x-2.6, 90, .5), (x, 89.1, .8), (x+2.6, 89.9, .5)])), "#4a2d20", .75)
-c.fill(c.stroke(P([(-1.2, 98.7, .6), (1.3, 98.7, .6)])), "#8a4a36", .7); c.fill(c.poly(P([(-3.4, 101.8), (-1, 101.6), (0, 101.9), (1, 101.6), (3.4, 101.8), (1.8, 104), (0, 104.5), (-1.8, 104)]), True), "#b23a34"); c.fill(c.poly(P([(-2.2, 102.2), (0, 102.5), (2.2, 102.2), (1, 103), (-1, 103)]), True), "#f6e6d2")
-c.fill(c.blur(c.poly(P([(3, 84), (9, 86), (9, 100), (4, 107), (6, 96)]), True), 1.4)*fc, "#7a4632", .3); c.solid(c.poly(P([(-1, 81.6), (4, 80), (9.6, 85), (10, 94), (9.6, 102), (12.6, 98), (13, 86), (7, 77.4), (-1, 75.4), (-9, 78), (-13, 86), (-12.6, 98), (-9.6, 102), (-9.6, 93), (-8, 86)]), True), HR, L, 2.6, bump=c.noise(1.6, .6)*1.4)
-# uzum: kolu one uzanir
-c.fill(c.blur(c.poly(P([(16, 132), (34, 146), (44, 150), (30, 160), (12, 146)]), True), 1.6)*np.maximum(bl, sk_), "#0c0c14", .4)
-arm = c.stroke(P([(27, 142.6, 8.6), (34, 144.6, 8.2), (42, 141, 7)])); c.solid(arm, JK, L, 4.4, bump=line(P([(28, 143), (34, 144), (40, 141)]), 2)); c.solid(c.stroke(P([(42, 141, 7.6), (43.6, 140, 7.4)])), [(0, "#7d7266"), (1, "#fffef4")], L, 2); c.solid(c.stroke(P([(44, 139.8, 4.6), (47, 138, 4.6)])), FL, L, 2)
-hx, hy = gx+50, 136; c.solid(c.ellipse(hx, hy, 4.6, 3.4, -20), FL, L, 2.4)
-c.fill(c.stroke([(hx+4, hy-5, 1), (hx+4.4, hy+3, 1.2), (hx+4, hy+10, 1)]), "#5a4426")
-rs = np.random.default_rng(12); gr = []
-for r_ in range(8):
-    w = [9, 10.4, 10, 8.4, 6.6, 4.8, 3, 0][r_]; k = max(1, int(w/2.0)+1)
-    for i in range(k): gr.append((hx+4+(-w+2*w*i/max(k-1, 1) if k > 1 else 0)+rs.uniform(-.7, .7), hy+7+r_*3.5+rs.uniform(-.7, .7), rs.uniform(2.5, 3)))
-c.fill(c.blur(c.ellipse(hx+8, hy+22, 9, 14), 1.4), "#2a1a12", .3)
-GP = [(0, "#0f0716"), (.4, "#3b1c48"), (.68, "#7a4a82"), (.9, "#a884aa"), (1, "#d8c0dc")]
-for x, y, r in gr: c.mul(c.ellipse(x+.3, y+.4, r+.5, r+.6), .45); c.solid(c.ellipse(x, y, r, r*1.06), GP, L, r); c.fill(c.ellipse(x-r*.35, y-r*.4, .5, .45), "#f0e4f4", .8)
-for a in (-150, -20): c.solid(c.ellipse(hx+4+np.cos(np.radians(a))*6, hy+2.6-np.sin(np.radians(a))*1, 5.4, 3, a+180), [(0, "#1a2c14"), (.5, "#5b8038"), (1, "#d3dd8c")], L, 2, bump=c.noise(1, 1)*.8)
-for i in range(4): q = c.stroke([(hx-1.6+i*2, hy-3+i*.5, 2.7), (hx+1.6+i*1.7, hy-4.4+i*.9, 2.6), (hx+3.4+i*1.2, hy-.8+i*1, 2.1)]); c.fill(c.blur(c.shift(q, .4, .6), .4), "#4a2a20", .4); c.solid(q, FL, L, 1.4)
-c.mul(np.clip((c.Y-184)/50, 0, 1), .75)
-c.save("suburb", colors=150)
+from kit import Canvas, SS, curve
+c = Canvas(288, 188, seed=21); L = np.array([.55, -.55, .60]); B = c.bump; HZ = 108
+def cast(m, dx, dy, r, k): c.mul(c.blur(c.shift(m, dx, dy), r)*k, .12)
+def many(ps): return np.clip(sum(ps), 0, 1)
+SK = [(0, "#4a2414"), (.35, "#96603c"), (.6, "#cd9668"), (.85, "#efc79a"), (1, "#fde8c8")]
+WALL = [(0, "#6e5c44"), (.35, "#a89472"), (.6, "#d2c09a"), (.85, "#eee0bc"), (1, "#fdf6da")]
+DK = [(0, "#0a0c0a"), (.4, "#1a1f1a"), (.7, "#2f352b"), (1, "#626250")]
+RED = [(0, "#2e0c08"), (.4, "#6e2416"), (.7, "#9c3c24"), (1, "#cc6a44")]
+# ---- gok ve yirtik bulutlar ----
+c.vgrad(0, HZ, [(0, "#0c2350"), (.3, "#24508c"), (.6, "#6c98b4"), (.82, "#b8ccb0"), (1, "#ece2ac")])
+a = np.sin((c.X*.8+c.Y*2.2)*.045+c.noise(14)*7); n = c.noise(2.2, 6)*.5+c.noise(6, 15)*.8+a*.10
+env = np.exp(-((c.Y-25-.10*(c.X-60)*(c.X > 60))/17)**2)*np.clip((236-c.X)/80, 0, 1)
+cl = np.clip((n-.62)*5, 0, 1)*env; c.fill(cl, c.ramp(np.clip(c.noise(1.4, 4)*1.4-.2, 0, 1), [(0, "#7f98b4"), (.5, "#d4dcd8"), (1, "#fffbe8")]), .95)
+c.fill(np.clip((c.noise(1, 3)-.60)*7, 0, 1)*env, "#f4efd8", .5)
+# ---- yer: hardal ova, uzak tepeler, blogun golgesi ----
+hl = c.poly(list(curve([(-9, 105), (30, 104), (62, 102), (80, 104.6), (120, 104), (180, 103), (240, 105), (299, 104)]))+[(299, 111), (-9, 111)]); c.fill(hl, "#8b9a8c")
+c.vgrad(HZ, 188, [(0, "#ecc868"), (.15, "#d8a63e"), (.5, "#b67c26"), (1, "#7a4a18")]); gr = (c.Y > HZ).astype(float); c.px *= 1+((c.noise(.7, 8)-.5)*.2*gr)[..., None]
+c.fill(c.blur(c.poly([(-9, 122), (70, 119), (90, 134), (90, 154), (-9, 150)]), 1.4), "#4a2610", .72)
+pv = c.poly([(299, 140), (176, 141), (156, 152), (60, 158), (44, 200), (299, 200)]); c.solid(pv, [(0, "#4e3e2c"), (.5, "#a08c68"), (1, "#d6c49a")], [.3, -.4, .9], 2, bump=c.noise(1.4, 6)*1.2)
+# ---- kirmizi blok, onunde kemerli ve kubbeli acik renk yapi ----
+rb = c.poly([(3, 47), (62, 47), (62, 116), (3, 116)]); cast(rb*(c.Y > 106), -9, 3, 2, .6); c.solid(rb, RED, L, 2, bump=c.noise(1.4)*.9); c.fill(rb, c.ramp((c.X-3)/59, [(0, "#4a1810"), (1, "#a4482a")]), .4); c.fill(c.stroke([(61.4, 47), (61.4, 116)], 1.2, False), "#e08858", .8); c.fill(c.stroke([(3, 47.4), (62, 47.4)], .9, False), "#d47c50", .8)
+fa = c.poly([(11, 83), (51, 83), (51, 117.4), (11, 117.4)]); c.mul(c.blur(c.shift(fa, -5, -1), 1.6)*rb*(1-fa), .4); c.fill(fa, c.ramp((c.X-11)/40, [(0, "#b8ac90"), (1, "#f2e6c6")]))
+xs = np.linspace(15.4, 46.6, 5); AW = 2.9
+def arches(d, dx=0):
+    for x in xs+dx: d.ellipse([(x-AW)*SS, 89.6*SS, (x+AW)*SS, (89.6+2*AW)*SS], fill=255); d.rectangle([(x-AW)*SS, (89.6+AW)*SS, (x+AW)*SS, 117.4*SS], fill=255)
+am = c._draw(arches); c.fill(am, "#cdbf9c"); ai = am*c._draw(lambda d: arches(d, -.9)); c.fill(ai, c.ramp((c.Y-88)/30, [(0, "#2a1410"), (.6, "#5c3424"), (1, "#8c6038")])); c.fill(c._draw(lambda d: [d.rectangle([(x-3.9)*SS, 96.4*SS, (x-2.7)*SS, 97.4*SS], fill=255) for x in list(xs)+[xs[-1]+7.8]]), "#fff6dc")
+for y in (83, 87): c.fill(c.stroke([(10.4, y), (51.8, y)], .9, False), "#fff6dc"); c.fill(c.stroke([(10.4, y+.9), (51.8, y+.9)], .6, False), "#8c7c62")
+dr = c.poly([(22, 73), (41, 73), (41, 83), (22, 83)]); c.fill(dr, c.ramp((c.X-22)/19, [(0, "#8c8672"), (.65, "#efe4c4"), (1, "#d8ccae")]))
+c.fill(c._draw(lambda d: [d.rectangle([(x-.8)*SS, 75.4*SS, (x+.8)*SS, 80.6*SS], fill=255) for x in np.linspace(24.4, 38.6, 6)]), "#2c2824")
+dm = c.ellipse(31.5, 73, 10.4, 11.4)*(c.Y < 73); c.solid(dm, [(0, "#22303a"), (.5, "#567080"), (.85, "#a0b8bc"), (1, "#e2ecdc")], L, 8, bump=np.sin(np.arctan2(c.X-31.5, 86-c.Y)*26)*.10); c.fill(c.stroke([(20.6, 73.2), (42.4, 73.2)], 1.1, False), "#f8eed2"); c.fill(many([c.ellipse(31.5, 60.6, 1.5, 1.8), c.stroke([(31.5, 60), (31.5, 56)], .6, False)]), "#c4bca0")
+# ---- uzakta tas heykel (at ve binici, yumru yumru) ----
+pdt = c.poly([(63.6, 116), (76, 116), (77, 120.4), (62.6, 120.4)]); cast(pdt, -4, 1.4, 1, .6); c.solid(pdt, WALL, L, 1)
+st = many([c.ellipse(*e) for e in ((69.6, 100, 4.4, 4.6), (66.6, 105, 3.4, 4.4), (72.6, 105, 3.6, 4.6), (69.4, 95.2, 2.2, 2.6), (72.4, 97.6, 2, 2.2), (70, 108, 3.4, 3))]+[c.stroke(p, 1.7, False) for p in ([(66, 108), (66.4, 116)], [(73.4, 108), (73, 116)], [(69.4, 109), (69, 116)])]); c.solid(st, WALL, L, 2.4, bump=c.noise(1.2)*1.6)
+# ---- saga dogru acik renk duvar: kemer ve dar sokak ----
+wt = c.poly([(170, 62), (299, 57), (299, 148), (170, 144)]); c.solid(wt, WALL, L, 2, bump=c.noise(1.6)*.45+c.noise(9)*4); c.fill(wt, c.ramp((c.Y-57)/90, [(0, "#efe2be"), (1, "#c2a878")]), .35); c.fill(c.stroke([(170, 62.4), (299, 57.4)], 1.4, False), "#fffbe4", .8)
+def arc(x0, x1, y0, ys, yb):
+    t = np.linspace(np.pi, 0, 30); m, r = (x0+x1)/2, (x1-x0)/2; return c.poly([(x0, yb)]+[(m+np.cos(a)*r, ys-np.sin(a)*(ys-y0)) for a in t]+[(x1, yb)])
+A = arc(243, 286, 72, 91, 146.4); I = arc(241, 281, 75, 92, 146); c.solid(A, [(0, "#3a2c20"), (.6, "#7c664a"), (1, "#b09a74")], L, 3, bump=c.noise(1.4)*.8)
+W = A*I; V = (263, 106)
+c.fill(W, c.ramp((c.Y-74)/36, [(0, "#3c6c9c"), (1, "#dce0b8")]))
+def quad(p, st, k=0): m = c.poly(p)*W; c.solid(m, st, L, 1.2, bump=c.noise(1.2)*.7); return m
+quad([(238, 60), (252, 80), (258, 95), (258, 113), (250, 124), (238, 150)], [(0, "#5a4a36"), (.5, "#bfa880"), (1, "#f2e4bc")])
+quad([(286, 60), (274, 78), (268, 94), (268, 113), (276, 124), (288, 150)], [(0, "#1c1814"), (.5, "#544636"), (1, "#8c7858")])
+gd = c.poly([(238, 150), (250, 124), (258, 113), (268, 113), (276, 124), (290, 150)])*W; c.fill(gd, c.ramp((c.Y-112)/36, [(0, "#e8d29a"), (1, "#a88c5c")])); c.mul(c.blur(c.poly([(267, 113), (262, 126), (252, 150), (292, 150), (276, 124)]), .8)*gd, .55)
+e = c.poly([(257, 97), (269, 97), (269, 113.6), (257, 113.6)])*W; c.fill(e, "#c8a672"); c.fill(arc(260.6, 265.6, 103.4, 106, 113.6), "#2a1c12")
+def holes(d):
+    for p in ([(253.6, 88), (256, 91.6), (256, 97), (253.6, 95)], [(245.4, 84), (249.4, 88), (249.4, 97), (245.4, 95.6)], [(253, 104), (255.6, 104.6), (255.6, 116), (253, 119.4)], [(244, 106), (249, 106.6), (249, 125.6), (244, 134)], [(270.4, 92), (273.6, 88), (273.6, 96), (270.4, 97.6)], [(271, 105), (275, 104.6), (275, 122), (271, 116)]): d.polygon([(a*SS, b*SS) for a, b in p], fill=255)
+hm = c._draw(holes)*W; c.fill(hm, "#2c2018", .85)
+def stoop(x, y, h, s, col, a=1.):   # one egilmis kisi: bacaklar, yatay sirt, bas, yere uzanan kol
+    T = lambda q: [(x+u*h*s, y-v*h)+tuple(k*h for k in w) for u, v, *w in q]
+    c.fill(c.blur(c.ellipse(x-h*.3, y+.3, h*.55, h*.07), .4), "#1c120a", .6)
+    c.fill(many([c.stroke(T([(-.12, .5, .17), (-.14, .25, .12), (-.12, 0, .11)])), c.stroke(T([(.02, .5, .17), (.06, .25, .12), (.02, 0, .11)]))]), "#1a1412")
+    c.fill(c.stroke(T([(.38, .62, .09), (.42, .42, .08), (.40, .24, .06)])), "#a87048"); m = c.poly(T([(-.2, .44), (-.2, .62), (-.02, .76), (.24, .80), (.42, .74), (.44, .62), (.28, .55), (.12, .46), (.02, .40)]), True); c.solid(m, [(0, "#0c0a0c"), (.5, col), (1, "#ecd8b0")], L, 1.6)
+    c.fill(c.ellipse(x+.54*h*s, y-.68*h, .095*h, .115*h), "#b07a50"); c.fill(c.ellipse(x+.52*h*s, y-.73*h, .10*h, .08*h), "#24140c")
+stoop(253, 128, 15, 1, "#3c4a5c"); stoop(273, 140, 20, -1, "#8c4a34")
+# ---- yuksek blok: golgede kalan on yuz, isikli yan yuz ----
+F = c.poly([(80, 25), (84, 24), (96, 25), (156, 25), (156, 152), (80, 152)]); S = c.poly([(156, 25), (174, 40), (174, 142.6), (156, 152)])
+c.solid(S, WALL, [.7, -.3, .6], 2, bump=c.noise(1.6)*.45+c.noise(8)*3); c.fill(S, "#fdf4d6", .4)
+c.solid(F, DK, L, 2, bump=c.noise(1.2)*1.0+c.noise(5)*4)
+rg = np.random.default_rng(8)
+def torn(p, k=1.):
+    q = curve(p, True, 9); return c.poly(q+rg.normal(0, k*.55, q.shape))
+pl = many([torn([(78, 26), (96, 27), (99, 36), (93, 43), (96, 52), (88, 60), (84, 72), (78, 74)]), torn([(147, 84), (158, 78), (158, 118), (150, 114), (146, 100)]), torn([(78, 128), (88, 122), (95, 128), (96, 140), (97, 153), (78, 153)]), torn([(118, 25), (143, 24), (140, 31), (130, 34), (121, 31)])])*F
+c.mul(c.blur(c.shift(pl, -.8, 1), .5)*F*(1-pl), .35); c.solid(pl, [(0, "#4c463a"), (.5, "#8c8068"), (1, "#c4b692")], L, 1.4, bump=c.noise(1.6)*.8+c.noise(5)*3)
+def bricks(d):
+    r = np.random.default_rng(2)
+    for y in np.arange(28, 150, 3.2):
+        for x in np.arange(81, 156, 6.4):
+            if r.random() < .26: d.line([x*SS, y*SS, (x+5)*SS, y*SS], fill=255, width=3); d.line([x*SS, y*SS, x*SS, (y+3)*SS], fill=255, width=3)
+c.fill(c._draw(bricks)*F*(1-pl), "#080a08", .7); c.fill(c.stroke([(155.6, 25), (155.6, 152)], .9, False), "#fff8dc", .7)
+# yuvarlak delik
+O = c.ellipse(133, 45, 8.4, 8.4); c.solid(O, WALL, [-.4, .6, .5], 2); c.fill(O*c.ellipse(135, 47, 8.4, 8.4), c.ramp((c.Y-38)/16, [(0, "#3c6ca2"), (1, "#8cb0bc")]))
+# ev bicimli aciklik: kalin duvarin ic yuzleri, arkada gunesli meydan
+VP = np.array([158, 108.]); P = np.array([(97, 152), (97, 88), (118, 63), (139, 88), (139, 152)], float); Q = VP+(P-VP)*.74
+OP = c.poly(P); c.mul(c.blur(c.shift(OP, 0, 0), 1)*F*(1-OP), .6)
+c.solid(c.poly([P[0], P[1], Q[1], Q[0]]), WALL, L, 1.4, bump=c.noise(1.4)*.8); c.fill(c.poly([P[1], P[2], Q[2], Q[1]]), "#d8cba6"); c.fill(c.poly([P[2], P[3], Q[3], Q[2]]), "#6e6350"); c.fill(c.poly([P[3], P[4], Q[4], Q[3]]), "#5c5140"); c.fill(c.poly([P[0], P[4], Q[4], Q[0]]), "#8e7850")
+c.fill(OP*(c.noise(2)*.6), "#7a6c52", .3)
+G = c.poly(Q); c.fill(G, c.ramp((c.Y-74)/36, [(0, "#4c80a8"), (.6, "#b4ccb8"), (1, "#f2e6b0")])); c.fill(G*(c.Y > 110), c.ramp((c.Y-110)/30, [(0, "#f0d070"), (.5, "#e2ac3c"), (1, "#c2882c")]))
+def box(x0, x1, y0, y1, k):   # kucuk yapi: sol yuz golge, sag isik
+    m = (x0+(x1-x0)*k); c.fill(c.poly([(x0, y0), (m, y0), (m, y1), (x0, y1)])*G, "#a07c50"); c.fill(c.poly([(m, y0), (x1, y0), (x1, y1), (m, y1)])*G, "#ecd6a0")
+box(112, 122, 104, 113.4, .4); box(132, 146, 103, 113.4, .3)
+c.fill(c.poly([(111, 104.4), (113, 101.4), (121, 101.4), (123, 104.4)])*G, "#b4552e"); c.fill(c.poly([(131, 103.4), (133, 100.6), (146, 100.6), (146, 103.4)])*G, "#c4623a")
+box(121.4, 132.6, 85, 113.6, .34); c.fill(c.stroke([(120.6, 98.4), (133.4, 98.4)], .9, False), "#fff0c4"); c.fill(c.stroke([(120.6, 85.4), (133.4, 85.4)], 1.1, False), "#fff0c4"); c.fill(c.poly([(120.4, 85), (127, 77), (133.6, 85)]), "#bf5a34"); c.fill(c.poly([(120.4, 85), (127, 77), (125, 85)]), "#7c3420"); c.fill(c.ellipse(127, 75.6, 1.3, 1.5), "#d8b870")
+c.fill(arc(124.2, 130.4, 88, 91.2, 97.4), "#8db4bc"); bl = c.poly([(126.2, 90.4), (128.4, 90.4), (129, 94), (130, 95.6), (124.6, 95.6), (125.6, 94)], True); c.fill(bl, "#4a3218"); c.fill(c.stroke([(127.3, 88.4), (127.3, 90.6)], .7, False), "#4a3218"); c.fill(c.ellipse(127.3, 96.2, .8, .8), "#4a3218")
+c.fill(arc(126, 129.4, 106, 107.6, 113.6), "#3a2414")
+# ip atlayan kiz
+gx, gy = 128, 133; c.fill(c.blur(c.poly([(gx-1.6, gy+1.6), (gx+1.8, gy+1.6), (gx-9, gy+4.4), (gx-12, gy+4)]), .4), "#6a4414", .7)
+wg = [(0, "#8a7a66"), (.5, "#e2d6bc"), (1, "#fffef4")]
+c.solid(many([c.stroke([(gx-.8, gy-4), (gx-1.4, gy-.6)], 1, False), c.stroke([(gx+.8, gy-4), (gx+1.8, gy-1.8), (gx+.8, gy-.4)], 1, False)]), SK, L, .6)
+c.solid(c.poly([(gx-1.3, gy-10.4), (gx+1.3, gy-10.4), (gx+1.4, gy-7.6), (gx+3, gy-3.4), (gx-3, gy-3.4), (gx-1.4, gy-7.6)], True), wg, L, 1.4); c.fill(c.stroke([(gx-1.4, gy-9.8, .9), (gx-3.4, gy-8.4, .8), (gx-4.8, gy-8.4, .8)]), "#b07848"); c.fill(c.stroke([(gx+1.4, gy-9.8, .9), (gx+3.4, gy-8.4, .8), (gx+4.8, gy-8.4, .8)]), "#d89a64")
+c.fill(c.ellipse(gx, gy-12.2, 1.7, 2), "#3c2010"); c.fill(c.ellipse(gx+.4, gy-11.9, 1.1, 1.4), "#dca070"); c.fill(c.stroke([(gx-4.8, gy-8.4), (gx-6.4, gy-13), (gx-2.4, gy-17.4), (gx+2.4, gy-17.4), (gx+6.4, gy-13), (gx+4.8, gy-8.4)], .6), "#4a2c14", .95)
+# ---- orta plan: ortulu cift, beyaz koltuk ----
+PL = [(0, "#5c4a34"), (.4, "#a89474"), (.7, "#d8c8a4"), (1, "#fff8e0")]
+b1 = c.poly([(51, 143), (52, 134), (51.4, 128), (53.4, 124.4), (57, 124), (59, 128), (59.6, 135), (61.6, 143)], True); b2 = c.poly([(58, 143), (58.4, 134), (57.4, 127.6), (59.4, 124.6), (62.6, 125), (65, 129), (65.6, 136), (67.4, 143)], True); hs = many([c.ellipse(56.4, 121.6, 2.1, 2.8, 14), c.ellipse(59.8, 122.2, 2, 2.7, -14)])
+cast(np.maximum(b1, b2), -7, 1.6, 1.2, .7)
+for b in (b1, b2): c.mul(c.blur(b, .6)*(1-b)*np.maximum(b1, b2), .5); c.solid(b, PL, L, 3.4, bump=np.sin(c.X*1.35+(c.Y-124)*.12)*.42)
+c.solid(hs, PL, L, 2); c.solid(c.stroke([(64, 128.6), (60.6, 132), (55, 131)], 2), PL, L, 1)   # basini omzuna yaslamis cift
+# koltuk: arkalik, oturak, iki kol
+cx, cy = 72, 146; k0 = c.poly([(cx-6, cy-6), (cx-6.6, cy-15), (cx-4, cy-18.4), (cx+2, cy-19), (cx+6, cy-17), (cx+7.4, cy-13), (cx+7, cy-6)], True); k1 = c.poly([(cx-6, cy-8), (cx+6, cy-8), (cx+7, cy-4.4), (cx-7, cy-4.4)]); k2 = c.poly([(cx-7, cy-4.6), (cx+7, cy-4.6), (cx+7, cy+.4), (cx-7, cy+.4)])
+cast(many([k0, k2]), -5, 1, 1.4, .7); c.solid(k0, PL, L, 3); c.mul(k0*np.clip((c.Y-cy+12)/5, 0, 1), .6); c.solid(k1, PL, L, 1.4); c.fill(k1, "#fff4d4", .4); c.fill(k2, "#a08a68")
+for sx in (-7.4, 7.4): a = c.poly([(cx+sx-1.9, cy+1.6), (cx+sx-2.2, cy-8.6), (cx+sx, cy-10.6), (cx+sx+2.2, cy-8.6), (cx+sx+1.9, cy+1.6)], True); c.mul(c.blur(c.shift(a, -1.2, .4), .7)*np.maximum(k1, k2), .5); c.solid(a, PL, L, 1.8)
+# ---- sandik ve ayna ----
+def slab(p, st, r=2, b=None): m = c.poly(p); c.solid(m, st, L, r, bump=b); return m
+WD = [(0, "#120a06"), (.45, "#3a2414"), (.75, "#6c4826"), (1, "#a87c46")]; g = c.noise(.7, 9)*1.0
+bx = c.poly([(6, 150), (52, 150), (52, 184), (6, 184)]); cast(bx, -6, 3, 2, .8); c.solid(bx, WD, L, 2, bump=g); c.fill(c.poly([(9, 156), (49, 156), (49, 181), (9, 181)]), "#120a08")
+slab([(4, 147), (54, 147), (56, 151.4), (2, 151.4)], [(0, "#3a2414"), (.5, "#8c6438"), (1, "#d8ac6c")], 1.4, g)
+dw = c.poly([(8, 168), (50, 168), (53, 180), (5, 180)]); c.mul(c.blur(c.shift(dw, 0, -2), 1.4)*.6, .3); c.solid(dw, WD, L, 1.6, bump=g); c.fill(c.poly([(10, 165), (48, 165), (50, 169), (8, 169)]), "#2a1810")
+c.solid(c.poly(list(curve([(12, 168), (15, 163.4), (22, 165), (30, 162.4), (38, 165), (45, 163), (48, 168)]))), [(0, "#6a4a48"), (.5, "#b48c84"), (1, "#f0d4c4")], L, 2, bump=np.sin(c.X*1.2)*.3)
+for x in (20, 38): c.solid(c.ellipse(x, 174.6, 1.4, 1.2), [(0, "#4a3414"), (.6, "#c09a48"), (1, "#fff0b0")], L, 1)
+mr = c.ellipse(31, 134.6, 15.4, 11.4, -4); cast(mr*1, -2, 2, 1.4, .4); c.solid(c.poly([(27, 143), (35, 143), (38, 149), (24, 149)], True), WD, L, 2); c.solid(mr, WD, L, 2)
+gl = c.ellipse(31, 134.6, 13.4, 9.5, -4); c.fill(gl, c.ramp((c.Y-125)/20, [(0, "#1c4c94"), (.6, "#5c96c8"), (1, "#d2e0cc")])); c.fill(c.blur(c.stroke([(22, 134, .6), (27, 129.4, 1.8), (34, 128, .8)]), .4)*gl, "#f4f8f0", .7)
+for x, h, col in ((10, 7, "#b46a4a"), (15, 5, "#8ca88c"), (49.6, 6, "#c4a860")):
+    m = many([c.ellipse(x, 146-.24*h, 1.7, .3*h), c.stroke([(x, 146-.4*h), (x, 146-h)], 1.2, False)]); c.solid(m, [(0, "#1c140e"), (.55, col), (1, "#fff4dc")], L, 1.4)
+# ---- ortulu masa, at kafatasi, billur tas ----
+GR = [(0, "#050a08"), (.45, "#15241c"), (.75, "#2e4a38"), (1, "#7c9470")]
+tb = c.poly([(60, 163), (116, 163), (120, 172), (119, 199), (57, 199), (56, 172)]); cast(tb, -5, 2, 2, .7); c.solid(tb, GR, L, 3, bump=np.sin(c.X*.62+c.noise(8, 3)*5)*1.1*(c.Y > 171)); c.fill(c.poly([(60, 163), (116, 163), (120, 171.6), (56, 171.6)]), "#3c5a44", .6)
+BN = [(0, "#3a2814"), (.35, "#8c6e44"), (.6, "#c8aa76"), (.85, "#efdcac"), (1, "#fffbe4")]
+# uzun burun solda, goz cukuru, elmacik kemeri, cene ayri kemik
+jw = c.poly([(64, 168.6), (70, 165.6), (80, 163.6), (90, 160), (95, 153), (100, 150.6), (103.4, 154), (102.6, 162), (97.4, 167.6), (88, 169), (76, 169.6), (68, 170.6)], True); cast(jw, -3, 1.6, 1.2, .8); c.solid(jw, BN, L, 3.4, bump=-B(97, 161, 3.4, 3.4, 1.6))
+up = c.poly([(60.6, 163.4), (61, 159.6), (66, 156), (74, 151.6), (82, 146.4), (88, 142.6), (95, 141), (101, 143), (104.4, 147.6), (104, 152.6), (99, 155), (94, 155.4), (90, 158), (82, 160.6), (72, 163.4), (65, 165.6)], True); c.mul(c.blur(c.shift(up, 0, 1.8), .9)*jw*.8, .2)
+c.solid(up, BN, L, 6, bump=c.noise(1.4)*.5+sum(B(x, y, 3.4, 1, .9, -30) for x, y in ((76, 153.6), (82, 150)))-B(78, 157.6, 8, 1.6, 1.4, -26)+B(92, 152.4, 7, 1.2, 1.4, -12))
+c.fill(c.blur(c.ellipse(91.6, 147.6, 3.6, 3.2, -20), .3), "#1a0e06"); c.solid(c.stroke([(87.6, 146.4, .6), (90.4, 143.6, 1.2), (94.6, 144.6, .8)]), BN, L, .8); c.fill(c.blur(c.poly([(62.4, 160.4), (68, 156.8), (73.6, 154.4), (72, 157.4), (66.4, 160.8), (63, 162.4)], True), .3), "#22140a"); c.fill(c.blur(c.ellipse(99.6, 149.6, 1.8, 2.6, 20), .4), "#3a2410", .8)
+def teeth(d):
+    for x in np.linspace(66.6, 88, 12): y = 164.6-(x-66)*.27; d.rounded_rectangle([(x-.7)*SS, (y-.6)*SS, (x+.7)*SS, (y+1.7)*SS], 2, fill=255)
+th = c._draw(teeth); c.mul(c.blur(c.shift(th, .3, .5), .3), .4); c.fill(th, "#e2cc98")
+cr = [(108, 159), (112, 157), (116, 160), (115.4, 166), (110, 167.6), (107, 164)]; cm = c.poly(cr); cast(cm, -2, 1, .8, .6); c.fill(cm, "#a8bcb8"); m0 = (111.4, 162)
+for i, k in enumerate(("#f8fcf4", "#dceae4", "#f4f4e4", "#7c9490", "#5c7470", "#b4ccc8")): c.fill(c.poly([cr[i], cr[(i+1) % 6], m0]), k)
+# ---- kasa (kucuk metal kutu) ----
+bx = c.poly([(252, 158), (268, 158), (268, 178), (252, 178)]); bs = c.poly([(268, 158), (274, 155), (274, 173.6), (268, 178)]); bt = c.poly([(252, 158), (258, 155), (274, 155), (268, 158)])
+cast(np.maximum(bx, bs)*(c.Y > 170), -10, 2, 1.6, .8); c.solid(bx, [(0, "#1e1810"), (.5, "#5a4c30"), (1, "#a08a58")], L, 1.4, bump=c.noise(1.2)*.5); c.fill(bs, "#b89c62"); c.fill(bt, "#e4cc90"); c.fill(c.stroke([(254, 160.4), (266, 160.4), (266, 175.6), (254, 175.6), (254, 160.4)], .7, False), "#1c1408"); c.solid(c.ellipse(260, 168, 2.4, 2.4), [(0, "#2a2010"), (.6, "#b09450"), (1, "#fff0b8")], L, 1.4)
+# ---- Gala ----
+GX = 202
+NV = [(0, "#060a18"), (.45, "#17223e"), (.75, "#32456c"), (1, "#7c90b0")]
+CR = [(0, "#6c5a42"), (.35, "#b8a480"), (.6, "#e4d4ac"), (.85, "#fbf2d2"), (1, "#fffef2")]
+T = lambda q: [(GX+u, v)+tuple(w) for u, v, *w in q]
+sk = c.poly(T([(-10, 137), (10, 137), (15, 150), (20, 172), (24, 199), (-23, 199), (-19, 172), (-14.4, 150)])); cast(sk, -8, 0, 3, .5); c.solid(sk, NV, L, 9, bump=np.sin((c.X-GX)*(1.1-.006*(c.Y-137))*.8)*.9)
+# sag (izleyenin solu) kol yanda
+ra = c.stroke(T([(-13, 100, 7.4), (-16.6, 113, 6.4), (-17.6, 124, 5.4), (-16.4, 136, 4.2)])); c.solid(ra, SK, L, 3.4); c.solid(c.poly(T([(-18.4, 134.4), (-14.4, 134.4), (-13.4, 139), (-14, 143), (-18, 143), (-19, 139)]), True), SK, L, 2)
+for q in ([(-17.8, 141.6), (-18, 146), (-17.4, 148.6)], [(-16.2, 142), (-16.2, 147), (-15.6, 149.6)], [(-14.8, 141.6), (-14.4, 146), (-14, 148.4)], [(-13.8, 137), (-12.2, 140.4), (-12.2, 143.4)]): m = c.stroke(T(q), 1.7); c.mul(c.blur(c.shift(m, -.6, .3), .3)*.4, .4); c.solid(m, SK, L, .8)
+ts = c.poly(T([(-4.6, 92.6), (-10, 94.4), (-15.4, 97.6), (-17.6, 104), (-13.4, 107), (-12, 116), (-10.2, 126), (-10.4, 139), (10.4, 139), (10.2, 126), (12, 116), (13.2, 107), (17, 104), (15.4, 97.6), (10, 94.4), (4.6, 92.6)]), True); c.mul(c.blur(c.shift(ts, -1.4, .8), .8)*ra*.6, .3)
+c.solid(ts, CR, L, 9, bump=B(GX-5.6, 111, 4.4, 5, 2.2)+B(GX+5.6, 111, 4.4, 5, 2.2)+np.sin((c.Y+(c.X-GX)*.5)*.8+c.noise(5)*5)*.28*(c.Y > 116)); c.solid(c.poly(T([(-10.8, 135.4), (10.8, 135.4), (11, 139.4), (-11, 139.4)])), NV, L, 1.6)
+nk = c.poly(T([(-4, 84), (4, 84), (4, 90), (6.6, 94), (3.4, 98.4), (0, 99.6), (-3.4, 98.4), (-6.6, 94), (-4, 90)]), True); c.solid(nk, SK, L, 4); c.mul(np.exp(-((c.Y-88.6)/2)**2)*nk*.5, .55)
+def beads(d):
+    for t in np.linspace(-1, 1, 13): x, y = GX+t*5.4, 92.6+4.4*(1-t*t); d.ellipse([(x-.75)*SS, (y-.75)*SS, (x+.75)*SS, (y+.75)*SS], fill=255)
+c.solid(c._draw(beads), [(0, "#4a0a08"), (.6, "#b0281c"), (1, "#ff9a7c")], L, .7)
+# hasir sapka, sac, yuz
+SF = [(0, "#8a5236"), (.35, "#bc7e58"), (.6, "#dca47c"), (.85, "#f2cda6"), (1, "#fde6ca")]
+HT = [(0, "#5a3c14"), (.4, "#a87c34"), (.7, "#d8b05c"), (1, "#fbe6a4")]
+ht = c.ellipse(GX, 72, 17.6, 13.6); c.solid(ht, HT, L, 3, bump=np.sin(np.hypot(c.X-GX, (c.Y-72)*1.3)*2.4)*.10)
+hr = c.poly(T([(-9.4, 88), (-11.4, 80), (-10.6, 70), (-6, 63.6), (0, 62), (6, 63.6), (10.6, 70), (11.4, 80), (9.4, 88), (5, 86), (-5, 86)]), True); c.mul(c.blur(c.shift(hr, -1, 1), 1)*ht*.8, .3); c.solid(hr, [(0, "#120804"), (.5, "#3a2010"), (.8, "#6e4422"), (1, "#b07c44")], L, 5, bump=np.sin(np.arctan2(c.X-GX, 60-c.Y)*3+c.X*1.1+np.sin(c.Y*.8)*.8)*.35)
+fc = c.poly(T([(-7.2, 73), (-6, 68), (0, 66), (6, 68), (7.2, 73), (7, 79), (5.2, 84.4), (2.2, 88), (0, 88.6), (-2.2, 88), (-5.2, 84.4), (-7, 79)]), True); c.mul(c.blur(c.shift(fc, 0, 1), .8)*nk*.35, .5)
+c.solid(fc, SF, [.35, -.45, .8], 4.4, bump=B(GX, 80, 9, 12, 2.4)+B(GX+.2, 78.4, 1.2, 3.4, 1.1)+B(GX+.2, 80.6, 1.5, 1.1, .7)-B(GX-3.2, 75.8, 2.2, 1.2, .8)-B(GX+3.2, 75.8, 2.2, 1.2, .8)+B(GX-4, 81, 2, 1.8, .7)+B(GX+4, 81, 2, 1.8, .7)+B(GX, 86.6, 2, 1.4, .6))
+for u in (-3.1, 3.1):
+    c.fill(c.ellipse(GX+u, 75.9, 1.7, .85), "#f6eada"); c.fill(c.ellipse(GX+u+.1, 75.9, .85, .9), "#2a150a"); c.fill(c.stroke(T([(u-1.8, 75.8, .4), (u, 74.9, .7), (u+1.8, 75.7, .4)])), "#2a140a"); c.fill(c.stroke(T([(u-2, 73.1+.4*(u < 0), .4), (u, 72.5, .6), (u+2, 73.1+.4*(u > 0), .4)])), "#4a2812", .85)
+c.fill(c.stroke(T([(-.9, 81.4, .5), (.2, 81.8, .6), (1.2, 81.4, .5)])), "#8a4a30", .7)
+c.fill(c.poly(T([(-2.9, 82.9), (-1, 83), (0, 83.3), (1, 83), (2.9, 82.9), (1.6, 84.8), (0, 85.4), (-1.6, 84.8)]), True), "#b84c3c"); c.fill(c.poly(T([(-1.9, 83.4), (0, 83.7), (1.9, 83.4), (1, 84.3), (0, 84.5), (-1, 84.3)]), True), "#fdf4e4")
+# alna dusen, yandan ayrilmis sac
+c.solid(c.poly(T([(-7.8, 77), (-7.6, 70), (-4, 66), (1, 65.4), (5.6, 66.6), (7.8, 71), (7.9, 77), (6.4, 72.4), (2.4, 69), (-1.4, 69.4), (-5, 72)]), True), [(0, "#120804"), (.5, "#4a2814"), (.8, "#7a4c26"), (1, "#b88450")], L, 2.4, bump=np.sin(c.X*1.4+c.Y*.9)*.2)
+# uzum uzatan kol
+la = c.stroke(T([(13, 101, 7.4), (18.6, 110, 6.6), (24, 117.4, 6)])); c.mul(c.blur(c.shift(la, -1.4, 1), .8)*ts*.5, .4); c.solid(la, SK, L, 3.4); fr = c.stroke(T([(24, 117.6, 6), (27.6, 108, 5.4), (29.6, 98.6, 4)])); c.mul(c.blur(c.shift(fr, -1, .6), .7)*la*.5, .4); c.solid(fr, SK, L, 3)
+c.solid(c.poly(T([(13, 95), (18, 100), (19, 106), (14, 108), (10, 105), (10, 97)]), True), CR, L, 4)
+HX, HY = GX+33, 92
+def grapes():
+    r = np.random.default_rng(6); ps = []
+    for i, k in enumerate((3, 4, 4, 4, 3, 3, 2, 1)):
+        for j in range(k): ps.append((HX+5+(j-(k-1)/2)*3.3+r.normal(0, .3), HY+7+i*2.9+r.normal(0, .3)))
+    sh0 = many([c.ellipse(x, y, 1.9, 2) for x, y in ps]); c.mul(c.blur(c.shift(sh0, -5, 3), 1.6)*wt*.6, .3); c.fill(sh0, "#140a18")
+    z = np.zeros_like(c.X); lit = np.zeros_like(c.X)
+    for x, y in ps: d = 1-((c.X-x)/1.9)**2-((c.Y-y)/2.0)**2; z = np.maximum(z, np.clip(d, 0, 1)); lit = np.maximum(lit, np.exp(-((c.X-x-.6)/.55)**2-((c.Y-y+.7)/.55)**2))
+    c.fill(np.clip(z*1.6, 0, 1)*sh0, c.ramp(z, [(0, "#1a0c20"), (.5, "#3c2048"), (1, "#6a4478")])); c.fill(lit*sh0, "#d8c4e4", .9)
+c.fill(c.stroke([(HX+3, HY-3, 1), (HX+5, HY+1, 1), (HX+5, HY+8, .9)]), "#5a3c1a"); grapes()
+hd = c.poly([(HX-5, HY+7), (HX-5, HY+1), (HX-3, HY-3), (HX+2, HY-4), (HX+4, HY-1.6), (HX+2, HY+2), (HX-.6, HY+6.6)], True); c.solid(hd, SK, L, 2.6)
+for p in ([(HX+1, HY-3), (HX+5, HY-3.4), (HX+7.4, HY-1)], [(HX+1.4, HY-1), (HX+5, HY-1), (HX+7, HY+1.2)], [(HX+.6, HY+1), (HX+4, HY+1.4), (HX+5.8, HY+3.2)], [(HX-3, HY-2), (HX, HY-6), (HX+3.6, HY-5.6)]): m = c.stroke(p, 1.9); c.mul(c.blur(c.shift(m, -.2, .7), .3)*.5, .3); c.solid(m, SK, L, .9)
+c.save("suburb")

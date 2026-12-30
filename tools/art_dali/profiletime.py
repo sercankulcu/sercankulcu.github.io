@@ -1,78 +1,58 @@
-"""Profile of Time (tasarim 1977, dokum 1984) uzerine: agaca asili yumusak saat, sag kenari bir insan profili, gozunde yas."""
+"""Profile of Time (tasarim 1977, dokum 1984) uzerine: altin agacin catalina serilmis yesil yumusak saat; kenari bir erkek profili, ucu uzun bir damla."""
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from kit import Canvas, SS, curve
-c = Canvas(204, 288, seed=3); L = np.array([.58, -.60, .55]); L /= np.linalg.norm(L)
-TREE = [(0, "#0b1210"), (.28, "#1f3a33"), (.5, "#3c6a58"), (.7, "#79a07a"), (.86, "#c9c78c"), (1, "#fff4c6")]
-GOLD = [(0, "#2a1407"), (.35, "#7a4716"), (.6, "#c48a32"), (.8, "#eec469"), (1, "#fff6cf")]
+c = Canvas(204, 288, seed=3); L = np.array([-.55, -.62, .56]); L /= np.linalg.norm(L)
+BR = [(0, "#0d0805"), (.25, "#33210f"), (.48, "#6e4d22"), (.68, "#b0843f"), (.86, "#e6c479"), (1, "#fff3cc")]
+GO = [(0, "#2c1406"), (.30, "#83501a"), (.55, "#cf9438"), (.76, "#f3cc72"), (1, "#fffbe6")]
+GR = [(0, "#010f0b"), (.35, "#062e24"), (.6, "#0f5a45"), (.82, "#288a69"), (1, "#9fe0c0")]
 sm = lambda t: np.clip(t, 0, 1)**2*(3-2*np.clip(t, 0, 1))
-# ---- sergi salonu: duvar, zemin, isik ----
-w = np.exp(-((c.X-118)/92)**2-((c.Y-118)/120)**2); c.fill(np.ones_like(c.X), c.ramp(np.clip(w+(c.noise(12)-.5)*.10, 0, 1), [(0, "#1b1a24"), (.35, "#3b3a48"), (.7, "#74717a"), (1, "#aaa49e")]))
-fl = (c.Y > 250).astype(float); c.fill(fl, c.ramp((c.Y-250)/38, [(0, "#4a403c"), (1, "#1e1817")])); c.fill(fl*np.exp(-((c.X-110)/80)**2), "#8d7c6c", .35)
-# kaide: siyah mermer
-MA = [(0, "#050506"), (.5, "#17171c"), (.85, "#44444e"), (1, "#a8a8b0")]
-c.mul(c.blur(c.poly([(20, 276), (150, 270), (176, 280), (150, 292), (-10, 292)]), 3), .4)
-ve = np.clip(1-abs(c.noise(7, 4)-.5)/.012, 0, 1)*.5+np.clip(1-abs(c.noise(3, 5)-.42)/.012, 0, 1)*.3
-tp = c.poly([(44, 246), (160, 246), (172, 255), (32, 255)]); fr = c.poly([(32, 255), (172, 255), (172, 281), (32, 281)])
-c.fill(tp, c.ramp(c.X/204, [(.15, "#2c2c34"), (.7, "#7b7b84"), (.9, "#50505a")])); c.fill(fr, c.ramp((c.Y-255)/26, [(0, "#1c1c22"), (1, "#08080a")])); c.fill(np.maximum(tp, fr)*ve, "#b9b4ac", .5); c.fill(c.stroke([(32, 255.3), (172, 255.3)], .8, False), "#d6d4d2", .8)
-# ---- agac ----
-bark = c.noise(3.2, .9)*3.4+c.noise(8, 2)*3+c.noise(.9, .6)*.7
-def limb(ps, r=6, st=TREE):
-    m = np.maximum.reduce([c.stroke(p) for p in ps]); c.solid(m, st, L, r, bump=bark); return m
-roots = [[(78, 214, 20), (70, 236, 15), (56, 246, 9), (44, 250, 3)], [(80, 214, 20), (82, 238, 18), (84, 252, 12)], [(82, 214, 20), (96, 236, 14), (112, 246, 9), (126, 251, 3)]]
-c.mul(c.blur(c.ellipse(76, 251, 44, 4), 1.2)*np.maximum(tp, 0), .35)
-back = limb([[(83, 74, 13), (100, 52, 9), (112, 36, 7), (116, 22, 5.4)], [(112, 38, 6), (126, 30, 4.4), (134, 20, 3)]])
-tr = limb(roots+[[(80, 232, 24), (72, 204, 20), (66, 176, 18), (72, 146, 17.5), (82, 118, 17), (84, 92, 16), (80, 74, 14), (66, 56, 10), (54, 40, 7.6), (50, 26, 6)], [(56, 42, 6), (42, 34, 4.6), (32, 22, 2.8)], [(68, 178, 12), (52, 164, 8), (44, 152, 6)]], 9)
-for x, y, rx, ry, a in ((50, 25.4, 3, 1.5, -12), (116, 21.4, 2.8, 1.4, 6), (43.4, 150.6, 3.2, 1.7, -28)): c.solid(c.ellipse(x, y, rx, ry, a), GOLD, (.4, -.8, .5), 1.4); c.fill(c.ellipse(x, y, rx*.45, ry*.45, a), "#5a3410", .7)
-c.solid(c.ellipse(72, 196, 3.4, 5), TREE, (-.5, .6, .5), 3); c.solid(c.ellipse(80, 128, 2.6, 4), TREE, (-.5, .6, .5), 3)
-br = [(82, 104, 15), (100, 90, 12.5), (120, 82, 11), (142, 78, 9.6), (162, 70, 8), (176, 62, 6.4)]
-limb([br, [(150, 76, 6), (162, 84, 4.4), (174, 86, 2.6)]], 6); c.solid(c.ellipse(177, 61.4, 2.4, 3.1, 20), GOLD, L, 1.6)
-
+# ---- studyo: ustu karanlik, alti acik gri ----
+c.fill(np.ones_like(c.X), c.ramp(np.clip(c.Y/288+(c.noise(20, 40)-.5)*.03, 0, 1), [(0, "#0c0a0d"), (.35, "#1c191c"), (.62, "#4f4b4b"), (.80, "#96918c"), (1, "#c3beb6")]))
+# ---- kaide: ince tunc levha, derzleri var ----
+A, B, C, D = (30, 256), (128, 236), (196, 251), (104, 276); th = 7
+c.mul(c.blur(c.poly([(22, 264), (120, 246), (200, 258), (108, 290)]), 4), .35)
+tp = c.poly([A, B, C, D]); lf = c.poly([A, D, (D[0], D[1]+th), (A[0], A[1]+th)]); rt = c.poly([D, C, (C[0], C[1]+th), (D[0], D[1]+th)])
+g = c.noise(5, 9); c.fill(tp, c.ramp(np.clip(.30+(g-.5)*.5+.2*np.exp(-((c.X-70)/40)**2), 0, 1), BR)); c.fill(lf, c.ramp(np.clip(.72+(g-.5)*.4, 0, 1), BR)); c.fill(rt, c.ramp(np.clip(.36+(g-.5)*.4, 0, 1), BR))
+mix = lambda p, q, t: (p[0]*(1-t)+q[0]*t, p[1]*(1-t)+q[1]*t)
+jo = np.maximum.reduce([c.stroke([mix(A, D, t), mix(B, C, t)], .8, False) for t in (.36, .70)]+[c.stroke([mix(A, B, .52), mix(D, C, .52)], .8, False)]); c.mul(jo*tp, .35)
+c.fill(c.stroke([A, D, C], .9, False), "#f2d79a", .8)
+# ---- agac: egik, burgulu govde ----
+bark = c.noise(11, 2)*3.4+c.noise(1.4, 1)*.8+c.noise(12, 8)*6
+def limb(ps, r=6, st=BR, b=1.):
+    m = np.maximum.reduce([c.stroke(p) for p in ps]); c.mul(c.blur(c.shift(m, 1, 1.5), 1.5)*.6, .6); c.solid(m, st, L, r, bump=bark*b); return m
+def cut(x, y, rx, ry, a): c.solid(c.ellipse(x, y, rx, ry, a), GO, L, 1.5); c.fill(c.ellipse(x, y, rx*.55, ry*.55, a), "#8a5a22", .6)
+limb([[(132, 130, 15), (122, 96, 12), (108, 66, 10), (104, 50, 9), (110, 32, 8), (108, 16, 6.6)], [(104, 54, 8), (90, 44, 6.6), (76, 40, 6)]], 5, b=.6); cut(108, 15, 3.4, 2, -8); cut(75, 39.8, 2, 3.1, 10)
+limb([[(136, 134, 15), (158, 116, 12), (174, 94, 10), (180, 72, 8.6), (190, 56, 7.4)]], 5, b=.6); cut(190.6, 55, 3.6, 2.2, 24)
+c.mul(c.blur(c.ellipse(142, 254, 44, 8), 3)*tp, .4)
+roots = [[(148, 226, 18), (136, 242, 10), (116, 249, 6), (94, 250, 4), (78, 255, 1.6)], [(150, 226, 18), (146, 246, 11), (132, 258, 6), (114, 262, 4), (100, 268, 1.6)], [(156, 226, 18), (164, 242, 10), (176, 248, 5), (187, 250, 1.6)], [(152, 226, 18), (154, 246, 10), (150, 257, 5), (138, 265, 1.8)], [(116, 249, 4), (104, 256, 2.6), (90, 259, 1.2)]]
+tw = [(132, 126, 20), (136, 146, 21), (146, 168, 23), (156, 190, 24), (158, 210, 25), (153, 230, 27)]
+limb(roots, 7, b=.35); tr = limb([r[:2] for r in roots]+[tw], 10)
+for k, o in enumerate((-7, -2.5, 3, 7.5)):                                      # burgu olukleri
+    p = [(x+o*(w/22)+3*np.sin(i*.9+k), y, 1.5 if 0 < i < 5 else .6) for i, (x, y, w) in enumerate(tw)]; q = c.stroke(p); c.mul(c.blur(q, .6)*tr, .45); c.fill(c.blur(c.shift(q, 1.2, .3), .5)*tr, "#e6bf72", .35)
+for i in range(6): c.mul(c.stroke([(139+i*2.1, 152+i*6, .8), (145+i*2, 151+i*6, 1.2), (150+i*1.6, 154+i*6, .6)])*tr, .72)
+c.mul(c.blur(c.shift(1-tr, -9, -2), 5)*tr*np.clip((244-c.Y)/8, 0, 1), .5)                                # govdenin golge yani
 # ---- saat ----
-def dial(h1, h2):
-    N = 700; im = Image.new("RGB", (N, N), "#8a5718"); d = ImageDraw.Draw(im); m = N/2
-    e = lambda r, col: d.ellipse([m-r*m, m-r*m, m+r*m, m+r*m], fill=col)
-    e(1, "#a8701f"); e(.97, "#e6b550"); e(.92, "#f7d98a"); e(.885, "#4a2c0e"); e(.865, "#9fb894"); e(.80, "#c9d2a6"); e(.45, "#dcdcb2")
-    for i in range(60):
-        a = i*np.pi/30; d.line([m+np.sin(a)*.80*m, m-np.cos(a)*.80*m, m+np.sin(a)*(.855 if i % 5 else .86)*m, m-np.cos(a)*.86*m], fill="#3b2a12", width=3 if i % 5 else 8)
-    f = ImageFont.truetype("C:/Windows/Fonts/georgiab.ttf", 92)
-    for i in range(1, 13):
-        a = i*np.pi/6; t = Image.new("L", (170, 170), 0); ImageDraw.Draw(t).text((85, 85), str(i), font=f, fill=255, anchor="mm")
-        t = t.rotate(-np.degrees(a)); x, y = m+np.sin(a)*.65*m, m-np.cos(a)*.65*m; im.paste("#2c2412", (int(x-85), int(y-85)), t)
-    for a, r, wd in ((h1, .34, 22), (h2, .55, 14)): d.line([m-np.sin(a)*.1*m, m+np.cos(a)*.1*m, m+np.sin(a)*r*m, m-np.cos(a)*r*m], fill="#1d1608", width=wd)
-    d.ellipse([m-19, m-19, m+19, m+19], fill="#a8701f")
-    return np.asarray(im, float)/255
-def watch(P, nrm, h1, h2, rot=0, thick=3.4):
-    tex = dial(h1, h2); S = len(tex)/2; N = 130; g = np.linspace(-1, 1, N+1)
-    U, V = np.meshgrid(g, g); R = np.maximum(np.hypot(U, V), 1e-9); M = np.maximum(abs(U), abs(V)); U, V = U*M/R, V*M/R
-    X, Y = P(U, V); x, y = X*SS, Y*SS; a = np.linspace(0, 2*np.pi, 360); m = c.poly(list(zip(*P(np.cos(a), np.sin(a)))))
-    c.mul(c.blur(c.shift(m, -7, 5), 3)*np.maximum(tr, .25), .5)
-    bk = np.maximum.reduce([c.shift(m, -.35*i, .45*i) for i in range(1, int(thick/.5)+1)]); c.solid(bk, [(0, "#1a0d05"), (.5, "#5c3812"), (1, "#b88238")], L, 2)
-    um, vm = [(q[:-1, :-1]+q[1:, 1:])/2 for q in (U, V)]; n = np.stack(np.broadcast_arrays(*nrm(um, vm)), -1); n = n/np.linalg.norm(n, axis=-1, keepdims=True)
-    r = np.hypot(um, vm); rim = np.clip(1-abs(r-.93)/.07, 0, 1); n[..., 0] += um/np.maximum(r, .01)*rim*(r-.93)*10; n[..., 1] += vm/np.maximum(r, .01)*rim*(r-.93)*10; n /= np.linalg.norm(n, axis=-1, keepdims=True)
-    l = np.clip(n@L, 0, 1); hv = L+np.array([0, 0, 1]); hv /= np.linalg.norm(hv); sp = np.clip(n@hv, 0, 1)**30
-    ca, sa = np.cos(rot), np.sin(rot); tu, tv = um*ca-vm*sa, um*sa+vm*ca; col = tex[np.clip(((tv+1)*S).astype(int), 0, 2*int(S)-1), np.clip(((tu+1)*S).astype(int), 0, 2*int(S)-1)]
-    sh = (.08+1.0*l)[..., None]; col = col*(sh+(1-np.clip(sh, 0, 1))*np.array([.24, .27, .30])*.6)+sp[..., None]*np.array([.36, .33, .22])
-    im = Image.fromarray((np.clip(c.px, 0, 1)*255).astype(np.uint8)); d = ImageDraw.Draw(im); q = (np.clip(col, 0, 1)*255).astype(int)
-    for i in range(N):
-        for j in range(N): d.polygon([(x[i, j], y[i, j]), (x[i, j+1], y[i, j+1]), (x[i+1, j+1], y[i+1, j+1]), (x[i+1, j], y[i+1, j])], fill=tuple(q[i, j]))
-    c.fill((np.maximum(m, c.blur(m, .15)) > .4).astype(float), np.asarray(im, float)/255); return m
-g1 = lambda t, a, b: np.exp(-((t-a)/b)**2)
-def prof(v):                               # alin, kas cukuru, burun, dudaklar, cene
-    nose = np.where(v < .02, g1(v, .02, .26), g1(v, .02, .075)); return 21*nose-5*g1(v, -.30, .10)+5*g1(v, -.56, .2)-4*g1(v, .16, .05)+7*g1(v, .245, .05)-1.5*g1(v, .30, .02)+6*g1(v, .36, .05)-5*g1(v, .46, .06)+9*g1(v, .62, .10)
-def P(u, v):
-    k = np.sqrt(np.clip(1-v*v, 1e-4, 1)); t = np.clip(u/k, 0, 1)
-    half = 33+3*np.sin(v*2)-7*sm((v-.45)/.5); x = 122+u*half-6*sm((v+.2)/1.2)+t**2.2*prof(v)-3*np.sin(v*3)
-    return x, 78+(v+1)*72+(1-u*u)*0-6*(1-sm((v+1)/.3))*0-(u*4)*(1-sm((v+1)/.5))+5*u*sm((v-.3)/.6)
-def Nn(u, v):
-    s = (v+1)/2; t = sm(s/.13); return .50*np.sin(u*2.9+.3+s*1.4)+.22*np.sin(s*9+u*2), -(1-t)*1.5-.10-.30*np.cos(s*6.0), .32+t*.72
-mm = watch(P, Nn, .9, -.6, rot=.95)
-kx, ky = 116, 74; c.solid(c.ellipse(kx, ky, 5, 4.4), GOLD, L, 3.4, bump=np.sin(c.X*3.2)*.25)
-# ---- goz, yas ----
-ex, ey = 131, 136
-c.mul(np.clip(c.bump(ex, ey-1, 13, 7, 1), 0, 1)*mm, .72)
-eye = c.poly([(ex-11, ey+1), (ex-5, ey-4.4), (ex+3, ey-5), (ex+10, ey-.5), (ex+3, ey+4), (ex-5, ey+4)], True); c.solid(eye, GOLD, L, 4); c.solid(c.ellipse(ex+3, ey-.6, 3.7, 4), [(0, "#120a04"), (.6, "#3d2510"), (1, "#c9a04c")], L, 3); c.fill(c.ellipse(ex+4.4, ey-2, 1, 1), "#fff8dc")
-c.fill(c.stroke([(ex-13, ey+2, .8), (ex-5, ey-4.8, 2), (ex+3, ey-5.4, 2.1), (ex+11, ey-.6, .9)]), "#2a1808"); c.fill(c.stroke([(ex-11, ey+1.6, .6), (ex-4, ey+4.4, 1.1), (ex+4, ey+4.2, .9), (ex+10, ey, .5)]), "#4a2c10")
-c.solid(c.stroke([(ex-14, ey-9, 1.4), (ex-3, ey-14.5, 4), (ex+9, ey-13, 3.6), (ex+17, ey-8, 1.6)]), GOLD, L, 2, bump=c.noise(.5, 1)*.8)
-td = c.poly([(ex+1, ey+6), (ex+4.6, ey+15), (ex+4.2, ey+20), (ex+.6, ey+23), (ex-3.4, ey+20), (ex-3.2, ey+14.5)], True); c.mul(c.blur(c.shift(td, -2, 2), 1), .5); c.solid(td, [(0, "#3a2408"), (.45, "#b98a3c"), (.75, "#f4dc92"), (1, "#ffffff")], L, 4); c.fill(c.ellipse(ex+2, ey+14.6, .9, 2), "#ffffff", .9)
-c.save("profiletime")
+O = [(100, 82), (126, 82), (150, 87), (167, 101), (170, 118), (159, 132), (146, 137), (141, 146), (136, 139), (124, 137), (113, 143), (107, 156), (106, 172), (103, 188), (95, 200), (86, 207),
+     (72, 206), (60, 201), (51, 196), (46, 189), (47, 182), (51, 178), (46, 174), (44, 170), (48, 166.5), (42, 163), (42, 159), (46, 155), (36, 152), (33, 147), (41, 136), (47, 126), (46, 118), (50, 105), (60, 93), (78, 85)]
+ol = curve(O, True, 14); m = c.poly(ol)
+c.mul(c.blur(c.shift(m, 5, 8), 4)*np.maximum(tr, .0), .7); c.mul(c.blur(c.shift(m, 2, 4), 2)*tr, .5)
+bk = np.maximum.reduce([c.shift(m, .45*i, .5*i) for i in range(1, 9)]); c.solid(bk, [(0, '#1f0e04'), (.6, '#6b3f14'), (1, '#c08a3a')], (.3, .5, .6), 2)
+# uzun damla: once kenar altinda toplanan kivrimlar, sonra incelen uc
+drop = c.poly([(66, 201), (100, 197), (97, 208), (90, 216), (87, 225), (89, 234), (90, 241), (86, 249), (82, 241), (82, 233), (82, 224), (78, 215), (70, 209)], True)
+c.solid(drop, GO, L, 5, bump=np.sin((c.Y-.02*(c.X-84)**2)*1.15)*np.clip((222-c.Y)/8, 0, 1)*.8)
+c.fill(c.stroke([(84.4, 236, .7), (84.2, 240, 1.4), (84.8, 244, .6)]), "#fffdf0", .9)
+c.solid(c.stroke([(141, 138, 5), (141.4, 146, 3.4), (141, 152, 3.8), (141, 154, 3)]), GO, L, 2)
+# yumusak kumas gibi: ustte dala oturur, omuzda kivrilir, asagi sarkar
+wave = 9*np.exp(-((c.Y-(108-.10*(c.X-100)+.004*(c.X-100)**2))/11)**2)*(1-sm((70-c.X)/20))+7*np.exp(-((c.X-(72+5*np.sin(c.Y*.045)))/10)**2)*sm((c.Y-110)/25)+4*np.exp(-((c.X-c.Y*.2-62)/5)**2)*sm((c.Y-140)/20)
+c.solid(m, GR, L, 16, bump=wave+c.noise(.8)*.35+c.noise(9)*3)
+hl = c.stroke([(64, 104, 1), (76, 94, 4), (96, 89.5, 5), (120, 88.5, 4), (140, 92, 1)]); c.fill(c.blur(hl, 2)*m, "#a9ebca", .5); c.mul(np.clip(c.blur(c.stroke([(166, 118, 6), (150, 131, 10), (128, 134, 9), (108, 142, 8), (100, 160, 8), (98, 186, 8)]), 4), 0, 1)*m, .55)
+rw = 4.6+1.5*np.sin(np.arange(len(ol))*.045+1)+.7*np.sin(np.arange(len(ol))*.13)
+rim = c.stroke([(*p, w) for p, w in zip(ol[::3], rw[::3])]+[(*ol[0], rw[0])], smooth=False); c.mul(c.blur(c.shift(rim, 1, 1.6), 1.2)*m, .5); c.solid(rim, [(0, '#200d03'), (.35, '#6e3f12'), (.6, '#c08430'), (.78, '#f0c567'), (.9, '#fff0bd'), (1, '#ffffff')], L, 2.6, bump=c.noise(3)*1.6+c.blur(rim, .5)*2.6)
+F = ImageFont.truetype("C:/Windows/Fonts/georgiai.ttf", int(14*SS))
+nm = np.zeros_like(c.X)
+for t, x, y, a in ((12, 109, 95, -4), (1, 134, 97, 8), (2, 156, 111, 14), (3, 145, 124, 8), (4, 118, 126, 0), (5, 97, 145, -6), (6, 96, 171, -6), (7, 87, 193, -8), (8, 66, 188, -10), (9, 58, 167, -14), (10, 57, 128, -12), (11, 77, 100, -14)):
+    im = Image.new("L", (30*SS, 30*SS), 0); ImageDraw.Draw(im).text((15*SS, 15*SS), str(t), font=F, fill=255, anchor="mm", stroke_width=1); im = im.rotate(-a, Image.BICUBIC); f = Image.new("L", (c.W, c.H), 0); f.paste(im, (int((x-15)*SS), int((y-15)*SS))); nm = np.maximum(nm, np.asarray(f, float)/255)
+hd = np.maximum.reduce([c.stroke([(80, 122, 1.6), (90, 114, 3.2), (106, 109, 2.4), (122, 109, 3.6), (134, 112, .6)]), c.stroke([(83, 114, 1.4), (79, 126, 2.8), (79, 144, 2.2), (78, 160, 3.6), (75, 177, .6)]), c.ellipse(81, 119, 3.8, 3.8)])
+for q in (nm, hd): c.mul(c.blur(c.shift(q, 1, 1.4), .7)*m, .45); c.solid(q, GO, L, 1.3)
+c.save("profiletime", colors=170)

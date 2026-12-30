@@ -1,6 +1,7 @@
 """Six Apparitions of Lenin on a Grand Piano (1931) uzerine: los oda, piyano, haleli alti bas, oturan adam, kirazli sandalye, kapi."""
 import numpy as np
-from kit import Canvas, SS, curve
+from scipy.ndimage import zoom
+from kit import Canvas, SS, curve, rgb
 c = Canvas(288, 224, seed=5); HZ, F = 64, 250; L = (.62, -.55, .56)
 def P(x, y, z): return (144+F*x/y, HZ+F*(1.45-z)/y)
 def S(pts, w):  # 3b cizgi, kalinlik metre
@@ -90,7 +91,7 @@ c.fill(c._draw(ants), "#170b05")
 # ---- alti haleli bas ----
 SK = [(0, "#54300f"), (.35, "#a86a24"), (.6, "#e8b04c"), (.82, "#ffe28c"), (1, "#fffbd8")]
 def head(t):
-    q = G(t, .10, .755); x, y = P(*q); s = F/q[1]*.0126  # s: birim, bas ~ 24 birim
+    q = G(t, .10, .755); x, y = P(*q); s = F/q[1]*.0078  # s: birim, bas ~ 24 birim
     T = lambda p: [(x+u*s, y+v*s)+tuple(e*s for e in r) for u, v, *r in p]
     r = np.hypot((c.X-x)/(12*s), (c.Y-(y-12.5*s))/(13.5*s)); al = np.clip(1.25-r, 0, 1)*np.clip((y+1.5*s-c.Y)/(3*s), 0, 1)
     c.fill(np.clip(al*2.1, 0, 1)**1.4, c.ramp(np.clip(r, 0, 1.3)/1.3, [(0, "#fff6b8"), (.6, "#ffe06a"), (.8, "#f2a92e"), (1, "#a85c14")]), .88)
@@ -113,71 +114,94 @@ def head(t):
 for t in np.linspace(1.24, .19, 6): head(t)
 glow(95, 135, 70, 40, (.20, .13, .03), .45)
 
-# ---- oturan adam (arkadan) ----
-CO = [(0, "#0c0a0a"), (.35, "#2a2420"), (.6, "#4d4032"), (.82, "#8a6c42"), (1, "#d9aa62")]
-c.mul(c.blur(c.ellipse(178, 207, 34, 7), 2.5), .3)
-# tabure
-for x, y in ((165, 208), (190, 209), (177, 203)): c.solid(c.stroke([(177+(x-177)*.6, 180, 3), (x, y, 2.2)]), [(0, "#120a05"), (.6, "#5a381a"), (1, "#c08a48")], L, 1.5)
-c.solid(c.ellipse(177, 180, 19, 6.5), [(0, "#1c0d07"), (.6, "#6a3818"), (1, "#c8874a")], L, 4)
-# bacaklar piyanoya dogru
-for q, y in (([(170, 178, 15), (155, 173, 13), (147, 176, 11), (146, 190, 9), (147, 203, 7.5)], 1), ([(182, 181, 16), (166, 180, 14.5), (157, 184, 12), (156, 197, 9.5), (157, 210, 8)], 0)):
-    c.solid(c.stroke(q), [(0, "#090808"), (.5, "#2c2521"), (.85, "#6a5234"), (1, "#a88350")], L, 6, bump=c.noise(4, 2)*2)
-    x, yy = q[-1][:2]; c.solid(c.poly([(x-14, yy+3), (x-10, yy-2), (x-3, yy-3), (x+5, yy-2), (x+5, yy+4), (x-12, yy+5)], True), [(0, "#060404"), (.7, "#2c1c10"), (1, "#c09050")], L, 3)
-# ceket
-bd = c.poly([(171, 119), (161, 123), (154, 131), (152, 144), (155, 160), (156, 176), (160, 186), (176, 189), (194, 187), (199, 180), (198, 164), (201, 148), (201, 134), (195, 125), (184, 119)], True)
-fold = lambda pts, h, w: gauss(pts, w)*h
-gauss = lambda pts, w: c.blur(c.stroke(pts, w), w*.6)
-b = c.bump(166, 136, 8, 10, 3)+c.bump(191, 137, 8, 10, 3)-gauss([(178, 124), (178, 150), (177, 186)], 1.6)*2.4-gauss([(160, 164), (170, 170), (184, 171)], 2)*2-gauss([(198, 158), (188, 166), (178, 168)], 2)*2+c.noise(6, 4)*3
-c.solid(bd, CO, L, 14, bump=b)
-c.fill(gauss([(178, 128), (178, 150), (177, 188)], .8), "#0a0706", .6)
-# sol kol tuslara dogru
-c.solid(c.stroke([(161, 130, 13), (154, 142, 12), (149, 149, 10.5), (145, 141, 9), (143, 133, 7.5)]), CO, L, 6, bump=c.noise(3, 3)*2.4)
-c.solid(c.stroke([(143, 134, 5.6), (141, 128, 6), (138, 123, 3.4)]), [(0, "#3a1d0f"), (.5, "#a86c42"), (.8, "#e6b07a"), (1, "#ffe6b8")], L, 3)
-# sag kol: sandalye arkaligina uzanir
-arm = c.stroke([(196, 131, 14), (204, 145, 13), (211, 156, 11), (220, 148, 8.5)]); c.mul(c.blur(c.shift(arm, -2, 2), 1)*bd, .5)
-c.solid(arm, CO, L, 7, bump=c.noise(3, 3)*2.4)
-# kolluk
-bn = c.poly([(195.5, 142), (209.5, 135), (213.5, 142.5), (199.5, 150)])*arm; c.solid(bn, [(0, "#5c0e08"), (.5, "#b32a16"), (.8, "#e85a2c"), (1, "#ffb878")], L, 6)
-c.fill(c.stroke([(203, 141, .7), (207, 145, .7)]), "#ffe9b0")
-# boyun, bas, pecete
-HD = [(0, "#40200f"), (.4, "#96603a"), (.65, "#d29a66"), (.85, "#f3c890"), (1, "#fff0cc")]
-c.solid(c.stroke([(178, 104, 13), (178, 122, 15)]), HD, L, 6)
-hd = c.poly([(178, 81), (169, 84), (164.5, 92), (165, 102), (169, 109.5), (178, 112), (187, 109.5), (191, 102), (191.5, 92), (187, 84)], True)
-for e in (-1, 1): c.solid(c.ellipse(178+e*13.4, 100, 2.1, 4, e*8), HD, L, 2)
-c.solid(hd, HD, L, 11)
-hr = c.poly([(164.6, 95), (169, 98.5), (178, 96.5), (187, 98.5), (191.4, 95), (191, 103), (187, 110), (178, 112.5), (169, 110), (165, 103)], True)
-c.solid(hr, [(0, "#3a3028"), (.45, "#8f8069"), (.8, "#d8c49a"), (1, "#fff3d2")], L, 5, bump=c.noise(1.6, .5)*2.4)
-for i in range(9): c.fill(c.stroke([(168+i*2.4, 97.5, .3), (168.8+i*2.2, 91-1.5*(i%2), .25)]), "#cdb892", .5)
-NP = [(0, "#6c5a48"), (.4, "#b8a88a"), (.7, "#efe3c2"), (1, "#fffdf0")]
-np_ = c.poly([(166, 113), (178, 117), (190, 113), (199, 122), (193, 129), (184, 131), (178, 147), (171, 131), (162, 129), (157, 121)], True); c.mul(c.blur(c.shift(np_, -1.5, 2.5), 1)*bd, .4)
-c.solid(np_, NP, L, 5, bump=c.noise(4, 2)*3-gauss([(166, 118), (176, 124), (178, 140)], 1.4)*2-gauss([(190, 118), (181, 124), (178, 138)], 1.4)*2)
-kn = c.ellipse(178, 122, 4.4, 3.8); c.mul(c.blur(c.shift(kn, -1, 1.8), .7), .5); c.solid(kn, NP, L, 3)
-
-# ---- sandalye ve kirazlar ----
-WD = [(0, "#160a04"), (.4, "#5a2e10"), (.7, "#a8662a"), (1, "#ffd48a")]
-sx, sy = 243, 176
-c.mul(c.blur(c.ellipse(232, 214, 30, 6), 2.5), .3)
-for q in ([(226, 178, 3.4), (222, 194, 3), (219, 210, 2.6)], [(243, 172, 3), (243, 190, 2.6), (243, 203, 2.2)]): c.solid(c.stroke(q), WD, L, 1.8)
-bk = c.stroke([(225, 180, 3.6), (219, 162, 3.5), (217, 144, 3.6), (221, 131, 3.8), (231, 127, 3.8), (240, 132, 3.8), (243, 145, 3.5), (243, 160, 3.4), (244, 172, 3.4)])
-ib = c.stroke([(227, 174, 2.4), (223.5, 158, 2.4), (224, 144, 2.4), (231, 138, 2.5), (237, 145, 2.4), (238, 158, 2.4), (239, 169, 2.4)])
-c.solid(ib, WD, L, 1.6); c.solid(bk, WD, L, 2)
-c.solid(c.ellipse(sx, sy+2.4, 26, 10.4, -3), WD, L, 3); st = c.ellipse(sx, sy, 25.6, 9.6, -3); c.solid(st, WD, L, 2.4)
-cane = c.ellipse(sx, sy, 21.6, 7.4, -3); c.fill(cane, "#c89a54"); gx = (np.sin((c.X+c.Y*2.4)*2.1) > .55)|(np.sin((c.X-c.Y*2.4)*2.1) > .55); c.fill(cane*gx, "#8a5c28", .6)
-for q in ([(262, 180, 3.6), (266, 198, 3.2), (269, 219, 2.8)], [(232, 183, 3.8), (230, 200, 3.4), (228, 221, 3)]): c.solid(c.stroke(q), WD, L, 1.8)
-c.solid(c.stroke([(224, 197, 2), (232, 203, 2), (248, 204, 2), (266, 199, 2)]), WD, L, 1.2)
-# el arkaligin ustunde
-c.solid(c.stroke([(219, 148, 7), (222, 137, 7), (225, 130, 6)]), HD, L, 3.5)
-for i, (u, v) in enumerate(((219.5, 135), (222.6, 135.8), (225.8, 136), (228.8, 134.6))): c.solid(c.stroke([(222+i*1.8, 126.5, 3), (u+1.4, 129.5, 3), (u+.6, v, 2.3)]), HD, L, 1.6)
-# kirazlar
-CH = [(0, "#2c0204"), (.35, "#7a0a0c"), (.65, "#cf2318"), (.88, "#ff6a40"), (1, "#ffd8b0")]
-pr = [((234, 173), (244, 171), (241, 158)), ((250, 176), (258, 173), (257, 160)), ((239, 180), (247, 181), (249, 167))]
-for a_, b_, s_ in pr:
-    for x, y in (a_, b_):
-        c.mul(c.blur(c.ellipse(x-2.6, y+2.6, 4.4, 1.9), .5), .3)
-for a_, b_, s_ in pr:
-    for x, y in (a_, b_):
-        c.solid(c.ellipse(x, y, 3.7, 3.5), CH, L, 3.6); c.fill(c.ellipse(x+1.2, y-1.4, .8, .7), "#fff0d8", .9)
-        c.fill(c.stroke([(x, y-2.9, .8), ((x+s_[0])/2-.8, (y+s_[1])/2-1, .7), s_+(1.1,)]), "#7a8a2c")
+# ---- oturan adam, tabure, sandalye: uzaklik fonksiyonu, odanin kendi perspektifi ----
+V = lambda *a: np.array(a, np.float32); nrm = lambda a: np.sqrt((a*a).sum(-1))
+def ell(p, o, r): q = p-V(*o); r = V(*r); a = nrm(q/r); return a*(a-1)/np.maximum(nrm(q/r**2), 1e-3)
+def cap(p, a, b, r0, r1=None):
+    r1 = r0 if r1 is None else r1; a, b = V(*a), V(*b); d = b-a; h = np.clip(((p-a)@d)/(d@d), 0, 1); return nrm(p-a-h[:, None]*d)-(r0+(r1-r0)*h)
+def mn(a, b, k): h = np.clip(k-np.abs(a-b), 0, None)/k; return np.minimum(a, b)-h*h*k*.25
+fw_ = V(-.72, .694, 0); rg_ = V(.694, .72, 0); MO = V(.45, 2.56, 0); MB = np.stack([rg_, fw_, V(0, 0, 1)], 1)      # adam: x sagi, y onu, z yukari
+cf = V(.88, -.475, 0); cs = V(.475, .88, 0); CM = V(1.13, 2.70, 0); CB = np.stack([cf, cs, V(0, 0, 1)], 1)          # sandalye: x onu
+W2M = lambda w: (V(*w)-MO)@MB
+HAND = W2M(CM+CB@V(-.21, -.10, .925)); SHR, ELR = V(.200, .02, 1.02), V(.430, -.12, .850); WRR = W2M(CM+CB@V(-.315, -.115, .965))
+SHL, ELL, WRL = V(-.195, .02, 1.02), V(-.265, -.04, .74), V(-.17, .20, .635)
+def torso(p):
+    d = mn(ell(p, (0, -.005, .60), (.180, .145, .17)), ell(p, (0, .005, .90), (.172, .118, .22)), .12); d = mn(d, cap(p, (-.15, .005, 1.035), (.15, .005, 1.035), .055), .10); return mn(d, cap(p, (0, .0, 1.04), (0, .02, 1.12), .068, .055), .08)
+def suit(p):
+    d = torso(p)+.006*np.sin(26*p[:, 2]+9*p[:, 0])*np.exp(-((p[:, 2]-.68)/.10)**2)
+    for A, B, C_ in ((SHR, ELR, WRR), (SHL, ELL, WRL)):
+        u = p-A; arm = mn(cap(p, A, B, .062, .050), cap(p, B, C_, .050, .036), .03); arm = arm+.005*np.sin(nrm(p-B)*70)*np.exp(-(nrm(p-B)/.09)**2); d = mn(d, arm, .035)
+    for x in (-1, 1):
+        d = mn(d, cap(p, (x*.085, .02, .555), (x*.125, .43, .545), .088, .066), .05); d = mn(d, cap(p, (x*.125, .43, .54), (x*.125, .44, .10), .064, .050), .03)
+    return d
+def shoes(p): return np.minimum(*[mn(cap(p, (x*.125, .43, .05), (x*.14, .62, .035), .046, .034), cap(p, (x*.125, .43, .04), (x*.125, .43, .10), .042), .03) for x in (-1, 1)])
+def hand(p, W, T, up, k):
+    """W: bilek, T: parmak yonu, up: elin sirti; k: parmaklarin kivrilmasi."""
+    T = T/nrm(T); up = up-T*(up@T); up = up/nrm(up); s_ = np.cross(T, up); K = W+T*.085; d = mn(cap(p, W-T*.02, W+T*.02, .024, .026), cap(p, W+T*.035-s_*.012, W+T*.075-s_*.010, .024, .022), .02); d = mn(d, cap(p, W+T*.035+s_*.014, W+T*.075+s_*.016, .022, .020), .02)
+    for i in range(4): q = K+s_*(i-1.5)*.0185; m1 = q+T*.036*(1-.3*k)-up*.018*k; m2 = m1+T*.030*(1-k)-up*.032*max(k, .15); d = mn(d, np.minimum(cap(p, q-T*.012, m1, .0115, .0105), cap(p, m1, m2, .0105, .009)), .006)
+    return d
+RT = (W2M(CM+CB@V(0, -.03, .9))-W2M(CM+CB@V(-.315, -.115, .955)))
+def RH(p): q = WRR+(p-WRR)/1.2; return np.minimum(hand(q, WRR, RT, V(0, 0, 1), .75), cap(q, WRR+V(.02, -.012, -.005), WRR+RT/nrm(RT)*.075+V(.05, -.03, -.012), .013, .010))*1.2
+LH = lambda p: np.minimum(hand(p, WRL+V(0, .02, .0), V(.30, .95, -.10), V(0, 0, 1), .35), cap(p, WRL+V(.022, .045, 0), WRL+V(.055, .085, -.004), .012, .009))
+HO = V(0, .045, 1.285); th_ = np.radians(-16); HR = np.array([[np.cos(th_), -np.sin(th_), 0], [np.sin(th_), np.cos(th_), 0], [0, 0, 1]], np.float32)
+def headf(p):
+    q = (p-HO)@HR; d = mn(ell(q, (0, 0, .01), (.076, .096, .108)), ell(q, (0, .045, -.055), (.054, .060, .068)), .05); d = mn(d, cap(p, (0, .005, 1.10), (0, .03, 1.22), .052, .050), .03)
+    d = mn(d, cap(q, (0, .092, .012), (0, .118, -.026), .010, .014), .015); m = np.stack([np.abs(q[:, 0]), q[:, 1], q[:, 2]], -1); d = mn(d, ell(m, (.080, .000, -.012), (.012, .021, .032)), .008); return mn(d, ell(m, (.045, .068, -.03), (.022, .02, .022)), .03)
+def hairf(p):
+    q = (p-HO)@HR; d = mn(ell(q, (0, -.020, .038), (.090, .104, .098)), ell(q, (0, -.050, -.025), (.074, .062, .070)), .04); d = mn(d, ell(q, (-.02, .055, .092), (.060, .050, .030)), .03)
+    a = np.arctan2(q[:, 0], -q[:, 1]-.02); w = q[:, 2]*9; d = d+.0042*np.sin(17*a+w+1.2*np.sin(3*a))+.0028*np.sin(37*a-2*w); cut = np.maximum(q[:, 1]-.030-.55*(q[:, 2]-.03), -(q[:, 2]+.070+.10*q[:, 1])); return np.maximum(d, cut*.8)
+def nap(p):
+    t = torso(p); z, x = p[:, 2], p[:, 0]; k = np.clip((1.10-z)/.30, 0, 1); w = .070+.080*k**.8; f = k*(.016+.013*np.sin(44*x+9*z+.6)+.007*np.sin(83*x-5*z)); low = .775+.05*np.sin(17*x+1)+.9*(x+.03)**2
+    d = np.maximum(np.maximum(np.maximum(np.abs(t-.014-f)-.008, np.abs(x+.055*k)-w), low-z), np.maximum(p[:, 1]-.03, z-1.125)); o = V(0, .008, 1.125); u = p-o; ring = np.hypot(np.hypot(u[:, 0]/1.0, u[:, 1])-.062, u[:, 2]+.25*u[:, 1])-.014
+    kn = np.minimum(ell(p, (0, -.075, 1.115), (.024, .020, .020)), np.minimum(cap(p, (.01, -.078, 1.115), (.062, -.098, 1.150), .010, .017), cap(p, (-.01, -.078, 1.115), (-.066, -.098, 1.140), .010, .017))); return np.minimum(d*.7, mn(ring, kn, .02))
+def wood(w):
+    p = (w-MO)@MB; d = np.maximum(nrm(p[:, :2]-V(0, -.01))-.175, np.abs(p[:, 2]-.435)-.022)                     # tabure
+    for x, y in ((-.12, -.13), (.12, -.13), (-.12, .11), (.12, .11)): d = np.minimum(d, cap(p, (x, y, .42), (x*1.35, y*1.35, .01), .019, .014))
+    q = (w-CM)@CB                                                                                              # sandalye
+    for y in (-.19, .19): d = np.minimum(d, cap(q, (-.20, y, .01), (-.19, y, .46), .017, .021)); d = np.minimum(d, cap(q, (-.19, y, .46), (-.225, y, .90), .021, .017)); d = np.minimum(d, ell(q, (-.227, y, .915), (.022, .022, .020))); d = np.minimum(d, cap(q, (.19, y, .01), (.185, y, .44), .015, .021)); d = np.minimum(d, cap(q, (-.19, y, .20), (.185, y, .20), .010))
+    for z0, hh in ((.88, .030), (.70, .020)):
+        bow = -.215+(.88-z0)*.07-.030*(1-(q[:, 1]/.19)**2); u = np.stack([q[:, 0]-bow, np.maximum(np.abs(q[:, 1])-.185, 0), np.maximum(np.abs(q[:, 2]-z0-.018*(1-(q[:, 1]/.19)**2))-hh, 0)], -1); d = np.minimum(d, (nrm(u)-.011)*.9)
+    d = np.minimum(d, cap(q, (.187, -.19, .27), (.187, .19, .27), .011)); return np.minimum(d, np.maximum(np.maximum(np.abs(q[:, 0])-.20, np.abs(q[:, 1])-.205), np.abs(q[:, 2]-.445)-.018))
+def linen(w):
+    q = (w-CM)@CB; x, y, z = q[:, 0]-.035, q[:, 1], q[:, 2]; a = np.arctan2(y, x); k = np.clip((.47-z)/.16, 0, 1); f = k*(.020+.017*np.sin(7*a+1)+.010*np.sin(13*a)); r = .04
+    qx, qy = np.abs(x)-.185+r, np.abs(y)-.185+r; d = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0))+np.minimum(np.maximum(qx, qy), 0)-r-.012-f; top = z-.480-.005*np.sin(20*x+6)*np.sin(17*y); low = .33-.045*np.sin(4*a+.6)-z; e = np.maximum(d, top); return np.maximum(mn(e, e, .01), low)*.75
+rc = np.random.default_rng(9); CH = [(-.03, .01, .021), (.02, .05, .021), (.045, .0, .020), (.0, -.05, .021), (-.06, .06, .020), (.075, .055, .020), (.06, -.065, .021), (-.055, -.045, .020), (.01, .10, .020), (.005, .012, .055), (.03, -.028, .054), (-.03, .045, .054), (.13, -.02, .020), (.115, .10, .020)]
+def cher(w): q = (w-CM)@CB; return np.min([nrm(q-V(x+.03, y, .478+z))-.0215 for x, y, z in CH], 0)
+ST_ = [((-.03, .01, .04), (-.005, -.03, .115)), ((.03, -.028, .07), (-.005, -.03, .115)), ((.045, .0, .04), (.10, .03, .105)), ((.075, .055, .04), (.10, .03, .105)), ((.13, -.02, .04), (.165, .02, .075)), ((.115, .10, .04), (.165, .02, .075))]
+def stem(w): q = (w-CM)@CB; return np.min([cap(q, (a[0]+.03, a[1], a[2]+.478), (b[0]+.03, b[1], b[2]+.478), .0045) for a, b in ST_], 0)
+def cuff(p): return np.minimum(cap(p, WRR-(WRR-ELR)*.10, WRR+(WRR-ELR)*.02, .034), cap(p, WRL-(WRL-ELL)*.10, WRL+(WRL-ELL)*.03, .034))
+def scene(w, mat=False):
+    p = (w-MO)@MB; fs = [suit, shoes, lambda p: np.minimum(RH(p), LH(p)), headf, hairf, nap, cuff]; D = [np.full(len(p), 9., np.float32) for _ in range(11)]
+    far = np.maximum(nrm((p-V(.03, .10, .70))/V(.62, .72, .86))-1, 0)*.6; i = far < .12
+    for j, fn in enumerate(fs): D[j] = np.maximum(far, .12); D[j][i] = fn(p[i])*.85
+    D[7] = wood(w); q = (w-CM)@CB; far = nrm(q-V(.03, 0, .47))-.33; i = far < .12
+    for j, fn in enumerate((linen, cher, stem)): D[8+j] = np.maximum(far, .12); D[8+j][i] = fn(w[i])
+    D = np.stack(D); return (D.min(0), D.argmin(0)) if mat else D.min(0)
+def march(o, d, t0, tmax, n, eps, k=10):
+    t = np.full(len(o), t0, np.float32); live = np.arange(len(o)); hit = np.zeros(len(o), bool); near = np.ones(len(o), np.float32)
+    for i in range(n):
+        e = scene(o[live]+d[live]*t[live, None]); near[live] = np.minimum(near[live], np.clip(e/np.maximum(t[live], .02)*k, 0, 1)); h = e < eps; hit[live[h]] = True; t[live] += np.where(h, 0, np.maximum(e*.85, eps)); live = live[~h & (t[live] < tmax)]
+        if not len(live): break
+    return t, hit, near
+Qk = 2; ys, xs = np.mgrid[0:c.H//Qk, 0:c.W//Qk]; X2, Y2 = (xs+.5)*Qk/SS, (ys+.5)*Qk/SS; EY = V(0, 0, 1.45); LW = V(.55, -.52, .66); LW /= nrm(LW); GL = V(-.72, .45, .20); GL /= nrm(GL)
+rays = np.stack([(X2-144)/F, np.ones_like(X2), (HZ-Y2)/F], -1).astype(np.float32)
+box = (X2 > 120) & (Y2 > 66); fy = 1.45*F/np.maximum(Y2-HZ, 1); fbox = (Y2 > yb) & (X2 > 0); fp = np.stack([(X2-144)/F*fy, fy, 0*fy], -1)[fbox].astype(np.float32)   # yerdeki golge
+_, hb, nr = march(fp, np.broadcast_to(LW, fp.shape), .01, 2.2, 45, .004, 7); g_ = np.ones(X2.shape); g_[fbox] = np.where(hb, 0, nr); ao = np.clip(scene(fp+V(0, 0, .03))/.05, 0, 1)*.5+.5; a_ = np.ones(X2.shape); a_[fbox] = ao
+c.px *= (.38+.62*np.clip(zoom(g_, Qk, order=1, grid_mode=True, mode="nearest"), 0, 1))[..., None]*zoom(a_, Qk, order=1, grid_mode=True, mode="nearest")[..., None]
+d = rays[box]; ln_ = nrm(d); d = d/ln_[:, None]; o_ = np.broadcast_to(EY, d.shape); t, hit, _ = march(o_, d, 1.7, 4.2, 110, .0012); P3 = o_[hit]+d[hit]*t[hit, None]; _, mt = scene(P3, True)
+e = .0025; N = np.stack([scene(P3+V(*a)*e)-scene(P3-V(*a)*e) for a in np.eye(3)], -1); N /= np.maximum(nrm(N), 1e-7)[:, None]
+_, sb, nr = march((P3+N*.008).astype(np.float32), np.broadcast_to(LW, P3.shape), .004, 1.6, 45, .0015, 12); lit = np.where(sb, 0, nr); ao = np.ones(len(P3))
+for a in (.015, .04, .09): ao -= .28*np.clip(a-scene((P3+N*a).astype(np.float32)), 0, None)/a
+ao = np.clip(ao, .15, 1); val = np.clip(.72*np.clip(N@LW, 0, 1)*lit+.22*(.55+.45*N[:, 2])*ao+.03, 0, 1); rim = np.clip(N@GL, 0, 1)**1.5*ao
+RM = [[(0, "#0b0a0a"), (.3, "#2b2622"), (.6, "#55473a"), (1, "#a98a5e")], [(0, "#080504"), (.4, "#2f1c10"), (1, "#a87a48")], [(0, "#3a1c10"), (.35, "#9a6240"), (.65, "#dca275"), (1, "#ffe6c0")], [(0, "#3a1c10"), (.35, "#9a6240"), (.65, "#dca275"), (1, "#ffe6c0")], [(0, "#3c342b"), (.3, "#80766a"), (.6, "#bdb29c"), (1, "#f6eed6")],
+      [(0, "#5a5140"), (.3, "#a59b80"), (.6, "#ddd4b8"), (1, "#fffbea")], [(0, "#5a5140"), (.5, "#ddd4b8"), (1, "#fffbea")], [(0, "#1a0a05"), (.35, "#5c2612"), (.65, "#a4522a"), (1, "#f0b070")], [(0, "#4c4638"), (.3, "#9a927a"), (.6, "#dad2b8"), (1, "#fffbea")], [(0, "#3a0406"), (.3, "#8c0f10"), (.6, "#d62a1c"), (1, "#ff9a70")], [(0, "#1c1c08"), (.5, "#68702a"), (1, "#b8b85c")]]
+col = np.zeros_like(P3, float)
+for j in range(11): k = mt == j; col[k] = c.ramp(val[k], RM[j])
+p = (P3-MO)@MB; ax_ = (ELR-SHR)/nrm(ELR-SHR); h = (p-SHR)@ax_; e = p-SHR-h[:, None]*ax_; bn = (mt == 0) & (h > .115) & (h < .245) & (nrm(e) < .085)                   # beyaz kolluk, ustunde kirazlar
+col[bn] = c.ramp(val[bn], RM[5]); n1 = np.cross(ax_, V(0, 0, 1)); n1 /= nrm(n1); n2 = np.cross(ax_, n1); an = np.arctan2(e@n1, e@n2)
+for i in range(8): a0_, h0 = -np.pi+i*.785, .155+.046*(i % 2); u = np.hypot(np.mod(an-a0_+np.pi, 2*np.pi)*.058-np.pi*.058, h-h0); k = bn & (u < .0145); col[k] = c.ramp(val[k], RM[9])
+col += rim[:, None]*np.array([.30, .20, .07])*np.where(mt == 0, .8, 1)[:, None]
+im = np.zeros(X2.shape+(4,)); tmp = np.zeros((len(d), 4)); tmp[hit, :3] = np.clip(col, 0, 1); tmp[hit, 3] = 1; im[box] = tmp; big = np.stack([zoom(im[..., i], Qk, order=1, grid_mode=True, mode="nearest") for i in range(4)], -1); c.px = c.px*(1-big[..., 3:])+big[..., :3]
 # kenarlar kararir
 v = np.hypot((c.X-150)/190, (c.Y-118)/150); c.px *= np.clip(1.22-v**2*.75, .3, 1)[..., None]
 c.save("lenin")

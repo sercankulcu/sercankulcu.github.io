@@ -16,7 +16,7 @@ Within each group they run through one day, from sunrise into the small hours.
 
 <nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#water">On and under water</a> · <a href="#indoors">Indoors</a> · <a href="#space">Space</a></nav>
 
-<h2 class="collection-year" id="outside">Outside <span class="collection-year__count">16</span></h2>
+<h2 class="collection-year" id="outside">Outside <span class="collection-year__count">17</span></h2>
 
 <div class="art-grid">
 
@@ -48,6 +48,12 @@ Within each group they run through one day, from sunrise into the small hours.
     <img src="/images/art/webgl/misty-forest.webp" alt="A roe buck standing in a shaft of sunlight in a misty spruce and beech forest, with a mossy fallen log, mushrooms and ferns in front, rendered in 3D" width="960" height="540">
     <span class="art-title">Misty Forest</span>
     <span class="art-meta">Early autumn in a spruce and beech forest above the Black Sea: shafts of low sun shifting with the mist and cut by the trunks, moss, ferns and mushrooms round a fallen log, a roe buck that steps out of the haze and starts at a falling cone, and a jay crossing the light · three.js · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/webgl/paper-plane/">
+    <img src="/images/art/webgl/paper-plane.webp" alt="A paper plane made of squared paper gliding over a terrace and red roofs towards the sea with a gull beside it, rendered in 3D" loading="lazy" width="960" height="540">
+    <span class="art-title">Paper Plane</span>
+    <span class="art-meta">A squared exercise-book sheet folds itself into a paper dart on a sunny desk, catches a breath of wind and glides over tiled roofs, past a gull and a watching cat, to a stork's nest above the harbour · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/washing-in-the-wind/">
@@ -118,7 +124,7 @@ Within each group they run through one day, from sunrise into the small hours.
 
 </div>
 
-<h2 class="collection-year" id="water">On and under water <span class="collection-year__count">7</span></h2>
+<h2 class="collection-year" id="water">On and under water <span class="collection-year__count">8</span></h2>
 
 <div class="art-grid">
 
@@ -138,6 +144,12 @@ Within each group they run through one day, from sunrise into the small hours.
     <img src="/images/art/webgl/jellyfish.webp" alt="Clear moon jellyfish with pink horseshoe marks drifting in green-blue water while a shoal of small silver fish parts round the largest, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Jellyfish</span>
     <span class="art-meta">A bloom of moon jellyfish pulsing in the Black Sea: a shoal of small fish parts round them, a large one passes close to the lens, and sparks of living light glow when a cloud covers the sun · three.js · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/webgl/paper-boat/">
+    <img src="/images/art/webgl/paper-boat.webp" alt="A boat folded from a lined exercise-book page squeezing between two stones in a clear rill beside a cobbled lane, a yellow leaf ahead of it and a sparrow watching, rendered in 3D" loading="lazy" width="960" height="540">
+    <span class="art-title">Paper Boat</span>
+    <span class="art-meta">A page from an exercise book folds itself into a hat, then a boat, and slides off a doorstep into the rain water. It squeezes between two stones, spins beside a sparrow and sails on into the light · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/ferry-crossing/">
