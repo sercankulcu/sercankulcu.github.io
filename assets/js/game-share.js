@@ -104,6 +104,7 @@
     window.removeEventListener("resize", o.onResize);
     window.removeEventListener("scroll", o.onResize, true);
     o.menu.remove();
+    tell("gs-close");
     if (returnFocus && o.anchor && o.anchor.focus) o.anchor.focus({ preventScroll: true });
   }
 
@@ -237,6 +238,8 @@
 
     /* Inside an open <dialog> the rest of the page cannot be clicked, so the menu goes in there;
        in full screen only the full screen element is drawn. */
+    /* Keys pressed in the menu are not moves in the game behind it. */
+    menu.addEventListener("keydown", function (e) { e.stopPropagation(); });
     ((anchor && anchor.closest && anchor.closest("dialog[open]")) || document.fullscreenElement || document.body).appendChild(menu);
     place(menu, anchor);
 
@@ -344,6 +347,79 @@
     });
     return b;
   }
+
+  /* A game's help button marked with data-share-page gets a share button on its left. It is there
+     during the whole game and shares the game itself: name, description, link. "gs-open" and
+     "gs-close" on the document let a game with a clock wait while the menu is open. */
+  function tell(name) { document.dispatchEvent(new CustomEvent(name)); }
+
+  function pageText() {
+    var h = document.querySelector("h1"), d = document.querySelector('meta[name="description"]');
+    return [h ? h.textContent.trim() : document.title, d ? d.content.trim() : "", link()].filter(Boolean).join("\n");
+  }
+
+  /* On a narrow phone one more button can push the title onto a second line or past the edge.
+     Then the gaps, the title and at last the buttons shrink a little, until the head is as tall as before. */
+  function fitHead(help, b) {
+    var row = help.parentNode, h = document.querySelector("h1");
+    if (!h) return;
+    var all = Array.prototype.slice.call(row.querySelectorAll("button"));
+    function set(gap, font, size) {
+      row.style.gap = gap;
+      h.style.fontSize = font;
+      all.forEach(function (x) { if (x.className === help.className) x.style.width = x.style.flexBasis = size; });
+    }
+    h.style.transition = row.style.transition = "none"; /* the site fades sizes too, and they are measured here at once */
+    all.forEach(function (x) { x.style.transition = "none"; });
+    set("", "", "");
+    if (innerWidth > 480 || getComputedStyle(row).display === "contents") return;
+    var full = parseFloat(getComputedStyle(h).fontSize), root = document.documentElement;
+    function size() { return [h.offsetHeight, Math.max(h.parentNode.offsetHeight, row.parentNode.offsetHeight), root.scrollWidth]; }
+    b.style.display = "none";
+    var was = size();
+    b.style.display = "";
+    var steps = [["", "", ""], ["5px", "", ""], ["5px", .92, ""], ["4px", .92, "38px"], ["3px", .84, "36px"], ["2px", .78, "36px"], ["2px", .72, "36px"]];
+    for (var i = 0; i < steps.length; i++) {
+      set(steps[i][0], steps[i][1] ? full * steps[i][1] + "px" : "", steps[i][2]);
+      var now = size();
+      if (now[0] <= was[0] && now[1] <= was[1] && now[2] <= Math.max(was[2], innerWidth)) return;
+    }
+  }
+
+  function pageButton(help) {
+    var L = LABELS[lang()], b = document.createElement("button");
+    b.type = "button";
+    b.className = help.className;
+    b.setAttribute("data-share-button", "");
+    b.setAttribute("aria-label", L.title);
+    b.title = L.title;
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path style="fill:currentColor;stroke:none" d="' + SHARE_ICON + '"/></svg>';
+    help.parentNode.insertBefore(b, help);
+    fitHead(help, b);
+    window.addEventListener("load", function () { fitHead(help, b); });
+    window.addEventListener("resize", function () { fitHead(help, b); });
+    /* The short "copied" line floats, so the game does not move. */
+    var note = document.createElement("p"), timer = 0;
+    note.setAttribute("role", "status");
+    note.style.cssText = "position:fixed;left:50%;bottom:24px;z-index:10001;transform:translateX(-50%);max-width:calc(100vw - 32px);margin:0;padding:10px 16px;border-radius:10px;background:#1f2937;color:#fff;font-size:.9rem;opacity:0;pointer-events:none";
+    document.body.appendChild(note);
+    new MutationObserver(function () {
+      clearTimeout(timer);
+      note.style.opacity = note.textContent ? "1" : "0";
+      if (note.textContent) timer = setTimeout(function () { note.textContent = ""; }, 3000);
+    }).observe(note, { childList: true });
+    b.addEventListener("click", function () {
+      var M = LABELS[lang()];
+      tell("gs-open");
+      share(pageText(), note, { copied: M.copied, failed: M.failed }).then(function (r) { if (r !== "menu") tell("gs-close"); });
+    });
+  }
+
+  function pageButtons() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-share-page]"), pageButton);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pageButtons);
+  else pageButtons();
 
   window.GameShare = { share: share, link: link, button: button };
 })();
