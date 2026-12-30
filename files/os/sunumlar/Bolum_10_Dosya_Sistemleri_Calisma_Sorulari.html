@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Bölüm 10: Dosya Sistemleri: Çalışma Soruları"
 permalink: /files/os/sunumlar/Bolum_10_Dosya_Sistemleri_Calisma_Sorulari.html
-excerpt: "İşletim Sistemleri dersi Bölüm 10 çalışma soruları ve cevapları: açık dosya tabloları ve fork sonrası dosya konumu, sistem çağrısı maliyeti, göreli yol ve yol çözümleme, katı ve sembolik bağlar, bağ sayısı, rwx izinleri, umask ve dizinde x biti, MBR ve GPT, i-node konumu, FAT zinciri, tahsis yöntemlerinin karşılaştırması, dolaylı bloklar, dizin arama, biteşlem ve sayma, fsync, fsck, günlükleme ve VFS."
+excerpt: "İşletim Sistemleri dersi Bölüm 10 çalışma soruları ve cevapları: açık dosya tabloları ve fork sonrası dosya konumu, sistem çağrısı maliyeti, güvenli kaydetme, göreli yol ve yol çözümleme, katı ve sembolik bağlar, bağ sayısı, rwx izinleri, umask ve dizinde x biti, MBR ve GPT, i-node konumu, FAT zinciri, tahsis yöntemlerinin karşılaştırması, dolaylı bloklar, dizin arama, biteşlem ve sayma, bitişik boş blok arama, fsync, fsck, günlükleme ve VFS."
 lang: tr
 hreflang:
   tr: /files/os/sunumlar/Bolum_10_Dosya_Sistemleri_Calisma_Sorulari.html
@@ -187,15 +187,42 @@ printf("ebeveyn: %s\n", b);</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 4: Bu Göreli Yol Nereye Çıkar?" data-section="Dizinler">
+        <section class="ds-deck__slide" data-title="Soru 4: Güvenli Kaydetme" data-section="Dosya Kavramı">
+          <p class="ds-deck__kicker">Kod Yazma · Dosya Kavramı</p>
+          <h2>Soru 4: Güvenli Kaydetme</h2>
+          <div class="ds-deck__two dsq-two dsq-two--ans">
+            <div>
+<p class="dsq-q"><code>rapor.txt</code> dosyasının içeriğini güvenli kaydetme kalıbıyla değiştiren <code>kaydet(metin, n)</code> fonksiyonunu C ile yazın. Elektrik hangi anda kesilirse kesilsin, <code>rapor.txt</code> ya eski ya da yeni içeriğin tamamını taşısın. Hata olursa −1 dönsün.</p><pre><code>/* kullanılacak çağrılar */
+open, write, fsync,
+close, rename</code></pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Cevabı göster</summary>
+<pre><code>int kaydet(const char *metin, size_t n) {
+  int fd = open("rapor.tmp", O_WRONLY | O_CREAT
+                             | O_TRUNC, 0644);
+  if (fd &lt; 0) return -1;
+  if (write(fd, metin, n) != (ssize_t)n
+      || fsync(fd) &lt; 0) {
+    close(fd);
+    return -1;
+  }
+  close(fd);
+  return rename("rapor.tmp", "rapor.txt");
+}</code></pre><p><code>rename</code>’den önceki her çökmede <code>rapor.txt</code> eski hâliyle durur; <code>rename</code> atomik olduğu için sonrasında yeni içerik bütün olarak görünür.</p><p><code>fsync</code> olmasaydı yeni ad diske veriden önce ulaşabilirdi ve boş bir dosya kalabilirdi. Burada kısa yazma da hata sayılır.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-id="soru-4-bu-goreli-yol-nereye-cikar" data-title="Soru 5: Bu Göreli Yol Nereye Çıkar?" data-section="Dizinler">
           <p class="ds-deck__kicker">Çoktan Seçmeli · Dizinler</p>
-          <h2>Soru 4: Bu Göreli Yol Nereye Çıkar?</h2>
+          <h2>Soru 5: Bu Göreli Yol Nereye Çıkar?</h2>
           <div class="dsq-mc"><p class="dsq-q">Çalışma dizini <code>/home/elif/odev/os</code>. <code>cat ../../notlar/./bolum10.txt</code> komutu hangi dosyayı açar?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>/home/elif/odev/notlar/bolum10.txt</span></button><button type="button" class="dsq-opt"><b>B)</b><span>/home/notlar/bolum10.txt</span></button><button type="button" class="dsq-opt"><b>C)</b><span>/home/elif/odev/os/notlar/bolum10.txt</span></button><button type="button" class="dsq-opt" data-ok><b>D)</b><span>/home/elif/notlar/bolum10.txt</span></button></div><p class="dsq-why">D: Göreli yol çalışma dizininden başlar: ilk .. → /home/elif/odev, ikinci .. → /home/elif, notlar → /home/elif/notlar, . bulunulan dizindir, sonra bolum10.txt. A tek bir .. uygulanmış gibi, B üç .. uygulanmış gibi davranır; C ise .. bileşenlerini yok sayar.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 5: Yol Çözümleme" data-section="Dizinler">
+        <section class="ds-deck__slide" data-id="soru-5-yol-cozumleme" data-title="Soru 6: Yol Çözümleme" data-section="Dizinler">
           <p class="ds-deck__kicker">Adım Adım Çalıştırma · Dizinler</p>
-          <h2>Soru 5: Yol Çözümleme</h2>
+          <h2>Soru 6: Yol Çözümleme</h2>
           <p class="dsq-q"><code>/home/ali/os/rapor.txt</code> dosyasının ilk veri bloğu okunacak. Önbellekte yalnız kök i-node’u var ve her dizin tek bloğa sığıyor. En az kaç disk okuması gerekir?</p>
           <div class="ds-trace dsq-tr dsq-tr--l">
             <div class="ds-deck__steps">
@@ -222,15 +249,15 @@ v = blok_oku(i.blok[0]);   <span class="cm">// ilk veri bloğu</span></pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 6: Ad Yeniden Oluşturulunca" data-section="Dizinler">
+        <section class="ds-deck__slide" data-id="soru-6-ad-yeniden-olusturulunca" data-title="Soru 7: Ad Yeniden Oluşturulunca" data-section="Dizinler">
           <p class="ds-deck__kicker">Çoktan Seçmeli · Dizinler</p>
-          <h2>Soru 6: Ad Yeniden Oluşturulunca</h2>
+          <h2>Soru 7: Ad Yeniden Oluşturulunca</h2>
           <div class="dsq-mc"><p class="dsq-q"><code>echo eski &gt; veri.txt</code>, <code>ln veri.txt kati</code>, <code>ln -s veri.txt sembol</code>, <code>rm veri.txt</code> ve son olarak <code>echo yeni &gt; veri.txt</code> çalıştırılıyor. <code>cat kati</code> ve <code>cat sembol</code> ne yazdırır?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>kati: eski · sembol: yeni</span></button><button type="button" class="dsq-opt"><b>B)</b><span>kati: yeni · sembol: yeni</span></button><button type="button" class="dsq-opt"><b>C)</b><span>kati: yeni · sembol: hata</span></button><button type="button" class="dsq-opt"><b>D)</b><span>kati: eski · sembol: eski</span></button></div><p class="dsq-why">A: Katı bağ eski dosyanın i-node’unu gösterir; rm yalnız bir adı silip bağ sayısını 1’e indirdiği için veri “eski” olarak durur. Sembolik bağ ise yalnızca “veri.txt” yolunu saklar: o ada yeni bir dosya (yeni i-node) oluşturulunca sembol artık onu açar. veri.txt yeniden oluşturulmasaydı sembol askıda kalırdı (ENOENT).</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 7: Bağ Sayılarını Okumak" data-section="Dizinler">
+        <section class="ds-deck__slide" data-id="soru-7-bag-sayilarini-okumak" data-title="Soru 8: Bağ Sayılarını Okumak" data-section="Dizinler">
           <p class="ds-deck__kicker">Çıktı Sorusu · Dizinler</p>
-          <h2>Soru 7: Bağ Sayılarını Okumak</h2>
+          <h2>Soru 8: Bağ Sayılarını Okumak</h2>
           <div class="ds-deck__two dsq-two dsq-two">
             <div>
 <p class="dsq-q">Boş bir dizinde aşağıdaki komutlar çalıştırılıyor (ext4). <code>stat</code> satırları ne yazdırır? (<code>%h</code> bağ sayısı, <code>%n</code> ad.) Ardından <code>rm d/a</code> yapılırsa <code>d/b</code> ve <code>d/c</code> ne olur?</p><pre>$ mkdir d
@@ -246,14 +273,14 @@ $ stat -c '%h %n' d d/a d/b d/c d/e</pre>
 2 d/a
 2 d/b
 1 d/c
-2 d/e</pre><ul><li><code>d</code>: üst dizindeki girdi + kendi <code>.</code> girdisi = 2; alt dizin <code>e</code>’nin <code>..</code> girdisi de d’yi gösterir → 3.</li><li><code>d/a</code> ve <code>d/b</code> aynı i-node’un iki adıdır: 2.</li><li><code>d/c</code> sembolik bağın kendi i-node’udur (stat bağı izlemez): 1.</li><li><code>d/e</code>: d’deki girdi + kendi <code>.</code> = 2.</li></ul><p><code>rm d/a</code> sonrasında <code>d/b</code>’nin bağ sayısı 1 olur ve veri durur; <code>d/c</code> “a” adını aradığı için askıda kalır.</p>
+2 d/e</pre><ul><li><code>d</code>: üst dizindeki girdi + kendi <code>.</code> girdisi = 2; alt dizin <code>e</code>’nin <code>..</code> girdisi de d’yi gösterir → 3.</li><li><code>d/a</code> ve <code>d/b</code> aynı i-node’un iki adıdır: 2.</li><li><code>d/c</code> sembolik bağın kendi i-node’udur (<code>stat</code> komutu bağı izlemez): 1.</li><li><code>d/e</code>: d’deki girdi + kendi <code>.</code> = 2.</li></ul><p><code>rm d/a</code> sonrasında <code>d/b</code>’nin bağ sayısı 1 olur ve veri durur; <code>d/c</code> “a” adını aradığı için askıda kalır.</p>
             </details>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 8: Sekizli İzinler ve umask" data-section="Koruma">
+        <section class="ds-deck__slide" data-id="soru-8-sekizli-izinler-ve-umask" data-title="Soru 9: Sekizli İzinler ve umask" data-section="Koruma">
           <p class="ds-deck__kicker">Çıktı Sorusu · Koruma</p>
-          <h2>Soru 8: Sekizli İzinler ve umask</h2>
+          <h2>Soru 9: Sekizli İzinler ve umask</h2>
           <div class="ds-deck__two dsq-two dsq-two">
             <div>
 <p class="dsq-q">Aşağıdakileri bulun.</p><ol class="dsq-open"><li><code>chmod 754 betik.sh</code> sonrası izinler sembolik olarak nasıl görünür?</li><li><code>ls -l</code> çıktısında <code>-rwsr-xr-x</code> görünen dosyanın sekizli izni nedir?</li><li><code>umask 027</code> iken yeni bir dosya (varsayılan 666) ve yeni bir dizin (varsayılan 777) hangi izinleri alır?</li><li><code>drwxrwxrwt</code> izinli <code>/tmp</code>’de neden herkes dosya oluşturabildiği hâlde başkasının dosyasını silemez?</li></ol>
@@ -265,27 +292,27 @@ $ stat -c '%h %n' d d/a d/b d/c d/e</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 9: Sahip Neden Yazamıyor?" data-section="Koruma">
+        <section class="ds-deck__slide" data-id="soru-9-sahip-neden-yazamiyor" data-title="Soru 10: Sahip Neden Yazamıyor?" data-section="Koruma">
           <p class="ds-deck__kicker">Çoktan Seçmeli · Koruma</p>
-          <h2>Soru 9: Sahip Neden Yazamıyor?</h2>
+          <h2>Soru 10: Sahip Neden Yazamıyor?</h2>
           <div class="dsq-mc"><p class="dsq-q"><code>-r--rw-rw- 1 ali ogr 120 rapor.txt</code>. Kullanıcı ali, <code>ogr</code> grubunun da üyesidir. ali dosyaya yazmaya çalışırsa ne olur?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Yazar; grup hakları rw- olduğu ve ali de bu grubun üyesi olduğu için.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>Yazamaz; sahip olduğu için yalnız sahip hakları (r--) uygulanır.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Yazar; “diğerleri” hakkı rw- herkese yazma verir.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Yazar; dosyanın sahibi her zaman yazma hakkına sahiptir.</span></button></div><p class="dsq-why">B: Denetim sırası: sahip mi? → sahip hakları; değilse grupta mı? → grup hakları; değilse diğerleri. İlk eşleşen kullanılır, sonraki sınıflara bakılmaz. ali sahip olduğu için r-- uygulanır ve yazma reddedilir (EACCES). Sahip isterse chmod ile kendine w verebilir; D’deki “her zaman yazar” yalnızca root için doğrudur.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 10: Dizinde x Biti" data-section="Koruma">
+        <section class="ds-deck__slide" data-id="soru-10-dizinde-x-biti" data-title="Soru 11: Dizinde x Biti" data-section="Koruma">
           <p class="ds-deck__kicker">Çoktan Seçmeli · Koruma</p>
-          <h2>Soru 10: Dizinde x Biti</h2>
+          <h2>Soru 11: Dizinde x Biti</h2>
           <div class="dsq-mc"><p class="dsq-q"><code>/home/ali</code> dizininin izni <code>drwx--x--x</code>, içindeki <code>plan.txt</code> dosyasının izni <code>-rw-r--r--</code>. Ali dışındaki sıradan bir kullanıcı için hangisi doğrudur?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span><code>ls /home/ali</code> ile dizini listeler ve dosyayı da <code>cat</code> ile okur.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>Dizini listeleyemez; dosyanın adını biliyorsa <code>cat</code> ile okuyabilir.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Dizinde x biti olduğu için dizine yeni bir dosya da oluşturabilir.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Dosyayı okuyamaz, çünkü dizinde r biti olmadan hiçbir ad çözülemez.</span></button></div><p class="dsq-why">B: dizinde r girdileri listelemeyi, w girdi eklemeyi/silmeyi, x içine girip ad aramayı sağlar. Diğerlerinde yalnız x var: ad bilinirse yol çözülür ve dosyanın kendi r biti okumaya izin verir. <code>ls</code> başarısız olur; dosya oluşturmak için dizinde w gerekirdi.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 11: 3 TiB Disk ve MBR" data-section="Disk Düzeni">
+        <section class="ds-deck__slide" data-id="soru-11-3-tib-disk-ve-mbr" data-title="Soru 12: 3 TiB Disk ve MBR" data-section="Disk Düzeni">
           <p class="ds-deck__kicker">Çoktan Seçmeli · Disk Düzeni</p>
-          <h2>Soru 11: 3 TiB Disk ve MBR</h2>
+          <h2>Soru 12: 3 TiB Disk ve MBR</h2>
           <div class="dsq-mc"><p class="dsq-q">512 bayt sektörlü 3 TiB’lık yeni bir disk MBR bölüm tablosuyla bölümleniyor. Ne olur?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Tüm 3 TiB kullanılır; yalnız en fazla dört bölüm açılabilir.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>Yalnız yaklaşık 2 TiB adreslenir; 32 bit LBA ile sınır 2³² × 512 B.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Disk hiç tanınmaz; MBR yalnızca disketlerde kullanılabilir.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Tüm alan kullanılır, ama yalnızca BIOS kullanan sistemler bu diskten açılabilir.</span></button></div><p class="dsq-why">B: MBR bölüm girdileri başlangıç ve uzunluğu 32 bitlik sektör numarasıyla tutar: 2³² × 512 B = 2 TiB. Geri kalan 1 TiB’a bölüm tanımlanamaz. GPT 64 bit LBA kullanır, varsayılan olarak 128 bölüm tanır ve UEFI standardının parçasıdır; 2 TiB üzeri diskler için gereklidir.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 12: i-node 100 Diskte Nerede?" data-section="Disk Düzeni">
+        <section class="ds-deck__slide" data-id="soru-12-i-node-100-diskte-nerede" data-title="Soru 13: i-node 100 Diskte Nerede?" data-section="Disk Düzeni">
           <p class="ds-deck__kicker">Çıktı Sorusu · Disk Düzeni</p>
-          <h2>Soru 12: i-node 100 Diskte Nerede?</h2>
+          <h2>Soru 13: i-node 100 Diskte Nerede?</h2>
           <div class="ds-deck__two dsq-two dsq-two">
             <div>
 <p class="dsq-q">Bir dosya sisteminde blok 4 KiB, i-node 256 bayt ve i-node numaraları 0’dan başlıyor. Süperbloğa göre i-node tablosu blok 6’dan başlıyor. Disk 512 baytlık sektörlerle adresleniyor.</p><ol class="dsq-open"><li>Bir blokta kaç i-node vardır?</li><li>i-node 100 hangi blokta, blok içinde hangi baytta başlar?</li><li>Hangi sektörde, sektör içinde hangi baytta başlar?</li></ol>
@@ -297,9 +324,9 @@ $ stat -c '%h %n' d d/a d/b d/c d/e</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 13: FAT Zincirini İzlemek" data-section="Tahsis Yöntemleri">
+        <section class="ds-deck__slide" data-id="soru-13-fat-zincirini-izlemek" data-title="Soru 14: FAT Zincirini İzlemek" data-section="Tahsis Yöntemleri">
           <p class="ds-deck__kicker">Adım Adım Çalıştırma · Tahsis Yöntemleri</p>
-          <h2>Soru 13: FAT Zincirini İzlemek</h2>
+          <h2>Soru 14: FAT Zincirini İzlemek</h2>
           <p class="dsq-q">Küme boyutu 4 KiB. sunum.pptx’in ilk kümesi 5. Dosya hangi kümelerde duruyor ve 9000. bayt hangi kümede? Kümeler 0’dan sayılıyor.</p>
           <div class="ds-trace dsq-tr dsq-tr--l">
             <div class="ds-deck__steps">
@@ -321,9 +348,9 @@ n = 0;
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 14: Aynı Blok, Dört Yöntem" data-section="Tahsis Yöntemleri">
+        <section class="ds-deck__slide" data-id="soru-14-ayni-blok-dort-yontem" data-title="Soru 15: Aynı Blok, Dört Yöntem" data-section="Tahsis Yöntemleri">
           <p class="ds-deck__kicker">Klasik Soru · Tahsis Yöntemleri</p>
-          <h2>Soru 14: Aynı Blok, Dört Yöntem</h2>
+          <h2>Soru 15: Aynı Blok, Dört Yöntem</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q">1000 bloklu bir dosyanın mantıksal <strong>699.</strong> bloğu (0’dan sayarak) okunacak. Dizin girdisi ve i-node bellekte, başka hiçbir şey önbellekte değil. Blok 4 KiB, işaretçi 4 bayt, i-node’da 12 doğrudan, 1 tek, 1 çift, 1 üç dolaylı işaretçi var. Her yöntemde kaç disk okuması gerekir?</p><ol class="dsq-open"><li>Bitişik tahsis</li><li>Bağlı liste (işaretçi blok içinde)</li><li>FAT (tablo bellekte)</li><li>i-node</li></ol>
@@ -335,9 +362,9 @@ n = 0;
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 15: Dolaylı Bloklar" data-section="Tahsis Yöntemleri">
+        <section class="ds-deck__slide" data-id="soru-15-dolayli-bloklar" data-title="Soru 16: Dolaylı Bloklar" data-section="Tahsis Yöntemleri">
           <p class="ds-deck__kicker">Çıktı Sorusu · Tahsis Yöntemleri</p>
-          <h2>Soru 15: Dolaylı Bloklar</h2>
+          <h2>Soru 16: Dolaylı Bloklar</h2>
           <div class="ds-deck__two dsq-two dsq-two">
             <div>
 <p class="dsq-q">Bir i-node’da 10 doğrudan, 1 tek dolaylı ve 1 çift dolaylı işaretçi var. Blok 2 KiB, blok adresi 4 bayt.</p><ol class="dsq-open"><li>Bir dosya en fazla kaç bayt olabilir? Hangi kısım baskındır?</li><li>5.000.000 numaralı bayt dosyanın kaçıncı mantıksal bloğunda, hangi işaretçi yoluyla bulunur? i-node bellekteyse kaç disk okuması gerekir?</li></ol>
@@ -349,15 +376,15 @@ n = 0;
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 16: Büyük Bir Dizinde Arama" data-section="Dizin Gerçeklemesi">
+        <section class="ds-deck__slide" data-id="soru-16-buyuk-bir-dizinde-arama" data-title="Soru 17: Büyük Bir Dizinde Arama" data-section="Dizin Gerçeklemesi">
           <p class="ds-deck__kicker">Çoktan Seçmeli · Dizin Gerçeklemesi</p>
-          <h2>Soru 16: Büyük Bir Dizinde Arama</h2>
+          <h2>Soru 17: Büyük Bir Dizinde Arama</h2>
           <div class="dsq-mc"><p class="dsq-q">100.000 girdili bir dizinde bir ad aranıyor. Dizin girdilerini tutma yöntemleriyle ilgili hangisi doğrudur?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Listede arama O(n); hash ortalama O(1), ama sabit kova sayısı büyüyen dizinde zorlanır.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Hash tablosu adları sıralı tuttuğu için ls çıktısı hiçbir ek iş yapılmadan alfabetik sırayla gelir.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>B+ ağacında arama O(n) sürer, ama yeni bir ad eklemek her zaman O(1) olur.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Doğrusal listede bir girdiyi silmek için bütün dizinin yeniden yazılması gerekir.</span></button></div><p class="dsq-why">A: Doğrusal liste basittir ama her arama baştan taranır. Hash, adın özetiyle kovayı seçer; çakışmalar zincirle çözülür ve kova sayısı sabitse büyüyen dizinde zincirler uzar. Hash sırayı korumaz (B yanlış). ext4 htree, NTFS/XFS/Btrfs B+ ağacı kullanır: O(log n) arama ve sıralı listeleme birlikte. Listede silme için girdi boş işaretlenir ya da son girdi taşınır.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 17: Biteşlem ve Sayma" data-section="Boş Alan Yönetimi">
+        <section class="ds-deck__slide" data-id="soru-17-biteslem-ve-sayma" data-title="Soru 18: Biteşlem ve Sayma" data-section="Boş Alan Yönetimi">
           <p class="ds-deck__kicker">Çıktı Sorusu · Boş Alan Yönetimi</p>
-          <h2>Soru 17: Biteşlem ve Sayma</h2>
+          <h2>Soru 18: Biteşlem ve Sayma</h2>
           <div class="ds-deck__two dsq-two dsq-two">
             <div>
 <p class="dsq-q">(a) 512 GiB’lık bir disk 4 KiB bloklara bölünmüş. Boş alanı izleyen biteşlem kaç bayt ve kaç blok tutar?</p><p class="dsq-q">(b) 32 bloklu küçük bir diskte boş bloklar: 3–6, 10–11, 20–24 ve 30. Bunları sayma yöntemiyle (başlangıç, uzunluk) ve biteşlemle (1 = boş, blok 0 en solda) gösterin. Disk çok doluyken hangi gösterim küçük kalır?</p>
@@ -369,15 +396,41 @@ n = 0;
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 18: write() Döndü, Veri Nerede?" data-section="Performans">
+        <section class="ds-deck__slide" data-title="Soru 19: Bitişik Boş Blok Bulmak" data-section="Boş Alan Yönetimi">
+          <p class="ds-deck__kicker">Kod Yazma · Boş Alan Yönetimi</p>
+          <h2>Soru 19: Bitişik Boş Blok Bulmak</h2>
+          <div class="ds-deck__two dsq-two dsq-two--ans">
+            <div>
+<p class="dsq-q">Biteşlemde art arda <code>adet</code> boş blok arayan <code>ardisik_bul(adet)</code> fonksiyonunu C ile yazın. İlk uygun öbeğin başlangıç bloğu dönsün; öyle bir öbek yoksa −1 dönsün. Burada 0 boş, 1 dolu demektir. Aşağıdaki biteşlemde 1, 2 ve 3 için ne döner?</p><pre><code>#define N 16
+int bitesl[N] = {
+  1,1,0,1,1,1,0,0,
+  1,1,1,0,1,0,1,1};</code></pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Cevabı göster</summary>
+<pre><code>int ardisik_bul(int adet) {
+  int say = 0;          /* öbeğin boyu */
+  for (int i = 0; i &lt; N; i++) {
+    if (bitesl[i] == 0) say++;
+    else say = 0;
+    if (say == adet)
+      return i - adet + 1;
+  }
+  return -1;
+}</code></pre><p>Sonuçlar <strong>2</strong>, <strong>6</strong> ve <strong>−1</strong>: blok 2 tek başına boştur, 6–7 iki blokluk ilk öbektir.</p><p>Diskte 5 boş blok vardır ama üçü yan yana değildir. Bu, dış parçalanmadır: bitişik tahsis 3 blokluk bir dosyayı bu diske yerleştiremez.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-id="soru-18-write-dondu-veri-nerede" data-title="Soru 20: write() Döndü, Veri Nerede?" data-section="Performans">
           <p class="ds-deck__kicker">Çoktan Seçmeli · Performans</p>
-          <h2>Soru 18: write() Döndü, Veri Nerede?</h2>
+          <h2>Soru 20: write() Döndü, Veri Nerede?</h2>
           <div class="dsq-mc"><p class="dsq-q">Bir program <code>write()</code> ile bir kaydı yazdı ve çağrı başarıyla döndü; iki saniye sonra elektrik kesildi ve kayıt kayboldu. Neden ve kaydı kalıcı kılmanın doğru yolu nedir?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>write() veriyi doğrudan diske yazar; kayıp ancak bir disk arızasıyla açıklanabilir.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Dosya kapatılmadığı için write() hiçbir şey yazmamıştır; close() yeter.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Önbellek yalnız okumalarda kullanılır; kaybın nedeni başka bir hatadır.</span></button><button type="button" class="dsq-opt" data-ok><b>D)</b><span>Veri sayfa önbelleğinde kirli bekliyordu; kayıttan sonra fsync(fd) gerekir.</span></button></div><p class="dsq-why">D: Geri yazmalı (write-back) önbellek kirli sayfaları biriktirir; Linux 30 saniyeden eski kirli sayfaları arka planda yazar. fsync (ya da O_SYNC) verinin kalıcı depolamaya ulaşmasını bekler. close() tek başına diske yazmayı garanti etmez. Güvenli kaydetme kalıbı: geçici dosyaya yaz → fsync → rename.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 19: fsck Sayaçları" data-section="Tutarlılık ve Kurtarma">
+        <section class="ds-deck__slide" data-id="soru-19-fsck-sayaclari" data-title="Soru 21: fsck Sayaçları" data-section="Tutarlılık ve Kurtarma">
           <p class="ds-deck__kicker">Çıktı Sorusu · Tutarlılık ve Kurtarma</p>
-          <h2>Soru 19: fsck Sayaçları</h2>
+          <h2>Soru 21: fsck Sayaçları</h2>
           <div class="ds-deck__two dsq-two dsq-two">
             <div>
 <p class="dsq-q">fsck tüm i-node’ları ve boş blok listesini okuyup her blok için iki sayaç tuttu. Hangi bloklarda sorun var, her biri ne anlama gelir ve nasıl düzeltilir? Hangisi en tehlikelisidir?</p><table class="ds-deck__table dsq-tbl"><thead><tr><th>blok</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr></thead><tbody><tr><td>kullanımda</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>2</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>boş listede</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>2</td><td>0</td></tr></tbody></table>
@@ -389,16 +442,16 @@ n = 0;
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 20: Günlük Nerede Kesildi?" data-section="Tutarlılık ve Kurtarma">
+        <section class="ds-deck__slide" data-id="soru-20-gunluk-nerede-kesildi" data-title="Soru 22: Günlük Nerede Kesildi?" data-section="Tutarlılık ve Kurtarma">
           <p class="ds-deck__kicker">Çoktan Seçmeli · Tutarlılık ve Kurtarma</p>
-          <h2>Soru 20: Günlük Nerede Kesildi?</h2>
-          <div class="dsq-mc"><p class="dsq-q">Günlüklemeli bir dosya sisteminde bir işlem şu sırayla yürür: (1) TxB ve değişen meta veri blokları günlüğe, (2) işlem sonu kaydı TxE günlüğe, (3) blokların son yerlerine yazılması, (4) günlük kaydının serbest bırakılması. Elektrik (2) bittikten sonra, (3) sırasında kesiliyor. Açılışta ne olur?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>İşlem yarım sayılıp atılır; değişiklikler tamamen kaybolur.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Tüm disk fsck ile baştan taranır ve yapılar onarılır.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>TxE diskte olduğu için işlem günlükten yeniden oynatılır.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Dosya sistemi bozulur, birimi yeniden biçimlendirmek gerekir.</span></button></div><p class="dsq-why">C: TxE diskteyse işlem kesinleşmiştir: kurtarma sırasında günlükteki bloklar son yerlerine yeniden yazılır (redo). Aynı içeriği iki kez yazmak zararsızdır, işlemler eşgüçlüdür. TxE yazılmadan kesilseydi işlem yok sayılırdı (A). Her iki durumda da dosya sistemi tutarlı kalır ve açılış fsck gerektirmeden saniyeler sürer.</p></div>
+          <h2>Soru 22: Günlük Nerede Kesildi?</h2>
+          <div class="dsq-mc"><p class="dsq-q">Günlüklemeli bir dosya sisteminde bir işlem şu sırayla yürür: (1) TxB ve değişen üst veri blokları günlüğe, (2) işlem sonu kaydı TxE günlüğe, (3) blokların son yerlerine yazılması, (4) günlük kaydının serbest bırakılması. Elektrik (2) bittikten sonra, (3) sırasında kesiliyor. Açılışta ne olur?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>İşlem yarım sayılıp atılır; değişiklikler tamamen kaybolur.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Tüm disk fsck ile baştan taranır ve yapılar onarılır.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>TxE diskte olduğu için işlem günlükten yeniden oynatılır.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Dosya sistemi bozulur, birimi yeniden biçimlendirmek gerekir.</span></button></div><p class="dsq-why">C: TxE diskteyse işlem kesinleşmiştir: kurtarma sırasında günlükteki bloklar son yerlerine yeniden yazılır (redo). Aynı içeriği iki kez yazmak zararsızdır, işlemler eşgüçlüdür. TxE yazılmadan kesilseydi işlem yok sayılırdı (A). Her iki durumda da dosya sistemi tutarlı kalır ve açılış fsck gerektirmeden saniyeler sürer.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Soru 21: Aynı read(), Farklı Kod" data-section="VFS ve Ağ">
+        <section class="ds-deck__slide" data-id="soru-21-ayni-read-farkli-kod" data-title="Soru 23: Aynı read(), Farklı Kod" data-section="VFS ve Ağ">
           <p class="ds-deck__kicker">Çoktan Seçmeli · VFS ve Ağ</p>
-          <h2>Soru 21: Aynı read(), Farklı Kod</h2>
-          <div class="dsq-mc"><p class="dsq-q">Bir süreç biri ext4’te, biri NFS’te duran iki dosyayı aynı <code>read()</code> çağrısıyla okuyor. Çekirdek doğru kodu nasıl seçer?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Uygulama dosya sistemine göre farklı bir sistem çağrısı numarası kullanır.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Çekirdek her dosya sisteminin kodunu sırayla dener, ilk başarılı olanı kullanır.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>VFS, açık dosya nesnesindeki fonksiyon işaretçisi tablosu (f_op) üzerinden çağırır.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>NFS dosyaları önce yerel diske kopyalanır, sonra ext4 kodu okunur.</span></button></div><p class="dsq-why">C: Bağlama sırasında her dosya sistemi VFS’ye kendi işlem tablolarını verir; open sırasında oluşan file nesnesi bu tabloyu taşır. read çağrısında VFS yalnızca file-&gt;f_op-&gt;read_iter işaretçisini çağırır: ext4 dosyasında ext4’ün işlevi, NFS dosyasında ağ üzerinden RPC çalışır. Uygulama farkı görmez; ek maliyet yalnızca bir dolaylı çağrıdır.</p></div>
+          <h2>Soru 23: Aynı read(), Farklı Kod</h2>
+          <div class="dsq-mc"><p class="dsq-q">Bir süreç biri ext4’te, biri NFS’te duran iki dosyayı aynı <code>read()</code> çağrısıyla okuyor. Çekirdek doğru kodu nasıl seçer?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Uygulama dosya sistemine göre farklı bir sistem çağrısı numarası kullanır.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Çekirdek her dosya sisteminin kodunu sırayla dener, ilk başarılı olanı kullanır.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>VFS, açık dosya nesnesindeki fonksiyon işaretçisi tablosu (f_op) üzerinden çağırır.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>NFS dosyaları önce yerel diske kopyalanır, sonra ext4 kodu okunur.</span></button></div><p class="dsq-why">C: Bağlama sırasında her dosya sistemi VFS’ye kendi işlem tablolarını verir; open sırasında oluşan file nesnesi bu tabloyu taşır. read çağrısında VFS yalnızca file-&gt;f_op-&gt;read_iter işaretçisini çağırır: ext4 dosyasında ext4’ün fonksiyonu, NFS dosyasında ağ üzerinden RPC çalışır. Uygulama farkı görmez; ek maliyet yalnızca bir dolaylı çağrıdır.</p></div>
         </section>
 
         <section class="ds-deck__slide ds-deck__slide--title" data-title="Son" data-section="">

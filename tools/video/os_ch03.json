@@ -134,7 +134,7 @@
   },
   {
    "slide": 21,
-   "text": "Ölümcül hatalar, işletim sisteminin sürece sinyal göndermesine yol açar. Geçersiz ya da izinsiz bellek erişimi SIGSEGV, tam sayı sıfıra bölme SIGFPE, geçersiz komut SIGILL, hizalama ya da veri yolu hatası SIGBUS, kapalı boruya yazma ise SIGPIPE sinyalini üretir. İşletim sistemi donanım istisnasını yakalar ve sürece ilgili sinyali gönderir, süreç sinyali işlemezse sonlanır, bellekten temizlenir ve kaynakları serbest bırakılır. Şekilde boş bir işaretçiye yazma örneği görünüyor: MMU sayfa hatası verir, çekirdek adresin geçersiz olduğunu görür ve SIGSEGV gönderir. Süreç sonlanır ve çekirdek dökümü alınabilir. coredumpctl ya da gdb ile döküm incelenerek hatanın nedeni bulunur. Bellek sızıntısı ve kaynakları serbest bırakmamak kendi başına ölümcül hata değildir, süreç çalışmayı sürdürür. Bellek tükenirse Linux'un OOM killer mekanizması süreci SIGKILL ile sonlandırabilir."
+   "text": "Ölümcül hatalar, işletim sisteminin sürece sinyal göndermesine yol açar. Geçersiz ya da izinsiz bellek erişimi SIGSEGV, tam sayı sıfıra bölme SIGFPE, geçersiz komut SIGILL, hizalama ya da veri yolu hatası SIGBUS, kapalı boruya yazma ise SIGPIPE sinyalini üretir. İşletim sistemi donanım istisnasını yakalar ve sürece ilgili sinyali gönderir. SIGPIPE'ta donanım istisnası yoktur, hatayı çekirdek kendisi fark eder. Her durumda süreç sinyali işlemezse sonlanır, bellekten temizlenir ve kaynakları serbest bırakılır. Şekilde boş bir işaretçiye yazma örneği görünüyor: MMU sayfa hatası verir, çekirdek adresin geçersiz olduğunu görür ve SIGSEGV gönderir. Süreç sonlanır ve çekirdek dökümü alınabilir. coredumpctl ya da gdb ile döküm incelenerek hatanın nedeni bulunur. Bellek sızıntısı ve kaynakları serbest bırakmamak kendi başına ölümcül hata değildir, süreç çalışmayı sürdürür. Bellek tükenirse Linux'un OOM killer mekanizması süreci SIGKILL ile sonlandırabilir."
   },
   {
    "slide": 22,
@@ -148,7 +148,7 @@
     "Ebeveyn wait çağırır ve çıkış durumunu alır. Çekirdek girdiyi siler, buna biçme, yani reaping denir. Zombi kalmaz.",
     "İkinci senaryoda ebeveyn, PID 100, çocuktan önce sonlandı. Çocuk, PID 101, hâlâ çalışıyor: bu bir yetim süreçtir.",
     "Çekirdek yetimi systemd'ye, yani PID 1'e, ya da tanımlı bir alt-biçici sürece, yani subreaper'a bağlar. getppid artık 1 döndürür.",
-    "Yetim süreç bitince yeni ebeveyni onu wait ile biçer, böylece zombi birikmez. Zombi kaynak harcamaz ama PID tüketir. wait çağırmayan uzun ömürlü bir sunucu binlerce zombi biriktirip PID değerlerini tüketebilir. Çözüm wait ya da waitpid çağırmak ya da SIGCHLD işleyicisi kullanmaktır."
+    "Yetim süreç bitince yeni ebeveyni onu wait ile biçer, böylece zombi birikmez. Zombi bellek ya da işlemci harcamaz ama PID tüketir. wait çağırmayan uzun ömürlü bir sunucu binlerce zombi biriktirip PID değerlerini tüketebilir. Çözüm wait ya da waitpid çağırmak ya da SIGCHLD işleyicisi kullanmaktır."
    ]
   },
   {
@@ -183,7 +183,7 @@
   },
   {
    "slide": 29,
-   "text": "Linux'ta PCB'nin karşılığı task struct yapısıdır. Slayttaki kod, bu yapının birkaç önemli alanını gösteriyor: süreç kimliği, süreç durumu, öncelik, çizelgeleme bilgisini taşıyan sched entity, ebeveyn süreç, çocuklar listesi, açık dosyalar ve adres uzayını gösteren mm alanı. Gerçekte yüzlerce alan daha vardır. Tüm görevler çift yönlü bağlı listede tutulur, current işaretçisi o çekirdekte çalışan görevi gösterir. Eski çekirdeklerdeki state ve time slice alanları güncel çekirdeklerde, durum için alt çizgili state alanına ve sched entity yapısının içine taşınmıştır."
+   "text": "Linux'ta PCB'nin karşılığı task struct yapısıdır. Slayttaki kod, bu yapının birkaç önemli alanını gösteriyor: süreç kimliği, süreç durumu, öncelik, çizelgeleme bilgisini taşıyan sched entity, ebeveyn süreç, çocuklar listesi, açık dosyalar ve adres alanını gösteren mm alanı. Gerçekte yüzlerce alan daha vardır. Tüm görevler çift yönlü bağlı listede tutulur, current işaretçisi o çekirdekte çalışan görevi gösterir. Eski çekirdeklerdeki state ve time slice alanları güncel çekirdeklerde, durum için alt çizgili state alanına ve sched entity yapısının içine taşınmıştır."
   },
   {
    "slide": 30,
@@ -299,7 +299,7 @@
   },
   {
    "slide": 43,
-   "text": "İleti geçirmenin iki temel işlemi send ve receive'dir. Önce bir iletişim bağı kurulmalıdır. Tasarımda dört boyut var. Fiziksel bağ olarak paylaşımlı bellek, donanım veri yolu ya da ağ kullanılabilir. Adlandırma doğrudan, yani sürecin adıyla, ya da dolaylı, yani posta kutusu ya da port üzerinden olur. Eş zamanlılık bakımından bloklayan çağrılarda gönderen ileti alınana kadar, alıcı da ileti gelene kadar bekler, bloklamayan çağrılar ise hemen döner. Tamponlamada sıfır kapasiteli bağda gönderen bekler, buna buluşma, yani rendezvous denir, sınırlı kapasitede kuyruk doluysa bekler, sınırsız kapasitede hiç beklemez. Bloklayan send ile bloklayan receive birleşince buluşma olur ve üretici tüketici problemi kendiliğinden çözülür. Örnekler: POSIX mq send ve mq receive, Mach portları, Windows ALPC."
+   "text": "İleti geçirmenin iki temel işlemi send ve receive'dir. Önce bir iletişim bağı kurulmalıdır. Tasarımda dört boyut var. Fiziksel bağ olarak paylaşımlı bellek, donanım veri yolu ya da ağ kullanılabilir. Adlandırma doğrudan, yani sürecin adıyla, ya da dolaylı, yani posta kutusu ya da port üzerinden olur. Eş zamanlılık bakımından bloklayan çağrılarda gönderen ileti alınana kadar, alıcı da ileti gelene kadar bekler, bloklamayan çağrılar ise hemen döner. Tamponlamada sıfır kapasiteli bağda gönderen bekler, buna buluşma, yani rendezvous denir, sınırlı kapasitede kuyruk doluysa bekler, sınırsız kapasitede hiç beklemez. Bloklayan send ile bloklayan receive birleşince buluşma olur ve üretici tüketici problemi kendiliğinden çözülür. Gerçek sistemlerdeki ileti geçirme araçları: POSIX mq send ve mq receive, Mach portları, Windows ALPC."
   },
   {
    "slide": 44,

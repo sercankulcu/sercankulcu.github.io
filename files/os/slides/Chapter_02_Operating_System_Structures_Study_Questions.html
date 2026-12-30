@@ -140,7 +140,7 @@ course:
         <section class="ds-deck__slide" data-title="Question 4: Building the Pipeline" data-section="Key Concepts">
           <p class="ds-deck__kicker">Classic Question · Key Concepts</p>
           <h2>Question 4: Building the Pipeline</h2>
-          <p class="dsq-q">The shell runs the command <code>cat a.txt | sort | uniq -c | wc -l</code>. In total, how many <code>pipe()</code>, <code>fork()</code>, <code>execvp()</code> and <code>dup2()</code> calls do the shell and its children make? Why must the shell close its own copies of the pipe ends?</p>
+          <p class="dsq-q">The shell runs the command <code>cat a.txt | sort | uniq -c | wc -l</code>. In total, how many <code>pipe()</code>, <code>fork()</code>, <code>execvp()</code> and <code>dup2()</code> calls do the shell and its children make? (<code>execvp</code> is the form of <code>execve</code> that looks the command up in <code>PATH</code>.) Why must the shell close its own copies of the pipe ends?</p>
           <details class="ds-deck__answers">
             <summary>Show answer</summary>
 <table class="ds-deck__table dsq-tbl"><thead><tr><th>call</th><th>count</th><th>why</th></tr></thead><tbody><tr><td>pipe</td><td>3</td><td>3 links between 4 commands</td></tr><tr><td>fork</td><td>4</td><td>each command is a separate process</td></tr><tr><td>execvp</td><td>4</td><td>each child replaces itself with its command</td></tr><tr><td>dup2</td><td>6</td><td>cat: stdout (1) · sort, uniq: stdin + stdout (2 + 2) · wc: stdin (1)</td></tr></tbody></table>
@@ -184,7 +184,7 @@ course:
           <h2>Question 8: Which Descriptor Number?</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
-<p class="dsq-q">The program has just started; only 0, 1, 2 are open and all files exist. What is printed to the screen? What is written to <code>d.txt</code>?</p><pre><span class="kw">int</span> a = open("a.txt", O_RDONLY);
+<p class="dsq-q">The program has just started; only 0, 1, 2 are open and all files exist. <code>dup(x)</code> returns a second descriptor for the open file of <code>x</code>. What is printed to the screen? What is written to <code>d.txt</code>?</p><pre><span class="kw">int</span> a = open("a.txt", O_RDONLY);
 <span class="kw">int</span> b = open("b.txt", O_RDONLY);
 <span class="kw">int</span> c = dup(a);
 close(a);
@@ -239,9 +239,36 @@ printf("reads=%d writes=%d total=%ld\n",
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 10: The Cost of Buffer Size" data-section="System Calls">
+        <section class="ds-deck__slide" data-title="Question 10: The Last 10 Bytes" data-section="System Calls">
+          <p class="ds-deck__kicker">Write the Code · System Calls</p>
+          <h2>Question 10: The Last 10 Bytes</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Write a program that prints the last 10 bytes of <code>a.txt</code> to the screen, using <code>open</code>, <code>lseek</code>, <code>read</code>, <code>write</code> and <code>close</code>. Do not read the whole file.</p>
+<p class="dsq-q">What appears on the screen if the file contains <code>abcdefghijklmnopqrstuvwxyz</code>?</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">int</span> main(<span class="kw">void</span>) {
+  <span class="kw">char</span> buf[10];
+  <span class="kw">int</span> fd = open("a.txt", O_RDONLY);
+  <span class="kw">if</span> (fd == -1)
+    <span class="kw">return</span> 1;
+  lseek(fd, -10, SEEK_END);
+  <span class="kw">ssize_t</span> n = read(fd, buf, 10);
+  <span class="kw">if</span> (n &gt; 0)
+    write(1, buf, n);
+  close(fd);
+  <span class="kw">return</span> 0;
+}</pre>
+<p><code>SEEK_END</code> measures from the end of the file: 26 − 10 = 16. The screen shows <b><code>qrstuvwxyz</code></b>. If the file is shorter than 10 bytes, <code>lseek</code> returns −1, the position stays at 0 and the whole file is printed.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-id="question-10-the-cost-of-buffer-size" data-title="Question 11: The Cost of Buffer Size" data-section="System Calls">
           <p class="ds-deck__kicker">Classic Question · System Calls</p>
-          <h2>Question 10: The Cost of Buffer Size</h2>
+          <h2>Question 11: The Cost of Buffer Size</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">Assume each system call costs only 0.25 µs for the mode switch and entry/exit. A 2 MiB file is read first with a 1-byte buffer and then with an 8192-byte buffer in a <code>read</code> loop (including the last call that reports end of file). In each case how many <code>read</code> calls are made, and how large is this overhead?</p>
@@ -258,11 +285,11 @@ printf("reads=%d writes=%d total=%ld\n",
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 11: A Failed exec" data-section="System Calls">
+        <section class="ds-deck__slide" data-id="question-11-a-failed-exec" data-title="Question 12: A Failed exec" data-section="System Calls">
           <p class="ds-deck__kicker">Multiple Choice · System Calls</p>
-          <h2>Question 11: A Failed exec</h2>
+          <h2>Question 12: A Failed exec</h2>
           <div class="dsq-mc dsq-mc--one">
-            <div><p class="dsq-q">Instead of <code>echo</code>, a programmer mistakenly wrote <code>ecoh</code>; there is no program with that name on the system. What lines does the program print?</p><pre><span class="kw">int</span> main(<span class="kw">void</span>) {
+            <div><p class="dsq-q">Instead of <code>echo</code>, a programmer mistakenly wrote <code>ecoh</code>; there is no program with that name on the system. <code>WEXITSTATUS</code> gives the child’s exit code. What lines does the program print?</p><pre><span class="kw">int</span> main(<span class="kw">void</span>) {
   printf("A\n");
   fflush(stdout);
   <span class="kw">pid_t</span> p = fork();
@@ -280,9 +307,39 @@ printf("reads=%d writes=%d total=%ld\n",
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 12: link and unlink" data-section="System Calls">
+        <section class="ds-deck__slide" data-title="Question 13: A Program That Runs a Command" data-section="System Calls">
+          <p class="ds-deck__kicker">Write the Code · System Calls</p>
+          <h2>Question 13: A Program That Runs a Command</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Write a program that runs the command <code>ls -l</code> in a child process, waits for it to finish and then prints its exit code. Use <code>fork</code>, <code>execlp</code> and <code>waitpid</code>.</p>
+<p class="dsq-q">What must the child do if <code>execlp</code> fails?</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">int</span> main(<span class="kw">void</span>) {
+  <span class="kw">pid_t</span> p = fork();
+  <span class="kw">if</span> (p == -1)
+    <span class="kw">return</span> 1;
+  <span class="kw">if</span> (p == 0) {
+    execlp("ls", "ls", "-l", <span class="kw">NULL</span>);
+    perror("execlp");
+    _exit(127);
+  }
+  <span class="kw">int</span> st;
+  waitpid(p, &amp;st, 0);
+  printf("code: %d\n",
+         WEXITSTATUS(st));
+  <span class="kw">return</span> 0;
+}</pre>
+<p>If <code>execlp</code> returns, the child must report the error and end with <code>_exit(127)</code>. Otherwise it leaves the <code>if</code> block and starts running the parent’s code. If <code>ls</code> finishes without a problem, the last line is <b><code>code: 0</code></b>.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-id="question-12-link-and-unlink" data-title="Question 14: link and unlink" data-section="System Calls">
           <p class="ds-deck__kicker">Step-by-Step Trace · System Calls</p>
-          <h2>Question 12: link and unlink</h2>
+          <h2>Question 14: link and unlink</h2>
           <p class="dsq-q">After each line, what are the link count and the number of open descriptors of i-node 70? Does the <code>read</code> in line 6 succeed? When are the file’s blocks freed?</p>
           <div class="ds-trace dsq-tr">
             <div class="ds-deck__steps">
@@ -305,15 +362,15 @@ close(fd);</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 13: The Real Gain of a Microkernel" data-section="Structures">
+        <section class="ds-deck__slide" data-id="question-13-the-real-gain-of-a-microkernel" data-title="Question 15: The Real Gain of a Microkernel" data-section="Structures">
           <p class="ds-deck__kicker">Multiple Choice · Structures</p>
-          <h2>Question 13: The Real Gain of a Microkernel</h2>
+          <h2>Question 15: The Real Gain of a Microkernel</h2>
           <div class="dsq-mc"><p class="dsq-q">Which of the following is an advantage of the microkernel structure?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Communication between components is cheaper than in a monolithic kernel</span></button><button type="button" class="dsq-opt"><b>B)</b><span>A system call completes with fewer mode switches</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>A crashed user-mode driver can be restarted</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Deployment is easy because all services are in a single binary</span></button></div><p class="dsq-why">C: Drivers and the file system are separate user-mode processes; when one crashes, the kernel and the other services keep running (MINIX 3’s reincarnation server). The privileged code is small. The opposite of A and B is true: IPC is the price of a microkernel; D describes a monolithic kernel.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 14: One Read on a Microkernel" data-section="Structures">
+        <section class="ds-deck__slide" data-id="question-14-one-read-on-a-microkernel" data-title="Question 16: One Read on a Microkernel" data-section="Structures">
           <p class="ds-deck__kicker">Step-by-Step Trace · Structures</p>
-          <h2>Question 14: One Read on a Microkernel</h2>
+          <h2>Question 16: One Read on a Microkernel</h2>
           <p class="dsq-q">On a microkernel, a read request is completed with four messages; each message needs two mode switches and one context switch. How much overhead is there, excluding disk time? Compare it with a monolithic kernel.</p>
           <div class="ds-trace dsq-tr">
             <div class="ds-deck__steps">
@@ -334,24 +391,24 @@ monolithic: single system call</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 15: Where Does a Loadable Module Run?" data-section="Structures">
+        <section class="ds-deck__slide" data-id="question-15-where-does-a-loadable-module-run" data-title="Question 17: Where Does a Loadable Module Run?" data-section="Structures">
           <p class="ds-deck__kicker">Multiple Choice · Structures</p>
-          <h2>Question 15: Where Does a Loadable Module Run?</h2>
+          <h2>Question 17: Where Does a Loadable Module Run?</h2>
           <div class="dsq-mc"><p class="dsq-q"><code>modprobe</code> loads a network-card driver at run time. In which mode and in which address space does it run?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>In user mode, as a separate server process</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Inside the hypervisor, independent of the kernel</span></button><button type="button" class="dsq-opt"><b>C)</b><span>In the network card’s firmware; it is never loaded into the OS</span></button><button type="button" class="dsq-opt" data-ok><b>D)</b><span>In kernel mode, in the kernel’s address space</span></button></div><p class="dsq-why">D: A loaded module becomes part of the kernel and talks to the rest of the kernel by direct function calls; there is no IPC in between, and a module bug can crash the whole kernel. Modules make Linux flexible but do not turn it into a microkernel: Linux is modular monolithic.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 16: Exokernel vs. Virtual Machine" data-section="Structures">
+        <section class="ds-deck__slide" data-id="question-16-exokernel-vs-virtual-machine" data-title="Question 18: Exokernel vs. Virtual Machine" data-section="Structures">
           <p class="ds-deck__kicker">Multiple Choice · Structures</p>
-          <h2>Question 16: Exokernel vs. Virtual Machine</h2>
+          <h2>Question 18: Exokernel vs. Virtual Machine</h2>
           <div class="dsq-mc"><p class="dsq-q">What is the key difference between an exokernel and a virtual machine monitor (hypervisor)?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>An exokernel gives each application a full copy of the machine; a hypervisor only partitions resources.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>An exokernel loads kernel components at run time; a hypervisor never can.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>An exokernel allocates resources; abstractions are provided by a LibOS in user space.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>An exokernel is used only in real-time systems, a hypervisor only in the cloud.</span></button></div><p class="dsq-why">C: An exokernel allocates blocks, pages and time slices and tracks who owns what; abstractions such as files and processes live in the LibOS, and no remapping layer is needed. It is the hypervisor that gives a copy of the machine (A is reversed). Loading components at run time is a property of extensible systems.</p></div>
         </section>
 
 
-        <section class="ds-deck__slide" data-title="Question 17: Two Cores, One List" data-section="Hardware and Structure">
+        <section class="ds-deck__slide" data-id="question-17-two-cores-one-list" data-title="Question 19: Two Cores, One List" data-section="Hardware and Structure">
           <p class="ds-deck__kicker">Classic Question · Hardware and Structure</p>
-          <h2>Question 17: Two Cores, One List</h2>
+          <h2>Question 19: Two Cores, One List</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
-<p class="dsq-q">On an SMP system two cores call <code>add_task</code> at the same time: CPU0 adds task X, CPU1 adds task Y; initially the list is <code>head → A</code>. If the steps run in the order CPU0(1), CPU1(1), CPU0(2), CPU1(2), what does the list become? What is the fix?</p><pre><span class="kw">struct</span> task *head;  <span class="cm">/* ready list */</span>
+<p class="dsq-q">On an SMP system two processors call <code>add_task</code> at the same time: CPU0 adds task X, CPU1 adds task Y; initially the list is <code>head → A</code>. If the steps run in the order CPU0(1), CPU1(1), CPU0(2), CPU1(2), what does the list become? What is the fix?</p><pre><span class="kw">struct</span> task *head;  <span class="cm">/* ready list */</span>
 <span class="kw">void</span> add_task(<span class="kw">struct</span> task *t) {
   t-&gt;next = head;   <span class="cm">/* (1) */</span>
   head = t;         <span class="cm">/* (2) */</span>
@@ -364,14 +421,14 @@ monolithic: single system call</pre>
 <li>CPU0(2): head = X → X → A. CPU1(2): head = Y → <b>Y → A</b>.</li>
 </ul>
 <p>X is <b>dropped from the list</b>: no pointer can reach it, so it is never scheduled. The outcome depends on the order of the steps (a race condition).</p>
-<p>On SMP every CPU can run kernel code, so shared kernel structures must be protected with a lock (e.g. a spinlock): <code>lock; (1); (2); unlock</code>. This is why Linux moved from the “big kernel lock” to fine-grained locks.</p>
+<p>On SMP every CPU can run kernel code, so shared kernel structures must be protected with a lock (e.g. a spinlock, which waits in a loop until the lock is free): <code>lock; (1); (2); unlock</code>. This is why Linux moved from the “big kernel lock” to fine-grained locks.</p>
             </details>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 18: Static or Dynamic?" data-section="Linking and Booting">
+        <section class="ds-deck__slide" data-id="question-18-static-or-dynamic" data-title="Question 20: Static or Dynamic?" data-section="Linking and Booting">
           <p class="ds-deck__kicker">Classic Question · Linking and Booting</p>
-          <h2>Question 18: Static or Dynamic?</h2>
+          <h2>Question 20: Static or Dynamic?</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">40 different programs that use the C library run on a server at the same time; the library code is 2 MiB. How much memory does the library code need if the library is linked statically, and if it is linked dynamically (shared, <code>libc.so</code>)? When a security hole in the library is fixed, what must be done in each case?</p>
@@ -387,9 +444,9 @@ monolithic: single system call</pre>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 19: From the Power Button to the Login Screen" data-section="Linking and Booting">
+        <section class="ds-deck__slide" data-id="question-19-from-the-power-button-to-the-login-screen" data-title="Question 21: From the Power Button to the Login Screen" data-section="Linking and Booting">
           <p class="ds-deck__kicker">Classic Question · Linking and Booting</p>
-          <h2>Question 19: From the Power Button to the Login Screen</h2>
+          <h2>Question 21: From the Power Button to the Login Screen</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q">On a Linux computer that uses UEFI, put the following steps in the correct order.<br>(a) The bootloader loads the kernel and initramfs and jumps to the kernel.<br>(b) The CPU resets and starts fetching instructions from the firmware in flash.<br>(c) systemd (PID 1) starts the services and the login screen.<br>(d) UEFI performs POST: it tests memory and finds the PCIe/USB devices.<br>(e) The bootloader is loaded from the EFI system partition (NVRAM order).<br>(f) The kernel sets up memory management and drivers and mounts the root file system.</p>

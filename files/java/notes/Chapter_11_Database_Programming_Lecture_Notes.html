@@ -335,7 +335,7 @@ course:
 
 <p><strong>Relational databases</strong> keep data in tables and are queried with SQL. Oracle, SQL Server, MySQL, and PostgreSQL belong to this group. They run as servers, with many clients connecting to the same database over the network, and they are the most widespread group: in the DB-Engines popularity ranking (December 2026) they hold about 70 percent of the total score.</p>
 
-<p><strong>NoSQL and search systems</strong> do not use tables; they keep data as documents (JSON-like records), key-value pairs, or a search index. MongoDB is a document database, and Elasticsearch is a search engine. These systems serve particular scenarios, such as data whose structure changes often or whose volume is very large, and together with the other non-relational models they hold about 30 percent of the same ranking (<a href="#sekil-pay">Figure 11.5</a>). The score does not count installations; it is computed from signals such as web mentions, search interest and job postings, and it changes from month to month.</p>
+<p><strong>NoSQL and search systems</strong> do not use tables; they keep data as documents (records that carry field names together with their values, much like JSON), key-value pairs, or a search index. MongoDB is a document database, and Elasticsearch is a search engine. These systems serve particular scenarios, such as data whose structure changes often or whose volume is very large, and together with the other non-relational models they hold about 30 percent of the same ranking (<a href="#sekil-pay">Figure 11.5</a>). The score does not count installations; it is computed from signals such as web mentions, search interest and job postings, and it changes from month to month.</p>
 
 <figure class="nt-fig" id="sekil-pay" style="--w:520px">
   <div class="nt-fig__box"><svg class="ds-svg" viewBox="0 0 520 92" width="520" role="img" aria-label="DB-Engines popularity share, December 2026: relational about 70 percent, NoSQL and others about 30 percent"><text class="j101-sm" x="0" y="26">Relational</text><rect class="j101-bar1" x="130" y="10" width="224" height="24" rx="4"/><text class="j101-monob" x="362" y="27">70%</text><text class="j101-sm" x="0" y="64">NoSQL / search</text><rect class="j101-bar2" x="130" y="48" width="96" height="24" rx="4"/><text class="j101-monob" x="234" y="65">30%</text><text class="lbl" x="130" y="90">popularity share (DB-Engines, Dec 2026)</text></svg></div>
@@ -355,7 +355,7 @@ course:
 <ul>
   <li><strong>It is embedded</strong>: it runs as a library inside the program. When a Java program calls SQLite, no separate process starts, and the database code runs in the program's own process.</li>
   <li><strong>It is serverless</strong>: no separate server program, installation, or database administrator is needed.</li>
-  <li><strong>It is self-contained</strong>: all tables, indexes, and the schema are stored in a single disk file, for example <code>sample.db</code>, so backing up the database or moving it to another machine is just a matter of copying this file.</li>
+  <li><strong>It is self-contained</strong>: all tables, indexes, and the schema (the definitions of the tables) are stored in a single disk file, for example <code>sample.db</code>, so backing up the database or moving it to another machine is just a matter of copying this file.</li>
   <li><strong>It is cross-platform</strong>: the same <code>.db</code> file opens on Windows, Linux, macOS, and Android.</li>
 </ul>
 
@@ -397,7 +397,7 @@ course:
 <pre class="nt-code"><code>javac Connect.java
 java -cp ".;sqlite-jdbc-3.40.0.0.jar" Connect</code></pre>
 
-<p>The first line compiles the program. The driver is not needed for compiling, because the <code>java.sql</code> package the program uses ships with the JDK. The second line runs the program, with the <code>-cp</code> option giving the classpath: the dot covers <code>Connect.class</code> in the working folder, and the jar covers the driver. On Windows, classpath entries are separated by a semicolon (<code>;</code>); on Linux and macOS, by a colon (<code>:</code>). The driver is needed only at run time: if the jar is missing from the classpath, the program compiles but fails when it tries to connect, with a message of the form "No suitable driver found …".</p>
+<p>The first line compiles the program. The driver is not needed for compiling, because the <code>java.sql</code> package the program uses ships with the JDK. The second line runs the program, with the <code>-cp</code> option giving the classpath: the dot covers <code>Connect.class</code> in the working folder, and the jar covers the driver. The <code>Connect</code> program is given in 11.6.1. On Windows, classpath entries are separated by a semicolon (<code>;</code>); on Linux and macOS, by a colon (<code>:</code>). The driver is needed only at run time: if the jar is missing from the classpath, the program compiles but fails when it tries to connect, with a message of the form "No suitable driver found …".</p>
 <h2 class="nt-pb" id="s11-3"><span class="nt-num">11.3</span>SQL basics</h2>
 
 <p>Before connecting to a database from Java, you need to know the database's language. A Java program sends SQL statements to the database as text, and the database parses and runs them. The statements in this section work the same way in DB Browser for SQLite and inside a Java program.</p>
@@ -449,7 +449,19 @@ java -cp ".;sqlite-jdbc-3.40.0.0.jar" Connect</code></pre>
 
 <p><code>INTEGER PRIMARY KEY</code> has a special meaning in SQLite: the column becomes the row's internal number (<code>rowid</code>). If an insert gives no value, SQLite assigns one more than the largest <code>id</code> in the table, or 1 if the table is empty, so the program does not have to generate numbers.</p>
 
-<p>Constraints are rules written into the table. <code>NOT NULL</code> says the column cannot be left empty, <code>UNIQUE</code> says a value cannot repeat in two rows, and <code>CHECK</code> says the given condition must hold in every row. If a constraint is violated, the statement is rejected and the table stays unchanged. The following experiment sends nine inserts to this table and prints the message JDBC reports for each rejected one:</p>
+<p>Constraints are rules written into the table. <code>NOT NULL</code> says the column cannot be left empty, <code>UNIQUE</code> says a value cannot repeat in two rows, and <code>CHECK</code> says the given condition must hold in every row. If a constraint is violated, the statement is rejected and the table stays unchanged. The following nine inserts are sent to this table in order:</p>
+
+<pre class="nt-code"><code><span class="kw">INSERT</span> <span class="kw">INTO</span> members(name, email, age) <span class="kw">VALUES</span> ('Ada', 'ada@x', 20)
+<span class="kw">INSERT</span> <span class="kw">INTO</span> members(email) <span class="kw">VALUES</span> ('naz@x')               <span class="cm">-- no name</span>
+<span class="kw">INSERT</span> <span class="kw">INTO</span> members(name, age) <span class="kw">VALUES</span> ('Can', -3)         <span class="cm">-- negative age</span>
+<span class="kw">INSERT</span> <span class="kw">INTO</span> members(name, email) <span class="kw">VALUES</span> ('Efe', 'ada@x')  <span class="cm">-- same e-mail</span>
+<span class="kw">INSERT</span> <span class="kw">INTO</span> members(id, name) <span class="kw">VALUES</span> (1, 'Ela')           <span class="cm">-- same id</span>
+<span class="kw">INSERT</span> <span class="kw">INTO</span> members(name) <span class="kw">VALUES</span> ('Naz')
+<span class="kw">INSERT</span> <span class="kw">INTO</span> members(id, name) <span class="kw">VALUES</span> (10, 'Ece')
+<span class="kw">INSERT</span> <span class="kw">INTO</span> members(name) <span class="kw">VALUES</span> ('Nur')
+<span class="kw">INSERT</span> <span class="kw">INTO</span> members(name, age) <span class="kw">VALUES</span> ('Ali', 'twenty')</code></pre>
+
+<p>The test program prints each accepted insert, the message JDBC reports for each rejected one, and finally the rows of the table. The last column of those rows is the type in which SQLite stored the <code>age</code> value:</p>
 
 <pre class="nt-code nt-out"><code>accepted: INSERT INTO members(name, email, age) VALUES ('Ada', 'ada@x', 20)
 [SQLITE_CONSTRAINT_NOTNULL] A NOT NULL constraint failed (NOT NULL constraint failed: members.name)
@@ -547,7 +559,7 @@ accepted: INSERT INTO members(name, age) VALUES ('Ali', 'twenty')
   <figcaption><b>Figure 11.9:</b> The <code>scores</code> table.</figcaption>
 </figure>
 
-<p>A query has at most seven clauses, five of which are used here. <code>SELECT</code> says which columns to return, and <code>FROM</code> which table to read. <code>WHERE</code> filters rows by a condition, which can use comparisons such as <code>=</code>, <code>&lt;&gt;</code> (not equal), <code>&lt;</code>, and <code>&gt;=</code>, and the connectives <code>AND</code> and <code>OR</code>. <code>LIKE 'e%'</code> means "starts with e": <code>%</code> stands for any number of characters and <code>_</code> for exactly one. <code>ORDER BY</code> sorts the result, with <code>DESC</code> for descending and the default <code>ASC</code> for ascending order. <code>LIMIT n</code> takes the first <code>n</code> rows. <a href="#tab-select">Table 11.6</a> gives four queries and their results.</p>
+<p>A query has at most seven clauses, five of which are used here. <code>SELECT</code> says which columns to return, and <code>FROM</code> which table to read. <code>WHERE</code> filters rows by a condition, which can use comparisons such as <code>=</code>, <code>&lt;&gt;</code> (not equal), <code>&lt;</code>, and <code>&gt;=</code>, and the connectives <code>AND</code> and <code>OR</code>. <code>LIKE 'e%'</code> means "starts with e": <code>%</code> stands for any number of characters and <code>_</code> for exactly one; these two characters are called wildcards. <code>ORDER BY</code> sorts the result, with <code>DESC</code> for descending and the default <code>ASC</code> for ascending order. <code>LIMIT n</code> takes the first <code>n</code> rows. <a href="#tab-select">Table 11.6</a> gives four queries and their results.</p>
 
 <div class="nt-tablewrap" id="tab-select">
 <table class="nt-table">
@@ -570,7 +582,7 @@ accepted: INSERT INTO members(name, age) VALUES ('Ali', 'twenty')
 
 <h3 id="s11-3-5"><span class="nt-num">11.3.5</span>Code trace: a <code>SELECT</code> query</h3>
 
-<p>An SQL statement does not run in the order in which it is written. The following Java code sends a query to the database and prints the result row by row; what matters here is not the JDBC types but the stages the query passes through.</p>
+<p>An SQL statement does not run in the order in which it is written. The following Java code sends a query to the database and prints the result row by row; the JDBC types in it are explained in 11.5, and what matters here is the stages the query passes through.</p>
 
 <pre class="nt-code"><code>String sql = "SELECT player, score FROM scores "
            + "WHERE score &gt; 70 "
@@ -663,7 +675,7 @@ efe 95</code></pre>
   name <span class="kw">TEXT</span> <span class="kw">NOT</span> <span class="kw">NULL</span>,
   dept_id <span class="kw">INTEGER</span> <span class="kw">REFERENCES</span> depts(id));</code></pre>
 
-<p><code>REFERENCES depts(id)</code> declares <code>dept_id</code> to be a foreign key. The following rows are inserted into the tables, with Deniz's department not yet known:</p>
+<p><code>REFERENCES depts(id)</code> declares <code>dept_id</code> to be a foreign key. The following rows are inserted into the tables. One <code>INSERT</code> can take several rows, separated by commas after <code>VALUES</code>. Deniz's department is not yet known:</p>
 
 <pre class="nt-code"><code><span class="kw">INSERT</span> <span class="kw">INTO</span> depts(name) <span class="kw">VALUES</span> ('CS'), ('EE'), ('ME');
 <span class="kw">INSERT</span> <span class="kw">INTO</span> students(name, dept_id)
@@ -676,7 +688,7 @@ efe 95</code></pre>
 
 <p><a href="#sekil-yabanci">Figure 11.12</a> shows the relationship. Ada and Cem both have <code>dept_id</code> 1, so both are in the CS department. A department can have several students, but each student has only one department; this is called a <strong>one-to-many</strong> relationship. The Java counterpart would be each <code>Student</code> object holding a <code>Dept</code> reference; in the table, a key value takes the place of the object reference.</p>
 
-<p>The main benefit of a foreign key is integrity checking. Adding a student to a nonexistent department 9, or deleting a department that still has students, breaks the link, leaving the student with a number that points nowhere, so a DBMS rejects both operations. SQLite, however, <strong>does not perform this check by default</strong>, for backward compatibility, and it must be enabled separately on every connection:</p>
+<p>The main benefit of a foreign key is integrity checking. Adding a student to a nonexistent department 9, or deleting a department that still has students, breaks the link, leaving the student with a number that points nowhere, so a DBMS rejects both operations. SQLite, however, <strong>does not perform this check by default</strong>, for backward compatibility, and it must be enabled separately on every connection with <code>PRAGMA</code>, a command specific to SQLite that reads and changes its settings:</p>
 
 <pre class="nt-code"><code><span class="kw">PRAGMA</span> foreign_keys = <span class="kw">ON</span>;
 <span class="kw">INSERT</span> <span class="kw">INTO</span> students(name, dept_id) <span class="kw">VALUES</span> ('Efe', 9);   <span class="cm">-- rejected</span>
@@ -781,10 +793,10 @@ Cem - CS</code></pre>
   <caption>Table 11.9: Tracing the <code>JOIN</code> query.</caption>
   <thead><tr><th>Step</th><th>Line</th><th>Variables</th><th>New output</th></tr></thead><tbody>
 <tr><td>1</td><td>1: <code>String sql = "SELECT s.name AS student, d.name AS dept "</code><br>2: <code>+ "FROM students s JOIN depts d "</code><br>3: <code>+ "ON s.dept_id = d.id ORDER BY s.id";</code></td><td>—</td><td>—</td></tr>
-<tr><td>2</td><td>4: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>—</td><td>—</td></tr>
-<tr><td>3</td><td>4: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>—</td><td>—</td></tr>
-<tr><td>4</td><td>4: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>—</td><td>—</td></tr>
-<tr><td>5</td><td>4: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>—</td><td>—</td></tr>
+<tr><td>2</td><td>4: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>Ada: 1 → CS</td><td>—</td></tr>
+<tr><td>3</td><td>4: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>Bora: 2 → EE</td><td>—</td></tr>
+<tr><td>4</td><td>4: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>Cem: 1 → CS</td><td>—</td></tr>
+<tr><td>5</td><td>4: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>Deniz: NULL → no match</td><td>—</td></tr>
 <tr><td>6</td><td>5: <code>while (rs.next()) {</code><br>6: <code>System.out.println(rs.getString("student") + " - "</code><br>7: <code>+ rs.getString("dept"));</code></td><td>row=1</td><td><code>Ada - CS</code></td></tr>
 <tr><td>7</td><td>5: <code>while (rs.next()) {</code><br>6: <code>System.out.println(rs.getString("student") + " - "</code><br>7: <code>+ rs.getString("dept"));</code></td><td>row=2</td><td><code>Bora - EE</code></td></tr>
 <tr><td>8</td><td>5: <code>while (rs.next()) {</code><br>6: <code>System.out.println(rs.getString("student") + " - "</code><br>7: <code>+ rs.getString("dept"));</code></td><td>row=3</td><td><code>Cem - CS</code></td></tr>
@@ -873,10 +885,10 @@ Can: 1 orders, 200 TL</code></pre>
   <caption>Table 11.11: Tracing the <code>GROUP BY</code> query.</caption>
   <thead><tr><th>Step</th><th>Line</th><th>Variables</th><th>New output</th></tr></thead><tbody>
 <tr><td>1</td><td>1: <code>String sql = "SELECT customer, COUNT(*) AS num, "</code><br>2: <code>+ "SUM(amount) AS total FROM orders "</code><br>3: <code>+ "GROUP BY customer HAVING SUM(amount) &gt;= 150 "</code><br>4: <code>+ "ORDER BY total DESC, customer";</code></td><td>—</td><td>—</td></tr>
-<tr><td>2</td><td>5: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>—</td><td>—</td></tr>
-<tr><td>3</td><td>5: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>—</td><td>—</td></tr>
-<tr><td>4</td><td>5: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>—</td><td>—</td></tr>
-<tr><td>5</td><td>5: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>—</td><td>—</td></tr>
+<tr><td>2</td><td>5: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>GROUP BY: groups Ali, Can, Ece</td><td>—</td></tr>
+<tr><td>3</td><td>5: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>Ali 3, 200; Can 1, 200; Ece 2, 120</td><td>—</td></tr>
+<tr><td>4</td><td>5: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>HAVING: Ece is dropped</td><td>—</td></tr>
+<tr><td>5</td><td>5: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>ORDER BY: Ali, Can</td><td>—</td></tr>
 <tr><td>6</td><td>6: <code>while (rs.next()) {</code><br>7: <code>System.out.println(rs.getString("customer") + ": "</code><br>8: <code>+ rs.getInt("num") + " orders, "</code><br>9: <code>+ rs.getInt("total") + " TL");</code></td><td>row=1</td><td><code>Ali: 3 orders, 200 TL</code></td></tr>
 <tr><td>7</td><td>6: <code>while (rs.next()) {</code><br>7: <code>System.out.println(rs.getString("customer") + ": "</code><br>8: <code>+ rs.getInt("num") + " orders, "</code><br>9: <code>+ rs.getInt("total") + " TL");</code></td><td>row=2</td><td><code>Can: 1 orders, 200 TL</code></td></tr>
 <tr><td>8</td><td>6: <code>while (rs.next()) {</code><br>11: <code>}</code></td><td>row=none</td><td>—</td></tr>
@@ -920,33 +932,9 @@ Can: 1 orders, 200 TL</code></pre>
   }
 }</code></pre>
 <pre class="nt-code nt-out"><code>Cem 1
-Deniz 0 (NULL)
-== late wasNull
-Cem 1
-Deniz 0
-getString: null, getObject: null
-SELECT name FROM students WHERE dept_id = NULL
-  -&gt; 0 rows:
-SELECT name FROM students WHERE dept_id IS NULL
-  -&gt; 1 rows: Deniz;
-SELECT name FROM students WHERE dept_id IS NOT NULL
-  -&gt; 3 rows: Ada; Bora; Cem;
-SELECT name FROM students WHERE dept_id &lt;&gt; 1
-  -&gt; 1 rows: Bora;
-SELECT NULL + 1, NULL = NULL, NULL IS NULL, COALESCE(NULL, 0)
-  -&gt; 1 rows: null null 1 0;
-SELECT name, COALESCE(dept_id, 0) FROM students
-  -&gt; 4 rows: Ada 1; Bora 2; Cem 1; Deniz 0;
-SELECT COUNT(*), COUNT(dept_id) FROM students
-  -&gt; 1 rows: 4 3;
-SELECT AVG(dept_id), SUM(dept_id) FROM students WHERE id &gt; 10
-  -&gt; 1 rows: null null;
-SELECT AVG(dept_id), SUM(dept_id) FROM students
-  -&gt; 1 rows: 1.33333333333333 4;
-SELECT name FROM students WHERE NOT (dept_id = 1)
-  -&gt; 1 rows: Bora; </code></pre>
+Deniz 0 (NULL)</code></pre>
 
-<p>The first two lines of the output come from the program above. Cem's department is 1, and <code>wasNull()</code> returns <code>false</code>. For Deniz, <code>getInt</code> gives 0, <code>wasNull()</code> returns <code>true</code>, and "(NULL)" is appended to the line. Note that <code>wasNull()</code> looks only at the <em>last column read</em>. In the second experiment, labeled "late wasNull", <code>getString("name")</code> is read after <code>dept_id</code>, and only then is <code>wasNull()</code> called. This time the question concerns the name, which is not <code>NULL</code>, so "(NULL)" does not appear on Deniz's line. <code>getString</code> and <code>getObject</code>, on the other hand, return Java's own <code>null</code> directly for <code>NULL</code>, so these methods need no <code>wasNull()</code>. The remaining lines of the output are the actual results of the SQL queries above.</p>
+<p>Cem's department is 1, and <code>wasNull()</code> returns <code>false</code>. For Deniz, <code>getInt</code> gives 0, <code>wasNull()</code> returns <code>true</code>, and "(NULL)" is appended to the line. Note that <code>wasNull()</code> looks only at the <em>last column read</em>. If <code>getString("name")</code> were read after <code>dept_id</code> and only then <code>wasNull()</code> called, the question would concern the name, which is not <code>NULL</code>, so "(NULL)" would not appear on Deniz's line. <code>getString</code> and <code>getObject</code>, on the other hand, return Java's own <code>null</code> directly for <code>NULL</code>, so these methods need no <code>wasNull()</code>.</p>
 
 <div class="nt-box nt-box--hata">
     <span class="nt-box__title">Common mistake</span>
@@ -959,7 +947,7 @@ SELECT name FROM students WHERE NOT (dept_id = 1)
 
 <div class="nt-box nt-box--tanim" id="tanim-indeks">
     <span class="nt-box__title">Definition 11.8</span>
-  <p>A <strong>database index</strong> is an additional structure that keeps the values of a column in sorted order, each pointing to the row where it is found. SQLite stores an index as a B-tree.</p>
+  <p>A <strong>database index</strong> is an additional structure that keeps the values of a column in sorted order, each pointing to the row where it is found. SQLite stores an index as a B-tree, a search tree whose nodes each hold many sorted values, so it has very few levels.</p>
 </div>
 
 <p>A database index works like the index at the back of a book, which lets you find the pages where the word "inheritance" appears without reading the book from cover to cover. Without an index, the query <code>WHERE name = 'Cem'</code> looks at every row of the table, which is called a <strong>scan</strong>. With an index, the database performs a search similar to binary search in the sorted structure and goes straight to Cem's row (<a href="#sekil-indeks">Figure 11.16</a>). In a table of <span class="m">n</span> rows, a scan needs <span class="m">n</span> comparisons, while a B-tree search takes about log <span class="m">n</span> steps; for a million rows, that is the difference between a million and about twenty.</p>
@@ -1022,7 +1010,7 @@ SELECT name FROM students WHERE NOT (dept_id = 1)
                       ^
 1 error</code></pre>
 
-<p>You could build the connection object with <code>new</code> from the driver's class, but that would be a mistake, because the program would then depend on one particular driver. In this chapter's programs a connection is obtained with <code>DriverManager.getConnection</code>, and the driver decides which class of object to return. Large applications, however, usually get their connections from a <code>javax.sql.DataSource</code> object provided by a connection pool, which is also the approach the JDK documentation recommends.</p>
+<p>You could build the connection object with <code>new</code> from the driver's class, but that would be a mistake, because the program would then depend on one particular driver. In this chapter's programs a connection is obtained with <code>DriverManager.getConnection</code>, and the driver decides which class of object to return. Large applications, however, usually get their connections from a <code>javax.sql.DataSource</code> object provided by a connection pool (a component that keeps connections open and reuses them), which is also the approach the JDK documentation recommends.</p>
 
 <h3 id="s11-5-2"><span class="nt-num">11.5.2</span>The core JDBC types</h3>
 
@@ -1122,11 +1110,9 @@ ClassNotFoundException: org.sqlite.JDBC</code></pre>
 
 <p>The code maps onto the steps one to one. Steps one, two, and three happen in order inside the try-with-resources parentheses: the connection is opened, a <code>Statement</code> is obtained from it, and the <code>Statement</code> runs the query and returns a <code>ResultSet</code>. Step four is the <code>while (rs.next())</code> loop. Step five needs no code at all: when the block ends, even after an error, the resources are closed in the reverse order of opening, first <code>rs</code>, then <code>stmt</code>, and last <code>conn</code>.</p>
 
-<p>The reverse order is not arbitrary: a <code>ResultSet</code> depends on its <code>Statement</code>, and the <code>Statement</code> on its <code>Connection</code>, so closing the connection first would leave the others dangling. To check the closing, the resources were copied into variables outside the block and queried with <code>isClosed()</code> after it ended:</p>
+<p>The reverse order is not arbitrary: a <code>ResultSet</code> depends on its <code>Statement</code>, and the <code>Statement</code> on its <code>Connection</code>, so closing the connection first would leave the others dangling. To check the closing, the resources were copied into variables outside the block and queried with <code>isClosed()</code> after it ended; then a query was attempted on the closed <code>stmt</code>:</p>
 
-<pre class="nt-code nt-out"><code>7
-8
-true true true
+<pre class="nt-code nt-out"><code>true true true
 The database has been closed</code></pre>
 
 <p>All three resources are closed (<code>true true true</code>), and an attempt to run a query on the closed <code>Statement</code> threw a <code>SQLException</code>, whose message is on the last line. Unclosed connections can leave the SQLite file locked, so that another program, or even another connection of the same program, cannot write to it. In long-running programs, unclosed objects also cause memory leaks.</p>
@@ -1146,7 +1132,15 @@ The database has been closed</code></pre>
 
 <h2 class="nt-pb" id="s11-6"><span class="nt-num">11.6</span>Basic operations</h2>
 
-<p>The six small programs in this section run in sequence on the same file, <code>sample.db</code>, to connect, create a table, insert, read, update, and delete. The programs are independent, each opening and closing its own connection, and the data persists in the file between them. Each was run as a complete program inside <code>public static void main</code> with <code>import java.sql.*;</code>, but the chapter shows only the body of <code>main</code>.</p>
+<p>The six small programs in this section run in sequence on the same file, <code>sample.db</code>, to connect, create a table, insert, read, update, and delete. The programs are independent, each opening and closing its own connection, and the data persists in the file between them. Each was run as a complete program inside <code>public static void main</code> with <code>import java.sql.*;</code>, but the chapter shows only the body of <code>main</code>. The first program goes in the file <code>Connect.java</code>, whose skeleton is below; in the others only the class name and the body change:</p>
+
+<pre class="nt-code"><code>import java.sql.*;
+
+<span class="kw">public</span> <span class="kw">class</span> Connect {
+  <span class="kw">public</span> <span class="kw">static</span> <span class="kw">void</span> main(String[] args) {
+    <span class="cm">// the given body goes here</span>
+  }
+}</code></pre>
 
 <h3 id="s11-6-1"><span class="nt-num">11.6.1</span>Connecting to SQLite</h3>
 
@@ -1260,7 +1254,7 @@ Done reading.</code></pre>
 <table class="nt-table">
   <caption>Table 11.15: Tracing the read with <code>ResultSet</code>.</caption>
   <thead><tr><th>Step</th><th>Line</th><th>Variables</th><th>New output</th></tr></thead><tbody>
-<tr><td>1</td><td>3: <code>try (Connection conn = DriverManager.getConnection(url);</code><br>4: <code>Statement stmt = conn.createStatement();</code><br>5: <code>ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>—</td><td>—</td></tr>
+<tr><td>1</td><td>3: <code>try (Connection conn = DriverManager.getConnection(url);</code><br>4: <code>Statement stmt = conn.createStatement();</code><br>5: <code>ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>cursor before the first row</td><td>—</td></tr>
 <tr><td>2</td><td>6: <code>while (rs.next()) {</code></td><td>rs.next()=true</td><td>—</td></tr>
 <tr><td>3</td><td>7: <code>int id = rs.getInt("id");</code><br>8: <code>String name = rs.getString("name");</code></td><td>rs.next()=true, id=1, name="Ahmet Yılmaz"</td><td>—</td></tr>
 <tr><td>4</td><td>9: <code>System.out.println(id + " - " + name);</code></td><td>rs.next()=true, id=1, name="Ahmet Yılmaz"</td><td><code>1 - Ahmet Yılmaz</code></td></tr>
@@ -1339,20 +1333,20 @@ String sql = "DELETE FROM users WHERE id = 1";
 </table>
 </div>
 
-<p>What happens if you pick the wrong method? The following experiment calls each method with a "wrong" statement:</p>
+<p>What happens if you pick the wrong method? The following experiment first runs an <code>INSERT</code> with <code>executeQuery</code> and counts the rows in the table, then calls the other two methods with various statements and prints what they return:</p>
 
 <pre class="nt-code nt-out"><code>query does not return ResultSet
 row count: 1
 executeUpdate(SELECT) = 0
 execute(INSERT) = false, getUpdateCount = 1
 execute(SELECT) = true
-execute(CREATE) = false, getUpdateCount = 1
+execute(CREATE) = false
 executeUpdate(CREATE) = 0
 executeUpdate(DROP) = 0</code></pre>
 
 <p>Running <code>INSERT</code> with <code>executeQuery</code> throws a <code>SQLException</code> with the message <code>query does not return ResultSet</code>. The second line is surprising: despite the error, the row was inserted, because the SQLite driver ran the statement first and only then noticed that there was no result set. A program must not assume that "an error occurred, so nothing was inserted". <code>executeUpdate</code> with <code>SELECT</code> raised no error with this driver and returned 0, although the standard calls for a <code>SQLException</code>. <code>execute</code> accepts any statement and lets you fetch the result afterward with <code>getUpdateCount()</code> or <code>getResultSet()</code>. For <code>CREATE</code> and <code>DROP</code>, <code>executeUpdate</code> returns 0. In short, choose the right method, because drivers react to misuse in different ways.</p>
 
-<p>Running the six programs in sequence from the command line produces this screen:</p>
+<p>Running the six programs in sequence from the command line produces this screen. To save space the <code>-cp ".;sqlite-jdbc-3.40.0.0.jar"</code> option is left out, but the real command needs it:</p>
 
 <pre class="nt-code nt-out"><code>&gt; java Connect
 Connected!
@@ -1372,7 +1366,7 @@ Data deleted! (1 row)
 &gt; java DeleteData
 Data deleted! (0 row)</code></pre>
 
-<p>This transcript is exactly what the real run produced. After the delete, <code>ReadData</code> prints nothing, because the table exists but is empty and the loop body never runs. The final <code>DeleteData</code> deletes 0 rows.</p>
+<p>After the delete, <code>ReadData</code> prints nothing, because the table exists but is empty and the loop body never runs. The final <code>DeleteData</code> deletes 0 rows.</p>
 
 <h3 id="s11-6-8"><span class="nt-num">11.6.8</span>Code trace: return values of <code>executeUpdate</code></h3>
 
@@ -1392,15 +1386,9 @@ PreparedStatement ins = conn.prepareStatement(
 <span class="kw">int</span> d = stmt.executeUpdate("DELETE FROM supplies WHERE stock &gt; 100");
 System.out.println(u + " updated, " + d + " deleted");</code></pre>
 
-<p>When the program was run with a connection and a <code>supplies(id, name, stock)</code> table, the value <code>executeUpdate</code> returned on each pass of the insert loop was printed as well. The output also shows the program's last line and the final state of the table:</p>
+<p>Run with a connection and a <code>supplies(id, name, stock)</code> table, the program prints:</p>
 
-<pre class="nt-code nt-out"><code>round 0: 1
-round 1: 1
-round 2: 1
-2 updated, 0 deleted
-1 stapler 40
-2 scissors 10
-3 tape 25</code></pre>
+<pre class="nt-code nt-out"><code>2 updated, 0 deleted</code></pre>
 
 <div class="nt-tablewrap" id="tab-malzeme">
 <table class="nt-table">
@@ -1457,13 +1445,7 @@ ResultSet rs2 = ps.executeQuery();</code></pre>
 
 <pre class="nt-code nt-out"><code>SELECT name FROM people WHERE name = 'x' OR '1'='1'
 Concatenation: 3 rows
-PreparedStatement: 0 rows
-input length: 12
-[SQLITE_ERROR] SQL error or missing database (near "s": syntax error)
-with PreparedStatement: 1
-Ali's
-INSERT INTO people(name) VALUES('Ali''s')
-table still exists: 4</code></pre>
+PreparedStatement: 0 rows</code></pre>
 
 <p>The first line of the output is the SQL text that reached the database. Instead of a name, the user typed <code>x' OR '1'='1</code>. In the concatenation, the first quotation mark in the input closes the one the program opened, so the name value ends as <code>'x'</code>, and the <code>OR '1'='1'</code> that follows is no longer a value but part of the SQL. The quotation mark the program appends at the very end closes <code>'1</code>, leaving syntactically perfect SQL. The condition becomes <code>name = 'x' OR '1'='1'</code>, and since <code>'1'='1'</code> is true in every row, it eliminates nothing: all three rows come back.</p>
 
@@ -1471,7 +1453,7 @@ table still exists: 4</code></pre>
 
 <p>In the second half, the <code>PreparedStatement</code> returns 0 rows for the same input. Here the SQL text is fixed, and the place of the input is marked with <code>?</code>. The input is sent <em>separately</em> with <code>setString(1, input)</code> and treated purely as a value, so the database looks for "the person whose name is exactly <code>x' OR '1'='1</code>", and this 12-character text is nobody's name.</p>
 
-<p>The last lines of the output show two further results. Inserting a text with an apostrophe, such as <code>Ali's</code>, by concatenation breaks the SQL and produces the message <code>near "s": syntax error</code>, so even an ordinary user with no intent to attack can break the program. With <code>PreparedStatement</code>, the same text is inserted and read back without trouble. Doubling the quote by hand (<code>''</code>) is another option, but it is error-prone, and a single forgotten spot leaves the whole program vulnerable. The SQLite driver's <code>executeQuery</code> did not run a second statement appended after a semicolon (after the <code>DROP TABLE</code> attempt, the table was still there), but that is no protection: an attack that stays inside a single statement, like the one above, still works.</p>
+<p>Concatenation has two further drawbacks. Inserting a text with an apostrophe, such as <code>Ali's</code>, by concatenation breaks the SQL and produces the message <code>near "s": syntax error</code>, so even an ordinary user with no intent to attack can break the program. With <code>PreparedStatement</code>, the same text is inserted and read back without trouble. Doubling the quote by hand (<code>''</code>) is another option, but it is error-prone, and a single forgotten spot leaves the whole program vulnerable. The SQLite driver's <code>executeQuery</code> did not run a second statement appended after a semicolon (after the <code>DROP TABLE</code> attempt, the table was still there), but that is no protection: an attack that stays inside a single statement, like the one above, still works.</p>
 
 <h3 id="s11-7-2"><span class="nt-num">11.7.2</span>Code trace: SQL injection</h3>
 
@@ -1503,8 +1485,8 @@ System.out.println("PreparedStatement: " + n + " rows");</code></pre>
   <thead><tr><th>Step</th><th>Line</th><th>Variables</th><th>New output</th></tr></thead><tbody>
 <tr><td>1</td><td>1: <code>String input = "x' OR '1'='1";</code></td><td>input=x' OR '1'='1</td><td>—</td></tr>
 <tr><td>2</td><td>2: <code>String sql = "SELECT name FROM people WHERE name = '"</code><br>3: <code>+ input + "'";</code></td><td>sql=SELECT … WHERE name = 'x' OR '1'='1'</td><td>—</td></tr>
-<tr><td>3</td><td>5: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>rs=ResultSet</td><td>—</td></tr>
-<tr><td>4</td><td>5: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>rs=ResultSet</td><td>—</td></tr>
+<tr><td>3</td><td>5: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>condition true for Ali</td><td>—</td></tr>
+<tr><td>4</td><td>5: <code>try (ResultSet rs = stmt.executeQuery(sql)) {</code></td><td>condition true for Ayşe and Can</td><td>—</td></tr>
 <tr><td>5</td><td>6: <code>while (rs.next()) n++;</code><br>7: <code>}</code></td><td>n=3</td><td>—</td></tr>
 <tr><td>6</td><td>8: <code>System.out.println("Concatenation: " + n + " rows");</code></td><td>n=3</td><td><code>Concatenation: 3 rows</code></td></tr>
 <tr><td>7</td><td>9: <code>PreparedStatement ps = conn.prepareStatement(</code><br>10: <code>"SELECT name FROM people WHERE name = ?");</code></td><td>ps=PreparedStatement</td><td>—</td></tr>
@@ -1627,16 +1609,16 @@ System.out.println("PreparedStatement: " + n + " rows");</code></pre>
 <div class="nt-tablewrap" id="tab-kisi">
 <table class="nt-table">
   <caption>Table 11.19: Tracing the people program (line numbers refer to <code>main</code>).</caption>
-  <thead><tr><th>Step</th><th>Line</th><th>Variables</th><th>New output</th></tr></thead><tbody>
-<tr><td>1</td><td>3: <code>try (Connection conn = DriverManager.getConnection(url);</code><br>4: <code>Statement stmt = conn.createStatement()) {</code></td><td>—</td><td>—</td></tr>
-<tr><td>2</td><td>5: <code>stmt.execute("CREATE TABLE IF NOT EXISTS people ("</code><br>6: <code>+ "id INTEGER PRIMARY KEY, name TEXT NOT NULL, "</code><br>7: <code>+ "surname TEXT NOT NULL, age INTEGER NOT NULL)");</code></td><td>—</td><td>—</td></tr>
-<tr><td>3</td><td>8: <code>add(conn, "Ahmet", "Yılmaz", 30);</code></td><td>—</td><td>—</td></tr>
-<tr><td>4</td><td>9: <code>add(conn, "Ayşe", "Demir", 40);</code></td><td>—</td><td>—</td></tr>
-<tr><td>5</td><td>10: <code>update(conn, "Ahmet", "Akdeniz", 35);</code></td><td>—</td><td>—</td></tr>
-<tr><td>6</td><td>11: <code>list(conn);</code></td><td>—</td><td><code>1 Ahmet Akdeniz 35 ⏎ 2 Ayşe Demir 40 ⏎ ---</code></td></tr>
-<tr><td>7</td><td>12: <code>delete(conn, "Ahmet");</code></td><td>—</td><td>—</td></tr>
-<tr><td>8</td><td>13: <code>list(conn);</code></td><td>—</td><td><code>2 Ayşe Demir 40 ⏎ ---</code></td></tr>
-<tr><td>9</td><td>14: <code>}</code></td><td>—</td><td>—</td></tr>
+  <thead><tr><th>Step</th><th>Line</th><th>State of the table</th><th>New output</th></tr></thead><tbody>
+<tr><td>1</td><td>3: <code>try (Connection conn = DriverManager.getConnection(url);</code><br>4: <code>Statement stmt = conn.createStatement()) {</code></td><td>connection open</td><td>—</td></tr>
+<tr><td>2</td><td>5: <code>stmt.execute("CREATE TABLE IF NOT EXISTS people ("</code><br>6: <code>+ "id INTEGER PRIMARY KEY, name TEXT NOT NULL, "</code><br>7: <code>+ "surname TEXT NOT NULL, age INTEGER NOT NULL)");</code></td><td>table empty</td><td>—</td></tr>
+<tr><td>3</td><td>8: <code>add(conn, "Ahmet", "Yılmaz", 30);</code></td><td>(1, Ahmet, Yılmaz, 30)</td><td>—</td></tr>
+<tr><td>4</td><td>9: <code>add(conn, "Ayşe", "Demir", 40);</code></td><td>added: (2, Ayşe, Demir, 40)</td><td>—</td></tr>
+<tr><td>5</td><td>10: <code>update(conn, "Ahmet", "Akdeniz", 35);</code></td><td>row 1: (1, Ahmet, Akdeniz, 35)</td><td>—</td></tr>
+<tr><td>6</td><td>11: <code>list(conn);</code></td><td>2 rows</td><td><code>1 Ahmet Akdeniz 35 ⏎ 2 Ayşe Demir 40 ⏎ ---</code></td></tr>
+<tr><td>7</td><td>12: <code>delete(conn, "Ahmet");</code></td><td>left: (2, Ayşe, Demir, 40)</td><td>—</td></tr>
+<tr><td>8</td><td>13: <code>list(conn);</code></td><td>1 row</td><td><code>2 Ayşe Demir 40 ⏎ ---</code></td></tr>
+<tr><td>9</td><td>14: <code>}</code></td><td>connection closed</td><td>—</td></tr>
 </tbody>
 </table>
 </div>
@@ -1669,15 +1651,11 @@ System.out.println("PreparedStatement: " + n + " rows");</code></pre>
     }
   }
 }</code></pre>
-<pre class="nt-code nt-out"><code>New id: 5
-id INTEGER PRIMARY KEY -&gt; 3
-id INTEGER PRIMARY KEY AUTOINCREMENT -&gt; 4
-after deleting from the middle: 1,3,4
-last_insert_rowid: 5</code></pre>
+<pre class="nt-code nt-out"><code>New id: 5</code></pre>
 
 <p><code>Statement.RETURN_GENERATED_KEYS</code> is passed to <code>prepareStatement</code> as the second argument, telling the driver to keep the generated keys. After <code>executeUpdate</code>, <code>getGeneratedKeys()</code> returns a <code>ResultSet</code> whose single row and single column hold the new key. The table already had four students (Ada, Bora, Cem, Deniz), so Ece got number 5. Since the new key comes as a result set, it too is opened and closed with try-with-resources.</p>
 
-<p>The next two lines of the output reveal a subtlety of numbering. Suppose rows 1, 2, and 3 are inserted into a table, 3 is deleted, and a new row is inserted. Which number does the new row get? <a href="#tab-autoinc">Table 11.20</a> compares the two definitions.</p>
+<p>Numbering has one subtlety. Suppose rows 1, 2, and 3 are inserted into a table, 3 is deleted, and a new row is inserted. Which number does the new row get? <a href="#tab-autoinc">Table 11.20</a> compares the two definitions.</p>
 
 <div class="nt-tablewrap" id="tab-autoinc">
 <table class="nt-table">
@@ -1737,7 +1715,72 @@ last_insert_rowid: 5</code></pre>
 
 <p><a href="#sekil-dao">Figure 11.25</a> shows the layered structure. The user interface (<code>main</code> or a Swing window) knows only <code>StudentDao</code> and asks it for a <code>List&lt;Student&gt;</code>. The DAO works with JDBC and SQL, and all the SQL lives in this one class. If the database changes or the tables are reorganized, only the DAO changes, while the interface code stays the same; this is encapsulation at the database level. The connection is passed to the DAO through its constructor, and the DAO neither opens nor closes it.</p>
 
-<p>All four methods in the table were written and run. On a table holding Ada, Bora, Cem, and Deniz, they give these results:</p>
+<p>Here is the whole class. The file starts by importing <code>java.sql.*</code> and <code>java.util.*</code>. The query in <code>inDept</code> is traced step by step in 11.8.3:</p>
+
+<pre class="nt-code"><code><span class="kw">class</span> StudentDao {
+  <span class="kw">private</span> <span class="kw">final</span> Connection conn;
+
+  StudentDao(Connection conn) { <span class="kw">this</span>.conn = conn; }
+
+  <span class="kw">int</span> add(String name, <span class="kw">int</span> dept) <span class="kw">throws</span> SQLException {
+    String sql = "INSERT INTO students(name, dept_id) VALUES(?, ?)";
+    <span class="kw">try</span> (PreparedStatement ps = conn.prepareStatement(sql,
+            Statement.RETURN_GENERATED_KEYS)) {
+      ps.setString(1, name);
+      ps.setInt(2, dept);
+      ps.executeUpdate();
+      <span class="kw">try</span> (ResultSet k = ps.getGeneratedKeys()) {
+        k.next();
+        <span class="kw">return</span> k.getInt(1);
+      }
+    }
+  }
+
+  Student find(<span class="kw">int</span> id) <span class="kw">throws</span> SQLException {
+    String sql = "SELECT id, name FROM students WHERE id = ?";
+    <span class="kw">try</span> (PreparedStatement ps = conn.prepareStatement(sql)) {
+      ps.setInt(1, id);
+      <span class="kw">try</span> (ResultSet rs = ps.executeQuery()) {
+        <span class="kw">if</span> (!rs.next()) <span class="kw">return</span> <span class="kw">null</span>;
+        <span class="kw">return</span> <span class="kw">new</span> Student(rs.getInt("id"), rs.getString("name"));
+      }
+    }
+  }
+
+  List&lt;Student&gt; inDept(<span class="kw">int</span> dept) <span class="kw">throws</span> SQLException {
+    List&lt;Student&gt; list = <span class="kw">new</span> ArrayList&lt;&gt;();
+    String sql = "SELECT id, name FROM students "
+        + "WHERE dept_id = ? ORDER BY id";
+    <span class="kw">try</span> (PreparedStatement ps = conn.prepareStatement(sql)) {
+      ps.setInt(1, dept);
+      <span class="kw">try</span> (ResultSet rs = ps.executeQuery()) {
+        <span class="kw">while</span> (rs.next()) {
+          list.add(<span class="kw">new</span> Student(rs.getInt("id"), rs.getString("name")));
+        }
+      }
+    }
+    <span class="kw">return</span> list;
+  }
+
+  <span class="kw">boolean</span> delete(<span class="kw">int</span> id) <span class="kw">throws</span> SQLException {
+    String sql = "DELETE FROM students WHERE id = ?";
+    <span class="kw">try</span> (PreparedStatement ps = conn.prepareStatement(sql)) {
+      ps.setInt(1, id);
+      <span class="kw">return</span> ps.executeUpdate() &gt; 0;
+    }
+  }
+}</code></pre>
+
+<p>On a table holding Ada, Bora, Cem, and Deniz, <code>main</code> calls the methods like this:</p>
+
+<pre class="nt-code"><code>StudentDao dao = <span class="kw">new</span> StudentDao(conn);
+System.out.println("add -&gt; " + dao.add("Ece", 1));
+System.out.println("find(2) -&gt; " + dao.find(2));
+System.out.println("find(9) -&gt; " + dao.find(9));
+System.out.println("inDept(1) -&gt; " + dao.inDept(1));
+System.out.println("delete(3) -&gt; " + dao.delete(3));
+System.out.println("delete(3) -&gt; " + dao.delete(3));
+System.out.println("inDept(1) -&gt; " + dao.inDept(1));</code></pre>
 
 <pre class="nt-code nt-out"><code>add -&gt; 5
 find(2) -&gt; #2 Bora
@@ -1753,7 +1796,7 @@ inDept(1) -&gt; [#1 Ada, #5 Ece]</code></pre>
 
 <h3 id="s11-8-3"><span class="nt-num">11.8.3</span>Code trace: from row to object</h3>
 
-<p>The following method returns the students in a department as a list of objects; the last two lines call it from <code>main</code>:</p>
+<p>Here the DAO's <code>inDept</code> method is traced as a <code>static</code> method that takes the connection as a parameter. The last two lines call it from <code>main</code>:</p>
 
 <pre class="nt-code"><code><span class="kw">static</span> List&lt;Student&gt; inDept(Connection conn,
     <span class="kw">int</span> dept) <span class="kw">throws</span> SQLException {
@@ -1775,9 +1818,7 @@ inDept(1) -&gt; [#1 Ada, #5 Ece]</code></pre>
 List&lt;Student&gt; list = inDept(conn, 1);
 <span class="kw">for</span> (Student s : list) System.out.println(s);</code></pre>
 <pre class="nt-code nt-out"><code>#1 Ada
-#3 Cem
-dept 3: []
-dept 2: [#2 Bora]</code></pre>
+#3 Cem</code></pre>
 
 <div class="nt-tablewrap" id="tab-dao-iz">
 <table class="nt-table">
@@ -1802,7 +1843,7 @@ dept 2: [#2 Bora]</code></pre>
 
 <p><code>main</code> calls the method with <code>dept</code> = 1, with the connection already open in <code>main</code>. The method creates an empty list and prepares the query with <code>?</code>; then <code>?</code> = 1 is bound and the query runs, finding Ada and Cem in department 1. From the first row, <code>id</code> = 1 and <code>name</code> = Ada are read, and <code>new Student(1, "Ada")</code> is added to the list. The second row produces the second object, <code>#3 Cem</code> (<a href="#sekil-dao-iz">Figure 11.26</a>). When <code>next()</code> returns <code>false</code>, the two nested <code>try</code> blocks end, closing first <code>rs</code> and then <code>ps</code>; the connection is left for <code>main</code>, which opened it, to close. The method returns the two-element list, and its frame is removed from the stack. <code>main</code> prints each object with <code>toString()</code>, without knowing anything about SQL.</p>
 
-<p>The last two lines of the output show the same method for other departments. Department 3 (ME) has no students, so the method returns an empty list rather than <code>null</code>, and <code>[]</code> is printed. An empty list is safer than <code>null</code>: if the calling code walks it with a <code>for</code> loop, the loop simply does not run, and there is no risk of a <code>NullPointerException</code>. The method costs the query plus the creation of <span class="m">k</span> objects, where <span class="m">k</span> is the number of students in the department, and the list takes memory for <span class="m">k</span> objects. For very large results, it may be better to process the rows one at a time instead of loading them all into a list.</p>
+<p>If the same method is called for department 3 (ME), which has no students, it returns an empty list rather than <code>null</code>, and <code>[]</code> is printed. An empty list is safer than <code>null</code>: if the calling code walks it with a <code>for</code> loop, the loop simply does not run, and there is no risk of a <code>NullPointerException</code>. The method costs the query plus the creation of <span class="m">k</span> objects, where <span class="m">k</span> is the number of students in the department, and the list takes memory for <span class="m">k</span> objects. For very large results, it may be better to process the rows one at a time instead of loading them all into a list.</p>
 
 <h3 id="s11-8-4"><span class="nt-num">11.8.4</span>The same code, another database: MySQL</h3>
 
@@ -1949,7 +1990,6 @@ Ece: 800</code></pre>
 
 <pre class="nt-code nt-out"><code>300 TL transferred.
 Rolled back: 5000 TL
-  ([SQLITE_CONSTRAINT_CHECK] A CHECK constraint failed (CHECK constraint failed: balance &gt;= 0))
 Ali: 700
 Ece: 5800</code></pre>
 
@@ -1957,7 +1997,7 @@ Ece: 5800</code></pre>
 
 <div class="nt-box nt-box--hata">
     <span class="nt-box__title">Common mistake</span>
-  <p>Forgetting <code>rollback()</code> in the <code>catch</code> block. If a statement fails while auto-commit is off and <code>rollback()</code> is not called, the transaction's successful statements are left pending. Then the <code>setAutoCommit(true)</code> in <code>finally</code> runs, and by the JDBC rules, turning auto-commit on in the middle of a transaction <em>commits</em> it. In the test, the 5000 TL deposited to Ece became permanent this way, leaving Ali 1000 and Ece 5500: the error was caught, but the data was corrupted. Always call <code>rollback()</code> on the error path.</p>
+  <p>Forgetting <code>rollback()</code> in the <code>catch</code> block. If a statement fails while auto-commit is off and <code>rollback()</code> is not called, the transaction's successful statements are left pending. Then the <code>setAutoCommit(true)</code> in <code>finally</code> runs, and by the JDBC rules, turning auto-commit on in the middle of a transaction <em>commits</em> it. With only the <code>rollback()</code> line removed from the transfer program, the 5000 TL deposited to Ece became permanent this way, leaving Ali 700 and Ece 5800: the error was caught, but the data was corrupted. Always call <code>rollback()</code> on the error path.</p>
 </div>
 
 <h3 id="s11-9-4"><span class="nt-num">11.9.4</span>Batch processing</h3>
@@ -1986,10 +2026,9 @@ Ece: 5800</code></pre>
 } <span class="kw">finally</span> {
   conn.setAutoCommit(<span class="kw">true</span>);
 }</code></pre>
-<pre class="nt-code nt-out"><code>1000 statements, the first affected 1 row
-1000 rows, total 500500</code></pre>
+<pre class="nt-code nt-out"><code>1000 statements, the first affected 1 row</code></pre>
 
-<p>On each pass of the loop the placeholder is filled and <code>addBatch()</code> adds the filled statement to the queue, so when the loop ends the queue holds 1000 statements. <code>executeBatch()</code> sends them all and returns an array of 1000 elements, each equal to 1, because each insert affected one row. The second line of the output was added as a check: the table has 1000 rows, and the values sum to 1 + 2 + … + 1000 = 1000 · 1001 / 2 = 500,500.</p>
+<p>On each pass of the loop the placeholder is filled and <code>addBatch()</code> adds the filled statement to the queue, so when the loop ends the queue holds 1000 statements. <code>executeBatch()</code> sends them all and returns an array of 1000 elements, each equal to 1, because each insert affected one row. At the end the table has 1000 rows, and the values sum to 1 + 2 + … + 1000 = 1000 · 1001 / 2 = 500,500.</p>
 
 <p>The code owes its speed to two things, a single transaction and batched sending. With auto-commit on, every <code>INSERT</code> is a separate transaction, and at the end of each one, SQLite has the data written to disk to guarantee durability and waits for the write to finish. Three measurements were made with a <code>.db</code> file on disk (<a href="#tab-olcum">Table 11.24</a>).</p>
 
@@ -2015,6 +2054,8 @@ Ece: 5800</code></pre>
 <p>The 500th statement was rejected, the <code>catch</code> block called <code>rollback()</code>, and the table stayed empty: all or nothing. After the rollback, the exception is rethrown with <code>throw e;</code>, so the error is not silently swallowed and the caller learns that the operation failed. The <code>finally</code> block turns auto-commit back on after success and failure alike. The standard says a failure in a batch is reported with <code>BatchUpdateException</code>, a subclass of <code>SQLException</code>, but the SQLite driver threw its own <code>SQLiteException</code> here. Since both are <code>SQLException</code>s, <code>catch (SQLException e)</code> covers both cases.</p>
 
 <p>For very large loads, the queue is sent in pieces, for example by calling <code>executeBatch</code> after every 500 <code>addBatch</code> calls. That way a million statements never pile up in memory, and the transaction can still end with a single <code>commit</code>.</p>
+
+<p>To queue statements that differ from one another, use a plain <code>Statement</code>: <code>stmt.addBatch(sql)</code> adds the given SQL text to the queue.</p>
 
 <h2 class="nt-pb" id="s11-10"><span class="nt-num">11.10</span>Worked examples and exercises</h2>
 
@@ -2132,8 +2173,6 @@ index 0 -&gt; column 0 out of bounds [1,3]
 index 4 -&gt; column 4 out of bounds [1,3]
 UPDATE without WHERE -&gt; 3
 DELETE without WHERE -&gt; 3
-remaining 0
-table still exists -&gt; 1
 class: org.sqlite.SQLiteException, code: 1, SQLState: null</code></pre>
 
 <p>The last line examines the caught exception itself: its class is <code>org.sqlite.SQLiteException</code>, a subclass of <code>SQLException</code>, and <code>getErrorCode()</code> gives SQLite's error code (1, a general SQL error). With most of these mistakes the program compiles and runs, and the problem shows up only at run time, often silently. That is why, after writing JDBC code, you should always check the actual contents of the table with DB Browser for SQLite or a <code>SELECT</code>.</p>
@@ -2218,7 +2257,7 @@ class: org.sqlite.SQLiteException, code: 1, SQLState: null</code></pre>
   <li>
     <p>The supplies table has stapler 40, scissors 10, and tape 25. The statements <code>INSERT … ('pen', 5)</code>, <code>UPDATE supplies SET stock = stock + 10 WHERE stock &lt; 20</code>, and <code>DELETE FROM supplies WHERE stock &gt; 100</code> are added to a <code>Statement</code> in that order with <code>addBatch</code>, and then <code>executeBatch()</code> is called. What is the returned array?</p>
     <details><summary>Answer</summary>
-      <p><strong>[1, 2, 0]</strong>. The insert affects one row. The update finds two rows with stock below 20, scissors (10) and the newly inserted pen (5), which become 20 and 15. There is no row to delete. Note that the <code>addBatch(String)</code> form of <code>Statement</code> can queue different SQL texts.</p>
+      <p><strong>[1, 2, 0]</strong>. The insert affects one row. The update finds two rows with stock below 20, scissors (10) and the newly inserted pen (5), which become 20 and 15. There is no row to delete.</p>
     </details>
   </li>
   <li>

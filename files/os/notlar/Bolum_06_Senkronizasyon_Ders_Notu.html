@@ -286,7 +286,7 @@ html[data-theme="dark"] .ds-notes { --ds-warn: #e9b35a; --ds-violet: #a78bfa; }
   <li><code>reg = reg + 1</code>: yazmacı artır,</li>
   <li><code>count = reg</code>: yazmacı belleğe geri yaz.</li>
 </ol>
-<p><code>count--</code> da aynı üç adımdan oluşur; yalnız ortadaki işlem çıkarmadır. Her iş parçacığının kendi yazmaç kümesi vardır. Bir iş parçacığı kesildiğinde yazmaçları PCB'sine kaydedilir; yazmaçtaki ara değer belleğe yansımaz.</p>
+<p><code>count--</code> da aynı üç adımdan oluşur; yalnız ortadaki işlem çıkarmadır. Her iş parçacığının kendi yazmaç kümesi vardır. Bir iş parçacığı kesildiğinde yazmaçları iş parçacığı kontrol bloğuna (TCB) kaydedilir; yazmaçtaki ara değer belleğe yansımaz.</p>
 
 <div class="nt-box nt-box--ornek" id="ornek-count">
   <span class="nt-box__title">Örnek 6.1</span>
@@ -474,21 +474,21 @@ sayac = 135129</code></pre>
 
 <span class="cm">/* her süreç:  gir(); kritik_bolge(); cik(); */</span></code></pre>
 
-<p>Kodun hatası, “test et” ile “ata” adımlarının ayrı olmasıdır. Satır 3'teki sınama ile satır 5'teki atama arasında süreç kesilebilir. Şu ara yerleştirme karşılıklı dışlamayı bozar:</p>
+<p>Kodun hatası, “test et” ile “ata” adımlarının ayrı olmasıdır. <code>lock != 0</code> sınaması ile <code>lock = 1</code> ataması arasında süreç kesilebilir. Şu ara yerleştirme karşılıklı dışlamayı bozar:</p>
 
 <ol class="nt-steps">
   <li><strong>Başlangıç.</strong> <code>lock = 0</code>; bölge boştur.</li>
   <li><strong>P0 sınar.</strong> P0 <code>lock</code>'u okur: 0. Döngüden çıkar.</li>
-  <li><strong>P0 kesilir.</strong> P0, satır 5'teki <code>lock = 1</code> atamasını yapmadan önce kesilir. P1 çalışır ve o da 0 okur.</li>
+  <li><strong>P0 kesilir.</strong> P0, <code>lock = 1</code> atamasını yapmadan önce kesilir. P1 çalışır ve o da 0 okur.</li>
   <li><strong>P1 girer.</strong> P1 kilidi 1 yapar ve kritik bölgeye girer.</li>
   <li><strong>P0 girer.</strong> P0 kaldığı yerden devam eder. Sınamayı zaten yaptığı için değeri yeniden okumaz; o da 1 yazar ve girer.</li>
 </ol>
 
 <figure class="nt-fig" id="sekil-kilit" style="--w:720px">
   <div class="nt-fig__box">
-  <div class="nt-fig__row"><svg class="ds-svg" viewBox="0 0 330 88" role="img" aria-label="İş parçacıklarının o anki durumu."><text class="txt" x="6" y="27" text-anchor="start" style="font-size:14px;fill:var(--ds-bad)">P0</text><rect class="box" x="64" y="6" width="262" height="30" rx="6" style="stroke:var(--ds-bad);stroke-width:2"/><text class="lbl" x="195" y="25.68" text-anchor="middle" style="font-size:13px;">kesildi (satır 5’ten önce)</text><text class="txt" x="6" y="67" text-anchor="start" style="font-size:14px;fill:var(--ds-warn)">P1</text><rect class="box" x="64" y="46" width="262" height="30" rx="6" style="stroke:var(--ds-warn);stroke-width:2"/><text class="lbl" x="195" y="65.68" text-anchor="middle" style="font-size:13px;">lock != 0 ? → hayır</text></svg> <svg class="ds-svg" viewBox="0 0 330 124" role="img" aria-label="İş parçacıklarının o anki durumu."><text class="txt" x="6" y="27" text-anchor="start" style="font-size:14px;fill:var(--ds-bad)">P0</text><rect class="box" x="64" y="6" width="262" height="30" rx="6" style="stroke:var(--ds-bad);stroke-width:2"/><text class="lbl" x="195" y="25.68" text-anchor="middle" style="font-size:13px;">kritik bölgede</text><text class="txt" x="6" y="67" text-anchor="start" style="font-size:14px;fill:var(--ds-bad)">P1</text><rect class="box" x="64" y="46" width="262" height="30" rx="6" style="stroke:var(--ds-bad);stroke-width:2"/><text class="lbl" x="195" y="65.68" text-anchor="middle" style="font-size:13px;">kritik bölgede</text><rect class="bad" x="4" y="88" width="322" height="30" rx="6"/><text class="lbl" x="165" y="108" text-anchor="middle" style="font-size:13px;fill:var(--ds-text)">iki süreç birden kritik bölgede!</text></svg></div>
+  <div class="nt-fig__row"><svg class="ds-svg" viewBox="0 0 330 88" role="img" aria-label="İş parçacıklarının o anki durumu."><text class="txt" x="6" y="27" text-anchor="start" style="font-size:14px;fill:var(--ds-bad)">P0</text><rect class="box" x="64" y="6" width="262" height="30" rx="6" style="stroke:var(--ds-bad);stroke-width:2"/><text class="lbl" x="195" y="25.68" text-anchor="middle" style="font-size:13px;">kesildi (lock = 1’den önce)</text><text class="txt" x="6" y="67" text-anchor="start" style="font-size:14px;fill:var(--ds-warn)">P1</text><rect class="box" x="64" y="46" width="262" height="30" rx="6" style="stroke:var(--ds-warn);stroke-width:2"/><text class="lbl" x="195" y="65.68" text-anchor="middle" style="font-size:13px;">lock != 0 ? → hayır</text></svg> <svg class="ds-svg" viewBox="0 0 330 124" role="img" aria-label="İş parçacıklarının o anki durumu."><text class="txt" x="6" y="27" text-anchor="start" style="font-size:14px;fill:var(--ds-bad)">P0</text><rect class="box" x="64" y="6" width="262" height="30" rx="6" style="stroke:var(--ds-bad);stroke-width:2"/><text class="lbl" x="195" y="25.68" text-anchor="middle" style="font-size:13px;">kritik bölgede</text><text class="txt" x="6" y="67" text-anchor="start" style="font-size:14px;fill:var(--ds-bad)">P1</text><rect class="box" x="64" y="46" width="262" height="30" rx="6" style="stroke:var(--ds-bad);stroke-width:2"/><text class="lbl" x="195" y="65.68" text-anchor="middle" style="font-size:13px;">kritik bölgede</text><rect class="bad" x="4" y="88" width="322" height="30" rx="6"/><text class="lbl" x="165" y="108" text-anchor="middle" style="font-size:13px;fill:var(--ds-text)">iki süreç birden kritik bölgede!</text></svg></div>
   </div>
-  <figcaption><b>Şekil 6.7:</b> Kilit değişkeninin başarısızlığı. (a) P0 sınamayı geçmiş ama satır 5'ten önce kesilmiştir; P1 de <code>lock</code>'u 0 okur. (b) İki süreç birden kritik bölgededir.</figcaption>
+  <figcaption><b>Şekil 6.7:</b> Kilit değişkeninin başarısızlığı. (a) P0 sınamayı geçmiş ama <code>lock = 1</code> atamasından önce kesilmiştir; P1 de <code>lock</code>'u 0 okur. (b) İki süreç birden kritik bölgededir.</figcaption>
 </figure>
 
 <p>Durum uzayının tamamı bir programla gezildiğinde aynı sonuç çıkar: iki sürecin aynı anda kritik bölgede olduğu bir durum erişilebilirdir. Sorun özünde döngüseldir. Kilidin kendisi paylaşılan bir değişkendir ve onu güvenle sınayıp değiştirmek için yine bir kilide ihtiyaç duyulur. Bu yüzden sıradan okuma ve yazmayla kurulan bir kilit değişkeni tek başına yetmez. Çözüm, sınama ve atamayı tek bir bölünmez komutta birleştirmektir; bu komutu donanım sağlar. Yalnız okuma ve yazmayla daha ileri gidilebildiğini ise katı sıra ve Peterson algoritması gösterir.</p>
@@ -677,7 +677,7 @@ r1 = y;         r2 = x;
     <li><strong>Ara yerleştirme sayısı.</strong> Her iş parçacığının iki komutu vardır. Kendi sıraları korunarak C(4, 2) = 6 ara yerleştirme oluşur.</li>
     <li><strong>Sıralı tutarlılık.</strong> Altı sıranın hepsi denenir. Her iş parçacığında yazma okumadan önce geldiği için, ilk okuma yapıldığında en az bir yazma bitmiştir. Sonuçlar (0, 1), (1, 0) ve (1, 1)'dir; (0, 0) hiçbir sırada çıkmaz.</li>
     <li><strong>Yazma tamponlu işlemci.</strong> T1'in <code>x = 1</code> yazması tamponda beklerken T1 <code>y</code>'yi bellekten 0 okuyabilir. T2 için de aynısı geçerlidir. Bu yüzden x86, ARM ve RISC-V üzerinde <code>r1 = r2 = 0</code> da gözlenebilir.</li>
-    <li><strong>Tam bariyerle.</strong> Her iş parçacığında yazma ile okuma arasına tam bellek bariyeri konursa (0, 0) yeniden imkânsız olur. Yazma tamponlu modelde bütün yürütmeler gezildiğinde yalnız SC'deki üç sonuç kalır.</li>
+    <li><strong>Tam bariyerle.</strong> Her iş parçacığında yazma ile okuma arasına tam bellek bariyeri konursa (0, 0) yeniden imkânsız olur. Yazma tamponlu modelde bütün yürütmeler gezildiğinde yalnız sıralı tutarlılıktaki üç sonuç kalır.</li>
   </ol>
 </div>
 
@@ -812,9 +812,10 @@ sayac = 200000</code></pre>
   <figcaption><b>Şekil 6.12:</b> Senkronizasyon bariyeri. (a) A, B ve D fazlarını bitirip bariyerde bloke olmuştur; en yavaş süreç C beklenir. (b) Son süreç gelince bariyer açılır ve hepsi sonraki faza geçer.</figcaption>
 </figure>
 
-<p>POSIX'te bu iş için <code>pthread_barrier_wait</code>, Java'da <code>CyclicBarrier</code> vardır. Aşağıdaki Java parçasında üç iş parçacığı iki faz hesaplar. Bariyere verilen ikinci argüman bir eylemdir; son iş parçacığı geldiğinde, bariyer açılmadan önce bir kez çalışır.</p>
+<p>POSIX'te bu iş için <code>pthread_barrier_wait</code>, Java'da <code>CyclicBarrier</code> vardır. Aşağıdaki Java parçasında üç iş parçacığı iki faz hesaplar. Bariyere verilen ikinci argüman bir eylemdir; son iş parçacığı geldiğinde, bariyer açılmadan önce bir kez çalışır. <code>var</code>, değişkenin türünü derleyiciye bırakır. Java'da bir lambda ifadesi dışarıdaki yerel bir <code>int</code>'i değiştiremez; bu yüzden faz numarası tek elemanlı bir dizide tutulur.</p>
 
-<pre class="nt-code"><code><span class="kw">var</span> b = <span class="kw">new</span> CyclicBarrier(3,
+<pre class="nt-code"><code><span class="kw">int</span>[] faz = {0};
+<span class="kw">var</span> b = <span class="kw">new</span> CyclicBarrier(3,
   () -&gt; System.out.println(
           <span class="st">"faz "</span> + faz[0]++ + <span class="st">" tamam"</span>));
 <span class="cm">/* 3 iş parçacığı, her biri:</span>
@@ -892,6 +893,8 @@ lock = <span class="kw">false</span>;</code></pre>
   </tbody>
 </table>
 </div>
+
+<p>x86 satırındaki <code>LOCK</code> ayrı bir komut değildir; önüne yazıldığı komutu atomik yapan bir önektir. <code>XADD</code> bir değer ekleyip eskisini döndürür, <code>BTS</code> tek bir biti sınayıp 1 yapar. <code>XCHG</code> Kesim 6.5.3'te, <code>CMPXCHG</code> ve <code>CAS</code> Kesim 6.5.4'te anlatılır.</p>
 
 <p>ARM ve RISC-V'deki LL/SC çifti farklı bir yoldan aynı sonuca varır. <code>LDXR</code> (<span lang="en">load-linked</span>) değeri okur ve adresi izlemeye alır. <code>STXR</code> (<span lang="en">store-conditional</span>) ancak araya başka bir yazma girmemişse yazar; girmişse başarısız olur ve kod yeniden dener.</p>
 
@@ -1055,7 +1058,7 @@ leave_region:
   <figcaption><b>Şekil 6.14:</b> Döngüsel tarama. (a) P1 çıkarken <code>j = 2, 3, …</code> sırasıyla tarar; ilk bekleyen P3'tür. (b) P1 kilidi bırakmaz, <code>waiting[3] = false</code> yapar; P3 girer ve <code>lock</code> hâlâ 1'dir. Beş süreçte en fazla <em>n</em> − 1 = 4 sıra beklenir.</figcaption>
 </figure>
 
-<p>Halka taraması sınırlı beklemeyi garanti eder. Bekleyen bir süreç, kendisinden önce taranacak en fazla <em>n</em> − 1 süreç kadar giriş bekler. <a href="#tab-bwcas">Tablo 6.8</a> dört süreçlik bir senaryoyu izler. Bu kodda satır numaraları şöyledir: 2 bayrak kaldırma, 3–4 bekleme döngüsü, 5 bayrak indirme, 7–9 tarama, 10–13 bırakma ya da devretme.</p>
+<p>Halka taraması sınırlı beklemeyi garanti eder. Bekleyen bir süreç, kendisinden önce taranacak en fazla <em>n</em> − 1 süreç kadar giriş bekler. <a href="#tab-bwcas">Tablo 6.8</a> dört süreçlik bir senaryoyu izler. Kod, kolay izlenmesi için döngüsüz olarak yeniden verilmiştir: önce bayrak kaldırılır ve beklenir, kritik bölgeden sonra tarama yapılır ve kilit bırakılır ya da devredilir.</p>
 
 <pre class="nt-code"><code><span class="cm">/* P_i; n = 4 süreç */</span>
 waiting[i] = <span class="kw">true</span>; key = 1;
@@ -1206,7 +1209,7 @@ mutex_unlock:
 
 <p>Kullanıcı düzeyi iş parçacıklarında zamanlayıcı kesmesiyle iş parçacığı değiştirilmez. Meşgul bekleyen bir iş parçacığı işlemciyi hiç bırakmaz ve kilidi tutan iş parçacığı hiç çalışamaz. <code>thread_yield</code> işlemciyi aynı süreçteki öteki iş parçacıklarına verir; kilidin sahibi çalışıp kilidi bırakabilir (Tanenbaum Şekil 2-29).</p>
 
-<p>Linux'taki çözüm <strong>futex</strong>'tir (<span lang="en">fast userspace mutex</span>). Kilit, kullanıcı alanında bir tam sayı sözcüğüdür. Çekişme yoksa kilit yalnız bir atomik komutla alınıp bırakılır; çekirdeğe hiç girilmez. Çekirdek ancak bir iş parçacığının gerçekten uyuması gerektiğinde devreye girer. glibc'nin <code>pthread_mutex</code>'i, Java kilitleri ve Go'nun eş zamanlılık araçları bu mekanizmanın üstüne kuruludur. Ulrich Drepper'ın “Futexes Are Tricky” makalesindeki yaygın tasarımda sözcüğün üç değeri vardır: 0 boş, 1 kilitli ve bekleyen yok, 2 kilitli ve bekleyen olabilir.</p>
+<p>Linux'taki çözüm <strong>futex</strong>'tir (<span lang="en">fast userspace mutex</span>). Kilit, kullanıcı alanında bir tam sayı sözcüğüdür. Çekişme (<span lang="en">contention</span>), yani aynı kilidi aynı anda isteyen başka bir iş parçacığı yoksa kilit yalnız bir atomik komutla alınıp bırakılır; çekirdeğe hiç girilmez. Çekirdek ancak bir iş parçacığının gerçekten uyuması gerektiğinde devreye girer. glibc'nin <code>pthread_mutex</code>'i, Java kilitleri ve Go'nun eş zamanlılık araçları bu mekanizmanın üstüne kuruludur. Ulrich Drepper'ın “Futexes Are Tricky” makalesindeki yaygın tasarımda sözcüğün üç değeri vardır: 0 boş, 1 kilitli ve bekleyen yok, 2 kilitli ve bekleyen olabilir.</p>
 
 <ol class="nt-steps">
   <li><strong>Çekişme yok.</strong> T1 sözcüğü tek bir CAS ile 0'dan 1'e çevirir. Sistem çağrısı yapılmaz.</li>
@@ -1618,7 +1621,7 @@ mutex_unlock:
   <figcaption><b>Şekil 6.23:</b> Ters sıralı <code>down</code>'ın yarattığı döngüsel bekleme. Üretici mutex'i tutup <code>empty</code>'yi, tüketici <code>full</code>'ü geçmiş olarak mutex'i bekler.</figcaption>
 </figure>
 
-<p>Programla yapılan durum uzayı taramasında da kilitlenen bir durum bulunur: <code>mutex = 0</code>, <code>empty = 0</code> ve tamponda iki öğe. Kural şudur: önce sayma semaforu, sonra mutex beklenir; mutex tutulurken uyunmaz. <code>up</code>'ların sırası ise önemsizdir, çünkü <code>up</code> hiçbir zaman bloke olmaz.</p>
+<p>Programla yapılan durum uzayı taramasında da, N = 2 için, kilitlenen bir durum bulunur: <code>mutex = 0</code>, <code>empty = 0</code> ve tamponda iki öğe. Kural şudur: önce sayma semaforu, sonra mutex beklenir; mutex tutulurken uyunmaz. <code>up</code>'ların sırası ise önemsizdir, çünkü <code>up</code> hiçbir zaman bloke olmaz.</p>
 
 <h3 id="s6-8-5"><span class="nt-num">6.8.5</span>Okur-yazar problemi</h3>
 
@@ -1985,7 +1988,7 @@ T: <span class="kw">while</span> (count == 0) wait(&amp;dolu, &amp;m);
 
 <div class="nt-box nt-box--ornek" id="ornek-monitor">
   <span class="nt-box__title">Örnek 6.8</span>
-  <p>N = 2 ve tampon boştur. T önce <code>remove</code> çağırır; Ü sonra sırayla a, b, c, d öğelerini koyar; T arada iki kez <code>remove</code> çağırır.</p>
+  <p>N = 2 ve tampon boştur. T önce <code>remove</code> çağırır; Ü sonra sırayla a, b, c, d öğelerini <code>insert</code> ile koymaya çalışır; Ü d için beklerken T bir kez daha <code>remove</code> çağırır.</p>
   <div class="nt-tablewrap" id="tab-monitor">
   <table class="nt-table nt-table--wide">
     <caption>Tablo 6.18: Monitörle üretici–tüketici izlemesi (N = 2, Brinch Hansen anlamı).</caption>
@@ -2027,7 +2030,7 @@ T: <span class="kw">while</span> (count == 0) wait(&amp;dolu, &amp;m);
 </table>
 </div>
 
-<p>Kural: <code>pthread_cond_wait</code> her zaman mutex tutulurken ve bir <code>while</code> döngüsü içinde çağrılır. Mutex'in atomik olarak bırakılıp uyunması, kayıp uyandırma penceresini kapatır. Statik başlatma için <code>PTHREAD_MUTEX_INITIALIZER</code> ve <code>PTHREAD_COND_INITIALIZER</code> vardır. Mutex türleri <code>NORMAL</code>, <code>ERRORCHECK</code> ve <code>RECURSIVE</code>'dir; öncelik kalıtımı <code>PTHREAD_PRIO_INHERIT</code> özniteliğiyle açılır. Ek arayüzler arasında <code>pthread_rwlock_*</code>, <code>pthread_spin_*</code>, <code>pthread_barrier_*</code> ve C11'in <code>mtx_t</code>/<code>cnd_t</code> türleri bulunur.</p>
+<p>Kural: <code>pthread_cond_wait</code> her zaman mutex tutulurken ve bir <code>while</code> döngüsü içinde çağrılır. Mutex'in atomik olarak bırakılıp uyunması, kayıp uyandırma penceresini kapatır. Statik başlatma için <code>PTHREAD_MUTEX_INITIALIZER</code> ve <code>PTHREAD_COND_INITIALIZER</code> vardır. Mutex'in üç türü vardır. <code>NORMAL</code> tür denetim yapmaz: sahibi aynı mutex'i ikinci kez kilitlerse sonsuza dek kendini bekler. <code>ERRORCHECK</code> bu durumda hata kodu döndürür. <code>RECURSIVE</code> ise sahibin yeniden kilitlemesine izin verir ve kaç kez kilitlediğini sayar. Kesim 6.11.1'de anlatılan öncelik kalıtımı <code>PTHREAD_PRIO_INHERIT</code> özniteliğiyle açılır. Ek arayüzler arasında <code>pthread_rwlock_*</code>, <code>pthread_spin_*</code>, <code>pthread_barrier_*</code> ve C11'in <code>mtx_t</code>/<code>cnd_t</code> türleri bulunur.</p>
 
 <p>Tanenbaum ve Bos'un Pthreads ile yazdığı üretici–tüketici programında tampon tek bir tam sayıdır (0 boş demektir). Üretici 1 ve 2 değerlerini koyar, tüketici onları yazdırır:</p>
 
@@ -2067,7 +2070,8 @@ pthread_cond_t condc = PTHREAD_COND_INITIALIZER,
 
 <h3 id="s6-10-2"><span class="nt-num">6.10.2</span>POSIX semaforları</h3>
 
-<pre class="nt-code"><code><span class="kw">#include</span> &lt;<span class="kw">semaphore</span>.h&gt;
+<pre class="nt-code"><code><span class="kw">#include</span> &lt;semaphore.h&gt;
+<span class="kw">#include</span> &lt;fcntl.h&gt;        <span class="cm">/* O_CREAT */</span>
 
 <span class="cm">/* adsız: aynı sürecin iş parçacıkları */</span>
 sem_t bos, dolu;
@@ -2082,9 +2086,9 @@ sem_wait(s);  <span class="cm">/* KB */</span>  sem_post(s);
 sem_close(s);
 sem_unlink(<span class="st">"/os06"</span>);</code></pre>
 
-<p>POSIX iki tür semafor sunar. <strong>Adsız</strong> semafor <code>sem_init</code> ile bir değişken olarak oluşturulur. İkinci argüman 0 ise semafor aynı sürecin iş parçacıkları arasında kullanılır. 1 ise süreçler arasında paylaşılır; o zaman semafor paylaşımlı bellekte durmalıdır. <strong>Adlandırılmış</strong> semafor <code>sem_open</code> ile bir adla açılır ve ilgisiz süreçler aynı adı kullanarak ona erişir. <code>sem_wait</code> P, <code>sem_post</code> V işlemidir. <code>sem_post</code> bir sinyal işleyicisinden de güvenle çağrılabilir. <code>sem_trywait</code> beklemeden, <code>sem_timedwait</code> süre sınırıyla dener; <code>sem_getvalue</code> anlık değeri yalnız bilgi amacıyla verir.</p>
+<p>POSIX iki tür semafor sunar. <strong>Adsız</strong> semafor <code>sem_init</code> ile bir değişken olarak oluşturulur. İkinci argüman 0 ise semafor aynı sürecin iş parçacıkları arasında kullanılır. 1 ise süreçler arasında paylaşılır; o zaman semafor paylaşımlı bellekte durmalıdır. <strong>Adlandırılmış</strong> semafor <code>sem_open</code> ile bir adla açılır ve ilgisiz süreçler aynı adı kullanarak ona erişir. <code>O_CREAT</code> semafor yoksa oluşturulmasını ister, <code>0644</code> erişim izinlerini, son argüman olan 1 ise başlangıç değerini verir. <code>sem_wait</code> P, <code>sem_post</code> V işlemidir. <code>sem_post</code> bir sinyal işleyicisinden de güvenle çağrılabilir. <code>sem_trywait</code> beklemeden, <code>sem_timedwait</code> süre sınırıyla dener; <code>sem_getvalue</code> anlık değeri yalnız bilgi amacıyla verir.</p>
 
-<p>macOS adsız semaforları desteklemez; orada <code>sem_init</code> kullanımdan kaldırılmıştır. Adlandırılmış semafor ya da <code>dispatch_semaphore</code> kullanılır. Java'nın karşılığı <code>java.util.concurrent.Semaphore</code>'dur: <code>acquire()</code>, <code>release()</code> ve isteğe bağlı adil mod.</p>
+<p>macOS adsız semaforları desteklemez; orada <code>sem_init</code> kullanımdan kaldırılmıştır. Adlandırılmış semafor ya da <code>dispatch_semaphore</code> kullanılır. Java'nın karşılığı <code>java.util.concurrent.Semaphore</code>'dur: <code>acquire()</code>, <code>release()</code> ve isteğe bağlı adil mod. Adil modda en uzun süredir bekleyen iş parçacığı önce geçer.</p>
 
 <h3 id="s6-10-3"><span class="nt-num">6.10.3</span>Java: synchronized, wait ve notify</h3>
 
@@ -2280,7 +2284,7 @@ alındı 40</code></pre>
 <div class="nt-box nt-box--tanim" id="tanim-canlilik">
   <span class="nt-box__title">Tanım 6.14</span>
   <ul>
-    <li><strong>Kilitlenme</strong> (<span lang="en">deadlock</span>): bir süreç kümesinin her üyesi, kümedeki başka bir üyenin tuttuğu kaynağı bekler. Süreçler bloke olur ve işlemci boşta kalabilir. Dört gerekli koşul aynı anda sağlanınca oluşur.</li>
+    <li><strong>Kilitlenme</strong> (<span lang="en">deadlock</span>): bir süreç kümesinin her üyesi, kümedeki başka bir üyenin tuttuğu kaynağı bekler. Süreçler bloke olur ve işlemci boşta kalabilir. Bölüm 7'de anlatılan dört gerekli koşul aynı anda sağlanınca oluşur.</li>
     <li><strong>Canlı kilit</strong> (<span lang="en">livelock</span>): süreçler bloke değildir; birbirine tepki verip durmadan aynı adımları tekrarlar ama hiçbiri ilerlemez.</li>
     <li><strong>Açlık</strong> (<span lang="en">starvation</span>): sistem bütün olarak ilerler ama bir süreç sürekli başkalarına yol verir ve hiç sıra almaz.</li>
   </ul>
@@ -2318,6 +2322,8 @@ alındı 40</code></pre>
   } <span class="kw">while</span> (!atomic_compare_exchange_weak(
                &amp;top, &amp;eski, n));
 }  <span class="cm">/* başarısızsa eski = güncel top */</span></code></pre>
+
+<p>Kodda <code>top</code>, <code>_Atomic(node_t *)</code> türünde ortak bir değişkendir. C11'in <code>compare_exchange</code> fonksiyonu eski değeri değil başarılı olup olmadığını (<code>true</code> ya da <code>false</code>) döndürür. <code>weak</code> sürümü, değer beklenene eşit olduğu hâlde ara sıra başarısız olabilir; döngü zaten yeniden denediği için bu bir sorun değildir.</p>
 
 <div class="nt-box nt-box--ornek" id="ornek-treiber">
   <span class="nt-box__title">Örnek 6.10</span>
@@ -2364,7 +2370,7 @@ alındı 40</code></pre>
   <tbody>
     <tr><td>Peterson, katı sıra</td><td>Yalnız okuma/yazmayla dışlama (SC varsayımıyla)</td><td>Kavramsal; gerçek kodda kullanılmaz</td></tr>
     <tr><td>Bellek bariyeri</td><td>Okuma/yazma sırası ve görünürlük</td><td>Kilit ve atomik gerçeklemelerinin içinde</td></tr>
-    <tr><td>TAS, XCHG, CAS</td><td>Atomik okuma-değiştirme-yazma</td><td>Kilitlerin ve kilitsiz yapıların temeli</td></tr>
+    <tr><td><code>test_and_set</code>, XCHG, CAS</td><td>Atomik okuma-değiştirme-yazma</td><td>Kilitlerin ve kilitsiz yapıların temeli</td></tr>
     <tr><td>Atomik değişken</td><td>Tek değişkenin bölünmez güncellemesi</td><td>Sayaç, bayrak, referans sayımı</td></tr>
     <tr><td>Spinlock</td><td>Dışlama, uyumadan</td><td>Çok çekirdek, çok kısa kritik bölge, çekirdek içi</td></tr>
     <tr><td>Mutex</td><td>Dışlama, bekleyen uyur</td><td>Genel amaçlı kritik bölgeler</td></tr>
@@ -2426,6 +2432,24 @@ alındı 40</code></pre>
     </details>
   </li>
   <li>
+    <p>Bir programda birçok iş parçacığı <code>indir()</code> çağırıyor. Aynı anda en fazla üç indirme sürsün ve her biten indirme, paylaşılan <code>int biten</code> sayacını bir artırsın. İş parçacıklarının çalıştıracağı <code>void is(void)</code> fonksiyonunu semaforlarla yazın ve başlangıç değerlerini verin.</p>
+    <details><summary>Cevap</summary>
+      <pre class="nt-code"><code>semaphore yer = 3;    <span class="cm">/* boş indirme yeri */</span>
+semaphore mutex = 1;  <span class="cm">/* biten'i korur    */</span>
+<span class="kw">int</span> biten = 0;
+
+<span class="kw">void</span> is(<span class="kw">void</span>) {
+  down(&amp;yer);
+  indir();
+  up(&amp;yer);
+  down(&amp;mutex);
+  biten++;
+  up(&amp;mutex);
+}</code></pre>
+      <p><code>yer</code> bir sayma semaforudur: dördüncü iş parçacığı biri çıkana kadar uyur. <code>yer</code> sayacı korumaz, çünkü üç iş parçacığını birden geçirir; <code>biten++</code> bu yüzden 1 ile başlayan ayrı bir semaforla korunur.</p>
+    </details>
+  </li>
+  <li>
     <p>Semaforlu sınırlı tampon çözümünde N = 3'tür ve tüketici hiç çalışmıyor. Üretici beş öğe koymaya çalışırsa kaç öğe konur, <code>empty</code> ve <code>full</code> kaç olur, üretici hangi öğede uyur?</p>
     <details><summary>Cevap</summary>
       <p>Üç öğe konur. Her öğe konduğunda <code>empty</code> bir azalır, <code>full</code> bir artar: sonunda <code>empty = 0</code>, <code>full = 3</code>'tür. Dördüncü öğe için <code>down(&amp;empty)</code> değeri 0 bulur ve üretici uyur. Tampon taşmaz.</p>
@@ -2453,6 +2477,24 @@ alındı 40</code></pre>
     <p>İki çekirdekli makinede eşik <code>S = 5</code> olan yaklaşık sayaç kullanılıyor. Çekirdek 0 on iki, çekirdek 1 yedi kez <code>ekle()</code> çağırıyor. Sonunda <code>oku()</code> kaçı verir? Gerçek değer kaçtır? En kötü durumda fark en fazla kaç olabilir?</p>
     <details><summary>Cevap</summary>
       <p>Çekirdek 0 iki kez 5 aktarır ve yerelde 2 kalır; çekirdek 1 bir kez 5 aktarır ve yerelde 2 kalır. <code>oku()</code> = G = 15, gerçek değer 19'dur. En kötü durumda fark 2 × (5 − 1) = 8'dir.</p>
+    </details>
+  </li>
+  <li>
+    <p>Ana iş parçacığı, başlattığı n iş parçacığının hepsi işini bitirene kadar beklemek istiyor. Java'da <code>Mandal</code> adlı bir sınıf yazın: <code>new Mandal(n)</code> ile oluşturulsun, işini bitiren her iş parçacığı <code>bitti()</code>, ana iş parçacığı <code>bekle()</code> çağırsın. <code>synchronized</code>, <code>wait</code> ve <code>notifyAll</code> kullanın.</p>
+    <details><summary>Cevap</summary>
+      <pre class="nt-code"><code><span class="kw">class</span> Mandal {
+  <span class="kw">private</span> <span class="kw">int</span> kalan;
+  Mandal(<span class="kw">int</span> n) { kalan = n; }
+
+  <span class="kw">synchronized</span> <span class="kw">void</span> bitti() {
+    kalan--;
+    <span class="kw">if</span> (kalan == 0) notifyAll();
+  }
+  <span class="kw">synchronized</span> <span class="kw">void</span> bekle() <span class="kw">throws</span> InterruptedException {
+    <span class="kw">while</span> (kalan &gt; 0) wait();
+  }
+}</code></pre>
+      <p>Beklenen koşul <code>kalan</code> alanında tutulur. Bütün iş parçacıkları <code>bekle()</code>'den önce bitirse bile sorun olmaz: <code>kalan</code> 0'dır ve <code>bekle()</code> hiç uyumadan döner. Yalnız <code>wait()</code> ve <code>notifyAll()</code> ile, sayaç olmadan yazılsaydı bu durumda sinyal kaybolurdu. Kütüphanedeki <code>CountDownLatch</code> aynı işi yapar.</p>
     </details>
   </li>
   <li>

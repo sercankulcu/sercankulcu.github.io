@@ -210,7 +210,7 @@ html[data-theme="dark"] .ds-notes { --ds-warn: #e9b35a; }
   <figcaption><b>Figure 7.1:</b> Deadlock at an intersection. Four cars hold the four squares of the intersection, and each waits for the square held by the next. The queues behind them mean that none can back up, either.</figcaption>
 </figure>
 
-<p>Because they are blocked, deadlocked processes burn no CPU time. The real damage is that the resources they hold remain unusable forever; other processes that want those resources start waiting too, and the deadlock spreads. The problem is not specific to operating systems: database transactions, multithreaded applications, and distributed systems also deadlock. In these notes the word “process” includes threads; everything said here holds for both.</p>
+<p>Because they are blocked, deadlocked processes burn no CPU time. The real damage is that the resources they hold remain unusable forever; other processes that want those resources start waiting too, and the deadlock spreads. The problem is not specific to operating systems: database transactions (groups of operations that either all take effect or none do), multithreaded applications, and distributed systems also deadlock. In these notes the word “process” includes threads; everything said here holds for both.</p>
 
 <h3 id="s7-1-2"><span class="nt-num">7.1.2</span>Preemptable and nonpreemptable resources</h3>
 
@@ -333,7 +333,7 @@ html[data-theme="dark"] .ds-notes { --ds-warn: #e9b35a; }
   up(&amp;r1); up(&amp;r2);
 }</code></pre>
 
-<p>Suppose that on a single CPU the scheduler picks this sequence: A's first <code>down</code>, B's first <code>down</code>, A's second <code>down</code>, B's second <code>down</code>. <a href="#tab-ters">Table 7.3</a> shows the state of the semaphores and processes at each step, and <a href="#sekil-ters">Figure 7.3</a> shows the graph for the same steps. In the graph a circle stands for a process and a square for a resource. A solid arrow from a resource to a process means “this resource belongs to this process,” and a dashed arrow from a process to a resource means “this process is waiting for this resource.”</p>
+<p>Suppose that on a single CPU the scheduler picks this sequence: A's first <code>down</code>, B's first <code>down</code>, B's second <code>down</code>, A's second <code>down</code>. <a href="#tab-ters">Table 7.3</a> shows the state of the semaphores and processes at each step, and <a href="#sekil-ters">Figure 7.3</a> shows the graph for the same steps. In the graph a circle stands for a process and a square for a resource. A solid arrow from a resource to a process means “this resource belongs to this process,” and a dashed arrow from a process to a resource means “this process is waiting for this resource.”</p>
 
 <div class="nt-tablewrap" id="tab-ters">
 <table class="nt-table">
@@ -375,7 +375,7 @@ html[data-theme="dark"] .ds-notes { --ds-warn: #e9b35a; }
     <li><strong>Mutual exclusion</strong>: each resource is either assigned to exactly one process or free; it cannot be shared at the same time.</li>
     <li><strong>Hold and wait</strong>: a process holding at least one resource requests new resources held by others and waits for them.</li>
     <li><strong>No preemption</strong>: a resource that has been granted cannot be taken back by force; only the process holding it releases it, of its own accord.</li>
-    <li><strong>Circular wait</strong>: T<sub>0</sub> waits for a resource held by T<sub>1</sub>; T<sub>1</sub> for one held by T<sub>2</sub>; …; and T<sub><em>n</em></sub> for one held by T<sub>0</sub>.</li>
+    <li><strong>Circular wait</strong>: T<sub>0</sub> waits for a resource held by T<sub>1</sub>; T<sub>1</sub> for one held by T<sub>2</sub>; …; and T<sub><em>n</em></sub> for one held by T<sub>0</sub>. Here T<sub>0</sub>, …, T<sub><em>n</em></sub> are the deadlocked processes.</li>
   </ol>
 </div>
 
@@ -581,11 +581,11 @@ release S  release T  release R</code></pre>
 
 <p>The edges are derived as follows: P1 waits for R2, which is held by P2, so P1 → P2. The edges P2 → P3, P3 → P1, and P4 → P2 are found in the same way. A cycle appears in the wait-for graph if and only if there is a deadlock. The operating system maintains this graph and periodically runs a cycle-search algorithm on it. Silberschatz gives the cost of this scan as <em>O</em>(<em>n</em><sup>2</sup>) (<em>n</em>: number of processes).</p>
 
-<p>The wait-for graph works only when every type has a single instance, because for a multiple-instance type the “holder of R” is not a single process. Databases use this method widely: PostgreSQL and MySQL InnoDB maintain a wait-for graph for row locks and abort one of the transactions when they find a cycle.</p>
+<p>The wait-for graph works only when every type has a single instance, because for a multiple-instance type the “holder of R” is not a single process. Databases use this method widely: PostgreSQL and MySQL InnoDB look for cycles in the wait-for graph of row locks and abort one of the transactions when they find one.</p>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
-  <p>Assuming that processes not on the cycle can always proceed. In the wait-for graph P4 is not on the cycle, but P2, which it waits for, is. Since P2 will never finish, neither can P4. The deadlocked set consists only of the processes on the cycle; processes that lead into the cycle along a path are indirect victims.</p>
+  <p>Assuming that processes not on the cycle can always proceed. In the wait-for graph P4 is not on the cycle, but P2, which it waits for, is. Since P2 will never finish, neither can P4. The processes on the cycle create the deadlock; processes that lead into the cycle along a path are its indirect victims. The matrix-based detection algorithm (<a href="#s7-5-6">Section 7.5.6</a>) does not separate the two groups and reports both as deadlocked.</p>
 </div>
 
 <h2 class="nt-pb" id="s7-4"><span class="nt-num">7.4</span>Strategies for coping</h2>
@@ -601,7 +601,7 @@ release S  release T  release R</code></pre>
   <li><strong>Prevention.</strong> A proactive approach that decides at design time. At least one of the four conditions is made structurally impossible; lock ordering is the best-known example.</li>
 </ol>
 
-<p>“Recovery” is not listed as a separate strategy because recovery is the second half of detection: first the deadlock is found, then it is resolved. Avoidance and prevention are also often confused. Prevention removes one of the conditions for deadlock from the system altogether; since that condition can never hold, deadlock is impossible. Avoidance allows all four conditions but, at every request, works out where the state is heading and makes dangerous requests wait.</p>
+<p>“Recovery” is not listed as a separate strategy because recovery is the second half of detection: first the deadlock is found, then it is resolved. Avoidance and prevention are also often confused. Prevention removes one of the conditions for deadlock from the system altogether; since that condition can never hold, deadlock is impossible. Avoidance rules out none of the conditions in advance; instead, at every request it works out where the state is heading and makes dangerous requests wait.</p>
 
 <h3 id="s7-4-2"><span class="nt-num">7.4.2</span>The ostrich algorithm</h3>
 
@@ -711,7 +711,7 @@ release S  release T  release R</code></pre>
   <span class="kw">return</span> <span class="kw">false</span>;
 }</code></pre>
 
-<p>The code works as follows. When <code>cycle(u)</code> is called, <em>u</em> is colored gray, and then every <em>v</em> that <em>u</em> waits for is tried in turn. If <em>v</em> is gray, the path has come back onto itself and <code>true</code> is returned. If <em>v</em> is white, <code>cycle(v)</code> is called recursively; if that call finds a cycle, <code>true</code> is passed up. Black neighbors are skipped, because we already know that no cycle leads out of them. When all neighbors are done, <em>u</em> is colored black and <code>false</code> is returned. Each node is colored gray at most once and each edge is examined once, so the cost is <em>O</em>(<em>V</em> + <em>E</em>). With an adjacency matrix, however, finding the edges takes <em>N</em> steps at every node, so the actual cost of this code is <em>O</em>(<em>N</em><sup>2</sup>).</p>
+<p>The code works as follows. When <code>cycle(u)</code> is called, <em>u</em> is colored gray, and then every <em>v</em> that <em>u</em> waits for is tried in turn. If <em>v</em> is gray, the path has come back onto itself and <code>true</code> is returned. If <em>v</em> is white, <code>cycle(v)</code> is called recursively; if that call finds a cycle, <code>true</code> is passed up. Black neighbors are skipped, because we already know that no cycle leads out of them. When all neighbors are done, <em>u</em> is colored black and <code>false</code> is returned. Each node is colored gray at most once and each edge is examined once, so the cost is <em>O</em>(<em>V</em> + <em>E</em>). With an adjacency matrix, however, finding the edges takes <em>N</em> steps at every node, so the actual cost of this code is <em>O</em>(<em>N</em><sup>2</sup>). Note that <code>cycle(u)</code> finds only the cycles reachable from <em>u</em>; to search the whole graph, call it again from every node that is still white.</p>
 
 <p>The graph has five processes, with edges P1 → P2, P2 → P3, P2 → P4, P4 → P5, and P5 → P2. The search starts from P1. Since the <code>for</code> loop tries neighbors in numerical order, from P2 it visits P3 first and then P4. <a href="#tab-renk">Table 7.6</a> shows the colors at each step, and <a href="#sekil-renk">Figure 7.16</a> shows the important moments.</p>
 
@@ -784,7 +784,7 @@ unmarked Pi's are deadlocked</code></pre>
   <figcaption><b>Figure 7.18:</b> The detection loop. A process whose request can be met from the available vector finishes and adds what it holds to <em>A</em>; the scan is repeated with the new <em>A</em>. The algorithm stops when no row can be satisfied.</figcaption>
 </figure>
 
-<p>The line “<em>A</em> ← <em>A</em> + <em>C</em><sub><em>i</em></sub>” returns the resources of the finished process to the free pool. Any processes still unmarked at the end are deadlocked. This conclusion rests on an optimistic assumption: a process whose request can be satisfied is assumed to finish without asking for anything more. If it does make a new request before finishing and that request leads to deadlock, the next run of the algorithm will catch it.</p>
+<p>The line “<em>A</em> ← <em>A</em> + <em>C</em><sub><em>i</em></sub>” returns the resources of the finished process to the free pool. Any processes still unmarked at the end are deadlocked, including those that are not on a cycle but wait for a process that is. This conclusion rests on an optimistic assumption: a process whose request can be satisfied is assumed to finish without asking for anything more. If it does make a new request before finishing and that request leads to deadlock, the next run of the algorithm will catch it.</p>
 
 <p>The cost is easy to work out. Each round scans at most <em>n</em> rows, and each row comparison has <em>m</em> components. Since every successful round marks one process, there are at most <em>n</em> rounds. The total cost is <em>O</em>(<em>m</em> · <em>n</em><sup>2</sup>).</p>
 
@@ -1069,9 +1069,9 @@ SAFE if Finish[i] for all i</code></pre>
 <p>The <strong>request algorithm</strong> runs when a process asks for <code>Request[i]</code>:</p>
 
 <pre class="nt-code"><code><span class="cm">/* Ti requests Request[i] */</span>
-<span class="kw">if</span> Request[i] &gt; Need[i]:
+<span class="kw">if</span> not (Request[i] ≤ Need[i]):
   error  <span class="cm">/* exceeds Max */</span>
-<span class="kw">if</span> Request[i] &gt; Available:
+<span class="kw">if</span> not (Request[i] ≤ Available):
   Ti waits  <span class="cm">/* not available */</span>
 <span class="cm">/* pretend to allocate: */</span>
 Available  -= Request[i]
@@ -1080,7 +1080,7 @@ Need[i]    -= Request[i]
 <span class="kw">if</span> safe: grant the request
 <span class="kw">else</span>: restore, Ti waits</code></pre>
 
-<p>The first check catches errors: a process may not ask for more than the maximum it declared. The second checks whether the resources are actually free right now; if they are not, the process has to wait anyway. If both checks pass, the algorithm treats the request <em>as if granted</em>, updating the three structures and running the safety algorithm on the new state. If the state is safe, the changes become permanent; if it is unsafe, they are undone and the process is made to wait.</p>
+<p>The first check catches errors: a process may not ask for more than the maximum it declared. The comparisons are between vectors, so a single component that is too large is enough to fail them. The second checks whether the resources are actually free right now; if they are not, the process has to wait anyway. If both checks pass, the algorithm treats the request <em>as if granted</em>, updating the three structures and running the safety algorithm on the new state. If the state is safe, the changes become permanent; if it is unsafe, they are undone and the process is made to wait.</p>
 
 <p>The cost of the safety algorithm is the same as that of the detection algorithm: <em>O</em>(<em>m</em> · <em>n</em><sup>2</sup>). The difference is that this test runs on every request.</p>
 
@@ -1191,8 +1191,8 @@ Finish[i] ← <span class="kw">false</span>
 <p>To trace the request and safety algorithms together, go back to the initial state, Available = (3 3 2). This time T3 requests Request = (0 1 1). The code below combines the two algorithms:</p>
 
 <pre class="nt-code"><code><span class="cm">/* Ti requests Request */</span>
-<span class="kw">if</span> Request &gt; Need[i]: error <span class="cm">/* exceeds Max */</span>
-<span class="kw">if</span> Request &gt; Available: Ti waits
+<span class="kw">if</span> not (Request ≤ Need[i]): error
+<span class="kw">if</span> not (Request ≤ Available): Ti waits
 Available -= Request  <span class="cm">/* pretend */</span>
 Allocation[i] += Request
 Need[i] -= Request
@@ -1211,8 +1211,8 @@ safe():
   <caption>Table 7.10: Trace of T3's request for (0 1 1).</caption>
   <thead><tr><th scope="col">Step</th><th scope="col">Line</th><th scope="col">Evaluation</th><th scope="col">Values changed</th></tr></thead>
   <tbody>
-    <tr><td>1</td><td><code>Request &gt; Need[3]</code>?</td><td>(0 1 1) ≤ (0 1 1): maximum not exceeded</td><td>—</td></tr>
-    <tr><td>2</td><td><code>Request &gt; Available</code>?</td><td>(0 1 1) ≤ (3 3 2): resources available</td><td>—</td></tr>
+    <tr><td>1</td><td><code>Request ≤ Need[3]</code>?</td><td>(0 1 1) ≤ (0 1 1) ✓: maximum not exceeded</td><td>—</td></tr>
+    <tr><td>2</td><td><code>Request ≤ Available</code>?</td><td>(0 1 1) ≤ (3 3 2) ✓: resources available</td><td>—</td></tr>
     <tr><td>3</td><td>pretend</td><td>the three structures are updated</td><td>Available (3 2 1), Allocation[3] (2 2 2), Need[3] (0 0 0)</td></tr>
     <tr><td>4</td><td><code>safe()</code></td><td>Work ← (3 2 1); T0 (7 4 3), T1 (1 2 2), T2 (6 0 0) cannot finish</td><td>Work (3 2 1)</td></tr>
     <tr><td>5</td><td>T3</td><td>(0 0 0) ≤ (3 2 1) ✓</td><td>Work (5 4 3), Finish[3]</td></tr>
@@ -1235,7 +1235,7 @@ safe():
 
 <h3 id="s7-6-11"><span class="nt-num">7.6.11</span>A second example</h3>
 
-<p>Tanenbaum's multi-resource example has five processes (A–E) and four resource types: tape drive (Tp), plotter (Pl), printer (Pr), and CD. The existing resources are <em>E</em> = (6 3 4 2), and the total of assigned resources is <em>P</em> = (5 3 2 2). The available resources are <em>A</em> = <em>E</em> − <em>P</em> = (1 0 2 0).</p>
+<p>Tanenbaum's multi-resource example has five processes (A–E) and four resource types: tape drive (Tp), plotter (Pl), printer (Pr), and CD. The existing resources are <em>E</em> = (6 3 4 2), and the total of assigned resources is <em>P</em> = (5 3 2 2). The available resources are <em>A</em> = <em>E</em> − <em>P</em> = (1 0 2 0). In this example A and E each name both a process and a vector; the one set equal to four numbers in parentheses is the vector.</p>
 
 <figure class="nt-fig nt-fig--wide" id="sekil-612" style="--w:560px">
   <div class="nt-fig__box"><svg class="ds-svg" viewBox="0 0 470 210" role="img" aria-label="Tanenbaum Figure 6-12: the matrices of resources assigned and resources still needed; vectors E, P, and A."><text class="txt" x="84" y="14" text-anchor="middle" style="font-size:13px">Assigned</text><text class="lbl" x="39" y="34" text-anchor="middle" style="font-size:12px">Tp</text><text class="lbl" x="69" y="34" text-anchor="middle" style="font-size:12px">Pl</text><text class="lbl" x="99" y="34" text-anchor="middle" style="font-size:12px">Pr</text><text class="lbl" x="129" y="34" text-anchor="middle" style="font-size:12px">CD</text><rect class="soft" x="24" y="40" width="120" height="22" rx="0"/><text class="txt" x="18" y="55.68" text-anchor="end" style="font-size:13px">A</text><text class="txt mono" x="39" y="55.68" text-anchor="middle" style="font-size:13px">3</text><text class="txt mono" x="69" y="55.68" text-anchor="middle" style="font-size:13px">0</text><text class="txt mono" x="99" y="55.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="129" y="55.68" text-anchor="middle" style="font-size:13px">1</text><rect class="soft" x="24" y="62" width="120" height="22" rx="0"/><text class="txt" x="18" y="77.68" text-anchor="end" style="font-size:13px">B</text><text class="txt mono" x="39" y="77.68" text-anchor="middle" style="font-size:13px">0</text><text class="txt mono" x="69" y="77.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="99" y="77.68" text-anchor="middle" style="font-size:13px">0</text><text class="txt mono" x="129" y="77.68" text-anchor="middle" style="font-size:13px">0</text><rect class="soft" x="24" y="84" width="120" height="22" rx="0"/><text class="txt" x="18" y="99.68" text-anchor="end" style="font-size:13px">C</text><text class="txt mono" x="39" y="99.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="69" y="99.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="99" y="99.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="129" y="99.68" text-anchor="middle" style="font-size:13px">0</text><rect class="soft" x="24" y="106" width="120" height="22" rx="0"/><text class="txt" x="18" y="121.68" text-anchor="end" style="font-size:13px">D</text><text class="txt mono" x="39" y="121.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="69" y="121.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="99" y="121.68" text-anchor="middle" style="font-size:13px">0</text><text class="txt mono" x="129" y="121.68" text-anchor="middle" style="font-size:13px">1</text><rect class="soft" x="24" y="128" width="120" height="22" rx="0"/><text class="txt" x="18" y="143.68" text-anchor="end" style="font-size:13px">E</text><text class="txt mono" x="39" y="143.68" text-anchor="middle" style="font-size:13px">0</text><text class="txt mono" x="69" y="143.68" text-anchor="middle" style="font-size:13px">0</text><text class="txt mono" x="99" y="143.68" text-anchor="middle" style="font-size:13px">0</text><text class="txt mono" x="129" y="143.68" text-anchor="middle" style="font-size:13px">0</text><line x1="54" y1="40" x2="54" y2="150" style="stroke:var(--ds-border);stroke-width:0.8;fill:none"/><line x1="84" y1="40" x2="84" y2="150" style="stroke:var(--ds-border);stroke-width:0.8;fill:none"/><line x1="114" y1="40" x2="114" y2="150" style="stroke:var(--ds-border);stroke-width:0.8;fill:none"/><text class="txt" x="244" y="14" text-anchor="middle" style="font-size:13px">Still needed</text><text class="lbl" x="199" y="34" text-anchor="middle" style="font-size:12px">Tp</text><text class="lbl" x="229" y="34" text-anchor="middle" style="font-size:12px">Pl</text><text class="lbl" x="259" y="34" text-anchor="middle" style="font-size:12px">Pr</text><text class="lbl" x="289" y="34" text-anchor="middle" style="font-size:12px">CD</text><rect class="soft" x="184" y="40" width="120" height="22" rx="0"/><text class="txt" x="178" y="55.68" text-anchor="end" style="font-size:13px">A</text><text class="txt mono" x="199" y="55.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="229" y="55.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="259" y="55.68" text-anchor="middle" style="font-size:13px">0</text><text class="txt mono" x="289" y="55.68" text-anchor="middle" style="font-size:13px">0</text><rect class="soft" x="184" y="62" width="120" height="22" rx="0"/><text class="txt" x="178" y="77.68" text-anchor="end" style="font-size:13px">B</text><text class="txt mono" x="199" y="77.68" text-anchor="middle" style="font-size:13px">0</text><text class="txt mono" x="229" y="77.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="259" y="77.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="289" y="77.68" text-anchor="middle" style="font-size:13px">2</text><rect class="soft" x="184" y="84" width="120" height="22" rx="0"/><text class="txt" x="178" y="99.68" text-anchor="end" style="font-size:13px">C</text><text class="txt mono" x="199" y="99.68" text-anchor="middle" style="font-size:13px">3</text><text class="txt mono" x="229" y="99.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="259" y="99.68" text-anchor="middle" style="font-size:13px">0</text><text class="txt mono" x="289" y="99.68" text-anchor="middle" style="font-size:13px">0</text><rect class="soft" x="184" y="106" width="120" height="22" rx="0"/><text class="txt" x="178" y="121.68" text-anchor="end" style="font-size:13px">D</text><text class="txt mono" x="199" y="121.68" text-anchor="middle" style="font-size:13px">0</text><text class="txt mono" x="229" y="121.68" text-anchor="middle" style="font-size:13px">0</text><text class="txt mono" x="259" y="121.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="289" y="121.68" text-anchor="middle" style="font-size:13px">0</text><rect class="soft" x="184" y="128" width="120" height="22" rx="0"/><text class="txt" x="178" y="143.68" text-anchor="end" style="font-size:13px">E</text><text class="txt mono" x="199" y="143.68" text-anchor="middle" style="font-size:13px">2</text><text class="txt mono" x="229" y="143.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="259" y="143.68" text-anchor="middle" style="font-size:13px">1</text><text class="txt mono" x="289" y="143.68" text-anchor="middle" style="font-size:13px">0</text><line x1="214" y1="40" x2="214" y2="150" style="stroke:var(--ds-border);stroke-width:0.8;fill:none"/><line x1="244" y1="40" x2="244" y2="150" style="stroke:var(--ds-border);stroke-width:0.8;fill:none"/><line x1="274" y1="40" x2="274" y2="150" style="stroke:var(--ds-border);stroke-width:0.8;fill:none"/><text class="txt mono" x="330" y="60" text-anchor="start" style="font-size:13px">E = (6 3 4 2)</text><text class="txt mono" x="330" y="82" text-anchor="start" style="font-size:13px">P = (5 3 2 2)</text><text class="txt mono" x="330" y="104" text-anchor="start" style="font-size:13px">A = (1 0 2 0)</text><text class="lbl" x="0" y="200" text-anchor="start" style="font-size:12.5px">E = existing, P = total assigned, A = E − P (available)</text></svg></div>
@@ -1329,7 +1329,7 @@ safe():
   <figcaption><b>Figure 7.35:</b> Timelines of the two protocols. In Protocol 1 the printer is held from the very start and most of that time is wasted. In Protocol 2 the resources are held only while they are used (Silberschatz §8.5.2).</figcaption>
 </figure>
 
-<p>The two protocols share some problems. Utilization drops, because resources are held even when they are not needed. A process that wants many popular resources may never get started, since they are never all free at once, and this too is starvation. Moreover, needs are often not known in advance. In practice the idea survives in two places: “all or nothing” acquisition with <code>pthread_mutex_trylock</code>, and conservative two-phase locking in databases that takes all locks up front.</p>
+<p>The two protocols share some problems. Utilization drops, because resources are held even when they are not needed. A process that wants many popular resources may never get started, since they are never all free at once, and this too is starvation. Moreover, needs are often not known in advance. In practice the idea survives in two places: “all or nothing” acquisition with <code>pthread_mutex_trylock</code>, and conservative two-phase locking in databases (<a href="#s7-8-1">Section 7.8.1</a>), which takes all locks up front.</p>
 
 <h3 id="s7-7-4"><span class="nt-num">7.7.4</span>Attacking no preemption</h3>
 
@@ -1387,7 +1387,7 @@ safe():
   <figcaption><b>Figure 7.36:</b> Backing off with tryLock. (a) Each waits at most 50 ms for the second lock: circular wait exists, but it is timed. (b) T1's time runs out and <code>finally</code> releases x. (c) T2 gets x and transfers. (d) After sleeping a random time, T1 retries; the total is again 2000.</figcaption>
 </figure>
 
-<p>At step 2 a circular wait really does form, but it is bounded in time. At the 52nd millisecond T1 gives up and releases <code>x</code>, voluntarily breaking the no-preemption condition. With a plain <code>lock()</code>, the deadlock would have become certain at t = 2 ms. The program was run with JDK 21 using 2 threads, each making 1000 transfers in opposite directions; the result was <code>x=1000 y=1000 total=2000</code>, and the program finished every time.</p>
+<p>At step 2 a circular wait really does form, but it is bounded in time. At the 52nd millisecond T1 gives up and releases <code>x</code>, voluntarily breaking the no-preemption condition. In this trace T1's time runs out slightly before T2's. If both gave up at the same moment, both would release their locks, neither transfer would happen, and both would try again. With a plain <code>lock()</code>, the deadlock would have become certain at t = 2 ms. The program was run with JDK 21 using 2 threads, each making 1000 transfers in opposite directions; the result was <code>x=1000 y=1000 total=2000</code>, and the program finished every time.</p>
 
 <p>The random wait matters. If two threads always wait the same time and retry at the same moment, the same collision can happen again and again. The processes are not blocked, yet none makes progress; this is called livelock.</p>
 
@@ -1510,7 +1510,7 @@ safe():
   <figcaption><b>Figure 7.40:</b> Resource deadlock in routers (Tanenbaum §6.7.2). (a) Four routers are connected in a ring; each has limited buffer memory. (b) Under heavy traffic all the buffers fill up with packets bound for the next router clockwise. (c) Nobody can send: A waits for B's free buffer, B for C's, C for D's, and D for A's.</figcaption>
 </figure>
 
-<p>This time the deadlock is a resource deadlock, and the circular wait is plain to see. The solutions again rest on prevention ideas: dropping packets on timeout (preemption), using virtual channels, and preventing the buffers from filling in the first place with credit-based flow control.</p>
+<p>This time the deadlock is a resource deadlock, and the circular wait is plain to see. The solutions again rest on prevention ideas: dropping packets on timeout (preemption), using virtual channels (separate buffers for the same link), and preventing the buffers from filling in the first place with credit-based flow control, in which a sender transmits only as many packets as the receiver has announced room for.</p>
 
 <h3 id="s7-8-3"><span class="nt-num">7.8.3</span>Livelock</h3>
 
@@ -1649,7 +1649,7 @@ t1.start(); t2.start();</code></pre>
   <figcaption><b>Figure 7.43:</b> Deadlock in Java. (a) T1 holds a and T2 holds b. (b) Each requests the other's monitor and becomes <code>BLOCKED</code>: a cycle.</figcaption>
 </figure>
 
-<p>JVM monitors are nonpreemptable: a waiting <code>synchronized</code> block cannot be interrupted or given a timeout, and the lock cannot be taken back. The program never finishes. <code>nap(10)</code> makes the deadlock very likely but does not guarantee it: if one thread acquires the second lock before the other has even started, the program finishes normally. When these notes were checked, the program was run with JDK 21, and in five runs out of five both threads stayed <code>BLOCKED</code>. A version that sleeps 50 ms instead of 10 ms likewise printed nothing until an eight-second timeout stopped it. A version that uses a <code>CountDownLatch</code> to hold the threads until both first locks have been acquired deadlocks on every run, since it leaves nothing to timing.</p>
+<p>JVM monitors are nonpreemptable: a waiting <code>synchronized</code> block cannot be interrupted or given a timeout, and the lock cannot be taken back. The program never finishes. <code>nap(10)</code> makes the deadlock very likely but does not guarantee it: if one thread acquires the second lock before the other has even started, the program finishes normally. When these notes were checked, the program was run with JDK 21, and in five runs out of five both threads stayed <code>BLOCKED</code>. A version that sleeps 50 ms instead of 10 ms likewise printed nothing until an eight-second timeout stopped it. A version that uses a <code>CountDownLatch</code> (a class that makes threads wait until its counter reaches zero) to hold the threads until both first locks have been acquired deadlocks on every run, since it leaves nothing to timing.</p>
 
 <h3 id="s7-9-2"><span class="nt-num">7.9.2</span>Encapsulation hides lock order</h3>
 
@@ -1844,6 +1844,20 @@ T2 waits, lock owner T1</code></pre>
     </details>
   </li>
   <li>
+    <p>Using the <code>cycle</code> function from <a href="#s7-5-4">Section 7.5.4</a>, write <code>bool has_deadlock(void)</code>, which reports whether there is a cycle anywhere in the wait-for graph. If the only edges are P1 → P2, P3 → P4, and P4 → P3, why is it not enough to start the search from P1?</p>
+    <details><summary>Answer</summary>
+      <pre class="nt-code"><code><span class="kw">bool</span> has_deadlock(<span class="kw">void</span>) {
+  <span class="kw">for</span> (<span class="kw">int</span> u = 0; u &lt; N; u++)
+    color[u] = WHITE;
+  <span class="kw">for</span> (<span class="kw">int</span> u = 0; u &lt; N; u++)
+    <span class="kw">if</span> (color[u] == WHITE &amp;&amp; cycle(u))
+      <span class="kw">return</span> <span class="kw">true</span>;
+  <span class="kw">return</span> <span class="kw">false</span>;
+}</code></pre>
+      <p>A search from P1 reaches only P1 and P2, colors both black, and returns <code>false</code>; P3 and P4 stay white. The cycle lies between P3 and P4, so only a search that starts there can find it. That is why a new search is started from every node that is still white. For this graph the function returns <code>true</code>.</p>
+    </details>
+  </li>
+  <li>
     <p>There are three resource types and <em>E</em> = (3 2 2). The allocations are P1 (1 0 1), P2 (1 1 0), P3 (0 1 1); the requests are P1 (1 1 0), P2 (0 0 1), P3 (1 0 0). If the detection algorithm is run, rescanning from the beginning after each marking, does the system come out deadlocked? What would happen if P3's request were (1 0 1)?</p>
     <details><summary>Answer</summary>
       <p>The allocations sum to (2 2 2); <em>A</em> = (1 0 0). P1 (1 1 0) asks for the second type, and none is free. P2 (0 0 1) asks for the third type, and none is free. P3 (1 0 0) ≤ (1 0 0) ✓; P3 finishes and <em>A</em> = (1 1 1). From the start again: P1 (1 1 0) ≤ (1 1 1) ✓, <em>A</em> = (2 1 2). P2 (0 0 1) ✓, <em>A</em> = (3 2 2) = <em>E</em>. The order is P3, P1, P2; there is no deadlock. If P3's request were (1 0 1), then with <em>A</em> = (1 0 0) none of the three rows could be satisfied, and all three processes would be deadlocked.</p>
@@ -1865,6 +1879,35 @@ T2 waits, lock owner T1</code></pre>
     <p>In the initial state of the Silberschatz example (Available = (3 3 2)), T4 requests (3 3 0). What does the banker's algorithm decide? In the same initial state, what would the decision be if T0 requested (0 2 0)?</p>
     <details><summary>Answer</summary>
       <p>T4: (3 3 0) ≤ Need<sub>4</sub> = (4 3 1) and ≤ (3 3 2); both checks pass. In the pretend state Available = (0 0 2) and Need<sub>4</sub> = (1 0 1). None of the rows T0 (7 4 3), T1 (1 2 2), T2 (6 0 0), T3 (0 1 1), and T4 (1 0 1) can be satisfied with (0 0 2): the state is unsafe and the request is refused. T0: in the pretend state Available = (3 1 2) and Need<sub>0</sub> = (7 2 3). T3 (0 1 1) finishes → (5 2 3); T1 (1 2 2) → (7 2 3); T2 (6 0 0) → (10 2 5); T0 (7 2 3) → (10 5 5); T4 (4 3 1) → (10 5 7). The safe sequence ⟨T3, T1, T2, T0, T4⟩ exists; the request is granted. The same request was refused after T1's request (1 0 2): the decision depends not on the request itself but on the whole state.</p>
+    </details>
+  </li>
+  <li>
+    <p>Write the safety algorithm in C as <code>bool is_safe(int avail[M], int alloc[N][M], int need[N][M])</code>. What does it return for the state in <a href="#tab-silb">Table 7.8</a>? What does it return for the pretend state in Example 7.9 (b)?</p>
+    <details><summary>Answer</summary>
+      <pre class="nt-code"><code>#define N 5
+#define M 3
+<span class="kw">bool</span> is_safe(<span class="kw">int</span> avail[M], <span class="kw">int</span> alloc[N][M],
+             <span class="kw">int</span> need[N][M]) {
+  <span class="kw">int</span> work[M];
+  <span class="kw">bool</span> finish[N] = { <span class="kw">false</span> };
+  <span class="kw">int</span> count = 0;
+  <span class="kw">for</span> (<span class="kw">int</span> j = 0; j &lt; M; j++)
+    work[j] = avail[j];
+  <span class="kw">for</span> (<span class="kw">int</span> pass = 0; pass &lt; N; pass++)
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; N; i++) {
+      <span class="kw">bool</span> fits = !finish[i];
+      <span class="kw">for</span> (<span class="kw">int</span> j = 0; j &lt; M; j++)
+        <span class="kw">if</span> (need[i][j] &gt; work[j])
+          fits = <span class="kw">false</span>;
+      <span class="kw">if</span> (!fits) <span class="kw">continue</span>;
+      <span class="kw">for</span> (<span class="kw">int</span> j = 0; j &lt; M; j++)
+        work[j] += alloc[i][j];
+      finish[i] = <span class="kw">true</span>;
+      count++;
+    }
+  <span class="kw">return</span> count == N;
+}</code></pre>
+      <p>In each pass either at least one process finishes or none can finish any more, so <code>N</code> passes are enough. In Table 7.8 the available vector is (3 3 2) and all five processes finish: <code>true</code>. In Example 7.9 (b) it is (2 1 0) and no row can be satisfied: <code>false</code>.</p>
     </details>
   </li>
   <li>

@@ -600,8 +600,10 @@ System.out.println("Done");</code></pre>
 
 <div class="nt-box nt-box--tanim" id="tanim-instanceof">
   <span class="nt-box__title">Definition 4.4.8</span>
-  <p>The expression <code>reference instanceof Type</code> is <code>true</code> if the object the reference points to belongs to <code>Type</code> or one of its subclasses, and <code>false</code> otherwise; <code>null instanceof Type</code> is always <code>false</code>. If the reference's declared type and <code>Type</code> are both classes and neither is a subtype of the other, the expression does not compile. (If <code>Type</code> is an interface and the declared type is a non-<code>final</code> class, it does compile, because some subclass might implement the interface.)</p>
+  <p>The expression <code>reference instanceof Type</code> is <code>true</code> if the object the reference points to belongs to <code>Type</code> or one of its subclasses, and <code>false</code> otherwise; <code>null instanceof Type</code> is always <code>false</code>. If the reference's declared type and <code>Type</code> are both classes and neither is a subtype of the other, the expression does not compile.</p>
 </div>
+
+<p>The last rule is about two classes. When <code>Type</code> is an interface, the compiler usually allows the test, because the object's class may well implement that interface. Chapter 4.5 covers interfaces in detail.</p>
 
 <p>For each element of the array <code>animals = &#123;new Dog(), new Cat(), new Animal()}</code>, the loop below tests the type first and then casts.</p>
 
@@ -839,7 +841,7 @@ animals[2] = <span class="kw">new</span> Animal();
 <pre class="nt-code nt-out"><code>47: invokevirtual #15  // Method Animal.run:()V
 52: invokevirtual #18  // Method Animal.makeSound:()V</code></pre>
 
-<p>In both lines the compiler wrote only <code>Animal.run</code> and <code>Animal.makeSound</code>, because it checked against the reference type; the names <code>Dog</code> and <code>Cat</code> do not appear in the bytecode at all. The <code>invokevirtual</code> instruction decides which body runs. When it executes, the JVM follows the path reference → object → object's class → the relevant slot in that class's table → body. The lookup is a single array access, with no need to climb the hierarchy.</p>
+<p>In both lines the compiler wrote only <code>Animal.run</code> and <code>Animal.makeSound</code>, because it checked against the reference type. Neither <code>Dog</code> nor <code>Cat</code> is mentioned in these two call lines; in the same output, those names show up only in the instructions that create the objects (<code>new</code> and the constructor call). The <code>invokevirtual</code> instruction decides which body runs. When it executes, the JVM follows the path reference → object → object's class → the relevant slot in that class's table → body. The lookup is a single array access, with no need to climb the hierarchy.</p>
 
 <p>Not every call uses <code>invokevirtual</code>. Constructors and <code>super.m()</code> calls use <code>invokespecial</code>, and <code>static</code> methods use <code>invokestatic</code>; with these instructions the body is known at compile time and the table is not consulted. Since Java 11, <code>private</code> instance methods are called with <code>invokevirtual</code>, but because they cannot be overridden there is only one candidate, which the JVM picks directly.</p>
 
@@ -879,6 +881,8 @@ animals[2] = <span class="kw">new</span> Animal();
 <h3 id="s4-4-4-5"><span class="nt-num">4.4.4.5</span>What is not bound dynamically?</h3>
 
 <p>Dynamic binding applies only to overridable instance methods. Fields, <code>static</code> methods, and <code>private</code> and <code>final</code> methods are bound statically: the compiler decides which one to use from the reference's declared type.</p>
+
+<p>To keep the rule in focus, this section and the next use small, separate versions of <code>Animal</code> and <code>Dog</code> with only a few members. Try them in a folder of their own, since the names clash with the original hierarchy. The original classes return in the section on overloading.</p>
 
 <pre class="nt-code"><code><span class="kw">class</span> Animal {
     String kind = "animal";
@@ -950,7 +954,7 @@ I am a dog</code></pre>
 <span class="kw">class</span> Dog <span class="kw">extends</span> Animal {
     String kind = "dog";            <span class="cm">// hides</span>
     <span class="kw">static</span> String info() { <span class="kw">return</span> "Dog.info"; }
-    String introduce() { <span class="kw">return</span> "I am a " + kind; }
+    @Override String introduce() { <span class="kw">return</span> "I am a " + kind; }
 }
 Animal h = <span class="kw">new</span> Dog();   <span class="cm">// main</span>
 System.out.println(h.kind);
@@ -1056,15 +1060,15 @@ Label: Hello</code></pre>
 <p>The harm is small here because the method only prints the field. If it used the field, for example by calling <code>text.length()</code>, the program would crash:</p>
 
 <pre class="nt-code nt-err"><code>Exception in thread "main" java.lang.NullPointerException: Cannot invoke "String.length()" because "this.text" is null
-	at Label.draw(Main.java:21)
-	at Component.&lt;init&gt;(Main.java:16)
-	at Label.&lt;init&gt;(Main.java:19)</code></pre>
+	at Label.draw(Main.java:12)
+	at Component.&lt;init&gt;(Main.java:4)
+	at Label.&lt;init&gt;(Main.java:10)</code></pre>
 
 <p>Since JDK 15 the <code>NullPointerException</code> message also says by default which expression was <code>null</code>: <code>"this.text" is null</code>. The order of lines in the stack trace tells the whole story. At the top is <code>Label.draw</code>, where the error occurred; below it is the <code>Component</code> constructor that called it, and below that the <code>Label</code> constructor (<code>&lt;init&gt;</code> is the bytecode name for a constructor). The chain starts in the constructor of <code>Label</code> and loops back to a method of <code>Label</code>.</p>
 
 <div class="nt-box nt-box--tanim" id="tanim-yapici-kurali">
   <span class="nt-box__title">Definition 4.4.13</span>
-  <p><strong>The constructor rule:</strong> Call only <code>private</code>, <code>final</code> or <code>static</code> methods from a constructor. Such methods cannot be overridden, so they cannot touch the subclass's not-yet-built state.</p>
+  <p><strong>The constructor rule:</strong> Call only <code>private</code>, <code>final</code> or <code>static</code> methods from a constructor. Such methods cannot be overridden, so the call never lands in a subclass method. The method you call must not call an overridable method itself, though; if it does, the subclass's unset fields are exposed all over again.</p>
 </div>
 
 <div class="nt-box nt-box--hata">
@@ -1213,6 +1217,8 @@ print(Dog): Woof woof!</code></pre>
 
 <p>When the argument is a primitive value, the choice becomes a step more complicated. An <code>int</code> can be widened to <code>long</code>, boxed to <code>Integer</code>, or passed to an <code>int...</code> parameter, and the compiler tries these routes one after another rather than all at once.</p>
 
+<p>The last form is a variable-arity parameter, or varargs. Writing <code>int... x</code> means the method can be called with zero, one or more <code>int</code> values. Inside the method, <code>x</code> is an ordinary <code>int[]</code> array: its length is 0 for <code>f()</code> and 2 for <code>f(1, 2)</code>.</p>
+
 <div class="nt-box nt-box--tanim" id="tanim-uc-asama">
   <span class="nt-box__title">Definition 4.4.16</span>
   <p>The compiler searches overloaded versions in <strong>three phases</strong>:</p>
@@ -1230,11 +1236,12 @@ print(Dog): Woof woof!</code></pre>
 
 <p>This order is applied at compile time, and the chosen signature is written into the bytecode. Which class's body for that signature runs is still decided at run time; the three phases answer only the question “which signature?”</p>
 
-<pre class="nt-code"><code><span class="kw">static</span> <span class="kw">void</span> f(<span class="kw">long</span> x)    { p("f(long)"); }
+<pre class="nt-code"><code><span class="kw">static</span> <span class="kw">void</span> p(Object s) { System.out.println(s); }
+<span class="kw">static</span> <span class="kw">void</span> f(<span class="kw">long</span> x)    { p("f(long)"); }
 <span class="kw">static</span> <span class="kw">void</span> f(Integer x) { p("f(Integer)"); }
 <span class="kw">static</span> <span class="kw">void</span> f(Object x)  { p("f(Object)"); }
 <span class="kw">static</span> <span class="kw">void</span> f(<span class="kw">int</span>... x)  { p("f(int...)"); }
-<span class="cm">// in main (p: System.out.println):</span>
+<span class="cm">// in main:</span>
 <span class="kw">byte</span> b = 1;
 f(5);
 f(b);
@@ -1510,7 +1517,7 @@ Circle drawn: radius 7.0</code></pre>
         System.out.print("Exam: ");
         h.makeSound();
     }
-    <span class="kw">static</span> Animal adopt(String kind) { <span class="cm">// hidden</span>
+    <span class="kw">static</span> Animal adopt(String kind) { <span class="cm">// returns the supertype</span>
         <span class="kw">if</span> (kind.equals("cat")) <span class="kw">return</span> <span class="kw">new</span> Cat();
         <span class="kw">return</span> <span class="kw">new</span> Dog();
     }
@@ -1539,14 +1546,46 @@ Dog</code></pre>
 
 <h3 id="s4-4-6-6"><span class="nt-num">4.4.6.6</span>The anti-tank game</h3>
 
-<p>A game gives a more realistic example of polymorphism. In an anti-tank game written with Swing, tanks fall from the top of the screen and the player fires shells at them from an anti-tank gun at the bottom. Whenever the score reaches a multiple of 10, the gun changes type and starts firing a different shell.</p>
+<p>A game gives a more realistic example of polymorphism. Swing is Java's library for windows, buttons and other visual components; Chapter 9 covers it. In an anti-tank game written with Swing, tanks fall from the top of the screen and the player fires shells at them from an anti-tank gun at the bottom. Whenever the score reaches a multiple of 10, the gun changes type and starts firing a different shell.</p>
 
 <figure class="nt-fig" id="sekil-tanksavar" style="--w:392px">
   <div class="nt-fig__box"><svg class="ds-svg" viewBox="0 0 392 216" role="img" aria-label="UML: AntiTank and its subclasses; Shell and its subclasses Shell37mm, Shell57mm"><defs><marker id="n44-j044-tri35-s35_00-1" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto"><path class="j044-tri" d="M1 1 L13 7 L1 13 z"/></marker></defs><rect class="box" x="10" y="4" width="190" height="91" rx="3"/><text class="j044-tn j044-it" x="105.0" y="20.5" text-anchor="middle">AntiTank</text><path class="j044-sep" d="M10 28 H200"/><path class="j044-sep" d="M10 70 H200"/><text class="j044-mem" x="17" y="45">x, y: int</text><text class="j044-mem" x="17" y="62">color: Color</text><text class="j044-mem j044-it" x="17" y="87">+fire(): Shell</text><rect class="box" x="0" y="150" width="104" height="57" rx="3"/><text class="j044-tn" x="52.0" y="166.5" text-anchor="middle">AT Javelin</text><path class="j044-sep" d="M0 174 H104"/><path class="j044-sep" d="M0 182 H104"/><text class="j044-mem" x="7" y="199">+fire(): Shell</text><rect class="box" x="110" y="150" width="100" height="57" rx="3"/><text class="j044-tn" x="160.0" y="166.5" text-anchor="middle">AT Tow2A</text><path class="j044-sep" d="M110 174 H210"/><path class="j044-sep" d="M110 182 H210"/><text class="j044-mem" x="117" y="199">+fire(): Shell</text><path class="line" d="M52 150 V132 H105 V95" marker-end="url(#n44-j044-tri35-s35_00-1)"/><path class="line" d="M160 150 V132 H105 V95" marker-end="url(#n44-j044-tri35-s35_00-1)"/><rect class="box" x="230" y="4" width="150" height="74" rx="3"/><text class="j044-tn" x="305.0" y="20.5" text-anchor="middle">Shell</text><path class="j044-sep" d="M230 28 H380"/><path class="j044-sep" d="M230 70 H380"/><text class="j044-mem" x="237" y="45">shellPos: Rectangle</text><text class="j044-mem" x="237" y="62">color: Color</text><rect class="box" x="230" y="150" width="72" height="40" rx="3"/><text class="j044-tn" x="266.0" y="166.5" text-anchor="middle">Shell37mm</text><path class="j044-sep" d="M230 174 H302"/><path class="j044-sep" d="M230 182 H302"/><path class="line" d="M266 150 V132 H305 V78" marker-end="url(#n44-j044-tri35-s35_00-1)"/><rect class="box" x="310" y="150" width="72" height="40" rx="3"/><text class="j044-tn" x="346.0" y="166.5" text-anchor="middle">Shell57mm</text><path class="j044-sep" d="M310 174 H382"/><path class="j044-sep" d="M310 182 H382"/><path class="line" d="M346 150 V132 H305 V78" marker-end="url(#n44-j044-tri35-s35_00-1)"/></svg></div>
   <figcaption><b>Figure 4.4.25:</b> The two hierarchies of the anti-tank game. Two subclasses override the <code>fire()</code> method of the abstract class <code>AntiTank</code>, and class <code>Shell</code> has the subclasses <code>Shell37mm</code> and <code>Shell57mm</code>.</figcaption>
 </figure>
 
-<p>In the figure, “AT Javelin” is the class <code>AntiTankJavelin</code> and “AT Tow2A” is the class <code>AntiTankTow2A</code>. Class <code>Tank</code> likewise has the subclasses <code>TankT90MS</code> and <code>TankLeopard2A4</code>. The game loop knows only the types <code>AntiTank</code> and <code>Tank</code>.</p>
+<p>In the figure, “AT Javelin” is the class <code>AntiTankJavelin</code> and “AT Tow2A” is the class <code>AntiTankTow2A</code>. Class <code>Tank</code> likewise has the subclasses <code>TankT90MS</code> and <code>TankLeopard2A4</code>. The game loop knows only the types <code>AntiTank</code> and <code>Tank</code>. <code>Color</code> and <code>Rectangle</code> are ready-made Java classes: one holds a color, the other the position and size of a rectangle. (This <code>Rectangle</code> comes from <code>java.awt</code>; it is not the shape class of the previous sections.) The game keeps a shell's place on the screen in <code>shellPos</code>.</p>
+
+<p>Here are the classes that matter for polymorphism, in a simplified form without the colors and the drawing code.</p>
+
+<pre class="nt-code"><code><span class="kw">import</span> java.awt.Rectangle;
+
+<span class="kw">abstract</span> <span class="kw">class</span> AntiTank {
+    <span class="kw">int</span> x, y;
+    AntiTank(<span class="kw">int</span> x, <span class="kw">int</span> y) { <span class="kw">this</span>.x = x; <span class="kw">this</span>.y = y; }
+    <span class="kw">public</span> <span class="kw">abstract</span> Shell fire();
+}
+<span class="kw">class</span> AntiTankJavelin <span class="kw">extends</span> AntiTank {
+    AntiTankJavelin(<span class="kw">int</span> x, <span class="kw">int</span> y) { <span class="kw">super</span>(x, y); }
+    @Override <span class="kw">public</span> Shell fire() { <span class="kw">return</span> <span class="kw">new</span> Shell37mm(x, y); }
+}
+<span class="kw">class</span> AntiTankTow2A <span class="kw">extends</span> AntiTank {
+    AntiTankTow2A(<span class="kw">int</span> x, <span class="kw">int</span> y) { <span class="kw">super</span>(x, y); }
+    @Override <span class="kw">public</span> Shell fire() { <span class="kw">return</span> <span class="kw">new</span> Shell57mm(x, y); }
+}
+<span class="kw">class</span> Shell {
+    Rectangle shellPos;
+    Shell(<span class="kw">int</span> x, <span class="kw">int</span> y, <span class="kw">int</span> height) {
+        shellPos = <span class="kw">new</span> Rectangle(x, y, 10, height); <span class="cm">// x, y, width, height</span>
+    }
+}
+<span class="kw">class</span> Shell37mm <span class="kw">extends</span> Shell {
+    Shell37mm(<span class="kw">int</span> x, <span class="kw">int</span> y) { <span class="kw">super</span>(x, y, 30); }
+}
+<span class="kw">class</span> Shell57mm <span class="kw">extends</span> Shell {
+    Shell57mm(<span class="kw">int</span> x, <span class="kw">int</span> y) { <span class="kw">super</span>(x, y, 40); }
+}</code></pre>
+
+<p>Inside the game they are used like this (the dots stand for lines left out):</p>
 
 <pre class="nt-code"><code>AntiTank weapon = <span class="kw">new</span> AntiTankJavelin(x, y);
 ...
@@ -1561,17 +1600,21 @@ shells.add(weapon.fire());
 
 <p>The <code>instanceof</code> test in the code has a different job: upgrading the gun. It runs only once, at upgrade time, not on every shot. The new gun object takes over the old one's position (<code>x</code>, <code>y</code>), and the variable <code>weapon</code> now points to it. The variable's declared type is unchanged; only the object it points to is different, and from then on the same <code>fire()</code> call runs a different body.</p>
 
-<pre class="nt-code"><code>Shell t1 = weapon.fire(); <span class="cm">// Javelin</span>
-<span class="cm">// → Shell37mm, height 30</span>
+<pre class="nt-code"><code>AntiTank weapon = <span class="kw">new</span> AntiTankJavelin(100, 540);
+Shell t1 = weapon.fire();
+System.out.println(t1.getClass().getSimpleName() + ", height " + t1.shellPos.height);
 weapon = <span class="kw">new</span> AntiTankTow2A(100, 540);
 Shell t2 = weapon.fire();
-<span class="cm">// → Shell57mm, height 40</span></code></pre>
+System.out.println(t2.getClass().getSimpleName() + ", height " + t2.shellPos.height);</code></pre>
 
-<p>A test run outside the game confirms this: the same <code>fire()</code> call produces a different shell once the gun changes, with Javelin firing a <code>Shell37mm</code> of height 30 and Tow2A a <code>Shell57mm</code> of height 40. The game code needs no <code>if</code> on the shell type, and adding a new kind of gun takes only a new subclass and a new shell class.</p>
+<pre class="nt-code nt-out"><code>Shell37mm, height 30
+Shell57mm, height 40</code></pre>
+
+<p>This small test, run outside the game, shows the effect: the same <code>fire()</code> call produces a different shell once the gun changes, with Javelin firing a <code>Shell37mm</code> of height 30 and Tow2A a <code>Shell57mm</code> of height 40. The game code needs no <code>if</code> on the shell type, and adding a new kind of gun takes only a new subclass and a new shell class.</p>
 
 <h3 id="s4-4-6-7"><span class="nt-num">4.4.6.7</span><code>equals</code> and inheritance: the symmetry trap</h3>
 
-<p>The methods of <code>Object</code> are bound dynamically as well. In <code>Object o = k1; System.out.println(o);</code>, <code>println</code> calls <code>o.toString()</code>, and the object's own <code>toString</code> runs; <code>o.equals(x)</code> likewise runs the object's own <code>equals</code>. This is what lets collections work correctly with any class: methods such as <code>ArrayList.contains</code> and <code>HashSet.add</code> know only the type <code>Object</code>, yet they call the elements' own <code>equals</code> and <code>hashCode</code> methods.</p>
+<p>The methods of <code>Object</code> are bound dynamically as well. After <code>Object o = "hello";</code>, the declared type of <code>o</code> is <code>Object</code>, but the object is a <code>String</code>. <code>System.out.println(o);</code> calls <code>o.toString()</code>, which runs the <code>String</code> version and prints <code>hello</code>; <code>o.equals("hello")</code> runs the <code>equals</code> of <code>String</code> and gives <code>true</code>. This is what lets collections work correctly with any class: methods such as <code>ArrayList.contains</code> and <code>HashSet.add</code> know only the type <code>Object</code>, yet they call the elements' own <code>equals</code> and <code>hashCode</code> methods.</p>
 
 <p>The <code>equals</code> method must obey certain rules, one of which is <strong>symmetry</strong>: if <code>x.equals(y)</code> is true, <code>y.equals(x)</code> must be true as well. Once inheritance is involved, this rule is easy to break.</p>
 
@@ -1780,7 +1823,15 @@ Parent.f(String)</code></pre>
 <div class="nt-box nt-box--ornek" id="ornek-problem-5">
   <span class="nt-box__title">Example 4.4.10</span>
   <p><strong>Problem 5: Salaries.</strong> The <code>salary()</code> method of class <code>Employee</code> returns the base salary. <code>Manager</code> overrides it to return base × 1.5, and <code>Intern</code> to return a fixed 5000. For <code>Employee[]</code> = &#123;Ayşe 20000, Manager Mehmet 30000, Intern Can}, what is the total salary?</p>
-  <pre class="nt-code"><code><span class="kw">class</span> Manager <span class="kw">extends</span> Employee {
+  <pre class="nt-code"><code><span class="kw">class</span> Employee {
+    String name;
+    <span class="kw">double</span> baseSalary;
+    Employee(String name, <span class="kw">double</span> baseSalary) {
+        <span class="kw">this</span>.name = name; <span class="kw">this</span>.baseSalary = baseSalary;
+    }
+    <span class="kw">double</span> salary() { <span class="kw">return</span> baseSalary; }
+}
+<span class="kw">class</span> Manager <span class="kw">extends</span> Employee {
     Manager(String name, <span class="kw">double</span> baseSalary) { <span class="kw">super</span>(name, baseSalary); }
     @Override <span class="kw">double</span> salary() { <span class="kw">return</span> baseSalary * 1.5; }
 }

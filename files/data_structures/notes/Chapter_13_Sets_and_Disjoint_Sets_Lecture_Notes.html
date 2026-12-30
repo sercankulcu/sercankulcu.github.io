@@ -1097,7 +1097,7 @@ a.containsAll(b);  <span class="cm">// false</span></code></pre>
 </table>
 </div>
 
-<p>An <em>unsorted list</em> scans everything for membership, and insertion must search first to rule out a duplicate; a union searches A for each element of B, <span class="m">O(n · m)</span>. A <em>sorted array</em> searches in <span class="m">O(log n)</span> but shifts elements on insertion and deletion, <span class="m">O(n)</span>; two pointers give the set operations in <span class="m">O(n + m)</span>. A <em>hash table</em> does single-element operations in constant average time, and a union — <code>contains</code> + <code>add</code> per element of B, plus the copy — in <span class="m">O(n + m)</span>; but it knows no order, so sorted iteration needs a sort (<span class="m">O(n log n)</span>) and the minimum or a <code>floor</code> needs a full scan. A <em>balanced tree</em> does every single-element operation in <span class="m">O(log n)</span>; a union inserts B's <span class="m">m</span> elements into a tree of at most <span class="m">n + m</span>, <span class="m">O(n + m log(n + m))</span> with the copy, and an inorder traversal gives sorted output in <span class="m">O(n)</span>.</p>
+<p>An <em>unsorted list</em> scans everything for membership, and insertion must search first to rule out a duplicate; a union searches A for each element of B, <span class="m">O(n · m)</span>. A <em>sorted array</em> searches in <span class="m">O(log n)</span> but shifts elements on insertion and deletion, <span class="m">O(n)</span>; two pointers give the set operations in <span class="m">O(n + m)</span>. A <em>hash table</em> does single-element operations in constant average time, and a union — one <code>add</code> per element of B, which rules out duplicates itself, plus the copy — in <span class="m">O(n + m)</span>; but it knows no order, so sorted iteration needs a sort (<span class="m">O(n log n)</span>) and the minimum or a <code>floor</code> needs a full scan. A <em>balanced tree</em> does every single-element operation in <span class="m">O(log n)</span>; a union inserts B's <span class="m">m</span> elements into a tree of at most <span class="m">n + m</span>, <span class="m">O(n + m log(n + m))</span> with the copy, and an inorder traversal gives sorted output in <span class="m">O(n)</span>.</p>
 
 <p>In practice: <strong>default to a hash table</strong>, which gives the fastest membership test when order doesn't matter. <strong>When order matters, use a tree</strong>: everything is <span class="m">O(log n)</span>, and sorted queries come free. A sorted array suits a set that is built once, then only queried, with frequent unions or intersections.</p>
 
@@ -1173,7 +1173,7 @@ a.containsAll(b);  <span class="cm">// false</span></code></pre>
   <figcaption><b>Figure 13.8:</b> Bit vectors over the universe 0..7. Bits are numbered 0 to 7 from right to left. For <span class="m">A = {1, 3, 4}</span>, bits 1, 3, and 4 are 1, giving the value <span class="m">2 + 8 + 16 = 26</span>. For <span class="m">B = {3, 5}</span>, the value is <span class="m">8 + 32 = 40</span>. The union <code>A | B</code> = 58 → {1, 3, 4, 5}.</figcaption>
 </figure>
 
-<p>With at most 32 possible elements, the set fits in one <code>int</code>, and each operation is a single instruction:</p>
+<p>With at most 32 possible elements, the set fits in one <code>int</code>, and each operation takes a few machine instructions, with no loop. The operators work on the bits of an integer: <code>|</code> (OR), <code>&amp;</code> (AND), and <code>~</code> (NOT) act on each bit position separately, while <code>&lt;&lt;</code> shifts the bits left and <code>&gt;&gt;</code> shifts them right. <code>a |= m</code> means <code>a = a | m</code>, and <code>&amp;=</code> works the same way:</p>
 <ul>
   <li><strong>Insertion:</strong> <code>a |= 1 &lt;&lt; x</code>. <code>1 &lt;&lt; x</code> is a <strong>mask</strong> with only bit <span class="m">x</span> set; OR sets that bit.</li>
   <li><strong>Membership:</strong> <code>(a &gt;&gt; x &amp; 1) == 1</code>. The shift brings bit <span class="m">x</span> to the right end; <code>&amp; 1</code> isolates it.</li>
@@ -1491,7 +1491,7 @@ a.containsAll(b);  <span class="cm">// false</span></code></pre>
 <p><code>counts</code> maps each distinct element to its counter; <code>n</code> counts all elements, repeats included.</p>
 
 <ul>
-  <li><strong><code>add(e)</code></strong> calls <code>counts.merge(e, 1, Integer::sum)</code>, which inserts <code>e</code> with value 1 if absent and otherwise combines old and new values with the given function — addition, so the counter goes up by one. Then <code>n</code> is incremented.</li>
+  <li><strong><code>add(e)</code></strong> calls <code>counts.merge(e, 1, Integer::sum)</code>, which inserts <code>e</code> with value 1 if absent and otherwise combines old and new values with the given function — addition, so the counter goes up by one. <code>Integer::sum</code> is a method reference, short for the lambda <code>(x, y) -&gt; x + y</code> (lambdas: Chapter 6, Section 6.3.4). Then <code>n</code> is incremented.</li>
   <li><strong><code>count(e)</code></strong> uses <code>getOrDefault(e, 0)</code>, returning 0 rather than <code>null</code> for an absent element — which, in a multiset, does occur 0 times.</li>
   <li><strong><code>remove(e)</code></strong> reads the counter. If it is <code>null</code>, the element is absent and the method returns <code>false</code>. A counter of 1 would drop to 0, so the entry is deleted; a larger counter is decremented. Either way <code>n</code> drops and the method returns <code>true</code>.</li>
   <li><strong><code>size()</code></strong> simply returns <code>n</code>.</li>
@@ -1665,7 +1665,7 @@ List&lt;String&gt; get(String k) {
   <span class="kw">return</span> m.getOrDefault(k, List.of());
 }</code></pre>
 
-<p>In <code>put</code>, <code>computeIfAbsent(k, x -&gt; new ArrayList&lt;&gt;())</code> returns the key's list, first creating and storing an empty one if the key is absent; <code>add(v)</code> then appends to it. For a missing key, <code>get</code> returns an unmodifiable empty list (<code>List.of()</code>) instead of <code>null</code>, sparing the caller a <code>null</code> check.</p>
+<p>In <code>put</code>, <code>computeIfAbsent(k, x -&gt; new ArrayList&lt;&gt;())</code> returns the key's list, first creating and storing an empty one if the key is absent (the lambda runs only then; its parameter <code>x</code> is the key, unused here); <code>add(v)</code> then appends to it. For a missing key, <code>get</code> returns an unmodifiable empty list (<code>List.of()</code>) instead of <code>null</code>, sparing the caller a <code>null</code> check.</p>
 
 <p>The map in <a href="#sekil-cokluesleme">Figure 13.11</a> takes six <code>put</code>s: (CS201, Ann), (CS201, Dana), (CS201, Ben), (CS203, Dana), (MATH101, Ben), (MATH101, Carol). <code>get("CS201")</code> returns <code>[Ann, Dana, Ben]</code> and <code>get("PHYS101")</code> an empty list. The size is the number of pairs, 6; there are 3 keys.</p>
 
@@ -1874,7 +1874,7 @@ union(x, y):
 <span class="kw">int</span>[] parent = <span class="kw">new</span> <span class="kw">int</span>[12];
 <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 12; i++) parent[i] = i;              <span class="cm">// 12 singleton sets</span></code></pre>
 
-<p>The first line holds the letter → index map; the next two build a 12-cell parent array with each cell pointing to itself: 12 singleton sets. A call like <code>union('C', 'K')</code> looks up the indices (4 and 9) and then works on the array. The map is <span class="m">O(1)</span> on average, so the translation adds nothing to the cost; initialization is <span class="m">O(n)</span>.</p>
+<p>The first line creates an empty <code>HashMap</code> for the letter → index map; twelve calls such as <code>index.put('E', 0)</code> and <code>index.put('F', 1)</code>, not shown here, fill it. The next two lines build a 12-cell parent array with each cell pointing to itself: 12 singleton sets. A call like <code>union('C', 'K')</code> looks up the indices (4 and 9) and then works on the array. The map is <span class="m">O(1)</span> on average, so the translation adds nothing to the cost; initialization is <span class="m">O(n)</span>.</p>
 
 <h3 id="s13-4-5"><span class="nt-num">13.4.5</span>union step by step</h3>
 
@@ -2710,7 +2710,7 @@ union(x, y):
 
 <p>The proof is beyond these notes (CLRS gives it a section of its own), but three remarks help. The bound is <em>amortized</em>: one <code>find</code> can still take <span class="m">O(log n)</span>, but the total never exceeds <span class="m">O(m · α(n))</span>. It is <em>tight</em>: Tarjan also showed sequences that force time proportional to <span class="m">m · α</span>, so the algorithm never quite reaches linear time — hence "good but not linear" in his title. And memory is small: two integer arrays, <code>parent[n]</code> and <code>rank[n]</code> (or <code>size[n]</code>), <span class="m">O(n)</span>.</p>
 
-<p>Union-Find has many uses. Kruskal's minimum spanning tree algorithm uses <code>find</code> to ask whether an edge would close a cycle. A graph's connected components emerge from merging as edges arrive (Section 13.5.10). Image processing groups adjacent same-colored pixels into regions (region labeling), and networks ask whether two machines can reach each other.</p>
+<p>Union-Find has many uses. A graph is a set of nodes and edges that join them in pairs; Chapter 14 covers graphs in detail. Kruskal's algorithm, which finds the cheapest tree connecting all the nodes of a graph (a minimum spanning tree), uses <code>find</code> to ask whether an edge would close a cycle. A graph's connected components emerge from merging as edges arrive (Section 13.5.10). Image processing groups adjacent same-colored pixels into regions (region labeling), and networks ask whether two machines can reach each other.</p>
 
 <h3 id="s13-5-6"><span class="nt-num">13.5.6</span>Java: node-based Union-Find</h3>
 
@@ -3375,7 +3375,7 @@ SetNode find(SetNode node) {
   <figcaption><b>Figure 13.23:</b> Counting connected components. Top, the start: 7 nodes, no edges, <code>count = 7</code>. Middle, edge (0, 2): both endpoints are already in the same component, so <code>union</code> returns <code>false</code> and <code>count</code> stays at 4. Bottom, the result: three components, {0, 1, 2}, {3, 4}, {5, 6}.</figcaption>
 </figure>
 
-<p><strong>Cost.</strong> Building takes <span class="m">O(n)</span>, and each of the <span class="m">m</span> edges one <code>union</code> (two <code>find</code>s): <span class="m">O(n + m · α(n))</span> in all. Depth-first search answers in <span class="m">O(n + m)</span>, but Union-Find shines at <strong>dynamic connectivity</strong>: as edges arrive one at a time, the count is current after each, while depth-first search would start over. The graph is connected exactly when <code>count == 1</code>.</p>
+<p><strong>Cost.</strong> Building takes <span class="m">O(n)</span>, and each of the <span class="m">m</span> edges one <code>union</code> (two <code>find</code>s): <span class="m">O(n + m · α(n))</span> in all. Depth-first search, which walks the graph from node to node (Section 14.3.5), answers in <span class="m">O(n + m)</span>, but Union-Find shines at <strong>dynamic connectivity</strong>: as edges arrive one at a time, the count is current after each, while depth-first search would start over. The graph is connected exactly when <code>count == 1</code>.</p>
 
 <div class="nt-box nt-box--ornek" id="ornek-bilesen">
   <span class="nt-box__title">Example 13.3</span>
@@ -3421,7 +3421,7 @@ SetNode find(SetNode node) {
   <li>A <strong>hash-based set</strong> puts each element in the bucket given by its hash code, chaining collisions. With a bounded load factor, <code>add</code>, <code>contains</code>, <code>remove</code> are <span class="m">O(1)</span> on average, <span class="m">O(n)</span> with a bad hash function. Override <code>equals</code> and <code>hashCode</code> together.</li>
   <li>A <strong>tree-based set</strong> (<code>TreeSet</code>, a red-black tree) does everything in <span class="m">O(log n)</span>, including sorted queries such as <code>first</code>, <code>floor</code>, <code>ceiling</code>, <code>subSet</code>; equality is decided by <code>compare</code>.</li>
   <li><strong>Sorted arrays</strong> give union and intersection in one two-pointer pass, <span class="m">O(n + m)</span>; on a common element both pointers advance.</li>
-  <li>A <strong>bit vector</strong> stores a set over a small universe in <span class="m">U</span> bits; single-element operations, and set operations for <span class="m">U ≤ 32</span>, are single instructions, and <code>BitSet</code> operations take <span class="m">O(U / 64)</span>. Sparse sets use less memory as hash sets.</li>
+  <li>A <strong>bit vector</strong> stores a set over a small universe in <span class="m">U</span> bits; single-element operations, and set operations for <span class="m">U ≤ 32</span>, take a few machine instructions with no loop, and <code>BitSet</code> operations take <span class="m">O(U / 64)</span>. Sparse sets use less memory as hash sets.</li>
   <li>A <strong>multiset</strong> records multiplicities in an element → counter map, deleting zero counters; <code>size()</code> counts repeats. A <strong>multimap</strong> maps a key to a list of values (<code>Map&lt;K, List&lt;V&gt;&gt;</code>).</li>
   <li><strong>Disjoint sets</strong> partition elements into groups. <strong>Union-Find</strong> keeps each group as a tree whose root represents it; <code>find</code> climbs to the root, <code>union</code> links two roots. Objects are first mapped to indices.</li>
   <li><strong>Quick-Find</strong> has <span class="m">O(1)</span> <code>find</code> but array-scanning <code>union</code>s: <span class="m">n − 1</span> merges cost <span class="m">O(n<sup>2</sup>)</span>. A naive parent tree can become a chain, with <span class="m">O(n)</span> <code>find</code>.</li>
@@ -3510,6 +3510,23 @@ SetNode find(SetNode node) {
     </details>
   </li>
   <li>
+    <p>Both <code>a</code> and <code>b</code> are sorted in ascending order with no duplicates. Write <code>static List&lt;Integer&gt; difference(int[] a, int[] b)</code>, which finds <span class="m">A − B</span> with two pointers. What does it return for <code>a = [2, 5, 8, 11]</code> and <code>b = [1, 5, 11, 12, 15]</code>?</p>
+    <details><summary>Answer</summary>
+<pre class="nt-code"><code><span class="kw">static</span> List&lt;Integer&gt; difference(<span class="kw">int</span>[] a, <span class="kw">int</span>[] b) {
+  List&lt;Integer&gt; diff = <span class="kw">new</span> ArrayList&lt;&gt;();
+  <span class="kw">int</span> i = 0, j = 0;
+  <span class="kw">while</span> (i &lt; a.length &amp;&amp; j &lt; b.length) {
+    <span class="kw">if</span> (a[i] &lt; b[j]) diff.add(a[i++]);
+    <span class="kw">else</span> <span class="kw">if</span> (a[i] &gt; b[j]) j++;
+    <span class="kw">else</span> { i++; j++; }
+  }
+  <span class="kw">while</span> (i &lt; a.length) diff.add(a[i++]);
+  <span class="kw">return</span> diff;
+}</code></pre>
+      <p>If <code>a[i]</code> is smaller, it cannot be in <code>b</code>, so it is added. If <code>b[j]</code> is smaller, only <code>j</code> moves. If they are equal, the element is shared and skipped. Once <code>b</code> runs out, everything left in <code>a</code> belongs to the difference. The example gives <code>[2, 8]</code>. Every step moves at least one pointer: <span class="m">O(n + m)</span>.</p>
+    </details>
+  </li>
+  <li>
     <p>The set <code>a</code> is built from the bits {0, 4, 6} and <code>b</code> from {4, 5}. What are the numeric values of <code>a</code>, <code>b</code>, <code>a | b</code>, <code>a &amp; b</code>, and <code>a &amp; ~b</code>, and which sets do they represent?</p>
     <details><summary>Answer</summary>
       <p><span class="m">a = 1 + 16 + 64 = 81</span> (0101 0001), <span class="m">b = 16 + 32 = 48</span> (0011 0000). <code>a | b = 113</code> (0111 0001) → {0, 4, 5, 6}. <code>a &amp; b = 16</code> → {4}. <code>a &amp; ~b = 65</code> (0100 0001) → {0, 6}. Four bits are set in the union: <code>Integer.bitCount(a | b) = 4</code>.</p>
@@ -3531,6 +3548,21 @@ SetNode find(SetNode node) {
     <p>On an array-based <code>UnionFind(6)</code>, the calls <code>union(0, 1)</code>, <code>union(1, 2)</code>, <code>union(3, 4)</code>, <code>union(4, 5)</code>, <code>union(2, 5)</code>, <code>union(0, 3)</code> are made in order. What does the last call return? What are the final <code>parent</code> and <code>rank</code> arrays?</p>
     <details><summary>Answer</summary>
       <p><code>(0, 1)</code>: equal ranks, 0 → 1, <code>rank[1] = 1</code>. <code>(1, 2)</code>: 2 → 1. <code>(3, 4)</code>: 3 → 4, <code>rank[4] = 1</code>. <code>(4, 5)</code>: 5 → 4. <code>(2, 5)</code>: roots 1 and 4 of equal rank; 1 → 4, <code>rank[4] = 2</code>. <code>(0, 3)</code>: <code>find(0)</code> walks 0 → 1 → 4 and compresses 0 onto 4; <code>find(3) = 4</code>; same root, so <code>false</code>. Final: <code>parent = [4, 4, 1, 4, 4, 4]</code>, <code>rank = [0, 1, 0, 0, 2, 0]</code>. 2 still points to 1, since no <code>find</code> passed through it.</p>
+    </details>
+  </li>
+  <li>
+    <p>Add two methods to the array-based <code>UnionFind</code> class: <code>boolean sameSet(int x, int y)</code> tells whether two elements are in the same set, and <code>int setCount()</code> returns the number of sets. After the calls in the previous question, what do <code>sameSet(0, 5)</code> and <code>setCount()</code> return?</p>
+    <details><summary>Answer</summary>
+<pre class="nt-code"><code><span class="kw">boolean</span> sameSet(<span class="kw">int</span> x, <span class="kw">int</span> y) {
+  <span class="kw">return</span> find(x) == find(y);
+}
+<span class="kw">int</span> setCount() {
+  <span class="kw">int</span> count = 0;
+  <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; parent.length; i++)
+    <span class="kw">if</span> (parent[i] == i) count++;
+  <span class="kw">return</span> count;
+}</code></pre>
+      <p>Two elements are in the same set exactly when they have the same root. Each set has one root, and a root is its own parent, so counting roots counts sets. After the previous question, <code>sameSet(0, 5)</code> returns <code>true</code> and <code>setCount()</code> returns 1. Counting takes <span class="m">O(n)</span>. If the number is needed often, keep a counter and lower it by one whenever <code>union</code> returns <code>true</code>.</p>
     </details>
   </li>
   <li>

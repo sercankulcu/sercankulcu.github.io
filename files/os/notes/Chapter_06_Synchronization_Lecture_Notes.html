@@ -286,7 +286,7 @@ html[data-theme="dark"] .ds-notes { --ds-warn: #e9b35a; --ds-violet: #a78bfa; }
   <li><code>reg = reg + 1</code>: increment the register,</li>
   <li><code>count = reg</code>: write the register back to memory.</li>
 </ol>
-<p><code>count--</code> consists of the same three steps, except that the middle one is a subtraction. Each thread has its own register set. When a thread is preempted, its registers are saved in its PCB, and the intermediate value in the register never reaches memory.</p>
+<p><code>count--</code> consists of the same three steps, except that the middle one is a subtraction. Each thread has its own register set. When a thread is preempted, its registers are saved in its thread control block (TCB), and the intermediate value in the register never reaches memory.</p>
 
 <div class="nt-box nt-box--ornek" id="ornek-count">
   <span class="nt-box__title">Example 6.1</span>
@@ -474,21 +474,21 @@ counter = 135129</code></pre>
 
 <span class="cm">/* each process:  enter(); critical(); leave(); */</span></code></pre>
 
-<p>The flaw is that the "test" and "set" steps are separate, so a process can be interrupted between the test on line 4 and the assignment on line 6. The following interleaving breaks mutual exclusion:</p>
+<p>The flaw is that the "test" and "set" steps are separate, so a process can be interrupted between the test <code>lock != 0</code> and the assignment <code>lock = 1</code>. The following interleaving breaks mutual exclusion:</p>
 
 <ol class="nt-steps">
   <li><strong>Start.</strong> <code>lock = 0</code>; the section is empty.</li>
   <li><strong>P0 tests.</strong> P0 reads <code>lock</code> as 0 and leaves the loop.</li>
-  <li><strong>P0 is interrupted.</strong> P0 is interrupted before it can perform the assignment <code>lock = 1</code> on line 6. P1 runs and also reads 0.</li>
+  <li><strong>P0 is interrupted.</strong> P0 is interrupted before it can perform the assignment <code>lock = 1</code>. P1 runs and also reads 0.</li>
   <li><strong>P1 enters.</strong> P1 sets the lock to 1 and enters the critical section.</li>
   <li><strong>P0 enters.</strong> P0 resumes where it left off. Having already done the test, it does not read the value again; it too writes 1 and enters.</li>
 </ol>
 
 <figure class="nt-fig" id="sekil-kilit" style="--w:720px">
   <div class="nt-fig__box">
-  <div class="nt-fig__row"><svg class="ds-svg" viewBox="0 0 330 88" role="img" aria-label="The current state of the threads."><text class="txt" x="6" y="27" text-anchor="start" style="font-size:14px;fill:var(--ds-bad)">P0</text><rect class="box" x="64" y="6" width="262" height="30" rx="6" style="stroke:var(--ds-bad);stroke-width:2"/><text class="lbl" x="195" y="25.68" text-anchor="middle" style="font-size:13px;">interrupted (before line 6)</text><text class="txt" x="6" y="67" text-anchor="start" style="font-size:14px;fill:var(--ds-warn)">P1</text><rect class="box" x="64" y="46" width="262" height="30" rx="6" style="stroke:var(--ds-warn);stroke-width:2"/><text class="lbl" x="195" y="65.68" text-anchor="middle" style="font-size:13px;">lock != 0 ? → no</text></svg> <svg class="ds-svg" viewBox="0 0 330 124" role="img" aria-label="The current state of the threads."><text class="txt" x="6" y="27" text-anchor="start" style="font-size:14px;fill:var(--ds-bad)">P0</text><rect class="box" x="64" y="6" width="262" height="30" rx="6" style="stroke:var(--ds-bad);stroke-width:2"/><text class="lbl" x="195" y="25.68" text-anchor="middle" style="font-size:13px;">in critical section</text><text class="txt" x="6" y="67" text-anchor="start" style="font-size:14px;fill:var(--ds-bad)">P1</text><rect class="box" x="64" y="46" width="262" height="30" rx="6" style="stroke:var(--ds-bad);stroke-width:2"/><text class="lbl" x="195" y="65.68" text-anchor="middle" style="font-size:13px;">in critical section</text><rect class="bad" x="4" y="88" width="322" height="30" rx="6"/><text class="lbl" x="165" y="108" text-anchor="middle" style="font-size:13px;fill:var(--ds-text)">both processes are in the critical section!</text></svg></div>
+  <div class="nt-fig__row"><svg class="ds-svg" viewBox="0 0 330 88" role="img" aria-label="The current state of the threads."><text class="txt" x="6" y="27" text-anchor="start" style="font-size:14px;fill:var(--ds-bad)">P0</text><rect class="box" x="64" y="6" width="262" height="30" rx="6" style="stroke:var(--ds-bad);stroke-width:2"/><text class="lbl" x="195" y="25.68" text-anchor="middle" style="font-size:13px;">interrupted (before lock = 1)</text><text class="txt" x="6" y="67" text-anchor="start" style="font-size:14px;fill:var(--ds-warn)">P1</text><rect class="box" x="64" y="46" width="262" height="30" rx="6" style="stroke:var(--ds-warn);stroke-width:2"/><text class="lbl" x="195" y="65.68" text-anchor="middle" style="font-size:13px;">lock != 0 ? → no</text></svg> <svg class="ds-svg" viewBox="0 0 330 124" role="img" aria-label="The current state of the threads."><text class="txt" x="6" y="27" text-anchor="start" style="font-size:14px;fill:var(--ds-bad)">P0</text><rect class="box" x="64" y="6" width="262" height="30" rx="6" style="stroke:var(--ds-bad);stroke-width:2"/><text class="lbl" x="195" y="25.68" text-anchor="middle" style="font-size:13px;">in critical section</text><text class="txt" x="6" y="67" text-anchor="start" style="font-size:14px;fill:var(--ds-bad)">P1</text><rect class="box" x="64" y="46" width="262" height="30" rx="6" style="stroke:var(--ds-bad);stroke-width:2"/><text class="lbl" x="195" y="65.68" text-anchor="middle" style="font-size:13px;">in critical section</text><rect class="bad" x="4" y="88" width="322" height="30" rx="6"/><text class="lbl" x="165" y="108" text-anchor="middle" style="font-size:13px;fill:var(--ds-text)">both processes are in the critical section!</text></svg></div>
   </div>
-  <figcaption><b>Figure 6.7:</b> The failure of the lock variable. (a) P0 has passed the test but was interrupted before line 6, and P1 also reads <code>lock</code> as 0. (b) Both processes are in the critical section.</figcaption>
+  <figcaption><b>Figure 6.7:</b> The failure of the lock variable. (a) P0 has passed the test but was interrupted before the assignment <code>lock = 1</code>, and P1 also reads <code>lock</code> as 0. (b) Both processes are in the critical section.</figcaption>
 </figure>
 
 <p>A program that explores the entire state space confirms this: a state with two processes in the critical section at once is reachable. At heart the problem is circular. The lock is itself a shared variable, and testing and changing it safely would require yet another lock, so a lock variable built from ordinary reads and writes cannot work on its own. The solution is to combine the test and the assignment into a single indivisible instruction, which the hardware provides. Strict alternation and Peterson's algorithm show how much further reads and writes alone can go.</p>
@@ -677,7 +677,7 @@ r1 = y;         r2 = x;
     <li><strong>Number of interleavings.</strong> Each thread has two instructions, so preserving each thread's order gives C(4, 2) = 6 interleavings.</li>
     <li><strong>Sequential consistency.</strong> Trying all six orders: since each thread writes before it reads, at least one write has completed by the time the first read happens. The results are (0, 1), (1, 0), and (1, 1); no order gives (0, 0).</li>
     <li><strong>A processor with a store buffer.</strong> While T1's write <code>x = 1</code> waits in the buffer, T1 can read <code>y</code> from memory as 0, and the same goes for T2. So on x86, ARM, and RISC-V, <code>r1 = r2 = 0</code> can also be observed.</li>
-    <li><strong>With a full barrier.</strong> Placing a full memory barrier between the write and the read in each thread makes (0, 0) impossible again. Exploring all executions in the store-buffer model then leaves only the three SC results.</li>
+    <li><strong>With a full barrier.</strong> Placing a full memory barrier between the write and the read in each thread makes (0, 0) impossible again. Exploring all executions in the store-buffer model then leaves only the three sequentially consistent results.</li>
   </ol>
 </div>
 
@@ -812,9 +812,10 @@ counter = 200000</code></pre>
   <figcaption><b>Figure 6.12:</b> The synchronization barrier. (a) A, B, and D have finished their phases and are blocked at the barrier, waiting for the slowest process, C. (b) When the last process arrives, the barrier opens and all move on to the next phase.</figcaption>
 </figure>
 
-<p>POSIX provides <code>pthread_barrier_wait</code> for this job, and Java provides <code>CyclicBarrier</code>. In the Java fragment below three threads compute two phases. The barrier's second argument is an action that runs once, when the last thread arrives and before the barrier opens.</p>
+<p>POSIX provides <code>pthread_barrier_wait</code> for this job, and Java provides <code>CyclicBarrier</code>. In the Java fragment below three threads compute two phases. The barrier's second argument is an action that runs once, when the last thread arrives and before the barrier opens. <code>var</code> leaves the variable's type to the compiler. A Java lambda cannot modify a local <code>int</code> declared outside it, so the phase number is kept in a one-element array.</p>
 
-<pre class="nt-code"><code><span class="kw">var</span> b = <span class="kw">new</span> CyclicBarrier(3,
+<pre class="nt-code"><code><span class="kw">int</span>[] phase = {0};
+<span class="kw">var</span> b = <span class="kw">new</span> CyclicBarrier(3,
   () -&gt; System.out.println(
           <span class="st">"phase "</span> + phase[0]++ + <span class="st">" done"</span>));
 <span class="cm">/* 3 threads, each:</span>
@@ -892,6 +893,8 @@ lock = <span class="kw">false</span>;</code></pre>
   </tbody>
 </table>
 </div>
+
+<p><code>LOCK</code> in the x86 row is not an instruction of its own; it is a prefix that makes the instruction after it atomic. <code>XADD</code> adds a value and returns the old one, and <code>BTS</code> tests a single bit and sets it to 1. <code>XCHG</code> is explained in Section 6.5.3, and <code>CMPXCHG</code> and <code>CAS</code> in Section 6.5.4.</p>
 
 <p>The LL/SC pair on ARM and RISC-V reaches the same result by a different route. <code>LDXR</code> (load-linked) reads the value and starts monitoring the address, and <code>STXR</code> (store-conditional) writes only if no other write has intervened; otherwise it fails and the code tries again.</p>
 
@@ -1055,7 +1058,7 @@ leave_region:
   <figcaption><b>Figure 6.14:</b> The cyclic scan. (a) On leaving, P1 scans in the order <code>j = 2, 3, …</code> and finds P3 as the first waiter. (b) P1 does not release the lock but sets <code>waiting[3] = false</code>; P3 enters while <code>lock</code> is still 1. With five processes, a process waits at most <em>n</em> − 1 = 4 turns.</figcaption>
 </figure>
 
-<p>The ring scan guarantees bounded waiting: a waiting process waits for at most <em>n</em> − 1 entries, those of the processes scanned before it. <a href="#tab-bwcas">Table 6.8</a> traces a scenario with four processes. The line numbers in the code are: 2 raising the flag, 3–4 the waiting loop, 5 lowering the flag, 7–9 the scan, and 10–13 releasing or handing over.</p>
+<p>The ring scan guarantees bounded waiting: a waiting process waits for at most <em>n</em> − 1 entries, those of the processes scanned before it. <a href="#tab-bwcas">Table 6.8</a> traces a scenario with four processes. The code is repeated without the outer loop so that it is easier to follow: the process raises its flag and waits, and after the critical section it scans the ring and either releases the lock or hands it over.</p>
 
 <pre class="nt-code"><code><span class="cm">/* P_i; n = 4 processes */</span>
 waiting[i] = <span class="kw">true</span>; key = 1;
@@ -1206,7 +1209,7 @@ mutex_unlock:
 
 <p>With user-level threads, the timer interrupt does not drive thread switches, so a busy-waiting thread would never give up the processor, and the lock holder could never run. <code>thread_yield</code> hands the processor to the other threads in the process, letting the lock's owner run and release it (Tanenbaum Figure 2-29).</p>
 
-<p>The solution in Linux is the <strong>futex</strong> (fast userspace mutex). The lock is an integer word in user space. Without contention, the lock is acquired and released with a single atomic instruction, and the kernel is never entered; the kernel steps in only when a thread really needs to sleep. glibc's <code>pthread_mutex</code>, Java locks, and Go's concurrency tools are built on this mechanism. In the common design from Ulrich Drepper's paper "Futexes Are Tricky," the word takes three values: 0 for free, 1 for locked with no waiters, and 2 for locked with possible waiters.</p>
+<p>The solution in Linux is the <strong>futex</strong> (fast userspace mutex). The lock is an integer word in user space. Without contention, that is, when no other thread wants the lock at the same time, the lock is acquired and released with a single atomic instruction, and the kernel is never entered; the kernel steps in only when a thread really needs to sleep. glibc's <code>pthread_mutex</code>, Java locks, and Go's concurrency tools are built on this mechanism. In the common design from Ulrich Drepper's paper "Futexes Are Tricky," the word takes three values: 0 for free, 1 for locked with no waiters, and 2 for locked with possible waiters.</p>
 
 <ol class="nt-steps">
   <li><strong>No contention.</strong> T1 changes the word from 0 to 1 with a single CAS, and no system call is made.</li>
@@ -1618,7 +1621,7 @@ mutex_unlock:
   <figcaption><b>Figure 6.23:</b> The circular wait created by the reversed <code>down</code>. The producer holds the mutex and waits for <code>empty</code>; the consumer, having passed <code>full</code>, waits for the mutex.</figcaption>
 </figure>
 
-<p>A program scanning the state space also finds the deadlocked state: <code>mutex = 0</code>, <code>empty = 0</code>, and two items in the buffer. The rule is to wait for the counting semaphore first and the mutex second, and never to sleep while holding the mutex. The order of the <code>up</code> calls does not matter, because <code>up</code> never blocks.</p>
+<p>For N = 2, a program scanning the state space also finds the deadlocked state: <code>mutex = 0</code>, <code>empty = 0</code>, and two items in the buffer. The rule is to wait for the counting semaphore first and the mutex second, and never to sleep while holding the mutex. The order of the <code>up</code> calls does not matter, because <code>up</code> never blocks.</p>
 
 <h3 id="s6-8-5"><span class="nt-num">6.8.5</span>The readers–writers problem</h3>
 
@@ -1985,7 +1988,7 @@ P: <span class="kw">while</span> (count == 1) wait(&amp;empty, &amp;m);
 
 <div class="nt-box nt-box--ornek" id="ornek-monitor">
   <span class="nt-box__title">Example 6.8</span>
-  <p>N = 2, and the buffer is empty. The consumer (C) first calls <code>remove</code>; the producer (P) then puts the items a, b, c, d in turn, while C calls <code>remove</code> twice along the way.</p>
+  <p>N = 2, and the buffer is empty. The consumer (C) first calls <code>remove</code>; the producer (P) then tries to <code>insert</code> the items a, b, c, d in turn, and while P waits to insert d, C calls <code>remove</code> once more.</p>
   <div class="nt-tablewrap" id="tab-monitor">
   <table class="nt-table nt-table--wide">
     <caption>Table 6.18: Trace of producer–consumer with a monitor (N = 2, Brinch Hansen semantics).</caption>
@@ -2027,7 +2030,7 @@ P: <span class="kw">while</span> (count == 1) wait(&amp;empty, &amp;m);
 </table>
 </div>
 
-<p>The rule is to call <code>pthread_cond_wait</code> only while holding the mutex and always inside a <code>while</code> loop. Because releasing the mutex and going to sleep happen atomically, there is no window for a lost wakeup. Static initialization uses <code>PTHREAD_MUTEX_INITIALIZER</code> and <code>PTHREAD_COND_INITIALIZER</code>. The mutex types are <code>NORMAL</code>, <code>ERRORCHECK</code>, and <code>RECURSIVE</code>, and priority inheritance is enabled with the <code>PTHREAD_PRIO_INHERIT</code> attribute. Further interfaces include <code>pthread_rwlock_*</code>, <code>pthread_spin_*</code>, <code>pthread_barrier_*</code>, and C11's <code>mtx_t</code>/<code>cnd_t</code> types.</p>
+<p>The rule is to call <code>pthread_cond_wait</code> only while holding the mutex and always inside a <code>while</code> loop. Because releasing the mutex and going to sleep happen atomically, there is no window for a lost wakeup. Static initialization uses <code>PTHREAD_MUTEX_INITIALIZER</code> and <code>PTHREAD_COND_INITIALIZER</code>. There are three mutex types. A <code>NORMAL</code> mutex does no checking: an owner that locks it a second time waits for itself forever. <code>ERRORCHECK</code> returns an error code in that case, and <code>RECURSIVE</code> lets the owner lock again and counts how many times it has done so. Priority inheritance, explained in Section 6.11.1, is enabled with the <code>PTHREAD_PRIO_INHERIT</code> attribute. Further interfaces include <code>pthread_rwlock_*</code>, <code>pthread_spin_*</code>, <code>pthread_barrier_*</code>, and C11's <code>mtx_t</code>/<code>cnd_t</code> types.</p>
 
 <p>In Tanenbaum and Bos's Pthreads producer–consumer program, the buffer is a single integer (0 means empty). The producer puts the values 1 and 2, and the consumer prints them:</p>
 
@@ -2067,7 +2070,8 @@ pthread_cond_t condc = PTHREAD_COND_INITIALIZER,
 
 <h3 id="s6-10-2"><span class="nt-num">6.10.2</span>POSIX semaphores</h3>
 
-<pre class="nt-code"><code><span class="kw">#include</span> &lt;<span class="kw">semaphore</span>.h&gt;
+<pre class="nt-code"><code><span class="kw">#include</span> &lt;semaphore.h&gt;
+<span class="kw">#include</span> &lt;fcntl.h&gt;        <span class="cm">/* O_CREAT */</span>
 
 <span class="cm">/* unnamed: threads of one process */</span>
 sem_t empty, full;
@@ -2082,9 +2086,9 @@ sem_wait(s);  <span class="cm">/* CS */</span>  sem_post(s);
 sem_close(s);
 sem_unlink(<span class="st">"/os06"</span>);</code></pre>
 
-<p>POSIX offers two kinds of semaphores. An <strong>unnamed</strong> semaphore is a variable created with <code>sem_init</code>. If the second argument is 0, the semaphore is shared among the threads of one process; if it is 1, it is shared among processes and must live in shared memory. A <strong>named</strong> semaphore is opened by name with <code>sem_open</code>, and unrelated processes can reach it through that name. <code>sem_wait</code> is the P operation and <code>sem_post</code> the V operation, and <code>sem_post</code> can safely be called from a signal handler. <code>sem_trywait</code> tries without waiting, <code>sem_timedwait</code> waits with a time limit, and <code>sem_getvalue</code> reports the current value for information only.</p>
+<p>POSIX offers two kinds of semaphores. An <strong>unnamed</strong> semaphore is a variable created with <code>sem_init</code>. If the second argument is 0, the semaphore is shared among the threads of one process; if it is 1, it is shared among processes and must live in shared memory. A <strong>named</strong> semaphore is opened by name with <code>sem_open</code>, and unrelated processes can reach it through that name. <code>O_CREAT</code> asks for the semaphore to be created if it does not exist, <code>0644</code> gives the access permissions, and the last argument, 1, is the initial value. <code>sem_wait</code> is the P operation and <code>sem_post</code> the V operation, and <code>sem_post</code> can safely be called from a signal handler. <code>sem_trywait</code> tries without waiting, <code>sem_timedwait</code> waits with a time limit, and <code>sem_getvalue</code> reports the current value for information only.</p>
 
-<p>macOS does not support unnamed semaphores and has deprecated <code>sem_init</code>, so a named semaphore or <code>dispatch_semaphore</code> is used there instead. Java's counterpart is <code>java.util.concurrent.Semaphore</code>: <code>acquire()</code>, <code>release()</code>, and an optional fair mode.</p>
+<p>macOS does not support unnamed semaphores and has deprecated <code>sem_init</code>, so a named semaphore or <code>dispatch_semaphore</code> is used there instead. Java's counterpart is <code>java.util.concurrent.Semaphore</code>: <code>acquire()</code>, <code>release()</code>, and an optional fair mode, in which the thread that has waited longest goes first.</p>
 
 <h3 id="s6-10-3"><span class="nt-num">6.10.3</span>Java: synchronized, wait, and notify</h3>
 
@@ -2280,7 +2284,7 @@ took 40</code></pre>
 <div class="nt-box nt-box--tanim" id="tanim-canlilik">
   <span class="nt-box__title">Definition 6.14</span>
   <ul>
-    <li><strong>Deadlock</strong>: every member of a set of processes waits for a resource held by another member of the set. The processes are blocked, and the processor may sit idle. It occurs when four necessary conditions hold at the same time.</li>
+    <li><strong>Deadlock</strong>: every member of a set of processes waits for a resource held by another member of the set. The processes are blocked, and the processor may sit idle. It occurs when four necessary conditions, covered in Chapter 7, hold at the same time.</li>
     <li><strong>Livelock</strong>: the processes are not blocked; they keep reacting to one another and repeating the same steps, but none makes progress.</li>
     <li><strong>Starvation</strong>: the system as a whole makes progress, but one process is passed over again and again and never gets its turn.</li>
   </ul>
@@ -2318,6 +2322,8 @@ took 40</code></pre>
   } <span class="kw">while</span> (!atomic_compare_exchange_weak(
                &amp;top, &amp;old, n));
 }  <span class="cm">/* on failure old = current top */</span></code></pre>
+
+<p>Here <code>top</code> is a shared variable of type <code>_Atomic(node_t *)</code>. C11's <code>compare_exchange</code> functions return whether they succeeded (<code>true</code> or <code>false</code>), not the old value. The <code>weak</code> version may occasionally fail even though the value matches the expected one; since the loop retries anyway, this does no harm.</p>
 
 <div class="nt-box nt-box--ornek" id="ornek-treiber">
   <span class="nt-box__title">Example 6.10</span>
@@ -2364,7 +2370,7 @@ took 40</code></pre>
   <tbody>
     <tr><td>Peterson, strict alternation</td><td>Exclusion with only reads/writes (assuming SC)</td><td>Conceptual; not used in real code</td></tr>
     <tr><td>Memory barrier</td><td>Order and visibility of reads/writes</td><td>Inside lock and atomic implementations</td></tr>
-    <tr><td>TAS, XCHG, CAS</td><td>Atomic read-modify-write</td><td>The foundation of locks and lock-free structures</td></tr>
+    <tr><td><code>test_and_set</code>, XCHG, CAS</td><td>Atomic read-modify-write</td><td>The foundation of locks and lock-free structures</td></tr>
     <tr><td>Atomic variable</td><td>Indivisible update of a single variable</td><td>Counters, flags, reference counting</td></tr>
     <tr><td>Spinlock</td><td>Exclusion without sleeping</td><td>Multicore, very short critical sections, inside the kernel</td></tr>
     <tr><td>Mutex</td><td>Exclusion, the waiter sleeps</td><td>General-purpose critical sections</td></tr>
@@ -2424,6 +2430,24 @@ took 40</code></pre>
     </details>
   </li>
   <li>
+    <p>Many threads in a program call <code>download()</code>. At most three downloads may run at the same time, and each finished download must add one to the shared counter <code>int done</code>. Write the function <code>void work(void)</code> that the threads run, using semaphores, and give their initial values.</p>
+    <details><summary>Answer</summary>
+      <pre class="nt-code"><code>semaphore slots = 3;  <span class="cm">/* free download slots */</span>
+semaphore mutex = 1;  <span class="cm">/* protects done       */</span>
+<span class="kw">int</span> done = 0;
+
+<span class="kw">void</span> work(<span class="kw">void</span>) {
+  down(&amp;slots);
+  download();
+  up(&amp;slots);
+  down(&amp;mutex);
+  done++;
+  up(&amp;mutex);
+}</code></pre>
+      <p><code>slots</code> is a counting semaphore: a fourth thread sleeps until one of the others leaves. It cannot protect the counter, because it lets three threads through at once, so <code>done++</code> has its own semaphore with initial value 1.</p>
+    </details>
+  </li>
+  <li>
     <p>In the bounded-buffer solution with semaphores N = 3 and the consumer never runs. If the producer tries to put five items, how many items are put, what are <code>empty</code> and <code>full</code>, and at which item does the producer sleep?</p>
     <details><summary>Answer</summary>
       <p>Three items are put. Each time an item is put, <code>empty</code> decreases by one and <code>full</code> increases by one: at the end <code>empty = 0</code> and <code>full = 3</code>. For the fourth item <code>down(&amp;empty)</code> finds the value 0 and the producer sleeps. The buffer does not overflow.</p>
@@ -2451,6 +2475,24 @@ took 40</code></pre>
     <p>On a two-core machine an approximate counter with threshold <code>S = 5</code> is used. Core 0 calls <code>add()</code> twelve times and core 1 seven times. What does <code>get()</code> return at the end? What is the true value? What is the largest the difference can be in the worst case?</p>
     <details><summary>Answer</summary>
       <p>Core 0 transfers 5 twice and 2 remain locally; core 1 transfers 5 once and 2 remain locally. <code>get()</code> = G = 15 and the true value is 19. In the worst case the difference is 2 × (5 − 1) = 8.</p>
+    </details>
+  </li>
+  <li>
+    <p>The main thread wants to wait until all of the n threads it started have finished. Write a Java class <code>Latch</code>: it is created with <code>new Latch(n)</code>, each thread calls <code>done()</code> when it finishes, and the main thread calls <code>await()</code>. Use <code>synchronized</code>, <code>wait</code>, and <code>notifyAll</code>.</p>
+    <details><summary>Answer</summary>
+      <pre class="nt-code"><code><span class="kw">class</span> Latch {
+  <span class="kw">private</span> <span class="kw">int</span> left;
+  Latch(<span class="kw">int</span> n) { left = n; }
+
+  <span class="kw">synchronized</span> <span class="kw">void</span> done() {
+    left--;
+    <span class="kw">if</span> (left == 0) notifyAll();
+  }
+  <span class="kw">synchronized</span> <span class="kw">void</span> await() <span class="kw">throws</span> InterruptedException {
+    <span class="kw">while</span> (left &gt; 0) wait();
+  }
+}</code></pre>
+      <p>The condition being waited for is kept in the field <code>left</code>. It does not matter if every thread finishes before <code>await()</code> is called: <code>left</code> is 0 and <code>await()</code> returns without sleeping. With only <code>wait()</code> and <code>notifyAll()</code> and no counter, the signal would be lost in that case. The library class <code>CountDownLatch</code> does the same job.</p>
     </details>
   </li>
   <li>

@@ -317,7 +317,7 @@ course:
 </table>
 </div>
 
-<p>A running Java program is a process, and many threads run inside it. <a href="#tab-surec">Table 10.1</a> summarizes the difference between the two. Objects on the heap are open to every thread in the process, so if two threads hold references to the same object, both can read and modify it. Local variables, by contrast, live on each thread's own stack and are not shared: even if two threads run the same method at the same time, its local variable <code>i</code> exists in two separate copies.</p>
+<p>A running Java program is a process, and many threads run inside it. <a href="#tab-surec">Table 10.1</a> summarizes the difference between the two. Objects on the heap are open to every thread in the process, so if two threads hold references to the same object, both can read and modify it. Local variables, by contrast, live on each thread's own stack and are not shared: even if two threads run the same method at the same time, a local variable of that method, say <code>i</code>, exists in two separate copies.</p>
 
 <p>This distinction cuts both ways. On the plus side, sharing data between threads is very easy: a thread only has to write to a shared object, whereas two processes can exchange data only through operating-system facilities such as files, sockets, or pipes. On the minus side, two threads that know nothing about each other can modify a shared object at the same time. One process cannot corrupt another's memory, but a thread can corrupt anything in its own process.</p>
 
@@ -329,7 +329,7 @@ course:
 
 <div class="nt-box nt-box--tanim" id="tanim-baglam">
     <span class="nt-box__title">Definition 10.4</span>
-  <p><strong>Context switching</strong> is the processor's move from one thread to another. During the switch, the state of the running thread (program counter, registers, stack pointer) is saved and the state of the next thread is loaded.</p>
+  <p><strong>Context switching</strong> is the processor's move from one thread to another. During the switch, the state of the running thread (program counter, registers, stack pointer) is saved and the state of the next thread is loaded. A register is a small, very fast storage cell inside the processor; the stack pointer keeps track of where the top of the stack is.</p>
 </div>
 
 <figure class="nt-fig" id="sekil-baglam" style="--w:640px">
@@ -443,7 +443,7 @@ State   : RUNNABLE</code></pre>
 <div class="nt-box nt-box--ornek" id="ornek-ad">
     <span class="nt-box__title">Example 10.1</span>
   <p>In <code>main</code>, before any other thread has been created, these lines run: <code>Thread a = new Thread(() -&gt; &#123; }, "worker");</code>, <code>Thread b = new Thread(() -&gt; &#123; });</code>, <code>Thread c = new Thread(() -&gt; &#123; });</code>, and <code>c.setPriority(Thread.MAX_PRIORITY);</code>. What are the names of <code>a</code>, <code>b</code>, and <code>c</code>, and the priorities of <code>b</code> and <code>c</code>?</p>
-  <p>The names are <code>worker</code>, <code>Thread-0</code>, and <code>Thread-1</code>. A thread that is given a name does not use up an automatic number; the numbers are handed out in order to unnamed threads only. The priority of <code>b</code> is 5, inherited from the creating thread (<code>main</code>), and that of <code>c</code> is 10. None of the three has been started, so all are in the <code>NEW</code> state. On JDK 21 the program printed <code>worker Thread-0 Thread-1</code> and <code>5 10 false</code>.</p>
+  <p>The names are <code>worker</code>, <code>Thread-0</code>, and <code>Thread-1</code>. A thread that is given a name does not use up an automatic number; the numbers are handed out in order to unnamed threads only. The priority of <code>b</code> is 5, inherited from the creating thread (<code>main</code>), and that of <code>c</code> is 10. None of the three has been started, so all are in the <code>NEW</code> state. On JDK 21 the program printed <code>worker Thread-0 Thread-1</code> and <code>5 10 false</code>; the final <code>false</code> is the value of <code>b.isDaemon()</code>.</p>
 </div>
 
 <h3 id="s10-2-3"><span class="nt-num">10.2.3</span>Thread groups</h3>
@@ -495,6 +495,8 @@ system  Finalizer  daemon=true</code></pre>
 
 <p>From the moment it is created until it finishes, a thread passes through a series of states. The <code>getState()</code> method returns the current one as a constant of the <code>Thread.State</code> enumeration, which defines six states.</p>
 
+<p>The table mentions a few names that are explained in detail later. A <em>lock</em> lets only one thread at a time into a piece of code. In Java every object has a built-in lock called its monitor: a thread that enters a <code>synchronized (object) { … }</code> block takes this lock and gives it back on leaving the block (10.6.5). <code>wait()</code> gives up an object's monitor and waits to be woken, and <code>notify()</code> wakes a waiting thread (10.9.2). <code>LockSupport.park()</code> is the call that the ready-made lock classes use internally to make a thread wait; these notes never use it directly.</p>
+
 <div class="nt-tablewrap" id="tab-durum">
 <table class="nt-table">
   <caption>Table 10.3: Thread states.</caption>
@@ -525,7 +527,19 @@ system  Finalizer  daemon=true</code></pre>
 
 <h3 id="s10-3-3"><span class="nt-num">10.3.3</span>Code trace: observing the states</h3>
 
-<p>The following program puts four threads into different states and prints each state. <code>pause(ms)</code> and <code>waitFor(t)</code> are helper methods that wrap the calls <code>Thread.sleep</code> and <code>t.join()</code> in <code>try</code>-<code>catch</code>. <code>lock</code> is a field of type <code>static final Object</code>.</p>
+<p>The following program puts four threads into different states and prints each state. <code>pause(ms)</code> and <code>waitFor(t)</code> are helper methods that wrap the calls <code>Thread.sleep</code> and <code>t.join()</code> in <code>try</code>-<code>catch</code>. <code>lock</code> is a field of type <code>static final Object</code>. All three belong to the same class as <code>main</code>:</p>
+
+<pre class="nt-code"><code><span class="kw">static</span> <span class="kw">final</span> Object lock = <span class="kw">new</span> Object();
+<span class="kw">static</span> <span class="kw">void</span> pause(long ms) {
+    <span class="kw">try</span> { Thread.sleep(ms); }
+    <span class="kw">catch</span> (InterruptedException e) { }
+}
+<span class="kw">static</span> <span class="kw">void</span> waitFor(Thread t) {
+    <span class="kw">try</span> { t.join(); }
+    <span class="kw">catch</span> (InterruptedException e) { }
+}</code></pre>
+
+<p>Later examples in these notes use the same <code>pause(ms)</code>. Here is the program itself:</p>
 
 <pre class="nt-code"><code><span class="kw">public</span> <span class="kw">static</span> <span class="kw">void</span> main(String[] args) {
     Thread sleeper = <span class="kw">new</span> Thread(() -&gt; pause(1000));
@@ -574,10 +588,10 @@ system  Finalizer  daemon=true</code></pre>
 
 <figure class="nt-fig" id="sekil-blocked" style="--w:260px">
   <div class="nt-fig__box"><svg class="ds-svg" viewBox="0 0 260 150" width="260" role="img" aria-label="States of the threads main, sleeper, waiter, and blocked"><text class="j091-s" x="4" y="24">main</text><rect class="j091-a" x="96" y="6" width="160" height="26" rx="6"/><text class="j091-m" x="176" y="24" text-anchor="middle">RUNNABLE</text><text class="j091-s" x="4" y="60">sleeper</text><rect class="j091-c" x="96" y="42" width="160" height="26" rx="6"/><text class="j091-m" x="176" y="60" text-anchor="middle">TIMED_WAITING</text><text class="j091-s" x="4" y="96">waiter</text><rect class="j091-c" x="96" y="78" width="160" height="26" rx="6"/><text class="j091-m" x="176" y="96" text-anchor="middle">WAITING</text><text class="j091-s" x="4" y="132">blocked</text><rect class="j091-bad" x="96" y="114" width="160" height="26" rx="6"/><text class="j091-m" x="176" y="132" text-anchor="middle">BLOCKED</text></svg></div>
-  <figcaption><b>Figure 10.8:</b> Step 9. <code>main</code> holds the lock and sleeps; <code>sleeper</code> is asleep, <code>waiter</code> is waiting for it, and <code>blocked</code> is waiting for the lock.</figcaption>
+  <figcaption><b>Figure 10.8:</b> Step 9. <code>main</code> prints the state while holding the lock; <code>sleeper</code> is asleep, <code>waiter</code> is waiting for it, and <code>blocked</code> is waiting for the lock.</figcaption>
 </figure>
 
-<p><a href="#sekil-blocked">Figure 10.8</a> shows the situation in step 9, with four threads in four different states. Note that <code>main</code> does not release the lock while it is inside <code>sleep</code>, so <code>blocked</code> cannot get in. Only when the block ends is the lock released; <code>blocked</code> then enters, leaves immediately, and finishes. Next <code>main</code> waits for <code>waiter</code>. Once <code>sleeper</code> has slept its full second and ended, <code>waiter</code> finishes too. The last line prints the state of <code>sleeper</code>: <code>TERMINATED</code>.</p>
+<p><a href="#sekil-blocked">Figure 10.8</a> shows the situation in step 9, with four threads in four different states. Note that <code>main</code> does not release the lock while it is inside <code>sleep</code>, so <code>blocked</code> cannot get in for those 100 ms. Only when the block ends is the lock released; <code>blocked</code> then enters, leaves immediately, and finishes. Next <code>main</code> waits for <code>waiter</code>. Once <code>sleeper</code> has slept its full second and ended, <code>waiter</code> finishes too. The last line prints the state of <code>sleeper</code>: <code>TERMINATED</code>.</p>
 
 <p>Although the program is multithreaded, its output is stable, because the waiting times decide which state each thread is in when it is observed: 100 ms is enough for a thread to start and enter <code>sleep</code> or <code>join</code>. Over 8 runs it printed the same five lines every time. Even so, timing assumptions like these can break on a heavily loaded machine, so the delays here serve only for observation, never for synchronization.</p>
 
@@ -979,7 +993,7 @@ main done, JVM exiting</code></pre>
 
 <p>A thread stops when its <code>run()</code> method completes. The JVM exits in one of two cases: when <code>System.exit()</code> (internally <code>Runtime.exit()</code>) is called, or when all threads that are not daemon threads have finished.</p>
 
-<p>The right way to stop a thread from outside is through cooperation. The thread to be stopped checks a flag at regular intervals, and once the flag is raised, it finishes its work cleanly and leaves <code>run()</code>. The flag is declared <code>volatile</code> so that a change made by another thread is visible. The other way is to send an interrupt request with <code>interrupt()</code>.</p>
+<p>The right way to stop a thread from outside is through cooperation. The thread to be stopped checks a flag at regular intervals, and once the flag is raised, it finishes its work cleanly and leaves <code>run()</code>. The flag is declared <code>volatile</code> so that a change made by another thread is visible (see 10.7.1). The other way is to send an interrupt request with <code>interrupt()</code> (10.11.3).</p>
 
 <p>Older versions of Java had a method called <code>Thread.stop()</code>, which killed the thread in the middle of its work. The locks the thread held were released abruptly, leaving the objects they protected half updated: money might have been withdrawn from one account but not yet deposited into the other. The method was deprecated for a long time, it has not worked since Java 20, and Java 26 removed it altogether:</p>
 
@@ -1065,7 +1079,7 @@ main: worker stopped</code></pre>
 <pre class="nt-code nt-out"><code>run() done
 main: done</code></pre>
 
-<p>The class implements <code>Runnable</code> and keeps the running <code>Thread</code> object in a <code>volatile</code> field. The loop continues as long as that field still points to the thread itself, which the comparison with <code>Thread.currentThread()</code> checks. <code>finish()</code> sets the field to <code>null</code>, so the condition fails and <code>run()</code> ends. <code>main</code> stops the worker after 200 ms, waits another 200 ms, and prints its last line. In ten runs the output was always these two lines.</p>
+<p>The class implements <code>Runnable</code> and keeps the running <code>Thread</code> object in a <code>volatile</code> field. The loop continues as long as that field still points to the thread itself, which the comparison with <code>Thread.currentThread()</code> checks. <code>finish()</code> sets the field to <code>null</code>, so the condition fails and <code>run()</code> ends. <code>main</code> stops the worker after 200 ms, waits another 200 ms, and prints its last line. In ten runs the output was always these two lines. Their order rests on the second 200 ms sleep, so it depends on timing; to make it certain, <code>main</code> would have to wait with <code>join()</code>.</p>
 
 <p>One detail: <code>currentThread()</code> is a <code>static</code> method of <code>Thread</code>, so in a class that does not extend <code>Thread</code> it needs the <code>Thread.</code> prefix; without it, the compiler reports <code>cannot find symbol</code>. Because the loop body is empty, the thread keeps one core fully busy for those 200 ms. In a real program the body would do some work or sleep briefly.</p>
 
@@ -1129,7 +1143,7 @@ main: done</code></pre>
 
 <h3 id="s10-6-3"><span class="nt-num">10.6.3</span>Code trace: why does <code>counter++</code> lose updates?</h3>
 
-<p>In the source code, <code>counter++</code> looks like a single operation, but on the processor it takes three steps: read the value from memory, add one, and write it back.</p>
+<p>In the source code, <code>counter++</code> looks like a single operation, but on the processor it takes three steps: read the value from memory, add one, and write it back. An operation that completes in a single step, with no chance for another thread to get in between, is called atomic; <code>counter++</code> is not atomic (see 10.11.1).</p>
 
 <pre class="nt-code"><code><span class="cm">// counter++ is three CPU steps:</span>
 <span class="kw">int</span> reg = counter;     <span class="cm">// 1) read</span>
@@ -1205,7 +1219,7 @@ counter = reg;          <span class="cm">// 3) write</span></code></pre>
     <span class="cm">// we hold o's monitor here</span>
 }</code></pre>
 
-<p>Here is the counter increment from the race example, protected by such a block:</p>
+<p>Here is the counter increment from the race example, protected by such a block. <code>shared</code> is the shared <code>static int</code> counter, and <code>o</code> is a field created only for its lock, <code>static final Object o = new Object();</code>:</p>
 
 <pre class="nt-code"><code>Runnable r = () -&gt; {
     <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 50_000; i++) {
@@ -1336,7 +1350,13 @@ synchronized (o) {
     }
 }</code></pre>
 
-<p><code>HeapFullException</code> is not defined in the slides; here it is written as a class that extends <code>RuntimeException</code> and carries the message <code>"Queue full"</code>. Used from a single thread, the queue behaves as follows:</p>
+<p><code>HeapFullException</code> is not defined in the slides; here it is written as a class that extends <code>RuntimeException</code> and carries the message <code>"Queue full"</code>:</p>
+
+<pre class="nt-code"><code><span class="kw">class</span> HeapFullException <span class="kw">extends</span> RuntimeException {
+    HeapFullException() { super("Queue full"); }
+}</code></pre>
+
+<p>Used from a single thread, the queue behaves as follows:</p>
 
 <pre class="nt-code"><code>MinQueue q =
         <span class="kw">new</span> MinQueue(3);
@@ -1360,7 +1380,7 @@ q.add(1);
 [5, 8]
 Queue full</code></pre>
 
-<p>After 5, 2, and 8 are added, the array is <code>[5, 2, 8]</code>. <code>remove()</code> finds the position of the smallest element by linear search, which is the 2 at position 1. That element is returned, the last element (8) moves into its place, and the size drops by one, giving <code>[5, 8]</code>. Adding 1 fills the queue again, so <code>add(9)</code> throws an exception and its message is printed.</p>
+<p>After 5, 2, and 8 are added, the array is <code>[5, 2, 8]</code>. <code>remove()</code> finds the position of the smallest element by linear search, which is the 2 at position 1. That element is returned, the last element (8) moves into its place, and the size drops by one, giving <code>[5, 8]</code>. Adding 1 fills the queue again, so <code>add(9)</code> throws an exception and its message is printed. To keep the class short, <code>remove()</code> does not check whether the queue is empty, so it must not be called on an empty queue.</p>
 
 <p>Why is synchronization essential in this class? The line <code>data[size++] = o</code> in <code>add</code> also hides a read–modify–write. If two threads add at the same time, both may read the same <code>size</code> and write to the same slot, losing one element. If an <code>add</code> slips into the middle of <code>remove</code>, the position of the smallest element can change. Since all methods use the same monitor, no method can start while another is running, and making <code>toString()</code> synchronized as well prevents a half-modified array from being printed.</p>
 <h2 class="nt-pb" id="s10-7"><span class="nt-num">10.7</span>Visibility</h2>
@@ -1371,7 +1391,7 @@ Queue full</code></pre>
 
 <div class="nt-box nt-box--tanim" id="tanim-volatile">
     <span class="nt-box__title">Definition 10.9</span>
-  <p>In a field declared with the <strong><code>volatile</code></strong> keyword, every read sees the last write to that field: a <code>volatile</code> write happens-before every subsequent read of the same field. In the intuitive model, you can picture every read fetching the value from main memory and every write making it visible to all threads at once. <code>volatile</code> guarantees visibility, but it does not make multi-step operations atomic.</p>
+  <p>In a field declared with the <strong><code>volatile</code></strong> keyword, every read sees the last write to that field: a <code>volatile</code> write happens-before every subsequent read of the same field (the term is defined in 10.7.4). In the intuitive model, you can picture every read fetching the value from main memory and every write making it visible to all threads at once. <code>volatile</code> guarantees visibility, but it does not make multi-step operations atomic.</p>
 </div>
 
 <figure class="nt-fig" id="sekil-gorunur" style="--w:460px">
@@ -1439,6 +1459,8 @@ Runnable r = () -&gt; {
 <pre class="nt-code nt-out"><code>157591, 188201, 171134, 181949, 163135, 175082, 150206, 177784, 184817, 187816, 178180, 174558, 168901, 171061, 179658, 173836, 168144, 176917, 170584, 172321
 (smallest 150206, largest 188201)</code></pre>
 
+<p>The numbers change from run to run. A run may even give exactly 200000 by chance; that does not make the program correct.</p>
+
 <p>The visibility problem is solved, since every thread sees the current value on every read. But two threads can still read the same value and write the same result, because the other thread can slip in between the read and the write. The solution is <code>synchronized</code> or <code>AtomicInteger</code>.</p>
 
 <p><code>volatile</code> cannot be combined with <code>final</code> either:</p>
@@ -1469,7 +1491,7 @@ Runnable r = () -&gt; {
 
 <h3 id="s10-7-4"><span class="nt-num">10.7.4</span>The Java Memory Model and happens-before</h3>
 
-<p>When does one thread see a value written by another? The Java Memory Model (JMM) gives the precise answer. Instead of thinking about processor caches and memory barriers, the programmer reasons in terms of happens-before relationships.</p>
+<p>When does one thread see a value written by another? The Java Memory Model (JMM) gives the precise answer. Instead of thinking about processor caches and the order in which instructions really run, the programmer reasons in terms of happens-before relationships.</p>
 
 <div class="nt-box nt-box--tanim" id="tanim-hb">
     <span class="nt-box__title">Definition 10.10</span>
@@ -1485,14 +1507,14 @@ Runnable r = () -&gt; {
     <tr><td><code>volatile</code></td><td>Writing a <code>volatile</code> field → a later read of the same field</td></tr>
     <tr><td>Start</td><td>Everything before the call <code>t.start()</code> → the actions inside <code>t</code></td></tr>
     <tr><td>Termination</td><td>All actions of <code>t</code> → the thread that returns from <code>t.join()</code></td></tr>
-    <tr><td>Ready-made structures</td><td><code>BlockingQueue.put</code> → the <code>take</code> that receives the same element; the work of a <code>Future</code> → <code>get()</code></td></tr>
+    <tr><td>Ready-made structures</td><td><code>BlockingQueue.put</code> → the <code>take</code> that receives the same element; the work of a <code>Future</code> → <code>get()</code> (10.9.6 and 10.11.6)</td></tr>
   </tbody>
 </table>
 </div>
 
 <p>These rules explain the visibility behavior of multithreaded programs. In the <code>join()</code> example, <code>result</code> was not <code>volatile</code>, yet <code>main</code> saw the correct value thanks to the termination rule. In the synchronized counter, making <code>getValue()</code> synchronized as well brings the lock rule into play, and in the flag example the <code>volatile</code> rule applies. Without one of these relationships, there is no visibility guarantee between two threads.</p>
 
-<p>A performance problem that should not be confused with visibility is <strong>false sharing</strong>. When independent variables belonging to different threads sit on the same cache line (usually 64 bytes) and are updated often, the cores keep pulling the line away from each other. The result is still right, but the program slows down; this is a performance problem, not a correctness problem.</p>
+<p>A performance problem that should not be confused with visibility is <strong>false sharing</strong>. When independent variables belonging to different threads sit on the same cache line (the block, usually 64 bytes, that a cache moves as one piece) and are updated often, the cores keep pulling the line away from each other. The result is still right, but the program slows down; this is a performance problem, not a correctness problem.</p>
 
 <h2 class="nt-pb" id="s10-8"><span class="nt-num">10.8</span>Explicit locks and deadlock</h2>
 
@@ -1502,10 +1524,10 @@ Runnable r = () -&gt; {
 
 <div class="nt-box nt-box--tanim" id="tanim-lock">
     <span class="nt-box__title">Definition 10.11</span>
-  <p>An <strong>explicit lock</strong> is an object that implements the <code>Lock</code> interface. The lock is acquired with <code>lock()</code> and released with <code>unlock()</code>, and the programmer calls both explicitly. <code>ReentrantLock</code> and <code>ReentrantReadWriteLock</code> are the main implementations of this interface.</p>
+  <p>An <strong>explicit lock</strong> is an object that implements the <code>Lock</code> interface. The lock is acquired with <code>lock()</code> and released with <code>unlock()</code>, and the programmer calls both explicitly. The most widely used implementation of the interface is <code>ReentrantLock</code>. <code>ReentrantReadWriteLock</code> provides two <code>Lock</code> objects, one for reading and one for writing (10.8.5).</p>
 </div>
 
-<p>Explicit locks do three things that <code>synchronized</code> cannot: try without waiting (<code>tryLock()</code>), wait for a limited time (<code>tryLock(time)</code>), and wait in an interruptible way (<code>lockInterruptibly()</code>). In return, the programmer carries the responsibility of never forgetting to release the lock. To use them, import <code>java.util.concurrent.locks.*</code>.</p>
+<p>Explicit locks do three things that <code>synchronized</code> cannot: try without waiting (<code>tryLock()</code>), wait for a limited time (<code>tryLock(time)</code>), and wait in an interruptible way (<code>lockInterruptibly()</code>; interruption is covered in 10.11.3). In return, the programmer carries the responsibility of never forgetting to release the lock. To use them, import <code>java.util.concurrent.locks.*</code>.</p>
 
 <pre class="nt-code"><code><span class="kw">public</span> <span class="kw">class</span> LockDemo {
     <span class="kw">private</span> <span class="kw">final</span> Lock lock = <span class="kw">new</span> ReentrantLock();
@@ -1541,7 +1563,7 @@ Runnable r = () -&gt; {
 <p>The correct usage pattern for an explicit lock is always the same:</p>
 
 <pre class="nt-code"><code><span class="kw">public</span> <span class="kw">void</span> work() {
-    Lock lock = ...;
+    Lock lock = ...;   <span class="cm">// the lock everyone shares</span>
     lock.lock();
     <span class="kw">try</span> {
         <span class="cm">// access the guarded resource</span>
@@ -1550,7 +1572,7 @@ Runnable r = () -&gt; {
     }
 }</code></pre>
 
-<p><code>lock()</code> is called just before the <code>try</code>, and <code>unlock()</code> goes inside the <code>finally</code>. Even if an exception occurs in the critical section, <code>finally</code> runs and the lock is released. There is a reason, too, for writing <code>lock()</code> before the <code>try</code> rather than inside it: if <code>lock()</code> fails, we do not want <code>finally</code> to try to release a lock that was never acquired.</p>
+<p>The <code>...</code> in the pattern stands for the lock object that all threads share; in the previous example it was a field. If you wrote <code>new ReentrantLock()</code> there, every call would take its own lock and nothing would be protected. <code>lock()</code> is called just before the <code>try</code>, and <code>unlock()</code> goes inside the <code>finally</code>. Even if an exception occurs in the critical section, <code>finally</code> runs and the lock is released. There is a reason, too, for writing <code>lock()</code> before the <code>try</code> rather than inside it: if <code>lock()</code> fails, we do not want <code>finally</code> to try to release a lock that was never acquired.</p>
 
 <pre class="nt-code"><code>lock.lock();
 doWork();       <span class="cm">// if this throws...</span>
@@ -1600,7 +1622,7 @@ lock.unlock();   <span class="cm">// never acquired</span></code></pre>
     }
 }</code></pre>
 
-<p>To test the method, <code>main</code> acquires the lock, starts <code>work()</code> in a new thread, and releases the lock one second later.</p>
+<p><code>lock</code> is a field of the class, declared as <code>static final Lock lock = new ReentrantLock();</code>. To test the method, <code>main</code> acquires the lock, starts <code>work()</code> in a new thread, and releases the lock one second later.</p>
 
 <pre class="nt-code"><code>lock.lock();   <span class="cm">// main holds the lock</span>
 Thread t = <span class="kw">new</span> Thread(() -&gt; {
@@ -1617,7 +1639,7 @@ t.join();</code></pre>
 main: releasing the lock
 2: acquired</code></pre>
 
-<p>On the first attempt the lock is held by <code>main</code>, so <code>tryLock()</code> returns <code>false</code> without waiting and <code>1: not acquired</code> is printed. The thread then waits for up to three seconds. One second later <code>main</code> releases the lock, and the waiting thread acquires it at once and prints <code>2: acquired</code>. The output was the same in all five runs. Had <code>main</code> never released the lock, the second attempt would have returned <code>false</code> after three seconds; a separate test of this case printed <code>2: not acquired (3 s)</code>.</p>
+<p>On the first attempt the lock is held by <code>main</code>, so <code>tryLock()</code> returns <code>false</code> without waiting and <code>1: not acquired</code> is printed. The thread then waits for up to three seconds. One second later <code>main</code> releases the lock, and the waiting thread acquires it at once and prints <code>2: acquired</code>. The output was the same in all five runs, although the order depends on timing: one second has to be enough for the new thread to start. Had <code>main</code> never released the lock, the second attempt would have returned <code>false</code> after three seconds; a separate test of this case printed <code>2: not acquired (3 s)</code>.</p>
 
 <h3 id="s10-8-4"><span class="nt-num">10.8.4</span><code>ReentrantLock</code> and reentrancy</h3>
 
@@ -1741,7 +1763,7 @@ fair? true</code></pre>
     }
 }</code></pre>
 
-<p><code>ReentrantReadWriteLock</code> is an implementation of the <code>ReadWriteLock</code> interface. <code>get</code> uses the read lock and <code>put</code> the write lock. The following code tries the class with two readers:</p>
+<p><code>ReentrantReadWriteLock</code> is an implementation of the <code>ReadWriteLock</code> interface. <code>get</code> uses the read lock and <code>put</code> the write lock. These fields and methods form the body of a class named <code>Settings</code>. The following code tries the class with two readers:</p>
 
 <pre class="nt-code"><code>Settings s = <span class="kw">new</span> Settings();
 s.put("lang", "en");
@@ -1819,7 +1841,7 @@ Reader-1: en</code></pre>
 <pre class="nt-code nt-out"><code>BLOCKED BLOCKED
 Deadlocked: 2</code></pre>
 
-<p><code>useBoth(x, y, name)</code> acquires the monitor of <code>x</code> first and then that of <code>y</code>. T1 calls <code>useBoth(a, b)</code>, while T2 calls <code>useBoth(b, a)</code>, in the opposite order. <code>pause(ms)</code>, a helper that wraps <code>sleep</code> in <code>try</code>-<code>catch</code>, makes both threads wait between acquiring their first lock and asking for the second. After 500 ms, <code>main</code> prints the states of the two threads, and both are <code>BLOCKED</code>. <code>ThreadMXBean.findDeadlockedThreads()</code> returns the IDs of the deadlocked threads, of which there are 2.</p>
+<p><code>useBoth(x, y, name)</code> acquires the monitor of <code>x</code> first and then that of <code>y</code>. T1 calls <code>useBoth(a, b)</code>, while T2 calls <code>useBoth(b, a)</code>, in the opposite order. <code>pause(ms)</code>, a helper that wraps <code>sleep</code> in <code>try</code>-<code>catch</code>, makes both threads wait between acquiring their first lock and asking for the second. After 500 ms, <code>main</code> prints the states of the two threads, and both are <code>BLOCKED</code>. <code>ThreadMXBean.findDeadlockedThreads()</code> returns the IDs of the deadlocked threads, of which there are 2. <code>ManagementFactory</code> and <code>ThreadMXBean</code> come from the package <code>java.lang.management</code>, which reports on the running JVM. <code>a</code> and <code>b</code> are two <code>static final Object</code> fields.</p>
 
 <p>The two threads are daemon threads, so the JVM exits when <code>main</code> ends and the deadlock does not leave the program hanging. In 10 runs, <code>BLOCKED BLOCKED</code> and <code>Deadlocked: 2</code> appeared every time. The 100 ms sleep means the two threads almost always acquire their first locks together; without it, the deadlock would occur only in some runs.</p>
 
@@ -1866,7 +1888,7 @@ Deadlocked: 2</code></pre>
 
 <h3 id="s10-8-8"><span class="nt-num">10.8.8</span>Preventing deadlock</h3>
 
-<p>The most effective remedy for deadlock is a single change: make all threads acquire locks in the same order.</p>
+<p>The most effective remedy for deadlock is a single change: make all threads acquire locks in the same order. Only these two lines change in the first program above:</p>
 
 <pre class="nt-code"><code>Thread t1 = <span class="kw">new</span> Thread(() -&gt; useBoth(a, b, "T1"));
 Thread t2 = <span class="kw">new</span> Thread(() -&gt; useBoth(a, b, "T2"));</code></pre>
@@ -1876,7 +1898,7 @@ T2 done
 TERMINATED TERMINATED
 Deadlocked: 0</code></pre>
 
-<p>Everyone acquires <code>a</code> first and then <code>b</code>. T2 waits for <code>a</code> without holding <code>b</code>, so no cycle can form. When T1 finishes, it releases the locks, and T2 acquires them and finishes too. In 10 runs the output was these four lines every time.</p>
+<p>Everyone acquires <code>a</code> first and then <code>b</code>. T2 waits for <code>a</code> without holding <code>b</code>, so no cycle can form. When T1 finishes, it releases the locks, and T2 acquires them and finishes too. In 10 runs the output was these four lines every time. The order of <code>T1 done</code> and <code>T2 done</code> still depends on timing, and is reversed if T2 gets <code>a</code> first; what never changes is that no deadlock forms.</p>
 
 <p>There are four ways to prevent deadlock:</p>
 
@@ -1920,7 +1942,7 @@ Deadlocked: 0</code></pre>
     Thread.sleep(rnd.nextInt(20)); <span class="cm">// random</span>
 }</code></pre>
 
-<p>The remedies are simple. A fair lock goes to the thread that has waited longest, at the price of slightly slower operation. Waiting a random time before retrying breaks the symmetry between the two threads and prevents livelock; in the code, <code>rnd.nextInt(20)</code> does this. Keeping critical sections short also ensures that everyone gets a turn.</p>
+<p>The remedies are simple. A fair lock goes to the thread that has waited longest, at the price of slightly slower operation. Waiting a random time before retrying breaks the symmetry between the two threads and prevents livelock; in the code, <code>rnd</code> is a <code>Random</code> object and <code>rnd.nextInt(20)</code> does this. Keeping critical sections short also ensures that everyone gets a turn.</p>
 <h2 class="nt-pb" id="s10-9"><span class="nt-num">10.9</span>Condition synchronization</h2>
 
 <h3 id="s10-9-1"><span class="nt-num">10.9.1</span>Waiting for a condition</h3>
@@ -2183,6 +2205,19 @@ left: 0</code></pre>
 
 <p>The slides test the class with a producer and <code>main</code>: the producer adds 1 through 4, and <code>main</code> removes four times and prints the items separated by spaces.</p>
 
+<pre class="nt-code"><code>BlockingQueue queue = <span class="kw">new</span> BlockingQueue(2);
+Thread producer = <span class="kw">new</span> Thread(() -&gt; {
+    <span class="kw">try</span> {
+        <span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt;= 4; i++) queue.add(i);
+    } <span class="kw">catch</span> (InterruptedException e) { }
+});
+producer.start();
+<span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt;= 4; i++) {
+    System.out.print(queue.remove() + " ");
+}
+System.out.println();
+producer.join();</code></pre>
+
 <pre class="nt-code nt-out"><code>1 2 3 4 </code></pre>
 
 <p>Because the queue is first-in, first-out (FIFO), the order in this output never changes; in ten runs the program always printed <code>1 2 3 4</code>.</p>
@@ -2425,7 +2460,7 @@ Data 2 owner got: Data 1</code></pre>
   <figcaption><b>Figure 10.25:</b> Step 6. All three permits are in use; 4 and 5 are waiting in <code>acquire()</code>.</figcaption>
 </figure>
 
-<p>Two seconds later, the threads inside leave and release their permits; 4 and 5 take them, enter, and leave two seconds later as well. In the end all three permits are back, and at no point are more than three threads inside. Which threads enter first, and the order of the lines, vary: 12 runs produced 12 different outputs. In every run the first three lines were <code>in</code> lines, and the fourth entry came only after an exit. The first to enter were not always 1, 2, and 3; in two runs, 4 was among the first three. Since the lines are printed outside any lock, an <code>in</code> line sometimes appeared even before the <code>out</code> line of the thread that had released the permit.</p>
+<p>Two seconds later, the threads inside leave and release their permits; 4 and 5 take them, enter, and leave two seconds later as well. In the end all three permits are back, and at no point are more than three threads inside. Which threads enter first, and the order of the lines, vary: 12 runs produced 12 different outputs. In every run the first three lines were <code>in</code> lines, and the fourth entry came only after an exit. The first to enter were not always 1, 2, and 3; in two runs, 4 was among the first three. Because each thread prints its <code>out</code> line before it releases the permit, the number of <code>in</code> lines printed so far never exceeds the number of <code>out</code> lines by more than 3.</p>
 
 <p><code>new Semaphore(n, true)</code> creates a fair semaphore, which hands out permits in the order in which threads started waiting. Two properties of semaphores are surprising. A semaphore does not track who holds the permits, so a thread that never acquired one can still call <code>release()</code>. And the initial count is not an upper limit: every extra <code>release()</code> adds a permit.</p>
 
@@ -2597,7 +2632,7 @@ main: done</code></pre>
 
 <div class="nt-box nt-box--hata">
     <span class="nt-box__title">Common mistake</span>
-  <p>Swallowing <code>InterruptedException</code> with an empty <code>catch</code>. By the time the exception is thrown, the flag has already been cleared, so if the <code>catch</code> does nothing, the interrupt request is lost and the thread keeps running. The right response is to leave the loop, or to pass the request upward by setting the flag again inside the <code>catch</code> with <code>Thread.currentThread().interrupt()</code>.</p>
+  <p>Swallowing <code>InterruptedException</code> with an empty <code>catch</code>. By the time the exception is thrown, the flag has already been cleared, so if the <code>catch</code> does nothing, the interrupt request is lost and the thread keeps running. The right response is to leave the loop, or to pass the request upward by setting the flag again inside the <code>catch</code> with <code>Thread.currentThread().interrupt()</code>. Some examples in these notes, such as the producer and consumer, do have an empty <code>catch</code>, but there the <code>try</code> surrounds the loop, so the exception ends the loop and the thread finishes. The short helper <code>pause(ms)</code> is used only in threads that are never interrupted.</p>
 </div>
 
 <h3 id="s10-11-4"><span class="nt-num">10.11.4</span>Suspension</h3>
@@ -2647,7 +2682,7 @@ main: resume
 step 4
 step 5</code></pre>
 
-<p>The task prints a step at 0, 200, and 400 ms, and <code>main</code> pauses it at 500 ms. When the task wakes at 600 ms, it sees the flag and waits, so no step is printed for one second. Once <code>main</code> resumes it, the remaining two steps are printed. In ten runs the program always printed these seven lines. The pause takes effect between steps, never in the middle of one, so no object is left half finished.</p>
+<p>The task prints a step at 0, 200, and 400 ms, and <code>main</code> pauses it at 500 ms. When the task wakes at 600 ms, it sees the flag and waits, so no step is printed for one second. Once <code>main</code> resumes it, the remaining two steps are printed. In ten runs the program always printed these seven lines, though how many steps come before the pause again depends on timing. The pause takes effect between steps, never in the middle of one, so no object is left half finished.</p>
 
 <h3 id="s10-11-5"><span class="nt-num">10.11.5</span><code>ThreadLocal</code></h3>
 
@@ -2671,7 +2706,8 @@ step 5</code></pre>
     thread2.start();
     thread1.join();
     thread2.join();
-    System.out.println("main: " + value.get());</code></pre>
+    System.out.println("main: " + value.get());
+}</code></pre>
 
 <pre class="nt-code nt-out"><code>thread1: Value 1
 thread2: Value 2
@@ -2806,13 +2842,13 @@ System.out.println(freq);  <span class="cm">// {apple=2, pear=1}</span></code></
 
 <dl>
   <dt><code>CompletableFuture</code></dt>
-  <dd>Instead of waiting with <code>get()</code>, it chains operations, each step running automatically once the previous one finishes. In the code, 6 is produced, multiplied by 7 (42), and added to the 8 produced by a separate task, giving 50.</dd>
+  <dd>Instead of waiting with <code>get()</code>, it chains operations, each step running automatically once the previous one finishes. In the code, 6 is produced, multiplied by 7 (42), and added to the 8 produced by a separate task, giving 50. <code>supplyAsync</code> produces a value on another thread, <code>thenApply</code> transforms the value it receives, and <code>thenCombine</code> joins two results. <code>Integer::sum</code> means <code>(a, b) -&gt; a + b</code>.</dd>
   <dt><code>ConcurrentHashMap</code></dt>
-  <dd>A thread-safe map whose <code>merge</code> and <code>compute</code> methods are atomic. In the code, a parallel stream processes the array elements on different threads, and <code>merge</code> ensures that no count is lost.</dd>
+  <dd>A thread-safe map whose <code>merge</code> and <code>compute</code> methods are atomic. In the code, the stream made parallel with <code>parallel()</code> may process the array elements on different threads; <code>merge(s, 1, Integer::sum)</code> stores 1 if the key is new and adds 1 to its value otherwise, so no count is lost.</dd>
   <dt><code>CopyOnWriteArrayList</code></dt>
   <dd>Copies its internal array on every write, which suits lists that are read often and written rarely.</dd>
   <dt><code>ForkJoinPool</code></dt>
-  <dd>For divide-and-conquer tasks (<code>RecursiveTask</code>). An idle worker takes work from another worker's queue (work stealing). Parallel streams (<code>parallelStream()</code>) use this pool.</dd>
+  <dd>For divide-and-conquer tasks (<code>RecursiveTask</code>): the work is split into small pieces and the results of the pieces are combined. An idle worker takes work from another worker's queue (work stealing). Parallel streams (<code>parallelStream()</code>) use this pool.</dd>
 </dl>
 
 <p>A parallel stream is not always faster: on small data, the cost of coordinating threads outweighs the gain, and a parallel stream that writes to a shared mutable variable corrupts the result. Whether to parallelize should be decided by measurement.</p>
@@ -2865,7 +2901,7 @@ System.out.print(" " + t.getState());</code></pre>
 <div class="nt-box nt-box--ornek" id="ornek-p3">
     <span class="nt-box__title">Example 10.14 (Problem 3)</span>
   <p>Which of the following are possible outputs of the "two threads" example? a) <code>A1 A2 B1 B2 main</code>; b) <code>B1 A1 A2 B2 main</code>; c) <code>A1 main B1 A2 B2</code>; d) <code>A2 A1 B1 B2 main</code>. (Abbreviation: <code>A1</code> is the line <code>A: step 1</code>.)</p>
-  <p>a and b. c is impossible because <code>main</code> prints after both <code>join()</code> calls, and d is impossible because the steps of each thread keep their order. In the measurements for these notes, a was the most frequent order. The mirror image of b, <code>A1 B1 B2 A2</code>, was also seen twice in the 6,000 trials inside a single JVM.</p>
+  <p>a and b. c is impossible because <code>main</code> prints after both <code>join()</code> calls, and d is impossible because the steps of each thread keep their order. In the 6,000 trials inside a single JVM, a was the most frequent order. The mirror image of b, <code>A1 B1 B2 A2</code>, was also seen twice in those trials.</p>
 </div>
 
 <div class="nt-box nt-box--ornek" id="ornek-p4">

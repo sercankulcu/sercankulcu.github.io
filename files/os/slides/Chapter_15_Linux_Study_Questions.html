@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Chapter 15: Linux: Study Questions"
 permalink: /files/os/slides/Chapter_15_Linux_Study_Questions.html
-excerpt: "Operating Systems, Chapter 15: Linux study questions: multiple-choice, output, calculation, step-by-step and classic questions with answers (Linux and GNU, pipelines and redirection, pipe and dup2, modules, signals, vruntime, page-table walk, device numbers, ext4 journaling mode, hard and symbolic links, umask and chmod, permission checking, namespaces and cgroups, the Android sandbox)."
+excerpt: "Operating Systems, Chapter 15: Linux study questions: multiple-choice, output, calculation, coding and classic questions with answers (Linux and GNU, pipelines and redirection, pipe and dup2, modules, signals, vruntime, page-table walk, device numbers, ext4 journaling mode, hard and symbolic links, umask and chmod, permission checking, namespaces and cgroups, the Android sandbox)."
 lang: en
 seo_title: "Chapter 15: Linux · Operating Systems Study Questions"
 og_image: https://sercankulcu.github.io/courses-pdfs/covers/isletim-sistemleri.jpg
@@ -156,9 +156,32 @@ $ uniq -c log.txt | head -3</pre>
           <div class="dsq-mc"><p class="dsq-q"><code>/nonexistent</code> does not exist. In which command does the error message of <code>ls</code> get written to the screen instead of going to the file?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span><code>ls /nonexistent /tmp &gt; c.txt 2&gt;&amp;1</code></span></button><button type="button" class="dsq-opt"><b>B)</b><span><code>ls /nonexistent /tmp &amp;&gt; c.txt</code></span></button><button type="button" class="dsq-opt"><b>C)</b><span><code>ls /nonexistent /tmp 2&gt; c.txt</code></span></button><button type="button" class="dsq-opt" data-ok><b>D)</b><span><code>ls /nonexistent /tmp 2&gt;&amp;1 &gt; c.txt</code></span></button></div><p class="dsq-why">D: redirections are applied from left to right. <code>2&gt;&amp;1</code> first makes stderr point to stdout’s <em>current</em> target (the terminal); only then is stdout redirected to the file. In A, stdout goes to the file first and stderr is then mapped to it; B sends both there, C sends only stderr to the file.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 4: Closing the Pipe Ends" data-section="Shell and Interfaces">
+        <section class="ds-deck__slide" data-title="Question 4: Writing Command Lines" data-section="Shell and Interfaces">
+          <p class="ds-deck__kicker">Practice Question · Commands</p>
+          <h2>Question 4: Writing Command Lines</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">The file <code>log.txt</code> holds the seven lines below. Write command lines that (a) count the lines containing “error”, (b) print the most frequent error line with its count, and (c) save the error lines, sorted, in <code>errors.txt</code>.</p><pre>error: disk
+info: boot
+error: net
+error: disk
+warn: heat
+error: net
+error: disk</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<p>(a)</p><pre>$ grep error log.txt | wc -l
+5</pre><p>(b)</p><pre>$ grep error log.txt | sort | \
+    uniq -c | sort -rn | head -1
+      3 error: disk</pre><p>(c)</p><pre>$ grep error log.txt | sort &gt; errors.txt</pre><p>A <code>\</code> at the end of a line means the command continues on the next one. (c) prints nothing, because the standard output of <code>sort</code> goes to the file.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-id="question-4-closing-the-pipe-ends" data-title="Question 5: Closing the Pipe Ends" data-section="Shell and Interfaces">
           <p class="ds-deck__kicker">Classic Question · pipe and dup2</p>
-          <h2>Question 4: Closing the Pipe Ends</h2>
+          <h2>Question 5: Closing the Pipe Ends</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q">The shell sets up the line <code>ls | wc -l</code> with pipe, fork, dup2 and exec. Write the steps in order. What happens if the shell forgets to close its own write end?</p>
@@ -170,21 +193,47 @@ $ uniq -c log.txt | head -3</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 5: Loading a Module" data-section="Kernel Structure">
+        <section class="ds-deck__slide" data-title="Question 6: Redirection in C" data-section="Shell and Interfaces">
+          <p class="ds-deck__kicker">Coding Question · fork and dup2</p>
+          <h2>Question 6: Redirection in C</h2>
+          <div class="ds-deck__two dsq-two dsq-two--ans">
+            <div>
+<p class="dsq-q">Write a short C program that does what <code>sort &lt; input.txt &gt; output.txt</code> does. Use <code>fork</code>, <code>open</code>, <code>dup2</code>, <code>execlp</code> and <code>wait</code>; checking <code>execlp</code> for errors is enough. Why are the descriptors changed in the child?</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>int main(void) {
+    if (fork() == 0) {
+        int in = open("input.txt", O_RDONLY);
+        int out = open("output.txt",
+            O_WRONLY | O_CREAT | O_TRUNC, 0644);
+        dup2(in, 0); dup2(out, 1);
+        close(in); close(out);
+        execlp("sort", "sort", NULL);
+        _exit(127);   /* exec failed */
+    }
+    wait(NULL);
+    return 0;
+}</pre><p>The child has its own copy of the descriptor table: 0 and 1 change there, while the parent keeps the terminal. <code>O_TRUNC</code> erases the old contents; for <code>&gt;&gt;</code> it would be <code>O_APPEND</code>. <code>exec</code> preserves the table, so <code>sort</code> never notices the redirection. Headers: <code>fcntl.h</code>, <code>unistd.h</code>, <code>sys/wait.h</code>.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-id="question-5-loading-a-module" data-title="Question 7: Loading a Module" data-section="Kernel Structure">
           <p class="ds-deck__kicker">Multiple Choice · Loadable Modules</p>
-          <h2>Question 5: Loading a Module</h2>
+          <h2>Question 7: Loading a Module</h2>
           <div class="dsq-mc"><p class="dsq-q">Which statement is true about loadable kernel modules (.ko) in Linux?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>A module runs in user mode; its bug crashes only the module itself.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>insmod finds the module’s dependencies and loads them first automatically.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>modprobe finds the dependencies in modules.dep and loads them first.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Any user can load a module into the kernel without extra privileges.</span></button></div><p class="dsq-why">C: modprobe reads /lib/modules/$(uname -r)/modules.dep; insmod does not. A module runs with kernel privilege in the kernel’s address space: its bug can crash the whole system. Loading needs CAP_SYS_MODULE; with Secure Boot on, the signature is also verified.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 6: The Signal That Cannot Be Caught" data-section="Processes">
+        <section class="ds-deck__slide" data-id="question-6-the-signal-that-cannot-be-caught" data-title="Question 8: The Signal That Cannot Be Caught" data-section="Processes">
           <p class="ds-deck__kicker">Multiple Choice · Signals</p>
-          <h2>Question 6: The Signal That Cannot Be Caught</h2>
+          <h2>Question 8: The Signal That Cannot Be Caught</h2>
           <div class="dsq-mc"><p class="dsq-q">With <code>sigaction</code>, for which signal can a process neither install a handler nor ignore it?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>SIGTERM (the default of kill)</span></button><button type="button" class="dsq-opt"><b>B)</b><span>SIGINT (Ctrl-C)</span></button><button type="button" class="dsq-opt"><b>C)</b><span>SIGUSR1 (user-defined)</span></button><button type="button" class="dsq-opt" data-ok><b>D)</b><span>SIGKILL (kill -9)</span></button></div><p class="dsq-why">D: SIGKILL and SIGSTOP cannot be caught, blocked or ignored, so that the administrator can always stop a process. <code>kill PID</code> sends SIGTERM (15) by default: the process can clean up its resources and exit politely. SIGTERM is tried first, SIGKILL only if necessary.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 7: nice and Virtual Runtime" data-section="Scheduling and Booting">
+        <section class="ds-deck__slide" data-id="question-7-nice-and-virtual-runtime" data-title="Question 9: nice and Virtual Runtime" data-section="Scheduling and Booting">
           <p class="ds-deck__kicker">Classic Question · <span lang="en">EEVDF</span></p>
-          <h2>Question 7: nice and Virtual Runtime</h2>
+          <h2>Question 9: nice and Virtual Runtime</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q">In the fair class the weights are: nice 0 → 1024, nice 5 → 335, nice −5 → 3121. The virtual-runtime increase is Δv = real time × 1024 / weight. (a) If each task runs for 6 ms, how far does its vruntime advance? (b) In what ratio do a continuously ready nice 0 task and a nice 5 task share a single CPU?</p>
@@ -196,9 +245,9 @@ $ uniq -c log.txt | head -3</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 8: Page-Table Indices" data-section="Memory Management">
+        <section class="ds-deck__slide" data-id="question-8-page-table-indices" data-title="Question 10: Page-Table Indices" data-section="Memory Management">
           <p class="ds-deck__kicker">Classic Question · Page-Table Walk</p>
-          <h2>Question 8: Page-Table Indices</h2>
+          <h2>Question 10: Page-Table Indices</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q">On x86-64 there are 4 KiB pages and a 4-level page table; each table has 512 entries. For the virtual address <code>0x00007F3A5C1E2468</code> what are the PGD, PUD, PMD and PTE indices and the offset within the page? If the PTE frame number is 0x1A2B3, what is the physical address? How many extra memory reads does a TLB miss need?</p>
@@ -210,21 +259,21 @@ $ uniq -c log.txt | head -3</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 9: Major and Minor" data-section="Input/Output">
+        <section class="ds-deck__slide" data-id="question-9-major-and-minor" data-title="Question 11: Major and Minor" data-section="Input/Output">
           <p class="ds-deck__kicker">Multiple Choice · Device Files</p>
-          <h2>Question 9: Major and Minor</h2>
+          <h2>Question 11: Major and Minor</h2>
           <div class="dsq-mc"><p class="dsq-q"><code>ls -l /dev</code> output contains the line <code>brw-rw---- 1 root disk 8, 1 sda1</code>. Which statement is true?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>8 and 1 are the file size; the device is a character device.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>It is a block device; 8 selects the driver (major), 1 the unit (minor).</span></button><button type="button" class="dsq-opt"><b>C)</b><span>It is a character device; 1 is the number of the disk’s first sector.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>It is a network interface; 8 is the card number, 1 the port number.</span></button></div><p class="dsq-why">B: the leading b means a block device (random access, page cache and I/O scheduler), c a character device. Instead of the size column “major, minor” appears: major selects the driver, minor the unit that driver manages (here partition 1 of sda). Network interfaces are not in /dev.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 10: ext4 Journaling Mode" data-section="File Systems">
+        <section class="ds-deck__slide" data-id="question-10-ext4-journaling-mode" data-title="Question 12: ext4 Journaling Mode" data-section="File Systems">
           <p class="ds-deck__kicker">Multiple Choice · ext4</p>
-          <h2>Question 10: ext4 Journaling Mode</h2>
+          <h2>Question 12: ext4 Journaling Mode</h2>
           <div class="dsq-mc"><p class="dsq-q">An ext4 partition is mounted with the default <code>data=ordered</code> mode. A program is appending new blocks to the end of a file, and the power fails before <code>fsync()</code> is called. After remounting, which is guaranteed?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The appended data is definitely on disk, because the journal records every write() call.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>The file is consistent and shows no garbage blocks; the last appends may be lost.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Consistency is restored only by an fsck that scans the whole disk.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The file may show old-content or garbage blocks; there is no ordering guarantee.</span></button></div><p class="dsq-why">B: in ordered mode only metadata is written to the journal, but the data blocks are written to their final place before the related transaction commits. Since fsync was not called, the transaction may not have been committed yet (ext4 commits about every 5 s by default); then the append is lost entirely, but the file never shows garbage blocks. The mode that journals data as well is data=journal (A); the mode with no ordering guarantee is data=writeback (D); since the journal is replayed at mount, a full fsck is not needed (C).</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 11: Hard and Symbolic Links" data-section="File Systems">
+        <section class="ds-deck__slide" data-id="question-11-hard-and-symbolic-links" data-title="Question 13: Hard and Symbolic Links" data-section="File Systems">
           <p class="ds-deck__kicker">Output Question · Links</p>
-          <h2>Question 11: Hard and Symbolic Links</h2>
+          <h2>Question 13: Hard and Symbolic Links</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">The commands are run in order in an empty directory. What does each command print?</p><pre style="font-size:12.5px">$ echo data &gt; a.txt
@@ -248,9 +297,9 @@ new
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 12: umask and chmod" data-section="Security">
+        <section class="ds-deck__slide" data-id="question-12-umask-and-chmod" data-title="Question 14: umask and chmod" data-section="Security">
           <p class="ds-deck__kicker">Classic Question · Permission Arithmetic</p>
-          <h2>Question 12: umask and chmod</h2>
+          <h2>Question 14: umask and chmod</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q"><code>umask 033</code>: what are the permissions of (a) the file created by <code>touch notes.txt</code> and (b) the directory created by <code>mkdir archive</code>? (c) Why is the calculation “666 − 033 = 633” wrong? (d) What happens when <code>chmod u+x,g+w,o+r</code> is applied to a file whose permissions are 640?</p>
@@ -262,21 +311,21 @@ new
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 13: The Order of Permission Checking" data-section="Security">
+        <section class="ds-deck__slide" data-id="question-13-the-order-of-permission-checking" data-title="Question 15: The Order of Permission Checking" data-section="Security">
           <p class="ds-deck__kicker">Multiple Choice · Access Control</p>
-          <h2>Question 13: The Order of Permission Checking</h2>
+          <h2>Question 15: The Order of Permission Checking</h2>
           <div class="dsq-mc"><p class="dsq-q"><code>project.txt</code> has the permissions <code>----rwxr--</code> (0074), owner ali, group dev; ali is also a member of the dev group. ali, veli (a dev member) and ayse (in another group) try to read the file. Who can read it?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Only veli and ayse</span></button><button type="button" class="dsq-opt"><b>B)</b><span>All three can read</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Only ali and veli</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Only veli</span></button></div><p class="dsq-why">A: the kernel looks at the first matching class. If the euid equals the owner, only the owner bits (---) are used and group membership is never examined: ali cannot read. veli gets the group bits (rwx), ayse the other bits (r--); both can read. The owner can give himself the permission back with chmod.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 14: Namespace or cgroup?" data-section="Security">
+        <section class="ds-deck__slide" data-id="question-14-namespace-or-cgroup" data-title="Question 16: Namespace or cgroup?" data-section="Security">
           <p class="ds-deck__kicker">Multiple Choice · Containers</p>
-          <h2>Question 14: Namespace or cgroup?</h2>
+          <h2>Question 16: Namespace or cgroup?</h2>
           <div class="dsq-mc"><p class="dsq-q">Which Linux features make a container (a) see only its own processes and have PID 1 inside, and (b) use at most 512 MB of memory?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>(a) cgroup pids.max, (b) PID namespace</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>(a) PID namespace, (b) cgroup memory.max</span></button><button type="button" class="dsq-opt"><b>C)</b><span>(a) seccomp filter, (b) chroot</span></button><button type="button" class="dsq-opt"><b>D)</b><span>(a) SELinux label, (b) ulimit -v</span></button></div><p class="dsq-why">B: namespaces determine what can be seen (PID, mount, network, hostname, user mapping), cgroups how much can be used (cpu.max, memory.max, pids.max). seccomp restricts system calls, SELinux/AppArmor restricts access. PID 1 inside is an ordinary PID on the host.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-id="soru-19-android-kum-havuzu" data-title="Question 15: The Android Sandbox" data-section="Android and Summary">
+        <section class="ds-deck__slide" data-id="soru-19-android-kum-havuzu" data-title="Question 17: The Android Sandbox" data-section="Android and Summary">
           <p class="ds-deck__kicker">Multiple Choice · <span lang="en">Android</span></p>
-          <h2>Question 15: The Android Sandbox</h2>
+          <h2>Question 17: The Android Sandbox</h2>
           <div class="dsq-mc"><p class="dsq-q">Which is the key mechanism that separates an Android app’s data from other apps?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Apps run with the same uid; Binder encrypts each app’s data with a separate key.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Zygote starts a separate Linux kernel for each app; the kernels do not share memory.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>Each app is a separate Linux user (uid); its data is open only to that uid.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Apps rely on the permission check inside glibc; the kernel does not check again.</span></button></div><p class="dsq-why">C: zygote forks, and the child switches to the app’s unique uid, SELinux context and seccomp filter; file permissions are checked against this uid. Binder passes the caller’s uid to the service so that the service can check permissions. Android has no glibc; its C library is Bionic.</p></div>
         </section>
 

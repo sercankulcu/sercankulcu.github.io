@@ -396,7 +396,7 @@ flag[i] = false;</pre>
       <div class="ds-trace__vars"></div>
     </div>
   </div>
-  <p class="ds-deck__foot">Derleyici de bu yüklemeyi öne alabilir. C11’de <code>_Atomic</code> + varsayılan <code>memory_order_seq_cst</code>, Java’da <code>volatile</code> alanlar bu sıralamayı geri getirir.</p>
+  <p class="ds-deck__foot">Derleyici de bu okumayı öne alabilir. C11’de <code>_Atomic</code> + varsayılan <code>memory_order_seq_cst</code>, Java’da <code>volatile</code> alanlar bu sıralamayı geri getirir.</p>
 </section>
 
 <section class="ds-deck__slide" data-title="Bellek Modelleri ve Yeniden Sıralama" data-section="Bellek Modeli">
@@ -420,7 +420,7 @@ r1 = y;         r2 = x;
           <tr><td><strong>Sıralı tutarlılık</strong> (SC)</td><td>Hiçbiri; bütün işlemler, her iş parçacığının program sırasını koruyan tek bir ortak sırayla açıklanır (Lamport 1979).</td></tr>
           <tr><td>x86-64 (TSO)</td><td>Yalnız <em>yazma → sonraki okuma</em>; yazmalar kendi aralarında sıralı.</td></tr>
           <tr><td>ARMv8, RISC-V (zayıf)</td><td>Okuma ve yazmalar bağımlılık yoksa birbirini geçebilir.</td></tr>
-          <tr><td>Derleyici</td><td>Tek iş parçacığı için eşdeğerse her erişimi taşıyabilir, kaydedebilir ya da silebilir.</td></tr>
+          <tr><td>Derleyici</td><td>Tek iş parçacığı için eşdeğerse her erişimi taşıyabilir, yazmaçta tutabilir ya da silebilir.</td></tr>
         </tbody>
       </table>
       <div class="ds-deck__callout ds-deck__small">C’deki <code>volatile</code> iş parçacıkları için <strong>ne atomiklik ne de sıralama</strong> sağlar. Doğru araçlar: C11 <code>&lt;stdatomic.h&gt;</code>, Java <code>volatile</code>/<code>java.util.concurrent</code>, kilitler.</div>
@@ -490,7 +490,8 @@ sayac = 200000</pre></div>
 <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 430 250" role="img" aria-label="Senkronizasyon bariyeri: süreçler bariyere yaklaşır, gelenler bekler, sonuncu gelince hepsi birlikte geçer." style="max-width:430px"><defs><marker id="os06-m26" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" style="fill:var(--ds-link)"/></marker><marker id="os06-m27" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" style="fill:var(--ds-warn)"/></marker><marker id="os06-m28" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" style="fill:var(--ds-good)"/></marker><marker id="os06-m29" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" style="fill:var(--ds-violet)"/></marker></defs><rect class="good" x="250" y="20" width="14" height="190" rx="3"/><text class="lbl" x="257" y="14" text-anchor="middle" style="font-size:12.5px;">bariyer</text><path class="line" d="M36 40 H400" style="stroke:var(--ds-link);" marker-end="url(#os06-m26)"/><text class="txt" x="18" y="45" text-anchor="middle" style="font-size:15px;fill:var(--ds-link)">A</text><path class="line" d="M36 86 H400" style="stroke:var(--ds-warn);" marker-end="url(#os06-m27)"/><text class="txt" x="18" y="91" text-anchor="middle" style="font-size:15px;fill:var(--ds-warn)">B</text><path class="line" d="M36 132 H400" style="stroke:var(--ds-good);" marker-end="url(#os06-m28)"/><text class="txt" x="18" y="137" text-anchor="middle" style="font-size:15px;fill:var(--ds-good)">C</text><path class="line" d="M36 178 H400" style="stroke:var(--ds-violet);" marker-end="url(#os06-m29)"/><text class="txt" x="18" y="183" text-anchor="middle" style="font-size:15px;fill:var(--ds-violet)">D</text><text class="txt" x="215" y="240" text-anchor="middle" style="font-size:14px;">son süreç geldi: hepsi sonraki faza</text></svg><p class="ds-deck__stepnote">N’inci süreç gelince bariyer açılır; hepsi bir sonraki faza birlikte geçer.</p></div>
 </div>
     <div>
-<pre class="is-tight" style="font-size:11.8px"><span class="kw">var</span> b = <span class="kw">new</span> CyclicBarrier(3,
+<pre class="is-tight" style="font-size:11.8px"><span class="kw">int</span>[] faz = {0};
+<span class="kw">var</span> b = <span class="kw">new</span> CyclicBarrier(3,
   () -&gt; System.out.println(
           "faz " + faz[0]++ + " tamam"));
 /* 3 iş parçacığı, her biri:
@@ -743,8 +744,7 @@ atom.incrementAndGet();
 <span class="kw">var</span> v = <span class="kw">new</span> AtomicInteger(5);
 v.compareAndSet(5, 6);   <span class="cm">/* true,  v = 6 */</span>
 v.compareAndSet(5, 7);   <span class="cm">/* false, v = 6 */</span></pre>
-      <div class="ds-trace__out" style="margin-top:6px"><div class="ds-trace__title">Çıktı (JDK 21, her çalıştırmada aynı)</div><pre>AtomicInteger = 200000
-synchronized  = 200000
+      <div class="ds-trace__out" style="margin-top:6px"><div class="ds-trace__title">Çıktı (JDK 21; tam program notta)</div><pre>AtomicInteger = 200000
 true 6
 false 6</pre></div>
     </div>
@@ -886,7 +886,7 @@ mutex_unlock:
       <div class="ds-deck__callout ds-deck__small" style="margin-top:10px">Değer 0 iken <code>down</code> çağıran süreç Dijkstra semaforunda ve gerçek sistemlerde <strong>uyur</strong>; meşgul bekleyen sürüm yalnızca kavramsal ilk tanımdır.</div>
       <div class="os06-fig" style="margin-top:8px"><svg class="ds-svg" viewBox="0 0 300 64" role="img" aria-label="Semafor yapısı: value = -2 ve bekleme listesinde iki süreç." style="max-width:300px"><defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" style="fill:var(--ds-link)"/></marker></defs><rect class="box" x="4" y="8" width="84" height="30" rx="3"/><text class="txt" x="46" y="28" text-anchor="middle" style="font-size:12px">value = −2</text><text class="lbl" x="46" y="56" text-anchor="middle" style="font-size:11.5px">k = 2 bekliyor</text><line x1="88" y1="23" x2="112" y2="23" style="stroke:var(--ds-link);stroke-width:1.6;fill:none" marker-end="url(#m1)"/><rect class="bad" x="116" y="10" width="50" height="26" rx="5"/><text class="txt" x="141" y="28" text-anchor="middle" style="font-size:12px">T2</text><line x1="166" y1="23" x2="184" y2="23" style="stroke:var(--ds-link);stroke-width:1.6;fill:none" marker-end="url(#m1)"/><rect class="bad" x="186" y="10" width="50" height="26" rx="5"/><text class="txt" x="211" y="28" text-anchor="middle" style="font-size:12px">T3</text><text class="lbl" x="300" y="56" text-anchor="end" style="font-size:11.5px">list: uyuyan süreçler (FIFO)</text></svg></div>
     </div>
-  </div><div class="ds-deck__callout ds-deck__small" style="margin-top:6px">Etkileşimli simülatör: <a href="Bolum_06_Synchronization_Lab.html">Synchronization Lab</a> (İngilizce): mutex, semafor, üretici–tüketici, okur-yazar ve yemek yiyen filozoflar senaryoları adım adım.</div>
+  </div><div class="ds-deck__callout ds-deck__small" style="margin-top:6px">Etkileşimli simülatör: <a href="Bolum_06_Synchronization_Lab.html">Senkronizasyon laboratuvarı</a>: mutex, semafor, üretici–tüketici, okur-yazar ve yemek yiyen filozoflar senaryoları adım adım.</div>
 </section>
 
 <section class="ds-deck__slide" data-title="Semafor Bekleme Kuyruğu" data-section="Semaforlar">
@@ -1424,7 +1424,7 @@ T: <span class="kw">while</span> (count == 0) wait(&amp;dolu, &amp;m);
 <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 340 220" role="img" aria-label="Bellek bekleyen iki iş parçacığı: signal yanlış olanı uyandırabilir, broadcast herkesi uyandırır." style="max-width:340px"><text class="txt" x="14" y="24" text-anchor="start" style="font-size:14px;">bos =</text><text class="txt" x="62" y="24" text-anchor="start" style="font-size:14px;fill:var(--ds-accent);">40</text><text class="lbl" x="200" y="24" text-anchor="middle" style="font-size:12.5px;">free(50) + broadcast</text><rect class="hot" x="14" y="46" width="312" height="40" rx="5"/><text class="txt" x="26" y="71" text-anchor="start" style="font-size:14px;">Ta</text><text class="lbl" x="60" y="63" text-anchor="start" style="font-size:12px;fill:var(--ds-text);">100 bayt ister</text><text class="lbl" x="60" y="79" text-anchor="start" style="font-size:12px;fill:var(--ds-text);">uyandı: 40 < 100 → yine bekler</text><rect class="good" x="14" y="100" width="312" height="40" rx="5"/><text class="txt" x="26" y="125" text-anchor="start" style="font-size:14px;">Tb</text><text class="lbl" x="60" y="117" text-anchor="start" style="font-size:12px;fill:var(--ds-text);">10 bayt ister</text><text class="lbl" x="60" y="133" text-anchor="start" style="font-size:12px;fill:var(--ds-text);">uyandı: 50 ≥ 10 → alır</text><text class="txt" x="170" y="178" text-anchor="middle" style="font-size:13px;fill:var(--ds-good);">Tb ilerledi; Ta boşuna uyandı.</text><text class="lbl" x="170" y="204" text-anchor="middle" style="font-size:12px;">c kuyruğu: Ta</text></svg><p class="ds-deck__stepnote"><code>broadcast</code> herkesi uyandırır: her biri koşulunu yeniden sınar. Bedeli gereksiz uyanmalardır.</p></div>
 </div>
   </div>
-  <div class="ds-deck__callout ds-deck__small" style="margin-top:8px"><b>Kapsayan koşul:</b> hangi bekleyenin ilerleyebileceği bilinmiyorsa <code>pthread_cond_broadcast</code> (Java: <code>notifyAll</code>) kullanılır. Bekleyenler tek bir koşula ayrılabiliyorsa <code>signal</code> daha ucuzdur. Her iki durumda da bekleme <code>while</code> içinde olmalıdır.</div>
+  <div class="ds-deck__callout ds-deck__small" style="margin-top:8px"><b>Kapsayan koşul:</b> hangi bekleyenin ilerleyebileceği bilinmiyorsa <code>pthread_cond_broadcast</code> (Java: <code>notifyAll</code>) kullanılır. Bekleyenler ayrı koşullara bölünebiliyorsa <code>signal</code> daha ucuzdur. Her iki durumda da bekleme <code>while</code> içinde olmalıdır.</div>
 </section>
 
 <section class="ds-deck__slide" data-title="Monitörle Üretici–Tüketici" data-section="Monitörler">
@@ -1570,6 +1570,7 @@ pthread_cond_t condc = PTHREAD_COND_INITIALIZER,
   <h2>POSIX Semaforları</h2>
   <div class="ds-deck__two" style="grid-template-columns:390px minmax(0,1fr);align-items:start">
 <pre class="is-tight" style="font-size:11.8px">#<span class="kw">include</span> &lt;semaphore.h&gt;
+#<span class="kw">include</span> &lt;fcntl.h&gt;   <span class="cm">/* O_CREAT */</span>
 
 <span class="cm">/* adsız: aynı sürecin iş parçacıkları */</span>
 sem_t bos, dolu;
@@ -1752,7 +1753,7 @@ alındı 40</pre></div>
     <tbody>
       <tr><td>Peterson, katı sıra</td><td>Yalnız okuma/yazma ile dışlama (SC varsayımıyla)</td><td>Kavramsal; gerçek kodda kullanılmaz</td></tr>
       <tr><td>Bellek bariyeri</td><td>Okuma/yazma sırası ve görünürlük</td><td>Kilit ve atomik gerçeklemelerinin içinde</td></tr>
-      <tr><td>TAS, XCHG, CAS</td><td>Atomik okuma-değiştirme-yazma</td><td>Kilitlerin ve kilitsiz yapıların temeli</td></tr>
+      <tr><td>test_and_set, XCHG, CAS</td><td>Atomik okuma-değiştirme-yazma</td><td>Kilitlerin ve kilitsiz yapıların temeli</td></tr>
       <tr><td>Atomik değişken</td><td>Tek değişkenin bölünmez güncellemesi</td><td>Sayaç, bayrak, referans sayımı</td></tr>
       <tr><td>Spinlock</td><td>Dışlama, uyumadan</td><td>Çok çekirdek, çok kısa KB, çekirdek içi</td></tr>
       <tr><td>Mutex</td><td>Dışlama, bekleyen uyur</td><td>Genel amaçlı kritik bölgeler</td></tr>

@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Chapter 9: Virtual Memory: Study Questions"
 permalink: /files/os/slides/Chapter_09_Virtual_Memory_Study_Questions.html
-excerpt: "Operating Systems, Chapter 9: Virtual Memory study questions: multiple-choice, output, step-by-step and classic questions with answers (demand paging, address translation and page faults, effective access time, copy-on-write, memory-mapped files, FIFO, OPT, LRU and clock algorithms, Belady's anomaly, NRU and aging, working set, frame allocation, thrashing, program structure, TLB reach, prepaging, page pinning, the buddy system, and Linux page reclaim)."
+excerpt: "Operating Systems, Chapter 9: Virtual Memory study questions: multiple-choice, output, code-writing, step-by-step and classic questions with answers (demand paging, address translation and page faults, effective access time, copy-on-write, memory-mapped files, FIFO, OPT, LRU and clock algorithms, Belady's anomaly, NRU and aging, working set, frame allocation, thrashing, program structure, TLB reach, prepaging, page pinning, the buddy system, and Linux page reclaim)."
 lang: en
 seo_title: "Chapter 9: Virtual Memory · Operating Systems Study Questions"
 og_image: https://sercankulcu.github.io/courses-pdfs/covers/isletim-sistemleri.jpg
@@ -241,9 +241,36 @@ course:
           <div class="dsq-mc"><p class="dsq-q">The reference string is <strong>3 4 5 6 3 4 7 3 4 5 6 7</strong>. With 3 empty frames, FIFO causes 9 page faults on this string. If the number of frames is raised to 4, how many faults does FIFO cause?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>7 faults</span></button><button type="button" class="dsq-opt"><b>B)</b><span>9 faults</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>10 faults</span></button><button type="button" class="dsq-opt"><b>D)</b><span>12 faults</span></button></div><p class="dsq-why">C: This is the slides’ string 1 2 3 4 1 2 5 1 2 3 4 5 with renamed pages: Belady’s anomaly. With 4 frames, 3 and 4 hit, but when 7 arrives the oldest page, 3, is evicted; then 3, 4, 5, 6 and 7 each ask for a just-evicted page → 10 faults. LRU and OPT are stack algorithms: the set held with n frames is a subset of the set held with n + 1, so extra frames cannot add faults (LRU: 10 → 8).</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 10: The Clock Algorithm" data-section="Page Replacement">
+        <section class="ds-deck__slide" data-title="Question 10: Counting FIFO Faults" data-section="Page Replacement">
+          <p class="ds-deck__kicker">Coding Question · Page Replacement</p>
+          <h2>Question 10: Counting FIFO Faults</h2>
+          <div class="ds-deck__two dsq-two dsq-two--ans">
+            <div>
+<p class="dsq-q">Write a C function that runs FIFO on the reference string <code>ref</code> of length <code>n</code>, starting with <code>m</code> empty frames (m ≤ 16), and returns the number of page faults.</p><pre><code>int fifo_faults(const int ref[],
+                int n, int m);</code></pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><code>int fifo_faults(const int ref[], int n, int m) {
+  int frame[16], used = 0, head = 0, faults = 0;
+  for (int t = 0; t &lt; n; t++) {
+    int k = 0;
+    while (k &lt; used &amp;&amp; frame[k] != ref[t]) k++;
+    if (k &lt; used) continue;  /* hit */
+    faults++;
+    frame[head] = ref[t]; /* empty or oldest */
+    head = (head + 1) % m;
+    if (used &lt; m) used++;
+  }
+  return faults;
+}</code></pre><p>The frames fill up in order, so <code>head</code> points first to the next empty frame and, once memory is full, to the oldest page. A hit changes nothing.</p><p>On the string 1 2 3 4 1 2 5 1 2 3 4 5 the function returns 9 for m = 3 and 10 for m = 4: Belady’s anomaly.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-id="question-10-the-clock-algorithm" data-title="Question 11: The Clock Algorithm" data-section="Page Replacement">
           <p class="ds-deck__kicker">Step-by-Step Trace · Page Replacement</p>
-          <h2>Question 10: The Clock Algorithm</h2>
+          <h2>Question 11: The Clock Algorithm</h2>
           <p class="dsq-q">With three empty frames and the string <strong>2 3 2 1 5 2 4 5 3 2 5 2</strong>, how does the clock (second-chance) algorithm work? The R bit of a loaded or accessed page becomes 1; the hand moves only on a fault.</p>
           <div class="ds-trace dsq-tr dsq-tr--l">
             <div class="ds-deck__steps">
@@ -277,46 +304,73 @@ course:
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 11: Which Page Does NRU Evict?" data-section="Page Replacement">
+        <section class="ds-deck__slide" data-id="question-11-which-page-does-nru-evict" data-title="Question 12: Which Page Does NRU Evict?" data-section="Page Replacement">
           <p class="ds-deck__kicker">Multiple Choice · Page Replacement</p>
-          <h2>Question 11: Which Page Does NRU Evict?</h2>
+          <h2>Question 12: Which Page Does NRU Evict?</h2>
           <div class="dsq-mc dsq-mc--one">
             <div><p class="dsq-q">In the NRU algorithm, the (R, M) bits of four pages are shown at the side. These values have accumulated since the clock interrupt last cleared the R bits. At a page fault, which page does NRU evict?</p><div class="dsq-fig"><svg class="ds-svg" viewBox="0 0 210 128" width="210" height="128" role="img" aria-label="R and M bits of four pages" style="max-width:200px;height:auto"><text class="oq-s" x="30" y="10" text-anchor="middle" dominant-baseline="central">page</text><text class="oq-s" x="80" y="10" text-anchor="middle" dominant-baseline="central">R</text><text class="oq-s" x="120" y="10" text-anchor="middle" dominant-baseline="central">M</text><text class="oq-s" x="175" y="10" text-anchor="middle" dominant-baseline="central">class</text><rect class="oq-cell" x="14" y="22" width="32" height="22" rx="3"/><text class="oq-t" x="30" y="33" text-anchor="middle" dominant-baseline="central">K</text><text class="oq-t" x="80" y="33" text-anchor="middle" dominant-baseline="central">1</text><text class="oq-t" x="120" y="33" text-anchor="middle" dominant-baseline="central">0</text><text class="oq-s" x="175" y="33" text-anchor="middle" dominant-baseline="central">?</text><rect class="oq-cell" x="14" y="48" width="32" height="22" rx="3"/><text class="oq-t" x="30" y="59" text-anchor="middle" dominant-baseline="central">L</text><text class="oq-t" x="80" y="59" text-anchor="middle" dominant-baseline="central">0</text><text class="oq-t" x="120" y="59" text-anchor="middle" dominant-baseline="central">1</text><text class="oq-s" x="175" y="59" text-anchor="middle" dominant-baseline="central">?</text><rect class="oq-cell" x="14" y="74" width="32" height="22" rx="3"/><text class="oq-t" x="30" y="85" text-anchor="middle" dominant-baseline="central">N</text><text class="oq-t" x="80" y="85" text-anchor="middle" dominant-baseline="central">1</text><text class="oq-t" x="120" y="85" text-anchor="middle" dominant-baseline="central">1</text><text class="oq-s" x="175" y="85" text-anchor="middle" dominant-baseline="central">?</text><rect class="oq-cell" x="14" y="100" width="32" height="22" rx="3"/><text class="oq-t" x="30" y="111" text-anchor="middle" dominant-baseline="central">S</text><text class="oq-t" x="80" y="111" text-anchor="middle" dominant-baseline="central">1</text><text class="oq-t" x="120" y="111" text-anchor="middle" dominant-baseline="central">0</text><text class="oq-s" x="175" y="111" text-anchor="middle" dominant-baseline="central">?</text></svg></div></div>
             <div><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>K: it is clean, so it can be evicted without writing to disk.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>L: (0, 1) is class 1, the lowest non-empty class.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>N: both referenced and modified, the most expensive page.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>S: last in the list and need not be written to disk.</span></button></div><p class="dsq-why">B: The classes are 0 = (0, 0), 1 = (0, 1), 2 = (1, 0), 3 = (1, 1). There is no (0, 0) page, so the lowest non-empty class is 1: L. Writing a dirty page is expensive, but evicting a clean page that was used recently is worse; in NRU the R bit is the primary criterion. Class 1 arises when a clock tick clears the R bit of a modified page.</p></div>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-id="soru-12-yaslanma-sayaclari" data-title="Question 12: Aging Counters" data-section="Page Replacement">
+        <section class="ds-deck__slide" data-id="soru-12-yaslanma-sayaclari" data-title="Question 13: Aging Counters" data-section="Page Replacement">
           <p class="ds-deck__kicker">Output Question · Page Replacement</p>
-          <h2>Question 12: Aging Counters</h2>
+          <h2>Question 13: Aging Counters</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
-<p class="dsq-q">The 8-bit aging counters of four pages (0–3) start at 0. The R bits seen at five clock ticks are shown below. At each tick the counter is shifted right by one bit and R is inserted at the left. What are the counters after the 5th tick, and which page does aging evict? Which page would NFU (counter += R) evict?</p><table class="ds-deck__table dsq-tbl"><thead><tr><th>tick</th><th>s0</th><th>s1</th><th>s2</th><th>s3</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>2</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>3</td><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>4</td><td>0</td><td>1</td><td>0</td><td>1</td></tr></tbody></table>
+<p class="dsq-q">The 8-bit aging counters of four pages (0–3) start at 0. The R bits seen at five clock ticks are shown below. At each tick the counter is shifted right by one bit and R is inserted at the left. What are the counters after the 5th tick, and which page does aging evict? Which page would NFU (counter += R) evict?</p><table class="ds-deck__table dsq-tbl"><thead><tr><th>tick</th><th>p0</th><th>p1</th><th>p2</th><th>p3</th></tr></thead><tbody><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>2</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>3</td><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><td>4</td><td>0</td><td>1</td><td>0</td><td>1</td></tr></tbody></table>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<table class="ds-deck__table dsq-tbl"><thead><tr><th>page</th><th>counter</th><th>value</th><th>NFU</th></tr></thead><tbody><tr><td>0</td><td class="oq-on"><span class="mono">00111000</span></td><td class="oq-on">56</td><td>3</td></tr><tr><td>1</td><td><span class="mono">11000000</span></td><td>192</td><td class="oq-on">2</td></tr><tr><td>2</td><td><span class="mono">01101000</span></td><td>104</td><td>3</td></tr><tr><td>3</td><td><span class="mono">10011000</span></td><td>152</td><td>3</td></tr></tbody></table><p>The latest tick is the most significant bit: page 0’s R bits arrived as 1, 1, 1, 0, 0, so its two newest bits are 0 → <span class="mono">00111000</span> = 56, the smallest value. <strong>Aging evicts page 0.</strong></p><p>NFU counts the whole history equally: page 1 was used only twice (2) → <strong>NFU would evict page 1</strong>, yet page 1 is the only page used in the last two ticks. That is why aging approximates LRU better than NFU does.</p>
+<table class="ds-deck__table dsq-tbl"><thead><tr><th>page</th><th>counter</th><th>value</th><th>NFU</th></tr></thead><tbody><tr><td>0</td><td class="oq-on"><span class="mono">00111000</span></td><td class="oq-on">56</td><td>3</td></tr><tr><td>1</td><td><span class="mono">11000000</span></td><td>192</td><td class="oq-on">2</td></tr><tr><td>2</td><td><span class="mono">01101000</span></td><td>104</td><td>3</td></tr><tr><td>3</td><td><span class="mono">10011000</span></td><td>152</td><td>3</td></tr></tbody></table><p>The latest tick is the most significant bit: page 0’s R bits arrived as 1, 1, 1, 0, 0, so its two newest bits are 0 → <span class="mono">00111000</span> = 56, the smallest value. <strong>Aging evicts page 0.</strong></p><p>NFU counts the whole history equally: page 1 was used only twice (2) → <strong>NFU would evict page 1</strong>, yet page 1 is the only page used in both of the last two ticks. That is why aging approximates LRU better than NFU does.</p>
             </details>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 13: Finding the Working Set" data-section="Working Set">
+        <section class="ds-deck__slide" data-title="Question 14: Writing the Aging Tick" data-section="Page Replacement">
+          <p class="ds-deck__kicker">Coding Question · Page Replacement</p>
+          <h2>Question 14: Writing the Aging Tick</h2>
+          <div class="ds-deck__two dsq-two dsq-two--ans">
+            <div>
+<p class="dsq-q">Each page’s 8-bit counter and R bit (0 or 1) are kept in the structure below. Write two C functions: <code>tick(s, n)</code> processes one clock tick, and <code>victim(s, n)</code> returns the index of the page to evict right after a tick. On a tie, choose the lower index.</p><pre><code>typedef struct {
+  unsigned char count, R;
+} Page;</code></pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><code>void tick(Page s[], int n) {
+  for (int i = 0; i &lt; n; i++) {
+    s[i].count = (s[i].count &gt;&gt; 1) | (s[i].R &lt;&lt; 7);
+    s[i].R = 0;
+  }
+}
+int victim(const Page s[], int n) {
+  int k = 0;
+  for (int i = 1; i &lt; n; i++)
+    if (s[i].count &lt; s[k].count) k = i;
+  return k;
+}</code></pre><p>The counter shifts right, R goes into the most significant bit, and R is then cleared for the next interval. With the R bits of Question 13, the counters after five ticks are 56, 192, 104, 152, and <code>victim</code> returns 0.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-id="question-13-finding-the-working-set" data-title="Question 15: Finding the Working Set" data-section="Working Set">
           <p class="ds-deck__kicker">Output Question · Working Set</p>
-          <h2>Question 13: Finding the Working Set</h2>
+          <h2>Question 15: Finding the Working Set</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
-<p class="dsq-q">A process’s page references (starting at time 1) are shown below. The window is Δ = 5 references. What are W(7, Δ), W(10, Δ) and W(15, Δ)? How many frames does each need?</p><div class="dsq-fig"><svg class="ds-svg" viewBox="0 0 340 80" width="340" height="80" role="img" aria-label="Reference string and windows" style="max-width:330px;height:auto"><text class="oq-s" x="18" y="8" text-anchor="middle" dominant-baseline="central">1</text><rect class="oq-cell" x="8" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="18" y="27" text-anchor="middle" dominant-baseline="central">1</text><text class="oq-s" x="40" y="8" text-anchor="middle" dominant-baseline="central">2</text><rect class="oq-cell" x="30" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="40" y="27" text-anchor="middle" dominant-baseline="central">4</text><text class="oq-s" x="62" y="8" text-anchor="middle" dominant-baseline="central">3</text><rect class="oq-cell" x="52" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="62" y="27" text-anchor="middle" dominant-baseline="central">4</text><text class="oq-s" x="84" y="8" text-anchor="middle" dominant-baseline="central">4</text><rect class="oq-cell" x="74" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="84" y="27" text-anchor="middle" dominant-baseline="central">2</text><text class="oq-s" x="106" y="8" text-anchor="middle" dominant-baseline="central">5</text><rect class="oq-cell" x="96" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="106" y="27" text-anchor="middle" dominant-baseline="central">5</text><text class="oq-s" x="128" y="8" text-anchor="middle" dominant-baseline="central">6</text><rect class="oq-cell" x="118" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="128" y="27" text-anchor="middle" dominant-baseline="central">1</text><text class="oq-s" x="150" y="8" text-anchor="middle" dominant-baseline="central">7</text><rect class="oq-cell" x="140" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="150" y="27" text-anchor="middle" dominant-baseline="central">1</text><text class="oq-s" x="172" y="8" text-anchor="middle" dominant-baseline="central">8</text><rect class="oq-cell" x="162" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="172" y="27" text-anchor="middle" dominant-baseline="central">3</text><text class="oq-s" x="194" y="8" text-anchor="middle" dominant-baseline="central">9</text><rect class="oq-cell" x="184" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="194" y="27" text-anchor="middle" dominant-baseline="central">5</text><text class="oq-s" x="216" y="8" text-anchor="middle" dominant-baseline="central">10</text><rect class="oq-cell" x="206" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="216" y="27" text-anchor="middle" dominant-baseline="central">5</text><text class="oq-s" x="238" y="8" text-anchor="middle" dominant-baseline="central">11</text><rect class="oq-cell" x="228" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="238" y="27" text-anchor="middle" dominant-baseline="central">6</text><text class="oq-s" x="260" y="8" text-anchor="middle" dominant-baseline="central">12</text><rect class="oq-cell" x="250" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="260" y="27" text-anchor="middle" dominant-baseline="central">7</text><text class="oq-s" x="282" y="8" text-anchor="middle" dominant-baseline="central">13</text><rect class="oq-cell" x="272" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="282" y="27" text-anchor="middle" dominant-baseline="central">6</text><text class="oq-s" x="304" y="8" text-anchor="middle" dominant-baseline="central">14</text><rect class="oq-cell" x="294" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="304" y="27" text-anchor="middle" dominant-baseline="central">6</text><text class="oq-s" x="326" y="8" text-anchor="middle" dominant-baseline="central">15</text><rect class="oq-cell" x="316" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="326" y="27" text-anchor="middle" dominant-baseline="central">2</text><line class="line oq-acc" x1="52" y1="50" x2="160" y2="50"/><line class="line oq-acc" x1="52" y1="45" x2="52" y2="50"/><line class="line oq-acc" x1="160" y1="45" x2="160" y2="50"/><text class="oq-a" x="106" y="59" text-anchor="middle" dominant-baseline="central">t = 7</text><line class="line oq-acc" x1="118" y1="66" x2="226" y2="66"/><line class="line oq-acc" x1="118" y1="61" x2="118" y2="66"/><line class="line oq-acc" x1="226" y1="61" x2="226" y2="66"/><text class="oq-a" x="172" y="75" text-anchor="middle" dominant-baseline="central">t = 10</text><line class="line oq-acc" x1="228" y1="50" x2="336" y2="50"/><line class="line oq-acc" x1="228" y1="45" x2="228" y2="50"/><line class="line oq-acc" x1="336" y1="45" x2="336" y2="50"/><text class="oq-a" x="282" y="59" text-anchor="middle" dominant-baseline="central">t = 15</text></svg></div>
+<p class="dsq-q">A process’s page references (starting at time 1) are shown below. The window is Δ = 5 references. What are WS(7, Δ), WS(10, Δ) and WS(15, Δ)? How many frames does each need?</p><div class="dsq-fig"><svg class="ds-svg" viewBox="0 0 340 80" width="340" height="80" role="img" aria-label="Reference string and windows" style="max-width:330px;height:auto"><text class="oq-s" x="18" y="8" text-anchor="middle" dominant-baseline="central">1</text><rect class="oq-cell" x="8" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="18" y="27" text-anchor="middle" dominant-baseline="central">1</text><text class="oq-s" x="40" y="8" text-anchor="middle" dominant-baseline="central">2</text><rect class="oq-cell" x="30" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="40" y="27" text-anchor="middle" dominant-baseline="central">4</text><text class="oq-s" x="62" y="8" text-anchor="middle" dominant-baseline="central">3</text><rect class="oq-cell" x="52" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="62" y="27" text-anchor="middle" dominant-baseline="central">4</text><text class="oq-s" x="84" y="8" text-anchor="middle" dominant-baseline="central">4</text><rect class="oq-cell" x="74" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="84" y="27" text-anchor="middle" dominant-baseline="central">2</text><text class="oq-s" x="106" y="8" text-anchor="middle" dominant-baseline="central">5</text><rect class="oq-cell" x="96" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="106" y="27" text-anchor="middle" dominant-baseline="central">5</text><text class="oq-s" x="128" y="8" text-anchor="middle" dominant-baseline="central">6</text><rect class="oq-cell" x="118" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="128" y="27" text-anchor="middle" dominant-baseline="central">1</text><text class="oq-s" x="150" y="8" text-anchor="middle" dominant-baseline="central">7</text><rect class="oq-cell" x="140" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="150" y="27" text-anchor="middle" dominant-baseline="central">1</text><text class="oq-s" x="172" y="8" text-anchor="middle" dominant-baseline="central">8</text><rect class="oq-cell" x="162" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="172" y="27" text-anchor="middle" dominant-baseline="central">3</text><text class="oq-s" x="194" y="8" text-anchor="middle" dominant-baseline="central">9</text><rect class="oq-cell" x="184" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="194" y="27" text-anchor="middle" dominant-baseline="central">5</text><text class="oq-s" x="216" y="8" text-anchor="middle" dominant-baseline="central">10</text><rect class="oq-cell" x="206" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="216" y="27" text-anchor="middle" dominant-baseline="central">5</text><text class="oq-s" x="238" y="8" text-anchor="middle" dominant-baseline="central">11</text><rect class="oq-cell" x="228" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="238" y="27" text-anchor="middle" dominant-baseline="central">6</text><text class="oq-s" x="260" y="8" text-anchor="middle" dominant-baseline="central">12</text><rect class="oq-cell" x="250" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="260" y="27" text-anchor="middle" dominant-baseline="central">7</text><text class="oq-s" x="282" y="8" text-anchor="middle" dominant-baseline="central">13</text><rect class="oq-cell" x="272" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="282" y="27" text-anchor="middle" dominant-baseline="central">6</text><text class="oq-s" x="304" y="8" text-anchor="middle" dominant-baseline="central">14</text><rect class="oq-cell" x="294" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="304" y="27" text-anchor="middle" dominant-baseline="central">6</text><text class="oq-s" x="326" y="8" text-anchor="middle" dominant-baseline="central">15</text><rect class="oq-cell" x="316" y="16" width="20" height="22" rx="3"/><text class="oq-t" x="326" y="27" text-anchor="middle" dominant-baseline="central">2</text><line class="line oq-acc" x1="52" y1="50" x2="160" y2="50"/><line class="line oq-acc" x1="52" y1="45" x2="52" y2="50"/><line class="line oq-acc" x1="160" y1="45" x2="160" y2="50"/><text class="oq-a" x="106" y="59" text-anchor="middle" dominant-baseline="central">t = 7</text><line class="line oq-acc" x1="118" y1="66" x2="226" y2="66"/><line class="line oq-acc" x1="118" y1="61" x2="118" y2="66"/><line class="line oq-acc" x1="226" y1="61" x2="226" y2="66"/><text class="oq-a" x="172" y="75" text-anchor="middle" dominant-baseline="central">t = 10</text><line class="line oq-acc" x1="228" y1="50" x2="336" y2="50"/><line class="line oq-acc" x1="228" y1="45" x2="228" y2="50"/><line class="line oq-acc" x1="336" y1="45" x2="336" y2="50"/><text class="oq-a" x="282" y="59" text-anchor="middle" dominant-baseline="central">t = 15</text></svg></div>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>W(t, Δ) = the distinct pages among the last Δ references ending at t.</p><ul><li>W(7): references 3–7 = 4 2 5 1 1 → <strong>{1, 2, 4, 5}</strong>, 4 frames.</li><li>W(10): references 6–10 = 1 1 3 5 5 → <strong>{1, 3, 5}</strong>, 3 frames.</li><li>W(15): references 11–15 = 6 7 6 6 2 → <strong>{2, 6, 7}</strong>, 3 frames.</li></ul><p>W(10) and W(15) have the same size but no page in common: the process has moved to a new locality. If Δ is too small, the locality is missed; if too large, several localities overlap.</p>
+<p>WS(t, Δ) = the distinct pages among the last Δ references ending at t.</p><ul><li>WS(7): references 3–7 = 4 2 5 1 1 → <strong>{1, 2, 4, 5}</strong>, 4 frames.</li><li>WS(10): references 6–10 = 1 1 3 5 5 → <strong>{1, 3, 5}</strong>, 3 frames.</li><li>WS(15): references 11–15 = 6 7 6 6 2 → <strong>{2, 6, 7}</strong>, 3 frames.</li></ul><p>WS(10) and WS(15) have the same size but no page in common: the process has moved to a new locality. If Δ is too small, the locality is missed; if too large, several localities overlap.</p>
             </details>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 14: Equal and Proportional Allocation" data-section="Frame Allocation">
+        <section class="ds-deck__slide" data-id="question-14-equal-and-proportional-allocation" data-title="Question 16: Equal and Proportional Allocation" data-section="Frame Allocation">
           <p class="ds-deck__kicker">Output Question · Frame Allocation</p>
-          <h2>Question 14: Equal and Proportional Allocation</h2>
+          <h2>Question 16: Equal and Proportional Allocation</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">Three processes have virtual sizes of 15, 45 and 140 pages; there are 64 frames to distribute. How many frames do equal allocation and proportional allocation (rounding down) give each process? How many frames are left over? Which is more balanced, and why?</p>
@@ -328,15 +382,15 @@ course:
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 15: What Does the Monitor Show?" data-section="Thrashing">
+        <section class="ds-deck__slide" data-id="question-15-what-does-the-monitor-show" data-title="Question 17: What Does the Monitor Show?" data-section="Thrashing">
           <p class="ds-deck__kicker">Multiple Choice · Thrashing</p>
-          <h2>Question 15: What Does the Monitor Show?</h2>
+          <h2>Question 17: What Does the Monitor Show?</h2>
           <div class="dsq-mc"><p class="dsq-q">On a server’s monitor, CPU utilization is 7%, the swap disk is 100% busy, and the page-fault rate is very high. The long-term scheduler, seeing “CPU idle,” keeps admitting new jobs to the queue. What is the situation and the right response?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The disk is slow; fitting a faster CPU would solve the problem by itself.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>There is a deadlock; one of the waiting processes must be terminated.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The CPU is idle, so admitting new jobs is right and things will improve.</span></button><button type="button" class="dsq-opt" data-ok><b>D)</b><span>Thrashing is under way; some processes should be suspended to cut the load.</span></button></div><p class="dsq-why">D: The sum of the processes’ working sets exceeds memory (Σ |WSᵢ| &gt; m): an evicted page is needed again at once, processes spend their time waiting for pages, and the CPU sits idle. Adding new jobs shrinks every process’s frame share even further (C makes things worse). The remedy is to lower the degree of multiprogramming or add RAM; PFF makes this decision automatically.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 16: Loop Order and Page Faults" data-section="Design Issues">
+        <section class="ds-deck__slide" data-id="question-16-loop-order-and-page-faults" data-title="Question 18: Loop Order and Page Faults" data-section="Design Issues">
           <p class="ds-deck__kicker">Output Question · Design Issues</p>
-          <h2>Question 16: Loop Order and Page Faults</h2>
+          <h2>Question 18: Loop Order and Page Faults</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">The page size is 4 KB and an <code>int</code> is 4 bytes. The array starts at a page boundary and is initially not in memory; 32 frames are allocated for the array, and replacement is LRU (code and variables are in separate frames). How many page faults do <code>fill1</code> and <code>fill2</code> cause?</p><pre><span class="kw">int</span> a[64][1024];   <span class="cm">/* 64 rows × 4 KB */</span>
@@ -360,15 +414,15 @@ course:
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 17: TLB Reach and Huge Pages" data-section="Design Issues">
+        <section class="ds-deck__slide" data-id="question-17-tlb-reach-and-huge-pages" data-title="Question 19: TLB Reach and Huge Pages" data-section="Design Issues">
           <p class="ds-deck__kicker">Multiple Choice · Design Issues</p>
-          <h2>Question 17: TLB Reach and Huge Pages</h2>
+          <h2>Question 19: TLB Reach and Huge Pages</h2>
           <div class="dsq-mc"><p class="dsq-q">A database’s hot data is 48 MB. The CPU’s second-level TLB has 1024 entries. With 4 KB pages, what is the TLB reach, and what changes if the pages are converted to 2 MB huge pages?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Reach is 4 MB and the data does not fit; with 2 MB pages reach becomes 2 GB and it fits.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Reach is 4 GB; the data already fits, so page size makes no difference here.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Reach is 4 MB; huge pages only shrink the page table, not the reach.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Reach is 48 MB; the TLB grows itself to match the working set.</span></button></div><p class="dsq-why">A: TLB reach = number of entries × page size: 1024 × 4 KB = 4 MB, 1024 × 2 MB = 2 GB. 48 MB of hot data does not fit in the reach with 4 KB pages, so most accesses become TLB misses and page-table walks. Adding entries is expensive; enlarging the page is more effective. The price is internal fragmentation and the need to find a large contiguous region.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 18: Does Prepaging Pay Off?" data-section="Design Issues">
+        <section class="ds-deck__slide" data-id="question-18-does-prepaging-pay-off" data-title="Question 20: Does Prepaging Pay Off?" data-section="Design Issues">
           <p class="ds-deck__kicker">Classic Question · Design Issues</p>
-          <h2>Question 18: Does Prepaging Pay Off?</h2>
+          <h2>Question 20: Does Prepaging Pay Off?</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q">For a process returning from suspension, s = 40 pages of its working set are prepaged, and α = 0.6 of them are actually used. Bringing in one page by an individual page fault takes 5 ms; reading all 40 pages in one go takes 30 ms.</p><ol class="dsq-open"><li>What is the I/O time without and with prepaging?</li><li>Below what value of α does prepaging do harm?</li><li>What is the cost that is not measured in time?</li></ol>
@@ -380,15 +434,15 @@ course:
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 19: Page Pinning" data-section="Design Issues">
+        <section class="ds-deck__slide" data-id="question-19-page-pinning" data-title="Question 21: Page Pinning" data-section="Design Issues">
           <p class="ds-deck__kicker">Multiple Choice · Design Issues</p>
-          <h2>Question 19: Page Pinning</h2>
+          <h2>Question 21: Page Pinning</h2>
           <div class="dsq-mc"><p class="dsq-q">A process gave a buffer for a disk read and blocked while the DMA transfer is in progress. If the buffer’s page is evicted meanwhile and the frame is given to another process, what happens and what is the remedy?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Only a page fault occurs; the remedy is to flush the whole TLB at that moment</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Nothing goes wrong; the DMA controller always works with virtual addresses</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>DMA writes into the other process’s frame; the remedy is to pin the page during the I/O</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The process deadlocks; the remedy is to always allocate the buffer on the process’s stack</span></button></div><p class="dsq-why">C: The device writes to a physical address; if the frame has changed hands, the data goes into the wrong process’s memory. The remedy is to pin the page for the duration of the I/O (pinning, mlock, pin_user_pages) or to do the I/O through a kernel buffer. An IOMMU lets devices use translated addresses as well.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 20: The Buddy System" data-section="Kernel Memory">
+        <section class="ds-deck__slide" data-id="question-20-the-buddy-system" data-title="Question 22: The Buddy System" data-section="Kernel Memory">
           <p class="ds-deck__kicker">Step-by-Step Trace · Kernel Memory</p>
-          <h2>Question 20: The Buddy System</h2>
+          <h2>Question 22: The Buddy System</h2>
           <p class="dsq-q">In a 256 KB region, a buddy allocator handles the following requests in order. How do the blocks and free lists change at each step? What is the total internal fragmentation?</p>
           <div class="ds-trace dsq-tr dsq-tr--l">
             <div class="ds-deck__steps">
@@ -412,9 +466,9 @@ release(A);</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 21: Buddy: A 512 KiB Memory" data-section="Kernel Memory">
+        <section class="ds-deck__slide" data-id="question-21-buddy-a-512-kib-memory" data-title="Question 23: Buddy: A 512 KiB Memory" data-section="Kernel Memory">
           <p class="ds-deck__kicker">Step-by-Step Trace · Kernel Memory</p>
-          <h2>Question 21: Buddy: A 512 KiB Memory</h2>
+          <h2>Question 23: Buddy: A 512 KiB Memory</h2>
           <p class="dsq-q">A 512 KiB memory is managed with the buddy system. A = 45 K, B = 100 K, C = 20 K and D = 60 K are requested in that order; then B, C and A are released. Which block does each request get? What blocks make up the memory at the end?</p>
           <div class="ds-trace dsq-tr">
             <div class="ds-deck__steps">
@@ -439,9 +493,9 @@ release(block):
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 22: When Free Pages Run Low" data-section="Real Systems">
+        <section class="ds-deck__slide" data-id="question-22-when-free-pages-run-low" data-title="Question 24: When Free Pages Run Low" data-section="Real Systems">
           <p class="ds-deck__kicker">Multiple Choice · Real Systems</p>
-          <h2>Question 22: When Free Pages Run Low</h2>
+          <h2>Question 24: When Free Pages Run Low</h2>
           <div class="dsq-mc"><p class="dsq-q">In Linux, a zone’s free-page count first falls below the <em>low</em> watermark, then below <em>min</em>. What happens, in that order?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The OOM killer immediately kills the biggest process; the min level is never used.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The kernel moves all dirty pages to zswap and turns swap off.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>kswapd reclaims in the background; a process allocating below min reclaims by itself.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>New allocations are refused; malloc returns NULL at once and processes must handle it.</span></button></div><p class="dsq-why">C: Below low, kswapd wakes up and reclaims pages in the background (active / inactive lists, generations in MGLRU). Below min, the process that is allocating does direct reclaim itself: latency rises. The OOM killer steps in only if reclaim produces nothing at all; zswap does not turn swap off, it is a compressed cache in front of swap.</p></div>
         </section>
 

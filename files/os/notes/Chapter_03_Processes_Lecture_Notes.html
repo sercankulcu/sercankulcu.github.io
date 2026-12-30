@@ -200,7 +200,7 @@ course:
   <figcaption><b>Figure 3.1:</b> When the single program <code>a.out</code> on disk is run twice, two separate processes result (PIDs 4021 and 4022). Each process has its own text, data, heap, and stack regions and its own PCB.</figcaption>
 </figure>
 
-<p>Inside a process, instructions can run as a single sequence or as several. A single-<strong>threaded</strong> process has one program counter and executes its instructions one after another. A multithreaded process has several program counters; its threads share the same address space and, on a multicore machine, can genuinely make progress at the same time. Unless stated otherwise, the processes in these notes are single-threaded.</p>
+<p>Inside a process, instructions can run as a single sequence or as several. A single-<strong>threaded</strong> process has one program counter and executes its instructions one after another. A multithreaded process has several program counters; its threads share the same address space and, on a multicore machine, can genuinely make progress at the same time. Threads are covered in Chapter 4; unless stated otherwise, the processes in these notes are single-threaded.</p>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
@@ -357,7 +357,7 @@ course:
 </table>
 </div>
 
-<p>UNIX splits the job into two steps: <code>fork()</code> creates a copy of the calling process, and <code>exec()</code> replaces the program inside a process with another one. Windows’ <code>CreateProcess()</code> does both at once, creating the new process and loading the given program into it. <code>posix_spawn()</code> offers a one-step route on UNIX as well. Linux’s <code>clone()</code> call lets the caller choose individually what the new task shares with its parent (memory, files, signal handlers), and threads are created with this call too.</p>
+<p>UNIX splits the job into two steps: <code>fork()</code> creates a copy of the calling process, and <code>exec()</code> replaces the program inside a process with another one. Windows’ <code>CreateProcess()</code> does both at once, creating the new process and loading the given program into it. <code>posix_spawn()</code> offers a one-step route on UNIX as well. Linux’s <code>clone()</code> call lets the caller choose individually what the new task shares with its parent (memory, files, signal handlers), and threads are created with this call too. (A signal is a short notice the kernel uses to tell a process that something has happened, and a signal handler is the function that runs when one arrives; see <a href="#s3-3-2">3.3.2</a> and <a href="#s3-3-3">3.3.3</a>.)</p>
 
 <p>The process that creates another process is called the <strong>parent</strong>, and the new process is the <strong>child</strong>. A child can create children of its own. Every process has a unique PID and knows the PID of its parent.</p>
 
@@ -382,7 +382,7 @@ course:
   <li><strong>Identifiers:</strong> <code>getpid()</code> returns the process’s own PID, and <code>getppid()</code> returns the PID of its parent.</li>
 </ul>
 
-<p>Copying the address space sounds expensive: if the parent has hundreds of megabytes of memory, is all of it copied? No. The child’s address space is logically separate from the parent’s, but the two share the physical pages until one of them writes. This technique is called <strong>copy-on-write</strong>, and it is the subject of a later subsection.</p>
+<p>Copying the address space sounds expensive: if the parent has hundreds of megabytes of memory, is all of it copied? No. The child’s address space is logically separate from the parent’s, but the two share the physical pages until one of them writes. A page is one of the small, equal-sized pieces in which memory is managed, usually 4 KB on Linux. This technique is called <strong>copy-on-write</strong>, and it is the subject of a later subsection.</p>
 
 <h3 id="s3-2-4"><span class="nt-num">3.2.4</span>fork(): one call, two returns</h3>
 
@@ -402,7 +402,7 @@ course:
 
 <p>Why does the child get 0 rather than its own PID? Because the child can always find out its own PID with <code>getpid()</code> and its parent’s with <code>getppid()</code>, whereas the parent has no other way to learn the child’s PID. A parent may have many children, and it needs their PIDs to wait for them or send them signals. The value 0 is also a safe marker, because no user process can have PID 0.</p>
 
-<p>In the kernel, <code>fork</code> allocates a new PCB and copies the parent’s into it, assigns the new PID, copies the open file table, and copies the page table. It does <em>not</em> copy the pages themselves. <a href="#sekil-cow">Figure 3.8</a> shows how this works in three stages.</p>
+<p>In the kernel, <code>fork</code> allocates a new PCB and copies the parent’s into it, assigns the new PID, copies the open file table, and copies the page table, which records the physical frame that holds each of the process’s pages. It does <em>not</em> copy the pages themselves. <a href="#sekil-cow">Figure 3.8</a> shows how this works in three stages.</p>
 
 <figure class="nt-fig nt-fig--wide" id="sekil-cow" style="--w:720px">
   <div class="nt-fig__box"><svg class="ds-svg" viewBox="0 0 720 250" role="img" aria-label="fork and copy-on-write, stage 1"><defs><marker id="n3-os03-a12-s11_00-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><rect class="box os03-hot" x="20" y="20" width="170" height="46" rx="6"/><text class="txt" x="105" y="40" text-anchor="middle">parent (PID 1234)</text><text class="lbl os03-sm" x="105" y="56" text-anchor="middle">page table</text><text class="lbl" x="360" y="22" text-anchor="middle">physical memory (frames)</text><rect class="box" x="300" y="40" width="120" height="38" rx="4"/><text class="txt" x="360" y="64" text-anchor="middle">page A</text><path class="line" d="M190 43 C240 43 250 59 298 59" marker-end="url(#n3-os03-a12-s11_00-1)"/><rect class="box" x="300" y="90" width="120" height="38" rx="4"/><text class="txt" x="360" y="114" text-anchor="middle">page B</text><path class="line" d="M190 43 C240 43 250 109 298 109" marker-end="url(#n3-os03-a12-s11_00-1)"/><rect class="box" x="300" y="140" width="120" height="38" rx="4"/><text class="txt" x="360" y="164" text-anchor="middle">page C</text><path class="line" d="M190 43 C240 43 250 159 298 159" marker-end="url(#n3-os03-a12-s11_00-1)"/></svg></div>
@@ -413,10 +413,10 @@ course:
 
 <div class="nt-box nt-box--tanim" id="tanim-cow">
   <span class="nt-box__title">Definition 3.5</span>
-  <p><strong>Copy-on-write</strong> (COW) means that two processes share the same physical page read-only, and the page is copied only when one of them tries to write to it. The write attempt raises a <strong>page fault</strong>; the kernel copies the page, points the writing process’s page table at the new copy, and grants write permission.</p>
+  <p><strong>Copy-on-write</strong> (COW) means that two processes share the same physical page read-only, and the page is copied only when one of them tries to write to it. The write attempt raises a <strong>page fault</strong>: the processor cannot complete an access to a page and hands control to the kernel. This does not always mean that the program has a bug. The kernel copies the page, points the writing process’s page table at the new copy, and grants write permission.</p>
 </div>
 
-<p>Thanks to copy-on-write, the cost of <code>fork</code> is proportional to the size of the page table rather than the size of the address space. More importantly, if the child calls <code>exec</code> right away (as it almost always does in a shell), hardly any pages are copied, since any that would have been copied are thrown away by <code>exec</code> anyway. The details of COW belong to virtual memory; what matters here is the consequence: logically, the child is a complete copy of the parent, and neither can change the other’s variables.</p>
+<p>Thanks to copy-on-write, the cost of <code>fork</code> is proportional to the size of the page table rather than the size of the address space. More importantly, if the child calls <code>exec</code> right away (as it almost always does in a shell), hardly any pages are copied, since any that would have been copied are thrown away by <code>exec</code> anyway. The details of COW belong to virtual memory (Chapter 9); what matters here is the consequence: logically, the child is a complete copy of the parent, and neither can change the other’s variables.</p>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
@@ -472,7 +472,7 @@ course:
 <pre class="nt-code"><code>child: x=15
 parent: x=10</code></pre>
 
-<p>Third, when the child returns from <code>main</code> in step 7, it does not vanish at once. The C runtime calls <code>exit(0)</code> with <code>main</code>’s return value, and the kernel reclaims the child’s memory but keeps its exit status until the parent reads it. During this short interval the child is a <strong>zombie</strong>. The kernel sends the parent a <code>SIGCHLD</code> signal and wakes it up. In step 8, <code>wait</code> collects the child’s status and removes its entry from the process table, an operation called <strong>reaping</strong>. Zombies and reaping are covered in detail in <a href="#s3-3-4">3.3.4</a>.</p>
+<p>Third, when the child returns from <code>main</code> in step 7, it does not vanish at once. The C runtime, the startup code added to the program at build time that calls <code>main</code>, calls <code>exit(0)</code> with <code>main</code>’s return value, and the kernel reclaims the child’s memory but keeps its exit status until the parent reads it. During this short interval the child is a <strong>zombie</strong>. The kernel sends the parent a <code>SIGCHLD</code> signal and wakes it up. In step 8, <code>wait</code> collects the child’s status and removes its entry from the process table, an operation called <strong>reaping</strong>. Zombies and reaping are covered in detail in <a href="#s3-3-4">3.3.4</a>.</p>
 
 <h3 id="s3-2-6"><span class="nt-num">3.2.6</span>Without wait(), the output order is undefined</h3>
 
@@ -489,7 +489,7 @@ parent: x=10</code></pre>
   <figcaption><b>Figure 3.9:</b> Two different schedules and two different output orders after <code>fork</code>. At the top the parent runs first, at the bottom the child; the terminal boxes show the output seen on screen.</figcaption>
 </figure>
 
-<p>If the program’s correctness depends on this order (for example, if the parent will read a file the child writes), the order must be enforced explicitly. The simplest way is <code>wait()</code> or <code>waitpid()</code>; for more complex cases there are pipes, semaphores, and other coordination tools. Output whose order changes from run to run is the first sign of the most fundamental problem in concurrent programming: the result must not depend on timing that nobody controls.</p>
+<p>If the program’s correctness depends on this order (for example, if the parent will read a file the child writes), the order must be enforced explicitly. The simplest way is <code>wait()</code> or <code>waitpid()</code>; for more complex cases there are pipes (<a href="#s3-6-6">3.6.6</a>), semaphores (Chapter 6), and other coordination tools. Output whose order changes from run to run is the first sign of the most fundamental problem in concurrent programming: the result must not depend on timing that nobody controls.</p>
 
 <h3 id="s3-2-7"><span class="nt-num">3.2.7</span>How many processes are created? Buffered output and fork()</h3>
 
@@ -652,7 +652,7 @@ printf(<span class="st">"B\n"</span>);</code></pre>
 
 <p>Windows makes do with a single <code>CreateProcess</code> call, so why does UNIX use two? The answer lies in the short interval between them. After <code>fork</code> and before <code>exec</code>, the child is still running the shell’s code, and it can adjust its own environment however it likes: redirect file descriptors, change the working directory or the priority, ignore certain signals. Then it switches to the new program with <code>exec</code>. The new program inherits these changes without knowing anything about them.</p>
 
-<p>This is exactly what happens when you type <code>wc -l notes.txt &gt; count.txt</code> in the shell. The following program does the same job:</p>
+<p>This is exactly what happens when you type <code>wc -l notes.txt &gt; count.txt</code> in the shell. The following program does the same job. To keep it short, the <code>#include</code> lines (<code>open</code> needs <code>&lt;fcntl.h&gt;</code>) and the error checks are left out:</p>
 
 <pre class="nt-code"><code><span class="kw">int</span> main(<span class="kw">void</span>) {
   <span class="kw">pid_t</span> pid = fork();
@@ -730,7 +730,7 @@ printf(<span class="st">"B\n"</span>);</code></pre>
 
 <h3 id="s3-3-2"><span class="nt-num">3.3.2</span>Fatal errors</h3>
 
-<p>When a process performs an invalid operation, the processor detects it as an <strong>exception</strong> and hands control to the kernel, which, depending on the type of exception, sends the process a <strong>signal</strong>. A signal is a small asynchronous message telling a process that an event has occurred. If the process has not installed a handler for that signal, the default action applies, and for fatal errors that action is to terminate the process.</p>
+<p>When a process performs an invalid operation, the processor detects it as an <strong>exception</strong> and hands control to the kernel, which, depending on the type of exception, sends the process a <strong>signal</strong>. A signal is a small asynchronous message telling a process that an event has occurred. If the process has not installed a handler for that signal, the default action applies, and for fatal errors that action is to terminate the process. The last row of the table is different from the others: writing to a closed pipe raises no processor exception. The kernel itself notices the problem during the <code>write</code> call and sends the signal.</p>
 
 <div class="nt-tablewrap" id="tab-olumcul">
 <table class="nt-table">
@@ -862,7 +862,7 @@ $ killall writer</code></pre>
 <p>The arrows in <a href="#sekil-durum">Figure 3.16</a> are the transitions between states, and each has its own cause:</p>
 <ul>
   <li><strong>New → Ready (admitted):</strong> The kernel has set up the structures the process needs and placed it in the ready queue.</li>
-  <li><strong>Ready → Running (scheduler dispatch):</strong> The scheduler picks this process from among the ready ones and loads its context onto the processor. This step is called <strong>dispatch</strong>.</li>
+  <li><strong>Ready → Running (scheduler dispatch):</strong> The scheduler picks this process from among the ready ones and loads its context onto the processor. This step is called <strong>dispatch</strong>, and the kernel code that performs it is the <strong>dispatcher</strong>.</li>
   <li><strong>Running → Ready (interrupt):</strong> The time slice has expired, or a higher-priority process has become ready. The process is not waiting for anything; its turn is simply over.</li>
   <li><strong>Running → Waiting (wait for event):</strong> The process has to wait for an event such as a disk read, keyboard input, or the termination of a child, so it gives up the processor of its own accord.</li>
   <li><strong>Waiting → Ready (event completion):</strong> The awaited event has happened. The process does not start running immediately but goes back to the ready queue.</li>
@@ -884,7 +884,7 @@ $ killall writer</code></pre>
     <li><strong>Running → Waiting.</strong> The process asks to <code>read()</code> from disk. It has nothing to do until the data arrives, so it gives up the processor.</li>
     <li><strong>Waiting → Ready.</strong> The disk interrupt arrives: the data is ready. The process does not run straight away but returns to the ready queue, since another process may be using the processor at that moment.</li>
     <li><strong>Ready → Running.</strong> Chosen again.</li>
-    <li><strong>Running → Ready.</strong> The timer interrupt arrives: the time slice is used up. This is <strong>preemptive</strong> scheduling. Since the process is not waiting for anything, it goes to the ready state, not the waiting state.</li>
+    <li><strong>Running → Ready.</strong> The timer interrupt arrives: the time slice is used up. This is <strong>preemptive</strong> scheduling. Since the process is not waiting for anything, it goes to the ready state, not the waiting state. Under nonpreemptive scheduling this transition does not occur: a process leaves the processor only of its own accord.</li>
     <li><strong>Ready → Running.</strong> Chosen again.</li>
     <li><strong>Running → Terminated.</strong> The process calls <code>exit()</code> and stays in the process table as a zombie until the parent calls <code>wait</code>.</li>
   </ol>
@@ -914,7 +914,7 @@ $ killall writer</code></pre>
     <tr><th scope="row"><code>R</code></th><td>running or ready to run</td><td>Running + Ready</td></tr>
     <tr><th scope="row"><code>S</code></th><td>interruptible sleep (waiting for an event)</td><td>Waiting</td></tr>
     <tr><th scope="row"><code>D</code></th><td>uninterruptible sleep (usually disk I/O)</td><td>Waiting</td></tr>
-    <tr><th scope="row"><code>T</code></th><td>stopped (<code>SIGSTOP</code>, debugger)</td><td>suspended</td></tr>
+    <tr><th scope="row"><code>T</code> / <code>t</code></th><td>stopped by a signal (<code>SIGSTOP</code>) / stopped by a debugger</td><td>suspended</td></tr>
     <tr><th scope="row"><code>Z</code></th><td>zombie</td><td>Terminated (not reaped)</td></tr>
     <tr><th scope="row"><code>I</code></th><td>idle kernel thread</td><td>—</td></tr>
   </tbody>
@@ -929,7 +929,7 @@ $ killall writer</code></pre>
  2241 R+   ps
  2307 Z    writer &lt;defunct&gt;</code></pre>
 
-<p>In this output <code>systemd</code>, <code>sshd</code>, and <code>bash</code> are in state <code>S</code>, all waiting for some event; the trailing <code>s</code> marks a <strong>session leader</strong>. <code>ps</code> itself is <code>R+</code>: it is the only process running at that moment, and the <code>+</code> means it is in the foreground process group. The process named <code>writer</code> is in state <code>Z</code>, an unreaped zombie.</p>
+<p>In this output <code>systemd</code>, <code>sshd</code>, and <code>bash</code> are in state <code>S</code>, all waiting for some event; the trailing <code>s</code> marks a <strong>session leader</strong>, the process that started a session. <code>ps</code> itself is <code>R+</code>: it is the only process in this listing in state <code>R</code>, and the <code>+</code> means it is in the foreground process group. The process named <code>writer</code> is in state <code>Z</code>, an unreaped zombie.</p>
 
 <p>Linux does not distinguish between the ready and running states; both appear as <code>R</code>. The waiting state, on the other hand, is split in two. A process in state <code>S</code> can be woken by a signal; a program waiting for keyboard input, for example, ends at once on Ctrl+C. A process in state <code>D</code> does not respond to signals. This state is used for short disk operations that would leave things inconsistent if interrupted halfway. Processes stuck in <code>D</code> for a long time usually point to an unresponsive disk or network file system, and they cannot be terminated even with <code>kill -9</code>.</p>
 
@@ -1006,7 +1006,7 @@ $ killall writer</code></pre>
 
 <h2 class="nt-pb" id="s3-5"><span class="nt-num">3.5</span>Scheduling infrastructure</h2>
 
-<p>The goal of multiprogramming is to keep the processor busy all the time. To do this, the kernel must know which processes are waiting for the processor and which are waiting for an event, and it must be able to hand the processor from one process to another. The <em>policies</em> that decide which process is chosen (first come first served, shortest job first, round robin …) belong to CPU scheduling. This section describes the <em>mechanism</em> on which those policies are built: the queues, a simple model that measures the benefit of multiprogramming, and the context switch that moves the processor between processes.</p>
+<p>The goal of multiprogramming is to keep the processor busy all the time. To do this, the kernel must know which processes are waiting for the processor and which are waiting for an event, and it must be able to hand the processor from one process to another. The <em>policies</em> that decide which process is chosen (first come first served, shortest job first, round robin …) belong to CPU scheduling (Chapter 5). This section describes the <em>mechanism</em> on which those policies are built: the queues, a simple model that measures the benefit of multiprogramming, and the context switch that moves the processor between processes.</p>
 
 <h3 id="s3-5-1"><span class="nt-num">3.5.1</span>Ready and wait queues</h3>
 
@@ -1024,7 +1024,7 @@ $ killall writer</code></pre>
 
 <p>Queues are not a separate data structure but links between PCBs. Each queue has two pointers, to its head and its tail, and each PCB has a field pointing to the next PCB. Moving a process from one queue to another means removing its PCB from one list and adding it to another; the PCB itself is never copied. A process is in only one queue at a time, and the running process is in none.</p>
 
-<p>Real systems use smarter structures than a plain FIFO list. Linux gives each processor core its own <strong>runqueue</strong>, so that cores do not have to wait for each other when choosing a ready process. The CFS scheduler and its successor EEVDF keep this queue as a red-black tree, which makes finding the next process fast and inserting or removing one take <span class="m">O(log n)</span>.</p>
+<p>Real systems use smarter structures than a plain FIFO list. Linux gives each processor core its own <strong>runqueue</strong>, so that cores do not have to wait for each other when choosing a ready process. The CFS scheduler and its successor EEVDF keep this queue as a red-black tree (a self-balancing binary search tree), which makes finding the next process fast and inserting or removing one take <span class="m">O(log n)</span>.</p>
 
 <h3 id="s3-5-2"><span class="nt-num">3.5.2</span>The queueing diagram</h3>
 
@@ -1209,7 +1209,7 @@ $ killall writer</code></pre>
 <ol class="nt-steps">
   <li><strong>At boot (in kernel mode).</strong> The operating system tells the hardware which code to run for which event by setting up the <strong>trap</strong> and interrupt table. It then starts the <strong>timer</strong>, which will raise an interrupt every few milliseconds. Both operations use privileged instructions, so the user program cannot change them.</li>
   <li><strong>A is running.</strong> Process A runs directly on the processor in user mode, with no interpreter in between. For privileged work such as opening a file, it must trap into the kernel with a system call.</li>
-  <li><strong>Timer interrupt.</strong> Even if A is stuck in an infinite loop, the interrupt still arrives. The hardware saves A’s registers on the kernel stack, switches to kernel mode, and jumps to the operating system’s interrupt handler. Control is now back with the operating system.</li>
+  <li><strong>Timer interrupt.</strong> Even if A is stuck in an infinite loop, the interrupt still arrives. The processor switches to kernel mode, A’s registers are saved on the kernel stack, and the operating system’s interrupt handler starts to run. The kernel stack is a separate, small stack that each process uses in kernel mode; <a href="#s3-5-10">3.5.10</a> shows which registers are saved by the hardware and which by software. Control is now back with the operating system.</li>
   <li><strong>The scheduler chooses B.</strong> Since A’s time slice has run out, the operating system decides to switch to B. The <code>switch()</code> routine stores A’s context in PCB(A), loads B’s, and switches to B’s kernel stack.</li>
   <li><strong>Return from trap.</strong> The <code>return-from-trap</code> instruction loads B’s registers as though B were returning from the point where it was interrupted, and switches to user mode. B is now running.</li>
 </ol>
@@ -1294,9 +1294,9 @@ $ killall writer</code></pre>
   <figcaption><b>Figure 3.28:</b> Two IPC models. (a) Shared memory: the kernel maps a region into the address spaces of two processes, and A writes to the region directly. (b) Message passing: the kernel keeps the messages in its own queue; B takes the next message (m₀) with <code>receive()</code>.</figcaption>
 </figure>
 
-<p>With <strong>shared memory</strong>, the kernel creates a memory region and maps it into the address spaces of two processes. A system call is needed only for this setup. After that, A writes to the region with ordinary memory writes and B reads it with ordinary memory reads, without the kernel taking part at all, which is why shared memory is so fast. The price is that the kernel no longer controls who writes when. The processes have to coordinate among themselves, using tools such as locks or semaphores.</p>
+<p>With <strong>shared memory</strong>, the kernel creates a memory region and maps it into the address spaces of two processes. A system call is needed only for this setup. After that, A writes to the region with ordinary memory writes and B reads it with ordinary memory reads, without the kernel taking part at all, which is why shared memory is so fast. The price is that the kernel no longer controls who writes when. The processes have to coordinate among themselves, using tools such as locks or semaphores, which are the subject of Chapter 6.</p>
 
-<p>With <strong>message passing</strong>, A sends a message with a <code>send(m)</code> call, and the kernel copies it into its own queue. B takes the next message with a <code>receive()</code> call, and the kernel copies the message into B’s memory. Every message costs at least one system call and two copies, so message passing is slower than shared memory. In return, coordination is handled by the kernel: a process that tries to read from an empty queue is made to wait, and a message is never read half-written. The same interface can also work across a network, whereas shared memory is possible only between processes on the same machine.</p>
+<p>With <strong>message passing</strong>, A sends a message with a <code>send(m)</code> call, and the kernel copies it into its own queue. B takes the next message with a <code>receive()</code> call, and the kernel copies the message into B’s memory. Every message costs two system calls (<code>send</code> and <code>receive</code>) and two copies, so message passing is slower than shared memory. In return, coordination is handled by the kernel: a process that tries to read from an empty queue is made to wait, and a message is never read half-written. The same interface can also work across a network, whereas shared memory is possible only between processes on the same machine.</p>
 
 <div class="nt-tablewrap" id="tab-ipc">
 <table class="nt-table nt-table--wide">
@@ -1329,7 +1329,7 @@ strcpy(p, <span class="st">"hello"</span>);     <span class="cm">/* direct write
 printf(<span class="st">"%s\n"</span>, p);
 shm_unlink(<span class="st">"/os03"</span>);    <span class="cm">/* remove */</span></code></pre>
 
-<p>Setup takes three steps. <code>shm_open</code> creates a shared memory object named <code>/os03</code>, or opens it if it already exists, and returns a file descriptor; on Linux the object appears as a file under <code>/dev/shm</code>. <code>ftruncate</code> sets the object’s size to 4096 bytes. <code>mmap</code> maps the object into the process’s address space and returns the starting address of the mapping. The <code>MAP_SHARED</code> flag is essential: it makes writes to the region visible to every process that maps the same object.</p>
+<p>Setup takes three steps. <code>shm_open</code> creates a shared memory object named <code>/os03</code>, or opens it if it already exists, and returns a file descriptor; on Linux the object appears as a file under <code>/dev/shm</code>. <code>ftruncate</code> sets the object’s size to 4096 bytes. <code>mmap</code> maps the object into the process’s address space and returns the starting address of the mapping. <code>PROT_READ</code> and <code>PROT_WRITE</code> say that the region may be read and written. The <code>MAP_SHARED</code> flag is essential: it makes writes to the region visible to every process that maps the same object.</p>
 
 <p>Once set up, shared memory is just ordinary memory. The producer writes <code>"hello"</code> into it directly with <code>strcpy</code>, with no system call involved. The consumer opens the same object read-only, maps it, and reads it with <code>printf</code>. When the work is done, <code>shm_unlink</code> removes the object’s name, and the object itself disappears once the last process that mapped it lets go.</p>
 
@@ -1369,7 +1369,7 @@ shm_unlink(<span class="st">"/os03"</span>);    <span class="cm">/* remove */</s
   <p><strong>Rendezvous</strong> is message passing in which both <code>send</code> and <code>receive</code> block. The sender waits until the receiver takes the message, the receiver waits until a message arrives, and the transfer happens when both are ready at once.</p>
 </div>
 
-<p>Rendezvous solves the producer–consumer problem on its own. The producer cannot send a new message until the consumer has taken the previous one, and the consumer cannot take a message that has not yet been produced, so the programmer does not need a separate lock or counter. Real-world examples include POSIX message queues (<code>mq_send</code>, <code>mq_receive</code>), the ports of the Mach kernel underlying macOS, and the Windows ALPC (Advanced Local Procedure Call) mechanism.</p>
+<p>Rendezvous solves the producer–consumer problem on its own. The producer cannot send a new message until the consumer has taken the previous one, and the consumer cannot take a message that has not yet been produced, so the programmer does not need a separate lock or counter. Real-world message-passing facilities include POSIX message queues (<code>mq_send</code>, <code>mq_receive</code>), the ports of the Mach kernel underlying macOS, and the Windows ALPC (Advanced Local Procedure Call) mechanism. Not every use of them is a rendezvous: a POSIX message queue, for example, has a bounded capacity, and the sender waits only if the queue is full.</p>
 
 <div class="nt-box nt-box--ornek" id="ornek-tampon">
   <span class="nt-box__title">Example 3.6</span>
@@ -1424,7 +1424,7 @@ shm_unlink(<span class="st">"/os03"</span>);    <span class="cm">/* remove */</s
 
 <h3 id="s3-6-7"><span class="nt-num">3.6.7</span>Code trace: pipe() and fork()</h3>
 
-<p>The following program shows the parent sending <code>"welcome"</code> to the child over a pipe:</p>
+<p>The following program shows the parent sending <code>"welcome"</code> to the child over a pipe. The <code>#include</code> lines and error checks are again left out; real code should also check whether <code>read</code> returned −1:</p>
 
 <pre class="nt-code"><code><span class="kw">int</span> main(<span class="kw">void</span>) {
   <span class="kw">int</span> fd[2];
@@ -1649,6 +1649,25 @@ execlp(<span class="st">"echo"</span>, <span class="st">"echo"</span>, <span cla
 printf(<span class="st">"error\n"</span>);</code></pre>
     <details><summary>Answer</summary>
       <p>On a terminal, <code>stdout</code> is line-buffered, so <code>"first\n"</code> is written immediately because of its newline. Then <code>exec</code> succeeds and <code>echo</code> prints <code>then</code>, so the screen shows two lines: <code>first</code> and <code>then</code>. When the output is redirected to a file, <code>stdout</code> is fully buffered, and <code>"first\n"</code> sits in the buffer in the process’s memory. When <code>exec</code> discards the address space, the buffer is lost with it, so <code>c.txt</code> contains only <code>then</code>. <code>error</code> is not printed in either case, because <code>exec</code> succeeds. The fix is to call <code>fflush(stdout)</code> before <code>exec</code>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Write a program that creates three children. Child <em>i</em> (<em>i</em> = 1, 2, 3) does no work and simply ends with exit code <em>i</em>. The parent waits for all three and prints the sum of the exit codes. How many processes would there be in total if the child’s <code>exit</code> call were forgotten?</p>
+    <details><summary>Answer</summary>
+      <pre class="nt-code"><code><span class="kw">int</span> main(<span class="kw">void</span>) {
+    <span class="kw">int</span> total = 0;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt;= 3; i++)
+        <span class="kw">if</span> (fork() == 0)
+            exit(i);            <span class="cm">/* the child ends here */</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt;= 3; i++) {
+        <span class="kw">int</span> st;
+        waitpid(-1, &amp;st, 0);    <span class="cm">/* any child */</span>
+        total += WEXITSTATUS(st);
+    }
+    printf(<span class="st">"total: %d\n"</span>, total);
+    <span class="kw">return</span> 0;
+}</code></pre>
+      <p>The program prints <code>total: 6</code>. The order in which the children finish is not fixed, but the sum is always 1 + 2 + 3 = 6. Without <code>exit</code>, the children would continue the loop as well. It would be as if <code>fork</code> ran three times unconditionally, giving 2<sup>3</sup> = 8 processes.</p>
     </details>
   </li>
   <li>

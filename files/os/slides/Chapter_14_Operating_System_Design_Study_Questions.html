@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Chapter 14: Operating-System Design: Study Questions"
 permalink: /files/os/slides/Chapter_14_Operating_System_Design_Study_Questions.html
-excerpt: "Operating Systems, Chapter 14: Operating-System Design study questions: multiple-choice, output, step-by-step and classic questions with answers (core goals, interface principles, the event loop, microkernels and exokernels, mechanism and policy, path lookup, static tables, hiding the hardware, reentrancy, the space-time trade-off, caches and hints, Brooks's law, git bisect, kernel debugging tools, unikernels)."
+excerpt: "Operating Systems, Chapter 14: Operating-System Design study questions: multiple-choice, output, code-writing, step-by-step and classic questions with answers (core goals, interface principles, the event loop, microkernels and exokernels, mechanism and policy, path lookup, static tables, hiding the hardware, reentrancy, the space-time trade-off, caches and hints, Brooks's law, git bisect, kernel debugging tools, unikernels)."
 lang: en
 seo_title: "Chapter 14: Operating-System Design · Operating Systems Study Questions"
 og_image: https://sercankulcu.github.io/courses-pdfs/covers/isletim-sistemleri.jpg
@@ -259,9 +259,42 @@ printf("%d %d %d\n", find(42), find(7), find(99));</pre>
           <div class="dsq-mc"><p class="dsq-q"><code>strtok</code> keeps its position in an internal <code>static char *</code> variable. What happens if two threads tokenize different strings with <code>strtok</code> at the same time?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>No problem: every thread has its own stack, and the static variable is kept on that stack as well.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>Shared state gets mixed up, so tokens may come from the wrong string; strtok_r keeps the state with the caller.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The program does not compile: the compiler disallows static variables in multithreaded programs.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>It breaks only on a single-core machine; on a multicore machine each core has its own copy.</span></button></div><p class="dsq-why">B: a static variable lives not on the stack but in the data segment shared by all threads. Reentrant code must be able to run twice at the same time (two threads, or an interrupt handler calling the same function): no shared static state; if necessary the state is passed as a parameter or protected by a lock.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 10: The Bit-Counting Loop" data-section="Performance">
+        <section class="ds-deck__slide" data-title="Question 10: Moving the State to the Caller" data-section="Useful Techniques">
+          <p class="ds-deck__kicker">Coding Question · Reentrancy</p>
+          <h2>Question 10: Moving the State to the Caller</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q">The <code>my_strtok</code> below keeps its state in a <code>static</code> variable. Write <code>my_strtok_r</code> in C, a reentrant function that does the same job but keeps the state in the parameter <code>rest</code>, supplied by the caller.</p><pre><code>char *my_strtok(char *s, char sep) {
+  static char *rest;
+  if (s) rest = s;
+  if (!rest || !*rest) return NULL;
+  char *start = rest;
+  while (*rest &amp;&amp; *rest != sep)
+    rest++;
+  if (*rest) *rest++ = '\0';
+  return start;
+}</code></pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><code>char *my_strtok_r(char *s, char sep,
+                  char **rest) {
+  if (s) *rest = s;
+  if (!*rest || !**rest)
+    return NULL;
+  char *start = *rest;
+  while (**rest &amp;&amp; **rest != sep)
+    (*rest)++;
+  if (**rest) *(*rest)++ = '\0';
+  return start;
+}</code></pre><p>The parameter has type <code>char **</code> because the function changes the caller’s pointer: every <code>rest</code> in the old code becomes <code>*rest</code> here.</p><p>Each caller passes its own variable (<code>&amp;k1</code>, <code>&amp;k2</code>), so “ann,bob” and “x;y” do not get mixed up even when the calls are interleaved.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-id="question-10-the-bit-counting-loop" data-title="Question 11: The Bit-Counting Loop" data-section="Performance">
           <p class="ds-deck__kicker">Step-by-Step Trace · Space-Time Trade-off</p>
-          <h2>Question 10: The Bit-Counting Loop</h2>
+          <h2>Question 11: The Bit-Counting Loop</h2>
           <p class="dsq-q">What does <code>bit_count(0x9D)</code> return? How many bytes is a table that gives the same result with a single memory read?</p>
           <div class="ds-trace dsq-tr">
             <div class="ds-deck__steps">
@@ -287,9 +320,9 @@ printf("%d %d %d\n", find(42), find(7), find(99));</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 11: Trade-off with a Color Palette" data-section="Performance">
+        <section class="ds-deck__slide" data-id="question-11-trade-off-with-a-color-palette" data-title="Question 12: Trade-off with a Color Palette" data-section="Performance">
           <p class="ds-deck__kicker">Classic Question · Space-Time Trade-off</p>
-          <h2>Question 11: Trade-off with a Color Palette</h2>
+          <h2>Question 12: Trade-off with a Color Palette</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q">An 800 × 600 image is stored (a) as 24-bit RGB per pixel, (b) as an 8-bit palette index per pixel plus a 256-color palette (3 bytes per color). Compute both sizes and the ratio. What does (b) sacrifice?</p>
@@ -301,15 +334,43 @@ printf("%d %d %d\n", find(42), find(7), find(99));</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 12: Cache versus Hint" data-section="Performance">
+        <section class="ds-deck__slide" data-id="question-12-cache-versus-hint" data-title="Question 13: Cache versus Hint" data-section="Performance">
           <p class="ds-deck__kicker">Multiple Choice · Hints</p>
-          <h2>Question 12: Cache versus Hint</h2>
+          <h2>Question 13: Cache versus Hint</h2>
           <div class="dsq-mc"><p class="dsq-q">In a distributed file system the client keeps the information “this file is probably on server B”; it asks B before relying on it and consults the directory service if it is wrong. Why is this information a hint rather than a cache entry?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Because it is kept on disk, not in memory, and survives a restart</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Because it can be used only once and must be deleted after each use</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>Because it may be wrong, is never invalidated, and is verified before it is used</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Because it is always faster than a cache and needs no verification at all</span></button></div><p class="dsq-why">C: a value in a cache must always be correct: it is invalidated when the source changes (the cost of consistency). A hint may turn out wrong; its correctness is checked at the time of use with a cheap test. Other examples: branch prediction, the access hint given with <code>madvise</code>.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 13: Brooks’s Law" data-section="Project Management">
+        <section class="ds-deck__slide" data-title="Question 14: Finding a Server with a Hint" data-section="Performance">
+          <p class="ds-deck__kicker">Coding Question · Hints</p>
+          <h2>Question 14: Finding a Server with a Hint</h2>
+          <div class="ds-deck__two dsq-two dsq-two--ans">
+            <div>
+<p class="dsq-q">Write <code>find_server(f)</code> in C, which returns the server that holds file <code>f</code>. Try the hint first; if it is wrong, ask the directory service and correct the hint. The hint for file 4 is 2, but the file has moved to server 7. How many times is the directory service asked in three calls in a row?</p><pre><code>/* file -&gt; server */
+int hint[N];
+
+/* cheap: is file f on s? */
+int has_file(int s, int f);
+
+/* expensive, but always right */
+int ask_directory(int f);</code></pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><code>int find_server(int f) {
+  int s = hint[f];
+  if (!has_file(s, f)) {   /* wrong hint */
+    s = ask_directory(f);
+    hint[f] = s;
+  }
+  return s;
+}</code></pre><p><strong>Once.</strong> On the first call server 2 says no, the directory service answers 7, and the hint is corrected. For the next two calls the cheap check is enough.</p><p>Nobody updated the hint when the file moved. A wrong hint does not lead to a wrong result; it only slows down the first call.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-id="question-13-brooks-s-law" data-title="Question 15: Brooks’s Law" data-section="Project Management">
           <p class="ds-deck__kicker">Classic Question · The Mythical Man-Month</p>
-          <h2>Question 13: Brooks’s Law</h2>
+          <h2>Question 15: Brooks’s Law</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q">Three people are added to a 5-person team on a late project. (a) If there is one communication path between every pair, how many paths are there before and after, and by what factor do they grow? (b) With Brooks’s suggested split (1/3 planning, 1/6 coding, 1/4 module testing, 1/4 system testing), how many months go to each activity in a 12-month project?</p>
@@ -321,9 +382,9 @@ printf("%d %d %d\n", find(42), find(7), find(99));</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 14: Hunting a Regression with git bisect" data-section="Testing and Debugging">
+        <section class="ds-deck__slide" data-id="question-14-hunting-a-regression-with-git-bisect" data-title="Question 16: Hunting a Regression with git bisect" data-section="Testing and Debugging">
           <p class="ds-deck__kicker">Step-by-Step Trace · <span lang="en">git bisect</span></p>
-          <h2>Question 14: Hunting a Regression with git bisect</h2>
+          <h2>Question 16: Hunting a Regression with git bisect</h2>
           <p class="dsq-q">v1 (commit #0) is good, v2 (#600) is bad; the commits in between are numbered consecutively and the first bad commit is #222. At each step git tests the middle of the range (⌊(good + bad) / 2⌋). Which commits are tested, and how many tests are needed?</p>
           <div class="ds-trace dsq-tr">
             <div class="ds-deck__steps">
@@ -346,15 +407,15 @@ git bisect reset</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 15: Which Tool Catches What?" data-section="Testing and Debugging">
+        <section class="ds-deck__slide" data-id="question-15-which-tool-catches-what" data-title="Question 17: Which Tool Catches What?" data-section="Testing and Debugging">
           <p class="ds-deck__kicker">Multiple Choice · Dynamic Checkers</p>
-          <h2>Question 15: Which Tool Catches What?</h2>
+          <h2>Question 17: Which Tool Catches What?</h2>
           <div class="dsq-mc"><p class="dsq-q">Kernel debugging tools are paired with the bugs they catch. Which pairing is <strong>wrong</strong>?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>KASAN → use after free and heap overflow</span></button><button type="button" class="dsq-opt"><b>B)</b><span>lockdep → two locks acquired in opposite orders (AB-BA)</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>kmemleak → lock-order violations and data races</span></button><button type="button" class="dsq-opt"><b>D)</b><span>KCSAN → concurrent unlocked accesses to the same address</span></button></div><p class="dsq-why">C: kmemleak finds memory leaks: it reports allocated blocks that no pointer refers to. Lock order is checked by lockdep and data races by KCSAN. KASAN checks every access using shadow memory; the cost is a slowdown of several times, so it is enabled in test kernels.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 16: An Occasional Use-After-Free" data-section="Testing and Debugging">
+        <section class="ds-deck__slide" data-id="question-16-an-occasional-use-after-free" data-title="Question 18: An Occasional Use-After-Free" data-section="Testing and Debugging">
           <p class="ds-deck__kicker">Classic Question · Debugging Strategy</p>
-          <h2>Question 16: An Occasional Use-After-Free</h2>
+          <h2>Question 18: An Occasional Use-After-Free</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q">A driver has an occasional use-after-free bug that disappears when printk is added. Which tools do you use, and in what order? Why is syzkaller run with a KASAN-enabled kernel? If the bug was introduced between v6.11 and v6.12 (12,000 commits), what do you do?</p>
@@ -366,9 +427,9 @@ git bisect reset</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 17: Where Do Unikernels Come From?" data-section="Trends">
+        <section class="ds-deck__slide" data-id="question-17-where-do-unikernels-come-from" data-title="Question 19: Where Do Unikernels Come From?" data-section="Trends">
           <p class="ds-deck__kicker">Multiple Choice · <span lang="en">Rust</span>, <span lang="en">eBPF</span> and <span lang="en">Unikernel</span></p>
-          <h2>Question 17: Where Do Unikernels Come From?</h2>
+          <h2>Question 19: Where Do Unikernels Come From?</h2>
           <div class="dsq-mc"><p class="dsq-q">Unikernels such as MirageOS and Unikraft compile a single application together with the operating-system libraries it needs into one image. Which system structure is this idea the cloud version of?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>The libOS idea of the exokernel</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The hierarchy of the layered structure</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The server processes of the microkernel</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The modules of the monolithic kernel</span></button></div><p class="dsq-why">A: in the exokernel the abstractions live in a library operating system (libOS) linked into the application; a unikernel runs this libOS together with the application in a single address space on a hypervisor. The cost: debugging and multi-application use are hard.</p></div>
         </section>
 

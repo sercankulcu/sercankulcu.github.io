@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Chapter 11: Input/Output: Study Questions"
 permalink: /files/os/slides/Chapter_11_Input_Output_Study_Questions.html
-excerpt: "Operating Systems, Chapter 11: Input/Output study questions: multiple-choice, output, step-by-step and classic questions with answers (device classes, memory-mapped registers, polling cost, interrupt handling order, DMA and cycle stealing, buffering, circular buffers, asynchronous I/O, clock software and the PIT, disk access time, SSTF, SCAN and LOOK, NVMe, RAID parity, stable storage)."
+excerpt: "Operating Systems, Chapter 11: Input/Output study questions: multiple-choice, output, step-by-step, code-writing and classic questions with answers (device classes, memory-mapped registers, polling cost, interrupt handling order, DMA and cycle stealing, buffering, circular buffers, asynchronous I/O, clock software and the PIT, disk access time, SSTF, SCAN and LOOK, NVMe, RAID parity, stable storage)."
 lang: en
 seo_title: "Chapter 11: Input/Output · Operating Systems Study Questions"
 og_image: https://sercankulcu.github.io/courses-pdfs/covers/isletim-sistemleri.jpg
@@ -148,7 +148,7 @@ course:
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>Ratio = (polls/s × cycles/poll) / (cycles/s).</p><p>(a) 30 × 400 = 12,000 cycles/s → 12,000 / 2 × 10⁹ = <strong>0.0006%</strong>: negligible.</p><p>(b) 100 × 10⁶ / 16 = 6.25 × 10⁶ polls/s × 400 = 2.5 × 10⁹ cycles/s → <strong>125%</strong>: even the whole CPU is not enough.</p><p>For a slow, sparse device polling is harmless; for high-speed block transfer, neither polling nor an interrupt per byte is suitable. The solution is DMA: the CPU deals only with setup and the completion interrupt.</p>
+<p>Ratio = (polls/s × cycles/poll) / (cycles/s).</p><p>(a) 30 × 400 = 12,000 cycles/s → 12,000 / (2 × 10⁹) = <strong>0.0006%</strong>: negligible.</p><p>(b) 100 × 10⁶ / 16 = 6.25 × 10⁶ polls/s × 400 = 2.5 × 10⁹ cycles/s → <strong>125%</strong>: even the whole CPU is not enough.</p><p>For a slow, sparse device polling is harmless; for high-speed block transfer, neither polling nor an interrupt per byte is suitable. The solution is DMA: the CPU deals only with setup and the completion interrupt.</p>
             </details>
           </div>
         </section>
@@ -167,10 +167,8 @@ course:
   <span class="kw">while</span> (((d = read_status()) &amp; READY) == 0)
     waits++;
   printf("waits=%d k=%d", waits, k);
-  <span class="kw">if</span> (d &amp; ERROR) printf(" error
-");
-  <span class="kw">else</span> printf(" ok
-");
+  <span class="kw">if</span> (d &amp; ERROR) printf(" error\n");
+  <span class="kw">else</span> printf(" ok\n");
   <span class="kw">return</span> 0;
 }</pre>
             </div>
@@ -261,15 +259,31 @@ course:
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 10: Return at Once, Notify When Done" data-section="I/O Interfaces">
+        <section class="ds-deck__slide" data-title="Question 10: How Many Bytes Are in the Buffer?" data-section="I/O Software">
+          <p class="ds-deck__kicker">Coding Question · I/O Software</p>
+          <h2>Question 10: How Many Bytes Are in the Buffer?</h2>
+          <div class="ds-deck__two dsq-two dsq-two">
+            <div>
+<p class="dsq-q">Write <code>int count(void)</code>, which returns the number of bytes waiting to be read in the circular buffer of Question 9. Use only <code>head</code>, <code>tail</code>, and <code>N</code>; do not keep a separate counter.</p><p class="dsq-q">With N = 6, what does the function return in these states?</p><ol class="dsq-open"><li>head = 0, tail = 4</li><li>head = 3, tail = 2</li><li>head = 3, tail = 3</li></ol>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">int</span> count(<span class="kw">void</span>) &#123;
+  <span class="kw">return</span> (tail - head + N) % N;
+}</pre><p>(a) (4 − 0 + 6) % 6 = <strong>4</strong></p><p>(b) (2 − 3 + 6) % 6 = <strong>5</strong>: the buffer is full (N − 1 bytes).</p><p>(c) (3 − 3 + 6) % 6 = <strong>0</strong>: the buffer is empty.</p><p>Once the tail wraps around, <code>tail - head</code> can be negative, and in C the % of a negative number is negative too (−1 % 6 = −1). Adding N prevents this.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-id="question-10-return-at-once-notify-when-done" data-title="Question 11: Return at Once, Notify When Done" data-section="I/O Interfaces">
           <p class="ds-deck__kicker">Multiple Choice · I/O Interfaces</p>
-          <h2>Question 10: Return at Once, Notify When Done</h2>
+          <h2>Question 11: Return at Once, Notify When Done</h2>
           <div class="dsq-mc"><p class="dsq-q">A server program wants to hand a read request to the kernel and return at once, then receive a completion record when the operation finishes (like io_uring). Which I/O model is this?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Nonblocking I/O: returns whatever data is available now, or EAGAIN if none.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Blocking I/O: the process sleeps until data arrives, then returns with the copied data.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>Asynchronous I/O: the request completes in the background, and the process is notified later.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Programmed I/O: the CPU waits on the device's status register in a loop.</span></button></div><p class="dsq-why">C: In the asynchronous (completion) model, the call starts the work and returns; when the work finishes, the kernel adds a record to a completion queue (io_uring CQE, Windows IOCP). In the nonblocking model, the call returns only “whatever is there now” and the work remains with the process; epoll only reports readiness. The price is more complex programming: buffer lifetimes and error paths must be tracked separately.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 11: Pending Alarms and the Clock Counter" data-section="Clocks and Other Devices">
+        <section class="ds-deck__slide" data-id="question-11-pending-alarms-and-the-clock-counter" data-title="Question 12: Pending Alarms and the Clock Counter" data-section="Clocks and Other Devices">
           <p class="ds-deck__kicker">Output Question · Clocks and Other Devices</p>
-          <h2>Question 11: Pending Alarms and the Clock Counter</h2>
+          <h2>Question 12: Pending Alarms and the Clock Counter</h2>
           <div class="ds-deck__two dsq-two dsq-two">
             <div>
 <p class="dsq-q">Clock software keeps pending alarms in a list where each entry holds its difference from the previous one. The time now is 5000 ticks; the alarms are at 5003, 5010, 5010, 5018, and 5025.</p><ol class="dsq-open"><li>Which numbers does the list hold?</li><li>After 10 ticks, which alarms have fired and what is the list?</li><li>The 8254 PIT counts at 1,193,182 Hz. What counter is loaded for a 250 Hz tick, and what is the actual frequency?</li></ol>
@@ -281,9 +295,9 @@ course:
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 12: How Long Does a Disk Request Take?" data-section="Disks">
+        <section class="ds-deck__slide" data-id="question-12-how-long-does-a-disk-request-take" data-title="Question 13: How Long Does a Disk Request Take?" data-section="Disks">
           <p class="ds-deck__kicker">Output Question · Disks</p>
-          <h2>Question 12: How Long Does a Disk Request Take?</h2>
+          <h2>Question 13: How Long Does a Disk Request Take?</h2>
           <div class="ds-deck__two dsq-two dsq-two">
             <div>
 <p class="dsq-q">An HDD spinning at 10,000 rpm has an average seek time of 4 ms and a media rate of 250 MB/s (1 MB = 10⁶ B).</p><ol class="dsq-open"><li>How long does it take on average to read 64 KiB (65,536 B) of consecutive data from a random location?</li><li>What if the same amount of data is read from sixteen 4 KiB blocks scattered over the disk?</li><li>How much does raising the transfer rate from 250 to 500 MB/s speed up (b)?</li></ol>
@@ -295,9 +309,9 @@ course:
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 13: Head Movement with SSTF" data-section="Disk Scheduling">
+        <section class="ds-deck__slide" data-id="question-13-head-movement-with-sstf" data-title="Question 14: Head Movement with SSTF" data-section="Disk Scheduling">
           <p class="ds-deck__kicker">Step-by-Step Trace · Disk Scheduling</p>
-          <h2>Question 13: Head Movement with SSTF</h2>
+          <h2>Question 14: Head Movement with SSTF</h2>
           <p class="dsq-q">The head is at cylinder 84. In what order does SSTF serve the requests, and how many cylinders does the head move in total?</p>
           <div class="ds-trace dsq-tr dsq-tr--l">
             <div class="ds-deck__steps">
@@ -322,9 +336,9 @@ course:
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 14: Sweep Algorithms" data-section="Disk Scheduling">
+        <section class="ds-deck__slide" data-id="question-14-sweep-algorithms" data-title="Question 15: Sweep Algorithms" data-section="Disk Scheduling">
           <p class="ds-deck__kicker">Output Question · Disk Scheduling</p>
-          <h2>Question 14: Sweep Algorithms</h2>
+          <h2>Question 15: Sweep Algorithms</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q">Same queue: the head is at 84 and, because it last served 70, is moving <strong>up</strong> (toward higher numbers). The requests are 184, 142, 170, 8, 60, 155, 116, 37; cylinders 0–199. For FCFS, SCAN, C-SCAN, LOOK, and C-LOOK, find the path the head follows and the total movement (count the return trip in C-SCAN and C-LOOK). Rank them together with SSTF's 252.</p>
@@ -336,21 +350,44 @@ course:
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 15: The Request That Has Waited for Minutes" data-section="Disk Scheduling">
+        <section class="ds-deck__slide" data-title="Question 16: Coding the C-LOOK Movement" data-section="Disk Scheduling">
+          <p class="ds-deck__kicker">Coding Question · Disk Scheduling</p>
+          <h2>Question 16: Coding the C-LOOK Movement</h2>
+          <div class="ds-deck__two dsq-two dsq-two">
+            <div>
+<p class="dsq-q">Write <code>int clook(int head, int s[], int n)</code>, which returns the total head movement of C-LOOK in the upward direction. <code>s</code> is sorted in ascending order, and the jump counts as movement.</p><p class="dsq-q">What does it return for the head at 84 and s = 8, 37, 60, 116, 142, 155, 170, 184?</p><p class="dsq-q">Hint: find the first request that is not below the head, then wrap around when you reach the end of the array.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">int</span> clook(<span class="kw">int</span> head, <span class="kw">int</span> s[], <span class="kw">int</span> n) &#123;
+  <span class="kw">int</span> i = 0, total = 0;
+  <span class="kw">while</span> (i &lt; n &amp;&amp; s[i] &lt; head) i++;
+  <span class="kw">for</span> (<span class="kw">int</span> k = 0; k &lt; n; k++) &#123;
+    <span class="kw">int</span> j = (i + k) % n;
+    total += abs(s[j] - head);
+    head = s[j];
+  }
+  <span class="kw">return</span> total;
+}</pre><p>The first loop finds i = 3 (116). The second loop visits the n requests in the order 3, 4, …, 7, 0, 1, 2; <code>% n</code> produces the jump from 184 to 8.</p><p>100 + 176 + 52 = <strong>328</strong>, the C-LOOK result of the previous question.</p>
+            </details>
+          </div>
+        </section>
+
+        <section class="ds-deck__slide" data-id="question-15-the-request-that-has-waited-for-minutes" data-title="Question 17: The Request That Has Waited for Minutes" data-section="Disk Scheduling">
           <p class="ds-deck__kicker">Multiple Choice · Disk Scheduling</p>
-          <h2>Question 15: The Request That Has Waited for Minutes</h2>
+          <h2>Question 17: The Request That Has Waited for Minutes</h2>
           <div class="dsq-mc"><p class="dsq-q">On a heavily loaded disk, requests keep arriving between cylinders 90 and 110, while a request at cylinder 190 has been waiting for minutes. Which algorithm is in use, and what is the problem called?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>SSTF; starvation: the distant request always stays behind the nearby ones.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>FCFS; convoy effect: requests wait for each other in arrival order.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>C-SCAN; deadlock: the arm gets stuck at the disk edge and cannot return.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>SCAN; Belady's anomaly: movement grows as the queue gets longer.</span></button></div><p class="dsq-why">A: SSTF picks the request nearest the head at every step: it reduces total movement but is not fair; if requests keep arriving in the middle region, the one at the edge never gets its turn. The SCAN, C-SCAN, and LOOK family carries the head in one direction up to the last request, so every request is served within one sweep. FCFS is starvation-free.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 16: Why “none” on NVMe?" data-section="SSD and NVMe">
+        <section class="ds-deck__slide" data-id="question-16-why-none-on-nvme" data-title="Question 18: Why “none” on NVMe?" data-section="SSD and NVMe">
           <p class="ds-deck__kicker">Multiple Choice · SSD and NVMe</p>
-          <h2>Question 16: Why “none” on NVMe?</h2>
+          <h2>Question 18: Why “none” on NVMe?</h2>
           <div class="dsq-mc"><p class="dsq-q">On Linux, the default I/O scheduler for NVMe SSDs is <code>none</code> (it does not reorder requests). What is the reason?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>SSDs support only sequential writes, so reordering in the kernel is pointless.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The NVMe protocol requires requests to always be processed in FCFS order.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The SSD runs SCAN internally, so the kernel cannot reorder.</span></button><button type="button" class="dsq-opt" data-ok><b>D)</b><span>An SSD has no seek or rotation; reordering only adds CPU load and latency.</span></button></div><p class="dsq-why">D: Arm scheduling exists to reduce seek time. On an SSD, access time is almost independent of position; NVMe's multiple hardware queues (blk-mq) give each core its own queue. If fairness or a latency target is needed, mq-deadline, bfq, or kyber can be chosen; on SATA HDDs mq-deadline is a common default.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 17: XOR Parity" data-section="RAID and Stable Storage">
+        <section class="ds-deck__slide" data-id="question-17-xor-parity" data-title="Question 19: XOR Parity" data-section="RAID and Stable Storage">
           <p class="ds-deck__kicker">Step-by-Step Trace · RAID and Stable Storage</p>
-          <h2>Question 17: XOR Parity</h2>
+          <h2>Question 19: XOR Parity</h2>
           <p class="dsq-q">How is the parity block computed, how is D2 recovered when its disk fails, and how is the new parity found when D1 is updated?</p>
           <div class="ds-trace dsq-tr dsq-tr--l">
             <div class="ds-deck__steps">
@@ -375,15 +412,15 @@ D1 = Y;</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 18: RAID 6 with Six Disks" data-section="RAID and Stable Storage">
+        <section class="ds-deck__slide" data-id="question-18-raid-6-with-six-disks" data-title="Question 20: RAID 6 with Six Disks" data-section="RAID and Stable Storage">
           <p class="ds-deck__kicker">Multiple Choice · RAID and Stable Storage</p>
-          <h2>Question 18: RAID 6 with Six Disks</h2>
+          <h2>Question 20: RAID 6 with Six Disks</h2>
           <div class="dsq-mc"><p class="dsq-q">You have six 4 TB disks and set up a RAID 6 array. What is the usable capacity, and how many simultaneous disk failures can it surely tolerate?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>20 TB; 1 disk at a time</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>16 TB; 2 disks at a time</span></button><button type="button" class="dsq-opt"><b>C)</b><span>12 TB; 3 disks at a time</span></button><button type="button" class="dsq-opt"><b>D)</b><span>16 TB; 1 disk at a time</span></button></div><p class="dsq-why">B: RAID 6 keeps two parity blocks per stripe (P: XOR, Q: Reed–Solomon): capacity is (n − 2) × 4 = 16 TB, and it survives the loss of two disks. 20 TB / 1 disk is RAID 5; 12 TB is RAID 10 and guarantees only 1 failure (up to 3 disks in the lucky case of different pairs). Because rebuilds of large disks take hours, the risk of a second failure makes RAID 6 attractive.</p></div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 19: Small Random Writes" data-section="RAID and Stable Storage">
+        <section class="ds-deck__slide" data-id="question-19-small-random-writes" data-title="Question 21: Small Random Writes" data-section="RAID and Stable Storage">
           <p class="ds-deck__kicker">Output Question · RAID and Stable Storage</p>
-          <h2>Question 19: Small Random Writes</h2>
+          <h2>Question 21: Small Random Writes</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q">A single disk delivers 120 random IOPS. What is the small random <strong>write</strong> rate (IOPS) of a 6-disk array?</p><ol class="dsq-open"><li>RAID 0</li><li>RAID 10 (3 mirrored pairs)</li><li>RAID 4</li><li>RAID 5</li><li>RAID 6</li></ol><p class="dsq-q">If the disk count rises to 12, which one gets no faster at all?</p>
@@ -395,9 +432,9 @@ D1 = Y;</pre>
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Question 20: A Stable Write Interrupted Midway" data-section="RAID and Stable Storage">
+        <section class="ds-deck__slide" data-id="question-20-a-stable-write-interrupted-midway" data-title="Question 22: A Stable Write Interrupted Midway" data-section="RAID and Stable Storage">
           <p class="ds-deck__kicker">Classic Question · RAID and Stable Storage</p>
-          <h2>Question 20: A Stable Write Interrupted Midway</h2>
+          <h2>Question 22: A Stable Write Interrupted Midway</h2>
           <div class="ds-deck__two dsq-two dsq-two">
             <div>
 <p class="dsq-q">In stable storage, a block is first written to disk 1 and verified by reading it back, then the same is done on disk 2. During recovery the two copies are compared; a bad block is detected by ECC.</p><p class="dsq-q">What does recovery do if the CPU crashes (a) while writing to disk 1, (b) after disk 1 is written but before disk 2 is started, (c) while writing to disk 2? Why is the result in every case either entirely old or entirely new? Why does RAID 1 not guarantee this by itself?</p>

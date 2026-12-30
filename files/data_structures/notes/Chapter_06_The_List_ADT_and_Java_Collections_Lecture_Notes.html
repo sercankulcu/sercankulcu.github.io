@@ -204,6 +204,8 @@ course:
 
 <p>The left side says "<code>l</code> is a list," the right side "for now, an <code>ArrayList</code>." If the program turns out to insert at the front a lot, only the right side becomes <code>new LinkedList&lt;&gt;()</code>; the hundreds of lines using <code>l</code> stay. Had <code>l</code> been declared <code>ArrayList&lt;String&gt;</code>, some line might use an <code>ArrayList</code>-only method such as <code>trimToSize()</code>, and the change would not compile.</p>
 
+<p>The classes and interfaces in this chapter are in the <code>java.util</code> package, so start your file with <code>import java.util.*;</code> when you try the code. Only <code>CopyOnWriteArrayList</code> also needs <code>import java.util.concurrent.*;</code>.</p>
+
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
   <p>Creating an object from an interface: <code>List&lt;String&gt; c = new List&lt;&gt;();</code> does not compile, because an interface has no method bodies to run. <code>new</code> must be followed by a class that implements the interface. <code>Iterable&lt;String&gt; d = new ArrayList&lt;&gt;();</code> does compile, since <code>ArrayList</code> also implements <code>Iterable</code>.</p>
@@ -214,9 +216,9 @@ course:
 <p>At the top, <code>Iterable</code> asks only that an object's elements can be visited in order. It offers three things:</p>
 
 <ul>
-  <li><code>iterator()</code> returns an <code>Iterator</code> over the elements. It is the only abstract method; writing it makes a class <code>Iterable</code>.</li>
+  <li><code>iterator()</code> returns an <code>Iterator</code> over the elements. It is the only <strong>abstract method</strong>, that is, the only one without a body; writing it makes a class <code>Iterable</code>.</li>
   <li><code>spliterator()</code> returns a <code>Spliterator</code>, which splits the elements into parts for parallel processing.</li>
-  <li><code>forEach(...)</code> runs a given action (a lambda expression) on each element.</li>
+  <li><code>forEach(...)</code> runs a given action on each element. The action is usually a <strong>lambda expression</strong>, a short unnamed function such as <code>x -&gt; System.out.println(x)</code> (more in Section 6.3.4).</li>
 </ul>
 
 <p>The last two have default bodies built on <code>iterator()</code> or a similar tool, so the real contract of <code>Iterable</code> is: "Ask me, and I will hand you an iterator."</p>
@@ -236,6 +238,8 @@ Iterator&lt;T&gt; it = a.iterator();
 }</code></pre>
 
 <p>The compiler checks the type of <code>a</code>. If <code>a</code> is <code>Iterable</code>, it produces the second fragment: call <code>a.iterator()</code>, then, while <code>hasNext()</code> is true, fetch an element with <code>next()</code> and run the body. If <code>a</code> is an array, it produces an ordinary indexed loop from <code>i = 0</code> to <code>a.length − 1</code>.</p>
+
+<p>With <code>var</code>, the compiler works out the variable's type from the value assigned to it; in a for-each loop, it is the type of the elements. <code>T</code> stands for the element type: if <code>a</code> is a <code>List&lt;String&gt;</code>, read <code>T</code> as <code>String</code>.</p>
 
 <p>So a for-each loop compiles only over an array or an object of a class that implements <code>Iterable</code>; to loop over our own class with for-each, the class must implement <code>Iterable</code>.</p>
 
@@ -525,9 +529,9 @@ copy.add("Ben");  <span class="cm">// [Ann, Dan, Ben] — fixed is still [Ann, D
 
 <p><code>new ArrayList&lt;&gt;(fixed)</code> gives a modifiable version by copying the elements into a new array. The two objects are separate: at the end <code>copy</code> is <code>[Ann, Dan, Ben]</code> and <code>fixed</code> still <code>[Ann, Dan]</code>.</p>
 
-<p>Why want a structure that cannot change? When many parts of a program share a list, the restriction becomes a guarantee: no method that receives it can corrupt anyone else's data, and threads can read it without locks, since it cannot change mid-read. Immutability is a basic tool of functional programming.</p>
+<p>Why want a structure that cannot change? When many parts of a program share a list, the restriction becomes a guarantee: no method that receives it can corrupt anyone else's data, and threads can read it without locks, since it cannot change mid-read. Immutability is a basic tool of functional programming, the style of writing programs with functions that do not change their data.</p>
 
-<p>A more advanced form is the <strong>persistent data structure</strong>, where every "update" makes a new version and old versions stay usable. Rather than copying everything, it shares the unchanged parts and rebuilds only the changed path. Adding to the front of a linked list, for example, creates one new node pointing to the untouched old list; the two share the tail.</p>
+<p>A more advanced form is the <strong>persistent data structure</strong>, where every "update" makes a new version and old versions stay usable. Rather than copying everything, it shares the unchanged parts and rebuilds only the changed path. Adding to the front of a linked list, for example, creates one new node pointing to the untouched old list; the two lists share all the old nodes.</p>
 
 <p>A third option is often confused with these: <code>Collections.unmodifiableList(l)</code>. It does <em>not</em> make an immutable list; it returns a <strong>read-only view</strong> wrapped around <code>l</code>. Writing through it is forbidden, but when <code>l</code> changes, so does the view.</p>
 
@@ -1046,7 +1050,7 @@ System.out.println(steps);</code></pre>
 
 <h3 id="s6-4-3"><span class="nt-num">6.4.3</span>The Iterator interface and the cursor</h3>
 
-<p><code>Iterator</code> defines three methods:</p>
+<p><code>Iterator</code> has three main methods:</p>
 
 <dl class="nt-dl">
   <dt><code>hasNext()</code></dt>
@@ -1381,7 +1385,7 @@ Ann</code></pre>
 
 <h3 id="s6-5-3"><span class="nt-num">6.5.3</span>Code trace: add(e) and growth</h3>
 
-<p>The heart of <code>ArrayList</code>'s append:</p>
+<p>Here is the heart of <code>ArrayList</code>'s append. <code>data</code> (the <code>E[]</code> array holding the elements) and <code>size</code> (the number of elements) are <code>private</code> fields of the class, and <code>E</code> is the element type:</p>
 
 <pre class="nt-code"><code><span class="kw">public</span> <span class="kw">boolean</span> add(E e) {
   <span class="kw">if</span> (size == data.length) {
@@ -1528,7 +1532,7 @@ list.remove(0);
 
 <h3 id="s6-5-6"><span class="nt-num">6.5.6</span>Code trace: add(i, e)</h3>
 
-<p>Inserting in the middle means opening a slot:</p>
+<p>Inserting in the middle means opening a slot. In the code, <code>resize()</code> is a helper that does the work of the <code>if</code> block in Section 6.5.3: it creates the larger array and copies the elements.</p>
 
 <pre class="nt-code"><code><span class="kw">public</span> <span class="kw">void</span> add(<span class="kw">int</span> i, E e) {
   Objects.checkIndex(i, size + 1);
@@ -1644,7 +1648,7 @@ list.remove(0);
 
 <p>Two consequences follow. The ends are cheap: inserting at the front creates a node and points <code>first</code> at it, shifting nothing, and <code>last</code> makes appending walk-free too. Random access is expensive: with no address calculation for element 500, the nodes are walked link by link, from the nearer end but still in <span class="m">O(n)</span>.</p>
 
-<p><code>LinkedList</code> also implements <code>Deque</code> (double-ended queue). Stack and queue methods such as <code>push</code>, <code>pop</code>, <code>offer</code>, and <code>poll</code> come from there, so it works as a stack or a queue. (Since Java 21, <code>addFirst</code>, <code>addLast</code>, <code>getFirst</code>, <code>removeFirst</code>, and <code>removeLast</code> are also <code>List</code> methods. They are <span class="m">O(1)</span> on a <code>LinkedList</code>, but <code>addFirst</code> and <code>removeFirst</code> are <span class="m">O(n)</span> on an <code>ArrayList</code>.)</p>
+<p><code>LinkedList</code> also implements <code>Deque</code> (double-ended queue). Stack and queue methods such as <code>push</code>, <code>pop</code>, <code>offer</code>, and <code>poll</code> come from there, so it works as a stack or a queue (Chapters 7 and 8). (Since Java 21, <code>addFirst</code>, <code>addLast</code>, <code>getFirst</code>, <code>removeFirst</code>, and <code>removeLast</code> are also <code>List</code> methods. They are <span class="m">O(1)</span> on a <code>LinkedList</code>, but <code>addFirst</code> and <code>removeFirst</code> are <span class="m">O(n)</span> on an <code>ArrayList</code>.)</p>
 
 <h3 id="s6-6-2"><span class="nt-num">6.6.2</span>Using LinkedList, and what it costs</h3>
 
@@ -1708,7 +1712,7 @@ list.removeFirst();
 
 <h3 id="s6-6-3"><span class="nt-num">6.6.3</span>Code trace: addLast(e)</h3>
 
-<p>Appending, in the manner of Java's <code>linkLast</code>:</p>
+<p>Appending works as in Java's <code>linkLast</code>. <code>Node&lt;E&gt;</code> is the generic form of the doubly linked node of Chapter 5: its fields are <code>prev</code>, <code>data</code>, and <code>next</code>, and its constructor takes these three values in this order.</p>
 
 <pre class="nt-code"><code><span class="kw">void</span> addLast(E e) {
   Node&lt;E&gt; l = last;
@@ -1781,7 +1785,7 @@ list.removeFirst();
 </table>
 </div>
 
-<p>The four linking lines are <span class="m">O(1)</span>, the walk before them <span class="m">O(i)</span>, <span class="m">O(n)</span> at worst. The slides' code always walks from the front; Java's walks back from <code>last</code> when <span class="m">i ≥ size/2</span>, capping the walk at <span class="m">n/2</span>, which still leaves the growth rate unchanged.</p>
+<p>The lines that unlink the node are <span class="m">O(1)</span>, the walk before them <span class="m">O(i)</span>, <span class="m">O(n)</span> at worst. The slides' code always walks from the front; Java's walks back from <code>last</code> when <span class="m">i ≥ size/2</span>, capping the walk at <span class="m">n/2</span>, which still leaves the growth rate unchanged.</p>
 
 <figure class="nt-fig" id="sekil-llremove" style="--w:340px">
   <div class="nt-fig__row"><svg class="ds-svg" viewBox="0 0 470 100" role="img" aria-label="Doubly linked list"><defs><marker id="n6-b06t-104-s46_03-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g><rect class="box" x="30" y="36" width="18" height="38"/><rect class="box" x="48" y="36" width="46" height="38"/><rect class="box" x="94" y="36" width="18" height="38"/><text class="txt" x="71" y="60" text-anchor="middle">A</text><circle cx="103.0" cy="48" r="3" style="fill:var(--ds-link)"/><path class="line" d="M103.0 48 L168 48" marker-end="url(#n6-b06t-104-s46_03-1)"/><path class="line" d="M33 71 L45 39" style="stroke-width:1.5"/></g><g><rect class="box" x="170" y="36" width="18" height="38" style="fill:var(--ds-hot)"/><rect class="box" x="188" y="36" width="46" height="38" style="fill:var(--ds-hot)"/><rect class="box" x="234" y="36" width="18" height="38" style="fill:var(--ds-hot)"/><text class="txt" x="211" y="60" text-anchor="middle">B</text><circle cx="243.0" cy="48" r="3" style="fill:var(--ds-link)"/><path class="line" d="M243.0 48 L308 48" marker-end="url(#n6-b06t-104-s46_03-1)"/><circle cx="179.0" cy="62" r="3" style="fill:var(--ds-link)"/><path class="line" d="M179.0 62 L114 62" marker-end="url(#n6-b06t-104-s46_03-1)"/></g><g><rect class="box" x="310" y="36" width="18" height="38"/><rect class="box" x="328" y="36" width="46" height="38"/><rect class="box" x="374" y="36" width="18" height="38"/><text class="txt" x="351" y="60" text-anchor="middle">C</text><path class="line" d="M377 71 L389 39" style="stroke-width:1.5"/><circle cx="319.0" cy="62" r="3" style="fill:var(--ds-link)"/><path class="line" d="M319.0 62 L254 62" marker-end="url(#n6-b06t-104-s46_03-1)"/></g><text class="txt" x="71.0" y="13" text-anchor="middle" style="font-size:13px"><tspan style="fill:var(--ds-link)">first</tspan></text><path class="line" d="M71.0 18 L71.0 33" marker-end="url(#n6-b06t-104-s46_03-1)"/><text class="txt" x="351.0" y="13" text-anchor="middle" style="font-size:13px"><tspan style="fill:var(--ds-link)">last</tspan></text><path class="line" d="M351.0 18 L351.0 33" marker-end="url(#n6-b06t-104-s46_03-1)"/><text class="txt" x="211.0" y="13" text-anchor="middle" style="font-size:13px"><tspan style="fill:var(--ds-accent)">x</tspan></text><path class="line" d="M211.0 18 L211.0 33" marker-end="url(#n6-b06t-104-s46_03-1)"/><text class="lbl" x="464" y="94" text-anchor="end">size = 3</text></svg> <svg class="ds-svg" viewBox="0 0 470 100" role="img" aria-label="Doubly linked list"><defs><marker id="n6-b06t-106-s46_05-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker></defs><g><rect class="box" x="30" y="36" width="18" height="38"/><rect class="box" x="48" y="36" width="46" height="38"/><rect class="box" x="94" y="36" width="18" height="38"/><text class="txt" x="71" y="60" text-anchor="middle">A</text><circle cx="103.0" cy="48" r="3" style="fill:var(--ds-link)"/><path class="line" d="M103.0 48 L168 48" marker-end="url(#n6-b06t-106-s46_05-1)"/><path class="line" d="M33 71 L45 39" style="stroke-width:1.5"/></g><g><rect class="box" x="170" y="36" width="18" height="38" style="fill:var(--ds-hot)"/><rect class="box" x="188" y="36" width="46" height="38" style="fill:var(--ds-hot)"/><rect class="box" x="234" y="36" width="18" height="38" style="fill:var(--ds-hot)"/><text class="txt" x="211" y="60" text-anchor="middle">B</text><circle cx="243.0" cy="48" r="3" style="fill:var(--ds-link)"/><path class="line" d="M243.0 48 L308 48" marker-end="url(#n6-b06t-106-s46_05-1)"/><circle cx="179.0" cy="62" r="3" style="fill:var(--ds-link)"/><path class="line" d="M179.0 62 L114 62" marker-end="url(#n6-b06t-106-s46_05-1)"/></g><g><rect class="box" x="310" y="36" width="18" height="38"/><rect class="box" x="328" y="36" width="46" height="38"/><rect class="box" x="374" y="36" width="18" height="38"/><text class="txt" x="351" y="60" text-anchor="middle">C</text><path class="line" d="M377 71 L389 39" style="stroke-width:1.5"/><circle cx="319.0" cy="62" r="3" style="fill:var(--ds-link)"/><path class="line" d="M319.0 62 L254 62" marker-end="url(#n6-b06t-106-s46_05-1)"/></g><text class="txt" x="71.0" y="13" text-anchor="middle" style="font-size:13px"><tspan style="fill:var(--ds-link)">first</tspan>, <tspan style="fill:var(--ds-accent)">p</tspan></text><path class="line" d="M71.0 18 L71.0 33" marker-end="url(#n6-b06t-106-s46_05-1)"/><text class="txt" x="351.0" y="13" text-anchor="middle" style="font-size:13px"><tspan style="fill:var(--ds-link)">last</tspan>, <tspan style="fill:var(--ds-accent)">s</tspan></text><path class="line" d="M351.0 18 L351.0 33" marker-end="url(#n6-b06t-106-s46_05-1)"/><text class="txt" x="211.0" y="13" text-anchor="middle" style="font-size:13px"><tspan style="fill:var(--ds-accent)">x</tspan></text><path class="line" d="M211.0 18 L211.0 33" marker-end="url(#n6-b06t-106-s46_05-1)"/><text class="lbl" x="464" y="94" text-anchor="end">size = 3</text></svg></div>
@@ -1888,7 +1892,7 @@ Position&lt;E&gt; addBetween(E e, Node&lt;E&gt; pred, Node&lt;E&gt; succ) {
 
 <p>On paper it looks balanced; in practice <code>ArrayList</code> wins. Most programs mostly read and append, where it is at least as good, and <code>LinkedList</code>'s advantages are often eaten by memory and cache effects (Section 6.6.8). <code>ArrayList</code> is the default.</p>
 
-<p>For heavy use at both ends, as a queue or deque, <code>LinkedList</code> is an option, though <code>ArrayDeque</code>, a circular array with amortized <span class="m">O(1)</span> at both ends and no per-node overhead, is usually better. <code>LinkedList</code> shines when a <code>ListIterator</code> sweep makes many insertions and removals.</p>
+<p>For heavy use at both ends, as a queue or deque, <code>LinkedList</code> is an option, though <code>ArrayDeque</code>, a circular array (one that wraps around from its end to its start; Chapter 8) with amortized <span class="m">O(1)</span> at both ends and no per-node overhead, is usually better. <code>LinkedList</code> shines when a <code>ListIterator</code> sweep makes many insertions and removals.</p>
 
 <h3 id="s6-6-8"><span class="nt-num">6.6.8</span>Two lists in memory</h3>
 
@@ -2195,7 +2199,7 @@ System.out.println(list + " " + copy);</code></pre>
     <tr><th scope="row"><code>ArrayList</code></th><td>O(1)</td><td>amortized O(1)</td><td>O(n)</td><td>not safe</td></tr>
     <tr><th scope="row"><code>LinkedList</code></th><td>O(n)</td><td>O(1)</td><td>O(1) / O(n)</td><td>not safe</td></tr>
     <tr><th scope="row"><code>Vector</code></th><td>O(1)</td><td>amortized O(1)</td><td>O(n)</td><td>synchronized</td></tr>
-    <tr><th scope="row"><code>Stack</code></th><td>O(1)</td><td><code>push</code> O(1)</td><td>—</td><td>synchronized</td></tr>
+    <tr><th scope="row"><code>Stack</code></th><td>O(1)</td><td><code>push</code> amortized O(1)</td><td>—</td><td>synchronized</td></tr>
     <tr><th scope="row"><code>CopyOnWriteArrayList</code></th><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>safe (by copying)</td></tr>
     <tr><th scope="row"><code>Arrays.asList</code></th><td>O(1)</td><td>✗</td><td>✗</td><td>not safe</td></tr>
   </tbody>
@@ -2295,6 +2299,43 @@ System.out.println(list + " " + copy);</code></pre>
     <p>For <code>int[] d = {1, 2, 3};</code>, what does <code>Arrays.asList(d).size()</code> return, and why?</p>
     <details><summary>Answer</summary>
       <p>1. A type parameter cannot be primitive, so the <code>int</code>s are not boxed; the array itself is the single element of a <code>List&lt;int[]&gt;</code>. For three elements, declare <code>Integer[]</code>.</p>
+    </details>
+  </li>
+  <li>
+    <p>Write <code>static int count(Iterable&lt;String&gt; it, String target)</code>, which returns how many times <code>target</code> occurs in <code>it</code> (<code>target</code> is not <code>null</code>). Why does it work unchanged on both an <code>ArrayList</code> and a <code>LinkedList</code>?</p>
+    <details><summary>Answer</summary>
+      <pre class="nt-code"><code><span class="kw">static</span> <span class="kw">int</span> count(Iterable&lt;String&gt; it,
+                 String target) {
+  <span class="kw">int</span> n = 0;
+  <span class="kw">for</span> (String s : it)
+    <span class="kw">if</span> (target.equals(s)) n++;
+  <span class="kw">return</span> n;
+}
+<span class="cm">// in main:</span>
+List&lt;String&gt; l =
+    List.of("Ann", "Ben", "Ann");
+System.out.println(count(l, "Ann"));  <span class="cm">// 2</span></code></pre>
+      <p>The for-each loop needs only <code>iterator()</code>, and both classes are <code>Iterable</code>. Writing <code>target.equals(s)</code> instead of <code>s.equals(target)</code> avoids a <code>NullPointerException</code> when the list holds a <code>null</code>. The cost is <span class="m">O(n)</span> on either list.</p>
+    </details>
+  </li>
+  <li>
+    <p>Using an iterator, write <code>static void dedupe(List&lt;Integer&gt; l)</code>, which keeps only one copy of each value in a sorted list. For example, <code>[1, 1, 2, 3, 3, 3]</code> should become <code>[1, 2, 3]</code>.</p>
+    <details><summary>Answer</summary>
+      <pre class="nt-code"><code><span class="kw">static</span> <span class="kw">void</span> dedupe(List&lt;Integer&gt; l) {
+  Iterator&lt;Integer&gt; it = l.iterator();
+  Integer prev = <span class="kw">null</span>;
+  <span class="kw">while</span> (it.hasNext()) {
+    Integer x = it.next();
+    <span class="kw">if</span> (x.equals(prev)) it.remove();
+    <span class="kw">else</span> prev = x;
+  }
+}
+<span class="cm">// in main:</span>
+List&lt;Integer&gt; l = <span class="kw">new</span> ArrayList&lt;&gt;(
+    List.of(1, 1, 2, 3, 3, 3));
+dedupe(l);
+System.out.println(l);  <span class="cm">// [1, 2, 3]</span></code></pre>
+      <p>In a sorted list equal values are neighbors, so it is enough to compare each element with the last one we kept. The comparison uses <code>equals</code>, not <code>==</code>, because the elements are <code>Integer</code> objects. Removing with <code>it.remove()</code> keeps the iterator valid. The total cost is <span class="m">O(n)</span> on a <code>LinkedList</code>; on an <code>ArrayList</code> every removal shifts elements, so the worst case is <span class="m">O(n²)</span>.</p>
     </details>
   </li>
 </ol>

@@ -256,7 +256,7 @@ html[data-theme="dark"] .ds-notes { --ds-warn: #e9b35a; --ds-violet: #a78bfa; }
   <p>Thinking “the stack is private to the thread, so no other thread can touch it.” The stack is private but <strong>not protected</strong>. All stacks are in the same address space; a faulty pointer can read or corrupt data on another thread’s stack. The hardware does not prevent this, because the page table is the same for all threads.</p>
 </div>
 
-<p>For the rest of this chapter, one rule sums it up: <strong>access to shared data requires synchronization</strong>. Every global variable, every heap object, and every open file that several threads write is open to a race condition unless it is protected by a lock or an atomic operation (<a href="#s4-6-7">4.6.7</a>).</p>
+<p>For the rest of this chapter, one rule sums it up: <strong>access to shared data requires synchronization</strong>, that is, control over the order in which threads touch it. A lock is an object that only one thread can hold at a time while the others wait for it to be released; an atomic operation completes as one indivisible step, with no other thread able to get in between. Chapter 6 covers both in detail. Every global variable, every heap object, and every open file that several threads write is open to a race condition unless it is protected by a lock or an atomic operation (<a href="#s4-6-7">4.6.7</a>).</p>
 
 <h3 id="s4-1-5"><span class="nt-num">4.1.5</span>Each thread has its own stack</h3>
 
@@ -277,7 +277,7 @@ html[data-theme="dark"] .ds-notes { --ds-warn: #e9b35a; --ds-violet: #a78bfa; }
 
 <div class="nt-box nt-box--ornek" id="ornek-yiginbellek">
   <span class="nt-box__title">Example 4.1</span>
-  <p>A server creates one platform thread for each connection; the default stack size is 8 MiB. For 10,000 connections, how many bytes of virtual address space are reserved for stacks alone?</p>
+  <p>A server creates one platform thread for each connection; the default stack size is 8 MiB. For 10,000 connections, how much virtual address space is reserved for stacks alone?</p>
   <ol class="nt-steps">
     <li>One stack is 8 MiB = 8 × 2<sup>20</sup> bytes.</li>
     <li>10,000 stacks: 10,000 × 8 MiB = 80,000 MiB ≈ 78.1 GiB.</li>
@@ -341,7 +341,7 @@ html[data-theme="dark"] .ds-notes { --ds-warn: #e9b35a; --ds-violet: #a78bfa; }
 
 <h3 id="s4-1-8"><span class="nt-num">4.1.8</span>Code trace: the dispatcher and the workers</h3>
 
-<p>Let us follow the design through a concrete scenario. The server process has three threads: the dispatcher and two workers, W1 and W2. Initially the dispatcher is listening on the network, and both workers are blocked in <code>wait_for_work</code>. Only the page <code>a.html</code> is in the cache. Two requests arrive: first one for <code>b.html</code>, then one for <code>a.html</code>. The code being traced is simply the two loops side by side:</p>
+<p>Let us follow the design through a concrete scenario. The server process has three threads: the dispatcher and two workers, W1 and W2. Initially the dispatcher is waiting for a request in <code>get_next_request</code>, and both workers are blocked in <code>wait_for_work</code>. Only the page <code>a.html</code> is in the cache. Two requests arrive: first one for <code>b.html</code>, then one for <code>a.html</code>. The code being traced is simply the two loops side by side:</p>
 
 <pre class="nt-code"><code><span class="cm">/* dispatcher thread */</span>
 <span class="kw">while</span> (TRUE) {
@@ -362,7 +362,7 @@ html[data-theme="dark"] .ds-notes { --ds-warn: #e9b35a; --ds-violet: #a78bfa; }
   <caption>Table 4.2: Trace of the dispatcher and the two workers. Each row shows the state after a step.</caption>
   <thead><tr><th scope="col">Step</th><th scope="col">Event</th><th scope="col">Dispatcher</th><th scope="col">W1</th><th scope="col">W2</th><th scope="col">Disk</th><th scope="col">Cache</th></tr></thead>
   <tbody>
-    <tr><td>0</td><td>start</td><td>running</td><td>blocked (waits for work)</td><td>blocked (waits for work)</td><td>idle</td><td>a.html</td></tr>
+    <tr><td>0</td><td>start</td><td>blocked (network)</td><td>blocked (waits for work)</td><td>blocked (waits for work)</td><td>idle</td><td>a.html</td></tr>
     <tr><td>1</td><td>request 1 arrives: <code>b.html</code></td><td>running</td><td>blocked (waits for work)</td><td>blocked (waits for work)</td><td>idle</td><td>a.html</td></tr>
     <tr><td>2</td><td><code>handoff_work</code>: request 1 → W1</td><td>running</td><td>ready</td><td>blocked (waits for work)</td><td>idle</td><td>a.html</td></tr>
     <tr><td>3</td><td>W1 looks in the cache: miss</td><td>blocked (network)</td><td>running</td><td>blocked (waits for work)</td><td>idle</td><td>a.html</td></tr>
@@ -507,7 +507,7 @@ html[data-theme="dark"] .ds-notes { --ds-warn: #e9b35a; --ds-violet: #a78bfa; }
   <dt>Testing and debugging</dt>
   <dd>The order of execution may change from run to run. A bug may appear once in a hundred runs and never show up under a debugger.</dd>
   <dt>Memory effects</dt>
-  <dd>If two cores write to different variables that happen to sit on the same cache line, the cache coherence mechanism keeps moving the line back and forth between them. Nothing is logically shared, yet the cores slow each other down. This is called <strong>false sharing</strong>.</dd>
+  <dd>A cache fetches data from memory in blocks called cache lines, usually 64 bytes each. If two cores write to different variables that happen to sit on the same cache line, the cache coherence mechanism keeps moving the line back and forth between them. Nothing is logically shared, yet the cores slow each other down. This is called <strong>false sharing</strong>.</dd>
 </dl>
 
 <p>Several tools help find races: ThreadSanitizer, enabled with the <code>-fsanitize=thread</code> option in GCC and Clang, Valgrind’s Helgrind tool, and jcstress, which stress-tests concurrent Java code. No tool catches every race, however, because each examines only the accesses that happen in a particular run. Reducing sharing at the design stage is the most effective approach.</p>
@@ -583,7 +583,7 @@ html[data-theme="dark"] .ds-notes { --ds-warn: #e9b35a; --ds-violet: #a78bfa; }
 
 <div class="nt-tablewrap" id="tab-egriler">
 <table class="nt-table">
-  <caption>Table 4.4: Speedup for different serial fractions (computed with Python, rounded to two decimals).</caption>
+  <caption>Table 4.4: Speedup for different serial fractions (rounded to two decimals).</caption>
   <thead><tr><th scope="col">Serial fraction S</th><th scope="col">N = 2</th><th scope="col">N = 4</th><th scope="col">N = 8</th><th scope="col">N = 16</th><th scope="col">N = 64</th><th scope="col">N = 1024</th><th scope="col">Limit 1/S</th></tr></thead>
   <tbody>
     <tr><th scope="row">0.50</th><td>1.33</td><td>1.60</td><td>1.78</td><td>1.88</td><td>1.97</td><td>2.00</td><td>2</td></tr>
@@ -619,7 +619,7 @@ printf(<span class="st">"limit %.0fx\n"</span>, 1 / S);</code></pre>
 
 <div class="nt-tablewrap" id="tab-amdahliz">
 <table class="nt-table">
-  <caption>Table 4.5: Trace of the Amdahl program (<code>S = 0.1</code>). The values were verified by recomputing them in Python.</caption>
+  <caption>Table 4.5: Trace of the Amdahl program (<code>S = 0.1</code>).</caption>
   <thead><tr><th scope="col">Round</th><th scope="col">N</th><th scope="col"><code>S + (1 − S) / N</code></th><th scope="col">sp</th><th scope="col">Output line</th><th scope="col">Increase over the previous round</th></tr></thead>
   <tbody>
     <tr><td>1</td><td>1</td><td>0.1 + 0.9 = 1</td><td>1.00</td><td><code>N= 1  1.00x</code></td><td>—</td></tr>
@@ -668,7 +668,7 @@ printf(<span class="st">"limit %.0fx\n"</span>, 1 / S);</code></pre>
   <li><strong>No kernel support is needed.</strong> Threads can be implemented as a library even on a kernel that does not support them, as was the case for many UNIX versions until the 1990s.</li>
   <li><strong>Each process keeps its own table.</strong> For each thread the table stores the PC, the registers, the SP, and the state. It resembles the kernel’s process table but lives in user memory.</li>
   <li><strong>Switching is very fast.</strong> Switching from one thread to another needs no trap, no entry into the kernel, no change of memory mapping, and no TLB flush; it is a function call of a few instructions.</li>
-  <li><strong>The scheduling algorithm can be chosen.</strong> Each process can use a scheduling algorithm that suits it, for example to run a garbage-collector thread at the best moment.</li>
+  <li><strong>The scheduling algorithm can be chosen.</strong> Each process can use a scheduling algorithm that suits it, for example to run a garbage-collector thread, which reclaims unused memory, at the best moment.</li>
 </ul>
 
 <p>The disadvantages are more fundamental, and they explain why operating systems have abandoned user-level threads.</p>
@@ -817,13 +817,13 @@ printf(<span class="st">"limit %.0fx\n"</span>, 1 / S);</code></pre>
     <li><strong>1:1:</strong> 500,000 × 2 µs = 1,000,000 µs = 1 s. The user-level switch is 40 times cheaper because it involves no trap and no entry into the kernel.</li>
     <li><strong>Disk read, N:1:</strong> The kernel sees a single kernel thread and blocks it, so the whole process waits 10 ms, the time of 200,000 user-level switches.</li>
     <li><strong>Disk read, 1:1:</strong> Only the reading thread waits. The other threads keep running during those 10 ms, possibly in parallel on other cores.</li>
-    <li><strong>Conclusion.</strong> Switching cost alone does not decide which model to use. In a program that does I/O, a single blocking call can wipe out most of the time N:1 saves on switches. The M:N model tries to get both advantages: cheap switching and a run-time that does not block.</li>
+    <li><strong>Conclusion.</strong> Switching cost alone does not decide which model to use. Here N:1 saves 1 − 0.025 = 0.975 s on switches, but every disk read stops the whole process for 10 ms, so about 100 reads wipe out the entire saving. The M:N model tries to get both advantages: cheap switching and a run-time that does not block.</li>
   </ol>
 </div>
 
 <h3 id="s4-3-8"><span class="nt-num">4.3.8</span>Current M:N: virtual threads and Go</h3>
 
-<p>The <strong>virtual threads</strong> that became permanent with Java 21 (Project Loom) are the most widespread example of the M:N model today. The JVM multiplexes many virtual threads onto a small number of platform threads. A platform thread that runs a virtual thread is called a <strong>carrier</strong>; carriers are ordinary kernel threads, which the operating system schedules with the 1:1 model. <a href="#sekil-sanal">Figure 4.21</a> shows these two layers.</p>
+<p>The <strong>virtual threads</strong> that became permanent with Java 21 (Project Loom) are the most widespread example of the M:N model today. The Java virtual machine (JVM), which runs Java programs, multiplexes many virtual threads onto a small number of platform threads. A platform thread that runs a virtual thread is called a <strong>carrier</strong>; carriers are ordinary kernel threads, which the operating system schedules with the 1:1 model. <a href="#sekil-sanal">Figure 4.21</a> shows these two layers.</p>
 
 <figure class="nt-fig nt-fig--wide" id="sekil-sanal" style="--w:720px">
   <div class="nt-fig__box"><svg class="ds-svg" viewBox="0 0 720 262" role="img" aria-label="Java virtual threads: many virtual threads are bound to a few carrier threads; a virtual thread waiting for I/O is parked and moved to the heap. Carriers are kernel threads and run on the cores."><defs><marker id="n4-os04-m51-s27_00-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" style="fill:var(--ds-warn)"/></marker><marker id="n4-os04-m52-s27_00-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" style="fill:var(--ds-link)"/></marker><marker id="n4-os04-m53-s27_00-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" style="fill:var(--ds-good)"/></marker></defs><text class="lbl" x="10" y="18" text-anchor="start" style="font-size:12.5px;">virtual threads (there can be millions)</text><rect class="box" x="12" y="28" width="54" height="28" rx="6" style="stroke:var(--ds-link)"/><text class="txt" x="39" y="46.68" text-anchor="middle" style="font-size:13px;">V1</text><rect class="box" x="74" y="28" width="54" height="28" rx="6" style="stroke:var(--ds-link)"/><text class="txt" x="101" y="46.68" text-anchor="middle" style="font-size:13px;">V2</text><rect class="soft" x="136" y="28" width="54" height="28" rx="6"/><text class="txt" x="163" y="46.68" text-anchor="middle" style="font-size:13px;">V3</text><rect class="box" x="198" y="28" width="54" height="28" rx="6" style="stroke:var(--ds-link)"/><text class="txt" x="225" y="46.68" text-anchor="middle" style="font-size:13px;">V4</text><rect class="box" x="260" y="28" width="54" height="28" rx="6" style="stroke:var(--ds-link)"/><text class="txt" x="287" y="46.68" text-anchor="middle" style="font-size:13px;">V5</text><rect class="soft" x="322" y="28" width="54" height="28" rx="6"/><text class="txt" x="349" y="46.68" text-anchor="middle" style="font-size:13px;">V6</text><rect class="box" x="384" y="28" width="54" height="28" rx="6" style="stroke:var(--ds-link)"/><text class="txt" x="411" y="46.68" text-anchor="middle" style="font-size:13px;">V7</text><rect class="soft" x="446" y="28" width="54" height="28" rx="6"/><text class="txt" x="473" y="46.68" text-anchor="middle" style="font-size:13px;">V8</text><rect class="box" x="508" y="28" width="54" height="28" rx="6" style="stroke:var(--ds-link)"/><text class="txt" x="535" y="46.68" text-anchor="middle" style="font-size:13px;">V9</text><rect class="hot" x="578" y="26" width="132" height="32" rx="6"/><text class="lbl" x="644" y="46.32" text-anchor="middle" style="font-size:12px;">parked: waiting for I/O</text><path class="line" d="M190 42 Q 216 70 578 50" style="stroke:var(--ds-warn);stroke-dasharray:5 4;" marker-end="url(#n4-os04-m51-s27_00-1)"/><path class="line" d="M376 42 Q 402 70 578 50" style="stroke:var(--ds-warn);stroke-dasharray:5 4;" marker-end="url(#n4-os04-m51-s27_00-1)"/><path class="line" d="M500 42 Q 526 70 578 50" style="stroke:var(--ds-warn);stroke-dasharray:5 4;" marker-end="url(#n4-os04-m51-s27_00-1)"/><path class="axis" d="M10 82 H710" style="stroke-dasharray:5 4"/><text class="lbl" x="710" y="76" text-anchor="end" style="font-size:12px;">JVM scheduler (M:N, ForkJoinPool)</text><path class="line" d="M39 56 L120 104" style="stroke:var(--ds-link);" marker-end="url(#n4-os04-m52-s27_00-1)"/><path class="line" d="M101 56 L290 104" style="stroke:var(--ds-link);" marker-end="url(#n4-os04-m52-s27_00-1)"/><path class="line" d="M225 56 L460 104" style="stroke:var(--ds-link);" marker-end="url(#n4-os04-m52-s27_00-1)"/><path class="line" d="M287 56 L630 104" style="stroke:var(--ds-link);" marker-end="url(#n4-os04-m52-s27_00-1)"/><rect class="box" x="70" y="106" width="100" height="34" rx="6" style="stroke:var(--ds-good);stroke-width:2"/><text class="txt" x="120" y="127.86" text-anchor="middle" style="font-size:13.5px;">carrier 1</text><rect class="box" x="240" y="106" width="100" height="34" rx="6" style="stroke:var(--ds-good);stroke-width:2"/><text class="txt" x="290" y="127.86" text-anchor="middle" style="font-size:13.5px;">carrier 2</text><rect class="box" x="410" y="106" width="100" height="34" rx="6" style="stroke:var(--ds-good);stroke-width:2"/><text class="txt" x="460" y="127.86" text-anchor="middle" style="font-size:13.5px;">carrier 3</text><rect class="box" x="580" y="106" width="100" height="34" rx="6" style="stroke:var(--ds-good);stroke-width:2"/><text class="txt" x="630" y="127.86" text-anchor="middle" style="font-size:13.5px;">carrier 4</text><path class="axis" d="M10 160 H710" style="stroke-dasharray:5 4"/><text class="lbl" x="710" y="154" text-anchor="end" style="font-size:12px;">operating system (1:1)</text><path class="line" d="M120 140 L120 182" style="stroke:var(--ds-good);" marker-end="url(#n4-os04-m53-s27_00-1)"/><rect class="good" x="75" y="184" width="90" height="30" rx="6"/><text class="txt" x="120" y="203.68" text-anchor="middle" style="font-size:13px;">core 0</text><path class="line" d="M290 140 L290 182" style="stroke:var(--ds-good);" marker-end="url(#n4-os04-m53-s27_00-1)"/><rect class="good" x="245" y="184" width="90" height="30" rx="6"/><text class="txt" x="290" y="203.68" text-anchor="middle" style="font-size:13px;">core 1</text><path class="line" d="M460 140 L460 182" style="stroke:var(--ds-good);" marker-end="url(#n4-os04-m53-s27_00-1)"/><rect class="good" x="415" y="184" width="90" height="30" rx="6"/><text class="txt" x="460" y="203.68" text-anchor="middle" style="font-size:13px;">core 2</text><path class="line" d="M630 140 L630 182" style="stroke:var(--ds-good);" marker-end="url(#n4-os04-m53-s27_00-1)"/><rect class="good" x="585" y="184" width="90" height="30" rx="6"/><text class="txt" x="630" y="203.68" text-anchor="middle" style="font-size:13px;">core 3</text><text class="lbl" x="360" y="248" text-anchor="middle" style="font-size:12.5px;">V3, V6, V8 are not blocked but parked: their carriers run other virtual threads</text></svg></div>
@@ -861,7 +861,7 @@ pthread_detach(t); <span class="cm">/* no join */</span></code></pre>
 
 <dl>
   <dt>POSIX Pthreads</dt>
-  <dd>The C API of Linux, macOS, and BSD systems. Besides creating and waiting for threads, it provides the mutual exclusion lock (mutex) and the condition variable.</dd>
+  <dd>The C API of Linux, macOS, and BSD systems. Besides creating and waiting for threads, it provides the mutual exclusion lock (mutex) and the condition variable, which makes a thread wait until some condition holds (Chapter 6).</dd>
   <dt>Windows API</dt>
   <dd>Creates with <code>CreateThread</code> and waits with <code>WaitForSingleObject</code>. It is kernel-level and uses the 1:1 model.</dd>
   <dt>Java</dt>
@@ -972,7 +972,7 @@ long partial[N];         <span class="cm">/* one cell each */</span>
 
 <div class="nt-tablewrap" id="tab-kismi">
 <table class="nt-table">
-  <caption>Table 4.10: The ranges and partial sums of the four threads (verified with Python).</caption>
+  <caption>Table 4.10: The ranges and partial sums of the four threads.</caption>
   <thead><tr><th scope="col">k</th><th scope="col">Range</th><th scope="col"><code>partial[k]</code></th></tr></thead>
   <tbody>
     <tr><td>0</td><td>1 … 250</td><td>31,375</td></tr>
@@ -1082,7 +1082,7 @@ pthread_join(t, &amp;ret);
 
 <h3 id="s4-4-7"><span class="nt-num">4.4.7</span>Java: <code>Thread</code>, <code>start</code>, and <code>join</code></h3>
 
-<p>Every Java program starts with at least one thread, the main thread, which runs the <code>main</code> method. The shortest way to create a new thread is to pass the code to run to the <code>Thread</code> constructor as a lambda expression. The program below computes the same sum as the Pthreads example, in Java.</p>
+<p>Every Java program starts with at least one thread, the main thread, which runs the <code>main</code> method. The shortest way to create a new thread is to pass the code to run to the <code>Thread</code> constructor as a lambda expression. A lambda is a short function without a name: in <code>() -&gt; { … }</code> the empty parentheses mean it takes no parameters, and the braces hold the code to run. The program below computes the same sum as the Pthreads example, in Java.</p>
 
 <pre class="nt-code"><code>public class Sum {
   <span class="kw">static</span> <span class="kw">int</span> total = 0;
@@ -1117,7 +1117,7 @@ pthread_join(t, &amp;ret);
 
 <p>The program was compiled and run with the <code>javac</code> and <code>java</code> commands of JDK 21. Its two-line output is always the same: first <code>main: waiting</code>, then <code>total = 15</code>. Adding two lines that print <code>t.getState()</code> to observe the states showed <code>NEW</code> before <code>start</code> and <code>TERMINATED</code> after join.</p>
 
-<p>The variable <code>total</code> is neither <code>volatile</code> nor protected by a lock, yet <code>main</code> is guaranteed to see 15. The Java memory model states that all the writes a thread makes are visible to the thread that joins it; this is called the <strong>happens-before</strong> relationship. So join provides visibility as well as waiting.</p>
+<p>The variable <code>total</code> is neither protected by a lock nor declared <code>volatile</code> (the Java keyword that makes a written value visible to other threads), yet <code>main</code> is guaranteed to see 15. The Java memory model states that all the writes a thread makes are visible to the thread that joins it; this is called the <strong>happens-before</strong> relationship. So join provides visibility as well as waiting.</p>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
@@ -1222,7 +1222,7 @@ List&lt;Future&lt;Integer&gt;&gt; results = new ArrayList&lt;&gt;();
 System.out.println(<span class="st">"total = "</span> + total);
 pool.shutdown();</code></pre>
 
-<p><code>Executors.newFixedThreadPool(2)</code> creates a fixed pool of two threads. The loop submits one task for each of <code>g</code> = 1, 2, 3, 4. The lambda cannot use the loop variable directly, because Java requires local variables captured by a lambda never to change afterward, so each round takes a fresh copy with <code>final int n = g;</code>. <code>submit</code> puts the task in the queue and immediately returns a <code>Future</code> object. A <code>Future</code> is a placeholder for a result that may not be ready yet. In the second loop, <code>f.get()</code> fetches each task’s result, waiting for it if necessary. The <code>shutdown()</code> on the last line stops the pool from accepting new tasks; the running tasks finish and the threads terminate.</p>
+<p><code>Executors.newFixedThreadPool(2)</code> creates a fixed pool of two threads. The loop submits one task for each of <code>g</code> = 1, 2, 3, 4. The lambda cannot use the loop variable directly, because Java requires local variables captured by a lambda never to change afterward, so each round takes a fresh copy with <code>final int n = g;</code>. <code>submit</code> puts the task in the queue and immediately returns a <code>Future</code> object. A <code>Future</code> is a placeholder for a result that may not be ready yet. In the second loop, <code>f.get()</code> fetches each task’s result, waiting for it if necessary. Because <code>get()</code> can throw checked exceptions, the method containing this code is declared with <code>throws Exception</code>. The <code>shutdown()</code> on the last line stops the pool from accepting new tasks; the running tasks finish and the threads terminate.</p>
 
 <div class="nt-tablewrap" id="tab-havuziz">
 <table class="nt-table">
@@ -1241,7 +1241,7 @@ pool.shutdown();</code></pre>
 
 <pre class="nt-code"><code>total = 30</code></pre>
 
-<p>The result is deterministic: however the tasks are spread across the two workers, the <code>get()</code> calls are made in list order, and each returns the result of its own task. The <code>Executors</code> class has other factory methods as well. <code>newCachedThreadPool</code> creates new threads as needed and closes idle ones after a while. <code>newScheduledThreadPool</code> is used for delayed and periodic tasks. <code>newVirtualThreadPerTaskExecutor</code> creates a new virtual thread for each task (<a href="#s4-4-8">4.4.8</a>).</p>
+<p>The result is deterministic, that is, the same on every run: however the tasks are spread across the two workers, the <code>get()</code> calls are made in list order, and each returns the result of its own task. The <code>Executors</code> class has other factory methods as well. <code>newCachedThreadPool</code> creates new threads as needed and closes idle ones after a while. <code>newScheduledThreadPool</code> is used for delayed and periodic tasks. <code>newVirtualThreadPerTaskExecutor</code> creates a new virtual thread for each task (<a href="#s4-4-8">4.4.8</a>).</p>
 
 <h3 id="s4-5-4"><span class="nt-num">4.5.4</span>Fork-join</h3>
 
@@ -1256,7 +1256,7 @@ pool.shutdown();</code></pre>
 
 <h3 id="s4-5-5"><span class="nt-num">4.5.5</span><code>ForkJoinPool</code> and work stealing</h3>
 
-<p>For fork-join, Java offers the <code>ForkJoinPool</code> pool and the <code>RecursiveTask&lt;V&gt;</code> class in the <code>java.util.concurrent</code> package. A task that returns a result extends <code>RecursiveTask</code> and implements the <code>compute()</code> method. The class below sums the range <code>[lo, hi)</code> of an array; for brevity, the fields <code>a</code>, <code>lo</code>, and <code>hi</code> and the constructor are not shown.</p>
+<p>For fork-join, Java offers the <code>ForkJoinPool</code> pool and the <code>RecursiveTask&lt;V&gt;</code> class in the <code>java.util.concurrent</code> package. A task that returns a result extends <code>RecursiveTask</code> and implements the <code>compute()</code> method. The class below sums the range <code>[lo, hi)</code> of an array; for brevity, the fields <code>a</code>, <code>lo</code>, and <code>hi</code>, the constant <code>LIMIT</code>, and the constructor are not shown.</p>
 
 <pre class="nt-code"><code>class Sum extends RecursiveTask&lt;Long&gt; {
   protected Long compute() {
@@ -1440,7 +1440,7 @@ dispatch_async(q, ^{ puts(<span class="st">"I am a block"</span>); });</code></p
   <figcaption><b>Figure 4.33:</b> Deferred cancellation. <code>main</code> calls <code>pthread_cancel(T)</code>, and the request is held. When T reaches a cancellation point (<code>read()</code>), the cleanup handlers run (the lock is released, memory is returned), T terminates, and join returns <code>PTHREAD_CANCELED</code>.</figcaption>
 </figure>
 
-<p>In deferred mode, <code>pthread_cancel(T)</code> is only a request, and T keeps running until it reaches a cancellation point, where the request is acted on. Cancellation points are calls, specified by POSIX, that can generally block: <code>read</code>, <code>sleep</code>, <code>pthread_cond_wait</code>, and so on. If a long computation loop never passes through one, the programmer can add an artificial cancellation point by calling <code>pthread_testcancel()</code> in the loop. When the cancellation is carried out, the cleanup handlers registered with <code>pthread_cleanup_push</code> run first, in reverse order of registration, releasing locks and freeing allocated memory. Then T terminates, and the thread that joins it receives <code>PTHREAD_CANCELED</code> as the return value.</p>
+<p>In deferred mode, <code>pthread_cancel(T)</code> is only a request, and T keeps running until it reaches a cancellation point, where the request is acted on. Cancellation points are calls, specified by POSIX, that can generally block: <code>read</code>, <code>sleep</code>, <code>pthread_cond_wait</code> (waiting on a condition variable), and so on. If a long computation loop never passes through one, the programmer can add an artificial cancellation point by calling <code>pthread_testcancel()</code> in the loop. When the cancellation is carried out, the cleanup handlers registered with <code>pthread_cleanup_push</code> run first, in reverse order of registration, releasing locks and freeing allocated memory. Then T terminates, and the thread that joins it receives <code>PTHREAD_CANCELED</code> as the return value.</p>
 
 <p>Java’s counterpart of cancellation is the cooperative <code>interrupt()</code> mechanism. <code>t.interrupt()</code> sets an interrupt flag on the target, which either checks the flag with <code>Thread.interrupted()</code> or is thrown out of a blocking call with <code>InterruptedException</code>. <code>Thread.stop()</code>, Java’s counterpart of asynchronous cancellation, no longer works as of JDK 20 and throws an exception when called.</p>
 
@@ -1553,7 +1553,7 @@ STORE counter, R</code></pre>
 </table>
 </div>
 
-<p>T1 reads the value into its register: R1 = 5. T2 then steps in (through a context switch on a single core, or by running at the same time on another core) and also reads 5. T2 increments and writes, so <code>counter</code> = 6. T1 carries on from its old value and writes 5 + 1 = 6. T2’s increment has been lost; this bug is called a <strong>lost update</strong>. The four steps of the two threads can interleave in <span class="m">C(4, 2) = 6</span> different orders. Trying them all in Python gives 7 in two cases and 6 in four: whenever one thread gets in between the other’s read and write, an increment is lost.</p>
+<p>T1 reads the value into its register: R1 = 5. T2 then steps in (through a context switch on a single core, or by running at the same time on another core) and also reads 5. T2 increments and writes, so <code>counter</code> = 6. T1 carries on from its old value and writes 5 + 1 = 6. T2’s increment has been lost; this bug is called a <strong>lost update</strong>. Since <code>ADD</code> changes only a register, what matters is the order of the <code>LOAD</code> and <code>STORE</code> steps. These four steps of the two threads can interleave in <span class="m">C(4, 2) = 6</span> different orders. Trying them all in Python gives 7 in two cases and 6 in four: whenever one thread gets in between the other’s read and write, an increment is lost.</p>
 
 <figure class="nt-fig nt-fig--wide" id="sekil-yaris" style="--w:720px">
   <div class="nt-fig__box"><svg class="ds-svg" viewBox="0 0 720 250" role="img" aria-label="Race condition: two threads execute counter++ interleaved as read-increment-write steps, and an increment is lost."><text class="txt" x="130" y="18" text-anchor="middle" style="font-size:14px;fill:var(--ds-link)">T1 (core 0)</text><text class="txt" x="590" y="18" text-anchor="middle" style="font-size:14px;fill:var(--ds-good)">T2 (core 1)</text><rect class="good" x="290" y="4" width="140" height="40" rx="6"/><text class="txt" x="360" y="29.4" text-anchor="middle" style="font-size:15px;">counter = 7</text><text class="lbl" x="360" y="58" text-anchor="middle" style="font-size:12px;">shared memory</text><rect class="good" x="20" y="80" width="440" height="36" rx="6"/><text class="lbl" x="240" y="102.5" text-anchor="middle" style="font-size:12.5px;">lock · LOAD 5 · ADD · STORE 6 · unlock</text><rect class="good" x="260" y="130" width="440" height="36" rx="6"/><text class="lbl" x="480" y="152.5" text-anchor="middle" style="font-size:12.5px;">lock · LOAD 6 · ADD · STORE 7 · unlock</text><text class="txt" x="360" y="210" text-anchor="middle" style="font-size:14px;fill:var(--ds-good)">the critical section runs in turn: result 7 ✓</text><text class="lbl" x="360" y="234" text-anchor="middle" style="font-size:12.5px;">C: pthread_mutex_lock / atomic_fetch_add · Java: synchronized / AtomicInteger</text></svg></div>
@@ -1596,7 +1596,7 @@ STORE counter, R</code></pre>
 counter = 1544210
 counter = 1910165</code></pre>
 
-<p>Five more runs on another machine with JDK 21.0.3 gave 1,024,058, 1,047,114, 1,929,112, 1,055,456, and 1,079,458. <strong>These numbers change on every run</strong>; even on the same machine, no two runs agree. The only constant is that the result is always smaller than 2,000,000, because some of the increments are lost.</p>
+<p>Five more runs on another machine with JDK 21.0.3 gave 1,024,058, 1,047,114, 1,929,112, 1,055,456, and 1,079,458. <strong>These numbers change on every run</strong>; even on the same machine, two runs rarely agree. In all eight runs the result is smaller than 2,000,000, because some of the increments were lost. A run may also happen to print 2,000,000; that does not make the program correct.</p>
 
 <p>The result is not deterministic; it depends on scheduling, on the number of cores, and on how the just-in-time (JIT) compiler compiles the code. The JIT may keep the counter in a register and write it back less often, which changes the number of lost increments. The output of such a program therefore cannot be traced step by step; one can only state the range of possible values.</p>
 
@@ -1702,6 +1702,28 @@ counter = 1910165</code></pre>
     <p>One of the threads of a program running in the N:1 model accesses a page that is not in memory. What happens? How does the same situation turn out in the 1:1 model?</p>
     <details><summary>Answer</summary>
       <p>In the N:1 model the page fault goes to the kernel, and while the kernel brings the page from disk it holds the process’s single kernel thread; the library cannot switch to another thread and the whole process stops. In the 1:1 model only the thread that caused the fault waits; the others keep running.</p>
+    </details>
+  </li>
+  <li>
+    <p>Change the program in Section <a href="#s4-4-5">4.4.5</a> so that two threads share the work of adding the numbers from 1 to 100 (1–50 and 51–100). <code>add_range</code> stays the same; write only <code>main</code>. What does the program print?</p>
+    <details><summary>Answer</summary>
+      <pre class="nt-code"><code><span class="kw">int</span> main(<span class="kw">void</span>) {
+  range_t a[2] = { { 1, 50 }, { 51, 100 } };
+  pthread_t t[2];
+  long total = 0;
+  <span class="kw">for</span> (<span class="kw">int</span> k = 0; k &lt; 2; k++)
+    pthread_create(&amp;t[k], <span class="kw">NULL</span>, add_range, &amp;a[k]);
+  <span class="kw">for</span> (<span class="kw">int</span> k = 0; k &lt; 2; k++) {
+    <span class="kw">void</span> *ret;
+    pthread_join(t[k], &amp;ret);
+    result_t *s = ret;
+    total += s-&gt;total;
+    free(s);
+  }
+  printf(<span class="st">"total %ld\n"</span>, total);
+  <span class="kw">return</span> 0;
+}</code></pre>
+      <p>It prints <code>total 5050</code>: the first thread finds 1275 and the second 3775. Each thread gets the address of its own range and writes to its own <code>result_t</code>, so there is no race. Both <code>pthread_create</code> calls must come before the first join; with create and join in the same loop, the second thread would not start until the first had finished, and the parallelism would be lost.</p>
     </details>
   </li>
   <li>

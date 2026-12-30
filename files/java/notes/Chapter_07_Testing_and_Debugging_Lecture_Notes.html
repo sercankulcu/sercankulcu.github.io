@@ -403,7 +403,7 @@ course:
 
 <p><strong>JUnit</strong> is the most widely used unit testing framework for Java. A framework is a ready-made library that makes a particular job easier and that calls the programmer's code itself. Tests are written as ordinary Java methods, and JUnit finds them, runs them, and reports the results. The programmer writes no <code>main</code> and does not have to worry about who calls the test methods or in what order.</p>
 
-<p>In Java, a <em>unit</em> usually means a class, and the tests check its methods one by one. JUnit was designed mainly for unit testing, but it is flexible enough to be used for module testing in scenarios involving several classes and even for system testing of system-level interactions. IntelliJ IDEA, Eclipse, NetBeans, VS Code, and build tools such as Maven and Gradle run JUnit tests directly.</p>
+<p>In Java, a <em>unit</em> usually means a class, and the tests check its methods one by one. JUnit was designed mainly for unit testing, but it is flexible enough to be used for module testing in scenarios involving several classes and even for system testing of system-level interactions. IntelliJ IDEA, Eclipse, NetBeans, VS Code, and build tools such as Maven and Gradle run JUnit tests directly. A build tool is a program that downloads the libraries a project uses, compiles the project, and runs its tests.</p>
 
 <div class="nt-tablewrap" id="tab-junit-surum">
 <table class="nt-table">
@@ -423,6 +423,8 @@ course:
 <pre class="nt-code"><code>testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")</code></pre>
 
 <p>Maven and Gradle projects follow a fixed layout: test classes go in the <code>src/test/java</code> folder and the classes under test in <code>src/main/java</code>. The test code is then compiled and run together with the program but does not end up in the package shipped to the end user.</p>
+
+<p>You can also start without a build tool, because IDEs come with JUnit. In Eclipse, right-click the class you want to test and choose New → JUnit Test Case; Eclipse offers to add JUnit 5 to the project for you. Then right-click the test class and choose Run As → JUnit Test. The tests run, and the results appear in the JUnit view.</p>
 
 <h3 id="s7-3-3"><span class="nt-num">7.3.3</span>The first JUnit 5 test</h3>
 
@@ -474,6 +476,13 @@ course:
   <p>The compiler looks for a method named <code>assertEquals</code> in the test class and cannot find one. The fix is to add the line <code>import static org.junit.jupiter.api.Assertions.*;</code>.</p>
 </div>
 
+<p>From here on, the examples leave out the import lines to save space. When you try one yourself, put these two lines at the top of the test file:</p>
+
+<pre class="nt-code"><code><span class="kw">import</span> org.junit.jupiter.api.*;
+<span class="kw">import</span> <span class="kw">static</span> org.junit.jupiter.api.Assertions.*;</code></pre>
+
+<p>The first line imports annotations such as <code>@Test</code> and <code>@BeforeEach</code>, which we will meet shortly; the second imports all the assertion methods. Tests that use <code>Random</code> or <code>Arrays</code> also need <code>import java.util.*;</code>.</p>
+
 <h3 id="s7-3-4"><span class="nt-num">7.3.4</span>Assertion methods</h3>
 
 <div class="nt-box nt-box--tanim" id="tanim-dogrulama">
@@ -481,7 +490,7 @@ course:
   <p>An <strong>assertion</strong> is a statement that compares an expected result with the actual one, or checks an assumption. In JUnit 5, the assertion methods are the <code>static</code> methods of the <code>org.junit.jupiter.api.Assertions</code> class. If an assertion fails, the method throws <code>AssertionFailedError</code> and the test fails.</p>
 </div>
 
-<p><code>assertEquals</code> is the most frequently used assertion, but it is not the only one. <a href="#tab-assert">Table 7.4</a> lists the most common assertion methods. All the examples in its last column pass; each one was checked by running it with JUnit 5.11.</p>
+<p><code>assertEquals</code> is the most frequently used assertion, but it is not the only one. <a href="#tab-assert">Table 7.4</a> lists the most common assertion methods. All the examples in its last column pass; each one was checked by running it with JUnit 5.11. Three notations in the table need a word. <code>delta</code> is the largest difference allowed between two floating-point numbers; these notes also call it the tolerance. <code>ArithmeticException.class</code> is how you pass a class itself as an argument. And <code>() -&gt; …</code> is a lambda expression, seen in <a href="Chapter_04_05_Abstract_Classes_and_Interfaces_Lecture_Notes.html">Chapter 4.5</a>: it hands a method a piece of code to run later.</p>
 
 <div class="nt-tablewrap" id="tab-assert">
 <table class="nt-table">
@@ -584,6 +593,8 @@ course:
 </div>
 
 <p>Each row of the table becomes a separate test method. The rows fall into three groups: normal cases, invalid inputs, and boundaries. Testing only the normal cases is easy and very common, but most bugs live in the other two groups. The <code>withdraw(100)</code> row is a good example: had the condition been written by mistake as <code>amount &gt;= balance</code> instead of <code>amount &gt; balance</code>, withdrawing the entire balance would throw an exception, and only an input sitting exactly on the boundary would catch it.</p>
+
+<p>One row is missing from the table: <code>withdraw(-10)</code>. The <code>withdraw</code> method checks only the condition <code>amount &gt; balance</code>. Since −10 is not greater than 100, no exception is thrown and the balance becomes 100 − (−10) = 110: a withdrawal makes the account grow. This is a real defect. In <a href="../slides/Chapter_07_Testing_and_Debugging_Study_Questions.html#question-6-withdraw-and-a-negative-amount">Study Question 6</a> you first write a test that catches it and then fix the method.</p>
 
 <h3 id="s7-3-6"><span class="nt-num">7.3.6</span>The structure of a test: arrange, act, assert</h3>
 
@@ -726,10 +737,10 @@ course:
 
 <p><code>assertThrows</code> does more than check that an exception was thrown; it also returns the exception object. The first test stores this object in the variable <code>e</code> and also verifies that its message is <code>"Insufficient funds"</code>. The second test checks that a negative deposit is rejected. The third is deliberately wrong: withdrawing 50 TL is a valid operation and throws no exception. Here is the result:</p>
 
-<pre class="nt-code nt-out"><code>✔ overdraftMessage()
-✔ negativeDepositRejected()
+<pre class="nt-code nt-out"><code>✔ negativeDepositRejected()
 ✘ wrongExpectation()
   Expected java.lang.IllegalStateException to be thrown, but nothing was thrown.
+✔ overdraftMessage()
 3 tests · 2 passed · 1 failed</code></pre>
 
 <p>The message is clear: <code>IllegalStateException</code> was expected, but nothing was thrown. <code>assertThrows</code> fails in two situations: when no exception is thrown at all, as here, and when an exception of the wrong type is thrown. For example, <code>assertThrows(IllegalStateException.class, () -&gt; acct.deposit(-10))</code> fails with this message:</p>
@@ -957,7 +968,7 @@ AfterAll</code></pre>
 
 <p>The <code>@ParameterizedTest</code> annotation says that the same test method will run repeatedly with different data, which is supplied by <code>@CsvSource</code>. Each string is one test invocation, and its comma-separated values are converted, in order, into the method's parameters: in the string <code>"50, CC"</code>, <code>"50"</code> is converted to an <code>int</code> and passed to <code>score</code>, and <code>"CC"</code> is passed to <code>expected</code>. The name comes from the CSV (comma-separated values) file format.</p>
 
-<p>Parameterized tests live in the <code>junit-jupiter-params</code> module, which the <code>junit-jupiter</code> package we added to Gradle already includes, so nothing extra is needed. When the class runs, the report lists each data row as a separate test:</p>
+<p>Parameterized tests live in the <code>junit-jupiter-params</code> module, which the <code>junit-jupiter</code> package we added to Gradle already includes, so nothing extra is needed. The annotations themselves are imported with two lines: <code>import org.junit.jupiter.params.ParameterizedTest;</code> and <code>import org.junit.jupiter.params.provider.CsvSource;</code>. When the class runs, the report lists each data row as a separate test:</p>
 
 <pre class="nt-code nt-out"><code>boundaries(int, String)
   ✔ [1] 0, FF
@@ -1057,13 +1068,13 @@ AfterAll</code></pre>
 
 <p><a href="#tab-birim-tumlestirme">Table 7.10</a> also makes clear that neither kind of test replaces the other. Unit tests find logic errors quickly and pinpoint where they are; integration tests verify that the parts are wired together correctly. As the test pyramid suggests, unit tests are written in large numbers and integration tests in smaller ones.</p>
 
-<p>Test names should describe behavior too. Of the three names below, the first says nothing, while the other two tell you which rule was broken when the test fails.</p>
+<p>Test names should describe behavior too. Imagine a method that gives a discount to anyone buying six or more items. Of the three names below, the first says nothing, while the other two tell you which rule was broken when the test fails.</p>
 
 <pre class="nt-code"><code><span class="kw">@Test</span> <span class="kw">void</span> test1() { … }
 <span class="kw">@Test</span> <span class="kw">void</span> discountForSixItems() { … }
 <span class="kw">@Test</span> <span class="kw">void</span> noDiscountForFive() { … }</code></pre>
 
-<p>A unit test checks externally visible behavior, not internal implementation details: what matters is what a method returns, not which helper methods it calls along the way. Tests tied to internal details break at every refactoring, even when the behavior has not changed. A unit test also avoids <code>Thread.sleep</code>, the real network, and files, which would make it slow and erratic, and it does not share mutable state such as a <code>static</code> list with other tests.</p>
+<p>A unit test checks externally visible behavior, not internal implementation details: what matters is what a method returns, not which helper methods it calls along the way. Tests tied to internal details break at every refactoring, even when the behavior has not changed. A unit test also avoids <code>Thread.sleep</code> (a method that pauses the program for a given time), the real network, and files, which would make it slow and erratic, and it does not share mutable state such as a <code>static</code> list with other tests.</p>
 
 <h2 class="nt-pb" id="s7-5"><span class="nt-num">7.5</span>Regression and automation</h2>
 
@@ -1110,7 +1121,14 @@ AfterAll</code></pre>
 
 <p>The <code>Die</code> class does not create its own <code>Random</code> object but receives one through its constructor. This design is called <strong>dependency injection</strong>: the objects an object needs are supplied from outside. In real use, the program writes <code>new Die(new Random())</code> and gets different numbers each time, while the test supplies a <code>Random</code> created with a fixed seed.</p>
 
-<p>The <code>Random</code> class does not produce truly random numbers but pseudo-random ones, derived by a formula from a starting value called the <strong>seed</strong>. Two <code>Random</code> objects created with the same seed produce the same sequence of numbers, so five rolls with seed 42 give the following result on every machine and in every run:</p>
+<p>The <code>Random</code> class does not produce truly random numbers but pseudo-random ones, derived by a formula from a starting value called the <strong>seed</strong>. Two <code>Random</code> objects created with the same seed produce the same sequence of numbers, so let us roll a die with seed 42 five times:</p>
+
+<pre class="nt-code"><code>Die die = <span class="kw">new</span> Die(<span class="kw">new</span> Random(42));
+<span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 5; i++) {
+  System.out.print(die.roll() + " ");
+}</code></pre>
+
+<p>The result is the same on every machine and in every run:</p>
 
 <pre class="nt-code nt-out"><code>3 4 1 3 1</code></pre>
 
@@ -1165,7 +1183,7 @@ AfterAll</code></pre>
   <figcaption><b>Figure 7.11:</b> A continuous integration pipeline. On every push, the code is built on the server, the tests run, and the result is reported. A red test stops the merge.</figcaption>
 </figure>
 
-<p><a href="#sekil-ci">Figure 7.11</a> shows a typical pipeline. The programmer pushes a change to the shared repository (<code>git push</code>), and the CI server fetches the code, builds it, and runs all the tests. If any test fails, the change is not merged into the main code and the programmer is notified, so no regression can slip into the main code unnoticed.</p>
+<p><a href="#sekil-ci">Figure 7.11</a> shows a typical pipeline. The programmer sends a change to the shared repository with the command <code>git push</code> (Git is a widely used tool that keeps every version of the code), and the CI server fetches the code, builds it, and runs all the tests. If any test fails, the change is not merged into the main code and the programmer is notified, so no regression can slip into the main code unnoticed.</p>
 
 <h3 id="s7-5-4"><span class="nt-num">7.5.4</span>Test-driven development</h3>
 
@@ -1216,7 +1234,7 @@ AfterAll</code></pre>
   <li>examine the state of a crashed or halted program through a dump file.</li>
 </ul>
 
-<p>The last item needs a word of explanation. When a program crashes or freezes, its state at that moment can be written to a file, which in C is called a <em>core file</em>. Java has two kinds of dump: a heap dump (an <code>.hprof</code> file) contains every object on the heap, and a thread dump shows which line each thread was on at that moment. A dump is a snapshot of the program that can be examined without running the program again.</p>
+<p>The last item needs a word of explanation. When a program crashes or freezes, its state at that moment can be written to a file, which in C is called a <em>core file</em>. Java has two kinds of dump: a heap dump (an <code>.hprof</code> file) contains every object on the heap, and a thread dump shows which line each thread was on at that moment; a thread is a flow of execution that runs alongside the others in the same program (Chapter 10). A dump is a snapshot of the program that can be examined without running the program again.</p>
 
 <figure class="nt-fig" id="sekil-kesme" style="--w:600px">
   <div class="nt-fig__box"><svg class="ds-svg t5-fig" viewBox="0 0 600 92" width="600" role="img" aria-label="A program stopped at a breakpoint: the current line and the variables"><text class="t5-c" x="34" y="20" text-anchor="start">int sum = 0;</text><text class="t5-c" x="34" y="40" text-anchor="start">for (int i = 1; i<= 3; i++) {</text><rect class="t5-h" x="24" y="46" width="300" height="19" rx="2"/><text class="t5-c" x="34" y="60" text-anchor="start">  sum += i;</text><text class="t5-c" x="34" y="80" text-anchor="start">}</text><circle cx="12" cy="55" r="6" style="fill:var(--ds-bad)"/><text class="t5-s" x="140" y="88" text-anchor="middle">breakpoint: the program stopped on this line</text><rect class="t5-b" x="360" y="6" width="196" height="64" rx="6"/><text class="t5-s" x="458" y="22" text-anchor="middle">Variables</text><text class="t5-c" x="372" y="42" text-anchor="start">i = 2</text><text class="t5-c" x="372" y="60" text-anchor="start">sum = 1</text></svg></div>
@@ -1412,7 +1430,7 @@ jdb Jdb</code></pre>
 
 <h3 id="s7-6-6"><span class="nt-num">7.6.6</span>A <code>jdb</code> session</h3>
 
-<p>The session below was captured with JDK 21; the lines starting with <code>&gt;</code> and <code>main[1]</code> are the <code>jdb</code> prompt.</p>
+<p>The session below was captured with JDK 21; the lines starting with <code>&gt;</code> and <code>main[1]</code> are the <code>jdb</code> prompt. A few informational lines have been left out; for example, if the source file is in the same folder, the tool also prints the code of the line where it stopped.</p>
 
 <pre class="nt-code nt-out"><code>&gt; stop at Jdb:4
 Deferring breakpoint Jdb:4.
@@ -1472,7 +1490,7 @@ main[1] cont
 
 <p>The "halving" in the third step works like binary search. If a 200-line computation gives a wrong result, you first set a breakpoint on the middle line, line 100. If the values are correct there, the defect lies in the second half; if not, in the first. Each step halves the region being searched, so 200 lines shrink to a single line in at most eight steps, since 2<sup>8</sup> = 256 ≥ 200.</p>
 
-<p>Java's <code>assert</code> statement also helps with narrowing things down. With <code>assert</code>, the programmer can write an assumption into the code: "at this point, this condition is always true." If the condition turns out false, the program throws <code>AssertionError</code>, and the problem is caught right where it occurs.</p>
+<p>Java's <code>assert</code> statement also helps with narrowing things down. With <code>assert</code>, the programmer can write an assumption into the code: "at this point, this condition is always true." If the condition turns out false, the program throws <code>AssertionError</code>, and the problem is caught right where it occurs. The two methods below sit in this order inside a class called <code>As</code>, whose header is line 1.</p>
 
 <pre class="nt-code"><code><span class="kw">static</span> <span class="kw">double</span> average(<span class="kw">int</span>[] d) {
   assert d.length &gt; 0 : "empty array";
@@ -1616,7 +1634,7 @@ true</code></pre>
   }
 }</code></pre>
 
-<p>The executable lines of the method are 3, 4, 5, 6, and 8. Lines 1, 2, and 7 are declarations or closing braces, which coverage tools do not count. There are two conditions, <code>x &gt; 0</code> and <code>x &lt; 0</code>, each with two branches, so 4 branches are counted in total. Two tests have been written for the method:</p>
+<p>The executable lines of the method are 3, 4, 5, 6, and 8. The other lines are declarations or closing braces and are not counted. There are two conditions, <code>x &gt; 0</code> and <code>x &lt; 0</code>, each with two branches, so 4 branches are counted in total. Two tests have been written for the method:</p>
 
 <pre class="nt-code"><code><span class="kw">class</span> SignTest {
   <span class="kw">@Test</span>
@@ -1656,6 +1674,8 @@ true</code></pre>
 </div>
 
 <p><a href="#tab-kapsam-izleme">Table 7.18</a> makes the missing test plain. Despite two green tests, line 8 and the false branch of <code>x &lt; 0</code> have never been tried; only an input for which both conditions are false, namely 0, reaches them. The coverage report has exposed the forgotten boundary value, <code>sign(0)</code>. Adding that test brings line and branch coverage to 100% and verifies that the method returns <code>"zero"</code>.</p>
+
+<p>If you try the same class in Eclipse or with JaCoCo, line coverage reads 5 / 6 even after all three tests. The tool also counts the no-argument constructor added by the compiler and shows it on line 1, the class header. Because the tests call a <code>static</code> method without creating an object, that constructor never runs. The figures here are for the <code>sign</code> method only.</p>
 
 <p>Even at 100% coverage, correctness is checked by <code>assertEquals</code>, not by coverage. Had line 8 been written by mistake as <code>return "positive";</code>, a test that calls <code>sign(0)</code> without looking at the result would still bring coverage to 100%.</p>
 
@@ -1827,8 +1847,22 @@ Lint.java:9: warning: [fallthrough] possible fall-through into case
 
 <div class="nt-box nt-box--ornek" id="ornek-ozellik-zayif">
   <span class="nt-box__title">Example 7.7</span>
-  <p>Suppose we write the property "no element of the result array is greater than the next one" for a sorting method. Is this property enough on its own?</p>
-  <p>No. A method that ignores its input and always returns an empty array satisfies it, and so does one that returns an array of all zeros. Both produce sorted arrays that have nothing to do with the input.</p>
+  <p>Suppose we write the property "no element of the result array is greater than the next one" for a sorting method. How do we test it on 1000 random arrays, and is this property enough on its own?</p>
+  <pre class="nt-code"><code>@Test
+<span class="kw">void</span> resultIsSorted() {
+  Random r = <span class="kw">new</span> Random(1);
+  <span class="kw">for</span> (<span class="kw">int</span> k = 0; k &lt; 1000; k++) {
+    <span class="kw">int</span>[] arr = <span class="kw">new</span> <span class="kw">int</span>[r.nextInt(8)];
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; arr.length; i++) {
+      arr[i] = r.nextInt(100);
+    }
+    Arrays.sort(arr);   <span class="cm">// the method under test</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i + 1 &lt; arr.length; i++) {
+      assertTrue(arr[i] &lt;= arr[i + 1]);
+    }
+  }
+}</code></pre>
+  <p>The test checks the built-in <code>Arrays.sort</code> method, and it passes. The property is still not enough. A method that ignores its input and always returns an empty array satisfies it, and so does one that returns an array of all zeros. Both produce sorted arrays that have nothing to do with the input.</p>
   <p>The missing property is that the result must be a permutation of the input, containing the same elements the same number of times. Together, the two properties define "sorting" completely.</p>
 </div>
 

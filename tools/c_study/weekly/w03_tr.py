@@ -21,7 +21,7 @@ puts("done");''',
                   'Hiçbir şey; derleyici koşuldan sonraki noktalı virgülü reddeder',
                   'Yalnızca "positive"; ikinci <code>puts</code> <code>if</code>\'e aittir'],
          ok=1,
-         why='B: koşuldan sonraki noktalı virgül boş bir deyimdir ve <code>if</code>\'in denetlediği tek şey bu boş deyimdir. Ardından gelen küme parantezleri her zaman çalışan sıradan bir blok oluşturur. Kod geçerlidir; en fazla <code>-Wempty-body</code> gibi bir uyarı durumu gösterir.'),
+         why='B: koşuldan sonraki noktalı virgül boş bir deyimdir ve <code>if</code>\'in denetlediği tek şey bu boş deyimdir. Ardından gelen süslü parantezler her zaman çalışan sıradan bir blok oluşturur. Kod geçerlidir; en fazla <code>-Wempty-body</code> gibi bir uyarı durumu gösterir.'),
 
     dict(kind='mc', title='Açılı Ayraç mı, Tırnak mı',
          q='<code>#include &lt;stdio.h&gt;</code> ile <code>#include "grid.h"</code> arasındaki fark nedir?',
@@ -77,7 +77,7 @@ int main(void)
     }
     return 0;
 }''',
-         answer='<pre>inner 2\nouter 1\nextra 11</pre><p>Bir blok yeni bir kapsam oluşturur. İçteki <code>value</code> ayrı bir değişkendir ve dıştakini yalnızca kendi küme parantezleri içinde gizler; blok bittiğinde artık yoktur ve değeri hâlâ 1 olan dıştaki <code>value</code> yeniden görünür. <code>extra</code> da yalnızca ikinci bloğun içinde vardır. Bir adı bu biçimde yeniden kullanmak geçerlidir, ama kodu okumayı zorlaştırır.</p>'),
+         answer='<pre>inner 2\nouter 1\nextra 11</pre><p>Bir blok yeni bir kapsam oluşturur. İçteki <code>value</code> ayrı bir değişkendir ve dıştakini yalnızca kendi süslü parantezleri içinde gizler; blok bittiğinde artık yoktur ve değeri hâlâ 1 olan dıştaki <code>value</code> yeniden görünür. <code>extra</code> da yalnızca ikinci bloğun içinde vardır. Bir adı bu biçimde yeniden kullanmak geçerlidir, ama kodu okumayı zorlaştırır.</p>'),
 
     dict(kind='output', title='Okunmaz Program',
          q='Bu, haftanın çözümlü örneğinin "önceki" sürümüdür ve uyarısız derlenir. Ne yazdırır?',
@@ -108,5 +108,5 @@ void main(void)
 
     dict(kind='classic', title='Biçimlendirme Neden Gerekli',
          q='Derleyici boşlukları yok sayar; bu yüzden tek satırlık <code>int main(void){printf("ready\\n");return 0;}</code> doğru bir programdır. Kodu yine de özenle biçimlendirmek ve adlandırmak için iki neden verin ve bir ekibin üslup tartışmasından nasıl kaçındığını söyleyin.',
-         answer='<p>Birincisi, kodun okuyucusu derleyici değil insanlardır. Kod yazıldığından çok daha fazla okunur; çoğu zaman başka biri ya da aylar sonra siz okursunuz. <code>c</code> yerine <code>cell_count</code> gibi bir ad, değerin ne anlama geldiğini söyler. İkincisi, sıkışık biçim hataları gizler: yanlış yerdeki bir küme parantezi ya da fazladan bir noktalı virgül uzun bir satırda gözden kaçar, girintili kodda ise hemen görünür.</p><p>Bir ekip üslubu bir kez, bir araçla belirler. Projenin kökündeki bir <code>.clang-format</code> dosyası ve her dosyada çalıştırılan <code>clang-format -i</code> bütün kodu aynı biçime getirir; kimse küme parantezlerinin yeri üzerine zaman harcamaz. Yerleşimi araç halleder; adları seçmek, her satıra bir deyim yazmak ve nedenini açıklayan yorumlar yazmak yine insanlara kalır.</p>'),
+         answer='<p>Birincisi, kodun okuyucusu derleyici değil insanlardır. Kod yazıldığından çok daha fazla okunur; çoğu zaman başka biri ya da aylar sonra siz okursunuz. <code>c</code> yerine <code>cell_count</code> gibi bir ad, değerin ne anlama geldiğini söyler. İkincisi, sıkışık biçim hataları gizler: yanlış yerdeki bir süslü parantez ya da fazladan bir noktalı virgül uzun bir satırda gözden kaçar, girintili kodda ise hemen görünür.</p><p>Bir ekip üslubu bir kez, bir araçla belirler. Projenin kökündeki bir <code>.clang-format</code> dosyası ve her dosyada çalıştırılan <code>clang-format -i</code> bütün kodu aynı biçime getirir; kimse süslü parantezlerin yeri üzerine zaman harcamaz. Yerleşimi araç halleder; adları seçmek, her satıra bir deyim yazmak ve nedenini açıklayan yorumlar yazmak yine insanlara kalır.</p>'),
 ]

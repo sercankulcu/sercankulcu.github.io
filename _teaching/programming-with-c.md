@@ -70,7 +70,7 @@ C, Unix ile birlikte doğmuş ve zaman içinde standartlarla biçimlenmiş bir d
 
 ### Hafta 3: Program Yapısı, Üslup ve Temel Çıktı
 
-Doğru çalışan bir program, başkalarının da okuyabileceği biçimde yazılmalıdır. Bu hafta `main` fonksiyonu, dönüş değeri, `EXIT_SUCCESS` ve `EXIT_FAILURE` ile `#include` yönergesi ve standart kütüphane tanıtılır. Deyimler, bloklar, noktalı virgüller ve küme parantezlerinin yanında açıklamalar, girinti, adlandırma ve biçimlendirmenin okunabilirliğe etkisi ele alınır; `printf` ile ilk çıktılar üretilir. Klasörler, dosyalar, Git depoları, commit'ler ve `.gitignore` ile temel bir iş akışı da kurulur. Çözümlü örnekte kötü biçimlendirilmiş bir program okunabilir hâle getirilir ve anlamlı bir ilk commit ile sürüm denetimi altına alınır.
+Doğru çalışan bir program, başkalarının da okuyabileceği biçimde yazılmalıdır. Bu hafta `main` fonksiyonu, dönüş değeri, `EXIT_SUCCESS` ve `EXIT_FAILURE` ile `#include` yönergesi ve standart kütüphane tanıtılır. Deyimler, bloklar, noktalı virgüller ve süslü parantezlerin yanında açıklamalar, girinti, adlandırma ve biçimlendirmenin okunabilirliğe etkisi ele alınır; `printf` ile ilk çıktılar üretilir. Klasörler, dosyalar, Git depoları, commit'ler ve `.gitignore` ile temel bir iş akışı da kurulur. Çözümlü örnekte kötü biçimlendirilmiş bir program okunabilir hâle getirilir ve anlamlı bir ilk commit ile sürüm denetimi altına alınır.
 
 [🖼️ Sunum](/files/c/sunumlar/Hafta_03_Program_Yapisi_ve_Uslup.html) · [📖 Ders notu](/files/c/Hafta_03_Program_Yapisi_ve_Uslup.html) · [📝 Sorular](/files/c/sunumlar/Hafta_03_Program_Yapisi_ve_Uslup_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week03_program_structure_style_and_basic_output)
 

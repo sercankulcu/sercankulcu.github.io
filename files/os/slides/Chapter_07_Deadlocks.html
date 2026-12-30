@@ -770,9 +770,9 @@ SAFE if Finish[i] for all i</pre>
     </div>
     <div>
 <pre class="is-tight" style="font-size:12.5px"><span class="cm">/* Ti requests Request[i] */</span>
-<span class="kw">if</span> Request[i] &gt; Need[i]:
+<span class="kw">if</span> not (Request[i] ≤ Need[i]):
   error  <span class="cm">/* exceeds Max */</span>
-<span class="kw">if</span> Request[i] &gt; Available:
+<span class="kw">if</span> not (Request[i] ≤ Available):
   Ti waits  <span class="cm">/* not available */</span>
 <span class="cm">/* pretend to allocate: */</span>
 Available  -= Request[i]
@@ -857,8 +857,8 @@ Finish[i] ← <span class="kw">false</span>
   <h2>Banker's Request Algorithm: Code Trace</h2>
   <div class="ds-trace os07-tr" style="grid-template-columns:360px minmax(0,1fr)">
 <pre class="ds-trace__code" style="font-size:12px"><span class="cm">/* Ti requests Request */</span>
-<span class="kw">if</span> Request &gt; Need[i]: error <span class="cm">/* exceeds Max */</span>
-<span class="kw">if</span> Request &gt; Available: Ti waits
+<span class="kw">if</span> not (Request ≤ Need[i]): error
+<span class="kw">if</span> not (Request ≤ Available): Ti waits
 Available -= Request  <span class="cm">/* pretend */</span>
 Allocation[i] += Request
 Need[i] -= Request
@@ -953,7 +953,7 @@ safe():
     <ul class="ds-deck__small">
       <li><strong>Protocol 1:</strong> a process acquires <em>all</em> the resources it will need in a single request before it starts (all or nothing).</li>
       <li><strong>Protocol 2:</strong> a process may request resources only when it holds none: it <strong>releases</strong> what it holds before requesting more.</li>
-      <li>Example: copy from DVD to disk, sort the file, print it. Under Protocol 1 the printer is held idle from start to finish.</li>
+      <li>Example: copy from DVD to disk, sort the file, print it. Under Protocol 1 the printer is held from the start but used only at the end.</li>
       <li>Problems: <strong>low resource utilization</strong>; <strong>starvation</strong> for a process that needs many resources; needs are often unknown in advance.</li>
       <li>In practice: "all or nothing" acquisition with <code>pthread_mutex_trylock</code>; conservative 2PL in databases, which takes all locks up front.</li>
     </ul>
@@ -1093,7 +1093,7 @@ safe():
       <li>A protocol for database transactions: in the <strong>growing</strong> phase locks are only acquired, in the <strong>shrinking</strong> phase only released; after the first release, no new lock may be taken.</li>
       <li>Its goal is <strong>serializability</strong> (as if transactions ran one after another), not deadlock prevention. <strong>Basic 2PL can deadlock:</strong> T1 locks a, T2 locks b, then each requests the other's.</li>
       <li>Tanenbaum's variant: in phase 1, try to lock all records; if any is locked, <strong>release them all</strong> and start over. This removes hold and wait.</li>
-      <li>Strict 2PL: locks are released at transaction end (commit/abort). The DBMS detects deadlocks with a wait-for graph and rolls back a transaction.</li>
+      <li>Strict 2PL: locks are released at transaction end (commit/abort). The database detects deadlocks with a wait-for graph and rolls back a transaction.</li>
     </ul>
     <div class="os07-fig"><svg class="ds-svg" viewBox="0 0 340 210" role="img" aria-label="Two-phase locking: the number of locks held rises in the growing phase and falls after the lock point in the shrinking phase." style="max-width:340px"><defs><marker id="os07-m102" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" style="fill:var(--ds-muted)"/></marker></defs><line x1="30" y1="180" x2="330" y2="180" style="stroke:var(--ds-muted);stroke-width:1.4;fill:none" marker-end="url(#os07-m102)"/><line x1="30" y1="180" x2="30" y2="20" style="stroke:var(--ds-muted);stroke-width:1.4;fill:none" marker-end="url(#os07-m102)"/><text class="lbl" x="330" y="198" text-anchor="end" style="font-size:12px">time</text><text class="lbl" x="36" y="20" text-anchor="start" style="font-size:12px">locks held</text><path d="M30 180 L70 180 L70 145 L120 145 L120 105 L165 105 L165 65 L205 65 L205 110 L250 110 L250 150 L290 150 L290 180 L320 180" style="stroke:var(--ds-link);stroke-width:2.6;fill:none"/><line x1="205" y1="30" x2="205" y2="180" style="stroke:var(--ds-bad);stroke-width:1.4;fill:none;stroke-dasharray:5 4"/><text class="lbl" x="205" y="26" text-anchor="middle" style="font-size:12px;fill:var(--ds-bad)">lock point</text><text class="txt" x="115" y="50" text-anchor="middle" style="font-size:13px">growing</text><text class="txt" x="270" y="90" text-anchor="middle" style="font-size:13px">shrinking</text></svg></div>
   </div>
@@ -1272,7 +1272,7 @@ Java stack information for the threads listed above:
         - locked &lt;0x…c0&gt; (a java.lang.Object)
 …
 Found 1 deadlock.</pre>
-      <p class="ds-deck__small" style="font-size:13.5px;margin-top:4px">Real JDK 21 output (addresses shortened). The same report: <code>jcmd &lt;pid&gt; Thread.print</code>, JConsole/VisualVM "Detect Deadlock".</p>
+      <p class="ds-deck__small" style="font-size:13.5px;margin-top:4px">Real JDK 21 output (shortened). The same report: <code>jcmd &lt;pid&gt; Thread.print</code>, JConsole/VisualVM "Detect Deadlock".</p>
     </div>
     <div>
 <pre class="is-tight" style="font-size:11px">ThreadMXBean mx =
@@ -1302,7 +1302,7 @@ T2 waits, lock owner T1</pre>
       <thead><tr><th>Environment</th><th>Tool / behavior</th></tr></thead>
       <tbody>
         <tr><td>Linux kernel</td><td><code>lockdep</code> (<code>CONFIG_PROVE_LOCKING</code>): lock-order validator; hung-task detector</td></tr>
-        <tr><td>C/C++</td><td>ThreadSanitizer: <em>lock-order-inversion</em>; Valgrind Helgrind</td></tr>
+        <tr><td>C/C++</td><td>ThreadSanitizer (TSan): <em>lock-order-inversion</em>; Valgrind Helgrind</td></tr>
         <tr><td>Java</td><td><code>jstack</code>, <code>jcmd</code>, <code>ThreadMXBean</code></td></tr>
         <tr><td>Go</td><td><code>fatal error: all goroutines are asleep - deadlock!</code></td></tr>
         <tr><td>Database</td><td>PostgreSQL, InnoDB: wait-for graph + rolling back a victim transaction</td></tr>
@@ -1345,7 +1345,7 @@ T2 waits, lock owner T1</pre>
     <li>The main thread first starts the worker, then does <code>buf = malloc(N)</code>; the worker writes <code>buf[0]</code> on its first line.</li>
     <li><code>transfer(x, y)</code> and <code>transfer(y, x)</code> run at once; each locks the source account first, then the destination.</li>
     <li>Two threads do <code>lock(A); if (!trylock(B)) { unlock(A); usleep(10); retry; }</code>; the other takes B first. The delay is always 10 µs.</li>
-    <li>2 CPUs and 4 threads: T1 and T2 use both L1 and L2, T3 uses only L2, T4 uses no locks. How can a lock-aware scheduler prevent deadlock?</li>
+    <li>2 CPUs and 4 threads: T1 and T2 use both L1 and L2, T3 uses only L2, T4 uses no locks. How can a scheduler that knows this in advance prevent deadlock?</li>
   </ol>
   <details class="ds-deck__answers">
     <summary>Answers</summary>

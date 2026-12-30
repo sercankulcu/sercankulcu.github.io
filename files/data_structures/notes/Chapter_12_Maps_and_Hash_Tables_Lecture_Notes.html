@@ -44,7 +44,7 @@ course:
 <header class="nt-head">
   <p class="nt-kicker">Data Structures · Lecture Notes</p>
   <h1>Chapter 12: Maps and Hash Tables</h1>
-  <p class="nt-lead">Nobody looks up Ayşe Demir's number by reading the phone book from page one; the name leads straight to the right place. A map makes this key-to-value lookup an abstract data type, and a hash table is its most common implementation: a hash function turns the key into an array index, so the item is found without comparisons, in constant time on average. We start with the map ADT and the limits of direct addressing, then study hash functions and Java's <code>equals</code>/<code>hashCode</code> contract. The two main collision strategies, separate chaining and open addressing, are coded and traced step by step. The last sections cover the load factor, resizing, the internals of Java's <code>HashMap</code>, and typical uses of hash tables.</p>
+  <p class="nt-lead">Nobody looks up Ayşe Demir's number by reading the phone book from page one; the name leads straight to the right place. A map makes this key-to-value lookup an abstract data type, and a hash table is its most common implementation: a hash function turns the key into an array index, so the item is found without looking through all the keys, in constant time on average. We start with the map ADT and the limits of direct addressing, then study hash functions and Java's <code>equals</code>/<code>hashCode</code> contract. The two main collision strategies, separate chaining and open addressing, are coded and traced step by step. The last sections cover the load factor, resizing, the internals of Java's <code>HashMap</code>, and typical uses of hash tables.</p>
   <ul class="nt-links" aria-label="Related links">
     <li><a href="../slides/Chapter_12_Maps_and_Hash_Tables.html">Slides</a></li>
     <li><a href="../slides/Chapter_12_Maps_and_Hash_Tables_Study_Questions.html">Study questions</a></li>
@@ -322,7 +322,7 @@ m.get(88);             <span class="cm">// null: no such key</span></code></pre>
   <li><strong>It uses the whole key.</strong> A function that sees only the first letter sends "Ali", "Ayşe", and "Ahmet" to the same bucket. If some part of the key is ignored, keys that agree elsewhere always collide.</li>
 </ul>
 
-<p>Numbers show why the last point matters. Put "Ali", "Ayşe", and "Ahmet" into 13 buckets. Using only the first letter's code (A = 65) sends all three to bucket <span class="m">65 mod 13 = 0</span>; Java's <code>String.hashCode()</code>, which uses every character, puts them in buckets 8, 6, and 5. Changing only the function takes us from three collisions to none.</p>
+<p>Numbers show why the last point matters. Put "Ali", "Ayşe", and "Ahmet" into 13 buckets. Using only the first letter's code (A = 65) sends all three to bucket <span class="m">65 mod 13 = 0</span>; Java's <code>String.hashCode()</code>, which uses every character, puts them in buckets 8, 6, and 5. Changing only the function spreads three keys that shared one bucket over three separate buckets.</p>
 
 <p>The worst function returns the same index for every key. Then all items share one bucket, a search walks through them in <span class="m">O(n)</span>, and the hash table has become a complicated linked list.</p>
 
@@ -388,6 +388,8 @@ m.get(88);             <span class="cm">// null: no such key</span></code></pre>
 
 <p>A Java hash table relies on two methods: <code>hashCode()</code> picks a key's bucket, and <code>equals()</code> tells whether a key found there really is the one sought. The two must agree, and Java states the agreement as a <strong>contract</strong>.</p>
 
+<p>Every Java class gets a ready-made <code>hashCode()</code> and <code>equals()</code> from <code>Object</code>, the ancestor of all classes. That <code>equals</code> considers an object equal only to itself. A class may rewrite these methods in terms of its own fields, which is called <strong>overriding</strong> them. <code>String</code> and <code>Integer</code> override both, so two <code>String</code> objects with the same characters are equal.</p>
+
 <div class="nt-box nt-box--tanim" id="tanim-sozlesme">
   <span class="nt-box__title">Definition 12.3</span>
   <p><strong>The <code>equals</code>/<code>hashCode</code> contract:</strong> if <code>a.equals(b)</code> is true, then <code>a.hashCode() == b.hashCode()</code> must hold. The converse is not required: objects with the same hash code need not be equal. An object's <code>hashCode()</code> must also stay the same while the fields used by <code>equals</code> are unchanged.</p>
@@ -397,7 +399,7 @@ m.get(88);             <span class="cm">// null: no such key</span></code></pre>
 <ul>
   <li><strong>Equal objects</strong> have the same hash code. Otherwise equal keys land in different buckets, and a value inserted under <code>a</code> cannot be found under <code>b</code>.</li>
   <li><strong>Equal hash codes</strong> do not imply equal objects: "Aa" and "BB" both hash to 2112. That is why the table, having reached a bucket, still compares keys with <code>equals</code>.</li>
-  <li><strong>Override both.</strong> A class that redefines (<em>overrides</em>) <code>equals</code> must override <code>hashCode</code> on the same fields; overriding only one breaks the contract.</li>
+  <li><strong>Override both.</strong> A class that overrides <code>equals</code> must override <code>hashCode</code> on the same fields; overriding only <code>equals</code> breaks the contract.</li>
   <li><strong>Mutable keys.</strong> If a key's <code>equals</code>/<code>hashCode</code> fields change after insertion, its new hash code points to another bucket while the item stays in the old one.</li>
 </ul>
 
@@ -435,7 +437,7 @@ m.get(<span class="kw">new</span> Point(1, 2));  <span class="cm">// most likely
   <figcaption><b>Figure 12.6:</b> When <code>hashCode</code> is forgotten. (a) <code>put(p1, "A")</code>: the bucket comes from the identity-based <code>p1.hashCode()</code>, say bucket 3. (b) <code>get(p2)</code>: <code>p2</code> equals <code>p1</code> but has a different identity hash, say bucket 6, which is empty, so the result is <code>null</code>; <code>equals</code> is never called. (c) The fix, <code>return Objects.hash(x, y);</code>: equal points share a bucket (<code>Objects.hash(1, 2) = 994</code>, and <span class="m">994 mod 8 = 2</span> with 8 buckets), where <code>equals</code> finds the match.</figcaption>
 </figure>
 
-<p>Buckets 3 and 6 are only examples; identity hashes can vary from run to run. The outcome almost never does: <code>get</code> looks in the wrong bucket and returns <code>null</code>. "Almost" matters — if two identity hashes happen to share a bucket, <code>get</code> succeeds and the bug hides. Bugs that make a program fail only sometimes are among the hardest to find.</p>
+<p>Buckets 3 and 6 are only examples; identity hashes can vary from run to run. The outcome almost never does: <code>get</code> looks in the wrong bucket and returns <code>null</code>. "Almost" matters — if the two identity hashes happen to be the same number, <code>get</code> succeeds and the bug hides. Bugs that make a program fail only sometimes are among the hardest to find.</p>
 
 <p>Moreover, <code>HashMap</code> compares hash codes before calling <code>equals</code> on a node, so even when two such points share a bucket, differing identity hashes mean <code>equals</code> is never called. Without a <code>hashCode</code> override, however correct <code>equals</code> is, the map never sees the equality.</p>
 
@@ -483,7 +485,7 @@ m.get(<span class="kw">new</span> Point(1, 2));  <span class="cm">// most likely
   <span class="kw">return</span> h;
 }</code></pre>
 
-<p>Starting at 5381, each character multiplies the result by 33 and combines it with the character's code. Classic DJB2 adds (<code>h * 33 + c</code>); this common variant uses XOR (<code>^</code>, bitwise exclusive or). The multiplication soon overflows <code>int</code>, so results may be negative: "Ali" gives 193442657, but long strings often go negative, and a safe compression is again needed.</p>
+<p>Starting at 5381, each character multiplies the result by 33 and combines it with the character's code. Classic DJB2 adds (<code>h * 33 + c</code>); this common variant uses XOR (<code>^</code>, bitwise exclusive or), which compares two numbers bit by bit and gives 1 where the bits differ and 0 where they agree: <span class="m">0101 ^ 0011 = 0110</span>. The multiplication soon overflows <code>int</code>, so results may be negative: "Ali" gives 193442657, but long strings often go negative, and a safe compression is again needed.</p>
 
 <p><strong>Java's <code>String.hashCode()</code>.</strong> The function Java uses for strings:</p>
 
@@ -492,7 +494,7 @@ m.get(<span class="kw">new</span> Point(1, 2));  <span class="cm">// most likely
 
 <p>For <span class="m">n</span> characters it computes <span class="m">s[0] · 31<sup>n−1</sup> + s[1] · 31<sup>n−2</sup> + … + s[n−1]</span>, weighting each character by a power of 31 that depends on its position. For "abc", <span class="m">97 · 31<sup>2</sup> + 98 · 31 + 99 = 93217 + 3038 + 99 = 96354</span>. Thanks to the positional weights, "abc" and "cba" differ; simply adding the codes could not tell them apart.</p>
 
-<p>Why 31? It is odd and prime. An odd multiplier does not wipe out the information in overflowing bits, whereas an even one would zero the lowest bit at every step. And <span class="m">31 · h</span> is fast to compute as <span class="m">(h &lt;&lt; 5) − h</span>, a shift and a subtraction.</p>
+<p>Why 31? It is odd and prime. An odd multiplier does not wipe out the information in overflowing bits, whereas an even one would zero the lowest bit at every step. And <span class="m">31 · h</span> is fast to compute as <span class="m">(h &lt;&lt; 5) − h</span>, a shift and a subtraction: <code>&lt;&lt; 5</code> moves the bits five places to the left, which multiplies by <span class="m">2<sup>5</sup> = 32</span>, and <span class="m">32h − h = 31h</span>.</p>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
@@ -580,7 +582,7 @@ Integer[] table = <span class="kw">new</span> Integer[10];
   <figcaption><b>Figure 12.8:</b> End of the <code>modulusHash</code> trace: keys 5, 1, 10, 26, and 99 sit in five different cells, 5, 1, 0, 6, and 9.</figcaption>
 </figure>
 
-<p>No cell got two keys, but only by luck: a next key of 15 would go to cell <span class="m">15 mod 10 = 5</span> and overwrite 5. This table ignores collisions and is for illustration only. Each insertion took <span class="m">O(1)</span>, the five together <span class="m">O(5)</span>, in a fixed space of 10 cells.</p>
+<p>No cell got two keys, but only by luck: a next key of 15 would go to cell <span class="m">15 mod 10 = 5</span> and overwrite 5. This table ignores collisions and is for illustration only. Each insertion took <span class="m">O(1)</span>, so inserting <span class="m">n</span> keys takes <span class="m">O(n)</span>; the table occupies a fixed 10 cells.</p>
 
 <h3 id="s12-2-8"><span class="nt-num">12.2.8</span>Collisions</h3>
 
@@ -1005,7 +1007,7 @@ Integer[] table = <span class="kw">new</span> Integer[10];
   <tbody>
     <tr><th scope="row">Linear probing</th><td><span class="m">i</span></td><td>5, 6, 7, 8, 9, …</td><td>Primary clustering</td></tr>
     <tr><th scope="row">Quadratic probing</th><td><span class="m">i<sup>2</sup></span></td><td>5, 6, 9, 14 → 1, 21 → 8, …</td><td>Secondary clustering; may miss slots</td></tr>
-    <tr><th scope="row">Double hashing</th><td><span class="m">i · h<sub>2</sub>(k)</span></td><td>5, 5 + d, 5 + 2d, … (<span class="m">d = h<sub>2</sub>(k)</span>)</td><td>Needs <span class="m">h<sub>2</sub>(k) ≠ 0</span> and a step coprime with <span class="m">N</span></td></tr>
+    <tr><th scope="row">Double hashing</th><td><span class="m">i · h<sub>2</sub>(k)</span></td><td>5, 5 + d, 5 + 2d, … (<span class="m">d = h<sub>2</sub>(k)</span>)</td><td>Needs <span class="m">h<sub>2</sub>(k) ≠ 0</span> and a step sharing no divisor with <span class="m">N</span> except 1</td></tr>
   </tbody>
 </table>
 </div>
@@ -1121,7 +1123,7 @@ Integer[] table = <span class="kw">new</span> Integer[10];
 </div>
 
 <div class="nt-proof">
-  <p>Suppose tries <span class="m">0 ≤ i &lt; j ≤ (N − 1)/2</span> hit the same slot: <span class="m">h + i<sup>2</sup> ≡ h + j<sup>2</sup> (mod N)</span>. Then the prime <span class="m">N</span> divides <span class="m">j<sup>2</sup> − i<sup>2</sup> = (j − i)(j + i)</span>, hence one of the factors. But <span class="m">1 ≤ j − i &lt; N</span> and <span class="m">1 ≤ j + i ≤ N − 1</span>, so neither is divisible by <span class="m">N</span> — a contradiction. With <span class="m">λ &lt; 1/2</span>, at most <span class="m">(N − 1)/2</span> slots are occupied, so the <span class="m">(N + 1)/2</span> distinct slots cannot all be full. <span class="nt-qed">□</span></p>
+  <p>Suppose tries <span class="m">0 ≤ i &lt; j ≤ (N − 1)/2</span> hit the same slot: <span class="m">h + i<sup>2</sup> ≡ h + j<sup>2</sup> (mod N)</span>. (The notation <span class="m">a ≡ b (mod N)</span> says that <span class="m">a</span> and <span class="m">b</span> leave the same remainder when divided by <span class="m">N</span>; in other words, <span class="m">N</span> divides <span class="m">b − a</span>.) Then the prime <span class="m">N</span> divides <span class="m">j<sup>2</sup> − i<sup>2</sup> = (j − i)(j + i)</span>, hence one of the factors. But <span class="m">1 ≤ j − i &lt; N</span> and <span class="m">1 ≤ j + i ≤ N − 1</span>, so neither is divisible by <span class="m">N</span> — a contradiction. With <span class="m">λ &lt; 1/2</span>, at most <span class="m">(N − 1)/2</span> slots are occupied, so the <span class="m">(N + 1)/2</span> distinct slots cannot all be full. <span class="nt-qed">□</span></p>
 </div>
 
 <p>For <span class="m">N = 13</span>, the first seven tries (<span class="m">i = 0 … 6</span>) are distinct — exactly the seven slots found above, after which they repeat. Hence tables using quadratic probing take a prime <span class="m">N</span> and keep <span class="m">λ</span> below 0.5.</p>
@@ -1174,7 +1176,7 @@ Integer[] table = <span class="kw">new</span> Integer[10];
   <figcaption><b>Figure 12.18:</b> The table after double hashing: 31 → 0, 41 → 2, 18 → 5, 32 → 6, 59 → 7, 73 → 8, 22 → 9, 44 → 10. The last key, 73, took its home slot (▲h, j) on the first try.</figcaption>
 </figure>
 
-<p>Why pair the step with a prime <span class="m">N</span>?</p>
+<p>Why pair the step with a prime <span class="m">N</span>? Call two numbers <strong>coprime</strong> if 1 is their only common divisor: 4 and 13 are coprime, 4 and 12 are not.</p>
 
 <div class="nt-box nt-box--teorem" id="teorem-cift">
   <span class="nt-box__title">Theorem 12.4 (Probe sequence of double hashing)</span>
@@ -1220,6 +1222,16 @@ Integer[] table = <span class="kw">new</span> Integer[10];
 <h3 id="s12-4-6"><span class="nt-num">12.4.6</span>Code: findSlot()</h3>
 
 <p>Search and insertion probe the same way, so the shared work goes into one helper, <code>findSlot</code>, whose single integer result says whether the key was found and, if not, where it can go.</p>
+
+<p>The traces so far showed only keys. Here each slot holds a key-value pair, an object of a small <code>Entry</code> class, and the table class has these fields:</p>
+
+<pre class="nt-code"><code><span class="kw">class</span> Entry { <span class="kw">int</span> key; String value; }
+
+<span class="kw">private</span> <span class="kw">int</span> N = 13;                    <span class="cm">// number of slots</span>
+<span class="kw">private</span> Entry[] table = <span class="kw">new</span> Entry[N];
+<span class="kw">private</span> <span class="kw">final</span> Entry DEFUNCT = <span class="kw">new</span> Entry();  <span class="cm">// marker</span></code></pre>
+
+<p><code>DEFUNCT</code> is not a real pair but a single object used as a marker. Deleting a pair stores a reference to it in the slot, so <code>table[j] == DEFUNCT</code> tells whether a slot was deleted.</p>
 
 <pre class="nt-code"><code><span class="kw">private</span> <span class="kw">int</span> findSlot(<span class="kw">int</span> k) {      <span class="cm">// probe for k</span>
   <span class="kw">int</span> h = Math.floorMod(k, N), avail = -1;
@@ -1370,8 +1382,8 @@ Integer[] table = <span class="kw">new</span> Integer[10];
   <p>A linear-probing table will hold 600 keys, and an unsuccessful search should take at most 3 probes on average. How many slots are needed?</p>
   <ol class="nt-steps">
     <li><strong>Condition:</strong> <span class="m">½ (1 + 1/(1 − λ)<sup>2</sup>) ≤ 3</span>, that is, <span class="m">1/(1 − λ)<sup>2</sup> ≤ 5</span>.</li>
-    <li><strong>Solution:</strong> <span class="m">(1 − λ)<sup>2</sup> ≥ 1/5 = 0.2</span>, so <span class="m">1 − λ ≥ √0.2 ≈ 0.447</span> and <span class="m">λ ≤ 0.553</span>.</li>
-    <li><strong>Slots:</strong> <span class="m">N ≥ 600 / 0.553 ≈ 1085.4</span>, so <span class="m">N ≥ 1086</span>; the first prime above 1086 is 1087, which suffices. Then <span class="m">λ = 600 / 1087 ≈ 0.552</span> and an unsuccessful search takes about 3 probes.</li>
+    <li><strong>Solution:</strong> <span class="m">(1 − λ)<sup>2</sup> ≥ 1/5 = 0.2</span>, so <span class="m">1 − λ ≥ √0.2 ≈ 0.447</span> and <span class="m">λ ≤ 0.5528</span>.</li>
+    <li><strong>Slots:</strong> <span class="m">N ≥ 600 / 0.5528 ≈ 1085.4</span>, so <span class="m">N ≥ 1086</span>; the first prime above 1086 is 1087, which suffices. Then <span class="m">λ = 600 / 1087 ≈ 0.552</span> and an unsuccessful search takes about 3 probes.</li>
   </ol>
 </div>
 
@@ -1504,7 +1516,7 @@ Integer[] table = <span class="kw">new</span> Integer[10];
 </figure>
 
 <ul>
-  <li><strong>Chaining with a power-of-two bucket count.</strong> The number of buckets <span class="m">n</span> is always a power of 2 (16 by default), so the index comes from a fast bit operation instead of a division: <code>h &amp; (n − 1)</code>. For <span class="m">n = 16 = 2<sup>4</sup></span>, <span class="m">n − 1 = 15</span> is <code>1111</code> in binary, so <code>&amp; 15</code> keeps the last four bits — the same as <span class="m">h mod 16</span> for non-negative <span class="m">h</span>, and still within 0 … 15 for negative codes.</li>
+  <li><strong>Chaining with a power-of-two bucket count.</strong> The number of buckets <span class="m">n</span> is always a power of 2 (16 by default), so the index comes from a fast bit operation instead of a division: <code>h &amp; (n − 1)</code>. The operator <code>&amp;</code> (bitwise AND) gives 1 in a position only where both numbers have a 1. For <span class="m">n = 16 = 2<sup>4</sup></span>, <span class="m">n − 1 = 15</span> is <code>1111</code> in binary, so <code>&amp; 15</code> keeps the last four bits — the same as <span class="m">h mod 16</span> for non-negative <span class="m">h</span>, and still within 0 … 15 for negative codes.</li>
   <li><strong>Bit mixing.</strong> The mask sees only low bits, so keys differing only in high bits would always collide. <code>HashMap</code> therefore first computes <code>h ^ (h &gt;&gt;&gt; 16)</code>: <code>&gt;&gt;&gt; 16</code> shifts the upper 16 bits down and <code>^</code> (XOR) mixes them into the low bits, so high bits affect the index too.</li>
   <li><strong>The <span class="m">λ = 0.75</span> threshold.</strong> When items exceed <span class="m">0.75 · n</span>, the array doubles and nodes are redistributed; with 16 buckets, the 13th item triggers growth to 32. Because <span class="m">n</span> is a power of 2, each node either stays put or moves to old index + old size, decided by a single bit.</li>
   <li><strong>Treeification (Java 8+).</strong> A chain longer than 8 in a table of at least 64 buckets becomes a red-black tree, a balanced search tree, cutting that bucket's worst-case search from <span class="m">O(n)</span> to <span class="m">O(log n)</span>. Smaller tables grow instead, since there a long chain more likely means too little capacity.</li>
@@ -1529,7 +1541,7 @@ Integer[] table = <span class="kw">new</span> Integer[10];
 
 <p>For an <code>Integer</code>, <code>key.hashCode()</code> is the number itself. <code>h &gt;&gt;&gt; 16</code> shifts right 16 bits, filling with zeros, so the upper half drops into the lower; <code>h ^ (h &gt;&gt;&gt; 16)</code> XORs it into the low 16 bits and leaves the high 16 unchanged; <code>m &amp; (n − 1)</code> keeps the low 4 bits.</p>
 
-<p>The keys were chosen on purpose: 1, 65537, and 131073 are <code>0x00000001</code>, <code>0x00010001</code>, and <code>0x00020001</code> in hexadecimal. Their low 16 bits agree (<code>…0001</code>) and only the high bits differ, so without mixing <code>h &amp; 15</code> would give 1 for all three.</p>
+<p>The keys were chosen on purpose: 1, 65537, and 131073 are <code>0x00000001</code>, <code>0x00010001</code>, and <code>0x00020001</code> in hexadecimal, that is, in base 16: the digits are 0 … 9 and a … f, each stands for 4 bits, and Java marks such numbers with <code>0x</code>. Their low 16 bits agree (<code>…0001</code>) and only the high bits differ, so without mixing <code>h &amp; 15</code> would give 1 for all three.</p>
 
 <div class="nt-tablewrap" id="tab-indisiz">
 <table class="nt-table nt-table--wide">
@@ -1781,6 +1793,20 @@ Integer[] table = <span class="kw">new</span> Integer[10];
     </details>
   </li>
   <li>
+    <p>Write <code>boolean containsKey(Integer key)</code> for the <code>HashTable</code> class. It should return <code>true</code> if the key is in the table and <code>false</code> otherwise, looking only at the key's own bucket.</p>
+    <details><summary>Answer</summary>
+      <pre class="nt-code"><code><span class="kw">public</span> <span class="kw">boolean</span> containsKey(Integer key) {
+  HashNode node = buckets[getBucketIndex(key)];
+  <span class="kw">while</span> (node != <span class="kw">null</span>) {
+    <span class="kw">if</span> (node.key.equals(key)) <span class="kw">return</span> <span class="kw">true</span>;
+    node = node.next;
+  }
+  <span class="kw">return</span> <span class="kw">false</span>;
+}</code></pre>
+      <p>If the bucket is empty, <code>node</code> is <code>null</code> from the start and the loop never runs. The keys are <code>Integer</code> objects, so they are compared with <code>equals</code>, not <code>==</code>. The cost is the length of the chain, <span class="m">O(1 + λ)</span> on average.</p>
+    </details>
+  </li>
+  <li>
     <p>Compute "Can".hashCode() with the <code>String.hashCode()</code> formula (C = 67, a = 97, n = 110). Which of 13 buckets does it land in?</p>
     <details><summary>Answer</summary>
       <p><span class="m">h = 67</span>; <span class="m">31 · 67 + 97 = 2174</span>; <span class="m">31 · 2174 + 110 = 67504</span>. <span class="m">13 · 5192 = 67496</span>, remainder 8: bucket 8, where it collides with "Ali".</p>
@@ -1814,6 +1840,22 @@ Integer[] table = <span class="kw">new</span> Integer[10];
     <p>Keys are inserted one by one into a default Java <code>HashMap</code>. On which insertion does it first grow, and to how many buckets? When does it grow next?</p>
     <details><summary>Answer</summary>
       <p>16 buckets, threshold <span class="m">0.75 · 16 = 12</span>: the 13th insertion grows it to 32. The new threshold is <span class="m">0.75 · 32 = 24</span>, so the 25th insertion grows it to 64.</p>
+    </details>
+  </li>
+  <li>
+    <p>Using a <code>HashMap</code>, write <code>int firstSingle(int[] a)</code>, which returns the first number that occurs exactly once in an array of positive numbers, or −1 if there is none. What does it return for <code>[7, 4, 7, 9, 4, 5]</code>?</p>
+    <details><summary>Answer</summary>
+      <pre class="nt-code"><code><span class="kw">static</span> <span class="kw">int</span> firstSingle(<span class="kw">int</span>[] a) {
+  Map&lt;Integer, Integer&gt; count = <span class="kw">new</span> HashMap&lt;&gt;();
+  <span class="kw">for</span> (<span class="kw">int</span> x : a) {
+    Integer c = count.get(x);           <span class="cm">// null if absent</span>
+    count.put(x, c == <span class="kw">null</span> ? 1 : c + 1);
+  }
+  <span class="kw">for</span> (<span class="kw">int</span> x : a)
+    <span class="kw">if</span> (count.get(x) == 1) <span class="kw">return</span> x;
+  <span class="kw">return</span> -1;
+}</code></pre>
+      <p>The first pass counts how often each number occurs: 7 and 4 twice, 9 and 5 once. The second pass goes through the array again from the start and stops at the first number whose count is 1, which is 9. Both passes take <span class="m">O(n)</span> time on average.</p>
     </details>
   </li>
   <li>
