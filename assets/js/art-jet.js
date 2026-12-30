@@ -750,7 +750,7 @@
     }
 
     return A.mount({
-      prefix: o.prefix, app: o.app, W: W, H: H, fps: FPS, frames: FRAMES, frame0: o.frame0 || 0,
+      prefix: o.prefix, app: o.app, W: W, H: H, fps: FPS, frames: FRAMES, frame0: 0, begin: o.begin || 0,
       film: FILM.canvas, frameColor: o.frameColor || "#07070c", gain: 0.5, render: render, startAudio: startAudio
     });
   };

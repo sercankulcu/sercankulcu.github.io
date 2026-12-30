@@ -20,7 +20,7 @@ So they made a plan that any farmer with a cherry tree would recognise. Everybod
 
 Nothing happened. There was not a bird in sight. Only when they touched the island and beat on their shields did the whole flock go up at once and fly for the mountains of the mainland, dropping feathers on them all the way. Apollonius compares it to hail on a town where people sit quietly indoors, because they mended the roof in good time. It is my favourite moment in the episode: fifty heroes in full armour, feeling pleased about the roof.
 
-<a href="/art/silent-pier/"><img alt="A wooden pier in morning haze with a fishing boat beside it, crates of fish and a large gull landing on them, drawn in pixels" src="/images/art/silent-pier.webp" width="960" height="540" loading="lazy" decoding="async" style="display: block; max-width: 100%; height: auto; margin: 1.25rem auto;" /></a>
+<a href="/art/silent-pier/"><img alt="A wooden pier running out into a hazy morning sea, fishing boats and crates beside it and a small red and white light at its end, drawn in pixels" src="/images/art/silent-pier.webp" width="960" height="540" loading="lazy" decoding="async" style="display: block; max-width: 100%; height: auto; margin: 1.25rem auto;" /></a>
 
 I drew a pier on this sea, in pixels, with a gull in it. In [Silent Pier](/art/silent-pier/) the gull is after the fish in the crates and shows no interest in anybody's shoulder.
 

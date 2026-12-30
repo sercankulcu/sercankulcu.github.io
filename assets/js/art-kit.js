@@ -301,14 +301,6 @@
   function two(n) { return String(n).padStart(2, "0"); }
   function mmss(s) { return two(Math.floor(s / 60)) + ":" + two(s % 60); }
 
-  /* "Previous" and "Next" from another scene start this one at its first second; from the Art page or a shared
-     link it opens at the moment on its picture. */
-  function fromScene() {
-    try {
-      var u = new URL(document.referrer);
-      return u.origin === location.origin && /^\/art\/(webgl\/)?(?!webgl\/)[^\/]+\/?$/.test(u.pathname) && u.pathname !== location.pathname;
-    } catch (e) { return false; }
-  }
   /* The choice of sound goes along from scene to scene, for as long as the tab is open. */
   function soundWanted() {
     try { return sessionStorage.getItem("art-sound") === "on"; } catch (e) { return false; }
@@ -348,7 +340,8 @@
   /*
    * Wire a scene into its page. Elements are found by id: <prefix>-stage,
    * -screen, -play, -sound, -full, -scrub, -clock and their -ico-* paths.
-   * o: { prefix, app, W, H, fps, frames, frame0, film, frameColor, gain, render, startAudio }
+   * o: { prefix, app, W, H, fps, frames, begin, film, frameColor, gain, render, startAudio }
+   * begin (seconds, optional): the moment of the loop that is shown at 0:00.
    */
   A.mount = function (o) {
     var W = o.W, H = o.H, FPS = o.fps, FRAMES = o.frames;
@@ -390,7 +383,7 @@
 
     var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var playing = !calm, onScreen = true;
-    var fr = fromScene() ? 0 : o.frame0, acc = 0, last = 0, soundOn = false, audio = null;
+    var fr = 0, begin = Math.round((o.begin || 0) * o.fps), acc = 0, last = 0, soundOn = false, audio = null;
 
     function present() {
       var host = stage.parentNode;
@@ -409,7 +402,7 @@
     }
 
     function show() {
-      o.render(fr);
+      o.render((fr + begin) % FRAMES);
       present();
       clock.textContent = mmss(Math.floor(fr / FPS)) + total;
       if (scrub.value !== String(fr)) scrub.value = String(fr);
