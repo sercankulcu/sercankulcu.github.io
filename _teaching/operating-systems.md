@@ -134,7 +134,7 @@ Dosya sistemi, verinin diskte kalıcı ve düzenli biçimde saklanmasını sağl
 
 ### Bölüm 11: Giriş/Çıkış
 
-G/Ç sistemi, çok farklı hızlardaki aygıtları ortak bir arayüzle yönetir. Bu bölümde aygıt denetleyicileri ve yazmaçları, programlanmış G/Ç, kesmeler ve DMA, G/Ç yazılım katmanları ve aygıt sürücüleri, tamponlama, bloke eden ve eş zamansız G/Ç ile epoll ve io_uring, saatler, manyetik disk geometrisi ve disk kolu çizelgeleme algoritmaları, SSD, NVMe, TRIM, RAID ve kararlı depolama incelenir.
+G/Ç sistemi, çok farklı hızlardaki aygıtları ortak bir arayüzle yönetir. Bu bölümde aygıt denetleyicileri ve yazmaçları, programlanmış G/Ç, kesmeler ve DMA, G/Ç yazılım katmanları ve aygıt sürücüleri, tamponlama, bloke eden ve asenkron G/Ç ile epoll ve io_uring, saatler, manyetik disk geometrisi ve disk kolu çizelgeleme algoritmaları, SSD, NVMe, TRIM, RAID ve kararlı depolama incelenir.
 
 - [🖼️ Sunum](/files/os/sunumlar/Bolum_11_Giris_Cikis.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/os/pdf/Bolum_11_Giris_Cikis.pdf) · [📖 Ders notu](/files/os/notlar/Bolum_11_Giris_Cikis_Ders_Notu.html) · [📝 Sorular](/files/os/sunumlar/Bolum_11_Giris_Cikis_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/Bolum11) · [🧪 Laboratuvar (C)](https://github.com/sercankulcu/operating-systems-labs/tree/main/lab11) · [▶️ Video](https://youtu.be/OLHDoE1cX_Q)
 - 🕹️ **Simülatörler:** [Disk Kolu Çizelgeleme Simülatörü](/files/os/sunumlar/Bolum_11_Disk_Scheduling.html) · [Kesme, DMA ve G/Ç Akışı Simülatörü](/files/os/sunumlar/Bolum_11_IO_Interrupt_DMA.html)

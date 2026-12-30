@@ -62,7 +62,7 @@
   }
   function auto(trips, claim) { var w = World(trips, claim); while (!w.over && w.t < 200) { driver(w); step(w, 1 / 20); } return w; }
 
-  /* Yolcunun kararı. Kazanç, 1500 benzetim gününden: "acelem var" demek acelesi olana 5, sakin olana 3 puanlık bekleme kazandırır. */
+  /* Yolcunun kararı. Kazanç, 1500 simülasyon gününden: "acelem var" demek acelesi olana 5, sakin olana 3 puanlık bekleme kazandırır. */
   var GAIN = { urgent: 5, calm: 3 };
   function mean(list) { return list.length ? list.reduce(function (s, p) { return s + p; }, 0) / list.length : null; }
   function waits(w, says) { return w.done.concat(w.cab, w.lost).filter(function (p) { return p.says === says; }).map(function (p) { return (p.board || p.end) - p.at; }); }

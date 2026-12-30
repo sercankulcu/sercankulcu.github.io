@@ -874,7 +874,7 @@ pthread_detach(t); <span class="cm">/* join yok */</span></code></pre>
   <dd><code>go f()</code> ifadesi yeni bir Go iş parçacığı başlatır. Çalışma zamanı M:N modelini kullanır; iş parçacıkları kanallarla iletişim kurar.</dd>
 </dl>
 
-<p>İş parçacıkları iki farklı biçimde kullanılır. <strong>Eş zamansız</strong> (<span lang="en">asynchronous</span>) kullanımda ebeveyn iş parçacığı çocuğu başlatır ve kendi işine devam eder; ikisi arasında az veri paylaşılır. Çok iş parçacıklı web sunucusu buna örnektir: dağıtıcı işçiye işi verir ve sonucunu beklemez. <strong>Senkron</strong> kullanımda ise ebeveyn çocuklarının bitmesini bekler (<code>join</code>) ve sonuçlarını birleştirir. Bu düzene <strong>fork-join</strong> denir: iş çatallanır (<span lang="en">fork</span>), parçalar paralel çalışır, sonra yeniden birleşir (<span lang="en">join</span>).</p>
+<p>İş parçacıkları iki farklı biçimde kullanılır. <strong>Asenkron</strong> (<span lang="en">asynchronous</span>) kullanımda ebeveyn iş parçacığı çocuğu başlatır ve kendi işine devam eder; ikisi arasında az veri paylaşılır. Çok iş parçacıklı web sunucusu buna örnektir: dağıtıcı işçiye işi verir ve sonucunu beklemez. <strong>Senkron</strong> kullanımda ise ebeveyn çocuklarının bitmesini bekler (<code>join</code>) ve sonuçlarını birleştirir. Bu düzene <strong>fork-join</strong> denir: iş çatallanır (<span lang="en">fork</span>), parçalar paralel çalışır, sonra yeniden birleşir (<span lang="en">join</span>).</p>
 
 <h3 id="s4-4-2"><span class="nt-num">4.4.2</span>POSIX Pthreads</h3>
 
@@ -1268,7 +1268,7 @@ havuz.shutdown();</code></pre>
     <span class="kw">int</span> orta = (bas + son) / 2;
     Toplam sol = new Toplam(a, bas, orta);
     Toplam sag = new Toplam(a, orta, son);
-    sol.fork();                   <span class="cm">// eş zamansız başlat</span>
+    sol.fork();                   <span class="cm">// asenkron başlat</span>
     long sagSonuc = sag.compute();
     <span class="kw">return</span> sol.join() + sagSonuc;
   }
@@ -1413,7 +1413,7 @@ dispatch_async(q, ^{ puts(<span class="st">"Ben bir bloğum"</span>); });</code>
 </table>
 </div>
 
-<p>Senkron sinyaller, bir iş parçacığının kendi yaptığı bir işlemden doğar: geçersiz bellek erişimi <code>SIGSEGV</code>, sıfıra bölme <code>SIGFPE</code> üretir. Bu sinyaller doğal olarak hatayı yapan iş parçacığına gider. Eş zamansız sinyaller ise dışarıdan gelir: kullanıcı Ctrl+C'ye bastığında süreç <code>SIGINT</code> alır. POSIX böyle bir süreç sinyalini, o sinyali engellemeyen herhangi bir iş parçacığına teslim eder.</p>
+<p>Senkron sinyaller, bir iş parçacığının kendi yaptığı bir işlemden doğar: geçersiz bellek erişimi <code>SIGSEGV</code>, sıfıra bölme <code>SIGFPE</code> üretir. Bu sinyaller doğal olarak hatayı yapan iş parçacığına gider. Asenkron sinyaller ise dışarıdan gelir: kullanıcı Ctrl+C'ye bastığında süreç <code>SIGINT</code> alır. POSIX böyle bir süreç sinyalini, o sinyali engellemeyen herhangi bir iş parçacığına teslim eder.</p>
 
 <p>Burada iki ayrım önemlidir. Sinyal <strong>işleyicileri</strong> süreç geneldir: bir sinyale karşı hangi fonksiyonun çalışacağı bütün iş parçacıkları için aynıdır. Sinyal <strong>maskesi</strong> ise iş parçacığına özeldir: her iş parçacığı hangi sinyalleri engellediğini <code>pthread_sigmask</code> ile kendisi belirler. Belirli bir iş parçacığına sinyal göndermek için <code>pthread_kill(tid, sig)</code> kullanılır.</p>
 
@@ -1422,14 +1422,14 @@ dispatch_async(q, ^{ puts(<span class="st">"Ben bir bloğum"</span>); });</code>
   <figcaption><b>Şekil 4.32:</b> <code>SIGINT</code> (Ctrl+C) sürece gelir. T1 ve T2 sinyali maskeyle engellemiştir; sinyal yalnız engellemeyen ve <code>sigwait()</code> ile bekleyen T3'e teslim edilir.</figcaption>
 </figure>
 
-<p>Çok iş parçacıklı programlarda iyi uygulama, şekildeki düzendir. Bütün iş parçacıkları süreç sinyallerini engeller; tek bir iş parçacığı <code>sigwait</code> ile bu sinyalleri bir döngüde bekler. Sinyal böylece eş zamansız bir işleyici yerine sıradan bir fonksiyon dönüşü olarak işlenir ve işleyicinin kısıtlarından (yalnız async-signal-safe fonksiyonlar) kurtulunur. Kullanıcı düzeyi iş parçacıklarında bu inceliklerin hiçbiri mümkün değildir: çekirdek yalnız süreci tanır ve doğru iş parçacığını adresleyemez. Windows'ta sinyal kavramı yoktur; benzer bir görevi eş zamansız yordam çağrıları (<span lang="en">asynchronous procedure call</span>, APC) görür.</p>
+<p>Çok iş parçacıklı programlarda iyi uygulama, şekildeki düzendir. Bütün iş parçacıkları süreç sinyallerini engeller; tek bir iş parçacığı <code>sigwait</code> ile bu sinyalleri bir döngüde bekler. Sinyal böylece asenkron bir işleyici yerine sıradan bir fonksiyon dönüşü olarak işlenir ve işleyicinin kısıtlarından (yalnız async-signal-safe fonksiyonlar) kurtulunur. Kullanıcı düzeyi iş parçacıklarında bu inceliklerin hiçbiri mümkün değildir: çekirdek yalnız süreci tanır ve doğru iş parçacığını adresleyemez. Windows'ta sinyal kavramı yoktur; benzer bir görevi asenkron yordam çağrıları (<span lang="en">asynchronous procedure call</span>, APC) görür.</p>
 
 <h3 id="s4-6-3"><span class="nt-num">4.6.3</span>İş parçacığı iptali</h3>
 
 <p>Bir iş parçacığını işi bitmeden sonlandırmak gerekebilir. Bir veritabanında paralel arama yapan birkaç iş parçacığından biri sonucu bulunca ötekiler gereksiz hâle gelir. Tarayıcıda “dur” düğmesine basıldığında sayfayı yükleyen iş parçacıkları durmalıdır. Sonlandırılacak iş parçacığına <strong>hedef iş parçacığı</strong> denir. İptalin iki biçimi vardır.</p>
 
 <dl>
-  <dt>Eş zamansız iptal</dt>
+  <dt>Asenkron iptal</dt>
   <dd>Hedef hemen sonlandırılır. Hedef o anda bir kilit tutuyor ya da bir veri yapısını yarım güncellemiş olabilir; kilit hiç açılmaz, veri tutarsız kalır. Bu yüzden tehlikelidir.</dd>
   <dt>Ertelenmiş iptal (varsayılan)</dt>
   <dd>Hedef, iptal isteğini belirli <strong>iptal noktalarında</strong> denetler ve istek varsa düzenli biçimde sonlanır.</dd>
@@ -1442,7 +1442,7 @@ dispatch_async(q, ^{ puts(<span class="st">"Ben bir bloğum"</span>); });</code>
 
 <p>Ertelenmiş modda <code>pthread_cancel(T)</code> yalnız bir istektir; T çalışmaya devam eder. T bir iptal noktasına geldiğinde istek işlenir. İptal noktaları, POSIX'in belirlediği ve genellikle bloke edebilen çağrılardır: <code>read</code>, <code>sleep</code>, <code>pthread_cond_wait</code> (koşul değişkeninde bekleme) ve benzerleri. Uzun bir hesap döngüsü hiç iptal noktasından geçmiyorsa, programcı döngüye <code>pthread_testcancel()</code> çağrısı ekleyerek yapay bir iptal noktası koyar. İptal işlenirken önce <code>pthread_cleanup_push</code> ile kaydedilmiş temizlik işleyicileri, kayıt sırasının tersiyle çalışır: kilitler açılır, ayrılmış bellek geri verilir. Sonra T sonlanır ve onu join ile bekleyen iş parçacığı dönüş değeri olarak <code>PTHREAD_CANCELED</code> alır.</p>
 
-<p>Java'da iptalin karşılığı işbirlikçi <code>interrupt()</code> düzeneğidir. <code>t.interrupt()</code> hedefe bir kesme bayrağı koyar; hedef bayrağı <code>Thread.interrupted()</code> ile denetler ya da bloke eden bir çağrıdan <code>InterruptedException</code> ile çıkar. Eş zamansız iptalin Java'daki karşılığı olan <code>Thread.stop()</code>, JDK 20'den beri çalışmaz ve çağrıldığında istisna fırlatır.</p>
+<p>Java'da iptalin karşılığı işbirlikçi <code>interrupt()</code> düzeneğidir. <code>t.interrupt()</code> hedefe bir kesme bayrağı koyar; hedef bayrağı <code>Thread.interrupted()</code> ile denetler ya da bloke eden bir çağrıdan <code>InterruptedException</code> ile çıkar. Asenkron iptalin Java'daki karşılığı olan <code>Thread.stop()</code>, JDK 20'den beri çalışmaz ve çağrıldığında istisna fırlatır.</p>
 
 <h3 id="s4-6-4"><span class="nt-num">4.6.4</span>Global değişken çakışması</h3>
 
