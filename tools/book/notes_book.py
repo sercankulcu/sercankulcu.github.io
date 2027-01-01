@@ -21,6 +21,7 @@ import glob, html, io, os, re
 
 from common import SITE, strip_tags
 from hyphenate_tr import hyphenate_html
+import links
 
 SITE_URL = 'https://sercankulcu.github.io'
 FONT = [r'C:\Windows\Fonts\segoeui.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
@@ -157,6 +158,9 @@ TEXT = {
         'gloss_lead': 'Kitapta geçen İngilizce terimler ve her biri için kullanılan tek Türkçe karşılık. '
                       'Sağdaki sayı, terimin ayrıntılı anlatıldığı bölümdür. Sözlüğün aranabilir '
                       'hâli ders sayfasındadır.',
+        'index_title': 'Dizin',
+        'index_lead': 'Terimlerin tanımlandığı ya da ayrıntılı anlatıldığı sayfalar. Her terimin '
+                      'yanında İngilizce karşılığı yer alır.',
         'front': FRONT,
     },
     'en': {
@@ -176,6 +180,8 @@ TEXT = {
         'gloss_lead': 'The terms used in the book, each with a short definition. The number next to '
                       'a term is the chapter where it is explained in detail. A searchable version of '
                       'the glossary is on the course page.',
+        'index_title': 'Index',
+        'index_lead': 'The pages where each term is defined or explained in detail.',
         'front': FRONT_EN,
     },
 }
@@ -200,39 +206,29 @@ def page_lines(course_page, lang):
 
 
 def code_links(course_page, lang='tr'):
-    """bolum no -> [(etiket, klasor)], ders sayfasindaki GitHub baglantilarindan.
+    """bolum no -> [(etiket, adres)], ders sayfasindaki GitHub baglantilarindan.
 
-    "[💻Kod Örnekleri (GitHub)](…)" -> "Bu bölümün kodu", "[💻Kod Örnekleri, Java (GitHub)](…)" -> "Kod (Java)",
-    "[🧪Laboratuvar Çalışması, C (GitHub)](…)" -> "Laboratuvar"; ötekiler kendi adlarıyla.
-    Ingilizce: "[💻Code Examples (GitHub)](…)" -> "Code for this chapter".
+    "[💻 Kod (Java)](https://github.com/…)" -> "Bu bölümün kodu"; bolumde birden cok kod baglantisi
+    varsa "Kod (C)", "Kod (Java)". "[🧪 Laboratuvar (C)](…)" ve ötekiler kendi adlarıyla.
     """
     out, cur = {}, None
-    chapter_re = TEXT[lang]['chapter_re']
-    link_re = (r'\[(?:💻|🧪)\s*([^\]]+?) \(GitHub\)\]\(https://(github\.com/[^)\s]+)\)' if lang == 'tr'
-               else r'\[(?:💻|🧪)\s*([^\]]+?) \(GitHub[^)]*\)\]\(https://(github\.com/[^)\s]+)\)')
     for line in page_lines(course_page, lang):
-        m = re.match(chapter_re, line)
+        m = re.match(TEXT[lang]['chapter_re'], line)
         if m:
             cur = int(m.group(1))
-            continue
-        m = re.search(link_re, line)
-        if m and cur is not None:
-            name = m.group(1)
-            plang = re.search(r', (\w+)$', name)
-            if lang == 'en':
-                if name.startswith('Code Examples'):
-                    label = 'Code (%s)' % plang.group(1) if plang else 'Code for this chapter'
-                elif name.startswith('Lab'):
-                    label = 'Lab'
-                else:
-                    label = re.sub(r', \w+$', '', name)
-            elif name.startswith('Kod Örnekleri'):
-                label = 'Kod (%s)' % plang.group(1) if plang else 'Bu bölümün kodu'
-            elif name.startswith('Laboratuvar'):
-                label = 'Laboratuvar'
-            else:
-                label = re.sub(r', \w+$', '', name)
-            out.setdefault(cur, []).append((label, m.group(2).replace('/tree/main/', '/')))
+        elif line.startswith('#'):
+            cur = None
+        elif cur is not None:
+            for name, url in re.findall(r'\[(?:💻|🧪)\s*([^\]]+?)\]\(https://(github\.com/[^)\s]+)\)', line):
+                if url not in [u for _, u in out.setdefault(cur, [])]:
+                    out[cur].append((re.sub(r' \(GitHub\)$', '', name), url))
+    own = 'Bu bölümün kodu' if lang == 'tr' else 'Code for this chapter'
+    for n, links_ in out.items():
+        code = [x for x in links_ if re.match(r'(Kod|Code) \(', x[0])]
+        if len(code) == 1:
+            out[n] = [(own, u) if (l, u) == code[0] else (l, u) for l, u in links_]
+    if not out and 'github.com/sercankulcu' in io.open(course_page, encoding='utf-8').read():
+        raise SystemExit('ders sayfasinda GitHub baglantisi var ama bolumlere eslenemedi (bicim degismis)')
     return out
 
 
@@ -271,10 +267,13 @@ class _Course:
         self.scripts = [os.path.join(self.dir, p) for p in scripts]
         # Kisim I'den once, icindekilerin en ustunde: [(ders klasorundeki dosya, kimlik)]
         self.intro = list(intro)
+        self.code_urls = {}
         if code_note is None:               # varsayilan: ders sayfasindaki GitHub baglantilari
-            links = code_links(self.course_page, lang)
+            found = code_links(self.course_page, lang)
             code_note = lambda n: ' &middot; '.join(
-                '<strong>%s:</strong> <span class="u">%s</span>' % x for x in links.get(n, []))
+                '<strong>%s:</strong> <a class="u" href="https://%s">%s</a>' % (x[0], x[1], x[1])
+                for x in found.get(n, []))
+            self.code_urls = found
         self.code_note = code_note          # bolum no -> HTML (bos ise satir yazilmaz)
         self.note_ids = {}                  # not dosya adi -> (kimlik oneki, notun capasi); load() doldurur
 
@@ -383,14 +382,47 @@ class _Course:
                 raise SystemExit('kitapta resim bulunamadi: %s' % m.group(2))
             return m.group(1) + 'file:///' + f.replace('\\', '/') + '"'
         b = re.sub(r'(<img\b[^>]*?\bsrc=")(?!https?:|data:|file:|/)([^"]+)"', img, b)
-        b = self.hy(b)
         secs = [{'id': '%s-%s' % (prefix, m.group(1)), 'num': m.group(2),
-                 'title': strip_tags(m.group(3)).replace('­', '')}
+                 'title': strip_tags(m.group(3))}
                 for m in re.finditer(r'<h2 [^>]*id="%s-([^"]+)"[^>]*><span class="nt-num">([^<]+)</span>(.*?)</h2>'
                                      % re.escape(prefix), b, re.S)]
         page = ('<section class="%s" id="%s">\n<article class="ds-notes" lang="%s">\n%s\n'
                 '</article>\n</section>' % (wrap_class, wrap_id, self.lang, b))
         return page, secs
+
+    def web_box(self, n, notes):
+        """Bolumun sonundaki kutu: sitedeki sayfa ve kod icin QR, simulatorlerin adlari."""
+        sims = []
+        for f in notes:
+            src = io.open(os.path.join(self.notes, f), encoding='utf-8').read()
+            ul = re.search(r'<ul class="nt-links".*?</ul>', src, re.S)
+            for href, name in re.findall(r'<a href="([^"]+)">(.*?)</a>', ul.group(0) if ul else '', re.S):
+                if re.search(r'Simulat|Simülat|_Oyun|Game|Visuali[sz]', href) and 'Calisma_Sorulari' not in href:
+                    x = (self.link(href, ''), strip_tags(name))
+                    if x not in sims:
+                        sims.append(x)
+        page = '%s%s/%s' % (SITE_URL, self.notes_url, notes[0]) if len(notes) == 1 \
+            else 'https://' + self.course_url
+        return links.web_box(self.lang, page, sims, (self.code_urls.get(n) or [None])[0])
+
+    def finish(self, chapters, others):
+        """Butun bolumler hazirken: kisa tablolar, gondermeler, dizin capalari, heceleme.
+        chapters: bolum sozlukleri; others: on ve ek sayfalar. Dizin HTML'ini dondurur."""
+        ln = links.Linker(self.lang)
+        for c in chapters:
+            c['html'] = ln.collect(links.keep_tables(c['html']))
+            ln.chapters[str(c['num'])] = c['id']
+            for s in c['sections']:
+                if re.match(r'ch\d+-', s['id']):       # cok notlu bolumun alt bolumu
+                    ln.chapters[s['num']] = s['id']
+        ix = links.Index(self.terms(), self.lang)
+        for c in chapters:
+            c['html'] = self.hy(ln.link(ix.scan(c['html'], c['num']), c['id']))
+        for u in others:
+            u['html'] = self.hy(ln.link(u['html'], u['id']))
+        page, nix = ix.html(self.T['index_title'], self.hy(self.T['index_lead']))
+        print('  %d gonderme baglandi, dizinde %d terim' % (ln.count, nix))
+        return page
 
     def chapter(self, n, part_num, course_title, info):
         """Bir bolumun kitap HTML'i: (baslik, HTML, icindekiler satirlari).
@@ -406,6 +438,7 @@ class _Course:
             h1 = strip_tags(re.search(r'<h1>(.+?)</h1>', src, re.S).group(1))
             title = re.sub(self.T['h1_prefix_re'], '', h1)
             page, secs = self.transform(src, 'c%d' % n, kick % n, title, 'ch%d' % n, 'bk-chapter', code)
+            page = page.replace('</article>\n</section>', self.web_box(n, notes) + '\n</article>\n</section>')
             return title, page, secs
         subs, pages = [], []
         for k, f in enumerate(notes, 1):
@@ -419,7 +452,9 @@ class _Course:
             pages.append(page)
         items = ''.join('<li><span class="bk-subs-n">%s</span> %s</li>' % (s['num'], html.escape(s['title']))
                         for s in subs)
-        lead = ('<p class="nt-lead">%s</p>' % self.hy(html.escape(info['lead']))) if info['lead'] else ''
+        pages[-1] = pages[-1].replace('</article>\n</section>',
+                                      self.web_box(n, notes) + '\n</article>\n</section>')
+        lead = ('<p class="nt-lead">%s</p>' % html.escape(info['lead'])) if info['lead'] else ''
         opener = ('<section class="bk-chapter bk-opener" id="ch%d">\n<article class="ds-notes" lang="%s">\n'
                   '<header class="nt-head"><p class="nt-kicker">%s</p><h1>%s</h1>%s</header>\n%s'
                   '<div class="bk-subs"><p class="bk-subs-t">%s</p><ol>%s</ol></div>\n'
@@ -459,7 +494,6 @@ class _Course:
         base = '/files/' + os.path.basename(self.dir)
         b = re.sub(r'\b((?:xlink:)?href)="([^"]*)"',
                    lambda m: '%s="%s"' % (m.group(1), self.link(m.group(2), uid, base)), b)
-        b = self.hy(b)
         page = ('<section class="bk-chapter bk-appendix bk-extra" id="%s">\n<article class="ds-notes" lang="%s">\n'
                 '<header class="nt-head"><p class="nt-kicker">%s</p><h1>%s</h1></header>\n%s\n'
                 '</article>\n</section>' % (uid, self.lang, label, html.escape(title), b))
@@ -483,7 +517,7 @@ class _Course:
     # ------------------------------------------------------------ sozluk eki
     def glossary(self):
         s = io.open(os.path.join(self.dir, self.gloss_file), encoding='utf-8').read()
-        rows = re.findall(r'<tr data-ch="(\d+)"><td lang="en">(.*?)</td><td>(.*?)</td>', s)
+        rows = re.findall(r'<tr data-ch="(\d+)[a-z]?"><td lang="en">(.*?)</td><td>(.*?)</td>', s)
         groups, cur = [], None
         for ch, en, tr in rows:
             # DS sozlugu bazi terimlere kisa bir baglam notu ekliyor (soz__ctx)
@@ -516,6 +550,15 @@ class _Course:
                            ' <span class="bk-gloss-ch">%d</span>%s</p>' % (en, term, ch, sep + rest))
         out.append('</div></article></section>')
         return '\n'.join(out), len(rows)
+
+    def terms(self):
+        """Dizin icin sozluk terimleri: [(bolum no, kitabin dilindeki terim, oteki dildeki)]."""
+        s = io.open(os.path.join(self.dir, self.gloss_file), encoding='utf-8').read()
+        out = []
+        for ch, en, tr in re.findall(r'<tr data-ch="(\d+)[a-z]?"><td lang="en">(.*?)</td><td>(.*?)</td>', s):
+            tr = strip_tags(re.sub(r'<span class="soz__(?:ctx|def)">.*?</span>', '', tr))
+            out.append((int(ch), strip_tags(en), '') if self.lang == 'en' else (int(ch), tr, strip_tags(en)))
+        return out
 
     # ------------------------------------------------------------ butun kitap
     def load(self):
@@ -562,10 +605,13 @@ class _Course:
             js = js.replace('</script', '<\\/script')    # yorumdaki etiket betigi erken kapatmasin
             tail.append('<script>\n%s\n</script>' % js)
         ga, gt = self.T['appendix'] % 'A', self.T['gloss_title']
+        extra = [self.extra_page(f, uid, label) for f, uid, label in self.extra_files()]
+        index = self.finish(chapters, intro + extra)
+        it = self.T['index_title']
         return {'front': front, 'parts': parts, 'chapters': chapters, 'intro': intro,
                 'appendices': [{'id': 'ek-sozluk', 'label': ga, 'title': gt,
                                 'header': '%s · %s' % (ga, gt), 'html': gloss}]
-                          + [self.extra_page(f, uid, label) for f, uid, label in self.extra_files()],
+                          + extra + [{'id': 'dizin', 'label': '', 'title': it, 'header': it, 'html': index}],
                 'tail': '\n'.join(tail), 'outline': outline, 'terms': nterms}
 
 
@@ -612,9 +658,9 @@ def setup(g, **cfg):
     c = _Course(**cfg)
     en = c.lang == 'en'
     g.update(TITLE=c.title, FULL_TITLE=c.title + (': ' + c.subtitle if c.subtitle else ''), LANG=c.lang, OUTPUT=c.output, FONT=FONT, META=c.meta,
-             LABELS=LABELS_EN if en else LABELS, TOC_SECTIONS=True, BOOKMARK_SECTIONS=True,
+             LABELS=LABELS_EN if en else LABELS, TOC_SECTIONS=True, BOOKMARK_SECTIONS=True, BODY_PT=11,
              CSS_FILES=['book-front.css', notes_css(c)] + c.extra_css
-                       + ['book_notes.css'] + (['book_notes_en.css'] if en else []),
+                       + ['book_notes.css'] + (['book_notes_en.css'] if en else []) + ['book-links.css'],
              part_number=part_number, toc_part=toc_part_en if en else toc_part,
              date_text=date_text_en if en else date_text,
              load=c.load, COURSE=c)

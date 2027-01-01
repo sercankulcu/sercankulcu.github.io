@@ -25,7 +25,7 @@ This course studies data structures and algorithms through their memory represen
 
 ## Ders Kitabı
 
-[📕 C ile Veri Yapıları ve Algoritmalar: İşaretçiler, Bellek ve Verimlilik (PDF, 19 MB)](https://sercankulcu.github.io/courses-pdfs/dsa_c/C-ile-Veri-Yapilari-ve-Algoritmalar.pdf)
+[📕 C ile Veri Yapıları ve Algoritmalar: İşaretçiler, Bellek ve Verimlilik (PDF, 20 MB)](https://sercankulcu.github.io/courses-pdfs/dsa_c/C-ile-Veri-Yapilari-ve-Algoritmalar.pdf)
 
 ---
 

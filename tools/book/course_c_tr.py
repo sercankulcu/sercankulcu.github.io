@@ -8,6 +8,8 @@ Turkce etiketler, "hafta" -> "bolum" cevirisi, ekler On_Bilgiler, Onemli_Isimler
 import glob, html, io, json, os, re, sys
 
 from common import SITE, strip_tags
+import links
+from hyphenate_tr import hyphenate_html
 import course_c as EN
 import notes_book
 
@@ -20,6 +22,7 @@ LANG = 'tr'
 OUTPUT = 'c/C-ile-Programlama.pdf'
 CSS_FILES = EN.CSS_FILES
 FONT = notes_book.FONT
+BODY_PT = EN.BODY_PT
 META = {'/Author': 'Sercan Külcü',
         '/Subject': 'C programlama dilinin elli altı bölümlük eksiksiz dersi',
         '/Keywords': 'C, programlama, sistem programlama, gömülü, ders kitabı'}
@@ -165,8 +168,16 @@ def load():
                          'html': _transform(body, n, title), 'sections': []})
     parts = [{'id': 'part%d' % (k + 1), 'num': k + 1, 'name': name, 'sub': sub, 'chapters': list(range(a, b + 1))}
              for k, (a, b, name, sub) in enumerate(PARTS)]
+    apps = [EN._appendix('On_Bilgiler.html', 'app-prereq', 'Ek A'),
+            EN._appendix('Onemli_Isimler.html', 'app-people', 'Ek B'),
+            _sozluk('app-dict', 'Ek C')]
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    rows = json.load(io.open(os.path.join(here, 'c_tr', 'terimler.json'), encoding='utf-8'))
+    pages = {n: 'https://sercankulcu.github.io/files/c/' + os.path.basename(
+        glob.glob(os.path.join(SITE, 'files', 'c', 'Hafta_%02d_*' % n))[0]) for n in range(1, 57)}
+    apps.append(links.finish_plain(chapters, apps, [(r['week'], r['tr'], r['term']) for r in rows], LANG, pages,
+                                   'github.com/sercankulcu/programming-with-c',
+                                   'Dizin', 'Terimlerin tanımlandığı ya da ayrıntılı anlatıldığı sayfalar.', hy=hyphenate_html))
     return {'front': FRONT, 'parts': parts, 'chapters': chapters,
-            'appendices': [EN._appendix('On_Bilgiler.html', 'app-prereq', 'Ek A'),
-                           EN._appendix('Onemli_Isimler.html', 'app-people', 'Ek B'),
-                           _sozluk('app-dict', 'Ek C')],
+            'appendices': apps,
             'tail': ''}

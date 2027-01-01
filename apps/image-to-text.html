@@ -1,0 +1,1453 @@
+---
+layout: without-sidebar
+title: "Image to Text"
+permalink: /apps/image-to-text/
+last_modified_at: 2027-01-01
+content_width: 1100
+excerpt: "Get the text out of a photo, a screenshot or a scanned PDF, correct it next to the picture and copy it. Runs in your browser, no upload."
+hreflang: {en: "/apps/image-to-text/", tr: "/apps/tr/gorselden-metin/"}
+seo_title: "Image to Text (OCR) · Photo & Scanned PDF, No Upload"
+og_image: https://sercankulcu.github.io/images/apps/image-to-text.jpg
+web_app: BusinessApplication
+---
+
+<script src="/assets/js/tool-handoff.js"></script>
+<script src="/assets/js/pdf-pages.js"></script>
+
+<style>
+.image-to-text-app,
+.image-to-text-app *,
+.image-to-text-app *::before,
+.image-to-text-app *::after { box-sizing: border-box; }
+:where(.image-to-text-app) :is(span, p, b, strong, mark) { transition: none; }
+
+.image-to-text-app {
+  --ocr-line: var(--app-line, #858d93);
+  width: min(1100px, calc(100% - 24px));
+  margin: .5rem auto 1.5rem;
+  color: var(--global-text-color);
+  font-family: inherit;
+}
+.image-to-text-app [hidden] { display: none !important; }
+.ocr-panel {
+  --ocr-pad: clamp(14px, 2.4vw, 26px);
+  padding: var(--ocr-pad);
+  border: 1px solid var(--global-border-color);
+  border-radius: 18px;
+  background: var(--global-bg-color);
+  box-shadow: 0 12px 35px rgba(0,0,0,.07);
+}
+.ocr-panel.over { box-shadow: 0 0 0 4px color-mix(in srgb, var(--global-link-color) 35%, transparent); }
+.ocr-hero { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.ocr-hero h1 { margin: 0; font-size: clamp(1.35rem, 4vw, 1.6rem); font-weight: 750; line-height: 1.15; letter-spacing: -.02em; }
+.ocr-help {
+  width: 44px; height: 44px; flex: 0 0 44px;
+  border: 1px solid var(--ocr-line); border-radius: 50%;
+  background: transparent; color: var(--global-text-color);
+  font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer;
+}
+.image-to-text-app :is(button, input, select, summary, a):focus-visible { outline: 3px solid var(--global-link-color); outline-offset: 2px; }
+
+/* ---- choosing files ---- */
+.ocr-drop {
+  position: relative;
+  padding: 40px 20px;
+  border: 2px dashed var(--ocr-line);
+  border-radius: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .18s, background .18s;
+}
+.ocr-drop:hover, .ocr-drop:focus-within, .over .ocr-drop {
+  border-color: var(--global-link-color);
+  background: color-mix(in srgb, var(--global-link-color) 5%, transparent);
+}
+.ocr-drop:has(input:focus-visible) { outline: 3px solid var(--global-link-color); outline-offset: 2px; }
+.image-to-text-app .ocr-drop input[type=file] { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.ocr-drop-icon { font-size: 2.4rem; margin-bottom: 10px; }
+.ocr-drop-text { font-size: .88rem; line-height: 1.5; color: color-mix(in srgb, var(--global-text-color) 85%, transparent); }
+.ocr-drop-text strong { display: block; font-size: 1rem; font-weight: 700; margin-bottom: 4px; color: var(--global-text-color); }
+.ocr-touch { display: none; }
+@media (pointer: coarse) { .ocr-touch { display: inline-flex; } .ocr-mouse { display: none; } }
+.image-to-text-app .ocr-camera { width: 100%; margin-top: 12px; }
+
+/* ---- buttons ---- */
+.ocr-btn {
+  align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font: inherit; font-size: .9rem; font-weight: 700; line-height: 1.2;
+  cursor: pointer;
+}
+.ocr-btn:not(.ocr-touch) { display: inline-flex; }
+.ocr-btn.primary { background: var(--tool-primary); color: #fff; }
+.ocr-btn.ghost { padding: 0 14px; border-color: var(--ocr-line); background: var(--global-bg-color); color: var(--global-text-color); font-size: .84rem; }
+.ocr-btn.icon { width: 44px; padding: 0; flex: none; }
+.ocr-btn:disabled { border-color: var(--ocr-line); background: color-mix(in srgb, var(--global-text-color) 8%, transparent); color: var(--global-text-color); opacity: .55; cursor: default; }
+@media (hover: hover) {
+  .ocr-btn.primary:hover:not(:disabled) { background: var(--tool-primary-hover); }
+  .ocr-btn.ghost:hover:not(:disabled) { background: color-mix(in srgb, var(--global-text-color) 9%, var(--global-bg-color)); }
+}
+.image-to-text-app svg { display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- the files and pages in a row ---- */
+.ocr-files { display: flex; align-items: center; gap: 10px; }
+.ocr-strip { display: flex; flex: 1 1 auto; gap: 4px; min-width: 0; padding: 4px; overflow-x: auto; scrollbar-width: thin; }
+.ocr-thumb { position: relative; flex: none; width: 52px; height: 66px; margin: 0; padding: 0; border: 1px solid var(--ocr-line); border-radius: 6px; background: #fff; color: #33393e; font: inherit; cursor: pointer; overflow: hidden; }
+.ocr-thumb.on { border-color: transparent; box-shadow: 0 0 0 3px var(--global-link-color); }
+.ocr-thumb canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ocr-thumb b { position: absolute; left: 2px; bottom: 2px; min-width: 18px; padding: 0 4px; border-radius: 5px; background: rgba(255,255,255,.92); color: #1d2226; font-size: .7rem; line-height: 16px; }
+.ocr-thumb i { position: absolute; right: 2px; top: 2px; display: none; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #067647; color: #fff; }
+.ocr-thumb.done i { display: grid; }
+.ocr-thumb.busy::after { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--global-link-color) 35%, transparent); }
+
+/* ---- the settings ---- */
+.ocr-set { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-top: 10px; }
+.ocr-field { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ocr-label { margin: 0; color: var(--global-text-color); font-size: .88rem; font-weight: 700; line-height: 1.3; }
+.image-to-text-app :is(.ocr-select, .ocr-range) {
+  min-width: 0; height: 44px; margin: 0; padding: 0 12px;
+  border: 1px solid var(--ocr-line); border-radius: 10px;
+  background-color: var(--global-bg-color); color: var(--global-text-color);
+  font: inherit; font-size: .92rem; box-shadow: none;
+}
+.image-to-text-app .ocr-select { padding-right: 6px; }
+.image-to-text-app .ocr-range { width: 130px; }
+.ocr-head .ocr-btn { white-space: nowrap; }
+.ocr-pair { scroll-margin-top: 70px; }
+.ocr-pair > div { min-width: 0; scroll-margin-top: 66px; }
+.image-to-text-app .ocr-range[aria-invalid="true"] { border-color: #b54708; box-shadow: 0 0 0 1px #b54708; }
+.ocr-check { display: flex; align-items: center; gap: 9px; min-height: 44px; margin: 0; font-size: .88rem; font-weight: 700; line-height: 1.3; cursor: pointer; }
+.image-to-text-app .ocr-check input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--tool-primary); }
+.image-to-text-app .ocr-hint { margin: 4px 0 0; font-size: .84rem; line-height: 1.45; }
+.ocr-hint.problem { color: #93370d; font-weight: 700; }
+:root[data-theme="dark"] .ocr-hint.problem { color: #f8c489; }
+
+/* ---- picture and text side by side ---- */
+.ocr-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 18px; margin-top: 10px; }
+.ocr-head { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.ocr-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; font-weight: 700; }
+.ocr-pane { --h: clamp(260px, calc(100dvh - 260px), 760px); height: var(--h); overflow: auto; border: 1px solid var(--ocr-line); border-radius: 10px; }
+.ocr-pic { background: color-mix(in srgb, var(--global-text-color) 10%, var(--global-bg-color)); }
+.ocr-sheet { position: relative; width: 100%; }
+.ocr-sheet canvas { display: block; width: 100%; height: auto; background: #fff; }
+.ocr-pin { position: absolute; border: 3px solid #d92d20; border-radius: 4px; background: rgba(255, 214, 10, .25); pointer-events: none; }
+.ocr-pic > p { margin: 0; padding: 24px 16px; text-align: center; font-size: .9rem; }
+.ocr-text { position: relative; background: var(--global-bg-color); }
+.ocr-edit { min-height: 100%; padding: 12px 14px; outline: 0; font-size: 1rem; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ocr-text:focus-within { border-color: var(--global-link-color); box-shadow: 0 0 0 1px var(--global-link-color); }
+.ocr-empty { padding: 20px 18px; font-size: .92rem; line-height: 1.55; }
+.ocr-empty p { margin: 0 0 .7em; }
+.image-to-text-app mark { margin: 0; padding: 0; background: none; color: inherit; }
+.image-to-text-app mark.d { border-bottom: 2px solid #b54708; background: #ffe7a8; color: #1d2226; cursor: pointer; }
+
+/* ---- what comes out; stays at the bottom of the screen while the page scrolls ---- */
+.ocr-bar.ready {
+  position: sticky; bottom: 0; z-index: 5;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  margin: 12px calc(-1 * var(--ocr-pad)) 0;
+  padding: 10px var(--ocr-pad) calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--ocr-line);
+  background: var(--global-bg-color);
+}
+.ocr-bar.ready.end { margin-bottom: calc(-1 * var(--ocr-pad)); border-radius: 0 0 17px 17px; }
+.image-to-text-app .ocr-status { flex: 1 1 200px; min-width: 0; margin: 0; font-size: .87rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.image-to-text-app .ocr-status:empty { display: none; }
+.image-to-text-app .ocr-bar:not(.ready) .ocr-status { margin-top: 14px; }
+.ocr-status.success { color: #067647; }
+.ocr-status.error { color: #b42318; }
+:root[data-theme="dark"] .ocr-status.success { color: #83d7ae; }
+:root[data-theme="dark"] .ocr-status.error { color: #ff9f9f; }
+.ocr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.ocr-peek { flex: 1 0 100%; width: 100%; height: 64px; border: 1px solid var(--ocr-line); border-radius: 8px; }
+.ocr-progress { flex: 1 0 100%; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--global-text-color) 18%, transparent); overflow: hidden; }
+.ocr-progress-bar { width: 0; height: 100%; border-radius: 999px; background: var(--global-link-color); transition: width .2s; }
+.image-to-text-app #ocr-next { margin-top: 18px; padding-top: 0; border-top: 0; }
+
+/* ---- help ---- */
+.ocr-dialog {
+  width: min(580px, calc(100vw - 24px)); max-height: min(80vh, 720px);
+  padding: 0;
+  border: 1px solid var(--global-border-color); border-radius: 16px;
+  background: var(--global-bg-color); color: var(--global-text-color);
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+}
+.ocr-dialog::backdrop { background: rgba(0,0,0,.45); }
+.ocr-dialog-head {
+  position: sticky; top: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--global-border-color);
+  background: var(--global-bg-color);
+}
+.ocr-dialog-head h2 { margin: 0; padding: 0; border: 0; font-size: 1.1rem; }
+.ocr-dialog-close { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 1.5rem; cursor: pointer; }
+.ocr-dialog-body { padding: 14px 18px 18px; line-height: 1.55; }
+.ocr-dialog-body p { margin: 0 0 .6em; }
+.ocr-dialog-body h3 { margin: 1em 0 .35em; font-size: .95rem; }
+.ocr-dialog-body :is(ul, ol) { margin: .2em 0 .6em; padding-left: 1.2em; }
+@media (prefers-reduced-motion: reduce) {
+  .image-to-text-app *, .image-to-text-app *::before, .image-to-text-app *::after { transition-duration: .001ms !important; }
+}
+@media (max-width: 760px) {
+  .image-to-text-app { width: 100%; }
+  .ocr-pair { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ocr-pane { --h: clamp(150px, 27dvh, 300px); }
+  .ocr-text { height: auto; min-height: 180px; overflow: visible; }
+  .image-to-text-app :is(.ocr-select, .ocr-range), .ocr-edit { font-size: 16px; }
+  .ocr-set { gap: 4px 16px; }
+  .ocr-lang { flex: 1 0 100%; }
+  .image-to-text-app .ocr-select { flex: 1 1 auto; }
+  .image-to-text-app .ocr-status, .ocr-actions { flex: 1 0 100%; }
+  .ocr-actions .ocr-btn { flex: 1 1 auto; padding: 0 10px; }
+  .ocr-files { gap: 6px; }
+}
+</style>
+<link rel="stylesheet" href="/assets/css/apps.css">
+
+<div class="image-to-text-app" id="ocr-app">
+  <div class="ocr-panel" id="ocr-panel">
+    <div class="ocr-hero">
+      <h1 data-i18n="title">Image to Text</h1>
+      <button class="ocr-help" id="ocr-help" type="button" aria-haspopup="dialog" aria-controls="ocr-help-dialog"
+              data-i18n-attr="aria-label:howTo" aria-label="How to use">?</button>
+    </div>
+
+    <div id="ocr-start">
+      <div class="ocr-drop">
+        <input type="file" id="ocr-input" multiple accept="image/*,.heic,.heif,.pdf,application/pdf" data-i18n-attr="aria-label:chooseAria" aria-label="Choose pictures or PDF files" aria-describedby="ocr-drop-hint">
+        <div class="ocr-drop-icon" aria-hidden="true">🔤</div>
+        <div class="ocr-drop-text">
+          <strong data-i18n="dropTitle">Drop pictures or PDFs here or click to browse</strong>
+          <span id="ocr-drop-hint"><span data-i18n="dropHint">Photos, screenshots and scanned PDFs become text you can edit; nothing is uploaded.</span>
+          <span class="ocr-mouse" data-i18n="pasteHint">You can also paste a screenshot with Ctrl+V.</span></span>
+        </div>
+      </div>
+      <button class="ocr-btn primary ocr-touch ocr-camera" id="ocr-camera" type="button" data-i18n="camera">Take a photo</button>
+      <input id="ocr-shot" type="file" accept="image/*" capture="environment" hidden>
+    </div>
+
+    <div id="ocr-work" hidden>
+      <div class="ocr-files" id="ocr-files">
+        <button class="ocr-btn ghost" id="ocr-add" type="button" data-i18n="add">Add files</button>
+        <div class="ocr-strip" id="ocr-strip" role="group" data-i18n-attr="aria-label:stripAria" aria-label="Files and pages"></div>
+        <button class="ocr-btn ghost" id="ocr-clear" type="button" data-i18n="clear">Clear all</button>
+      </div>
+
+      <div class="ocr-set" id="ocr-set">
+        <div class="ocr-field ocr-lang">
+          <label class="ocr-label" for="ocr-lang" data-i18n="lang">Text language</label>
+          <select class="ocr-select" id="ocr-lang" aria-describedby="ocr-size"></select>
+        </div>
+        <div class="ocr-field" id="ocr-range-box" hidden>
+          <label class="ocr-label" for="ocr-range" data-i18n="range">PDF pages</label>
+          <input class="ocr-range" id="ocr-range" type="text" autocomplete="off" spellcheck="false" aria-describedby="ocr-range-problem">
+        </div>
+        <label class="ocr-check" id="ocr-own-box" hidden><input type="checkbox" id="ocr-own" checked aria-describedby="ocr-own-hint"><span data-i18n="own">Use the text already in the PDF</span></label>
+        <label class="ocr-check"><input type="checkbox" id="ocr-join" checked><span data-i18n="join">Join lines into paragraphs</span></label>
+      </div>
+      <p class="ocr-hint problem" id="ocr-range-problem" role="status" hidden></p>
+      <p class="ocr-hint" id="ocr-own-hint" hidden></p>
+      <p class="ocr-hint" id="ocr-size" hidden></p>
+
+      <div class="ocr-pair">
+        <div>
+          <div class="ocr-head">
+            <span class="ocr-name" id="ocr-name"></span>
+            <button class="ocr-btn ghost icon" id="ocr-left" type="button" data-i18n-attr="aria-label:left; title:left" aria-label="Turn left" title="Turn left"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.6 10A8 8 0 1 1 4 14"/></svg></button>
+            <button class="ocr-btn ghost icon" id="ocr-right" type="button" data-i18n-attr="aria-label:right; title:right" aria-label="Turn right" title="Turn right"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6M19.4 10A8 8 0 1 0 20 14"/></svg></button>
+            <button class="ocr-btn ghost icon" id="ocr-remove" type="button" data-i18n-attr="aria-label:remove; title:remove" aria-label="Remove this file" title="Remove this file"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          </div>
+          <div class="ocr-pane ocr-pic" id="ocr-pic" tabindex="0" role="region" data-i18n-attr="aria-label:picAria" aria-label="Picture"></div>
+        </div>
+        <div>
+          <div class="ocr-head">
+            <span class="ocr-name" id="ocr-words"></span>
+            <button class="ocr-btn ghost" id="ocr-check-next" type="button" data-i18n="checkNext" hidden>Next</button>
+            <button class="ocr-btn ghost" id="ocr-copy-page" type="button" data-i18n="copyPage" hidden>Copy page</button>
+          </div>
+          <div class="ocr-pane ocr-text" id="ocr-text"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ocr-bar" id="ocr-bar">
+      <canvas class="ocr-peek" id="ocr-peek" aria-hidden="true" hidden></canvas>
+      <p class="ocr-status" id="ocr-status" role="status"></p>
+      <div class="ocr-actions" id="ocr-actions" hidden>
+        <button class="ocr-btn ghost" id="ocr-cancel" type="button" data-i18n="cancel" hidden>Cancel</button>
+        <button class="ocr-btn ghost" id="ocr-txt" type="button" data-i18n="saveTxt" hidden>Save .txt</button>
+        <button class="ocr-btn ghost" id="ocr-pdf" type="button" data-i18n="savePdf" hidden>Searchable PDF</button>
+        <button class="ocr-btn primary" id="ocr-copy" type="button" data-i18n="copy" hidden>Copy text</button>
+        <button class="ocr-btn primary" id="ocr-go" type="button" data-i18n="go">Read text</button>
+      </div>
+      <div class="ocr-progress" id="ocr-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-i18n-attr="aria-label:progressAria" aria-label="Progress" hidden>
+        <div class="ocr-progress-bar" id="ocr-progress-bar"></div>
+      </div>
+    </div>
+    <div id="ocr-next" hidden></div>
+  </div>
+
+<dialog class="ocr-dialog" id="ocr-help-dialog" aria-labelledby="ocr-help-title">
+  <div class="ocr-dialog-head">
+    <h2 id="ocr-help-title" data-i18n="howTo">How to use</h2>
+    <button class="ocr-dialog-close" type="button" data-close data-i18n-attr="aria-label:close" aria-label="Close">×</button>
+  </div>
+  <div class="ocr-dialog-body" data-i18n-html="help">
+    <p>Turns the writing in a photo, a screenshot or a scanned PDF into text you can edit and copy.</p>
+    <ol>
+      <li>Choose pictures or PDFs, drop them here, paste a screenshot, or take a photo on a phone. They are read in the order you see.</li>
+      <li>Choose the language of the text. If a page lies on its side, turn it upright.</li>
+      <li>Press <strong>Read text</strong>. Then correct the text next to the picture.</li>
+      <li>Copy the text, save it as a .txt file, or make a searchable PDF.</li>
+    </ol>
+    <h3>Words to check</h3>
+    <p>Words the reader was not sure about have a yellow background. Click one, or press <strong>Next</strong>, to see it on the picture. Other words can be wrong too, so read numbers and names once more.</p>
+    <h3>Lines and paragraphs</h3>
+    <p>With <strong>Join lines into paragraphs</strong>, lines of one paragraph become one line and words split with a hyphen are put together. Turn it off for poems, lists, tables or code.</p>
+    <h3>PDF files</h3>
+    <ul>
+      <li>Many PDFs already hold their text. It is then taken as it is, which is faster and has no reading mistakes. If that text is broken, clear <strong>Use the text already in the PDF</strong> and the page is read as a picture.</li>
+      <li>Write the pages as 1-3, 5 or 8- (from page 8 to the end).</li>
+      <li>A <strong>searchable PDF</strong> shows the pages as pictures with invisible text on them, so you can search and copy. It holds the text as it was read, without your corrections.</li>
+    </ul>
+    <h3>What it cannot do well</h3>
+    <ul>
+      <li>It is made for printed text. Handwriting mostly comes out wrong.</li>
+      <li>Blurred, very slanted, curved or dark photos give mistakes. Hold the phone straight above the page in good light, or clean the photo first with the <a href="/apps/document-scanner/">Document Scanner</a>.</li>
+      <li>Tables lose their columns, and formulas are not recognised.</li>
+    </ul>
+    <h3>Notes</h3>
+    <ul>
+      <li>Your files stay on your device. On the first reading the browser downloads the text reader (about 1 MB) and the language files (1 to 5 MB) from a public library server (jsDelivr). The browser usually keeps them for the next time.</li>
+      <li>A page takes a few seconds, longer on a phone.</li>
+    </ul>
+  </div>
+</dialog>
+</div>
+
+<script src="/assets/js/tool-i18n.js?v=2"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById("ocr-" + id);
+
+  const I18N = {
+    en: ToolI18n.harvest({
+      "tur+eng": "Turkish + English", tur: "Turkish", eng: "English", deu: "German", fra: "French", spa: "Spanish", ita: "Italian", por: "Portuguese", nld: "Dutch",
+      size: "The first reading downloads about {s} (text reader and language files). Your files are not sent anywhere.",
+      empty: "The text will appear here.", emptyGo: "Press “Read text” to start.",
+      noText: "No text was found on this page. If it lies on its side, turn it upright and read it again.",
+      pageErr: "This page could not be read.",
+      pageOf: "{f} · page {n}", thumbAria: "{i}: {f}", thumbDone: "{i}: {f}, read",
+      textHead: "Text", words0: "Text", words1: "1 word to check", wordsN: "{n} words to check", ownHead: "Text from the PDF itself",
+      ownAll: "All of these pages already hold their text; it is taken as it is.", ownSome: "{k} of {n} pages already hold their text; it is taken as it is. The others are read as pictures.", ownNone: "These pages hold no text of their own; they are read as pictures.", ownOff: "All pages are read as pictures.",
+      badPart: "“{p}” is not a page number. Write pages such as 1-3, 5 or 8-.", outOfRange: "“{p}” does not fit: the pages are 1 to {n}.",
+      opening: "Opening {f}…", ready1: "Ready to read.", readyN: "{n} pages are ready to read.", moreN: "{n} more to read.",
+      getting: "Downloading the text reader: {a} of {b}…", preparing: "Preparing the text reader…", reading: "Reading page {i} of {n}…", reading1: "Reading…",
+      done: "Done. Check the text before you use it.", lowPage: "This page was hard to read. A straighter, sharper picture gives better text.",
+      cancelled: "Cancelled. Pages already read are kept.",
+      someErr: "Could not be read: {list}.",
+      copied: "Text copied.", copiedPage: "The text of this page was copied.", copyFail: "Copying did not work. Select the text and copy it by hand.", saved: "Downloaded {f}.",
+      makingPdf: "Making the PDF: page {i} of {n}…", savedPdf: "Downloaded {f} ({s}).", pdfPart: "Pages without readable text are in it only as pictures.", pdfFail: "The PDF could not be made. There may be too many pages for this device.",
+      libFail: "The text reader could not be downloaded. Check the connection and try again.", pdfLibFail: "The PDF library could not be downloaded. Check the connection and try again.", readFail: "The text reader stopped. Reload the page and try again, with fewer pages if there are many.",
+      skipped: "Could not be opened: {list}.", locked: "{f} is password-protected. Remove the password first (open it with the password and use Print → Save as PDF).", wrongType: "This tool reads pictures and PDF files.",
+      askEdited: "Your corrections on the pages that are read again will be lost. Continue?", askRemove: "Remove it? Your corrections will be lost.",
+      fileName: "text", filePdf: "{b}_searchable"
+    }),
+    tr: {
+      title: "Görselden Metin", howTo: "Nasıl kullanılır", close: "Kapat", cancel: "Vazgeç",
+      chooseAria: "Görsel ya da PDF dosyaları seçin", dropTitle: "Görselleri ya da PDF'leri buraya bırakın ya da seçin",
+      dropHint: "Fotoğraf, ekran görüntüsü ve taranmış PDF'teki yazı düzenlenebilir metne dönüşür; dosya hiçbir yere yüklenmez.",
+      pasteHint: "Ekran görüntüsünü Ctrl+V ile de yapıştırabilirsiniz.", camera: "Fotoğraf çek",
+      add: "Dosya ekle", clear: "Tümünü kaldır", stripAria: "Dosyalar ve sayfalar", lang: "Yazının dili", range: "PDF sayfaları",
+      own: "PDF'de hazır metin varsa onu kullan", join: "Satırları paragraf yap",
+      left: "Sola döndür", right: "Sağa döndür", remove: "Bu dosyayı kaldır", picAria: "Görsel",
+      checkNext: "Sıradaki", copyPage: "Sayfayı kopyala", saveTxt: ".txt indir", savePdf: "Aranabilir PDF", copy: "Metni kopyala", go: "Metni oku", progressAria: "İlerleme",
+      "tur+eng": "Türkçe + İngilizce", tur: "Türkçe", eng: "İngilizce", deu: "Almanca", fra: "Fransızca", spa: "İspanyolca", ita: "İtalyanca", por: "Portekizce", nld: "Felemenkçe",
+      size: "İlk okumada yaklaşık {s} indirilir (okuyucu ve dil dosyaları). Dosyalarınız hiçbir yere gönderilmez.",
+      empty: "Metin burada görünecek.", emptyGo: "Başlamak için “Metni oku” düğmesine basın.",
+      noText: "Bu sayfada yazı bulunamadı. Sayfa yan duruyorsa döndürüp yeniden okutun.",
+      pageErr: "Bu sayfa okunamadı.",
+      pageOf: "{f} · sayfa {n}", thumbAria: "{i}: {f}", thumbDone: "{i}: {f}, okundu",
+      textHead: "Metin", words0: "Metin", words1: "1 şüpheli kelime", wordsN: "{n} şüpheli kelime", ownHead: "PDF'nin kendi metni",
+      ownAll: "Bu sayfaların hepsinde hazır metin var; olduğu gibi alınır.", ownSome: "{n} sayfadan {k} tanesinde hazır metin var; olduğu gibi alınır. Ötekiler görüntüden okunur.", ownNone: "Bu sayfalarda hazır metin yok; görüntüden okunur.", ownOff: "Bütün sayfalar görüntüden okunur.",
+      badPart: "“{p}” bir sayfa numarası değil. Sayfaları 1-3, 5 ya da 8- gibi yazın.", outOfRange: "“{p}” uymuyor: sayfalar 1 ile {n} arasında.",
+      opening: "{f} açılıyor…", ready1: "Okunmaya hazır.", readyN: "{n} sayfa okunmaya hazır.", moreN: "Okunacak {n} sayfa daha var.",
+      getting: "Okuyucu indiriliyor: {a} / {b}…", preparing: "Okuyucu hazırlanıyor…", reading: "Sayfa okunuyor: {i} / {n}…", reading1: "Okunuyor…",
+      done: "Bitti. Kullanmadan önce metni kontrol edin.", lowPage: "Bu sayfa zor okundu. Daha düz ve net bir görselle sonuç iyileşir.",
+      cancelled: "Vazgeçildi. Okunan sayfalar duruyor.",
+      someErr: "Okunamayan: {list}.",
+      copied: "Metin kopyalandı.", copiedPage: "Bu sayfanın metni kopyalandı.", copyFail: "Kopyalanamadı. Metni seçip elle kopyalayın.", saved: "{f} indirildi.",
+      makingPdf: "PDF hazırlanıyor: sayfa {i} / {n}…", savedPdf: "{f} indirildi ({s}).", pdfPart: "Yazısı okunamayan sayfalar yalnız görüntü olarak eklendi.", pdfFail: "PDF hazırlanamadı. Bu cihaz için çok fazla sayfa olabilir.",
+      libFail: "Okuyucu indirilemedi. Bağlantıyı denetleyip yeniden deneyin.", pdfLibFail: "PDF kitaplığı indirilemedi. Bağlantıyı denetleyip yeniden deneyin.", readFail: "Okuyucu durdu. Sayfayı yenileyip yeniden deneyin; çok sayfa varsa daha azıyla başlayın.",
+      skipped: "Açılamayan: {list}.", locked: "{f} parola korumalı. Önce parolayı kaldırın (dosyayı parolayla açıp Yazdır → PDF olarak kaydet ile kaydedin).", wrongType: "Bu araç görselleri ve PDF dosyalarını okur.",
+      askEdited: "Yeniden okunacak sayfalardaki düzeltmeleriniz silinecek. Devam edilsin mi?", askRemove: "Kaldırılsın mı? Yaptığınız düzeltmeler silinecek.",
+      fileName: "metin", filePdf: "{b}_aranabilir",
+      help: `
+    <p>Fotoğraftaki, ekran görüntüsündeki ya da taranmış PDF'teki yazıyı düzenleyip kopyalayabileceğiniz metne çevirir.</p>
+    <ol>
+      <li>Görsel ya da PDF seçin, buraya bırakın, ekran görüntüsü yapıştırın ya da telefonda fotoğraf çekin. Dosyalar gördüğünüz sırayla okunur.</li>
+      <li>Yazının dilini seçin. Sayfa yan duruyorsa döndürüp düzeltin.</li>
+      <li><strong>Metni oku</strong> düğmesine basın. Sonra metni görselin yanında düzeltin.</li>
+      <li>Metni kopyalayın, .txt dosyası olarak indirin ya da aranabilir PDF yapın.</li>
+    </ol>
+    <h3>Şüpheli kelimeler</h3>
+    <p>Okuyucunun emin olamadığı kelimelerin zemini sarıdır. Birine tıklayınca ya da <strong>Sıradaki</strong> düğmesine basınca kelimenin görseldeki yeri işaretlenir. Öteki kelimelerde de yanlış olabilir; sayıları ve adları bir kez daha okuyun.</p>
+    <h3>Satırlar ve paragraflar</h3>
+    <p><strong>Satırları paragraf yap</strong> açıkken aynı paragrafın satırları birleşir, satır sonunda tireyle bölünen kelimeler de bitişir. Şiir, liste, tablo ve kodda kapatın.</p>
+    <h3>PDF dosyaları</h3>
+    <ul>
+      <li>Birçok PDF'nin metni zaten içindedir. Bu metin olduğu gibi alınır; hem daha hızlıdır hem de okuma hatası olmaz. Hazır metin bozuksa <strong>PDF'de hazır metin varsa onu kullan</strong> seçeneğini kapatın, sayfa görüntüden okunur.</li>
+      <li>Sayfaları 1-3, 5 ya da 8- (8. sayfadan sona kadar) gibi yazın.</li>
+      <li><strong>Aranabilir PDF</strong>, sayfaları görüntü olarak gösterir; üzerlerindeki görünmez metin sayesinde arama ve kopyalama yapılır. İçinde okunan metin vardır, düzeltmeleriniz yoktur.</li>
+    </ul>
+    <h3>Zorlandığı durumlar</h3>
+    <ul>
+      <li>Basılı yazı için yapılmıştır. El yazısı çoğunlukla yanlış çıkar.</li>
+      <li>Bulanık, çok eğik, kıvrık ya da karanlık fotoğraflarda hata yapar. Telefonu iyi ışıkta sayfanın tam üstünde tutun ya da fotoğrafı önce <a href="/apps/tr/belge-tarayici/">Belge Tarayıcı</a> ile temizleyin.</li>
+      <li>Tabloların sütunları korunmaz, formüller tanınmaz.</li>
+    </ul>
+    <h3>Notlar</h3>
+    <ul>
+      <li>Dosyalarınız cihazınızda kalır. İlk okumada tarayıcı, okuyucuyu (yaklaşık 1 MB) ve dil dosyalarını (1–5 MB) herkese açık bir kitaplık sunucusundan (jsDelivr) indirir. Tarayıcı bunları çoğunlukla sonraki sefer için saklar.</li>
+      <li>Bir sayfa birkaç saniye sürer; telefonda daha uzun sürebilir.</li>
+    </ul>
+  `
+    }
+  };
+  let i18n = null;
+  const T = (k, v) => i18n ? i18n.t(k, v) : I18N.en[k];
+
+  /* ---------- small helpers ---------- */
+  const scriptLoads = {};
+  function loadScript(src, integrity) {
+    if (!scriptLoads[src]) {
+      scriptLoads[src] = new Promise((ok, fail) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.integrity = integrity;
+        s.crossOrigin = "anonymous";
+        s.onload = () => ok();
+        s.onerror = () => { delete scriptLoads[src]; s.remove(); fail(new Error("load failed: " + src)); };
+        document.head.appendChild(s);
+      });
+    }
+    return scriptLoads[src];
+  }
+  const keyed = key => e => { console.warn(e); throw Object.assign(new Error(key), { key }); };
+  function sizeText(bytes) {
+    const mb = bytes >= 1048576, n = bytes / (mb ? 1048576 : 1024);
+    return new Intl.NumberFormat(i18n ? i18n.lang : "en", { maximumFractionDigits: mb ? 1 : 0 }).format(n) + (mb ? " MB" : " KB");
+  }
+  function download(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  const breathe = () => new Promise(r => setTimeout(r));
+  const isPdf = f => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+  const isImage = f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|tiff?)$/i.test(f.name);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  function newCanvas(w, h) {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w));
+    c.height = Math.max(1, Math.round(h));
+    return c;
+  }
+  const drop = c => { if (c) c.width = c.height = 0; };      /* gives a canvas's memory back at once */
+
+  /* ---------- state ----------
+     items: one per picture and one per PDF page, in reading order.
+       { id, file, src, n, rot, w, h (upright, without rot), thumb, own, state: "new"|"done"|"none"|"error",
+         stale, edited, edit (element), angle, low, layer (PDF with the invisible text), usedOwn }
+     src (PDF only): { file, pages (PdfPages), count, picked[n], text } */
+  let items = [], current = null, ids = 0;
+  let busy = false, stopWork = null, lastStatus = null, making = false;
+  const app = $("app"), strip = $("strip"), nextBox = $("next"), input = $("input");
+
+  const shown = () => items.filter(i => !i.src || i.src.picked[i.n]);
+  const useOwn = i => !!i.own && $("own").checked;
+  const waits = i => i.state === "new" || i.state === "error" || i.stale;
+  const nameOf = i => i.src ? T("pageOf", { f: i.file.name, n: i.n }) : i.file.name;
+  const baseName = () => (shown()[0] ? shown()[0].file.name.replace(/\.[^.]+$/, "") : T("fileName")).replace(/[\\/:*?"<>|]/g, "_").slice(0, 100) || T("fileName");
+
+  /* ---------- the picture of an item ---------- */
+  async function decodeImage(file) {
+    if (window.createImageBitmap && !/svg/i.test(file.type)) {
+      try {
+        const b = await createImageBitmap(file, { imageOrientation: "from-image" });
+        return { source: b, w: b.width, h: b.height, done: () => b.close() };
+      } catch (e) { /* an image element reads some files that this call does not (HEIC in Safari) */ }
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      if (!img.naturalWidth || !img.naturalHeight) throw new Error("empty image");
+      return { source: img, w: img.naturalWidth, h: img.naturalHeight, done: () => URL.revokeObjectURL(url) };
+    } catch (e) { URL.revokeObjectURL(url); throw e; }
+  }
+  /* The upright picture (stored photo orientation and the user's turns applied). scale is in picture
+     pixels; for a PDF page in points. lean: a small angle in radians, turned out around the middle. */
+  async function upright(item, scale, lean) {
+    const turned = item.rot % 180 !== 0, w = (turned ? item.h : item.w) * scale, h = (turned ? item.w : item.h) * scale;
+    const canvas = newCanvas(w, h), ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingQuality = "high";
+    if (item.src) {
+      const page = await item.src.pages.doc.getPage(item.n);
+      const viewport = page.getViewport({ scale, rotation: (page.rotate + item.rot) % 360 });
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      page.cleanup();
+      if (!lean) return canvas;
+      const straight = newCanvas(w, h), sctx = straight.getContext("2d");
+      sctx.fillStyle = "#fff";
+      sctx.fillRect(0, 0, straight.width, straight.height);
+      sctx.translate(straight.width / 2, straight.height / 2);
+      sctx.rotate(lean);
+      sctx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+      drop(canvas);
+      return straight;
+    }
+    const pic = await decodeImage(item.file);
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((lean || 0) + item.rot * Math.PI / 180);
+    ctx.drawImage(pic.source, -item.w * scale / 2, -item.h * scale / 2, item.w * scale, item.h * scale);
+    pic.done();
+    return canvas;
+  }
+  const MAX_PIXELS = 10000000;
+  /* Small pictures are enlarged twice, because letters under about 20 pixels are read badly; PDF pages are
+     drawn at 300 dpi; very large pictures are made smaller. */
+  function readScale(item) {
+    const area = item.w * item.h, most = Math.sqrt(MAX_PIXELS / area);
+    return Math.min(most, item.src ? 300 / 72 : area <= 2500000 ? 2 : 1);
+  }
+
+  /* ---------- cleaning the picture for the reader ----------
+     Grey, and in an unevenly lit photo the paper is made evenly bright: the brightest values of small
+     squares, spread over the strokes of the letters and back, give the paper's own brightness, and each
+     pixel is divided by it. A flat picture (screenshot, scan, dark theme) is left as it is. */
+  function greyOf(canvas) {
+    const { width: w, height: h } = canvas, d = canvas.getContext("2d").getImageData(0, 0, w, h).data, g = new Uint8ClampedArray(w * h);
+    for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+    return g;
+  }
+  /* light letters on a dark ground: in squares with writing the middle value is near the darkest one */
+  function isDark(g, w, h) {
+    const size = 32;
+    let dark = 0, all = 0;
+    for (let y = 0; y + size <= h; y += size * 2) for (let x = 0; x + size <= w; x += size) {
+      const v = [];
+      for (let j = 2; j < size; j += 4) for (let i = 2; i < size; i += 4) v.push(g[(y + j) * w + x + i]);
+      v.sort((a, b) => a - b);
+      if (v[63] - v[0] < 50) continue;
+      all++;
+      if (v[32] - v[0] < v[63] - v[32]) dark++;
+    }
+    return dark > all / 2;
+  }
+  /* each pixel becomes the mean of itself and its neighbours: takes the grain out of a photo */
+  function soften(g, w, h) {
+    const out = g.slice();
+    for (let y = 1; y < h - 1; y++) for (let x = 1, i = y * w + 1; x < w - 1; x++, i++) {
+      out[i] = (g[i - w - 1] + g[i - w] + g[i - w + 1] + g[i - 1] + g[i] + g[i + 1] + g[i + w - 1] + g[i + w] + g[i + w + 1]) / 9;
+    }
+    return out;
+  }
+  function evenLight(g, w, h) {
+    if (isDark(g, w, h)) return g;
+    const flat = g;
+    if (w * h > 2000000) g = soften(g, w, h);
+    const s = Math.max(2, Math.round(Math.max(w, h) / 600)), cw = Math.ceil(w / s), ch = Math.ceil(h / s);
+    let b = new Uint8ClampedArray(cw * ch);
+    for (let y = 0; y < h; y++) {
+      const row = (y / s | 0) * cw;
+      for (let x = 0; x < w; x++) { const q = row + (x / s | 0), v = g[y * w + x]; if (v > b[q]) b[q] = v; }
+    }
+    const pass = (a, f, across) => {
+      const o = new Uint8ClampedArray(a.length), step = across ? 1 : cw;
+      for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+        const i = y * cw + x, first = across ? !x : !y, last = across ? x === cw - 1 : y === ch - 1;
+        o[i] = f(first ? a[i] : a[i - step], a[i], last ? a[i] : a[i + step]);
+      }
+      return o;
+    };
+    const both = (f, times) => { while (times--) b = pass(pass(b, f, true), f, false); };
+    both((p, q, r) => Math.max(p, q, r), 2);
+    both((p, q, r) => Math.min(p, q, r), 2);
+    both((p, q, r) => (p + q + r) / 3, 2);
+    const order = b.slice().sort(), low = order[order.length * .05 | 0], high = order[order.length * .95 | 0];
+    if (high - low < 40) return flat;
+    const out = new Uint8ClampedArray(g.length);
+    for (let y = 0; y < h; y++) {
+      const fy = clamp((y + .5) / s - .5, 0, ch - 1), y0 = (fy | 0) * cw, y1 = Math.min(ch - 1, (fy | 0) + 1) * cw, ty = fy % 1;
+      for (let x = 0; x < w; x++) {
+        const fx = clamp((x + .5) / s - .5, 0, cw - 1), x0 = fx | 0, x1 = Math.min(cw - 1, x0 + 1), tx = fx - x0;
+        const paper = (b[y0 + x0] * (1 - tx) + b[y0 + x1] * tx) * (1 - ty) + (b[y1 + x0] * (1 - tx) + b[y1 + x1] * tx) * ty;
+        /* paper to white, letters to black: the grain of dark corners must not look like writing */
+        out[y * w + x] = (g[y * w + x] / Math.max(40, paper) - .3) * 490;
+      }
+    }
+    return out;
+  }
+  /* The angle (radians) that makes the lines of text level: the dark points are added up row by row at many
+     angles, and at the right one full and empty rows alternate most sharply. Looks 12 degrees each way. */
+  function findLean(g, w, h) {
+    const s = Math.max(1, Math.max(w, h) / 1000), cw = w / s | 0, ch = h / s | 0, xs = [], ys = [];
+    for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+      if (g[(y * s | 0) * w + (x * s | 0)] < 150) { xs.push(x - cw / 2); ys.push(y - ch / 2); }
+    }
+    /* next to no writing, or a picture with a dark ground */
+    if (xs.length < 200 || xs.length > cw * ch * .4) return 0;
+    const size = Math.ceil(Math.hypot(cw, ch)) + 4, every = Math.ceil(xs.length / 60000);
+    const score = a => {
+      const rows = new Float64Array(size), sin = Math.sin(a), cos = Math.cos(a);
+      for (let i = 0; i < xs.length; i += every) rows[xs[i] * sin + ys[i] * cos + size / 2 | 0]++;
+      let sum = 0;
+      for (let i = 1; i < size; i++) sum += (rows[i] - rows[i - 1]) ** 2;
+      return sum;
+    };
+    const DEG = Math.PI / 180, level = score(0);
+    let best = 0, top = level;
+    const look = (from, to, step) => { for (let a = from; a <= to + 1e-9; a += step) { const v = score(a * DEG); if (v > top) { top = v; best = a; } } };
+    look(-12, 12, .5);
+    look(best - .4, best + .4, .1);
+    return top > level * 1.15 && Math.abs(best) >= .25 ? best * DEG : 0;
+  }
+  function straighten(g, w, h, a) {
+    const out = new Uint8ClampedArray(g.length).fill(255), sin = Math.sin(a), cos = Math.cos(a);
+    for (let Y = 0, i = 0; Y < h; Y++) for (let X = 0; X < w; X++, i++) {
+      const u = X - w / 2, v = Y - h / 2, x = u * cos + v * sin + w / 2, y = v * cos - u * sin + h / 2;
+      if (x < 0 || y < 0 || x >= w - 1 || y >= h - 1) continue;
+      const q = (y | 0) * w + (x | 0), p = x % 1, t = y % 1;
+      out[i] = (g[q] * (1 - p) + g[q + 1] * p) * (1 - t) + (g[q + w] * (1 - p) + g[q + w + 1] * p) * t;
+    }
+    return out;
+  }
+  /* a plain grey picture file (PGM): no time is lost with compression */
+  function greyFile(g, w, h) {
+    return new Blob([new TextEncoder().encode("P5\n" + w + " " + h + "\n255\n"), g]);
+  }
+
+  /* ---------- the reader: tesseract.js, downloaded at the first reading ---------- */
+  const CDN = "https://cdn.jsdelivr.net/npm/";
+  const LIB = CDN + "tesseract.js@7.0.0/dist/";
+  /* what the server sends, measured on 2027-01-01 (bytes) */
+  const CORE_SIZE = 1160000;
+  const LANG_SIZE = { tur: 2141291, eng: 2952873, deu: 1333102, fra: 707406, spa: 2100190, ita: 1660998, por: 1392239, nld: 3005696 };
+  const LANGS = ["tur+eng", "tur", "eng", "deu", "fra", "spa", "ita", "por", "nld"];
+  const blobs = {};          /* url -> blob: URL of a file already here */
+  const langUrl = l => CDN + "@tesseract.js-data/" + l + "@1.0.0/4.0.0_best_int/" + l + ".traineddata.gz";
+  let coreUrl = null;
+  function coreFile() {
+    if (!coreUrl) {
+      const head = [0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10];
+      const can = tail => { try { return WebAssembly.validate(new Uint8Array(head.concat(tail))); } catch (e) { return false; } };
+      const kind = can([15, 1, 13, 0, 65, 1, 253, 15, 65, 2, 253, 15, 253, 128, 2, 11]) ? "-relaxedsimd" : can([10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]) ? "-simd" : "";
+      coreUrl = CDN + "tesseract.js-core@7.0.0/tesseract-core" + kind + "-lstm.wasm.js";
+    }
+    return coreUrl;
+  }
+  const missing = langs => langs.split("+").filter(l => !blobs[langUrl(l)]).reduce((s, l) => s + LANG_SIZE[l], blobs[coreFile()] ? 0 : CORE_SIZE);
+
+  /* fetches one file; onPart(0..1) as it comes in */
+  async function fetchFile(url, type, fullSize, signal, onPart) {
+    const answer = await fetch(url, { signal });
+    if (!answer.ok) throw new Error("HTTP " + answer.status + " " + url);
+    const parts = [];
+    let got = 0;
+    if (answer.body && answer.body.getReader) {
+      const reader = answer.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value);
+        got += value.length;
+        onPart(Math.min(1, got / fullSize));
+      }
+    } else parts.push(await answer.arrayBuffer());
+    onPart(1);
+    blobs[url] = URL.createObjectURL(new Blob(parts, { type }));
+  }
+  let reader = null, readerLangs = "", onRead = null;
+  function closeReader() {
+    if (reader) reader.terminate();
+    reader = null;
+    readerLangs = "";
+  }
+  async function getReader(langs, signal) {
+    if (reader && readerLangs === langs) return reader;
+    closeReader();
+    const all = missing(langs);
+    if (all) {
+      const list = langs.split("+").map(l => [langUrl(l), "application/gzip", LANG_SIZE[l], LANG_SIZE[l]]);
+      list.push([coreFile(), "text/javascript", 3900000, CORE_SIZE]);      /* unpacked size, size on the way */
+      const part = {};
+      let over = false;      /* after a failure the files still on their way must not write into the status */
+      const tell = () => {
+        if (over) return;
+        const got = Object.values(part).reduce((a, b) => a + b, 0);
+        setStatus("getting", "", { a: sizeText(got), b: sizeText(all) });
+        setProgress(got / all * 100);
+      };
+      tell();
+      await Promise.all([loadScript(LIB + "tesseract.min.js", "sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM")]
+        .concat(list.filter(f => !blobs[f[0]]).map(f => fetchFile(f[0], f[1], f[2], signal, p => { part[f[0]] = p * f[3]; tell(); }))))
+        .finally(() => { over = true; }).catch(keyed("libFail"));
+    }
+    setStatus("preparing", "");
+    setProgress(0);
+    /* The worker asks for its files by address; it gets the copies fetched above. */
+    const LOCAL = "https://ocr.invalid/", files = { [coreFile()]: blobs[coreFile()] };
+    langs.split("+").forEach(l => { files[LOCAL + l + ".traineddata.gz"] = blobs[langUrl(l)]; });
+    const code = "const F=" + JSON.stringify(files) + ",f=self.fetch.bind(self),i=self.importScripts.bind(self);" +
+      "self.fetch=(u,o)=>f(F[u]||u,o);self.importScripts=(...u)=>i(...u.map(x=>F[x]||x));i(" + JSON.stringify(LIB + "worker.min.js") + ");";
+    const workerUrl = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+    let made, failed, settled = false;
+    const broken = new Promise((ok, fail) => { failed = fail; });
+    broken.catch(() => {});
+    const making = Tesseract.createWorker(langs, 1, {
+      workerPath: workerUrl, workerBlobURL: false, corePath: coreFile(), langPath: LOCAL.slice(0, -1), cacheMethod: "none",
+      logger: m => { if (onRead && m.status === "recognizing text") onRead(m.progress); },
+      errorHandler: e => { console.warn(e); failed(new Error(String(e))); }
+    });
+    /* cancelled while it starts: close it as soon as it is there */
+    making.then(w => { if (settled) w.terminate(); }, () => {});
+    signal.addEventListener("abort", () => { if (!made) settled = true; });
+    try { made = await Promise.race([making, broken]); }
+    catch (e) { keyed("libFail")(e); }
+    finally { setTimeout(() => URL.revokeObjectURL(workerUrl), 30000); }
+    if (settled) throw new Error("cancelled");
+    reader = made;
+    readerLangs = langs;
+    /* find the blocks of the page itself (columns), not one block of text */
+    await reader.setParameters({ tessedit_pageseg_mode: "3" });
+    return reader;
+  }
+
+  /* ---------- lines -> paragraphs ----------
+     lines: { words: [{ t, conf, box }], x0, y0, x1, y1, h, block }. Gives each line `end`: what follows it:
+     "soft" (the paragraph goes on), "line" (a new line) or "gap" (an empty line). */
+  function shapeLines(lines) {
+    const blocks = new Map();
+    lines.forEach(l => { const b = blocks.get(l.block); if (b) b.push(l); else blocks.set(l.block, [l]); });
+    const middle = list => list.slice().sort((a, b) => a - b)[list.length >> 1];
+    blocks.forEach(b => {
+      const steps = b.slice(1).map((l, i) => l.y1 - b[i].y1).filter(s => s > 0);
+      /* the usual step between lines; in short texts many steps are paragraph gaps */
+      b.step = steps.length ? steps.sort((p, q) => p - q)[steps.length * .35 | 0] : 0;
+      b.left = Math.min(...b.map(l => l.x0));
+      b.right = Math.max(...b.map(l => l.x1));
+      b.h = middle(b.map(l => l.h));
+    });
+    lines.forEach((l, i) => {
+      const next = lines[i + 1];
+      if (!next) { l.end = ""; return; }
+      const text = l.words.map(w => w.t).join(" "), then = next.words.map(w => w.t).join(" ");
+      const open = !/[.!?…:;]["'”’)]?$/.test(text), small = /^\p{Ll}/u.test(then), b = blocks.get(l.block);
+      if (next.block !== l.block) { l.end = open && small ? "soft" : "gap"; return; }
+      const step = next.y1 - l.y1, firstWidth = next.firstWidth;
+      if (b.step && step > b.step * 1.3 && step - b.step > b.h * .25) { l.end = "gap"; return; }
+      if (/^([•●▪◦‣*–—-]|\d{1,3}[.)]|[a-zA-ZçğıöşüÇĞİÖŞÜ]\))\s/.test(then)) { l.end = "line"; return; }
+      /* the next word would have fitted here, so the line was ended on purpose */
+      const room = b.right - l.x1 > firstWidth + b.h * 1.2, inset = next.x0 - b.left > b.h * 1.2 && l.x0 - b.left < b.h * .8;
+      l.end = (room && !(open && small)) || inset || Math.max(l.h, next.h) > Math.min(l.h, next.h) * 1.6 ? "line" : "soft";
+    });
+    return lines;
+  }
+  const SURE = 75;            /* words read with less confidence (0-100) are marked */
+  function buildEditor(item, lines) {
+    const edit = document.createElement("div");
+    edit.className = "ocr-edit";
+    edit.setAttribute("contenteditable", "plaintext-only");
+    if (edit.contentEditable !== "plaintext-only") edit.setAttribute("contenteditable", "true");
+    edit.setAttribute("role", "textbox");
+    edit.setAttribute("aria-multiline", "true");
+    edit.setAttribute("aria-label", nameOf(item));
+    edit.spellcheck = false;
+    let run = "";
+    const flush = () => { if (run) edit.append(run); run = ""; };
+    shapeLines(lines).forEach(l => {
+      let last = l.words.length - 1, soft = l.end === "soft" ? ["\n", " "] : null;
+      l.words.forEach((w, i) => {
+        let t = w.t;
+        if (i === last && soft && /\p{L}[-‐­]$/u.test(t)) { soft = [t.slice(-1) + "\n", ""]; t = t.slice(0, -1); }
+        if (w.conf !== undefined && w.conf < SURE && /[\p{L}\p{N}]/u.test(t)) {
+          flush();
+          const m = document.createElement("mark");
+          m.className = "d";
+          m.textContent = t;
+          m.dataset.box = w.box.join(",");
+          edit.append(m);
+        } else run += t;
+        if (i < last) run += " ";
+      });
+      if (soft) {
+        flush();
+        const s = document.createElement("span");
+        s.className = "s";
+        s.dataset.a = soft[0];
+        s.dataset.b = soft[1];
+        edit.append(s);
+      } else if (l.end) run += l.end === "gap" ? "\n\n" : "\n";
+    });
+    flush();
+    joinLines(edit);
+    return edit;
+  }
+  /* only the line ends inside paragraphs change, so corrections stay */
+  function joinLines(edit) {
+    const on = $("join").checked;
+    edit.querySelectorAll("span.s").forEach(s => { s.textContent = on ? s.dataset.b : s.dataset.a; });
+  }
+  /* the text of an editor; a browser may have added <br> or <div> while typing */
+  function textOf(edit) {
+    let out = "";
+    const walk = node => node.childNodes.forEach(c => {
+      if (c.nodeType === 3) out += c.data;
+      else if (c.nodeName === "BR") out += "\n";
+      else { if (/^(DIV|P)$/.test(c.nodeName) && out && !out.endsWith("\n")) out += "\n"; walk(c); }
+    });
+    walk(edit);
+    return out.replace(/\u00a0/g, " ").replace(/[ \t]+$/gm, "").trim();
+  }
+  const allText = () => shown().filter(i => i.edit).map(i => textOf(i.edit)).filter(Boolean).join("\n\n");
+
+  /* ---------- the text a PDF page already holds ---------- */
+  async function ownText(item) {
+    if (item.own !== undefined) return item.own;
+    const page = await item.src.pages.doc.getPage(item.n), view = page.getViewport({ scale: 1 }), content = await page.getTextContent();
+    const lines = [];
+    let line = null, block = 0;
+    const close = () => {
+      if (!line) return;
+      const text = line.text.replace(/\s+/g, " ").trim(), before = lines[lines.length - 1];
+      if (text) {
+        if (before && (line.y1 < before.y1 - before.h * 2 || line.x0 > before.x1 || line.x1 < before.x0)) block++;
+        line.block = block;
+        const width = (line.x1 - line.x0) / text.length;
+        line.words = text.split(" ").map(t => ({ t }));
+        line.firstWidth = line.words[0].t.length * width;
+        lines.push(line);
+      }
+      line = null;
+    };
+    content.items.forEach(it => {
+      if (it.str === undefined) return;
+      if (it.str) {
+        const [a, b, c, d, e, f] = it.transform, m = view.transform;
+        const x = m[0] * e + m[2] * f + m[4], y = m[1] * e + m[3] * f + m[5], h = Math.hypot(c, d) || Math.hypot(a, b) || 1;
+        /* small steps up or down are superscripts */
+        if (line && Math.abs(y - line.y1) > Math.max(h, line.h) * .6) close();
+        if (!line) line = { text: "", x0: x, y0: y - h, x1: x, y1: y, h };
+        line.text += it.str;
+        line.x0 = Math.min(line.x0, x);
+        line.x1 = Math.max(line.x1, x + (it.width || 0));
+        line.h = Math.max(line.h, h);
+      }
+      if (it.hasEOL) close();
+    });
+    close();
+    page.cleanup();
+    const text = lines.map(l => l.text).join(""), letters = (text.match(/[\p{L}\p{N}]/gu) || []).length, odd = (text.match(/[\ufffd\ue000-\uf8ff\u0000-\u0008]/g) || []).length;
+    /* a few letters are a stamp or a page number on a scan */
+    item.own = letters >= 50 && odd < letters * .1 ? lines : null;
+    return item.own;
+  }
+  let sniffing = 0;
+  async function sniffText() {
+    const mine = ++sniffing;
+    for (const item of items.slice()) {
+      if (!item.src || item.own !== undefined) continue;
+      try { await ownText(item); } catch (e) { item.own = null; }
+      if (mine !== sniffing) return;
+    }
+    renderHints();
+  }
+
+  /* ---------- reading ---------- */
+  async function readItem(item, langs, signal) {
+    if (item.src && $("own").checked) {
+      const own = await ownText(item).catch(() => null);
+      if (own) {
+        item.edit = buildEditor(item, own.map(l => Object.assign({}, l)));
+        item.usedOwn = true; item.layer = null; item.angle = 0; item.low = false; item.state = "done";
+        return;
+      }
+    }
+    const worker = await getReader(langs, signal), scale = readScale(item), canvas = await upright(item, scale);
+    const w = canvas.width, h = canvas.height;
+    let grey = evenLight(greyOf(canvas), w, h);
+    drop(canvas);
+    const lean = findLean(grey, w, h);
+    if (lean) grey = straighten(grey, w, h, lean);
+    const { data } = await worker.recognize(greyFile(grey, w, h), { pdfTextOnly: true, pdfTitle: " " }, { text: false, blocks: true, pdf: true });
+    const lines = [];
+    (data.blocks || []).forEach((b, k) => b.paragraphs.forEach(p => p.lines.forEach(l => {
+      const words = l.words.filter(x => x.text.trim()).map(x => ({ t: x.text, conf: x.confidence, box: [x.bbox.x0 / w, x.bbox.y0 / h, x.bbox.x1 / w, x.bbox.y1 / h] }));
+      if (!words.length) return;
+      lines.push({ words, firstWidth: l.words[0].bbox.x1 - l.words[0].bbox.x0, x0: l.bbox.x0, y0: l.bbox.y0, x1: l.bbox.x1, y1: l.baseline ? (l.baseline.y0 + l.baseline.y1) / 2 : l.bbox.y1, h: l.rowAttributes && l.rowAttributes.rowHeight || l.bbox.y1 - l.bbox.y0, block: k });
+    })));
+    item.usedOwn = false;
+    item.angle = lean;
+    item.edit = lines.length ? buildEditor(item, lines) : null;
+    item.layer = lines.length ? new Uint8Array(data.pdf) : null;
+    item.low = lines.length > 0 && data.confidence < 65;
+    item.state = lines.length ? "done" : "none";
+  }
+
+  async function readAll() {
+    if (busy) return;
+    const list = shown().filter(waits), langs = $("lang").value;
+    if (!list.length) return;
+    if (list.some(i => i.edited) && !window.confirm(T("askEdited"))) return;
+    const abort = new AbortController(), failed = [];
+    let stopped = false, end = null, cancelNow;
+    const cancel = new Promise((ok, fail) => { cancelNow = fail; });
+    cancel.catch(() => {});
+    stopWork = () => { stopped = true; abort.abort(); cancelNow(new Error("cancelled")); };
+    setBusy(true);
+    showNext(null);
+    if (!list.includes(current)) select(list[0]);
+    try {
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i], tell = part => {
+          setStatus(list.length > 1 ? "reading" : "reading1", "", { i: i + 1, n: list.length });
+          setProgress((i + part) / list.length * 100);
+        };
+        tell(0);
+        onRead = tell;
+        item.busy = true;
+        renderStrip();
+        try {
+          await Promise.race([readItem(item, langs, abort.signal), cancel]);
+          item.stale = item.edited = false;
+          item.langs = langs;
+        } catch (e) {
+          if (stopped || e.key) throw e;
+          console.warn(e);
+          failed.push(item);
+          if (!item.edit) item.state = "error";
+          closeReader();      /* the reader may be out of memory: the next page gets a fresh one */
+        } finally { item.busy = false; }
+        if (item === current) showItem();
+        await breathe();
+      }
+      end = failed.length ? ["someErr", "error", { list: failed.map(nameOf).join(", ") }] : ["done", "success"];
+    } catch (e) {
+      closeReader();
+      end = stopped ? ["cancelled", ""] : [e.key || "readFail", "error"];
+    }
+    onRead = stopWork = null;
+    setProgress(null);
+    setBusy(false);
+    setStatus(...end);
+    renderAll();
+    if (end[1] === "success") bringText();
+  }
+  /* on a low screen the bar covers the end of the text, on a phone the text is under the picture: bring it up */
+  function bringText() {
+    const pair = document.querySelector(".ocr-pair"), narrow = innerWidth <= 760;
+    if (!narrow && $("text").getBoundingClientRect().bottom < $("bar").getBoundingClientRect().top + 4) return;
+    (narrow ? $("text").parentElement : pair).scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+
+  /* ---------- status and buttons ---------- */
+  function setStatus(key, type, vars, notes) { lastStatus = key ? [key, type, vars, notes || []] : null; renderStatus(); }
+  function renderStatus() {
+    let text = "", type = "";
+    if (lastStatus) {
+      text = [T(lastStatus[0], lastStatus[2])].concat(lastStatus[3].map(n => T(n[0], n[1]))).join(" ");
+      type = lastStatus[1];
+    } else if (items.length) {
+      const list = shown(), left = list.filter(waits).length;
+      if (left) text = left < list.length ? T("moreN", { n: left }) : left > 1 ? T("readyN", { n: left }) : T("ready1");
+    }
+    if ($("status").textContent !== text) $("status").textContent = text;
+    $("status").className = "ocr-status " + type;
+  }
+  function setProgress(pct) {
+    $("progress").hidden = pct === null;
+    $("progress").setAttribute("aria-valuenow", Math.round(pct || 0));
+    $("progress-bar").style.width = (pct || 0) + "%";
+  }
+  function setBusy(on) {
+    const hadFocus = $("actions").contains(document.activeElement);
+    busy = on;
+    $("set").inert = $("add").disabled = $("clear").disabled = on;
+    renderActions();
+    renderHead();
+    if (hadFocus) { const b = on ? $("cancel") : $("copy").hidden ? $("go") : $("copy"); b.focus(); }
+  }
+  function renderActions() {
+    const list = shown(), left = list.filter(waits).length, text = list.some(i => i.edit);
+    $("cancel").hidden = !busy || making;
+    $("go").hidden = busy || !left;
+    $("copy").hidden = $("txt").hidden = busy || !text;
+    $("copy").classList.toggle("primary", !left);
+    $("copy").classList.toggle("ghost", !!left);
+    $("pdf").hidden = busy || !list.some(i => i.layer && !i.stale);
+  }
+  function renderHints() {
+    const pdf = shown().filter(i => i.src), known = pdf.filter(i => i.own !== undefined), k = known.filter(i => i.own).length;
+    $("own-box").hidden = !known.some(i => i.own);
+    $("own-hint").hidden = !pdf.length || known.length < pdf.length;
+    if (!$("own-hint").hidden) $("own-hint").textContent = T(!k ? "ownNone" : !$("own").checked ? "ownOff" : k === pdf.length ? "ownAll" : "ownSome", { k, n: pdf.length });
+    /* the download is announced only when a page really needs the reader */
+    const size = missing($("lang").value), needs = shown().some(i => waits(i) && !useOwn(i) && !(i.src && i.own === undefined));
+    $("size").hidden = !size || !needs;
+    $("size").textContent = T("size", { s: sizeText(size) });
+  }
+
+  /* ---------- the row of files and pages ---------- */
+  function renderStrip() {
+    const list = shown(), have = new Map([...strip.children].map(el => [el.dataset.id, el]));
+    list.forEach((item, i) => {
+      let el = have.get(String(item.id));
+      have.delete(String(item.id));
+      if (!el) {
+        el = document.createElement("button");
+        el.type = "button";
+        el.dataset.id = item.id;
+        el.innerHTML = '<b></b><i><svg width="12" height="12" viewBox="0 0 24 24" style="stroke-width:3.5" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i>';
+        if (item.thumb) el.prepend(item.thumb);
+        else if (item.src) {
+          const box = document.createElement("span");
+          el.prepend(box);
+          item.src.pages.show(box, item.n, { width: 60 });
+          item.box = box;
+        }
+      }
+      if (strip.children[i] !== el) strip.insertBefore(el, strip.children[i] || null);
+      el.className = "ocr-thumb" + (item === current ? " on" : "") + (item.busy ? " busy" : "") + (!waits(item) ? " done" : "");
+      el.querySelector("b").textContent = i + 1;
+      el.setAttribute("aria-label", T(waits(item) ? "thumbAria" : "thumbDone", { i: i + 1, f: nameOf(item) }));
+      el.title = nameOf(item);
+      if (item === current) el.setAttribute("aria-current", "true"); else el.removeAttribute("aria-current");
+    });
+    have.forEach((el, id) => {
+      const item = items.find(i => String(i.id) === id);
+      if (item && item.box) { item.src.pages.forget(item.box); item.box = null; }
+      el.remove();
+    });
+    strip.hidden = list.length < 2;
+    $("files").style.justifyContent = strip.hidden ? "space-between" : "";
+  }
+  strip.addEventListener("click", e => {
+    const el = e.target.closest(".ocr-thumb"), item = el && items.find(i => String(i.id) === el.dataset.id);
+    if (item) { if (!busy) lastStatus = null; select(item); renderStatus(); }
+  });
+
+  /* ---------- the item shown ---------- */
+  let drawing = 0, pin = null, sheet = null;
+  function select(item) {
+    current = item;
+    renderStrip();
+    const el = strip.querySelector(".on");
+    if (el) strip.scrollLeft = clamp(strip.scrollLeft, el.offsetLeft - strip.offsetLeft + el.offsetWidth - strip.clientWidth + 8, el.offsetLeft - strip.offsetLeft - 8);
+    renderRange();
+    drawPicture();
+    showItem();
+  }
+  async function drawPicture() {
+    const item = current, mine = ++drawing, pic = $("pic");
+    unpin();
+    pin = null;
+    if (!item) return;
+    const turned = item.rot % 180 !== 0, w = turned ? item.h : item.w, h = turned ? item.w : item.h;
+    const want = Math.max(600, pic.clientWidth * Math.min(2, window.devicePixelRatio || 1) * 1.25), scale = Math.min(item.src ? 9 : 1, want / w, Math.sqrt(8000000 / (w * h)));
+    let canvas = null;
+    try { canvas = await upright(item, scale); } catch (e) { console.warn(e); }
+    if (mine !== drawing) { drop(canvas); return; }
+    if (sheet) drop(sheet.querySelector("canvas"));
+    sheet = document.createElement(canvas ? "div" : "p");
+    if (canvas) { sheet.className = "ocr-sheet"; sheet.style.maxWidth = Math.round(w * (item.src ? 3 : 2)) + "px"; sheet.append(canvas); }
+    else sheet.textContent = T("pageErr");
+    pic.replaceChildren(sheet);
+    pic.scrollTop = 0;
+  }
+  function renderHead() {
+    const item = current;
+    if (!item) return;
+    $("name").textContent = $("name").title = nameOf(item);
+    $("left").disabled = $("right").disabled = $("remove").disabled = busy;
+    const k = item.edit ? item.edit.querySelectorAll("mark.d").length : 0;
+    $("words").textContent = item.usedOwn && item.edit ? T("ownHead") : T(k === 0 ? "words0" : k === 1 ? "words1" : "wordsN", { n: k });
+    $("check-next").hidden = !k;
+    $("copy-page").hidden = !item.edit || shown().length < 2;
+  }
+  function showItem() {
+    const box = $("text"), item = current;
+    renderHead();
+    if (item.edit) { if (box.firstChild !== item.edit || box.childNodes.length > 1) box.replaceChildren(...lowNote(item), item.edit); return; }
+    const note = document.createElement("div");
+    note.className = "ocr-empty";
+    (item.state === "none" ? ["noText"] : item.state === "error" ? ["pageErr"] : busy ? ["empty"] : ["empty", "emptyGo"]).forEach(k => {
+      const p = document.createElement("p");
+      p.textContent = T(k);
+      note.append(p);
+    });
+    box.replaceChildren(note);
+  }
+  function lowNote(item) {
+    if (!item.low) return [];
+    const p = document.createElement("p");
+    p.className = "ocr-hint problem";
+    p.style.padding = "10px 14px 0";
+    p.textContent = T("lowPage");
+    return [p];
+  }
+
+  /* ---------- a word on the picture ---------- */
+  function showWord(mark) {
+    if (!sheet || !mark || !mark.dataset.box || current.stale) return;
+    const [x0, y0, x1, y1] = mark.dataset.box.split(",").map(Number), canvas = sheet.querySelector("canvas");
+    if (!canvas) return;
+    if (!pin) { pin = document.createElement("div"); pin.className = "ocr-pin"; }
+    sheet.append(pin);
+    /* the boxes belong to the straightened picture: turn the middle of the box back */
+    const W = canvas.width, H = canvas.height, a = -current.angle, cx = ((x0 + x1) / 2 - .5) * W, cy = ((y0 + y1) / 2 - .5) * H;
+    const px = cx * Math.cos(a) - cy * Math.sin(a) + W / 2, py = cx * Math.sin(a) + cy * Math.cos(a) + H / 2, k = sheet.clientWidth / W;
+    const w = (x1 - x0) * W * k + 12, h = (y1 - y0) * H * k + 12;
+    pin.style.cssText = "width:" + w + "px;height:" + h + "px;left:" + (px * k - w / 2) + "px;top:" + (py * k - h / 2) + "px;transform:rotate(" + a + "rad)";
+    const pic = $("pic");
+    if (innerWidth <= 760) peek(canvas, px, py, a, w / k, h / k);
+    pic.scrollTo({ top: py * k - pic.clientHeight / 2, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }
+  /* On a phone the picture is above the text and out of sight: the bar shows the piece with the word. */
+  function peek(canvas, x, y, a, w, h) {
+    const to = $("peek"), dpr = Math.min(2, window.devicePixelRatio || 1);
+    to.hidden = false;
+    to.width = to.clientWidth * dpr;
+    to.height = to.clientHeight * dpr;
+    const ctx = to.getContext("2d"), zoom = Math.min(to.height / (h * 1.7), to.width / (w * 1.5));
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, to.width, to.height);
+    ctx.imageSmoothingQuality = "high";
+    ctx.translate(to.width / 2, to.height / 2);
+    ctx.scale(zoom, zoom);
+    ctx.rotate(-a);
+    ctx.drawImage(canvas, -x, -y);
+    ctx.rotate(a);
+    ctx.strokeStyle = "#d92d20";
+    ctx.lineWidth = 2 * dpr / zoom;
+    ctx.strokeRect(-w / 2, -h / 2, w, h);
+  }
+  const unpin = () => { if (pin) pin.remove(); $("peek").hidden = true; };
+  let lastMark = null;
+  $("check-next").addEventListener("click", () => {
+    const marks = [...current.edit.querySelectorAll("mark.d")];
+    if (!marks.length) return;
+    const mark = marks[(marks.indexOf(lastMark) + 1) % marks.length];
+    lastMark = mark;
+    if (innerWidth > 760) bringText();
+    current.edit.focus({ preventScroll: true });
+    getSelection().selectAllChildren(mark);
+    const box = $("text"), r = mark.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (box.scrollHeight > box.clientHeight + 2) box.scrollTop += r.top - b.top - box.clientHeight / 2;
+    else if (r.top < 70 || r.bottom > $("bar").getBoundingClientRect().top - 10) mark.scrollIntoView({ block: "center" });
+    showWord(mark);
+  });
+  $("text").addEventListener("click", e => {
+    const mark = e.target.closest("mark.d");
+    if (mark) { lastMark = mark; showWord(mark); }
+  });
+  $("text").addEventListener("input", () => {
+    if (!current.edit) return;
+    current.edited = true;
+    /* a word being corrected is no longer one to check */
+    const at = getSelection().anchorNode, el = at && (at.nodeType === 1 ? at : at.parentElement), mark = el && el.closest("mark.d");
+    if (mark) { mark.className = ""; unpin(); }
+    renderHead();
+    if (!busy && lastStatus) setStatus(null);
+  });
+  $("text").addEventListener("paste", e => {
+    const text = e.clipboardData && e.clipboardData.getData("text/plain");
+    if (!text || !current.edit || current.edit.getAttribute("contenteditable") !== "true") return;
+    e.preventDefault();
+    document.execCommand("insertText", false, text);
+  });
+  $("text").addEventListener("copy", e => {
+    const text = String(getSelection());
+    if (text) { e.preventDefault(); e.clipboardData.setData("text/plain", text); }
+  });
+
+  /* ---------- turning, removing ---------- */
+  function turn(by) {
+    if (busy || !current) return;
+    current.rot = (current.rot + by + 360) % 360;
+    /* the PDF's own text does not depend on how the page lies */
+    if (current.state !== "new" && !current.usedOwn) current.stale = true;
+    lastStatus = null;
+    drawPicture();
+    renderAll();
+  }
+  $("left").addEventListener("click", () => turn(-90));
+  $("right").addEventListener("click", () => turn(90));
+  function removeItems(gone) {
+    if (gone.some(i => i.edited) && !window.confirm(T("askRemove"))) return;
+    const at = shown().indexOf(current);
+    items = items.filter(i => !gone.includes(i));
+    renderStrip();
+    new Set(gone.map(i => i.src).filter(Boolean)).forEach(s => s.pages.close());
+    lastStatus = null;
+    const rest = shown();
+    if (items.length && !rest.length) { const s = items[0].src; s.picked = s.picked.map(() => true); }
+    if (items.length) { select(shown()[clamp(at, 0, shown().length - 1)]); renderAll(); return; }
+    current = null;
+    drawing++;
+    $("pic").replaceChildren();
+    $("text").replaceChildren();
+    $("work").hidden = $("actions").hidden = true;
+    $("start").hidden = false;
+    $("bar").classList.remove("ready");
+    showNext(null);
+    renderStatus();
+    input.focus({ preventScroll: true });
+  }
+  $("remove").addEventListener("click", () => { if (!busy) removeItems(current.src ? items.filter(i => i.src === current.src) : [current]); });
+  $("clear").addEventListener("click", () => { if (!busy) removeItems(items.slice()); });
+
+  /* ---------- pages of a PDF ---------- */
+  function rangeText(src) {
+    const list = [], out = [];
+    for (let n = 1; n <= src.count; n++) if (src.picked[n]) list.push(n);
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i];
+      while (list[i + 1] === list[i] + 1) i++;
+      out.push(a === list[i] ? "" + a : a + "-" + list[i]);
+    }
+    return out.join(", ");
+  }
+  function parseRange(str, count) {
+    const list = [];
+    let problem = null;
+    str.replace(/\s*[-–—]\s*/g, "-").split(/[\s,;]+/).filter(Boolean).forEach(part => {
+      const m = part.match(/^(\d*)(-?)(\d*)$/);
+      if (!m || !(m[1] || m[3])) { problem = problem || ["badPart", { p: part }]; return; }
+      const a = m[1] ? +m[1] : 1, b = m[3] ? +m[3] : m[2] ? count : a;
+      if (Math.min(a, b) < 1 || Math.max(a, b) > count) problem = problem || ["outOfRange", { p: part, n: count }];
+      for (let n = Math.max(1, Math.min(a, b)); n <= Math.min(count, Math.max(a, b)); n++) list[n] = true;
+    });
+    return { list, problem };
+  }
+  const range = $("range");
+  function showProblem(problem) {
+    $("range-problem").hidden = !problem;
+    $("range-problem").textContent = problem ? T(problem[0], problem[1]) : "";
+    range.setAttribute("aria-invalid", !!problem);
+  }
+  function renderRange() {
+    const src = current && current.src;
+    $("range-box").hidden = !src || src.count < 2;
+    if (src && document.activeElement !== range) { range.value = rangeText(src); showProblem(null); }
+  }
+  range.addEventListener("input", () => {
+    const src = current.src, got = parseRange(range.value, src.count);
+    showProblem(got.problem);
+    if (!got.list.some(Boolean)) return;      /* an empty field changes nothing yet */
+    src.picked = got.list;
+    lastStatus = null;
+    if (!src.picked[current.n]) select(items.find(i => i.src === src && src.picked[i.n]));
+    renderAll();
+  });
+  range.addEventListener("blur", () => setTimeout(renderRange));
+
+  /* ---------- settings ---------- */
+  function renderAll() {
+    renderStrip();
+    renderHints();
+    renderActions();
+    renderStatus();
+    $("bar").classList.toggle("end", nextBox.hidden);
+    if (current) { renderHead(); showItem(); }
+  }
+  $("lang").addEventListener("change", () => {
+    items.forEach(i => { if (i.state !== "new" && !i.usedOwn) i.stale = i.langs !== $("lang").value; });
+    lastStatus = null;
+    renderAll();
+  });
+  $("own").addEventListener("change", () => {
+    items.forEach(i => { if (i.own && i.state !== "new") i.stale = i.usedOwn !== $("own").checked; });
+    lastStatus = null;
+    renderAll();
+  });
+  $("join").addEventListener("change", () => items.forEach(i => { if (i.edit) joinLines(i.edit); }));
+
+  /* ---------- opening files; more files can come while one is opened ---------- */
+  let queue = Promise.resolve();
+  function takeFiles(files) {
+    if (busy) return;
+    const good = files.filter(f => isPdf(f) || isImage(f));
+    if (!good.length) { setStatus("wrongType", "error"); return; }
+    queue = queue.then(() => openFiles(good)).catch(e => console.error(e));
+  }
+  async function openFiles(files) {
+    const failed = [], notes = [], before = items.length;
+    for (const file of files) {
+      setStatus("opening", "", { f: file.name });
+      await breathe();
+      try { items.push(...(isPdf(file) ? await openPdf(file) : [await openImage(file)])); }
+      catch (e) {
+        console.warn(e);
+        if (e.key) notes.push([e.key]);
+        else if (e.name === "PasswordException") notes.push(["locked", { f: file.name }]);
+        else failed.push(file.name);
+      }
+    }
+    if (failed.length) notes.unshift(["skipped", { list: failed.join(", ") }]);
+    lastStatus = notes.length ? [notes[0][0], "error", notes[0][1], notes.slice(1)] : null;
+    if (items.length === before) { renderStatus(); return; }
+    const first = !before;
+    $("start").hidden = true;
+    $("work").hidden = $("actions").hidden = false;
+    $("bar").classList.add("ready");
+    showNext(null);
+    select(items[before]);
+    renderAll();
+    sniffText();
+    if (first && (document.activeElement === document.body || document.activeElement === input)) $("go").focus({ preventScroll: true });
+  }
+  async function openImage(file) {
+    const pic = await decodeImage(file), k = 120 / Math.max(pic.w, pic.h), thumb = newCanvas(pic.w * k, pic.h * k), ctx = thumb.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(pic.source, 0, 0, thumb.width, thumb.height);
+    pic.done();
+    return { id: ++ids, file, src: null, n: 1, rot: 0, w: pic.w, h: pic.h, thumb, own: null, state: "new", angle: 0 };
+  }
+  async function openPdf(file) {
+    await PdfPages.lib().catch(keyed("pdfLibFail"));
+    const pages = await PdfPages.open(await file.arrayBuffer()), src = { file, pages, count: pages.count, picked: [] }, made = [];
+    try {
+      for (let n = 1; n <= src.count; n++) {
+        const v = (await pages.doc.getPage(n)).getViewport({ scale: 1 });
+        src.picked[n] = true;
+        made.push({ id: ++ids, file, src, n, rot: 0, w: v.width, h: v.height, state: "new", angle: 0 });
+      }
+    } catch (e) { pages.close(); throw e; }
+    return made;
+  }
+
+  /* ---------- results ---------- */
+  async function copyText(text, key) {
+    const ok = await ToolI18n.copy(text);
+    setStatus(ok ? key : "copyFail", ok ? "success" : "error");
+  }
+  $("copy").addEventListener("click", () => copyText(allText(), "copied"));
+  $("copy-page").addEventListener("click", () => copyText(textOf(current.edit), "copiedPage"));
+  $("txt").addEventListener("click", () => {
+    const name = baseName() + ".txt";
+    /* the mark at the start tells old Windows programs that the letters are UTF-8 */
+    download(new Blob(["\ufeff" + allText().replace(/\n/g, "\r\n") + "\r\n"], { type: "text/plain;charset=utf-8" }), name);
+    setStatus("saved", "success", { f: name });
+  });
+
+  /* Pages with their own text are copied as they are; the others become a picture (straightened) under
+     the reader's invisible text layer. */
+  async function makePdf() {
+    if (busy) return;
+    const list = shown().filter(i => !waits(i)), sources = new Map();
+    let end, result = null, plain = false;
+    making = true;
+    setBusy(true);
+    showNext(null);
+    try {
+      await loadScript("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js", "sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI").catch(keyed("pdfLibFail"));
+      const { PDFDocument, degrees } = window.PDFLib, pdf = await PDFDocument.create();
+      pdf.setTitle(baseName());
+      for (let i = 0; i < list.length; i++) {
+        const item = list[i];
+        setStatus("makingPdf", "", { i: i + 1, n: list.length });
+        setProgress(i / list.length * 100);
+        await breathe();
+        if (item.usedOwn) {
+          if (!sources.has(item.src)) sources.set(item.src, await PDFDocument.load(await item.file.arrayBuffer()).catch(() => null));
+          const from = sources.get(item.src);
+          if (from) {
+            const [page] = await pdf.copyPages(from, [item.n - 1]);
+            page.setRotation(degrees((page.getRotation().angle + item.rot) % 360));
+            pdf.addPage(page);
+            continue;
+          }
+        }
+        if (!item.layer) plain = true;
+        const turned = item.rot % 180 !== 0, w = turned ? item.h : item.w, h = turned ? item.w : item.h;
+        /* a PDF page keeps its size; a picture gets the long side of A4 */
+        const points = item.src ? 1 : 841.89 / Math.max(w, h), W = w * points, H = h * points;
+        const canvas = await upright(item, Math.min(readScale(item), item.src ? 200 / 72 : 1, Math.sqrt(6000000 / (w * h))), item.angle);
+        const blob = await new Promise((ok, fail) => canvas.toBlob(b => b ? ok(b) : fail(new Error("encode")), "image/jpeg", .82));
+        drop(canvas);
+        const picture = await pdf.embedJpg(await blob.arrayBuffer());
+        const page = pdf.addPage([W, H]);
+        page.drawImage(picture, { x: 0, y: 0, width: W, height: H });
+        if (item.layer) {
+          const [words] = await pdf.embedPdf(item.layer);
+          page.drawPage(words, { x: 0, y: 0, width: W, height: H });
+        }
+      }
+      result = { blob: new Blob([await pdf.save()], { type: "application/pdf" }), name: T("filePdf", { b: baseName() }) + ".pdf" };
+      download(result.blob, result.name);
+      end = ["savedPdf", "success", { f: result.name, s: sizeText(result.blob.size) }, plain ? [["pdfPart"]] : []];
+    } catch (e) {
+      console.warn(e);
+      end = [e.key || "pdfFail", "error"];
+    }
+    making = false;
+    setProgress(null);
+    setBusy(false);
+    setStatus(...end);
+    showNext(result);
+  }
+  $("pdf").addEventListener("click", makePdf);
+  function showNext(result) {
+    nextBox.hidden = !result || !window.ToolHandoff;
+    nextBox.innerHTML = "";
+    $("bar").classList.toggle("end", nextBox.hidden);
+    if (!nextBox.hidden) ToolHandoff.renderNext(nextBox, "pdf", () => [result], { exclude: ["/apps/image-to-text/", "/apps/pdf-to-a4/", "/apps/pdf-to-image/", "/apps/pdf-metadata-viewer/"] });
+  }
+
+  /* ---------- buttons, dropping, pasting ---------- */
+  $("go").addEventListener("click", readAll);
+  $("cancel").addEventListener("click", () => { if (stopWork) stopWork(); });
+  $("add").addEventListener("click", () => input.click());
+  $("camera").addEventListener("click", () => $("shot").click());
+  [input, $("shot")].forEach(el => el.addEventListener("change", () => {
+    const list = [...el.files];
+    el.value = "";
+    if (list.length) takeFiles(list);
+  }));
+  const dialog = $("help-dialog");
+  $("help").addEventListener("click", () => dialog.showModal());
+  dialog.addEventListener("click", e => { if (e.target.closest("[data-close]") || (e.target === dialog && e.detail < 2)) dialog.close(); });
+  const panel = $("panel");
+  window.addEventListener("dragover", e => { e.preventDefault(); panel.classList.toggle("over", !busy && panel.contains(e.target)); });
+  window.addEventListener("dragleave", e => { if (!e.relatedTarget) panel.classList.remove("over"); });
+  window.addEventListener("drop", e => {
+    e.preventDefault();
+    panel.classList.remove("over");
+    const list = [...(e.dataTransfer.files || [])];
+    if (!busy && list.length && panel.contains(e.target)) takeFiles(list);
+  });
+
+  const start = () => {
+    i18n = ToolI18n.setup(I18N);
+    LANGS.forEach(l => $("lang").add(new Option(T(l), l)));
+    $("lang").value = i18n.lang === "tr" ? "tur+eng" : "eng";
+    if (window.ToolHandoff) {
+      ToolHandoff.onPaste(takeFiles);
+      ToolHandoff.take().then(files => { if (files && files.length) takeFiles(files); }).catch(() => {});
+    }
+  };
+  /* wait for the related-tools strip below the page so the helper can relabel it */
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>

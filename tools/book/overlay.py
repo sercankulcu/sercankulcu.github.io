@@ -33,8 +33,10 @@ for path in (getattr(C, 'FONT', None) or []):
         break
 
 print('sayfalar okunuyor...')
-reader = PdfReader(SRC)
-n = len(reader.pages)
+# clone_from: Chrome'un yazdigi etiket agaci (ekran okuyucu icin) korunur
+writer = PdfWriter(clone_from=SRC)
+n = len(writer.pages)
+blanks = set(pg.get('blanks', []))
 
 # her sayfanin sahibi olan bolum/ek (ust bilgi icin)
 units = [(dests[c['id']], c['header']) for c in book['chapters']] + \
@@ -52,16 +54,21 @@ print('%d sayfa | %d bolum | %d kisim | %d ek | govde s%d' %
       (n, len(book['chapters']), len(book['parts']), len(book['appendices']), first_body + 1))
 
 W, H = A4
-writer = PdfWriter()
 # Butun bindirmeler TEK tuvalde: her sayfa icin ayri tuval acmak gomulu yazi tipini
 # (TTF kullanildiginda) her sayfaya ayrica gomuyordu; AGT kitabinda 800 kopya, 15 MB.
 buf = BytesIO()
-c = canvas.Canvas(buf, pagesize=A4)
+c = canvas.Canvas(buf, pagesize=A4, initialFontName=FONT)
+IN, OUT = 32 * MM, 28 * MM         # cilt payi: ic kenar genis (book-front.css ile ayni)
 for i in range(first_body, n):
     num = i - first_body + 1
+    if i in blanks:
+        c.showPage()
+        continue
+    left, right = (IN, W - OUT) if num % 2 else (OUT, W - IN)
+    c._code.append('/Artifact <</Type /Pagination>> BDC')     # ekran okuyucu atlasin
     c.setFont(FONT, 8.5)
     c.setFillGray(0.35)
-    c.drawCentredString(W / 2, 13 * MM, str(num))
+    c.drawCentredString((left + right) / 2, 13 * MM, str(num))
     if i not in starts and i not in partp:
         head = C.TITLE if num % 2 == 0 else (owner[i] or C.TITLE)
         if len(head) > 60:
@@ -69,21 +76,25 @@ for i in range(first_body, n):
         c.setFont(FONT, 7.6)
         c.setFillGray(0.45)
         if num % 2 == 0:
-            c.drawString(25 * MM, H - 16 * MM, head)
+            c.drawString(left, H - 16 * MM, head)
         else:
-            c.drawRightString(W - 25 * MM, H - 16 * MM, head)
+            c.drawRightString(right, H - 16 * MM, head)
         c.setStrokeGray(0.82)
         c.setLineWidth(0.3)
-        c.line(25 * MM, H - 17.6 * MM, W - 25 * MM, H - 17.6 * MM)
+        c.line(left, H - 17.6 * MM, right, H - 17.6 * MM)
+    c._code.append('EMC')
     c.showPage()          # <- bu olmadan tuval bos PDF uretiyordu
 c.save()
 buf.seek(0)
 over = PdfReader(buf).pages
 
-for i, page in enumerate(reader.pages):
-    if i >= first_body:
+for o in over:                     # reportlab her sayfaya kullanilmayan, gomulu olmayan Helvetica yazar
+    fonts = o['/Resources'].get('/Font', {})
+    for k in [k for k, f in fonts.items() if f.get_object()['/BaseFont'] == '/Helvetica' and FONT != 'Helvetica']:
+        del fonts[k]
+for i, page in enumerate(writer.pages):
+    if i >= first_body and i not in blanks:
         page.merge_page(over[i - first_body])
-    writer.add_page(page)
     if (i + 1) % 100 == 0:
         print('  %d/%d' % (i + 1, n))
 
@@ -106,7 +117,7 @@ for p in book['parts']:
                 if s['id'] in dests:
                     writer.add_outline_item('%s %s' % (s['num'], s['title']), dests[s['id']], item)
 for a in book['appendices']:
-    writer.add_outline_item('%s. %s' % (a['label'], a['title']), dests[a['id']])
+    writer.add_outline_item('%s. %s' % (a['label'], a['title']) if a['label'] else a['title'], dests[a['id']])
 
 # goruntuleyicideki sayfa numarasi basiliyla ayni olsun: on kisim i, ii, ...; govde 1, 2, ...
 try:

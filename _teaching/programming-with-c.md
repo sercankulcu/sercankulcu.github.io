@@ -26,7 +26,7 @@ C is a general-purpose programming language widely used in systems programming, 
 
 ## Ders Kitabı
 
-[📕 C ile Programlama: Yordamsal Düşünce ve Uygulama (PDF, 6,1 MB)](https://sercankulcu.github.io/courses-pdfs/c/C-ile-Programlama.pdf)
+[📕 C ile Programlama: Yordamsal Düşünce ve Uygulama (PDF, 7,6 MB)](https://sercankulcu.github.io/courses-pdfs/c/C-ile-Programlama.pdf)
 
 ---
 
@@ -512,7 +512,7 @@ C ile yazılmış pek çok program onlarca yıldır kullanılıyor ve bakımı y
 
 ## Textbook
 
-[📕 Programming with C: Procedural Thinking and Practice (PDF, 5.9 MB)](https://sercankulcu.github.io/courses-pdfs/c/Programming-with-C.pdf)
+[📕 Programming with C: Procedural Thinking and Practice (PDF, 7.2 MB)](https://sercankulcu.github.io/courses-pdfs/c/Programming-with-C.pdf)
 
 ---
 

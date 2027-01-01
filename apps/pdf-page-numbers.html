@@ -1,0 +1,2328 @@
+---
+layout: without-sidebar
+title: "PDF Page Numbers & Watermark"
+permalink: /apps/pdf-page-numbers/
+last_modified_at: 2027-01-01
+content_width: 1100
+excerpt: "Add page numbers, headers, footers and a watermark to a PDF, or crop its margins, with a live preview. Runs in your browser; nothing is uploaded."
+hreflang: {en: "/apps/pdf-page-numbers/", tr: "/apps/tr/pdf-sayfa-numarasi/"}
+seo_title: "Add Page Numbers & Watermark to PDF · Free, No Upload"
+og_image: https://sercankulcu.github.io/images/apps/pdf-page-numbers.jpg
+web_app: BusinessApplication
+---
+
+<style>
+.pdf-numbers-app,
+.pdf-numbers-app *,
+.pdf-numbers-app *::before,
+.pdf-numbers-app *::after {
+  box-sizing: border-box;
+}
+
+.pdf-numbers-app {
+  --pn-pad: clamp(16px, 3vw, 26px);
+  --pn-soft: color-mix(in srgb, var(--global-text-color) 82%, var(--global-bg-color));
+  width: min(1100px, calc(100% - 24px));
+  margin: .5rem auto 1.5rem;
+  color: var(--global-text-color);
+  font-family: inherit;
+}
+
+:where(.pdf-numbers-app) :is(span, p, b, strong) {
+  transition: none;
+}
+
+.pdf-numbers-app [hidden] {
+  display: none !important;
+}
+
+.pn-panel {
+  padding: var(--pn-pad);
+  border: 1px solid var(--global-border-color);
+  border-radius: 18px;
+  background: var(--global-bg-color);
+  box-shadow: 0 12px 35px rgba(0,0,0,.07);
+}
+
+.pn-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 12px;
+}
+
+.pn-title {
+  margin: 0;
+  color: var(--global-text-color);
+  font-size: clamp(1.25rem, 4vw, 1.6rem);
+  line-height: 1.15;
+  letter-spacing: -.02em;
+}
+
+.pn-help {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--app-line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--global-text-color);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pn-dialog :focus-visible,
+.pdf-numbers-app :is(.pn-drop, button, input, select):focus-visible {
+  outline: 3px solid var(--global-link-color);
+  outline-offset: 2px;
+}
+
+/* ---- the file ---- */
+.pn-drop {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 34px 16px;
+  border: 2px dashed var(--app-line);
+  border-radius: 14px;
+  background: rgba(127,127,127,.04);
+  color: var(--global-text-color);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .18s ease, background .18s ease;
+}
+
+.pn-drop:hover,
+.pn-drop.drag {
+  border-color: var(--global-link-color);
+  background: rgba(80,120,200,.08);
+}
+
+.pn-drop-icon {
+  font-size: 1.7rem;
+  line-height: 1;
+}
+
+.pn-drop-title {
+  max-width: 100%;
+  font-size: .95rem;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.pn-drop-hint {
+  color: var(--pn-soft);
+  font-size: .8rem;
+  line-height: 1.4;
+}
+
+.pn-drop.has-file {
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-items: start;
+  gap: 0 12px;
+  padding: 7px 14px;
+  text-align: left;
+}
+
+.pn-drop.has-file .pn-drop-icon {
+  grid-row: span 2;
+  align-self: center;
+}
+
+.pn-drop.has-file .pn-drop-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.pdf-numbers-app .pn-note {
+  margin: 10px 0 0;
+  padding: 9px 13px;
+  border-left: 4px solid #b54708;
+  border-radius: 6px;
+  background: color-mix(in srgb, #b54708 11%, var(--global-bg-color));
+  font-size: .85rem;
+  line-height: 1.45;
+}
+
+/* ---- buttons, fields ---- */
+.pn-btn {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid var(--app-line);
+  border-radius: 999px;
+  background: var(--global-bg-color);
+  color: var(--global-text-color);
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 750;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.pn-btn.primary {
+  border-color: transparent;
+  background: var(--tool-primary);
+  color: #fff;
+}
+
+.pn-btn:disabled {
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .pn-btn:not(.primary, :disabled):hover {
+    background: color-mix(in srgb, var(--global-text-color) 9%, var(--global-bg-color));
+  }
+
+  .pn-btn.primary:not(:disabled):hover {
+    background: var(--tool-primary-hover);
+  }
+}
+
+.pdf-numbers-app svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pn-tabs > button {
+  min-height: 42px;
+  padding: 3px 15px;
+  font: inherit;
+  font-size: .84rem;
+  font-weight: 700;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.pdf-numbers-app .pn-tabs {
+  margin: 0;
+}
+
+.pdf-numbers-app .pn-presets {
+  width: 100%;
+}
+
+.pdf-numbers-app .pn-presets > button {
+  flex: 1 1 auto;
+}
+
+.pn-field {
+  display: block;
+  min-width: 0;
+  margin: 0;
+}
+
+.pdf-numbers-app .pn-label {
+  display: block;
+  margin: 0 0 4px;
+  color: var(--global-text-color);
+  font-size: .8rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.pn-label output {
+  font-variant-numeric: tabular-nums;
+}
+
+.pdf-numbers-app .pn-field :is(input:not([type="range"]), select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid var(--app-line);
+  border-radius: 10px;
+  background: var(--global-bg-color);
+  box-shadow: none;
+  color: var(--global-text-color);
+  font: inherit;
+  font-size: 16px;
+}
+
+.pdf-numbers-app .pn-field input[type="color"] {
+  padding: 5px;
+  cursor: pointer;
+}
+
+.pdf-numbers-app .pn-field input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  accent-color: var(--tool-primary);
+  cursor: pointer;
+}
+
+.pdf-numbers-app .pn-field input[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+html[data-theme="dark"] .pdf-numbers-app .pn-field input[aria-invalid="true"] {
+  border-color: #ff9f9f;
+}
+
+.pn-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  margin: 0;
+  color: var(--global-text-color);
+  font-size: .85rem;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.pdf-numbers-app .pn-check input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--tool-primary);
+}
+
+.pdf-numbers-app .pn-hint {
+  margin: 0;
+  color: var(--pn-soft);
+  font-size: .8rem;
+  line-height: 1.45;
+}
+
+.pdf-numbers-app .pn-hint.error {
+  color: #b42318;
+}
+
+html[data-theme="dark"] .pdf-numbers-app .pn-hint.error {
+  color: #ff9f9f;
+}
+
+/* ---- settings and preview ---- */
+.pn-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+  align-items: start;
+  gap: 20px;
+  margin-top: 12px;
+  scroll-margin-top: 66px;
+}
+
+.pn-settings {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pn-card {
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--app-line) 55%, var(--global-bg-color));
+  border-radius: 14px;
+}
+
+.pdf-numbers-app .pn-card h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: .95rem;
+  line-height: 1.3;
+}
+
+.pn-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  margin: 0;
+  padding: 0 14px;
+  color: var(--global-text-color);
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.pdf-numbers-app .pn-switch input {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  border: 1px solid var(--app-line);
+  border-radius: 999px;
+  background: var(--app-track);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.pdf-numbers-app .pn-switch input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #6d767b;
+  transition: transform .15s ease;
+}
+
+.pdf-numbers-app .pn-switch input:checked {
+  border-color: transparent;
+  background: var(--tool-primary);
+}
+
+.pdf-numbers-app .pn-switch input:checked::after {
+  background: #fff;
+  transform: translateX(18px);
+}
+
+.pn-body {
+  display: grid;
+  gap: 10px;
+  padding: 2px 14px 12px;
+}
+
+.pn-plain {
+  padding-top: 11px;
+}
+
+.pn-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px 10px;
+}
+
+.pn-row.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pn-row.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.pn-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 10px;
+}
+
+.pn-number {
+  display: grid;
+  grid-template-columns: 158px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+/* a small sheet with a dot at each place the number can go */
+.pdf-numbers-app .pn-places {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  justify-items: center;
+  align-content: space-between;
+  width: 100%;
+  height: 112px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #858d93;
+  border-radius: 4px;
+  background: linear-gradient(#c9ced1, #c9ced1) 50% 42% / 62% 2px no-repeat,
+    linear-gradient(#c9ced1, #c9ced1) 50% 50% / 62% 2px no-repeat,
+    linear-gradient(#c9ced1, #c9ced1) 50% 58% / 62% 2px no-repeat, #fff;
+}
+
+.pn-places label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 46px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.pdf-numbers-app .pn-places input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pn-places span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 22px;
+  border: 1px solid #6d767b;
+  border-radius: 5px;
+  background: #fff;
+  color: #4d565b;
+  font-size: .78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pn-places input:checked + span {
+  border-color: transparent;
+  background: var(--tool-primary);
+  color: #fff;
+}
+
+.pn-places input:focus-visible + span {
+  outline: 3px solid #1a73c7;
+  outline-offset: 2px;
+}
+
+.pn-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pn-chips .pn-btn {
+  min-height: 40px;
+  padding: 0 11px;
+  font-size: .78rem;
+}
+
+.pn-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  padding: 0;
+}
+
+.pn-icon[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--tool-primary);
+  color: #fff;
+}
+
+.pn-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pn-logo span {
+  min-width: 0;
+  overflow: hidden;
+  font-size: .82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pn-view {
+  position: sticky;
+  z-index: 4;
+  top: 66px;
+  min-width: 0;
+}
+
+.pn-stage {
+  display: grid;
+  place-items: center;
+  height: calc(100vh - 66px - 54px - 84px);
+  height: calc(100dvh - 66px - 54px - 84px);
+  min-height: 240px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--global-text-color) 13%, var(--global-bg-color));
+}
+
+.pn-sheet {
+  position: relative;
+  line-height: 0;
+  box-shadow: 0 0 0 1px #858d93, 0 2px 10px rgba(0,0,0,.25);
+}
+
+.pn-sheet canvas {
+  display: block;
+  background: #fff;
+}
+
+.pn-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 54px;
+}
+
+.pn-go {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: .88rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pdf-numbers-app .pn-go input {
+  width: 68px;
+  height: 42px;
+  margin: 0;
+  padding: 0 6px;
+  border: 1px solid var(--app-line);
+  border-radius: 10px;
+  background: var(--global-bg-color);
+  box-shadow: none;
+  color: var(--global-text-color);
+  font: inherit;
+  font-size: 16px;
+  text-align: center;
+}
+
+.pn-nav .pn-zoom {
+  display: none;
+}
+
+/* ---- cropping on the page ---- */
+.pn-crop {
+  position: absolute;
+  inset: 0;
+}
+
+.pn-out {
+  position: absolute;
+  background: repeating-linear-gradient(45deg, rgba(35,42,47,.62) 0 6px, rgba(70,78,84,.62) 6px 12px);
+  pointer-events: none;
+}
+
+.pn-edge {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+}
+
+.pn-edge::before {
+  content: "";
+  position: absolute;
+  background: #1a73c7;
+}
+
+.pn-edge::after {
+  content: "";
+  position: relative;
+  border: 2px solid #fff;
+  border-radius: 999px;
+  background: #1a73c7;
+  box-shadow: 0 1px 4px rgba(0,0,0,.5);
+}
+
+.pn-edge:is([data-side="t"], [data-side="b"]) {
+  left: 0;
+  right: 0;
+  height: 30px;
+  margin-top: -15px;
+  cursor: ns-resize;
+}
+
+.pn-edge:is([data-side="t"], [data-side="b"])::before {
+  left: 0;
+  right: 0;
+  height: 2px;
+}
+
+.pn-edge:is([data-side="t"], [data-side="b"])::after {
+  width: 44px;
+  height: 13px;
+}
+
+.pn-edge:is([data-side="l"], [data-side="r"]) {
+  top: 0;
+  bottom: 0;
+  width: 30px;
+  margin-left: -15px;
+  cursor: ew-resize;
+}
+
+.pn-edge:is([data-side="l"], [data-side="r"])::before {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+
+.pn-edge:is([data-side="l"], [data-side="r"])::after {
+  width: 13px;
+  height: 44px;
+}
+
+.pn-edge:focus-visible {
+  outline: 0;
+}
+
+.pn-edge:focus-visible::after {
+  outline: 3px solid #ffb020;
+  outline-offset: 2px;
+}
+
+/* ---- the bar at the bottom ---- */
+.pn-dock.is-on {
+  position: sticky;
+  z-index: 5;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 14px calc(-1 * var(--pn-pad)) 0;
+  padding: 9px var(--pn-pad) calc(9px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--global-border-color);
+  background: var(--global-bg-color);
+  box-shadow: 0 -8px 18px -10px rgba(0,0,0,.28);
+}
+
+.pn-dock.is-last {
+  margin-bottom: calc(-1 * var(--pn-pad));
+  border-radius: 0 0 17px 17px;
+}
+
+.pn-status {
+  min-width: 0;
+  font-size: .87rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.pn-dock:not(.is-on) .pn-status:not(:empty) {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.pn-status.error {
+  color: #b42318;
+}
+
+html[data-theme="dark"] .pdf-numbers-app .pn-status.error {
+  color: #ff9f9f;
+}
+
+.pn-dock #pn-more {
+  flex: none;
+  margin-left: auto;
+}
+
+.pn-dock .primary {
+  flex: none;
+  min-height: 50px;
+  padding: 0 24px;
+  font-size: .88rem;
+}
+
+#pn-next {
+  margin-top: 0;
+  padding-top: 14px;
+  scroll-margin-top: 90px;
+}
+
+/* ---- help ---- */
+.pn-dialog {
+  width: min(580px, calc(100vw - 24px));
+  max-height: min(80vh, 720px);
+  padding: 0;
+  border: 1px solid var(--global-border-color);
+  border-radius: 16px;
+  background: var(--global-bg-color);
+  color: var(--global-text-color);
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+}
+
+.pn-dialog::backdrop {
+  background: rgba(0,0,0,.45);
+}
+
+.pn-dialog-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--global-border-color);
+  background: var(--global-bg-color);
+}
+
+.pn-dialog-head h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 1.1rem;
+}
+
+.pn-dialog-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.pn-dialog-body {
+  padding: 14px 18px 18px;
+  line-height: 1.55;
+}
+
+.pn-dialog-body p {
+  margin: 0 0 .6em;
+}
+
+.pn-dialog-body h3 {
+  margin: 1em 0 .35em;
+  font-size: .95rem;
+}
+
+.pn-dialog-body :is(ul, ol) {
+  margin: .2em 0 .6em;
+  padding-left: 1.2em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pn-dialog[open] {
+    animation: pn-pop .16s ease-out;
+  }
+
+  @keyframes pn-pop {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pdf-numbers-app *,
+  .pdf-numbers-app *::before,
+  .pdf-numbers-app *::after {
+    transition-duration: .001ms !important;
+  }
+}
+
+/* ---- phones: the page stays at the top, the settings move under it ---- */
+@media (max-width: 820px) {
+  .pdf-numbers-app {
+    --pn-pad: 10px;
+    width: 100%;
+  }
+
+  .pn-panel {
+    padding-block: 12px 10px;
+  }
+
+  .pn-work {
+    display: block;
+    margin-top: 8px;
+    scroll-margin-top: 50px;
+  }
+
+  .pn-view {
+    top: 56px;
+    margin: 0 calc(-1 * var(--pn-pad)) 8px;
+    padding: 6px var(--pn-pad) 0;
+    border-bottom: 1px solid var(--global-border-color);
+    background: var(--global-bg-color);
+  }
+
+  .pn-stage {
+    height: 30vh;
+    height: 30dvh;
+    min-height: 150px;
+  }
+
+  .pn-view.is-big .pn-stage {
+    height: 62vh;
+    height: 62dvh;
+  }
+
+  .pn-nav {
+    height: 50px;
+  }
+
+  .pn-nav .pn-zoom {
+    display: grid;
+  }
+
+  .pn-settings {
+    gap: 8px;
+  }
+
+  .pn-tabs > button {
+    padding-inline: 9px;
+  }
+
+  .pn-dock.is-on {
+    gap: 10px;
+    padding-block: 7px calc(7px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pn-dock .pn-status {
+    font-size: .8rem;
+  }
+
+  .pn-dock .primary {
+    min-height: 46px;
+    padding: 0 16px;
+  }
+}
+
+/* there the buttons under the bar are near enough */
+@media (max-width: 560px) {
+  .pdf-numbers-app #pn-more {
+    display: none;
+  }
+}
+
+@media (max-width: 374px) {
+  .pn-tabs > button {
+    padding-inline: 5px;
+    font-size: .78rem;
+  }
+
+  .pn-number {
+    grid-template-columns: 132px minmax(0, 1fr);
+  }
+}
+</style>
+<link rel="stylesheet" href="/assets/css/apps.css">
+
+<div class="pdf-numbers-app" id="pn-app">
+  <section class="pn-panel" aria-labelledby="pn-title">
+    <header class="pn-hero">
+      <h1 class="pn-title" id="pn-title" data-i18n="title">PDF Page Numbers &amp; Watermark</h1>
+      <button class="pn-help" id="pn-help" type="button" aria-haspopup="dialog" aria-controls="pn-help-dialog"
+              data-i18n-attr="aria-label:howTo" aria-label="How to use">?</button>
+    </header>
+
+    <div class="pn-drop" id="pn-drop" role="button" tabindex="0" aria-describedby="pn-drop-hint">
+      <span class="pn-drop-icon" aria-hidden="true">📄</span>
+      <span class="pn-drop-title" id="pn-drop-title">Drop a PDF here or click to choose</span>
+      <span class="pn-drop-hint" id="pn-drop-hint">Processed in your browser; nothing is uploaded</span>
+    </div>
+    <input id="pn-file" type="file" accept=".pdf,application/pdf" hidden>
+    <p class="pn-note" id="pn-signed" data-i18n="signed" hidden>This PDF has a digital signature. Any change to the file, including a page number, makes the signature invalid. Keep the original.</p>
+
+    <div class="pn-work" id="pn-work" hidden>
+      <div class="pn-view" id="pn-view">
+        <div class="pn-stage" id="pn-stage">
+          <div class="pn-sheet" id="pn-sheet">
+            <canvas id="pn-canvas" role="img"></canvas>
+            <div class="pn-crop" id="pn-crop" hidden>
+              <div class="pn-out" data-out="t"></div><div class="pn-out" data-out="r"></div><div class="pn-out" data-out="b"></div><div class="pn-out" data-out="l"></div>
+              <div class="pn-edge" data-side="t" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" data-i18n-attr="aria-label:cropTop" aria-label="Cut from the top"></div>
+              <div class="pn-edge" data-side="r" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" data-i18n-attr="aria-label:cropRight" aria-label="Cut from the right"></div>
+              <div class="pn-edge" data-side="b" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" data-i18n-attr="aria-label:cropBottom" aria-label="Cut from the bottom"></div>
+              <div class="pn-edge" data-side="l" role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0" data-i18n-attr="aria-label:cropLeft" aria-label="Cut from the left"></div>
+            </div>
+          </div>
+        </div>
+        <div class="pn-nav">
+          <button class="pn-btn pn-icon" id="pn-prev" type="button" data-i18n-attr="aria-label:prevPage" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <label class="pn-go"><span data-i18n="page">Page</span> <input id="pn-page" type="text" inputmode="numeric" autocomplete="off" value="1"> <span id="pn-count"></span></label>
+          <button class="pn-btn pn-icon" id="pn-nextpage" type="button" data-i18n-attr="aria-label:nextPage" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <button class="pn-btn pn-icon pn-zoom" id="pn-zoom" type="button" aria-pressed="false" data-i18n-attr="aria-label:bigger" aria-label="Larger preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button>
+        </div>
+      </div>
+
+      <div class="pn-settings">
+        <div class="pn-tabs pn-presets" role="group" data-i18n-attr="aria-label:presets" aria-label="Ready settings">
+          <button type="button" data-preset="num" aria-pressed="true" class="active" data-i18n="presetNum">Page numbers</button>
+          <button type="button" data-preset="mark" aria-pressed="false" data-i18n="presetMark">DRAFT watermark</button>
+          <button type="button" data-preset="crop" aria-pressed="false" data-i18n="presetCrop">Crop</button>
+        </div>
+
+        <section class="pn-card">
+          <h2><label class="pn-switch"><span data-i18n="numTitle">Page number</span><input type="checkbox" role="switch" id="pn-num-on" checked></label></h2>
+          <div class="pn-body" id="pn-num-body">
+            <div class="pn-number">
+              <fieldset class="pn-places" data-i18n-attr="aria-label:place" aria-label="Place of the number">
+                <label><input type="radio" name="pn-pos" value="tl" data-i18n-attr="aria-label:tl" aria-label="Top left"><span aria-hidden="true">1</span></label>
+                <label><input type="radio" name="pn-pos" value="tc" data-i18n-attr="aria-label:tc" aria-label="Top centre"><span aria-hidden="true">1</span></label>
+                <label><input type="radio" name="pn-pos" value="tr" data-i18n-attr="aria-label:tr" aria-label="Top right"><span aria-hidden="true">1</span></label>
+                <label><input type="radio" name="pn-pos" value="bl" data-i18n-attr="aria-label:bl" aria-label="Bottom left"><span aria-hidden="true">1</span></label>
+                <label><input type="radio" name="pn-pos" value="bc" checked data-i18n-attr="aria-label:bc" aria-label="Bottom centre"><span aria-hidden="true">1</span></label>
+                <label><input type="radio" name="pn-pos" value="br" data-i18n-attr="aria-label:br" aria-label="Bottom right"><span aria-hidden="true">1</span></label>
+              </fieldset>
+              <label class="pn-field"><span class="pn-label" data-i18n="format">Format</span>
+                <select id="pn-format">
+                  <option value="n">1</option>
+                  <option value="of">1 / 12</option>
+                  <option value="page" data-i18n="fPage">Page 1</option>
+                  <option value="pageOf" data-i18n="fPageOf">Page 1 of 12</option>
+                  <option value="dash">- 1 -</option>
+                  <option value="i">i, ii, iii</option>
+                  <option value="I">I, II, III</option>
+                </select></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="pn-card">
+          <h2><label class="pn-switch"><span data-i18n="hfTitle">Header and footer</span><input type="checkbox" role="switch" id="pn-hf-on"></label></h2>
+          <div class="pn-body" id="pn-hf-body" hidden>
+            <div>
+              <span class="pn-label" id="pn-head-label" data-i18n="header">Header</span>
+              <div class="pn-row" role="group" aria-labelledby="pn-head-label">
+                <div class="pn-field"><input type="text" data-hf="tl" maxlength="200" autocomplete="off" data-i18n-attr="aria-label:hTl; placeholder:left" aria-label="Header, left" placeholder="Left"></div>
+                <div class="pn-field"><input type="text" data-hf="tc" maxlength="200" autocomplete="off" data-i18n-attr="aria-label:hTc; placeholder:centre" aria-label="Header, centre" placeholder="Centre"></div>
+                <div class="pn-field"><input type="text" data-hf="tr" maxlength="200" autocomplete="off" data-i18n-attr="aria-label:hTr; placeholder:right" aria-label="Header, right" placeholder="Right"></div>
+              </div>
+            </div>
+            <div>
+              <span class="pn-label" id="pn-foot-label" data-i18n="footer">Footer</span>
+              <div class="pn-row" role="group" aria-labelledby="pn-foot-label">
+                <div class="pn-field"><input type="text" data-hf="bl" maxlength="200" autocomplete="off" data-i18n-attr="aria-label:fTl; placeholder:left" aria-label="Footer, left" placeholder="Left"></div>
+                <div class="pn-field"><input type="text" data-hf="bc" maxlength="200" autocomplete="off" data-i18n-attr="aria-label:fTc; placeholder:centre" aria-label="Footer, centre" placeholder="Centre"></div>
+                <div class="pn-field"><input type="text" data-hf="br" maxlength="200" autocomplete="off" data-i18n-attr="aria-label:fTr; placeholder:right" aria-label="Footer, right" placeholder="Right"></div>
+              </div>
+            </div>
+            <div class="pn-chips" role="group" data-i18n-attr="aria-label:addField" aria-label="Add a field to the text">
+              <button class="pn-btn" type="button" data-field="page" data-i18n="chipPage">+ Page no.</button>
+              <button class="pn-btn" type="button" data-field="pages" data-i18n="chipPages">+ Last no.</button>
+              <button class="pn-btn" type="button" data-field="date" data-i18n="chipDate">+ Date</button>
+              <button class="pn-btn" type="button" data-field="file" data-i18n="chipFile">+ File name</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="pn-card" id="pn-text-card">
+          <div class="pn-body pn-plain">
+            <h2 data-i18n="textTitle">Text and pages</h2>
+            <div class="pn-row">
+              <label class="pn-field"><span class="pn-label" data-i18n="size">Size (pt)</span><input id="pn-size" type="number" inputmode="decimal" min="4" max="72" step="1" value="10"></label>
+              <label class="pn-field"><span class="pn-label" data-i18n="edge">From edge (mm)</span><input id="pn-edge" type="number" inputmode="decimal" min="0" max="100" step="1" value="10"></label>
+              <label class="pn-field"><span class="pn-label" data-i18n="colour">Colour</span><input id="pn-colour" type="color" value="#000000"></label>
+              <label class="pn-field"><span class="pn-label" data-i18n="skip">Skip first</span><input id="pn-skip" type="number" inputmode="numeric" min="0" step="1" value="0"></label>
+              <label class="pn-field"><span class="pn-label" data-i18n="startAt">Start at</span><input id="pn-start" type="number" inputmode="numeric" min="0" max="99999" step="1" value="1"></label>
+              <label class="pn-field"><span class="pn-label" data-i18n="pages">Pages</span><input id="pn-range" type="text" autocomplete="off" data-i18n-attr="placeholder:all" placeholder="All" aria-describedby="pn-range-msg"></label>
+            </div>
+            <p class="pn-hint" id="pn-range-msg" role="status"></p>
+            <label class="pn-check"><input id="pn-mirror" type="checkbox"><span data-i18n="mirror">Swap left and right on even pages (double-sided printing)</span></label>
+          </div>
+        </section>
+
+        <section class="pn-card">
+          <h2><label class="pn-switch"><span data-i18n="markTitle">Watermark</span><input type="checkbox" role="switch" id="pn-mark-on"></label></h2>
+          <div class="pn-body" id="pn-mark-body" hidden>
+            <div class="pn-tabs" role="group" data-i18n-attr="aria-label:markTitle" aria-label="Watermark">
+              <button type="button" data-kind="text" aria-pressed="true" class="active" data-i18n="kindText">Text</button>
+              <button type="button" data-kind="logo" aria-pressed="false" data-i18n="kindLogo">Logo</button>
+            </div>
+            <label class="pn-field" id="pn-mark-text-box"><span class="pn-label" data-i18n="markText">Text of the watermark</span><input id="pn-mark-text" type="text" maxlength="120" autocomplete="off"></label>
+            <div class="pn-logo" id="pn-logo-box" hidden>
+              <button class="pn-btn" id="pn-logo-pick" type="button" data-i18n="pickLogo">Choose a PNG or JPG</button>
+              <span id="pn-logo-name"></span>
+              <input id="pn-logo-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+            </div>
+            <div class="pn-row two">
+              <label class="pn-field"><span class="pn-label" data-i18n="markPlace">Place</span>
+                <select id="pn-mark-place">
+                  <option value="mid" data-i18n="mid">Middle</option>
+                  <option value="tile" data-i18n="tile">Repeated</option>
+                  <option value="tl" data-i18n="tl">Top left</option>
+                  <option value="tc" data-i18n="tc">Top centre</option>
+                  <option value="tr" data-i18n="tr">Top right</option>
+                  <option value="bl" data-i18n="bl">Bottom left</option>
+                  <option value="bc" data-i18n="bc">Bottom centre</option>
+                  <option value="br" data-i18n="br">Bottom right</option>
+                </select></label>
+              <label class="pn-field"><span class="pn-label" data-i18n="direction">Direction</span>
+                <select id="pn-mark-dir">
+                  <option value="diag" data-i18n="diagonal">Diagonal</option>
+                  <option value="flat" data-i18n="horizontal">Horizontal</option>
+                </select></label>
+              <label class="pn-field"><span class="pn-label"><span data-i18n="markSize">Size</span> <output id="pn-mark-size-out" for="pn-mark-size"></output></span><input id="pn-mark-size" type="range" min="5" max="100" step="1"></label>
+              <label class="pn-field"><span class="pn-label"><span data-i18n="opacity">Opacity</span> <output id="pn-mark-opacity-out" for="pn-mark-opacity"></output></span><input id="pn-mark-opacity" type="range" min="5" max="100" step="1" value="25"></label>
+              <label class="pn-field"><span class="pn-label" data-i18n="layer">Layer</span>
+                <select id="pn-mark-layer">
+                  <option value="over" data-i18n="over">Above the content</option>
+                  <option value="under" data-i18n="under">Behind the content</option>
+                </select></label>
+              <div class="pn-row two">
+                <label class="pn-field"><span class="pn-label" data-i18n="pages">Pages</span><input id="pn-mark-range" type="text" autocomplete="off" data-i18n-attr="placeholder:all" placeholder="All" aria-describedby="pn-mark-msg"></label>
+                <label class="pn-field" id="pn-mark-colour-box"><span class="pn-label" data-i18n="colour">Colour</span><input id="pn-mark-colour" type="color" value="#c0392b"></label>
+              </div>
+            </div>
+            <p class="pn-hint" id="pn-mark-msg" role="status"></p>
+          </div>
+        </section>
+
+        <section class="pn-card">
+          <h2><label class="pn-switch"><span data-i18n="cropTitle">Crop margins</span><input type="checkbox" role="switch" id="pn-crop-on"></label></h2>
+          <div class="pn-body" id="pn-crop-body" hidden>
+            <div class="pn-tabs" role="group" data-i18n-attr="aria-label:cropScope" aria-label="Pages to crop">
+              <button type="button" data-scope="all" aria-pressed="true" class="active" data-i18n="scopeAll">Same on all pages</button>
+              <button type="button" data-scope="page" aria-pressed="false" data-i18n="scopePage">Page by page</button>
+            </div>
+            <div class="pn-line">
+              <button class="pn-btn" id="pn-find" type="button" data-i18n="find">Find the blank margins</button>
+              <button class="pn-btn" id="pn-zero" type="button" data-i18n="zero">Reset</button>
+              <label class="pn-field" style="width:104px"><span class="pn-label" data-i18n="keep">Leave (mm)</span><input id="pn-keep" type="number" inputmode="decimal" min="0" max="50" step="1" value="5"></label>
+            </div>
+            <div class="pn-row four">
+              <label class="pn-field"><span class="pn-label" data-i18n="top">Top</span><input data-crop="t" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label>
+              <label class="pn-field"><span class="pn-label" data-i18n="bottom">Bottom</span><input data-crop="b" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label>
+              <label class="pn-field"><span class="pn-label" data-i18n="left">Left</span><input data-crop="l" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label>
+              <label class="pn-field"><span class="pn-label" data-i18n="right">Right</span><input data-crop="r" type="number" inputmode="decimal" min="0" step="0.5" value="0"></label>
+            </div>
+            <label class="pn-check"><input id="pn-linked" type="checkbox"><span data-i18n="linked">Same value on all four sides</span></label>
+            <p class="pn-hint" id="pn-crop-where"></p>
+            <p class="pn-hint" data-i18n="cropNote">Values are in mm. Cropping only hides the margins: what is under them stays in the file and can be brought back. To hide private information, use a tool that really removes it.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="pn-dock" id="pn-dock">
+      <div class="pn-status" id="pn-status" role="status" aria-live="polite"></div>
+      <button class="pn-btn" id="pn-more" type="button" data-i18n="more" hidden>Use it in another tool</button>
+      <button class="pn-btn primary" id="pn-download" type="button" data-i18n="download" hidden disabled>Download PDF</button>
+    </div>
+    <div id="pn-next" hidden></div>
+  </section>
+</div>
+
+<script src="/assets/js/tool-handoff.js"></script>
+<script src="/assets/js/tool-i18n.js?v=2"></script>
+<script src="/assets/js/pdf-pages.js"></script>
+
+<script>
+(() => {
+  "use strict";
+
+  const EN = {
+    dropTitle: "Drop a PDF here or click to choose", dropHint: "Processed in your browser; nothing is uploaded",
+    replace: "Click or drop to replace", pages1: "1 page", pagesN: "{n} pages", ofPages: "/ {n}",
+    previewAria: "Preview of page {n}", draft: "DRAFT",
+    fmtPage: "Page {a}", fmtPageOf: "Page {a} of {b}",
+    fieldPage: "page", fieldPages: "pages", fieldDate: "date", fieldFile: "file",
+    loading: "Loading PDF…", fontLoading: "Loading the font…", creating: "Creating the PDF…",
+    nothing: "Nothing is turned on yet. Choose a number, text, watermark or crop.",
+    sumNum1: "Number on 1 page.", sumNumN: "Numbers on {n} pages.", sumHf1: "Header or footer on 1 page.", sumHfN: "Header or footer on {n} pages.",
+    sumMark1: "Watermark on 1 page.", sumMarkN: "Watermark on {n} pages.", sumCrop1: "1 page cropped.", sumCropN: "{n} pages cropped.",
+    needLogo: "Choose a logo for the watermark.", needMark: "Write the text of the watermark.",
+    needCrop: "Drag the blue edges, type the margins or press “Find the blank margins”.", needHf: "Write a header or footer.",
+    badRange: "“{p}” could not be read. Write pages like 1-5, 8, 12-.", outRange: "No such page. This PDF has pages 1 to {n}.",
+    skipAll: "All the pages are skipped. This PDF has {n}.",
+    cropAll: "These margins are used on all {n} pages.", cropOne: "These margins are for page {n} only.",
+    cropSmall: "Too much for some pages: they are cropped less, so that a part of the page stays visible.",
+    finding: "Looking for the blank margins: page {i} of {n}", stop: "Stop", stopped: "Stopped. The margins did not change.",
+    found: "Blank margins found.", foundNone: "There is no blank margin to cut.", findFail: "The pages could not be drawn, so the margins were not found.",
+    done: "Saved as {name}.", outNum: "{b}-numbered", outMark: "{b}-watermarked", outCrop: "{b}-cropped", outMany: "{b}-edited",
+    noLetter: "The font does not have these characters: {v}. Take them out of the text.",
+    fontFail: "The font for these letters could not be loaded. Check the connection and try again.",
+    logoFail: "This picture could not be opened. Choose a PNG or JPG.",
+    noPictures: "The page could not be drawn, but the numbers and marks are placed correctly.",
+    fail: "The new PDF could not be created.", loadedFrom: "{name} came from the previous tool.",
+    notPdf: "This tool works only with PDF files. Choose a PDF.",
+    noLib: "The PDF library could not be loaded. Check the connection and try again.",
+    openFail: "The PDF could not be opened. It may be empty, damaged or unsupported.",
+    encrypted: "This PDF is encrypted or password-protected. Remove the protection first; for a file that only restricts editing, Print → Save as PDF makes an open copy."
+  };
+  const TR = {
+    title: "PDF Numara ve Filigran", howTo: "Nasıl kullanılır", close: "Kapat",
+    dropTitle: "PDF'yi buraya bırakın ya da seçin", dropHint: "Dosyanız cihazınızda işlenir, hiçbir yere yüklenmez",
+    replace: "Değiştirmek için tıklayın ya da yeni dosya bırakın", pages1: "1 sayfa", pagesN: "{n} sayfa", ofPages: "/ {n}",
+    signed: "Bu PDF'de dijital imza var. Sayfa numarası eklemek bile dosyayı değiştirir ve imzayı geçersiz kılar. Özgün dosyayı saklayın.",
+    previewAria: "{n}. sayfanın önizlemesi", prevPage: "Önceki sayfa", nextPage: "Sonraki sayfa", page: "Sayfa", bigger: "Büyük önizleme",
+    presets: "Hazır ayarlar", presetNum: "Sayfa numarası", presetMark: "TASLAK filigranı", presetCrop: "Kırp", draft: "TASLAK",
+    numTitle: "Sayfa numarası", place: "Numaranın yeri", format: "Biçim", fPage: "Sayfa 1", fPageOf: "Sayfa 1 / 12",
+    fmtPage: "Sayfa {a}", fmtPageOf: "Sayfa {a} / {b}",
+    tl: "Sol üst", tc: "Orta üst", tr: "Sağ üst", bl: "Sol alt", bc: "Orta alt", br: "Sağ alt", mid: "Ortada", tile: "Tekrarlı",
+    hfTitle: "Üst ve alt bilgi", header: "Üst bilgi", footer: "Alt bilgi", left: "Sol", centre: "Orta", right: "Sağ", top: "Üst", bottom: "Alt",
+    hTl: "Üst bilgi, sol", hTc: "Üst bilgi, orta", hTr: "Üst bilgi, sağ", fTl: "Alt bilgi, sol", fTc: "Alt bilgi, orta", fTr: "Alt bilgi, sağ",
+    addField: "Metne alan ekle", chipPage: "+ Sayfa no", chipPages: "+ Son no", chipDate: "+ Tarih", chipFile: "+ Dosya adı",
+    fieldPage: "sayfa", fieldPages: "toplam", fieldDate: "tarih", fieldFile: "dosya",
+    textTitle: "Yazı ve sayfalar", size: "Punto", edge: "Kenara (mm)", colour: "Renk", skip: "Baştan atla", startAt: "İlk numara", pages: "Sayfalar", all: "Hepsi",
+    mirror: "Çift sayfalarda sol ile sağı değiştir (çift taraflı baskı)",
+    markTitle: "Filigran", kindText: "Metin", kindLogo: "Logo", markText: "Filigran metni", pickLogo: "PNG ya da JPG seç",
+    markPlace: "Yer", direction: "Yön", diagonal: "Çapraz", horizontal: "Yatay", markSize: "Boyut", opacity: "Opaklık",
+    layer: "Katman", over: "Yazının üstünde", under: "Yazının altında",
+    cropTitle: "Kenarları kırp", cropScope: "Kırpılacak sayfalar", scopeAll: "Bütün sayfalarda aynı", scopePage: "Sayfa sayfa",
+    linked: "Dört kenarda aynı değer", find: "Boş kenarları bul", zero: "Sıfırla", keep: "Pay (mm)",
+    cropNote: "Değerler mm'dir. Kırpma kenarları yalnız gizler: altında kalan içerik dosyada durur ve geri getirilebilir. Gizli bir bilgiyi saklamak için onu gerçekten silen bir araç kullanın.",
+    cropTop: "Üstten kırp", cropRight: "Sağdan kırp", cropBottom: "Alttan kırp", cropLeft: "Soldan kırp",
+    download: "PDF'yi indir", more: "Başka araçta kullan",
+    loading: "PDF yükleniyor…", fontLoading: "Yazı tipi yükleniyor…", creating: "PDF hazırlanıyor…",
+    nothing: "Açık bir seçenek yok. Numara, üst ya da alt bilgi, filigran veya kırpmadan birini açın.",
+    sumNum1: "1 sayfada numara.", sumNumN: "{n} sayfada numara.", sumHf1: "1 sayfada üst ya da alt bilgi.", sumHfN: "{n} sayfada üst ya da alt bilgi.",
+    sumMark1: "1 sayfada filigran.", sumMarkN: "{n} sayfada filigran.", sumCrop1: "1 sayfa kırpılacak.", sumCropN: "{n} sayfa kırpılacak.",
+    needLogo: "Filigran için bir logo seçin.", needMark: "Filigran metnini yazın.",
+    needCrop: "Mavi kenarları sürükleyin, değerleri yazın ya da “Boş kenarları bul”a basın.", needHf: "Üst ya da alt bilgiyi yazın.",
+    badRange: "“{p}” anlaşılamadı. Sayfaları 1-5, 8, 12- gibi yazın.", outRange: "Böyle bir sayfa yok. Bu PDF'de 1–{n} arası sayfalar var.",
+    skipAll: "Bütün sayfalar atlanıyor. Bu PDF'de {n} sayfa var.",
+    cropAll: "Bu değerler {n} sayfanın hepsinde kullanılır.", cropOne: "Bu değerler yalnız {n}. sayfa için.",
+    cropSmall: "Bu değerler bazı sayfalar için fazla. O sayfalar, bir bölümü görünür kalsın diye daha az kırpılır.",
+    finding: "Boş kenarlar aranıyor: {i} / {n}", stop: "Durdur", stopped: "Durduruldu. Değerler değişmedi.",
+    found: "Boş kenarlar bulundu.", foundNone: "Kesilecek boş kenar yok.", findFail: "Sayfalar çizilemediği için boş kenarlar bulunamadı.",
+    done: "{name} adıyla kaydedildi.", outNum: "{b}-numaralı", outMark: "{b}-filigranlı", outCrop: "{b}-kırpılmış", outMany: "{b}-düzenlenmiş",
+    noLetter: "Yazı tipinde şu karakterler yok: {v}. Bunları metinden çıkarın.",
+    fontFail: "Bu harfler için gereken yazı tipi yüklenemedi. Bağlantıyı denetleyip yeniden deneyin.",
+    logoFail: "Resim açılamadı. PNG ya da JPG seçin.",
+    noPictures: "Sayfa çizilemedi, ama numaralar ve filigran doğru yere konur.",
+    fail: "Yeni PDF oluşturulamadı.", loadedFrom: "{name} önceki araçtan alındı.",
+    notPdf: "Bu araç yalnız PDF dosyalarıyla çalışır. Bir PDF seçin.",
+    noLib: "PDF kitaplığı yüklenemedi. Bağlantıyı denetleyip yeniden deneyin.",
+    openFail: "PDF açılamadı. Dosya boş, bozuk ya da desteklenmeyen türde olabilir.",
+    encrypted: "Bu PDF şifreli ya da parola korumalı. Önce korumayı kaldırın; yalnız düzenlemeyi kısıtlayan bir dosyada Yazdır → PDF olarak kaydet açık bir kopya verir.",
+    help: `
+    <p>PDF'ye sayfa numarası, üst ve alt bilgi ya da filigran ekleyin, kenarlarını kırpın. Dördünü birlikte de kullanabilirsiniz. Önizleme, indireceğiniz sayfayı gösterir.</p>
+    <ol>
+      <li>PDF'yi kutuya bırakın ya da kutuya tıklayıp seçin.</li>
+      <li>Hazır ayarlardan birine basın ya da istediğiniz bölümleri açın.</li>
+      <li>Okla öteki sayfalara da bakın, sonra <strong>PDF'yi indir</strong>'e basın.</li>
+    </ol>
+    <h3>Sayfa numarası</h3>
+    <ul>
+      <li><strong>Baştan atla</strong>, kapak gibi ilk sayfaları numarasız bırakır. <strong>İlk numara</strong>, numara alan ilk sayfada yazar: 2 sayfa atlayıp 1 yazarsanız üçüncü sayfa 1 olur, 3 yazarsanız 3 olur.</li>
+      <li><strong>Sayfalar</strong> kutusuna 1-5, 8, 12- gibi yazın; 12- on ikiden sona kadar demektir. Aradaki numarasız sayfalar da sayılır.</li>
+      <li>1 / 12 biçimindeki ikinci sayı, son numaradır.</li>
+    </ul>
+    <h3>Üst ve alt bilgi</h3>
+    <ul>
+      <li>Metne {sayfa}, {toplam}, {tarih} ve {dosya} yazabilirsiniz; her sayfada yerlerine numara, son numara, bugünün tarihi ve dosya adı gelir.</li>
+      <li>Numarayla aynı yere düşen metin bir satır içeri kayar. Sığmayan satır küçültülür.</li>
+    </ul>
+    <h3>Filigran</h3>
+    <ul>
+      <li>Taranmış sayfalarda <strong>Yazının üstünde</strong> seçili kalsın; sayfa resmi alttaki filigranı örter.</li>
+      <li>Boyut sayfaya göredir, bu yüzden büyük ve küçük sayfalarda oran aynı kalır.</li>
+    </ul>
+    <h3>Kırpma</h3>
+    <ul>
+      <li>Önizlemedeki mavi kenarları sürükleyin. Klavyede ok tuşları 0,5 mm, <strong>Shift</strong> ile 5 mm oynatır.</li>
+      <li><strong>Boş kenarları bul</strong>, sayfalardaki boşluğu ölçer ve yazının çevresinde verdiğiniz payı bırakır. Bütün sayfalarda aynı değer seçiliyse hiçbir sayfanın içeriği kesilmez.</li>
+      <li>Kırpma içeriği silmez, yalnız gizler.</li>
+    </ul>
+    <h3>Notlar</h3>
+    <ul>
+      <li>Sayfaların metni, bağlantıları, yer imleri ve form alanları korunur.</li>
+      <li>Dijital imzalı bir PDF değişince imzası geçersiz olur.</li>
+      <li>Şifreli PDF'ler açılamaz. Önce korumayı kaldırın.</li>
+      <li>Dosyanız tarayıcınızda işlenir, hiçbir yere yüklenmez. Yalnız programın kitaplıkları ve ş, ğ gibi harfler için gereken yazı tipi internetten iner.</li>
+    </ul>
+  `
+  };
+
+  function start() {
+    const i18n = ToolI18n.setup({ en: ToolI18n.harvest(EN), tr: TR });
+    const T = i18n.t, turkish = i18n.lang === "tr";
+    const count = (key, n) => T(key + (n === 1 ? "1" : "N"), { n });
+    const $ = id => document.getElementById("pn-" + id);
+    const all = query => [...$("app").querySelectorAll(query)];
+
+    const drop = $("drop"), fileInput = $("file"), work = $("work"), dock = $("dock"), status = $("status"), downloadBtn = $("download"), nextBox = $("next");
+    const stage = $("stage"), canvas = $("canvas"), cropBox = $("crop"), pageInput = $("page");
+
+    const MM = 72 / 25.4, CAP = .72;            /* CAP: height of the capitals in units of the size, Helvetica and Noto Sans alike */
+    const SIDES = ["t", "r", "b", "l"];
+    const limit = (v, a, b) => Math.max(a, Math.min(b, v));
+    const round = v => Math.round(v * 1000) / 1000;
+
+    /* source: { name, bytes, geometry: [{ box: [x0, y0, x1, y1], turn, unit, w, h }], pages, ink: Map }
+       w and h are the size of a page as it is seen, in points. */
+    let source = null, current = 0, loadToken = 0, saving = false, finder = null, lastResult = null;
+    const crop = { scope: "all", all: { t: 0, r: 0, b: 0, l: 0 }, own: new Map() };
+    const mark = { kind: "text", logo: null, size: { "text-mid": 75, "text-tile": 26, "text-side": 25, "logo-mid": 50, "logo-tile": 16, "logo-side": 20 }, dir: { text: "diag", logo: "flat" } };
+    $("mark-text").value = T("draft");
+
+    function setStatus(text, error) {
+      status.textContent = text || "";
+      status.classList.toggle("error", !!error);
+    }
+
+    /* ---------- libraries and fonts ---------- */
+
+    const scriptLoads = {};
+    /* loads a library once, on first use (memoized per src); a failed load can be tried again */
+    function loadScript(src, integrity) {
+      if (!scriptLoads[src]) {
+        scriptLoads[src] = new Promise((ok, fail) => {
+          const s = document.createElement("script");
+          s.src = src;
+          if (integrity) {
+            s.integrity = integrity;
+            s.crossOrigin = "anonymous";
+          }
+          s.onload = () => ok();
+          s.onerror = () => { delete scriptLoads[src]; s.remove(); fail(new Error("load failed: " + src)); };
+          document.head.appendChild(s);
+        });
+      }
+      return scriptLoads[src];
+    }
+    const loadPdfLib = () => window.PDFLib ? Promise.resolve() : loadScript("https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js", "sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI");
+
+    /* Texts are written in Helvetica, which every viewer has. It lacks letters such as ş, ğ, İ and ı; with one
+       of them in the texts, all of them are written in Noto Sans, and only the letters used go into the file.
+       The font and fontkit are fetched only then. */
+    const FONTKIT_URL = "https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js";
+    const NOTO_URL = "https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans@0.2.3/NotoSans_400Regular.ttf";
+    const PLAIN_FAMILY = "Helvetica, Arial, sans-serif", NOTO_FAMILY = '"PN Noto", ' + PLAIN_FAMILY;
+    let helvetica = null, plainLetters = null, noto = null, notoPromise = null, notoFailed = false;
+
+    async function loadHelvetica() {
+      if (helvetica) return;
+      helvetica = await (await PDFLib.PDFDocument.create()).embedFont(PDFLib.StandardFonts.Helvetica);
+      plainLetters = new Set(helvetica.getCharacterSet());
+    }
+
+    function loadNoto() {
+      if (!notoPromise) {
+        notoPromise = Promise.all([
+          fetch(NOTO_URL).then(r => { if (!r.ok) throw new Error("font HTTP " + r.status); return r.arrayBuffer(); }),
+          loadScript(FONTKIT_URL)
+        ]).then(async ([buffer]) => {
+          const bytes = new Uint8Array(buffer), font = window.fontkit.create(bytes);
+          document.fonts.add(await new FontFace("PN Noto", buffer.slice(0)).load());
+          noto = { bytes, font };
+          notoFailed = false;
+        });
+        notoPromise.catch(e => { console.warn(e); notoPromise = null; notoFailed = true; });
+      }
+      return notoPromise;
+    }
+
+    const letters = text => [...text].map(c => c.codePointAt(0));
+    const beyondPlain = text => letters(text).some(c => !plainLetters.has(c));
+
+    const widths = { plain: new Map(), noto: new Map() };
+    /* the width of a text at size 1; PDF text is set without kerning, so the letters are added up one by one */
+    function textWidth(text, useNoto) {
+      let sum = 0;
+      const known = useNoto && noto ? widths.noto : widths.plain;
+      for (const letter of text) {
+        if (!known.has(letter)) {
+          let w = .5;
+          if (known === widths.noto) w = noto.font.glyphForCodePoint(letter.codePointAt(0)).advanceWidth / noto.font.unitsPerEm;
+          else if (plainLetters.has(letter.codePointAt(0))) w = helvetica.widthOfTextAtSize(letter, 1000) / 1000;
+          known.set(letter, w);
+        }
+        sum += known.get(letter);
+      }
+      return sum;
+    }
+
+    /* A TrueType font with only the given letters (and the parts their accents are made of). pdf-lib's own
+       subsetting drops letters of this font, and the whole font would add about 280 KB to every file. */
+    function smallFont(codes) {
+      const src = noto.bytes, view = new DataView(src.buffer, src.byteOffset, src.byteLength), tables = {};
+      for (let i = 0, n = view.getUint16(4); i < n; i++) {
+        const at = 12 + i * 16;
+        tables[String.fromCharCode(...src.subarray(at, at + 4))] = { at: view.getUint32(at + 8), size: view.getUint32(at + 12) };
+      }
+      const copy = tag => src.slice(tables[tag].at, tables[tag].at + tables[tag].size), on = bytes => new DataView(bytes.buffer);
+      const longLoca = view.getInt16(tables.head.at + 50) === 1, loca = tables.loca.at;
+      const place = g => tables.glyf.at + (longLoca ? view.getUint32(loca + g * 4) : view.getUint16(loca + g * 2) * 2);
+      const old = [0], fresh = new Map([[0, 0]]);
+      const add = g => {
+        if (!fresh.has(g)) { fresh.set(g, old.length); old.push(g); }
+        return fresh.get(g);
+      };
+      const wanted = [...new Set(codes)].sort((a, b) => a - b).map(c => [c, add(noto.font.glyphForCodePoint(c).id)]);
+      const shapes = [];
+      for (let i = 0; i < old.length; i++) {
+        const shape = src.slice(place(old[i]), place(old[i] + 1)), v = on(shape);
+        if (shape.length && v.getInt16(0) < 0) {
+          let at = 10, flags;
+          do {
+            flags = v.getUint16(at);
+            v.setUint16(at + 2, add(v.getUint16(at + 2)));
+            at += 4 + (flags & 1 ? 4 : 2) + (flags & 8 ? 2 : flags & 64 ? 4 : flags & 128 ? 8 : 0);
+          } while (flags & 32);
+        }
+        shapes.push(shape);
+      }
+      const n = old.length, out = {}, pad = size => (size + 3) & ~3;
+      out.glyf = new Uint8Array(shapes.reduce((sum, s) => sum + pad(s.length), 0));
+      out.loca = new Uint8Array((n + 1) * 4);
+      shapes.reduce((at, s, i) => {
+        out.glyf.set(s, at);
+        on(out.loca).setUint32(i * 4 + 4, at + pad(s.length));
+        return at + pad(s.length);
+      }, 0);
+      const metrics = view.getUint16(tables.hhea.at + 34), hmtx = tables.hmtx.at;
+      out.hmtx = new Uint8Array(n * 4);
+      old.forEach((g, i) => {
+        on(out.hmtx).setUint16(i * 4, view.getUint16(hmtx + Math.min(g, metrics - 1) * 4));
+        on(out.hmtx).setInt16(i * 4 + 2, view.getInt16(g < metrics ? hmtx + g * 4 + 2 : hmtx + metrics * 4 + (g - metrics) * 2));
+      });
+      out.cmap = new Uint8Array(28 + wanted.length * 12);
+      const map = on(out.cmap);
+      [[2, 1], [4, 3], [6, 10]].forEach(([at, v]) => map.setUint16(at, v));
+      map.setUint32(8, 12);
+      map.setUint16(12, 12);
+      map.setUint32(16, 16 + wanted.length * 12);
+      map.setUint32(24, wanted.length);
+      wanted.forEach(([code, glyph], i) => [code, code, glyph].forEach((v, k) => map.setUint32(28 + i * 12 + k * 4, v)));
+      ["head", "hhea", "maxp", "OS/2", "name", "cvt ", "fpgm", "prep"].forEach(tag => { if (tables[tag]) out[tag] = copy(tag); });
+      out.post = copy("post").slice(0, 32);
+      on(out.post).setUint32(0, 0x30000);
+      on(out.head).setInt16(50, 1);
+      on(out.head).setUint32(8, 0);
+      on(out.hhea).setUint16(34, n);
+      on(out.maxp).setUint16(4, n);
+
+      const tags = Object.keys(out).sort(), file = new Uint8Array(tags.reduce((sum, t) => sum + pad(out[t].length), 12 + tags.length * 16)), f = on(file);
+      const power = Math.floor(Math.log2(tags.length));
+      f.setUint32(0, 0x10000);
+      f.setUint16(4, tags.length);
+      f.setUint16(6, 16 << power);
+      f.setUint16(8, power);
+      f.setUint16(10, tags.length * 16 - (16 << power));
+      const total = (from, size) => {
+        let sum = 0;
+        for (let i = from; i < from + size; i += 4) sum = (sum + f.getUint32(i)) >>> 0;
+        return sum;
+      };
+      let at = 12 + tags.length * 16, head = 0;
+      tags.forEach((tag, i) => {
+        const row = 12 + i * 16;
+        file.set(out[tag], at);
+        if (tag === "head") head = at;
+        for (let k = 0; k < 4; k++) file[row + k] = tag.charCodeAt(k);
+        f.setUint32(row + 4, total(at, pad(out[tag].length)));
+        f.setUint32(row + 8, at);
+        f.setUint32(row + 12, out[tag].length);
+        at += pad(out[tag].length);
+      });
+      f.setUint32(head + 8, (0xB1B0AFBA - total(0, file.length)) >>> 0);
+      return file;
+    }
+
+    /* ---------- the settings as they are now ---------- */
+
+    const number = (id, fallback) => {
+      const el = $(id), v = parseFloat(String(el.value).replace(",", "."));
+      return Number.isFinite(v) ? limit(v, el.min === "" ? -Infinity : +el.min, el.max === "" ? Infinity : +el.max) : fallback;
+    };
+
+    /* "1-5, 8, 12-" as a list with true for each page; throws the message for a text that cannot be read */
+    function readRange(text, n) {
+      const parts = text.replace(/\s*[-–—]\s*/g, "-").split(/[\s,;]+/).filter(Boolean);
+      if (!parts.length) return Array(n).fill(true);
+      const on = Array(n).fill(false);
+      parts.forEach(part => {
+        const m = part.match(/^(\d*)(-?)(\d*)$/);
+        if (!m || (!m[1] && !m[3])) throw T("badRange", { p: part });
+        let a = m[1] ? +m[1] : 1, b = m[2] ? (m[3] ? +m[3] : n) : a;
+        if (m[1] && m[3] && a > b) [a, b] = [b, a];
+        for (let i = Math.max(1, a); i <= Math.min(n, b); i++) on[i - 1] = true;
+      });
+      if (!on.includes(true)) throw T("outRange", { n });
+      return on;
+    }
+
+    function roman(n) {
+      if (n < 1 || n > 3999) return String(n);
+      return [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]]
+        .reduce((out, [value, sign]) => { while (n >= value) { out += sign; n -= value; } return out; }, "");
+    }
+
+    const clean = text => text.normalize("NFC").replace(/[\u0000-\u001f\u007f]/g, " ").trim();
+    const today = new Date().toLocaleDateString(turkish ? "tr-TR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+    const baseName = () => clean(source.name.replace(/\.pdf$/i, "")) || "document";
+
+    /* Everything the drawing needs, read once from the page; problem: what stops the download. */
+    function readSettings() {
+      const n = source.geometry.length;
+      const s = { num: $("num-on").checked, hf: $("hf-on").checked, mark: $("mark-on").checked, crop: $("crop-on").checked, n, problem: "", problemAt: "" };
+      const blank = Array(n).fill(false);
+
+      s.on = blank;
+      if (s.num || s.hf) {
+        const skip = Math.round(number("skip", 0));
+        try {
+          s.on = readRange($("range").value, n).map((v, i) => v && i >= skip);
+          if (!s.on.includes(true)) throw skip >= n ? T("skipAll", { n }) : T("outRange", { n });
+        } catch (message) {
+          if (typeof message !== "string") throw message;
+          s.problem = message;
+          s.problemAt = "range";
+          s.on = blank;
+        }
+      }
+      s.first = s.on.indexOf(true);
+      s.startAt = Math.round(number("start", 1));
+      s.last = s.startAt + s.on.lastIndexOf(true) - s.first;
+      s.pos = all('input[name="pn-pos"]').find(el => el.checked).value;
+      s.format = $("format").value;
+      s.size = number("size", 10);
+      s.edge = number("edge", 10) * MM;
+      s.colour = $("colour").value;
+      s.mirror = $("mirror").checked;
+      s.texts = {};
+      if (s.hf) all("[data-hf]").forEach(el => { const text = clean(el.value); if (text) s.texts[el.dataset.hf] = text; });
+      s.hf = s.hf && Object.keys(s.texts).length > 0;
+
+      s.markOn = blank;
+      s.kind = mark.kind;
+      s.logo = mark.logo;
+      s.markText = clean($("mark-text").value);
+      const ready = s.kind === "text" ? !!s.markText : !!s.logo;
+      if (s.mark) {
+        try {
+          s.markOn = readRange($("mark-range").value, n);
+        } catch (message) {
+          if (typeof message !== "string") throw message;
+          if (!s.problem) { s.problem = message; s.problemAt = "mark-range"; }
+          s.markProblem = message;
+        }
+      }
+      s.markWanted = s.mark;
+      s.mark = s.mark && ready;
+      if (!s.mark) s.markOn = blank;
+      s.place = $("mark-place").value;
+      s.diagonal = $("mark-dir").value === "diag";
+      s.markSize = number("mark-size", 50) / 100;
+      s.opacity = number("mark-opacity", 25) / 100;
+      s.under = $("mark-layer").value === "under";
+      s.markColour = $("mark-colour").value;
+
+      s.cut = source.geometry.map((g, i) => s.crop ? cutOf(g, marginsOf(i)) : null);
+      s.cropped = s.cut.filter(c => c && SIDES.some(side => c[side] > 0)).length;
+      s.ready = (s.num && s.first >= 0) || (s.hf && s.first >= 0) || s.mark || s.cropped > 0;
+
+      const written = [];
+      if (s.num || s.hf) s.on.forEach((on, i) => { if (on) slotLines(s, i).forEach(line => written.push(line.text)); });
+      if (s.mark && s.kind === "text") written.push(s.markText);
+      s.letters = [...new Set(written.join(""))].join("");
+      s.noto = beyondPlain(s.letters);
+      s.missing = s.noto && noto ? [...s.letters].filter(c => !noto.font.hasGlyphForCodePoint(c.codePointAt(0))).slice(0, 6).join(" ") : "";
+      return s;
+    }
+
+    /* ---------- what goes on a page ---------- */
+
+    const marginsOf = i => crop.scope === "page" && crop.own.has(i) ? crop.own.get(i) : crop.all;
+
+    /* margins in mm -> points, made smaller when less than 20 points of the page would stay */
+    function cutOf(g, m) {
+      const out = { small: false };
+      [["l", "r", g.w], ["t", "b", g.h]].forEach(([a, b, size]) => {
+        const sum = (m[a] + m[b]) * MM, most = Math.max(0, size - Math.min(20, size / 2)), f = sum > most ? most / sum : 1;
+        if (f < 1) out.small = true;
+        out[a] = m[a] * MM * f;
+        out[b] = m[b] * MM * f;
+      });
+      return out;
+    }
+
+    /* the lines at the top and the bottom of page i: { row: "t" | "b", side: "l" | "c" | "r", level, text } */
+    function slotLines(s, i) {
+      const value = s.startAt + i - s.first, lines = [], swap = s.mirror && i % 2 === 1;
+      const side = slot => swap ? { l: "r", r: "l", c: "c" }[slot[1]] : slot[1];
+      if (s.num) {
+        const text = {
+          n: () => String(value), of: () => value + " / " + s.last, page: () => T("fmtPage", { a: value }),
+          pageOf: () => T("fmtPageOf", { a: value, b: s.last }), dash: () => "- " + value + " -",
+          i: () => roman(value).toLowerCase(), I: () => roman(value)
+        }[s.format]();
+        lines.push({ row: s.pos[0], side: side(s.pos), level: 0, text });
+      }
+      if (s.hf) Object.entries(s.texts).forEach(([slot, raw]) => {
+        const text = raw.replace(/\{(page|sayfa|pages|toplam|date|tarih|file|dosya)\}/gi, (all, name) => {
+          const key = name.toLowerCase();
+          return key === "page" || key === "sayfa" ? value : key === "pages" || key === "toplam" ? s.last : key === "date" || key === "tarih" ? today : baseName();
+        });
+        lines.push({ row: slot[0], side: side(slot), level: s.num && slot === s.pos ? 1 : 0, text });
+      });
+      return lines;
+    }
+
+    /* The marks of page i, for the preview and for the file alike. Places are in points on the page as it is seen
+       after cropping: x from the left, y from the top; (x, y) is the lower left corner of the mark (for a text the
+       start of its baseline), angle turns it anticlockwise around that corner. */
+    function marksOf(s, i) {
+      const g = source.geometry[i], cut = s.cut[i], W = g.w - (cut ? cut.l + cut.r : 0), H = g.h - (cut ? cut.t + cut.b : 0);
+      const over = [], under = [];
+
+      if (s.on[i]) {
+        const lines = slotLines(s, i), edge = Math.min(s.edge, W / 4, H / 4);
+        lines.forEach(line => { line.w = textWidth(line.text, s.noto) * s.size; });
+        ["t", "b"].forEach(row => {
+          const mine = lines.filter(line => line.row === row);
+          const widest = side => Math.max(0, ...mine.filter(line => line.side === side).map(line => line.w));
+          const l = widest("l"), c = widest("c"), r = widest("r"), gap = s.size;
+          const need = c ? c + 2 * Math.max(l, r) + (l || r ? 2 * gap : 0) : l + r + (l && r ? gap : 0);
+          const f = limit((W - 2 * edge) / (need || 1), .2, 1), size = s.size * f;
+          mine.forEach(line => {
+            const w = line.w * f, x = line.side === "l" ? edge : line.side === "r" ? W - edge - w : (W - w) / 2;
+            const inward = line.level * size * 1.35;
+            over.push({ text: line.text, x, y: row === "t" ? edge + CAP * size + inward : H - edge - inward, w, size, angle: 0, colour: s.colour, opacity: 1 });
+          });
+        });
+      }
+
+      if (s.markOn[i]) {
+        const unit = s.kind === "text" ? textWidth(s.markText, s.noto) : 1;
+        const shape = s.kind === "text" ? CAP / (unit || 1) : s.logo.canvas.height / s.logo.canvas.width;   /* height / width */
+        const side = s.place !== "mid" && s.place !== "tile", free = side ? Math.min(10 * MM, W / 6, H / 6) : 0;
+        const a = s.diagonal ? Math.atan2(H, W) : 0, cos = Math.cos(a), sin = Math.sin(a);
+        const w = Math.min((W - 2 * free) / (cos + shape * sin), (H - 2 * free) / (sin + shape * cos)) * s.markSize, h = w * shape;
+        const bw = w * cos + h * sin, bh = w * sin + h * cos;
+        const put = (cx, cy) => (s.under ? under : over).push({
+          text: s.kind === "text" ? s.markText : null, x: cx - w / 2 * cos + h / 2 * sin, y: cy + w / 2 * sin + h / 2 * cos,
+          w, h, size: w / (unit || 1), angle: a, colour: s.markColour, opacity: s.opacity
+        });
+        if (s.place === "tile") {
+          const dx = w * 1.35, dy = h + Math.max(h * .9, w * .3), reach = Math.hypot(W, H) / 2;
+          for (let row = -Math.ceil(reach / dy); row * dy <= reach + dy; row++) {
+            for (let col = -Math.ceil(reach / dx) - 1; col * dx <= reach + dx; col++) {
+              const u = (col + (row & 1 ? .5 : 0)) * dx, v = row * dy, cx = W / 2 + u * cos + v * sin, cy = H / 2 - u * sin + v * cos;
+              if (Math.abs(cx - W / 2) < (W + bw) / 2 && Math.abs(cy - H / 2) < (H + bh) / 2) put(cx, cy);
+            }
+          }
+        } else {
+          put(s.place[1] === "l" && side ? free + bw / 2 : s.place[1] === "r" && side ? W - free - bw / 2 : W / 2,
+            side ? (s.place[0] === "t" ? free + bh / 2 : H - free - bh / 2) : H / 2);
+        }
+      }
+      return { over, under };
+    }
+
+    /* ---------- the preview ---------- */
+
+    const sheets = new Map();                   /* drawn pages, the last few */
+    let paintToken = 0, settings = null, noPicture = false;
+
+    /* The page itself. With a mark behind the content the paper has to be see-through. */
+    async function drawSheet(n, width, clear) {
+      const key = n + "/" + width + "/" + clear;
+      if (sheets.has(key)) return sheets.get(key);
+      const page = await source.pages.doc.getPage(n + 1), base = page.getViewport({ scale: 1 });
+      const view = page.getViewport({ scale: width / base.width }), sheet = document.createElement("canvas");
+      sheet.width = Math.max(1, Math.round(view.width));
+      sheet.height = Math.max(1, Math.round(view.height));
+      await page.render({ canvasContext: sheet.getContext("2d"), viewport: view, background: clear ? "rgba(0,0,0,0)" : "#ffffff" }).promise;
+      sheets.set(key, sheet);
+      if (sheets.size > 6) sheets.delete(sheets.keys().next().value);
+      return sheet;
+    }
+
+    function drawMarks(ctx, list, s) {
+      list.forEach(item => {
+        ctx.save();
+        ctx.translate(item.x, item.y);
+        ctx.rotate(-item.angle);
+        ctx.globalAlpha = item.opacity;
+        if (item.text === null) {
+          ctx.drawImage(s.logo.canvas, 0, -item.h, item.w, item.h);
+        } else {
+          ctx.fillStyle = item.colour;
+          ctx.font = "100px " + (s.noto && noto ? NOTO_FAMILY : PLAIN_FAMILY);
+          ctx.fontKerning = "none";
+          ctx.scale(item.w / (ctx.measureText(item.text).width || 1), item.size / 100);
+          ctx.fillText(item.text, 0, 0);
+        }
+        ctx.restore();
+      });
+    }
+
+    function paint() {
+      if (!source || work.hidden) return;
+      const s = settings, i = current, g = source.geometry[i], token = ++paintToken;
+      const room = s.crop ? 32 : 20, fit = Math.min((stage.clientWidth - room) / g.w, (stage.clientHeight - room) / g.h);
+      const cssW = Math.max(20, g.w * fit), cssH = Math.max(20, g.h * fit), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.round(cssW * dpr), height = Math.round(cssH * dpr);
+      canvas.style.width = cssW + "px";
+      canvas.style.height = cssH + "px";
+      canvas.setAttribute("aria-label", T("previewAria", { n: i + 1 }));
+      placeCrop(s.cut[i], g);
+
+      const marks = marksOf(s, i), clear = marks.under.length > 0;
+      const compose = sheet => {
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d"), scale = width / g.w, cut = s.cut[i];
+        const aligned = list => {
+          ctx.save();
+          ctx.scale(scale, scale);
+          if (cut) {
+            ctx.beginPath();
+            ctx.rect(cut.l, cut.t, g.w - cut.l - cut.r, g.h - cut.t - cut.b);
+            ctx.clip();
+            ctx.translate(cut.l, cut.t);
+          }
+          drawMarks(ctx, list, s);
+          ctx.restore();
+        };
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, width, height);
+        aligned(marks.under);
+        if (sheet) ctx.drawImage(sheet, 0, 0, width, height);
+        aligned(marks.over);
+      };
+
+      const key = i + "/" + width + "/" + clear;
+      if (sheets.has(key) || !source.pages) { compose(sheets.get(key)); return; }
+      drawSheet(i, width, clear).then(sheet => { if (token === paintToken) compose(sheet); }, e => {
+        console.warn(e);
+        if (token !== paintToken) return;
+        compose(null);
+        if (!noPicture) { noPicture = true; refreshStatus(); }
+      });
+    }
+
+    function placeCrop(cut, g) {
+      cropBox.hidden = !cut;
+      if (!cut) return;
+      const part = { t: cut.t / g.h * 100, b: cut.b / g.h * 100, l: cut.l / g.w * 100, r: cut.r / g.w * 100 };
+      const middle = { top: part.t + "%", bottom: part.b + "%" };
+      const set = (name, style) => Object.assign(cropBox.querySelector('[data-out="' + name + '"]').style, style);
+      set("t", { left: 0, right: 0, top: 0, height: part.t + "%" });
+      set("b", { left: 0, right: 0, bottom: 0, height: part.b + "%" });
+      set("l", Object.assign({ left: 0, width: part.l + "%" }, middle));
+      set("r", Object.assign({ right: 0, width: part.r + "%" }, middle));
+      cropBox.querySelectorAll(".pn-edge").forEach(el => {
+        const side = el.dataset.side, tall = side === "t" || side === "b", mm = marginsOf(current)[side];
+        el.style[tall ? "top" : "left"] = (side === "b" || side === "r" ? 100 - part[side] : part[side]) + "%";
+        el.setAttribute("aria-valuemax", Math.floor((tall ? g.h : g.w) / MM));
+        el.setAttribute("aria-valuenow", mm);
+        el.setAttribute("aria-valuetext", mm.toLocaleString(i18n.lang) + " mm");
+      });
+    }
+
+    /* ---------- the screen after a change ---------- */
+
+    function refreshStatus() {
+      const s = settings, parts = [], bad = s.problem || (s.missing && T("noLetter", { v: s.missing })) || (s.noto && notoFailed && T("fontFail"));
+      downloadBtn.disabled = saving || !s.ready || !!bad || !!finder;
+      if (finder || saving) return;
+      if (bad) { setStatus(bad, true); return; }
+      const n = s.on.filter(Boolean).length;
+      if (s.num && n) parts.push(count("sumNum", n));
+      if (s.hf && n) parts.push(count("sumHf", n));
+      if (s.mark) parts.push(count("sumMark", s.markOn.filter(Boolean).length));
+      if (s.cropped) parts.push(count("sumCrop", s.cropped));
+      if ($("hf-on").checked && !s.hf) parts.push(T("needHf"));
+      if (s.markWanted && !s.mark) parts.push(T(s.kind === "text" ? "needMark" : "needLogo"));
+      if (s.crop && !s.cropped) parts.push(T("needCrop"));
+      if (!parts.length) parts.push(T("nothing"));
+      if (noPicture) parts.push(T("noPictures"));
+      setStatus(parts.join(" "));
+    }
+
+    function problemAt(id, box, message) {
+      $(id).setAttribute("aria-invalid", !!message);
+      $(box).textContent = message || "";
+      $(box).className = "pn-hint" + (message ? " error" : "");
+      $(box).hidden = !message;
+    }
+
+    const press = (button, on) => {
+      button.setAttribute("aria-pressed", on);
+      button.classList.toggle("active", on);
+    };
+    const sizeKey = () => mark.kind + "-" + ({ mid: "mid", tile: "tile" }[$("mark-place").value] || "side");
+
+    function changed() {
+      if (!source) return;
+      const s = settings = readSettings();
+      if (s.noto && !noto && !notoFailed) loadNoto().then(changed, changed);
+
+      $("num-body").hidden = !s.num;
+      $("hf-body").hidden = !$("hf-on").checked;
+      $("text-card").hidden = !s.num && !$("hf-on").checked;
+      $("mark-body").hidden = !$("mark-on").checked;
+      $("crop-body").hidden = !s.crop;
+      const on = { num: s.num, mark: $("mark-on").checked, crop: s.crop };
+      all("[data-preset]").forEach(b => press(b, !$("hf-on").checked && Object.keys(on).every(key => on[key] === (key === b.dataset.preset))));
+
+      problemAt("range", "range-msg", s.problemAt === "range" ? s.problem : "");
+      problemAt("mark-range", "mark-msg", s.markProblem || "");
+      all("[data-kind]").forEach(b => press(b, b.dataset.kind === mark.kind));
+      $("mark-text-box").hidden = $("mark-colour-box").hidden = mark.kind !== "text";
+      $("logo-box").hidden = mark.kind !== "logo";
+      $("logo-name").textContent = mark.logo ? mark.logo.name : "";
+      const percent = v => turkish ? "%" + v : v + "%";
+      $("mark-size-out").textContent = percent($("mark-size").value);
+      $("mark-opacity-out").textContent = percent($("mark-opacity").value);
+
+      all("[data-scope]").forEach(b => press(b, b.dataset.scope === crop.scope));
+      const small = s.cut.some(c => c && c.small);
+      $("crop-where").textContent = small ? T("cropSmall") : crop.scope === "page" ? T("cropOne", { n: current + 1 }) : T("cropAll", { n: s.n });
+      const margins = marginsOf(current);
+      all("[data-crop]").forEach(el => { if (el !== document.activeElement) el.value = margins[el.dataset.crop]; });
+
+      showNext(null);
+      refreshStatus();
+      paint();
+    }
+
+    let soon = 0;
+    /* many quick changes (typing, sliders) become one drawing per frame */
+    function changeSoon() {
+      if (!soon) soon = requestAnimationFrame(() => { soon = 0; changed(); });
+    }
+
+    function goTo(n) {
+      current = limit(n, 0, source.geometry.length - 1);
+      pageInput.value = current + 1;
+      $("prev").disabled = current === 0;
+      $("nextpage").disabled = current === source.geometry.length - 1;
+      const result = lastResult;
+      changed();
+      if (result) showNext(result);
+    }
+
+    /* ---------- settings: events ---------- */
+
+    all(".pn-settings :is(input, select)").forEach(el => {
+      if (el.type === "file" || el.dataset.crop || el.id === "pn-linked" || el.id === "pn-keep") return;
+      el.addEventListener(el.type === "checkbox" || el.type === "radio" || el.tagName === "SELECT" ? "change" : "input", changeSoon);
+    });
+    $("mark-size").value = mark.size[sizeKey()];
+    $("mark-size").addEventListener("input", () => { mark.size[sizeKey()] = +$("mark-size").value; });
+    $("mark-place").addEventListener("change", () => { $("mark-size").value = mark.size[sizeKey()]; });
+    $("mark-dir").addEventListener("change", () => { mark.dir[mark.kind] = $("mark-dir").value; });
+
+    function setKind(kind) {
+      mark.kind = kind;
+      $("mark-dir").value = mark.dir[kind];
+      $("mark-size").value = mark.size[sizeKey()];
+      changed();
+    }
+    all("[data-kind]").forEach(b => b.addEventListener("click", () => {
+      setKind(b.dataset.kind);
+      if (mark.kind === "logo" && !mark.logo) $("logo-file").click();
+    }));
+
+    all("[data-preset]").forEach(b => b.addEventListener("click", () => {
+      const wanted = b.dataset.preset;
+      ["num", "mark", "crop"].forEach(key => { $(key + "-on").checked = key === wanted; });
+      $("hf-on").checked = false;
+      if (wanted === "mark") {
+        if (!clean($("mark-text").value)) $("mark-text").value = T("draft");
+        setKind("text");
+      }
+      changed();
+    }));
+
+    /* the field buttons write into the text box used last */
+    let lastText = null;
+    all("[data-hf]").forEach(el => el.addEventListener("focus", () => { lastText = el; }));
+    all("[data-field]").forEach(b => b.addEventListener("click", () => {
+      const key = b.dataset.field, field = "{" + T("field" + key[0].toUpperCase() + key.slice(1)) + "}";
+      const el = lastText || all("[data-hf]").find(box => !box.value && box.dataset.hf !== $("app").querySelector('input[name="pn-pos"]:checked').value);
+      if (!el) return;
+      const from = lastText ? el.selectionStart : el.value.length, to = lastText ? el.selectionEnd : from;
+      const before = el.value.slice(0, from), space = before && !/\s$/.test(before) ? " " : "";
+      el.value = before + space + field + el.value.slice(to);
+      el.focus();
+      el.setSelectionRange(from + space.length + field.length, from + space.length + field.length);
+      changed();
+    }));
+
+    $("logo-pick").addEventListener("click", () => $("logo-file").click());
+    $("logo-file").addEventListener("change", async () => {
+      const file = $("logo-file").files[0];
+      $("logo-file").value = "";
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        /* the picture is drawn once, so that the turn of a phone photo and odd file types come out the same everywhere */
+        const f = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), picture = document.createElement("canvas");
+        picture.width = Math.max(1, Math.round(img.naturalWidth * f));
+        picture.height = Math.max(1, Math.round(img.naturalHeight * f));
+        picture.getContext("2d").drawImage(img, 0, 0, picture.width, picture.height);
+        const jpg = file.type === "image/jpeg", blob = await new Promise(ok => picture.toBlob(ok, jpg ? "image/jpeg" : "image/png", .92));
+        mark.logo = { name: file.name, canvas: picture, jpg, bytes: new Uint8Array(await blob.arrayBuffer()) };
+        changed();
+      } catch (e) {
+        console.warn(e);
+        setStatus(T("logoFail"), true);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    });
+
+    /* ---------- cropping ---------- */
+
+    function setMargins(change) {
+      const g = source.geometry[current], next = Object.assign({}, marginsOf(current), change);
+      SIDES.forEach(side => {
+        const most = (side === "t" || side === "b" ? g.h : g.w) / MM;
+        next[side] = Math.round(limit(next[side], 0, most) * 10) / 10;
+      });
+      if (crop.scope === "page") crop.own.set(current, next); else crop.all = next;
+    }
+    function setSide(side, mm) {
+      setMargins($("linked").checked ? { t: mm, r: mm, b: mm, l: mm } : { [side]: mm });
+      changeSoon();
+    }
+
+    all("[data-crop]").forEach(el => {
+      el.addEventListener("input", () => {
+        const v = parseFloat(el.value.replace(",", "."));
+        setSide(el.dataset.crop, Number.isFinite(v) ? v : 0);
+      });
+      el.addEventListener("blur", () => { if (source) el.value = marginsOf(current)[el.dataset.crop]; });
+    });
+    $("linked").addEventListener("change", () => {
+      if (!$("linked").checked) return;
+      const m = marginsOf(current);
+      setSide("t", Math.max(...SIDES.map(side => m[side])));
+    });
+    $("zero").addEventListener("click", () => {
+      if (crop.scope === "page") crop.own.set(current, { t: 0, r: 0, b: 0, l: 0 }); else crop.all = { t: 0, r: 0, b: 0, l: 0 };
+      changed();
+    });
+    all("[data-scope]").forEach(b => b.addEventListener("click", () => { crop.scope = b.dataset.scope; changed(); }));
+
+    cropBox.querySelectorAll(".pn-edge").forEach(el => {
+      const side = el.dataset.side, tall = side === "t" || side === "b", far = side === "b" || side === "r";
+      let grab = null;
+      el.addEventListener("pointerdown", event => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        el.focus({ preventScroll: true });
+        el.setPointerCapture(event.pointerId);
+        const g = source.geometry[current], box = canvas.getBoundingClientRect();
+        grab = { at: tall ? event.clientY : event.clientX, from: settings.cut[current][side] / MM, mm: (tall ? g.h / box.height : g.w / box.width) / MM };
+      });
+      el.addEventListener("pointermove", event => {
+        if (!grab) return;
+        const moved = ((tall ? event.clientY : event.clientX) - grab.at) * grab.mm * (far ? -1 : 1);
+        setSide(side, Math.max(0, Math.round((grab.from + moved) * 2) / 2));
+      });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => el.addEventListener(type, () => { grab = null; }));
+      el.addEventListener("keydown", event => {
+        const dir = tall ? { ArrowUp: -1, ArrowDown: 1 }[event.key] : { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+        if (!dir) return;
+        event.preventDefault();
+        setSide(side, Math.max(0, marginsOf(current)[side] + dir * (far ? -1 : 1) * (event.shiftKey ? 5 : .5)));
+      });
+    });
+
+    /* How much of page i is blank on each side, in mm; null for an empty page. Blank is the colour that most
+       of the page's edge has; a lone speck does not count as content. */
+    async function blankOf(i) {
+      const g = source.geometry[i], picture = await source.pages.draw(i + 1, { width: 800, height: 800, dpr: 1 });
+      if (!picture) return null;
+      const W = picture.width, H = picture.height, data = picture.getContext("2d").getImageData(0, 0, W, H).data;
+      picture.width = picture.height = 0;
+      const ring = [];
+      for (let x = 0; x < W; x += 3) ring.push(x, (H - 1) * W + x);
+      for (let y = 0; y < H; y += 3) ring.push(y * W, y * W + W - 1);
+      const paper = [0, 1, 2].map(c => ring.map(p => data[p * 4 + c]).sort((a, b) => a - b)[ring.length >> 1]);
+      const ink = new Uint8Array(W * H);
+      for (let p = 0; p < ink.length; p++) {
+        const q = p * 4;
+        if (Math.abs(data[q] - paper[0]) > 45 || Math.abs(data[q + 1] - paper[1]) > 45 || Math.abs(data[q + 2] - paper[2]) > 45) ink[p] = 1;
+      }
+      const counts = (x, y) => {
+        if (!ink[y * W + x]) return false;
+        let near = 0;
+        for (let b = Math.max(0, y - 1); b <= Math.min(H - 1, y + 1); b++) for (let a = Math.max(0, x - 1); a <= Math.min(W - 1, x + 1); a++) near += ink[b * W + a];
+        return near > 2;
+      };
+      const row = y => { for (let x = 0; x < W; x++) if (counts(x, y)) return true; return false; };
+      const column = x => { for (let y = 0; y < H; y++) if (counts(x, y)) return true; return false; };
+      let t = 0, b = H - 1, l = 0, r = W - 1;
+      while (t < H && !row(t)) t++;
+      if (t === H) return null;
+      while (!row(b)) b--;
+      while (!column(l)) l++;
+      while (!column(r)) r--;
+      return { t: t * g.h / H / MM, b: (H - 1 - b) * g.h / H / MM, l: l * g.w / W / MM, r: (W - 1 - r) * g.w / W / MM };
+    }
+
+    $("find").addEventListener("click", async () => {
+      if (finder) { finder.stop = true; return; }
+      const mine = finder = { stop: false }, from = source, n = from.geometry.length;
+      $("find").textContent = T("stop");
+      let end = null;
+      refreshStatus();
+      try {
+        if (!from.pages) throw new Error("no pictures");
+        for (let i = 0; i < n && !mine.stop; i++) {
+          if (from.blank.has(i)) continue;
+          if (i % 5 === 0) setStatus(T("finding", { i: i + 1, n }));
+          const blank = await blankOf(i);
+          if (source !== from) return;
+          from.blank.set(i, blank);
+          if (i % 5 === 4) await new Promise(ok => setTimeout(ok));
+        }
+        if (mine.stop) {
+          end = ["stopped"];
+        } else {
+          const keep = number("keep", 5), cut = blank => {
+            const out = {};
+            SIDES.forEach(side => { out[side] = blank ? Math.max(0, Math.floor((blank[side] - keep) * 10) / 10) : 0; });
+            return out;
+          };
+          const pages = [...Array(n).keys()].map(i => from.blank.get(i));
+          let any = false;
+          if (crop.scope === "page") {
+            pages.forEach((blank, i) => crop.own.set(i, cut(blank)));
+            any = pages.some(blank => SIDES.some(side => cut(blank)[side] > 0));
+          } else {
+            const least = pages.filter(Boolean).reduce((a, b) => { const m = {}; SIDES.forEach(side => { m[side] = Math.min(a[side], b[side]); }); return m; }, { t: Infinity, r: Infinity, b: Infinity, l: Infinity });
+            crop.all = cut(least.t === Infinity ? null : least);
+            any = SIDES.some(side => crop.all[side] > 0);
+          }
+          $("linked").checked = false;
+          end = [any ? "found" : "foundNone"];
+        }
+      } catch (e) {
+        console.warn(e);
+        if (source === from) end = ["findFail", true];
+      } finally {
+        if (finder === mine) {
+          finder = null;
+          $("find").textContent = T("find");
+          changed();
+          if (end) setStatus(T(end[0]) + (end[0] === "found" ? " " + status.textContent : ""), end[1]);
+        }
+      }
+    });
+
+    /* ---------- moving through the pages ---------- */
+
+    $("prev").addEventListener("click", () => goTo(current - 1));
+    $("nextpage").addEventListener("click", () => goTo(current + 1));
+    pageInput.addEventListener("focus", () => pageInput.select());
+    pageInput.addEventListener("change", () => goTo((parseInt(pageInput.value, 10) || current + 1) - 1));
+    $("zoom").addEventListener("click", () => {
+      const big = $("view").classList.toggle("is-big");
+      $("zoom").setAttribute("aria-pressed", big);
+      paint();
+    });
+    new ResizeObserver(() => { if (settings) paint(); }).observe(stage);
+
+    /* ---------- opening a PDF ---------- */
+
+    const isPdf = file => file && (file.type === "application/pdf" || /\.pdf$/i.test(file.name));
+    const isEncrypted = e => e.name === "EncryptedPDFError" || e.name === "PasswordException" || /encrypt|password/i.test(String(e.message || e));
+
+    /* The place of a page in its own coordinates and its size as it is seen: cropped, turned, in points. */
+    function geometryOf(page) {
+      const { PDFName, PDFArray, PDFNumber } = PDFLib;
+      const numberOf = v => { v = page.node.context.lookup(v); return v instanceof PDFNumber ? v.asNumber() : NaN; };
+      const boxAt = name => {
+        const list = page.node.context.lookup(page.node.getInheritableAttribute(PDFName.of(name)));
+        if (!(list instanceof PDFArray) || list.size() < 4) return null;
+        const [a, b, c, d] = [0, 1, 2, 3].map(k => numberOf(list.get(k)));
+        const box = [Math.min(a, c), Math.min(b, d), Math.max(a, c), Math.max(b, d)];
+        return box.every(Number.isFinite) && box[2] > box[0] && box[3] > box[1] ? box : null;
+      };
+      const media = boxAt("MediaBox") || [0, 0, 612, 792], inner = boxAt("CropBox") || media;
+      let box = [Math.max(media[0], inner[0]), Math.max(media[1], inner[1]), Math.min(media[2], inner[2]), Math.min(media[3], inner[3])];
+      if (box[2] <= box[0] || box[3] <= box[1]) box = media;
+      const raw = numberOf(page.node.getInheritableAttribute(PDFName.of("Rotate"))), turn = raw % 90 === 0 ? ((raw % 360) + 360) % 360 : 0;
+      const given = numberOf(page.node.get(PDFName.of("UserUnit"))), unit = given > 0 ? given : 1;
+      const w = (box[2] - box[0]) * unit, h = (box[3] - box[1]) * unit;
+      return { box, turn, unit, w: turn % 180 ? h : w, h: turn % 180 ? w : h };
+    }
+
+    function hasSignature(pdf) {
+      const { PDFName, PDFDict } = PDFLib;
+      return pdf.context.enumerateIndirectObjects().some(([, o]) => o instanceof PDFDict && o.has(PDFName.of("ByteRange")) && o.has(PDFName.of("Contents")));
+    }
+
+    function close() {
+      if (source && source.pages) source.pages.close();
+      if (finder) { finder.stop = true; finder = null; $("find").textContent = T("find"); }
+      sheets.clear();
+      crop.own.clear();
+      noPicture = false;
+    }
+
+    function sizeText(bytes) {
+      const kb = bytes / 1024, mega = kb >= 1024;
+      return new Intl.NumberFormat(i18n.lang, { maximumFractionDigits: 1 }).format(mega ? kb / 1024 : kb) + (mega ? " MB" : " KB");
+    }
+
+    /* The PDF that is open stays as it is until the new one has really been opened; the settings are kept. */
+    async function openFile(file) {
+      if (!file) return false;
+      const token = ++loadToken;
+      const fail = (key, e) => {
+        if (e) console.warn(e);
+        if (token === loadToken) setStatus(T(key), true);
+        return false;
+      };
+      if (!isPdf(file)) return fail("notPdf");
+      setStatus(T("loading"));
+      try { await loadPdfLib(); await loadHelvetica(); } catch (e) { return fail("noLib", e); }
+      let bytes, geometry, signed = false, pages = null;
+      try {
+        bytes = new Uint8Array(await file.arrayBuffer());
+        const pdf = await PDFLib.PDFDocument.load(bytes, { updateMetadata: false });
+        geometry = pdf.getPages().map(geometryOf);
+        if (!geometry.length) throw new Error("no pages");
+        signed = hasSignature(pdf);
+      } catch (e) {
+        return fail(isEncrypted(e) ? "encrypted" : "openFail", e);
+      }
+      try { pages = await PdfPages.open(bytes); } catch (e) {
+        if (isEncrypted(e)) return fail("encrypted", e);
+        console.warn(e);
+      }
+      if (token !== loadToken) { if (pages) pages.close(); return false; }
+
+      close();
+      source = { name: file.name, bytes, geometry, pages, blank: new Map() };
+      noPicture = !pages;
+      drop.classList.add("has-file");
+      $("drop-title").textContent = file.name;
+      $("drop-hint").textContent = [count("pages", geometry.length), sizeText(file.size), T("replace")].join(" · ");
+      $("signed").hidden = !signed;
+      $("count").textContent = T("ofPages", { n: geometry.length });
+      work.hidden = downloadBtn.hidden = false;
+      dock.classList.add("is-on");
+      goTo(0);
+      /* the place of the number, at the bottom of the page, should be seen at once */
+      if (stage.getBoundingClientRect().bottom > innerHeight - dock.offsetHeight || innerWidth <= 820) {
+        work.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      }
+      return true;
+    }
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files[0];
+      fileInput.value = "";
+      openFile(file);
+    });
+    drop.addEventListener("click", () => fileInput.click());
+    drop.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        fileInput.click();
+      }
+    });
+    addEventListener("dragover", event => {
+      if (![].includes.call(event.dataTransfer.types, "Files")) return;
+      event.preventDefault();
+      drop.classList.add("drag");
+    });
+    addEventListener("dragleave", event => { if (!event.relatedTarget) drop.classList.remove("drag"); });
+    addEventListener("drop", event => {
+      if (!event.dataTransfer.files.length) return;
+      event.preventDefault();
+      drop.classList.remove("drag");
+      if (!document.querySelector("dialog[open]")) openFile(event.dataTransfer.files[0]);
+    });
+
+    /* ---------- the new PDF ---------- */
+
+    async function buildPdf(from, s, marks) {
+      const pdf = await PDFLib.PDFDocument.load(from.bytes, { updateMetadata: false }), context = pdf.context;
+      const { PDFName, PDFDict, PDFArray } = PDFLib, N = PDFName.of;
+      let font = null, logo = null;
+      if (s.letters) {
+        if (s.noto) {
+          pdf.registerFontkit(window.fontkit);
+          font = await pdf.embedFont(smallFont(letters(s.letters + " ")));
+        } else {
+          font = await pdf.embedFont(PDFLib.StandardFonts.Helvetica);
+        }
+      }
+      if (s.mark && s.kind === "logo") logo = await (s.logo.jpg ? pdf.embedJpg(s.logo.bytes) : pdf.embedPng(s.logo.bytes));
+      const see = s.mark ? context.register(context.obj({ Type: "ExtGState", ca: s.opacity, CA: s.opacity })) : null;
+      const save = context.register(context.flateStream("q\n")), restore = context.register(context.flateStream("\nQ\n"));
+
+      /* A name for the font, the logo or the opacity in the resources of a page. Pages often share their
+         resources; then the name is added once. */
+      const names = new Map();
+      const nameIn = (resources, kind, tag, ref) => {
+        let list = context.lookup(resources.get(N(kind)));
+        if (!(list instanceof PDFDict)) { list = context.obj({}); resources.set(N(kind), list); }
+        if (!names.has(list)) names.set(list, {});
+        const known = names.get(list);
+        if (!known[tag]) {
+          let k = 1;
+          while (list.has(N(tag + k))) k++;
+          list.set(N(tag + k), ref);
+          known[tag] = tag + k;
+        }
+        return "/" + known[tag];
+      };
+
+      const rgb = colour => [1, 3, 5].map(k => round(parseInt(colour.slice(k, k + 2), 16) / 255)).join(" ") + " rg";
+      const encoded = new Map();
+      const hex = text => { if (!encoded.has(text)) encoded.set(text, font.encodeText(text).toString()); return encoded.get(text); };
+
+      pdf.getPages().forEach((page, i) => {
+        const g = from.geometry[i], cut = s.cut[i] || { t: 0, r: 0, b: 0, l: 0 }, node = page.node, u = g.unit;
+        /* the sides of the shown page as the left, bottom, right and top side of the page's own coordinates */
+        const order = { 0: "lbrt", 90: "tlbr", 180: "rtlb", 270: "brtl" }[g.turn];
+        const [x0, y0, x1, y1] = [g.box[0] + cut[order[0]] / u, g.box[1] + cut[order[1]] / u, g.box[2] - cut[order[2]] / u, g.box[3] - cut[order[3]] / u];
+        if (s.cut[i] && SIDES.some(side => cut[side] > 0)) node.set(N("CropBox"), context.obj([x0, y0, x1, y1].map(round)));
+
+        const { over, under } = marks[i];
+        if (!over.length && !under.length) return;
+        let resources = context.lookup(node.getInheritableAttribute(N("Resources")));
+        if (!(resources instanceof PDFDict)) { resources = context.obj({}); node.set(N("Resources"), resources); }
+
+        const stream = list => {
+          const out = list.map(item => {
+            const x = item.x / u, y = item.y / u, a = item.angle + g.turn * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a), one = v => Math.round(v * 1e6) / 1e6;
+            const [px, py] = { 0: [x0 + x, y1 - y], 90: [x0 + y, y0 + x], 180: [x1 - x, y0 + y], 270: [x1 - y, y1 - x] }[g.turn];
+            const m = [cos, sin, -sin, cos].map(one).join(" ") + " " + round(px) + " " + round(py);
+            const see1 = item.opacity < 1 ? nameIn(resources, "ExtGState", "PnG", see) + " gs " : "";
+            return item.text === null
+              ? "q " + see1 + m + " cm " + round(item.w / u) + " 0 0 " + round(item.h / u) + " 0 0 cm " + nameIn(resources, "XObject", "PnI", logo.ref) + " Do Q"
+              : "q " + see1 + rgb(item.colour) + " BT " + nameIn(resources, "Font", "PnF", font.ref) + " " + round(item.size / u) + " Tf " + m + " Tm " + hex(item.text) + " Tj ET Q";
+          });
+          /* marked as decoration, so that screen readers do not read it out on every page */
+          return context.register(context.flateStream("/Artifact BMC\n" + out.join("\n") + "\nEMC\n"));
+        };
+        const raw = node.get(N("Contents")), value = context.lookup(raw);
+        const old = value instanceof PDFArray ? value.asArray() : value ? [raw] : [];
+        node.set(N("Contents"), context.obj([].concat(under.length ? stream(under) : [], save, old, restore, over.length ? stream(over) : [])));
+      });
+      return new Blob([await pdf.save({ updateFieldAppearances: false })], { type: "application/pdf" });
+    }
+
+    function showNext(result) {
+      lastResult = result;
+      nextBox.hidden = $("more").hidden = !result || !window.ToolHandoff;
+      dock.classList.toggle("is-last", nextBox.hidden && !!source);
+      if (!nextBox.hidden) ToolHandoff.renderNext(nextBox, "pdf", () => [lastResult]);
+    }
+
+    $("more").addEventListener("click", () => {
+      nextBox.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      const first = nextBox.querySelector("button");
+      if (first) first.focus({ preventScroll: true });
+    });
+
+    downloadBtn.addEventListener("click", async () => {
+      if (soon) { cancelAnimationFrame(soon); soon = 0; changed(); }
+      if (saving || downloadBtn.disabled) return;
+      const from = source;
+      let message = null;
+      saving = true;
+      downloadBtn.disabled = true;
+      try {
+        if (settings.noto && !noto) {
+          setStatus(T("fontLoading"));
+          try { await loadNoto(); } catch (e) { message = ["fontFail", true]; return; }
+          if (source !== from) return;
+          changed();
+          if (settings.missing) { message = ["noLetter", true, { v: settings.missing }]; return; }
+        }
+        setStatus(T("creating"));
+        await new Promise(ok => setTimeout(ok, 30));      /* lets the message appear */
+        const s = settings, marks = from.geometry.map((g, i) => marksOf(s, i));
+        const blob = await buildPdf(from, s, marks);
+        if (source !== from) return;
+        const kinds = [s.num && "outNum", s.hf && "outMany", s.mark && "outMark", s.cropped && "outCrop"].filter(Boolean);
+        const link = document.createElement("a"), url = URL.createObjectURL(blob);
+        link.href = url;
+        link.download = T(kinds.length === 1 ? kinds[0] : "outMany", { b: source.name.replace(/\.pdf$/i, "") || "document" }) + ".pdf";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        if (settings === s) showNext({ blob, name: link.download });
+        message = ["done", false, { name: link.download }];
+      } catch (e) {
+        console.warn(e);
+        message = ["fail", true];
+      } finally {
+        saving = false;
+        refreshStatus();
+        if (message && source === from) setStatus(T(message[0], message[2]), message[1]);
+      }
+    });
+
+    if (window.ToolHandoff) {
+      ToolHandoff.take().then(async files => {
+        const file = (files || []).find(isPdf);
+        if (file && await openFile(file)) setStatus(T("loadedFrom", { name: file.name }));
+      }).catch(() => {});
+    }
+  }
+
+  /* the dialog and the related-tools strip come after this script */
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
+</script>
+
+<dialog class="pn-dialog" id="pn-help-dialog" aria-labelledby="pn-help-title">
+  <div class="pn-dialog-head">
+    <h2 id="pn-help-title" data-i18n="howTo">How to use</h2>
+    <button class="pn-dialog-close" type="button" data-close data-i18n-attr="aria-label:close" aria-label="Close">×</button>
+  </div>
+  <div class="pn-dialog-body" data-i18n-html="help">
+    <p>Add page numbers, a header and footer or a watermark to a PDF, or crop its margins. You can use all four together. The preview shows the page you will download.</p>
+    <ol>
+      <li>Drop a PDF on the box, or click the box to choose a file.</li>
+      <li>Press one of the ready settings, or turn on the parts you want.</li>
+      <li>Look at the other pages with the arrows, then press <strong>Download PDF</strong>.</li>
+    </ol>
+    <h3>Page number</h3>
+    <ul>
+      <li><strong>Skip first</strong> leaves the first pages, such as a cover, without a number. <strong>Start at</strong> is the number on the first page that gets one: skip 2 and start at 1, and the third page is 1; start at 3, and it is 3.</li>
+      <li>In <strong>Pages</strong>, write pages like 1-5, 8, 12-. The last one means from 12 to the end. Pages without a number in between are still counted.</li>
+      <li>In the form 1 / 12, the second number is the last page number.</li>
+    </ul>
+    <h3>Header and footer</h3>
+    <ul>
+      <li>You can write {page}, {pages}, {date} and {file} in the text. Each page shows its number, the last number, today's date and the file name there.</li>
+      <li>A text in the same place as the page number moves one line in. A line that does not fit is made smaller.</li>
+    </ul>
+    <h3>Watermark</h3>
+    <ul>
+      <li>On scanned pages keep <strong>Above the content</strong>: the picture of the page would cover a mark behind it.</li>
+      <li>The size follows the page, so large and small pages look alike.</li>
+    </ul>
+    <h3>Crop</h3>
+    <ul>
+      <li>Drag the blue edges in the preview. With the keyboard, the arrow keys move an edge by 0.5 mm, and with <strong>Shift</strong> by 5 mm.</li>
+      <li><strong>Find the blank margins</strong> measures the empty space on the pages and leaves the distance you give around the content. With the same margins on all pages, no page loses any content.</li>
+      <li>Cropping does not delete anything; it only hides the margins.</li>
+    </ul>
+    <h3>Notes</h3>
+    <ul>
+      <li>The text, links, bookmarks and form fields of the PDF are kept.</li>
+      <li>A change makes the digital signature of a signed PDF invalid.</li>
+      <li>Encrypted PDFs cannot be opened. Remove the protection first.</li>
+      <li>Your file is processed in your browser and is never uploaded. Only the program's libraries, and a font for letters such as ş and ğ, come from the internet.</li>
+    </ul>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  const helpDialog = document.getElementById("pn-help-dialog");
+  document.getElementById("pn-help").addEventListener("click", () => helpDialog.showModal());
+  helpDialog.addEventListener("click", e => { if (e.target === helpDialog || e.target.closest("[data-close]")) helpDialog.close(); });
+})();
+</script>

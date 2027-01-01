@@ -1,18 +1,20 @@
 # -*- coding: utf-8 -*-
 """Programming with C kitabi: 56 haftalik not -> 4 kisim, 56 bolum (Ingilizce)."""
-import glob, html, io, os, re
+import glob, html, io, json, os, re
 
 from common import SITE, strip_tags
+import links
 
 TITLE = 'Programming with C'
 FULL_TITLE = 'Programming with C: Procedural Thinking and Practice'
 LANG = 'en'
 OUTPUT = 'c/Programming-with-C.pdf'           # courses-pdfs/ altinda
-CSS_FILES = ['book-front.css', 'book.css']    # tools/book/ altinda
-FONT = None                                   # bindirme: reportlab Helvetica
+CSS_FILES = ['book-front.css', 'book.css', 'book-links.css']    # tools/book/ altinda
+BODY_PT = 10.5                                # finalize.py: govde kuculmus mu denetimi
 META = {'/Author': 'Sercan Külcü',
         '/Subject': 'A complete course in C, in fifty-six chapters',
         '/Keywords': 'C, programming, systems, embedded, course'}
+from notes_book import FONT                    # noqa: E402  (gomulu yazi tipi; Helvetica gomulmuyor)
 LABELS = {'chapter': 'Chapter', 'chapters': 'Chapters', 'part': 'Part', 'appendices': 'Appendices',
           'title_page': 'Title page', 'preface': 'Preface', 'contents': 'Contents'}
 TOC_SECTIONS = False                          # icindekilerde yalnizca bolumler
@@ -235,8 +237,16 @@ def load():
     parts = [{'id': 'part%d' % (k + 1), 'num': k + 1, 'name': name, 'sub': sub,
               'chapters': list(range(a, b + 1))}
              for k, (a, b, name, sub) in enumerate(PARTS)]
+    apps = [_appendix('Prerequisites.html', 'app-prereq', 'Appendix A'),
+            _appendix('Important_People.html', 'app-people', 'Appendix B'),
+            _dictionary('app-dict', 'Appendix C')]
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    rows = json.load(io.open(os.path.join(here, 'c_glossary_terms.json'), encoding='utf-8'))
+    pages = {n: 'https://sercankulcu.github.io/files/c/' + os.path.basename(
+        glob.glob(os.path.join(SITE, 'files', 'c', 'Week_%02d_*' % n))[0]) for n in range(1, 57)}
+    apps.append(links.finish_plain(chapters, apps, [(r['week'], r['term'], '') for r in rows], LANG, pages,
+                                   'github.com/sercankulcu/programming-with-c',
+                                   'Index', 'The pages where each term is defined or explained in detail.'))
     return {'front': FRONT, 'parts': parts, 'chapters': chapters,
-            'appendices': [_appendix('Prerequisites.html', 'app-prereq', 'Appendix A'),
-                           _appendix('Important_People.html', 'app-people', 'Appendix B'),
-                           _dictionary('app-dict', 'Appendix C')],
+            'appendices': apps,
             'tail': ''}

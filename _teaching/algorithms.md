@@ -157,7 +157,7 @@ Tasarım paradigmaları (böl ve fethet, açgözlü algoritmalar, dinamik progra
 
 ## Textbook
 
-[📕 Algorithms: Design, Analysis and Implementation in Java — the course book (PDF, 11 MB)](https://sercankulcu.github.io/courses-pdfs/algorithms/Algorithms.pdf)
+[📕 Algorithms: Design, Analysis and Implementation in Java — the course book (PDF, 12 MB)](https://sercankulcu.github.io/courses-pdfs/algorithms/Algorithms.pdf)
 
 ---
 

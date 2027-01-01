@@ -171,7 +171,7 @@ Küme, birbirinden farklı öğelerin sırasız topluluğudur; tekrar eden öğe
 
 ## Textbook
 
-[📕 Data Structures with Python: Design, Analysis and Practice — the course book (PDF, 17 MB)](https://sercankulcu.github.io/courses-pdfs/ds_python/Data-Structures-with-Python.pdf)
+[📕 Data Structures with Python: Design, Analysis and Practice — the course book (PDF, 18 MB)](https://sercankulcu.github.io/courses-pdfs/ds_python/Data-Structures-with-Python.pdf)
 
 ---
 

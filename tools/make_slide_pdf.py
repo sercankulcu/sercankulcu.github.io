@@ -154,8 +154,8 @@ def decks(slides):
     return out
 
 
-def commit_time(path):
-    r = subprocess.run(['git', 'log', '-1', '--format=%ct', '--', path], cwd=REPO,
+def commit_time(path, repo=REPO):
+    r = subprocess.run(['git', 'log', '-1', '--format=%ct', '--', path], cwd=repo,
                        capture_output=True, text=True)
     return int(r.stdout.strip() or 0)
 
@@ -167,7 +167,7 @@ def is_stale(slides, pdfdir, name):
         return True
     if os.path.getmtime(html) > os.path.getmtime(pdf):  # commitlenmemis degisiklik
         return True
-    return commit_time(html) > commit_time(pdf)
+    return commit_time(html) > commit_time(pdf, PDF_REPO)
 
 
 def launch(p):

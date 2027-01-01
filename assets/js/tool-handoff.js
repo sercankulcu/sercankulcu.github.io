@@ -22,9 +22,11 @@
       ['/apps/pdf-merger/', 'Merge'],
       ['/apps/pdf-splitter/', 'Split'],
       ['/apps/pdf-page-organizer/', 'Organize pages'],
+      ['/apps/pdf-page-numbers/', 'Number & watermark'],
       ['/apps/pdf-signer/', 'Fill & sign'],
       ['/apps/pdf-to-a4/', 'Fit to A4'],
       ['/apps/pdf-to-image/', 'Convert to images'],
+      ['/apps/image-to-text/', 'Extract text'],
       ['/apps/pdf-metadata-viewer/', 'View metadata']
     ],
     image: [
@@ -44,8 +46,8 @@
   /* Turkish names, used on Turkish pages */
   var TR = {
     'Compress': 'Sıkıştır', 'Merge': 'Birleştir', 'Split': 'Böl', 'Organize pages': 'Sayfaları düzenle',
-    'Fill & sign': 'Doldur ve imzala', 'Fit to A4': "A4'e sığdır", 'Convert to images': 'Görsele dönüştür',
-    'View metadata': 'Üst verileri gör', 'Compress / convert': 'Sıkıştır / dönüştür',
+    'Number & watermark': 'Numara ve filigran ekle', 'Fill & sign': 'Doldur ve imzala', 'Fit to A4': "A4'e sığdır", 'Convert to images': 'Görsele dönüştür',
+    'Extract text': 'Metni çıkar', 'View metadata': 'Üst verileri gör', 'Compress / convert': 'Sıkıştır / dönüştür',
     'Remove background': 'Arka planı kaldır', 'Redact': 'Karart', 'Extract colors': 'Renkleri çıkar',
     'Split into A4 PDF': "A4 sayfalara böl", 'Images to PDF': 'Görsellerden PDF', 'Make favicon': 'Favicon yap',
     'Signature from photo': 'Fotoğraftan imza', 'Sign a PDF': 'PDF imzala', 'Continue with': 'Şununla devam et',

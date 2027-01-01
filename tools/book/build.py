@@ -20,6 +20,7 @@ import datetime, html, io, os, sys
 
 sys.stdout.reconfigure(encoding='utf-8', errors='replace')
 import common
+from links import is_routine
 
 C = common.course()
 OUT = common.build_dir(C)
@@ -54,13 +55,18 @@ for p in book['parts']:
         c = chap[n]
         toc.append(toc_row('bk-toc-ch', n, c['title'], c['id']))
         if C.TOC_SECTIONS:
+            # her bolumde yinelenen "Ozet", "Kaynaklar" gibi kesimler yalnizca yer imlerinde
+            # kalir; Chrome hedef yazsin diye gorunmeyen bir bag birakilir
+            hid = [s['id'] for s in c['sections'] if is_routine(s['title'])]
             for s in c['sections']:
-                toc.append(toc_row('bk-toc-sec', s['num'], s['title'], s['id']))
+                if s['id'] not in hid:
+                    toc.append(toc_row('bk-toc-sec', s['num'], s['title'], s['id']))
+            toc.extend('<li style="display:none"><a href="#%s"></a></li>' % h for h in hid)
 if book['appendices']:
     toc.append('<li class="bk-toc-part"><span>%s</span></li>' % L['appendices'])
     for a in book['appendices']:
         # icindekilerde yalniz harf ("Appendix A" sutuna sigmiyordu; baslik zaten "Ekler")
-        toc.append(toc_row('bk-toc-ch', a['label'].split()[-1], a['title'], a['id']))
+        toc.append(toc_row('bk-toc-ch', (a['label'].split() or [''])[-1], a['title'], a['id']))
 
 front = book['front'].replace('__TOC__', '\n'.join(toc)) \
                      .replace('__DATE__', C.date_text(datetime.date.today()))

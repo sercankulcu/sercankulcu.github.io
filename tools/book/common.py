@@ -40,7 +40,7 @@ def course(key=None):
 
 def build_dir(c):
     # BOOK_BUILD_DIR yalnizca deneme icin: ara ciktilari baska bir klasore yazar.
-    d = os.environ.get('BOOK_BUILD_DIR') or os.path.join(HERE, 'build', c.KEY)
+    d = os.path.abspath(os.environ.get('BOOK_BUILD_DIR') or '') if os.environ.get('BOOK_BUILD_DIR') else os.path.join(HERE, 'build', c.KEY)
     os.makedirs(d, exist_ok=True)
     return d
 
