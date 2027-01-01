@@ -29,12 +29,12 @@ MANAGED = ('lang', 'seo_title', 'og_image', 'game_genre')
 # kopyasi tools/en_pages.py'de). Paylasim kartinin adi (images/games/<kart>.jpg) oyunun Ingilizce sayfa adidir.
 GROUPS = [
     ('🎮', 'Arcade & action', '#c0392b', 'Arcade', [
-        ('🍉', '/game/melon-run/', 'en', 'melon-run'), ('🧸', '/game/toy-towers/', 'en', 'toy-towers'), ('🤖', '/game/junkyard-duel/', 'en', 'junkyard-duel'), ('🐿️', '/game/hazelnut-clash/', 'en', 'hazelnut-clash'), ('🚙', '/game/rc-car-race/', 'en', 'rc-car-race'), ('🏎️', '/game/car-race/', 'en', 'car-race'), ('🕹️', '/game/retro-car-race/', 'en', 'retro-car-race'),
+        ('🍃', '/game/tea-terraces/', 'en', 'tea-terraces'), ('🍉', '/game/melon-run/', 'en', 'melon-run'), ('🧸', '/game/toy-towers/', 'en', 'toy-towers'), ('🤖', '/game/junkyard-duel/', 'en', 'junkyard-duel'), ('🐿️', '/game/hazelnut-clash/', 'en', 'hazelnut-clash'), ('🚙', '/game/rc-car-race/', 'en', 'rc-car-race'), ('🏎️', '/game/car-race/', 'en', 'car-race'), ('🕹️', '/game/retro-car-race/', 'en', 'retro-car-race'),
         ('🏀', '/game/basketball/', 'en', 'basketball'),
         ('⚡', '/game/fast-reflex/', 'en', 'fast-reflex'), ('🚦', '/game/red-light-green-light/', 'en', 'red-light-green-light'),
         ('🏓', '/game/pong/', 'en', 'pong'), ('🐦', '/game/tr/floppy-kus/', 'tr', 'floppy-bird')]),
     ('🧠', 'Puzzle & logic', '#2f8a6b', 'Puzzle', [
-        ('🍒', '/game/harvest-match/', 'en', 'harvest-match'),
+        ('🧶', '/game/kilim-loom/', 'en', 'kilim-loom'), ('🚚', '/game/nut-to-truck/', 'en', 'nut-to-truck'), ('🍒', '/game/harvest-match/', 'en', 'harvest-match'),
         ('💣', '/game/minesweeper/', 'en', 'minesweeper'), ('🔢', '/game/sudoku/', 'en', 'sudoku'),
         ('🗺️', '/game/four-colours/', 'en', 'four-colours'), ('📦', '/game/fifty-one-numbers/', 'en', 'fifty-one-numbers'), ('🟤', '/game/peg-solitaire/', 'en', 'peg-solitaire'), ('🧩', '/game/connections/', 'en', 'connections'), ('🧶', '/game/tr/tema-avi/', 'tr', 'strands'),
         ('🃏', '/game/memory/', 'en', 'memory'), ('🐂', '/game/bulls-and-cows/', 'en', 'bulls-and-cows'),
@@ -49,7 +49,7 @@ GROUPS = [
         ('🎬', '/game/movie-quiz/', 'en', 'movie-quiz'), ('🎨', '/game/tr/pixar-renk-milyoneri/', 'tr', 'pixar-color-millionaire'),
         ('🎭', '/game/tr/emoji-quiz/', 'tr', 'emoji-quiz'), ('🗺️', '/game/tr/turkiye-cografya-quiz/', 'tr', 'turkiye-geography-quiz')]),
     ('🎲', 'Classic & casual', '#7b3fa0', 'Casual', [
-        ('🪙', '/game/coin-flip/', 'en', 'coin-flip'), ('🔴', '/game/connect-four/', 'en', 'connect-four'),
+        ('🎣', '/game/little-boat/', 'en', 'little-boat'), ('🪙', '/game/coin-flip/', 'en', 'coin-flip'), ('🔴', '/game/connect-four/', 'en', 'connect-four'),
         ('❌', '/game/tic-tac-toe/', 'en', 'tic-tac-toe'), ('🌠', '/game/tr/dilek-tut/', 'tr', 'make-a-wish')]),
 ]
 
@@ -108,6 +108,10 @@ SEO = {
     '/game/tr/emoji-quiz/': 'Emoji Quiz · Emojiden Film ve Ülke Tahmin Etme',
     '/game/tr/floppy-kus/': 'Floppy Kuş · Boruların Arasından Geçme Oyunu',
     '/game/tr/pixar-renk-milyoneri/': 'Pixar Renk Milyoneri · Renklerden Film Tahmini',
+    '/game/tea-terraces/': 'Tea Terraces · Free Tower Defence Game on a Tea Hill',
+    '/game/kilim-loom/': 'Kilim Loom · Free Weaving Puzzle Game',
+    '/game/nut-to-truck/': 'Nut to Truck · Free Sliding Merge Puzzle with a Squirrel',
+    '/game/little-boat/': 'Little Boat · Free Fishing Season Game',
     '/game/melon-run/': 'Melon Run · Free Off-Road Hill Driving Game',
     '/game/rc-car-race/': 'RC Car Race · Free Toy Car Racing Game',
     '/game/four-colours/': 'Four Colours · A Map Colouring Game of Turkey',

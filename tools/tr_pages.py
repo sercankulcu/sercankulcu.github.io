@@ -83,6 +83,14 @@ APPS = {
 }
 
 GAMES = {
+    '/game/tea-terraces/': ('cay-yamaci', 'Çay Yamacı · Ücretsiz Bahçe Savunma Oyunu',
+        "Dik yamaçta çayı topla, teleferikle yola indir; keçiyi, yaban domuzunu, porsuğu ocaklardan uzak tut. On iki yamaç, ücretsiz, üyeliksiz."),
+    '/game/kilim-loom/': ('kilim-tezgahi', 'Kilim Tezgâhı · Ücretsiz Dokuma Bulmacası',
+        "Boyalı yünleri tezgâha yerleştir, satırları doldur. Dolan her satır kiliminin bir bandı olur; renkler ne kadar uyumluysa motif o kadar süslü çıkar."),
+    '/game/nut-to-truck/': ('findiktan-kamyona', 'Fındıktan Kamyona · Ücretsiz Kaydırma ve Birleştirme Oyunu',
+        "Fındık yüklerini kaydırıp birleştir, çuvaldan traktöre, traktörden kamyona çık. Sincaba dikkat et: yediği yükten geriye yalnız boş kabuk kalıyor."),
+    '/game/little-boat/': ('kucuk-tekne', 'Küçük Tekne · Ücretsiz Balıkçılık Oyunu',
+        "Giresun açıklarının eski bir deniz haritasında sakin bir av sezonu: havaya ve martılara bak, ağını dalgayla birlikte çek, denizde de balık bırak."),
     '/game/melon-run/': ('karpuz-yolu', 'Karpuz Yolu · Ücretsiz Arazi Arabası Oyunu',
         "Kırmızı arazi arabasının kasasında beş karpuz: tepeleri, dereleri, kumulları ve karlı geçidi devrilmeden aşıp pazara varın. Ücretsiz, üyeliksiz."),
     '/game/rc-car-race/': ('kumandali-araba-yarisi', 'Kumandalı Araba Yarışı · Ücretsiz Oyuncak Araba Oyunu',

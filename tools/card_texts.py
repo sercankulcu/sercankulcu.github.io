@@ -52,6 +52,10 @@ CARDS = {
 
     # games: arcade and action
     '/game/retro-car-race/': ('8-bit racing with three lives and coins.', 'Üç canla, 8 bit piksel yarışta altın toplayın.'),
+    '/game/tea-terraces/': ('Pick the tea, send it down the cable and keep the animals out.', 'Çayı toplayın, teleferikle indirin, hayvanları ocaklardan uzak tutun.'),
+    '/game/kilim-loom/': ('Fill rows with dyed wool and weave your own kilim.', 'Boyalı yünlerle sıraları doldurun, kendi kiliminizi dokuyun.'),
+    '/game/nut-to-truck/': ('Slide hazelnut loads together until the truck is full.', 'Fındık yüklerini birleştirip kamyonu doldurun, sincaba dikkat.'),
+    '/game/little-boat/': ('A calm fishing season on an old sea chart.', 'Eski bir deniz haritasında sakin bir av sezonu.'),
     '/game/melon-run/': ('Drive five watermelons over the hills to market.', 'Beş karpuzu tepelerden aşırıp pazara götürün.'),
     '/game/rc-car-race/': ('Toy cars race through the house and garden.', 'Oyuncak arabalarla evde ve bahçede yarışın.'),
     '/game/four-colours/': ('A map of Turkey, four colours, no matching neighbours.', 'Türkiye haritasını dört renkle boyayın.'),

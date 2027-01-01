@@ -1,0 +1,923 @@
+---
+# tools/make_tr_pages.py writes this copy of game/kilim-loom.html; edit that page, then run the script.
+layout: without-sidebar
+title: "Kilim Tezgâhı"
+permalink: /game/tr/kilim-tezgahi/
+excerpt: "Boyalı yünleri tezgâha yerleştir, satırları doldur. Dolan her satır kiliminin bir bandı olur; renkler ne kadar uyumluysa motif o kadar süslü çıkar."
+lang: tr
+ui_lang: tr
+seo_title: "Kilim Tezgâhı · Ücretsiz Dokuma Bulmacası"
+og_image: https://sercankulcu.github.io/images/games/tr/kilim-loom.jpg
+game_genre: "Puzzle"
+content_width: 900
+last_modified_at: 2027-01-01
+hreflang: {en: "/game/kilim-loom/", tr: "/game/tr/kilim-tezgahi/"}
+---
+<script>window.PZ_I18N_ORIG = {"lang": "en", "strings": {"bands": "Bands", "best": "Best", "chest": "Chest", "close": "Close", "free": "Own kilim", "go": "Start weaving", "goOn": "Go on with this one", "help": "\n    \u003cp>Put pieces of wool on the loom. When a row or a column is full, it leaves the loom and becomes a band of your kilim.\u003c\/p>\n    \u003cul>\n      \u003cli>With a mouse or a finger\u003a drag a piece onto the loom, or tap the piece and then tap the place.\u003c\/li>\n      \u003cli>With the keyboard\u003a choose a piece with 1, 2 or 3, move it with the arrow keys, put it down with Enter. U takes the last piece back, until new wool arrives.\u003c\/li>\n      \u003cli>New wool comes when all three pieces are used. The three can always all be put down in at least one order.\u003c\/li>\n    \u003c\/ul>\n    \u003ch3>Colour decides the band\u003c\/h3>\n    \u003cp>Count the cells of the most common colour in the full line. Undyed white wool goes with every colour, so it counts too. Where an order asks for a band, a richer one will do as well.\u003c\/p>\n    ", "help2": "\n    \u003ch3>Orders and your own kilim\u003c\/h3>\n    \u003cp>An order says how many bands are wanted and which ones. Some orders also limit the wool. Your own kilim has 20 bands, and only the score counts. In both, the work ends early if no piece fits on the loom.\u003c\/p>\n    \u003cp>Finished kilims of your own go into the chest, which keeps the best eight on this device.\u003c\/p>\n    ", "howTo": "How to play", "ladderL": "What a full line becomes", "list": "Back to the list", "modesL": "What to weave", "mute": "Turn sound off", "orders": "Orders", "save": "Save picture", "score": "Score", "stageL": "Loom, 8 rows by 8 columns", "title": "Kilim Loom", "trayL": "Pieces of wool", "undo": "Take back the last piece"}};</script>
+
+<style>
+.klm-app,.klm-app *,.klm-app *::before,.klm-app *::after{box-sizing:border-box}
+.klm-app{--klm-red:#b0392a;--klm-wood:#9a6b3f;width:min(900px,calc(100% - 24px));margin:.5rem auto 1.5rem;color:var(--global-text-color);font-family:inherit}
+:root[data-theme="dark"] .klm-app{--klm-red:#e58a76;--klm-wood:#c39a6c}
+:where(.klm-app) :is(span,p,b,strong){transition:none}
+.klm-app button{font:inherit}
+.klm-app [hidden],.klm-dialog [hidden]{display:none!important}
+.klm-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.klm-app .klm-title{margin:0;color:var(--global-text-color);font-size:clamp(1.25rem,4vw,1.6rem);font-weight:750;letter-spacing:-.04em;line-height:1.15}
+.klm-header-actions{display:flex;gap:8px}
+.klm-help{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;padding:0;border:1px solid var(--game-line);border-radius:50%;background:transparent;color:var(--global-text-color);font-weight:800;font-size:1.05rem;cursor:pointer}
+.klm-help svg{width:20px;height:20px;fill:currentColor}
+.klm-help:disabled{opacity:.4;cursor:default}
+.klm-app :is(button,canvas):focus-visible,.klm-dialog button:focus-visible{outline:3px solid var(--global-link-color);outline-offset:2px}
+.klm-btn{min-height:46px;padding:6px 24px;border:1px solid var(--game-line);border-radius:999px;background:transparent;color:var(--global-text-color);font-weight:800;cursor:pointer}
+.klm-btn.is-primary{border-color:var(--tool-primary);background:var(--tool-primary);color:#fff}
+@media(hover:hover){.klm-btn.is-primary:hover{background:var(--tool-primary-hover)}.klm-btn:not(.is-primary):hover,.klm-order[aria-pressed="false"]:not(:disabled):hover{background:rgba(127,127,127,.18)}}
+
+/* Before a game */
+.klm-seg{display:flex;width:fit-content;max-width:100%;margin:0 auto 14px}
+.klm-seg button{min-height:44px;padding:4px 20px;white-space:nowrap;border:1px solid var(--game-line);background:transparent;color:var(--global-text-color);font-weight:700;cursor:pointer}
+.klm-seg button+button{margin-left:-1px}
+.klm-seg button:first-child{border-radius:999px 0 0 999px}
+.klm-seg button:last-child{border-radius:0 999px 999px 0}
+.klm-seg button[aria-pressed="true"]{border-color:var(--tool-primary);background:var(--tool-primary);color:#fff}
+.klm-choose{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:start}
+.klm-choose.is-one{grid-template-columns:minmax(0,1fr)}
+.klm-orders{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.klm-order{display:grid;grid-template-rows:1fr auto auto;align-items:center;justify-items:center;gap:2px;min-height:74px;padding:6px 2px 8px;border:1px solid var(--game-line);border-radius:6px;background:transparent;color:var(--global-text-color);cursor:pointer}
+.klm-order b{font-size:1.15rem;line-height:1.15}
+.klm-order span:empty{display:none}
+.klm-order canvas{display:block;max-width:calc(100% - 12px)}
+.klm-order span{font-size:.76rem;line-height:1.1;white-space:nowrap}
+.klm-order[aria-pressed="true"]{border-color:var(--tool-primary);background:var(--tool-primary);color:#fff}
+.klm-order:disabled{opacity:.5;cursor:default}
+.klm-order:disabled canvas{filter:grayscale(1)}
+.klm-detail{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:start}
+.klm-detail canvas{grid-row:1/span 5;display:block}
+.klm-app .klm-detail h2{margin:0;padding:0;border:0;color:var(--global-text-color);font-size:1.2rem;line-height:1.25}
+.klm-app .klm-detail p{margin:0 0 6px;font-size:.96rem;line-height:1.45}
+.klm-detail .klm-btn{justify-self:start;margin-top:6px}
+.klm-app .klm-wishes{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.klm-app .klm-wishes li{display:flex;align-items:center;gap:8px;margin:0;font-size:.92rem;font-weight:600;line-height:1.25}
+.klm-wishes canvas,.klm-ladder canvas{flex:0 0 auto;display:block}
+.klm-wishes b{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+.klm-wishes li.is-met b{color:var(--klm-red)}
+.klm-chest{display:flex;flex-wrap:wrap;gap:18px 22px;justify-content:center;align-items:flex-end}
+.klm-chest button{display:grid;justify-items:center;gap:6px;padding:4px;border:0;border-radius:4px;background:transparent;color:var(--global-text-color);font-size:.86rem;font-weight:700;cursor:pointer}
+.klm-app .klm-empty{max-width:32em;margin:24px auto;text-align:center}
+
+/* At the loom */
+.klm-play{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"bar bar" "stage wish" "stage tray" "stage ladder" "say say";grid-template-rows:auto auto auto 1fr auto;gap:8px 16px}
+.klm-bar{grid-area:bar;display:flex;align-items:center;gap:8px}
+.klm-stats{display:grid;flex:1;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.klm-stats>div{display:flex;flex-direction:column;align-items:center;text-align:center}
+.klm-stats small{color:var(--global-text-color-light);font-size:.72rem;font-weight:600;line-height:1.25}
+.klm-stats strong{font-size:1.2rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+#klm-wish{grid-area:wish}
+.klm-app #klm-wish li{font-size:.86rem;white-space:nowrap}
+.klm-stage{grid-area:stage;position:relative}
+.klm-stage canvas{display:block;border-radius:3px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.klm-tray{grid-area:tray;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.klm-wool{display:grid;place-items:center;min-width:0;height:72px;padding:0;border:1px solid var(--game-line);border-radius:6px;background:transparent;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.klm-wool canvas{display:block;pointer-events:none}
+.klm-play.is-long .klm-wool{height:62px}
+.klm-wool[aria-pressed="true"]{border-color:var(--klm-red);box-shadow:inset 0 0 0 2px var(--klm-red)}
+.klm-wool.is-out canvas{visibility:hidden}
+.klm-wool.is-stuck canvas{opacity:.4}
+.klm-wool:disabled{border-style:dashed;cursor:default}
+.klm-app .klm-say{grid-area:say;min-height:1.3em;margin:0;font-size:.95rem;font-weight:600;line-height:1.3}
+.klm-again{grid-area:tray;justify-self:center;align-self:start;margin:14px 0}
+.klm-app .klm-ladder{grid-area:ladder;display:grid;align-content:start;gap:3px;margin:4px 0 0;padding:0;list-style:none}
+.klm-app .klm-ladder li{display:flex;align-items:center;gap:8px;margin:0;font-size:.82rem;line-height:1.2}
+.klm-ladder b{width:1.9em;text-align:right;white-space:nowrap}
+.klm-ladder span{flex:1}
+.klm-ladder small{font-size:.82rem;font-variant-numeric:tabular-nums}
+.klm-drag{position:fixed;left:0;top:0;z-index:1200;pointer-events:none}
+
+@media(max-width:719px){
+  .klm-app{width:100%}
+  .klm-choose{grid-template-columns:minmax(0,1fr);gap:14px}
+  .klm-orders{gap:6px}.klm-order{min-height:58px;padding:3px 2px 5px}
+  .klm-order b{font-size:1rem}
+  .klm-order span{display:none}
+  .klm-order.is-done b::after{content:" ✓"}
+  .klm-seg button{padding:4px 15px}
+  .klm-detail{gap:2px 14px}
+  .klm-play{grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "wish" "stage" "tray" "say";grid-template-rows:none;gap:6px}
+  .klm-play .klm-ladder{display:none}
+  .klm-stage{justify-self:center;margin-inline:-10px}
+  .klm-tray{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .klm-play .klm-wool,.klm-play.is-long .klm-wool{height:78px}
+  #klm-wish{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:center}
+  #klm-wish li{gap:5px;font-size:.8rem}
+  #klm-wish canvas{height:14px!important;width:23px!important}
+  .klm-app .klm-say{min-height:1.3em;font-size:.88rem;text-align:center}
+  .klm-row .klm-btn{padding:6px 16px}
+}
+@media(max-width:719px) and (max-height:620px){.klm-play .klm-wool,.klm-play.is-long .klm-wool{height:64px}}
+/* A phone held sideways: loom on the left, the rest beside it, over the whole screen */
+@media(pointer:coarse) and (max-height:480px) and (orientation:landscape){
+  .klm-app.is-play{position:fixed;inset:0;z-index:1000;width:auto;margin:0;padding:6px 10px;overflow:hidden;background:var(--global-bg-color)}
+  .klm-app.is-play .klm-title{display:none}
+  .klm-app.is-play .klm-header{position:absolute;top:6px;right:10px;margin:0}
+  .klm-app.is-play .klm-play{height:100%;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"stage bar" "stage wish" "stage tray" "stage say";grid-template-rows:auto auto auto 1fr;gap:6px 14px}
+  .klm-app.is-play .klm-bar{margin-top:50px}
+  .klm-app.is-play .klm-stage{justify-self:start}
+  .klm-app.is-play .klm-ladder{display:none}
+  .klm-app.is-play .klm-tray{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .klm-app.is-play .klm-play .klm-wool{height:78px}
+  .klm-app.is-play .klm-stats{gap:2px}
+  .klm-app.is-play .klm-stats small{font-size:.66rem;white-space:nowrap}
+  .klm-app.is-play #klm-wish{display:grid;gap:3px}
+  .klm-app.is-play #klm-wish li{font-size:.8rem}
+  .klm-app.is-play .klm-say{font-size:.84rem;text-align:left}
+}
+
+.klm-dialog{width:min(560px,calc(100vw - 24px));max-height:min(88vh,760px);padding:0;border:1px solid var(--global-border-color);border-radius:10px;background:var(--global-bg-color);color:var(--global-text-color)}
+.klm-dialog::backdrop{background:rgba(0,0,0,.5)}
+.klm-dialog-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px 8px 18px;border-bottom:1px solid var(--global-border-color);background:var(--global-bg-color)}
+.klm-dialog .klm-dialog-head h2{margin:0;padding:0;border:0;color:inherit;font-size:1.1rem}
+.klm-dialog-close{width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:1.5rem;cursor:pointer}
+.klm-dialog-body{padding:14px 18px 18px;line-height:1.55}
+.klm-dialog .klm-dialog-body p{margin:0 0 .6em}
+.klm-dialog .klm-dialog-body h3{margin:1em 0 .35em;color:inherit;font-size:.98rem}
+.klm-dialog-body ul{margin:.2em 0 .6em;padding-left:1.2em}
+.klm-dialog .klm-ladder{display:grid;gap:8px;margin:0 0 .8em;padding:0;list-style:none}
+.klm-dialog .klm-ladder li{display:flex;align-items:center;gap:12px;margin:0;line-height:1.35}
+.klm-dialog .klm-ladder b{width:2.4em}
+.klm-dialog .klm-ladder i{display:block;font-style:normal;font-size:.86rem;opacity:.85}
+.klm-view .klm-dialog-body{display:grid;justify-items:center;gap:12px;padding:0 0 16px}
+.klm-wall{display:block;width:100%;padding:0;border:0;background:#bdb39c;cursor:zoom-in}
+.klm-wall[aria-pressed="true"]{cursor:zoom-out}
+.klm-wall canvas{display:block;height:auto;margin:0 auto}
+.klm-view .klm-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 12px}
+.klm-dialog .klm-row+p{margin:0;padding:0 12px;font-size:.9rem;text-align:center}
+.klm-dialog .klm-row+p:empty{display:none}
+.klm-mini{display:block;margin:10px auto 0;max-width:100%}
+</style>
+<link rel="stylesheet" href="/assets/css/games.css">
+
+<div class="klm-app" id="klm-app">
+  <header class="klm-header">
+    <h1 class="klm-title" data-i18n="title">Kilim Tezgâhı</h1>
+    <div class="klm-header-actions">
+      <button class="klm-help" id="klm-sound" type="button" aria-label="Sesi kapat" data-i18n-attr="aria-label:mute"></button>
+      <button class="klm-help" data-share-page id="klm-help" type="button" aria-haspopup="dialog" aria-controls="klm-help-dialog" aria-label="Nasıl oynanır" data-i18n-attr="aria-label:howTo">?</button>
+    </div>
+  </header>
+
+  <section id="klm-menu">
+    <div class="klm-seg" id="klm-seg" role="group" aria-label="Ne dokunacak" data-i18n-attr="aria-label:modesL">
+      <button type="button" data-tab="orders" aria-pressed="true" data-i18n="orders">Siparişler</button><button type="button" data-tab="free" aria-pressed="false" data-i18n="free">Kendi kilimin</button><button type="button" data-tab="chest" aria-pressed="false" data-i18n="chest">Sandık</button>
+    </div>
+    <div class="klm-choose" id="klm-choose">
+      <div class="klm-orders" id="klm-orders" role="group" aria-label="Siparişler" data-i18n-attr="aria-label:orders"></div>
+      <div class="klm-detail">
+        <canvas id="klm-sketch" aria-hidden="true"></canvas>
+        <h2 id="klm-name"></h2>
+        <p id="klm-text"></p>
+        <ul class="klm-wishes" id="klm-wants"></ul>
+        <button class="klm-btn is-primary" id="klm-go" type="button" data-i18n="go">Dokumaya başla</button>
+        <button class="klm-btn" id="klm-on" type="button" data-i18n="goOn" hidden>Kaldığın yerden devam et</button>
+      </div>
+    </div>
+    <div class="klm-chest" id="klm-chest" hidden></div>
+  </section>
+
+  <section class="klm-play" id="klm-play" hidden>
+    <div class="klm-bar">
+      <button class="klm-help" id="klm-list" type="button" aria-label="Listeye dön" data-i18n-attr="aria-label:list"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h4v4H4zM10 5h4v4h-4zM16 5h4v4h-4zM4 11h4v4H4zM10 11h4v4h-4zM16 11h4v4h-4zM4 17h4v3H4zM10 17h4v3h-4zM16 17h4v3h-4z"/></svg></button>
+      <div class="klm-stats">
+        <div><small data-i18n="bands">Bant</small><strong id="klm-bands">0/20</strong></div>
+        <div><small id="klm-mid-l" data-i18n="score">Puan</small><strong id="klm-mid">0</strong></div>
+        <div><small id="klm-end-l" data-i18n="best">En iyi</small><strong id="klm-end">–</strong></div>
+      </div>
+      <button class="klm-help" id="klm-undo" type="button" aria-label="Son parçayı geri al" data-i18n-attr="aria-label:undo" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 10l6 6v-4h5a4 4 0 0 1 0 8H8v2h6a6 6 0 0 0 0-12H9z"/></svg></button>
+    </div>
+    <ul class="klm-wishes" id="klm-wish"></ul>
+    <div class="klm-stage"><canvas id="klm-stage" tabindex="0" role="application" aria-label="Tezgâh, 8 satır 8 sütun" data-i18n-attr="aria-label:stageL"></canvas></div>
+    <div class="klm-tray" id="klm-tray" role="group" aria-label="Yün parçaları" data-i18n-attr="aria-label:trayL">
+      <button class="klm-wool" type="button" aria-pressed="false"><canvas></canvas></button>
+      <button class="klm-wool" type="button" aria-pressed="false"><canvas></canvas></button>
+      <button class="klm-wool" type="button" aria-pressed="false"><canvas></canvas></button>
+    </div>
+    <button class="klm-btn is-primary klm-again" id="klm-again" type="button" hidden></button>
+    <ul class="klm-ladder" id="klm-ladder" aria-label="Dolan sıra neye dönüşür" data-i18n-attr="aria-label:ladderL"></ul>
+    <p class="klm-say" id="klm-say" role="status" aria-live="polite"></p>
+  </section>
+</div>
+
+<dialog class="klm-dialog" id="klm-help-dialog" aria-labelledby="klm-help-title">
+  <div class="klm-dialog-head">
+    <h2 id="klm-help-title" data-i18n="howTo">Nasıl oynanır</h2>
+    <button class="klm-dialog-close" type="button" data-close aria-label="Kapat" data-i18n-attr="aria-label:close">×</button>
+  </div>
+  <div class="klm-dialog-body">
+    <div data-i18n-html="help">
+    <p>Yün parçalarını tezgâha yerleştir. Bir satır ya da sütun dolunca tezgâhtan ayrılır ve kiliminin bir bandı olur.</p>
+    <ul>
+      <li>Fareyle ya da parmakla: parçayı tezgâha sürükle. İstersen önce parçaya, sonra koyacağın yere dokun.</li>
+      <li>Klavyeyle: 1, 2, 3 ile parçayı seç, oklarla gezdir, Enter ile bırak. U son parçayı geri alır; yeni yün gelince geri alınamaz.</li>
+      <li>Üç parça da bitince yeni yün gelir. Gelen üç parçanın hepsini yerleştirebileceğin en az bir yol her zaman vardır.</li>
+    </ul>
+    <h3>Bandı renk belirler</h3>
+    <p>Dolan sırada en çok geçen rengin karelerini say. Boyasız beyaz yün her renkle uyuşur, onu da kat. Siparişte istenen banttan daha süslüsü de kabul edilir.</p>
+    </div>
+    <ul class="klm-ladder" id="klm-motifs"></ul>
+    <div data-i18n-html="help2">
+    <h3>Siparişler ve kendi kilimin</h3>
+    <p>Siparişte kaç bant istendiği ve hangilerinin istendiği yazar. Bazılarında yün de sayılıdır. Kendi kilimin 20 banttır, orada yalnız puan önemlidir. İkisinde de tezgâha sığan parça kalmazsa iş yarıda biter.</p>
+    <p>Bitirdiğin kendi kilimlerin sandığa girer. Sandık en iyi sekizini bu cihazda saklar.</p>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="klm-dialog klm-view" id="klm-view" aria-labelledby="klm-view-title">
+  <div class="klm-dialog-head">
+    <h2 id="klm-view-title"></h2>
+    <button class="klm-dialog-close" type="button" data-close aria-label="Kapat" data-i18n-attr="aria-label:close">×</button>
+  </div>
+  <div class="klm-dialog-body">
+    <button class="klm-wall" id="klm-wall" type="button" aria-pressed="false"><canvas id="klm-big" role="img"></canvas></button>
+    <div class="klm-row">
+      <button class="klm-btn is-primary" id="klm-save" type="button" data-i18n="save">Resmi kaydet</button>
+      <button class="klm-btn" id="klm-keep" type="button"></button>
+    </div>
+    <p id="klm-note" role="status" aria-live="polite"></p>
+  </div>
+</dialog>
+
+<script src="/assets/js/tool-i18n.js"></script>
+<script src="/assets/js/game-share.js"></script>
+<script src="/assets/js/game-end.js"></script>
+<script>
+(() => {
+"use strict";
+/* CORE: rules only. Colours 1 madder, 2 indigo, 3 weld, 4 walnut, 5 green, 6 undyed. */
+const N = 8, UNDYED = 6, POINTS = [5, 15, 30, 60, 120];
+/* [width, height, weight, cells as rows of bits] */
+const SHAPES = [
+  ["x", 3], ["xx", 4], ["x/x", 4], ["xxx", 5], ["x/x/x", 5], ["xxxx", 5], ["x/x/x/x", 5], ["xxxxx", 2.5], ["x/x/x/x/x", 2.5],
+  ["xx/x.", 2.5], ["xx/.x", 2.5], ["x./xx", 2.5], [".x/xx", 2.5], ["xx/xx", 5], ["xxx/xxx", 2], ["xx/xx/xx", 2],
+  ["xxx/x..", 1.5], ["xxx/..x", 1.5], ["x../xxx", 1.5], ["..x/xxx", 1.5], ["x./x./xx", 1.5], [".x/.x/xx", 1.5], ["xx/x./x.", 1.5], ["xx/.x/.x", 1.5],
+  ["xxx/.x.", 1], [".x./xxx", 1], ["x./xx/x.", 1], [".x/xx/.x", 1], ["xx./.xx", 1], [".xx/xx.", 1], ["x./xx/.x", 1], [".x/xx/x.", 1]
+].map(([s, weight]) => {
+  const rows = s.split("/"), cells = [];
+  rows.forEach((r, y) => [...r].forEach((c, x) => { if (c === "x") cells.push([x, y]); }));
+  return { w: rows[0].length, h: rows.length, weight, cells };
+});
+function roll(G) { G.seed = G.seed + 0x6D2B79F5 | 0; let t = Math.imul(G.seed ^ G.seed >>> 15, 1 | G.seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+function fits(b, s, x, y) {
+  const S = SHAPES[s]; if (x < 0 || y < 0 || x + S.w > N || y + S.h > N) return false;
+  for (const c of S.cells) if (b[(y + c[1]) * N + x + c[0]]) return false;
+  return true;
+}
+function spots(b, s) { const S = SHAPES[s], out = []; for (let y = 0; y + S.h <= N; y++) for (let x = 0; x + S.w <= N; x++) if (fits(b, s, x, y)) out.push([x, y]); return out; }
+/* Full rows and columns of a board: rows are 0-7, columns 8-15 */
+function fullLines(b) {
+  const out = [];
+  for (let i = 0; i < N; i++) { let r = true, c = true; for (let k = 0; k < N; k++) { if (!b[i * N + k]) r = false; if (!b[k * N + i]) c = false; } if (r) out.push(i); if (c) out.push(i + N); }
+  return out.sort((a, b) => a - b);
+}
+const lineCells = l => Array.from({ length: N }, (_, k) => l < N ? l * N + k : k * N + l - N);
+/* What a full line weaves. Undyed wool goes with every colour. level 0 stripes ... 4 all alike */
+function judge(row) {
+  const n = [0, 0, 0, 0, 0, 0, 0]; row.forEach(c => { n[c]++; });
+  let main = UNDYED, most = 0; for (let c = 1; c < UNDYED; c++) if (n[c] > most) { most = n[c]; main = c; }
+  const alike = most + n[UNDYED], level = Math.max(0, alike - 4);
+  let second = 0, more = 0; for (let c = 1; c < UNDYED; c++) if (c !== main && n[c] > more) { more = n[c]; second = c; }
+  return { main, second, alike, level };
+}
+/* Puts a piece down; returns the new board and the lines it filled */
+function put(b, s, c, x, y) {
+  const q = b.slice(); SHAPES[s].cells.forEach(k => { q[(y + k[1]) * N + x + k[0]] = c; });
+  const lines = fullLines(q), rows = lines.map(l => lineCells(l).map(i => q[i]));
+  lines.forEach(l => lineCells(l).forEach(i => { q[i] = 0; }));
+  return { b: q, lines, rows };
+}
+/* Can all of these pieces be put down one after another, in some order? */
+function allFit(b, list) {
+  if (!list.length) return true;
+  for (let i = 0; i < list.length; i++) {
+    if (list.indexOf(list[i]) < i) continue;
+    const rest = list.filter((_, k) => k !== i);
+    for (const [x, y] of spots(b, list[i])) if (allFit(put(b, list[i], 1, x, y).b, rest)) return true;
+  }
+  return false;
+}
+function pickShape(G, small) {
+  let sum = 0; const w = SHAPES.map(S => { const v = S.cells.length > small ? 0 : S.weight; sum += v; return v; });
+  let r = roll(G) * sum; for (let i = 0; i < w.length; i++) { r -= w[i]; if (r < 0) return i; } return 0;
+}
+/* Three new pieces. The three can always all be put down in at least one order; on a crowded loom smaller pieces are tried. */
+function deal(G) {
+  let shapes = null;
+  for (let t = 0; t < 120 && !shapes; t++) { const k = [0, 0, 0].map(() => pickShape(G, t < 40 ? 6 : t < 60 ? 4 : t < 80 ? 3 : t < 100 ? 2 : 1)); if (allFit(G.b, k)) shapes = k; }
+  const dyes = G.dyes, used = [];
+  G.hand = (shapes || [0, 0, 0]).map(s => {
+    let c; if (roll(G) < G.plain) c = UNDYED; else do { c = dyes[Math.floor(roll(G) * dyes.length)]; } while (used.filter(u => u === c).length > 1);
+    used.push(c); return { s, c };
+  });
+}
+function newGame(o) {
+  const G = { seed: o.seed | 0, b: o.b ? o.b.slice() : Array(N * N).fill(0), dyes: o.dyes || [1, 2, 3, 4, 5], plain: o.plain === undefined ? .12 : o.plain, bands: [], score: 0, used: 0, length: o.length || 20, wool: o.wool || 0, want: o.want || [], order: o.order || 0, state: "play" };
+  deal(G); return G;
+}
+/* Orders: a wish is [how many, lowest level, colour or 0, "max" for an upper limit] */
+function wishCount(G, [n, level, colour, kind]) { return G.bands.filter(r => { const j = judge([...r].map(Number)); return kind === "max" ? j.level < level : j.level >= level && (!colour || j.main === colour); }).length; }
+const wishMet = (G, w) => w[3] === "max" ? wishCount(G, w) <= w[0] : wishCount(G, w) >= w[0];
+/* Bands still needed at the least: one band can answer several wishes, but it has only one colour */
+function stillNeed(G) { const by = [0, 0, 0, 0, 0, 0, 0]; G.want.forEach(w => { if (w[3] !== "max") by[w[2]] = Math.max(by[w[2]], w[0] - wishCount(G, w)); }); return Math.max(by[0], by.slice(1).reduce((a, b) => a + b, 0)); }
+function play(G, i, x, y) {
+  const p = G.hand[i]; if (G.state !== "play" || !p || !fits(G.b, p.s, x, y)) return null;
+  const r = put(G.b, p.s, p.c, x, y); G.b = r.b; G.hand[i] = null; G.used++;
+  const woven = r.rows.slice(0, Math.max(0, G.length - G.bands.length)).map((row, k) => { const j = judge(row); G.bands.push(row.join("")); G.score += POINTS[j.level]; return Object.assign(j, { row, line: r.lines[k] }); });
+  if (G.order) { if (G.want.some(w => w[3] === "max" && !wishMet(G, w))) { G.state = "lost"; G.why = "stripes"; } }
+  if (G.state === "play" && G.bands.length >= G.length) { const ok = G.want.every(w => wishMet(G, w)); G.state = ok ? "won" : "lost"; if (!ok) G.why = "wish"; }
+  if (G.state === "play" && stillNeed(G) > G.length - G.bands.length) { G.state = "lost"; G.why = "wish"; }
+  if (G.state === "play" && G.wool && G.used >= G.wool) { G.state = "lost"; G.why = "wool"; }
+  if (G.state === "play") {
+    if (G.hand.every(q => !q)) deal(G);
+    if (!G.hand.some(q => q && spots(G.b, q.s).length)) { G.state = "lost"; G.why = "stuck"; }
+  }
+  return { woven, lines: r.lines };
+}
+/* The orders. l bands, d dyes, w pieces of wool (0 no limit), want wishes, b wool already on the loom */
+const ORDERS = [
+  { l: 3, d: [1, 3], p: 0, w: 0, seed: 3, want: [], b: ["........", "........", "........", "........", "........", "11111...", "........", "33333.33"] },
+  { l: 4, d: [1, 3], p: 0, w: 0, seed: 5, want: [[2, 1, 0]] },
+  { l: 5, d: [1, 2, 3], p: 0, w: 0, seed: 11, want: [[2, 2, 0]] },
+  { l: 6, d: [1, 2, 3], p: .15, w: 0, seed: 8, want: [[3, 2, 0]] },
+  { l: 6, d: [1, 3, 5], p: .15, w: 26, seed: 21, want: [[2, 1, 1]] },
+  { l: 7, d: [1, 2, 4], p: .15, w: 0, seed: 14, want: [[2, 3, 0]] },
+  { l: 8, d: [1, 3, 5], p: .12, w: 0, seed: 31, want: [[2, 1, 0, "max"]] },
+  { l: 8, d: [2, 3, 4], p: .12, w: 26, seed: 17, want: [[3, 2, 0]] },
+  { l: 8, d: [1, 2, 3], p: .12, w: 0, seed: 23, want: [[1, 1, 2], [1, 1, 1]] },
+  { l: 9, d: [2, 3, 5], p: .12, w: 0, seed: 44, want: [[1, 4, 0], [2, 2, 0]] },
+  { l: 10, d: [1, 2, 3, 5], p: .12, w: 32, seed: 52, want: [[5, 1, 0]] },
+  { l: 10, d: [1, 3, 4, 5], p: .12, w: 0, seed: 61, want: [[2, 3, 0]] },
+  { l: 10, d: [1, 2, 3, 4, 5], p: .12, w: 0, seed: 73, want: [[3, 1, 0, "max"]] },
+  { l: 11, d: [1, 2, 3, 5], p: .12, w: 0, seed: 84, want: [[1, 2, 2], [1, 2, 1]] },
+  { l: 12, d: [1, 2, 3, 4], p: .12, w: 34, seed: 92, want: [[4, 2, 0], [1, 4, 0]] },
+  { l: 12, d: [1, 2, 3, 4, 5], p: .12, w: 0, seed: 103, want: [[1, 1, 1], [1, 1, 2], [1, 1, 5]] },
+  { l: 12, d: [1, 2, 3, 5], p: .1, w: 36, seed: 114, want: [[2, 1, 0, "max"]] },
+  { l: 14, d: [1, 2, 3, 4, 5], p: .12, w: 0, seed: 127, want: [[2, 4, 0], [5, 2, 0]] },
+  { l: 14, d: [1, 2, 3, 4, 5], p: .1, w: 41, seed: 135, want: [[4, 3, 0]] },
+  { l: 16, d: [1, 2, 3, 4, 5], p: .12, w: 46, seed: 146, want: [[3, 3, 0], [2, 1, 0, "max"], [2, 1, 1]] }
+];
+const orderGame = n => { const o = ORDERS[n - 1]; return newGame({ seed: o.seed, length: o.l, dyes: o.d, plain: o.p, wool: o.w, want: o.want, order: n, b: o.b ? [...o.b.join("")].map(c => c === "." ? 0 : +c) : null }); };
+/* CORE-END */
+/* WEAVE: the kilim as a grid of stitches; each number is a dye. No drawing here. */
+const FIELD = 120, EDGE = 9, WIDE = FIELD + 2 * EDGE;
+/* Right half of each figure, from its axis outwards: . ground, o light wool, # second colour */
+const ART = {
+  horn: (
+    "#.........../.....ooo..../...ooooooo../..ooooooooo./" +
+    ".ooo.....oo./ooo......oo./ooo..oo..oo./ooo..oo..oo./" +
+    "ooo..ooooo../ooo...ooo.../ooo........#/ooo.......##/" +
+    "oooo.....###/ooooo...####/oooooo.#####").split("/"),
+  hands: (
+    "#.........../##........../###........./##........../" +
+    "#.........../oooo......../oooooooo..../oooooooooo../" +
+    "oo.....oooo./oo.......oo./oo..oo...oo./oo..ooo..oo./" +
+    "oo...oooooo./oo....oooo../oo........../ooo........#/" +
+    "oooo......##/oooooo...###/oo##oooo..##/o####ooooo.#/" +
+    "oo##oooooo..").split("/")
+};
+const LIGHT = [0, 6, 6, 4, 6, 6, 4], PAIR = [0, 3, 3, 1, 3, 1, 1];
+/* One band from the eight wools of the line that made it */
+function bandGrid(text) {
+  const row = [...text].map(Number), j = judge(row), M = j.main, L = LIGHT[M], S = j.second && j.second !== L ? j.second : PAIR[M], out = [];
+  const line = f => out.push(Array.from({ length: FIELD }, (_, x) => f(x)));
+  const mark = c => c === "o" ? L : c === "#" ? S : M;
+  if (j.level === 0) row.forEach(c => line(() => c));
+  else if (j.level === 1) for (let y = 0; y < 9; y++) line(x => { const k = Math.floor((x + 1) % 24 / 2), t = k < 6 ? k : 11 - k, d = y - 1 - t; return d < 0 ? M : d < 2 ? L : S; });
+  else if (j.level === 2) for (let y = -7; y <= 7; y++) line(x => { const a = Math.abs((x % 24) - 11.5) - .5, d = Math.floor(a / 1.5) + Math.abs(y), e = Math.floor((11 - a) / 1.5) + 7 - Math.abs(y); return d < 2 ? S : d < 3 ? L : d < 5 ? M : d < 6 ? L : d < 7 ? S : e < 3 ? L : M; });
+  else { const A = j.level === 3 ? ART.horn : ART.hands; line(() => M); A.forEach(r => line(x => { const k = x % 24; return mark(r[k < 12 ? 11 - k : k - 12]); })); line(() => M); }
+  return out;
+}
+const DIGIT = { 0: "755557", 1: "262227", 2: "717447", 3: "717117", 4: "557111", 5: "747117", 6: "747557", 7: "711222", 8: "757557", 9: "757117" };
+/* The whole kilim from its first band up. part: still on the loom, so no closing end */
+function kilimGrid(bands, year, part) {
+  const rows = [], full = c => rows.push(Array(WIDE).fill(c)), plain = flip => { const s = [4, 4, 6, 1, 1, 1, 6, 2, 2, 6]; (flip ? s.slice().reverse() : s).forEach(full); };
+  plain();
+  if (year) { const t = String(year), at = WIDE - 9 - t.length * 8; for (let y = 0; y < 10; y++) { const r = Array(WIDE).fill(1); if (y > 1 && y < 8) [...t].forEach((d, i) => { const bits = parseInt(DIGIT[d][7 - y], 8); for (let k = 0; k < 3; k++) if (bits >> 2 - k & 1) { r[at + i * 8 + k * 2] = 6; r[at + i * 8 + k * 2 + 1] = 6; } }); rows.push(r); } full(6); full(4); }
+  const starts = [];
+  const side = (y, r) => { const t = y % 12, a = t < 6 ? t : 11 - t, e = Array.from({ length: EDGE }, (_, x) => x === 0 || x === EDGE - 1 ? 4 : x - 1 <= a ? 1 : 6); return [...e, ...r, ...e.slice().reverse()]; };
+  let n = 0;
+  bands.forEach(b => { starts.push(rows.length); bandGrid(b).reverse().forEach(r => { rows.push(side(n++, r)); }); rows.push(side(n++, Array(FIELD).fill(4))); });
+  if (!part) plain(true);
+  return { rows, starts };
+}
+/* WEAVE-END */
+
+/* ---- Words ---- */
+const I18N = {
+  en: {
+    unmute: "Turn sound on", closer: "Look closer", level0: "Plain stripes", level1: "Running water", level2: "Eye", level3: "Ram's horn", level4: "Hands on hips",
+    about0: "No colour has five cells. The band shows the colours of the line one after another.", about1: "Su yolu. A winding line for running water, a sign of life.", about2: "Göz. Diamonds inside diamonds, woven against the evil eye.", about3: "Koçboynuzu. A pair of curled horns, a sign of strength.", about4: "Elibelinde. A woman with her hands on her hips, a sign of motherhood.",
+    c0: "", c1: "red", c2: "blue", c3: "yellow", c4: "brown", c5: "green", c6: "undyed",
+    wishAny: "{m} or richer", wishTop: "{m}", wishColour: "{c}: {m} or richer", wishMax: "Plain stripes, at most {n}", shortAny: "{m}+", shortColour: "{c} {m}+", shortMax: "Plain stripes, at most", want: "{n} bands", wantW: "{n} bands, {w} pieces of wool", wool: "Wool left", used: "Wool used",
+    orderN: "Order {n}", bestN: "{n} wool", bestText: "Your best: {n} pieces.", locked: "not open yet", done: "woven",
+    freeName: "A kilim of your own", freeText: "20 bands, no wishes to meet. The more alike the colours in a line, the richer its band and the higher your score.", freeBest: "Your best score: {n}", startAgain: "Start a new one",
+    empty: "The chest is empty. When you finish a kilim of your own, it is kept here.",
+    say1: "Drag a piece of wool onto the loom.", say2: "Fill a whole row or column.", say3: "The line is now a band of your kilim.", alike: "{m}: {n} of 8 alike", alikeP: "{m}: {n} of 8 alike, +{p}", fits: "Row {r}, column {c}", no: "Row {r}, column {c}: does not fit", noRoom: "It does not fit there.", taken: "Taken back.",
+    pieceL: "Piece {i}: {c}, {n} cells, {w} wide and {h} high", pieceOut: "Piece {i}: used", pieceStuck: "fits nowhere now",
+    won: "The order is woven", wonFree: "The kilim is finished", stuck: "No piece fits on the loom", stripes: "One plain band too many", wish: "Not enough bands left for the wish", outOfWool: "The wool is used up",
+    endBands: "Bands: {n} of {m}", endUsed: "Wool used: {n} pieces", endBest: "Your best score: {n}", endOpen: "All twenty orders are woven.", next: "Next order", retry: "Try again", look: "Look at the kilim", anew: "New kilim",
+    keep: "Put in the chest", drop: "Take out of the chest", kept: "It is in the chest.", dropped: "Taken out of the chest.", saved: "The picture is saved.", saveNo: "The picture could not be saved.", points: "{n} points", kilimL: "A kilim with {n} bands",
+    shareFree: "Kilim Loom: my kilim of {b} bands, {n} points\n{u}", shareOrder: "Kilim Loom, order {o}: woven with {n} pieces of wool\n{u}", shareLost: "Kilim Loom, order {o}: still on the loom\n{u}",
+    o1: "Mat for a teapot", o2: "Cover for a stool", o3: "Cushion", o4: "Bread cloth", o5: "Front of a saddlebag", o6: "Cradle cover", o7: "Small wall kilim", o8: "Bench cover", o9: "Curtain for a cupboard", o10: "Bride's cushion", o11: "Blanket for a cart", o12: "Sack for flour", o13: "Kilim for the hall", o14: "Kilim by the window", o15: "Tent wall", o16: "Kilim for three sisters", o17: "Floor of the guest room", o18: "Wedding kilim", o19: "Kilim for the long room", o20: "The weaver's own",
+    t1: "Two lines are almost full. Put the wool where it is missing.", t2: "When five cells of a line have the same colour, a pattern appears.", t3: "Six alike make an eye. Keep each colour in its own rows.", t4: "White wool is undyed and goes with every colour.", t5: "The wool is counted, so waste none of it.", t6: "Seven alike make a ram's horn.", t7: "Nobody wants a plain kilim: two stripes are the limit.", t8: "Three eyes, and not much wool for them.", t9: "One blue band, one red, both with a pattern.", t10: "A whole line in one colour makes the richest band.", t11: "Half of it patterned, with little wool.", t12: "Two ram's horns from four colours.", t13: "All five dyes, and few stripes.", t14: "A blue eye and a red one.", t15: "Long, rich, and the wool is short.", t16: "One colour for each sister.", t17: "Nearly no stripes, and the wool is counted.", t18: "Hands on hips, twice.", t19: "Four ram's horns before the wool is gone.", t20: "Everything you have learned, on one loom."
+  },
+  tr: {
+    title: "Kilim Tezgâhı", howTo: "Nasıl oynanır", close: "Kapat", mute: "Sesi kapat", unmute: "Sesi aç", closer: "Yakından bak", modesL: "Ne dokunacak", orders: "Siparişler", free: "Kendi kilimin", chest: "Sandık", go: "Dokumaya başla", goOn: "Kaldığın yerden devam et", list: "Listeye dön", bands: "Bant", score: "Puan", best: "En iyi", undo: "Son parçayı geri al", stageL: "Tezgâh, 8 satır 8 sütun", trayL: "Yün parçaları", ladderL: "Dolan sıra neye dönüşür", save: "Resmi kaydet",
+    level0: "Düz çizgi", level1: "Su yolu", level2: "Göz", level3: "Koçboynuzu", level4: "Elibelinde",
+    about0: "Hiçbir renk beş kareye ulaşmamış. Sıradaki renkler alt alta çizgi olur.", about1: "Kıvrılarak akan su. Yaşamı simgeler.", about2: "İç içe baklavalar. Nazara karşı dokunur.", about3: "Kıvrılan bir çift boynuz. Gücü simgeler.", about4: "Ellerini beline koymuş kadın. Anneliği simgeler.",
+    c0: "", c1: "kırmızı", c2: "mavi", c3: "sarı", c4: "kahverengi", c5: "yeşil", c6: "boyasız",
+    wishAny: "{m} ya da üstü", wishTop: "{m}", wishColour: "{c}: {m} ya da üstü", wishMax: "Düz çizgi, en çok {n}", shortAny: "{m}+", shortColour: "{c} {m}+", shortMax: "Düz çizgi, en çok", want: "{n} bant", wantW: "{n} bant, {w} parça yün", wool: "Kalan yün", used: "Kullanılan yün",
+    orderN: "{n}. sipariş", bestN: "{n} yün", bestText: "En iyin: {n} parça.", locked: "henüz kapalı", done: "dokundu",
+    freeName: "Kendi kilimin", freeText: "20 bant, istek yok. Sıradaki renkler birbirine ne kadar benzerse bant o kadar süslü, puanın o kadar yüksek olur.", freeBest: "En yüksek puanın: {n}", startAgain: "Yenisine başla",
+    empty: "Sandık boş. Kendi kilimini bitirdiğinde burada saklanır.",
+    say1: "Bir yün parçasını tezgâha sürükle.", say2: "Bir satırı ya da sütunu baştan sona doldur.", say3: "Dolan sıra kiliminin bir bandı oldu.", alike: "{m}: 8 karenin {n} tanesi uyumlu", alikeP: "{m}: 8 karenin {n} tanesi uyumlu, +{p}", fits: "{r}. satır, {c}. sütun", no: "{r}. satır, {c}. sütun: sığmıyor", noRoom: "Oraya sığmıyor.", taken: "Geri alındı.",
+    pieceL: "{i}. parça: {c}, {n} kare, eni {w}, boyu {h}", pieceOut: "{i}. parça: kullanıldı", pieceStuck: "şu an hiçbir yere sığmıyor",
+    won: "Sipariş tamam", wonFree: "Kilim bitti", stuck: "Tezgâha sığan parça kalmadı", stripes: "Düz çizgi sınırını aştın", wish: "Kalan bantlar isteğe yetmiyor", outOfWool: "Yün bitti",
+    endBands: "Bant: {n}/{m}", endUsed: "Kullanılan yün: {n} parça", endBest: "En yüksek puanın: {n}", endOpen: "Yirmi siparişin hepsini dokudun.", next: "Sonraki sipariş", retry: "Yeniden dene", look: "Kilime bak", anew: "Yeni kilim",
+    keep: "Sandığa koy", drop: "Sandıktan çıkar", kept: "Sandığa kondu.", dropped: "Sandıktan çıkarıldı.", saved: "Resim kaydedildi.", saveNo: "Resim kaydedilemedi.", points: "{n} puan", kilimL: "{n} bantlı kilim",
+    shareFree: "Kilim Tezgâhı: {b} bantlı kilimim {n} puan aldı\n{u}", shareOrder: "Kilim Tezgâhı, {o}. sipariş: {n} parça yünle dokudum\n{u}", shareLost: "Kilim Tezgâhı, {o}. sipariş: hâlâ tezgâhta\n{u}",
+    o1: "Çaydanlık altlığı", o2: "Tabure örtüsü", o3: "Minder yüzü", o4: "Ekmek örtüsü", o5: "Heybe yüzü", o6: "Beşik örtüsü", o7: "Küçük duvar kilimi", o8: "Sedir örtüsü", o9: "Dolap perdesi", o10: "Gelin minderi", o11: "Araba örtüsü", o12: "Un çuvalı", o13: "Sofa kilimi", o14: "Pencere önü kilimi", o15: "Çadır duvarı", o16: "Üç kız kardeşin kilimi", o17: "Misafir odası", o18: "Düğün kilimi", o19: "Uzun odanın kilimi", o20: "Dokuyucunun kendi kilimi",
+    t1: "İki sıra dolmak üzere. Yünleri eksik yerlere koy.", t2: "Bir sırada beş kare aynı renkten olunca desen çıkar.", t3: "Altı kare göz olur. Her rengi kendi sırasında topla.", t4: "Beyaz yün boyasızdır, her renkle uyuşur.", t5: "Yün sayılı, boşa harcama.", t6: "Yedi kare koçboynuzu olur.", t7: "Düz kilim isteyen yok: en çok iki çizgi.", t8: "Üç göz isteniyor ama yün az.", t9: "Bir mavi, bir kırmızı bant; ikisi de desenli.", t10: "Baştan sona tek renk sıra en süslü bandı verir.", t11: "Yarısı desenli olacak, yün de az.", t12: "Dört renkten iki koçboynuzu.", t13: "Beş boyanın hepsi var, çizgi az olacak.", t14: "Biri mavi, biri kırmızı iki göz.", t15: "Uzun, süslü, üstelik yün az.", t16: "Her kardeşe bir renk.", t17: "Neredeyse hiç çizgi yok, yün de sayılı.", t18: "İki elibelinde.", t19: "Yün bitmeden dört koçboynuzu.", t20: "Öğrendiğin her şey tek tezgâhta.",
+    help: `
+    <p>Yün parçalarını tezgâha yerleştir. Bir satır ya da sütun dolunca tezgâhtan ayrılır ve kiliminin bir bandı olur.</p>
+    <ul>
+      <li>Fareyle ya da parmakla: parçayı tezgâha sürükle. İstersen önce parçaya, sonra koyacağın yere dokun.</li>
+      <li>Klavyeyle: 1, 2, 3 ile parçayı seç, oklarla gezdir, Enter ile bırak. U son parçayı geri alır; yeni yün gelince geri alınamaz.</li>
+      <li>Üç parça da bitince yeni yün gelir. Gelen üç parçanın hepsini yerleştirebileceğin en az bir yol her zaman vardır.</li>
+    </ul>
+    <h3>Bandı renk belirler</h3>
+    <p>Dolan sırada en çok geçen rengin karelerini say. Boyasız beyaz yün her renkle uyuşur, onu da kat. Siparişte istenen banttan daha süslüsü de kabul edilir.</p>
+    `,
+    help2: `
+    <h3>Siparişler ve kendi kilimin</h3>
+    <p>Siparişte kaç bant istendiği ve hangilerinin istendiği yazar. Bazılarında yün de sayılıdır. Kendi kilimin 20 banttır, orada yalnız puan önemlidir. İkisinde de tezgâha sığan parça kalmazsa iş yarıda biter.</p>
+    <p>Bitirdiğin kendi kilimlerin sandığa girer. Sandık en iyi sekizini bu cihazda saklar.</p>
+    `
+  }
+};
+document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if (!(k in I18N.en)) I18N.en[k] = el.textContent; });
+document.querySelectorAll("[data-i18n-html]").forEach(el => { I18N.en[el.dataset.i18nHtml] = el.innerHTML; });
+document.querySelectorAll("[data-i18n-attr]").forEach(el => { const p = el.dataset.i18nAttr.split(":"); if (!(p[1] in I18N.en)) I18N.en[p[1]] = el.getAttribute(p[0]); });
+
+/* ---- What the device remembers. Blocked site data makes localStorage itself throw. ---- */
+let store;
+try { localStorage.getItem("_probe"); store = localStorage; }
+catch { const mem = new Map(); store = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); } }; }
+const NAME = "pz:kilim-loom", DONE_KEY = NAME + ":orders", CHEST_KEY = NAME + ":chest", SOUND_KEY = NAME + ":sound", GAME_KEY = NAME + ":now", BEST_KEY = NAME + ":best", ROOM = 8;
+const write = (k, v) => { try { store.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch {} };
+const read = k => { try { return JSON.parse(store.getItem(k)); } catch { return null; } };
+const isBand = s => typeof s === "string" && /^[1-6]{8}$/.test(s);
+/* Orders woven so far: number of the order -> fewest pieces used */
+function readDone() { const v = read(DONE_KEY), o = {}; if (v && typeof v === "object") ORDERS.forEach((_, i) => { const q = v[i + 1]; if (Number.isInteger(q) && q > 0) o[i + 1] = q; }); return o; }
+function readChest() { const v = read(CHEST_KEY); return (Array.isArray(v) ? v : []).filter(k => k && Array.isArray(k.b) && k.b.length && k.b.length <= 40 && k.b.every(isBand) && Number.isFinite(k.s) && Number.isFinite(k.t)).sort((a, b) => b.s - a.s).slice(0, ROOM); }
+const readBest = () => { const v = read(BEST_KEY); return Number.isInteger(v) && v > 0 ? v : 0; };
+function readGame() {
+  const g = read(GAME_KEY);
+  if (!g || !Array.isArray(g.b) || g.b.length !== N * N || !g.b.every(c => Number.isInteger(c) && c >= 0 && c <= 6)) return null;
+  if (!Array.isArray(g.hand) || g.hand.length !== 3 || !g.hand.every(p => p === null || p && SHAPES[p.s] && p.c >= 1 && p.c <= 6) || !Array.isArray(g.bands) || !g.bands.every(isBand)) return null;
+  if (g.state !== "play" || !Number.isInteger(g.order) || g.order < 0 || g.order > ORDERS.length || !Array.isArray(g.want) || !Array.isArray(g.dyes) || !g.dyes.length || !(g.length > 0) || ![g.seed, g.score, g.used, g.wool].every(Number.isFinite)) return null;
+  return g;
+}
+const $ = id => document.getElementById("klm-" + id);
+let i18n = null;
+const T = (k, v) => i18n.t(k, v);
+const big1 = s => s.charAt(0).toLocaleUpperCase(i18n.lang) + s.slice(1);
+
+/* ---- Wool and wood ---- */
+const DYE = [[138, 123, 103], [176, 57, 42], [42, 74, 114], [221, 167, 46], [93, 58, 38], [64, 101, 74], [242, 232, 210]];
+const shade = (c, k) => { const t = k < 0 ? 0 : 255, a = Math.abs(k); return c.map(v => Math.round(v + (t - v) * a)); };
+const css = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+/* Each dye has its own weave, so that colours can also be told apart without colour. x and y are stitches, 12 to a cell. */
+const GRAIN = [null,
+  (x, y) => (x + y) % 4 === 0 ? -.26 : (x + y) % 4 === 1 ? .1 : 0,
+  (x, y) => y % 4 === 0 ? .34 : y % 4 === 3 ? -.2 : 0,
+  (x, y) => x % 4 === 1 && y % 4 === 1 || x % 4 === 3 && y % 4 === 3 ? -.42 : 0,
+  (x, y) => (Math.floor(x / 3) + Math.floor(y / 3)) % 2 ? (y % 3 === 1 ? .36 : .2) : x % 3 === 1 ? .06 : -.2,
+  (x, y) => { const k = x % 6, d = (y + (k < 3 ? k : 5 - k)) % 4; return d === 0 ? .34 : d === 1 ? .1 : d === 2 ? -.16 : 0; },
+  (x, y) => (x + y) % 2 ? -.07 : .25
+];
+const tiles = new Map();
+function tile(c, size) {
+  const key = c + "/" + size; if (tiles.has(key)) return tiles.get(key);
+  const t = document.createElement("canvas"), g = t.getContext("2d"); t.width = t.height = size;
+  const d2 = g.createImageData(size, size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const sx = Math.floor(x * 12 / size), sy = Math.floor(y * 12 / size), low = size >= 48 && Math.floor((y + 1) * 12 / size) !== sy;
+    const q = shade(DYE[c], Math.max(-.6, GRAIN[c](sx, sy) - (low ? .1 : 0))), i = (y * size + x) * 4;
+    d2.data[i] = q[0]; d2.data[i + 1] = q[1]; d2.data[i + 2] = q[2]; d2.data[i + 3] = 255;
+  }
+  g.putImageData(d2, 0, 0); if (tiles.size > 60) tiles.clear(); tiles.set(key, t); return t;
+}
+/* One cell of wool. near says what lies left, above, right and below: a free side shows the weft turning back. */
+function woolCell(g, c, x, y, s, near) {
+  const t = tile(c, s), n = 12;
+  for (let r = 0; r < n; r++) {
+    const a = Math.round(r * s / n), b = Math.round((r + 1) * s / n), in1 = !near[0] && r % 2 ? Math.round(s * .05) : 0, in2 = !near[2] && !(r % 2) ? Math.round(s * .05) : 0;
+    g.drawImage(t, in1, a, s - in1 - in2, b - a, x + in1, y + a, s - in1 - in2, b - a);
+  }
+  g.fillStyle = "rgba(30,18,8,.5)"; const w = Math.max(1, Math.round(s / 40));
+  if (near[0] && near[0] !== c) g.fillRect(x, y, w, s);
+  if (near[1] && near[1] !== c) g.fillRect(x, y, s, w);
+  g.fillStyle = "rgba(30,18,8,.2)";
+  if (near[0] === c) g.fillRect(x, y, w, s);
+  if (near[1] === c) g.fillRect(x, y, s, w);
+}
+function drawPiece(g, p, x, y, s) {
+  const S = SHAPES[p.s], has = (a, b) => S.cells.some(q => q[0] === a && q[1] === b) ? p.c : 0;
+  S.cells.forEach(([a, b]) => woolCell(g, p.c, x + a * s, y + b * s, s, [has(a - 1, b), has(a, b - 1), has(a + 1, b), has(a, b + 1)]));
+}
+/* A grid of stitches as cloth, m pixels to a stitch, the last row on top */
+function cloth(rows, m) {
+  const h = rows.length, w = rows[0].length, el = document.createElement("canvas"); el.width = w * m; el.height = h * m;
+  const g = el.getContext("2d"), d = g.createImageData(w * m, h * m), a = d.data, hue = (y, c) => { const v = Math.sin(Math.floor(y / 4) * 12.9 + c * 78.2) * 43758.5; return (v - Math.floor(v) - .5) * .09; };
+  for (let y = 0; y < h; y++) {
+    const r = rows[h - 1 - y], up = rows[h - y] || r, tone = [0, 1, 2, 3, 4, 5, 6].map(c => hue(y, c));
+    for (let x = 0; x < w; x++) {
+      const c = r[x], slit = m > 3 && x < w - 1 && r[x + 1] !== c && up[x] === c && up[x + 1] === r[x + 1];
+      for (let v = 0; v < m; v++) for (let u = 0; u < m; u++) {
+        let k = tone[c];
+        if (m > 3) { const e = (u * 2 / m) % 1; k += e < .25 ? -.1 : e > .5 ? .05 : 0; if ((v + 1) % Math.round(m / 2) === 0) k -= .1; if (slit && u === m - 1) k = -.62; }
+        const q = k < 0 ? 0 : 255, z = Math.abs(k), i = ((y * m + v) * w * m + x * m + u) * 4, o = DYE[c];
+        a[i] = o[0] + (q - o[0]) * z; a[i + 1] = o[1] + (q - o[1]) * z; a[i + 2] = o[2] + (q - o[2]) * z; a[i + 3] = 255;
+      }
+    }
+  }
+  g.putImageData(d, 0, 0); return el;
+}
+/* A finished kilim with its fringes; wall is the colour behind it, or nothing */
+const FRINGE = 15, WALL = "#bdb39c";
+function finished(bands, year, m, wall, pad = wall ? 12 : 0) {
+  const k = cloth(kilimGrid(bands, year).rows, m), el = document.createElement("canvas"), P = pad * m, F = FRINGE * m;
+  el.width = k.width + P * 2; el.height = k.height + (F + P) * 2;
+  const g = el.getContext("2d"); if (wall) { g.fillStyle = wall; g.fillRect(0, 0, el.width, el.height); }
+  const wob = i => { const v = Math.sin(i * 127.1) * 4375.5; return v - Math.floor(v) - .5; };
+  [0, 1].forEach(end => {
+    g.save(); g.translate(P, end ? P + F + k.height : P + F); if (!end) g.scale(1, -1);
+    for (let i = 0; i < WIDE / 6; i++) {
+      const x = (i * 6 + 3) * m;
+      for (let j = -2; j <= 2; j++) { g.strokeStyle = j % 2 ? "#e9dcc0" : "#cbbb98"; g.lineWidth = Math.max(1, m * .8); g.beginPath(); g.moveTo(x + j * m * 1.1, 0); g.lineTo(x + j * m * .35, m * 3.5); g.quadraticCurveTo(x + j * m * .9, m * 8, x + (j * .95 + wob(i * 7 + j + end) * 1.6) * m, (FRINGE - 1.5 + wob(i * 3 + j) * 2) * m); g.stroke(); }
+      g.fillStyle = "#a9966f"; g.fillRect(x - m * 1.2, m * 3, m * 2.4, m * 1.8); g.fillStyle = "#f2e8d2"; g.fillRect(x - m * 1.2, m * 3, m * 1.6, m * 1.2);
+    }
+    g.restore();
+  });
+  g.drawImage(k, P, P + F); return el;
+}
+/* Draws a canvas into another one, cssW wide on the page */
+const DPR = () => Math.min(3, window.devicePixelRatio || 1);
+function showIn(el, pic, cssW, cssH) {
+  const d = DPR(); el.width = Math.round(cssW * d); el.height = Math.round(cssH * d); el.style.width = cssW + "px"; el.style.height = cssH + "px";
+  const g = el.getContext("2d"); g.imageSmoothingEnabled = pic.width > el.width; g.imageSmoothingQuality = "high"; g.drawImage(pic, 0, 0, el.width, el.height);
+}
+function swatch(level, main, w = 48, h = 22) {
+  const c = main || [0, 5, 3, 2, 1][level] || 1, o = c === 1 ? 2 : 1, el = document.createElement("canvas");
+  const rows = bandGrid(level ? String(c).repeat(4 + level) + String(o).repeat(4 - level) : "12534125").map(r => r.slice(0, w)), pad = Math.max(0, h - rows.length);
+  const back = level ? rows[0] : Array(w).fill(4), all = [...Array(Math.floor(pad / 2)).fill(back), ...rows, ...Array(Math.ceil(pad / 2)).fill(level ? rows[rows.length - 1] : back)].reverse();
+  showIn(el, cloth(all, Math.ceil(DPR())), w, all.length); el.setAttribute("aria-hidden", "true"); return el;
+}
+
+/* ---- Sound: wood, wool and a few plucked notes ---- */
+const ICON = { on: "M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.500 4.500 0 0 0 2.500-4zM14 3.200v2.100a7 7 0 0 1 0 13.400v2.100a9 9 0 0 0 0-17.600z", off: "M3 9v6h4l5 5V4L7 9H3zm18.300-.300-1.400-1.400-2.400 2.400-2.400-2.400-1.400 1.400 2.400 2.400-2.400 2.400 1.400 1.400 2.400-2.400 2.400 2.400 1.400-1.400-2.400-2.400z" };
+let soundOn = store.getItem(SOUND_KEY) !== "off", audio = null, hiss = null;
+function wake() { if (!soundOn) return; try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); } catch {} }
+["pointerdown", "pointerup", "keydown"].forEach(e => document.addEventListener(e, wake, { passive: true }));
+const live = () => soundOn && audio && audio.state === "running";
+function tone(f, len, vol, later = 0, type = "triangle", to = f) {
+  if (!live()) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + later;
+  o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len + .02);
+}
+function puff(freq, len, vol, later = 0) {
+  if (!live()) return;
+  if (!hiss) { hiss = audio.createBuffer(1, audio.sampleRate / 4, audio.sampleRate); const a = hiss.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; }
+  const s = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain(), t = audio.currentTime + later;
+  s.buffer = hiss; f.type = "lowpass"; f.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  s.connect(f).connect(g).connect(audio.destination); s.start(t); s.stop(t + len);
+}
+const SOUND = {
+  pick: () => puff(1800, .04, .1),
+  drop: () => { puff(420, .09, .38); tone(120, .07, .09, 0, "sine", 80); },
+  no: () => tone(150, .1, .07, 0, "sine", 110),
+  back: () => { puff(900, .07, .14); },
+  beat: later => { puff(900, .035, .3, later); tone(210, .06, .15, later, "square", 150); tone(92, .1, .2, later, "sine", 60); },
+  motif: (level, later) => { [294, 330, 392, 440, 587].slice(0, level ? level + 1 : 0).forEach((f, k) => { tone(f, .45, .07, later + k * .085); tone(f * 2, .2, .02, later + k * .085, "sine"); }); },
+  done: () => [294, 440, 587, 440, 587].forEach((f, k) => tone(f, .5, .07, k * .13)),
+  lost: () => { tone(220, .3, .07); tone(165, .5, .07, .2); }
+};
+function showSound() { const b = $("sound"), label = T(soundOn ? "mute" : "unmute"); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[soundOn ? "on" : "off"]}"/></svg>`; b.title = label; b.setAttribute("aria-label", label); }
+
+/* ---- State of the page ---- */
+const calm = matchMedia("(prefers-reduced-motion: reduce)"), app = $("app"), stage = $("stage"), ctx = stage.getContext("2d"), wool = [...document.querySelectorAll(".klm-wool")];
+let game = null, before = null, grid = null, pic = null, tab = "orders", chosen = 1, done = {}, seen = null;
+let sel = -1, cur = null, byKey = false, drag = null, lay = null, weaves = [], frame = 0, lastEnd = 0, shownKilim = null;
+const say = t => { $("say").textContent = t; };
+
+/* ---- The loom on the page. Everything inside is in device pixels. ---- */
+function layout() {
+  if (!game || $("play").hidden) return;
+  const d = DPR(), side = getComputedStyle($("play")).gridTemplateColumns.split(" ").length > 1, over = getComputedStyle(app).position === "fixed";
+  const box = $("play").clientWidth + (side ? 0 : 20), top = over ? 6 : stage.getBoundingClientRect().top + window.scrollY;
+  const W = side ? box - (over ? 232 : 216) : box, H = side ? window.innerHeight - top - (over ? 6 : 42) : window.innerHeight - top - wool[0].offsetHeight - 34;
+  const step = d >= 2 ? 6 : 3, post = side ? 14 : 7, beam = side ? 20 : 12;
+  let s = Math.min((H - beam * 2) / N, (W - post * 3 - (side ? 138 : 40)) / N, 56); s = Math.max(24, Math.floor(Math.max(24, s) * d / step) * step / d);
+  const K = Math.max(40, Math.min(WIDE * 2, W - post * 3 - s * N)), px = v => Math.round(v * d);
+  lay = { d, s: px(s), post: px(post), beam: px(beam), K: px(K), unit: Math.max(1, Math.round((K >= 200 ? 2 : 1.35) * d)) };
+  if (K >= 200) { lay.unit = Math.max(1, Math.floor(lay.K / WIDE)); lay.K = lay.unit * WIDE; }
+  lay.w = lay.post * 3 + lay.s * N + lay.K; lay.h = lay.beam * 2 + lay.s * N; lay.kx = lay.post * 2 + lay.s * N;
+  if (stage.width !== lay.w || stage.height !== lay.h) { stage.width = lay.w; stage.height = lay.h; }
+  stage.style.width = lay.w / d + "px"; stage.style.height = lay.h / d + "px";
+  lay.frame = loomFrame(); pic = null; showHand(); paint();
+}
+/* The bare loom: posts, beams and warp, drawn once for each size */
+function loomFrame() {
+  const el = document.createElement("canvas"), g = el.getContext("2d"), { w, h, s, post, beam, K, kx, d } = lay; el.width = w; el.height = h;
+  g.fillStyle = "#94856f"; g.fillRect(0, 0, w, h);
+  const thread = (x0, x1, gap) => { for (let x = x0 + gap / 2; x < x1; x += gap) { const t = Math.max(1, Math.round(gap * .36)), q = Math.round(x - t / 2); g.fillStyle = "#b8a98b"; g.fillRect(q, 0, t, h); g.fillStyle = "#a29377"; g.fillRect(q + t - Math.max(1, Math.round(t * .3)), 0, Math.max(1, Math.round(t * .3)), h); } };
+  thread(post, post + s * N, s / 4); thread(kx, kx + K, Math.max(3, s / 8));
+  g.fillStyle = "rgba(60,38,20,.3)"; const l = Math.max(1, Math.round(d)); for (let i = 1; i < N; i++) { g.fillRect(post + i * s, beam, l, s * N); g.fillRect(post, beam + i * s, s * N, l); }
+  const wood = (x, y, a, b, flat) => {
+    g.fillStyle = "#9a6b3f"; g.fillRect(x, y, a, b);
+    g.fillStyle = "#875a33"; for (let i = 1; i < 4; i++) { const q = i / 4; if (flat) g.fillRect(x + a * (i % 2 ? .04 : .3), y + b * q, a * (i % 2 ? .55 : .62), l); else g.fillRect(x + a * q, y + b * (i % 2 ? .06 : .35), l, b * (i % 2 ? .5 : .58)); }
+    g.fillStyle = "#bd8d59"; if (flat) g.fillRect(x, y, a, l * 2); else g.fillRect(x, y, l * 2, b);
+    g.fillStyle = "#67431f"; if (flat) g.fillRect(x, y + b - l * 2, a, l * 2); else g.fillRect(x + a - l * 2, y, l * 2, b);
+  };
+  wood(0, 0, w, beam, true); wood(0, h - beam, w, beam, true);
+  /* the warp goes round the beams */
+  const turns = (x0, x1, gap) => { for (let x = x0 + gap / 2; x < x1; x += gap) { const t = Math.max(1, Math.round(gap * .36)), q = Math.round(x - t / 2); [[beam * .36, beam], [h - beam, h - beam * .36]].forEach(([a, b]) => { g.fillStyle = "#dfd2b4"; g.fillRect(q, Math.round(a), t, Math.round(b - a)); }); } };
+  turns(post, post + s * N, s / 4); turns(kx, kx + K, Math.max(3, s / 8));
+  wood(0, 0, post, h); wood(w - post, 0, post, h); wood(kx - post, 0, post, h);
+  return el;
+}
+/* The comb that beats the weft down */
+function comb(g, x, y, u) {
+  g.fillStyle = "#67431f"; g.fillRect(x - 3 * u, y - 31 * u, 6 * u, 17 * u); g.fillStyle = "#9a6b3f"; g.fillRect(x - 3 * u, y - 31 * u, 4 * u, 17 * u);
+  g.fillStyle = "#9a6b3f"; g.beginPath(); g.moveTo(x - 5 * u, y - 17 * u); g.lineTo(x + 5 * u, y - 17 * u); g.lineTo(x + 14 * u, y - 8 * u); g.lineTo(x - 14 * u, y - 8 * u); g.fill(); g.fillStyle = "#bd8d59"; g.fillRect(x - 14 * u, y - 9 * u, 28 * u, u);
+  g.fillStyle = "#3a3531"; for (let i = 0; i < 9; i++) g.fillRect(x + (-13.5 + i * 3.16) * u, y - 8 * u, 1.7 * u, 8 * u);
+}
+/* The piece in the hand: where it would lie, and what it would weave */
+function ghost() {
+  const i = drag ? drag.i : sel; if (!game || i < 0 || !cur || !game.hand[i]) return null;
+  const p = game.hand[i], ok = fits(game.b, p.s, cur.x, cur.y); return { i, p, ok, x: cur.x, y: cur.y, r: ok ? put(game.b, p.s, p.c, cur.x, cur.y) : null };
+}
+const FLY = 300, GROW = 420;
+function paint(now = performance.now()) {
+  if (!lay || !game) return;
+  const g = ctx, { s, post, beam, K, kx, unit, h, w, frame: bare } = lay, X = x => post + x * s, Y = y => beam + y * s, b = game.b;
+  g.imageSmoothingEnabled = false; g.drawImage(bare, 0, 0);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = b[y * N + x]; if (c) woolCell(g, c, X(x), Y(y), s, [x ? b[y * N + x - 1] : 1, y ? b[y * N + x - N] : 0, x < 7 ? b[y * N + x + 1] : 1, y < 7 ? b[y * N + x + N] : 0]); }
+  const q = ghost(), over = [];
+  if (q) {
+    g.save(); g.globalAlpha = q.ok ? .72 : .3; drawPiece(g, q.p, X(q.x), Y(q.y), s); g.restore();
+    const S = SHAPES[q.p.s], t = Math.max(2, Math.round(s / 16));
+    g.fillStyle = q.ok ? "#fffaf0" : "#2a1508"; S.cells.forEach(([a, e]) => { const has = (i, j) => S.cells.some(z => z[0] === i && z[1] === j), x = X(q.x + a), y = Y(q.y + e); if (!has(a - 1, e)) g.fillRect(x, y, t, s); if (!has(a + 1, e)) g.fillRect(x + s - t, y, t, s); if (!has(a, e - 1)) g.fillRect(x, y, s, t); if (!has(a, e + 1)) g.fillRect(x, y + s - t, s, t); });
+    if (!q.ok) { g.strokeStyle = "#fffaf0"; g.lineWidth = t; S.cells.forEach(([a, e]) => { const x = X(q.x + a) + s / 2, y = Y(q.y + e) + s / 2, r = s * .16; g.beginPath(); g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke(); }); }
+    if (q.ok) q.r.lines.forEach((l, k) => { over.push(q.r.rows[k].join("")); g.strokeStyle = "#2a1508"; g.lineWidth = t * 2; const a = l < N ? [X(0), Y(l), s * N, s] : [X(l - N), Y(0), s, s * N]; g.strokeRect(...a); g.strokeStyle = "#fffaf0"; g.lineWidth = t; g.strokeRect(...a); });
+  }
+  /* The kilim: wound on the lower beam when it gets long */
+  if (!grid) grid = kilimGrid(game.bands, 0, true);
+  if (!pic) pic = cloth(grid.rows, unit);
+  weaves = weaves.filter(v => now < v.t0 + FLY + GROW);
+  const first = weaves[0]; let rows = grid.rows.length;
+  if (first) { const a = grid.starts[first.n], e = first.n + 1 < grid.starts.length ? grid.starts[first.n + 1] : grid.rows.length; rows = a + Math.floor((e - a) * Math.max(0, Math.min(1, (now - first.t0 - FLY) / GROW))); }
+  const room = h - beam * 2, tall = rows * unit, top = beam + Math.max(room - tall, Math.round(room * .26)), shown = h - beam - top, skip = (grid.rows.length - rows) * unit, cropped = Math.min(K, pic.width);
+  g.drawImage(pic, 0, skip, cropped, Math.min(shown, tall), kx, top, cropped, Math.min(shown, tall));
+  if (tall > shown) { const t = Math.round(beam * .55), y = h - beam - t; for (let i = 0; i < 5; i++) { g.fillStyle = `rgba(30,18,8,${[.34, .06, 0, .18, .42][i]})`; g.fillRect(kx, y + i * t / 5, K, Math.ceil(t / 5)); } }
+  if (over.length && !weaves.length) { let y = top; g.globalAlpha = .62; over.forEach(t => { const c = cloth(bandGrid(t).slice().reverse(), unit), lead = EDGE * unit, a = Math.min(K, WIDE * unit) - lead; y -= c.height + unit; g.drawImage(c, 0, 0, Math.min(c.width, a), c.height, kx + lead, y, Math.min(c.width, a), c.height); }); g.globalAlpha = 1; }
+  weaves.forEach(v => {
+    const k = (now - v.t0) / FLY; if (k >= 1) return; const e = k < 0 ? 0 : k * k * (3 - 2 * k), m = (a, z) => Math.round(a + (z - a) * e);
+    lineCells(v.line).forEach((i, n) => { const x = X(i % N), y = Y(Math.floor(i / N)), ty = top - (8 - n) * unit; g.fillStyle = css(DYE[v.row[n]]); if (k <= 0) woolCell(g, v.row[n], x, y, s, [1, 1, 1, 1]); else g.fillRect(m(x, kx), m(y, ty), m(s, K), Math.max(unit, m(s, unit))); });
+  });
+  if (first && now > first.t0 + FLY * .8) {
+    const t = now - first.t0 - FLY, u = Math.max(1, Math.min(K / 34, lay.d * 1.5)), hit = Math.abs(Math.cos(t / (GROW / 2) * Math.PI)), step = Math.max(0, Math.min(2, Math.round(t / (GROW / 2)))), wide = Math.max(0, K - 34 * u);
+    g.save(); g.beginPath(); g.rect(kx, beam, K, room); g.clip(); comb(g, kx + 17 * u + wide * step / 2, top - (1 - hit) * 16 * u, u); g.restore();
+  }
+  if (weaves.length && !frame) frame = requestAnimationFrame(t => { frame = 0; paint(t); });
+}
+
+/* ---- The wool beside the loom, the numbers, the wishes ---- */
+function showHand() {
+  if (!lay) return;
+  wool.forEach((el, i) => {
+    const p = game.hand[i], c = el.firstElementChild, W = el.clientWidth - 8, H = el.clientHeight - 8, over = game.state !== "play"; el.disabled = !p || over; el.setAttribute("aria-pressed", String(sel === i && !!p));
+    el.classList.toggle("is-out", !!drag && drag.moved && drag.i === i);
+    if (!p) { c.width = c.height = 0; c.style.width = c.style.height = "0"; el.classList.remove("is-stuck"); el.setAttribute("aria-label", T("pieceOut", { i: i + 1 })); return; }
+    const S = SHAPES[p.s], stuck = !spots(game.b, p.s).length, size = Math.max(8, Math.floor(Math.min(W / Math.max(4, S.w), H / Math.max(3.4, S.h), 26) * lay.d)), x = S.w * size, y = S.h * size;
+    c.width = x; c.height = y; c.style.width = x / lay.d + "px"; c.style.height = y / lay.d + "px"; drawPiece(c.getContext("2d"), p, 0, 0, size); el.classList.toggle("is-stuck", stuck);
+    el.setAttribute("aria-label", T("pieceL", { i: i + 1, c: T("c" + p.c), n: S.cells.length, w: S.w, h: S.h }) + (stuck ? ", " + T("pieceStuck") : ""));
+  });
+}
+function wishText([n, level, colour, kind], brief) { const m = T("level" + level); if (brief) return kind === "max" ? T("shortMax") : colour ? T("shortColour", { c: big1(T("c" + colour)), m: m.toLocaleLowerCase(i18n.lang) }) : level === 4 ? m : T("shortAny", { m }); return kind === "max" ? T("wishMax", { n }) : colour ? T("wishColour", { c: big1(T("c" + colour)), m: m.toLocaleLowerCase(i18n.lang) }) : level === 4 ? T("wishTop", { m }) : T("wishAny", { m }); }
+function wishList(ul, want, G) {
+  ul.replaceChildren(...want.map(w => {
+    const li = document.createElement("li"), b = document.createElement("b"), met = G && wishMet(G, w), have = G ? wishCount(G, w) : 0;
+    b.textContent = G ? have + "/" + w[0] + (met && w[3] !== "max" ? " ✓" : "") : w[3] === "max" ? "" : w[0] + "×"; li.className = met && w[3] !== "max" ? "is-met" : "";
+    const t = document.createElement("span"); t.textContent = wishText(w, !!G); if (G) li.title = wishText(w); li.append(swatch(w[3] === "max" ? 0 : w[1], w[2], G ? 30 : 36, 18), t, b); return li;
+  }));
+  ul.hidden = !want.length;
+}
+function numbers() {
+  const o = game.order; $("bands").textContent = game.bands.length + "/" + game.length;
+  $("mid-l").textContent = T(o ? game.wool ? "wool" : "used" : "score"); $("mid").textContent = o ? game.wool ? game.wool - game.used : game.used : game.score;
+  $("end-l").textContent = T("best"); $("end").textContent = (o ? done[o] : readBest()) || "–";
+  wishList($("wish"), game.want, game); $("undo").disabled = !before || game.state !== "play";
+}
+function refresh() { showHand(); numbers(); paint(); }
+const keepGame = () => write(GAME_KEY, game && game.state === "play" ? Object.assign({ tries: undefined }, game) : "null");
+
+/* ---- Moves ---- */
+function lift(i, key) { if (!game || game.state !== "play" || !game.hand[i]) return; sel = i; byKey = !!key; if (key) { const q = game.hand[i], S = SHAPES[q.s], all = spots(game.b, q.s), at = cur || { x: 3, y: 3 }; cur = all.length ? all.map(([x, y]) => ({ x, y })).sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y))[0] : { x: Math.min(at.x, N - S.w), y: Math.min(at.y, N - S.h) }; } else cur = null; SOUND.pick(); tell(); showHand(); paint(); }
+function letGo() { sel = -1; cur = null; byKey = false; if (drag) { drag.el.remove(); drag = null; } if (game) { showHand(); paint(); } }
+/* Says what the piece in the hand would do; keyboard players also hear the place */
+function tell() {
+  const q = ghost(); if (!q) return;
+  if (q.ok && q.r.lines.length) { const t = q.r.rows.map(r => { const j = judge(r); return T("alike", { m: T("level" + j.level), n: j.alike }); }).join(". "); if (t !== $("say").textContent) say(t); }
+  else if (byKey) say(T(q.ok ? "fits" : "no", { r: q.y + 1, c: q.x + 1 })); else if ($("say").textContent) say("");
+}
+function drop() {
+  const q = ghost(); if (!q) return false;
+  if (!q.ok) { SOUND.no(); say(T("noRoom")); return false; }
+  const old = JSON.stringify(game), key = byKey, hand = game.hand.filter(Boolean).length, had = game.bands.length, r = play(game, q.i, q.x, q.y); if (!r) return false;
+  before = hand > 1 && game.state === "play" ? old : null; sel = -1; if (!key) cur = null; if (drag) { drag.el.remove(); drag = null; }
+  SOUND.drop(); grid = null; pic = null;
+  const now = performance.now();
+  r.woven.forEach((v, k) => { if (!k && lastEnd - now > 900) { weaves = []; lastEnd = 0; } const wait = calm.matches ? 0 : Math.max(0, lastEnd - now), at = calm.matches ? 0 : (wait + FLY) / 1000; if (!calm.matches) { weaves.push({ line: v.line, row: v.row, n: had + k, t0: now + wait }); lastEnd = now + wait + FLY + GROW; } SOUND.beat(at); SOUND.beat(at + GROW / 2000); SOUND.beat(at + GROW / 1000); SOUND.motif(v.level, at + .1); });
+  if (r.woven.length) say((game.order === 1 && had === 0 ? T("say3") + " " : "") + r.woven.map(v => T(game.order ? "alike" : "alikeP", { m: T("level" + v.level), n: v.alike, p: POINTS[v.level] })).join(". "));
+  else if (game.used === 1 && !game.bands.length) say(T("say2")); else if (!key) say("");
+  keepGame(); if (game.state !== "play") finish(); 
+  if (key && game.state === "play") { const n = game.hand.findIndex(Boolean); if (n >= 0) { const t = $("say").textContent; lift(n, true); if (r.woven.length) say(t); } }
+  refresh(); return true;
+}
+function undo() { if (!before || game.state !== "play") return; game = JSON.parse(before); before = null; weaves = []; lastEnd = 0; grid = pic = null; letGo(); keepGame(); SOUND.back(); say(T("taken")); refresh(); }
+
+/* ---- Pointer: drag, or tap the piece and tap the place ---- */
+function place(px, py, i) {
+  const r = stage.getBoundingClientRect(), S = SHAPES[game.hand[i].s], c = lay.s / lay.d, x = (px - r.left - lay.post / lay.d) / c - S.w / 2, y = (py - r.top - lay.beam / lay.d) / c - S.h / 2;
+  if (x < -1.2 || y < -1.2 || x > N - S.w + 1.2 || y > N - S.h + 1.2) return null;
+  let best = null, far = .85; spots(game.b, game.hand[i].s).forEach(([a, b]) => { const d = Math.hypot(a - x, b - y); if (d < far) { far = d; best = { x: a, y: b }; } });
+  const at = { x: Math.max(0, Math.min(N - S.w, Math.round(x))), y: Math.max(0, Math.min(N - S.h, Math.round(y))) }; return best || at;
+}
+const same = (a, b) => a === b || a && b && a.x === b.x && a.y === b.y;
+function aim(at) { if (same(at, cur)) return; cur = at; tell(); paint(); }
+function moveDrag(e) {
+  const S = SHAPES[game.hand[drag.i].s], c = lay.s / lay.d, up = drag.touch ? S.h * c / 2 + 42 : 0, x = e.clientX, y = e.clientY - up;
+  drag.el.style.transform = `translate(${x - S.w * c / 2}px,${y - S.h * c / 2}px)`; aim(place(x, y, drag.i));
+}
+wool.forEach((el, i) => {
+  el.addEventListener("pointerdown", e => {
+    if (e.button || drag || !game || game.state !== "play" || !game.hand[i]) return;
+    const f = document.createElement("canvas"); f.className = "klm-drag"; f.hidden = true; f.setAttribute("aria-hidden", "true");
+    drag = { i, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, touch: e.pointerType !== "mouse", el: f }; try { el.setPointerCapture(e.pointerId); } catch {}
+  });
+  el.addEventListener("pointermove", e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    if (!drag.moved) {
+      if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+      const p = game.hand[i], S = SHAPES[p.s]; drag.moved = true; sel = -1; cur = null; byKey = false; drag.el.width = S.w * lay.s; drag.el.height = S.h * lay.s; drag.el.style.width = drag.el.width / lay.d + "px"; drag.el.style.height = drag.el.height / lay.d + "px"; drawPiece(drag.el.getContext("2d"), p, 0, 0, lay.s); document.body.append(drag.el); SOUND.pick(); showHand();
+    }
+    moveDrag(e);
+  });
+  el.addEventListener("pointerup", e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    if (!drag.moved) { drag = null; return; }
+    drag.stop = true; moveDrag(e); const off = !cur; if (off || !drop()) { letGo(); if (off) say(""); } skipClick = performance.now();
+  });
+  ["pointercancel", "lostpointercapture"].forEach(n => el.addEventListener(n, e => { if (drag && drag.id === e.pointerId && (n === "pointercancel" || drag.moved && !drag.stop)) letGo(); }));
+  el.addEventListener("click", e => { if (performance.now() - skipClick < 250) return; drag = null; if (sel === i && e.detail) { letGo(); say(""); return; } lift(i, !e.detail); if (!e.detail) stage.focus({ preventScroll: true }); });
+  el.addEventListener("contextmenu", e => e.preventDefault());
+});
+let skipClick = -999;
+stage.addEventListener("pointermove", e => { if (sel < 0 || e.pointerType === "touch") return; byKey = false; aim(place(e.clientX, e.clientY, sel)); });
+stage.addEventListener("pointerleave", () => { if (sel >= 0 && !byKey && !drag) aim(null); });
+stage.addEventListener("click", e => {
+  const r = stage.getBoundingClientRect(); if (!lay || !game) return;
+  if ((e.clientX - r.left) * lay.d > lay.kx - lay.post) { if (game.bands.length) view({ b: game.bands, s: game.order ? 0 : game.score, t: 0 }); return; }
+  if (sel < 0 || game.state !== "play") return; byKey = false; aim(place(e.clientX, e.clientY, sel)); if (cur) drop();
+});
+document.addEventListener("keydown", e => {
+  if ($("play").hidden || !game || game.state !== "play" || e.ctrlKey || e.metaKey || e.altKey || document.querySelector("dialog[open]") || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || "") || e.target.closest && e.target.closest("[role=menu],.gs-menu")) return;
+  const n = "123".indexOf(e.key), at = stage === document.activeElement || document.activeElement === document.body;
+  if (e.key.length === 1 && n >= 0) { if (game.hand[n]) { stage.focus({ preventScroll: true }); lift(n, true); } return; }
+  if (e.key === "u" || e.key === "U") { undo(); return; }
+  if (e.key === "Escape" && (sel >= 0 || drag)) { letGo(); say(""); return; }
+  const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (m && (sel >= 0 || at && e.target === stage)) { e.preventDefault(); if (sel < 0) { const k = game.hand.findIndex(Boolean); lift(k, true); return; } const S = SHAPES[game.hand[sel].s]; cur = cur || { x: 3, y: 3 }; byKey = true; cur = { x: Math.max(0, Math.min(N - S.w, cur.x + m[0])), y: Math.max(0, Math.min(N - S.h, cur.y + m[1])) }; tell(); paint(); return; }
+  if ((e.key === "Enter" || e.key === " ") && at && sel >= 0) { e.preventDefault(); if (e.repeat) return; byKey = true; drop(); }
+});
+
+/* ---- Looking at a kilim, saving it, the chest ---- */
+const yearOf = t => (t ? new Date(t) : new Date()).getFullYear();
+function view(k) {
+  letGo(); shownKilim = Object.assign({ t: Date.now() }, k); if (!k.t) shownKilim.t = Date.now();
+  const d = $("view"), big = $("big"), el = finished(shownKilim.b, yearOf(shownKilim.t), 4, WALL); big.width = el.width; big.height = el.height; big.getContext("2d").drawImage(el, 0, 0);
+  $("view-title").textContent = shownKilim.s ? T("points", { n: shownKilim.s }) : T("kilimL", { n: shownKilim.b.length }); big.setAttribute("aria-label", T("kilimL", { n: shownKilim.b.length })); $("note").textContent = ""; keepButton(); $("wall").setAttribute("aria-pressed", "false"); $("wall").setAttribute("aria-label", T("closer"));
+  if (!d.open) d.showModal(); d.scrollTop = 0; zoomed = false; fitBig();
+}
+/* The whole kilim at once; a press on it shows it as wide as the window, to look at the stitches */
+let zoomed = false;
+function fitBig() { const big = $("big"), high = Math.max(120, window.innerHeight * .88 - 62 - 76), full = $("view").clientWidth, w = zoomed ? full : Math.min(full, high * big.width / big.height); big.style.width = Math.round(w) + "px"; }
+const sameKilim = (a, b) => a.b.join() === b.b.join();
+const inChest = k => readChest().some(q => sameKilim(q, k));
+function keepButton() { const own = shownKilim && (shownKilim.s > 0 || game && game.state !== "play"); $("keep").hidden = !own; if (own) $("keep").textContent = T(inChest(shownKilim) ? "drop" : "keep"); }
+function toChest(k, force) { const all = readChest().filter(q => !sameKilim(q, k)); if (all.length >= ROOM) { if (!force && all[all.length - 1].s >= k.s) return; all.pop(); } all.push({ b: k.b.slice(), s: k.s, t: k.t || Date.now() }); all.sort((a, b) => b.s - a.s); write(CHEST_KEY, all); }
+function save() {
+  const note = $("note"), el = finished(shownKilim.b, yearOf(shownKilim.t), 8, WALL), file = "kilim.png";
+  el.toBlob(async blob => {
+    if (!blob) { note.textContent = T("saveNo"); return; }
+    const f = typeof File === "function" ? new File([blob], file, { type: "image/png" }) : null;
+    if (f && matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (err) { if (err && err.name === "AbortError") return; } }
+    const a = document.createElement("a"), u = URL.createObjectURL(blob); a.href = u; a.download = file; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 20000); note.textContent = T("saved");
+  }, "image/png");
+}
+
+/* ---- Before and after ---- */
+const sampleRow = (c, level, o) => { const a = Array(8).fill(c); [6, 1, 4, 2].slice(0, 4 - level).forEach((i, k) => { a[i] = o[k % o.length]; }); return a.join(""); };
+/* A drawing of what the customer has in mind */
+function sketch(n) {
+  const o = ORDERS[n - 1], few = o.want.some(w => w[3] === "max"), rows = []; o.want.forEach(w => { if (w[3] !== "max") for (let k = 0; k < w[0]; k++) rows.push([w[1], w[2]]); });
+  const show = Math.min(o.l, 10); for (let k = 0; rows.length < show; k++) rows.splice((k * 3 + 1) % (rows.length + 1), 0, [few ? 1 + k % 3 : k % 2 ? 1 : 0, 0]);
+  return rows.slice(0, show).map(([level, colour], k) => { const c = colour || o.d[k % o.d.length], rest = o.d.filter(x => x !== c); return sampleRow(c, level, level ? [rest[k % rest.length]] : [...rest, 6]); });
+}
+const openTo = () => { let n = 0; while (done[n + 1]) n++; return Math.min(ORDERS.length, Math.max(n + 3, ...Object.keys(done).map(Number))); };
+function menu() {
+  done = readDone(); document.querySelectorAll("#klm-seg button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === tab)));
+  $("choose").hidden = tab === "chest"; $("chest").hidden = tab !== "chest"; $("orders").hidden = tab !== "orders"; $("choose").classList.toggle("is-one", tab !== "orders");
+  const now = readGame();
+  if (tab === "chest") {
+    const all = readChest(); if (!all.length) { const p = document.createElement("p"); p.className = "klm-empty"; p.textContent = T("empty"); $("chest").replaceChildren(p); return; }
+    $("chest").replaceChildren(...all.map(k => { const b = document.createElement("button"), c = document.createElement("canvas"), el = finished(k.b, yearOf(k.t), 2), w = 88; b.type = "button"; showIn(c, el, w, Math.round(w * el.height / el.width)); b.append(c, T("points", { n: k.s })); b.addEventListener("click", () => view(k)); return b; })); return;
+  }
+  let bands, year = 0;
+  if (tab === "orders") {
+    const box = $("orders"), last = openTo();
+    if (!box.children.length) ORDERS.forEach((_, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "klm-order"; { const o = ORDERS[i], w = o.want[0] || [0, 0, 0]; b.append(document.createElement("b"), document.createElement("span"), swatch(w[3] === "max" ? 1 : w[1], w[2] || o.d[i % o.d.length], 48, 23)); } b.addEventListener("click", () => { chosen = i + 1; menu(); $("go").scrollIntoView({ block: "nearest" }); }); box.append(b); });
+    [...box.children].forEach((b, i) => { const n = i + 1, shut = n > last; b.disabled = shut; b.setAttribute("aria-pressed", String(n === chosen)); b.children[0].textContent = n; b.children[1].textContent = done[n] ? "✓ " + T("bestN", { n: done[n] }) : ""; b.classList.toggle("is-done", !!done[n]); b.setAttribute("aria-label", T("orderN", { n }) + ", " + T("o" + n) + (shut ? ", " + T("locked") : done[n] ? ", " + T("done") : "")); });
+    const o = ORDERS[chosen - 1]; bands = sketch(chosen); $("name").textContent = chosen + ". " + T("o" + chosen); $("text").textContent = T("t" + chosen) + " " + T(o.w ? "wantW" : "want", { n: o.l, w: o.w }) + "." + (done[chosen] ? " " + T("bestText", { n: done[chosen] }) : ""); wishList($("wants"), o.want, null);
+  } else {
+    const all = readChest(), best = readBest(); bands = all.length ? all[0].b : ["12534125", "11111152", "33333311", "22222226", "55551133", "11111111", "44444331", "33331224", "22222233", "66555555", "11111115", "24313524"]; year = all.length ? yearOf(all[0].t) : 0;
+    $("name").textContent = T("freeName"); $("text").textContent = T("freeText") + (best ? " " + T("freeBest", { n: best }) + "." : ""); wishList($("wants"), [], null);
+  }
+  const mine = now && now.order === (tab === "orders" ? chosen : 0); $("on").hidden = !mine; $("go").textContent = T(mine ? "startAgain" : "go"); $("go").classList.toggle("is-primary", !mine); $("on").classList.toggle("is-primary", !!mine);
+  const el = finished(bands, year, 2), narrow = app.clientWidth < 700, w = Math.min(narrow ? 104 : 138, Math.round((narrow ? 190 : 340) * el.width / el.height)); showIn($("sketch"), el, w, Math.round(w * el.height / el.width));
+}
+function open(g) {
+  GameEnd.close(); game = g; before = null; sel = -1; cur = null; weaves = []; lastEnd = 0; grid = pic = null; done = readDone();
+  $("menu").hidden = true; $("play").hidden = false; $("tray").hidden = false; $("again").hidden = true; app.classList.add("is-play"); $("play").classList.toggle("is-long", g.want.length > 1); ladder(); numbers(); window.scrollTo(0, 0); layout(); keepGame(); say(g.used ? "" : T("say1"));
+}
+const startOrder = n => { tab = "orders"; chosen = n; open(orderGame(n)); };
+const startFree = () => { tab = "free"; open(newGame({ seed: Math.floor(Math.random() * 2 ** 31) })); };
+function home(to) { GameEnd.close(); letGo(); game = null; $("play").hidden = true; $("menu").hidden = false; app.classList.remove("is-play"); if (to) tab = to; menu(); }
+function ladder() { const all = G => [4, 3, 2, 1, 0].map(l => { const li = document.createElement("li"), b = document.createElement("b"), t = document.createElement("span"); b.textContent = l ? l + 4 : "1–4"; t.textContent = T("level" + l); li.append(b, swatch(l, 0, G ? 72 : 30, G ? 22 : 14), t); if (G) { const i = document.createElement("i"); i.textContent = T("about" + l); t.append(i); } else if (!game.order) { const s = document.createElement("small"); s.textContent = POINTS[l]; li.append(s); } return li; }); if (game) $("ladder").replaceChildren(...all(false)); $("motifs").replaceChildren(...all(true)); }
+function finish() {
+  const G = game, won = G.state === "won", o = G.order, wait = calm.matches ? 300 : Math.max(500, lastEnd - performance.now() + 500), u = GameShare.link(), kilim = { b: G.bands.slice(), s: o ? 0 : G.score, t: Date.now() };
+  let record = false, lines = [], all = false;
+  if (o) { done = readDone(); if (won && (!done[o] || G.used < done[o])) { record = !!done[o]; done[o] = G.used; write(DONE_KEY, done); } all = won && ORDERS.every((_, i) => done[i + 1]); lines = [T("endBands", { n: G.bands.length, m: G.length }), won ? T("endUsed", { n: G.used }) : "", all ? T("endOpen") : ""]; }
+  else { const best = readBest(); record = G.score > best && best > 0; if (G.score > best) write(BEST_KEY, G.score); if (won) toChest(kilim); lines = [T("endBands", { n: G.bands.length, m: G.length }), record || !best ? "" : T("endBest", { n: Math.max(best, G.score) })]; }
+  const why = T({ stuck: "stuck", stripes: "stripes", wish: "wish", wool: "outOfWool" }[G.why] || "stuck"); say(won ? T(o ? "won" : "wonFree") : why);
+  setTimeout(() => { if (won) SOUND.done(); else SOUND.lost(); }, Math.max(0, wait - 250));
+  const next = o && won && o < ORDERS.length ? () => startOrder(o + 1) : o ? () => startOrder(o) : startFree, nextL = T(o ? won && o < ORDERS.length ? "next" : "retry" : "anew");
+  const at = G; setTimeout(() => {
+    if (game !== at || document.querySelector("dialog[open]")) { if (game !== at) return; document.querySelectorAll("dialog[open]").forEach(d => d.close()); }
+    $("tray").hidden = true; $("again").hidden = false; $("again").textContent = nextL; $("again").onclick = next;
+    GameEnd.open({
+      label: o ? T("orderN", { n: o }) + " · " + T("o" + o) : T("freeName"), title: won ? T(o ? "won" : "wonFree") : why, score: o ? "" : G.score, record, lines: lines.filter(Boolean),
+      again: next, againLabel: nextL,
+      share: () => o ? T(won ? "shareOrder" : "shareLost", { o, n: G.used, u }) : T("shareFree", { b: G.bands.length, n: G.score, u }),
+      closeLabel: G.bands.length ? T("look") : T("list"), onClose: () => { home(); if (G.bands.length) { view(kilim); } }
+    });
+    const box = document.querySelector(".ge-dialog .ge-actions"); if (box && G.bands.length) { const el = finished(G.bands, yearOf(0), 2), c = document.createElement("canvas"), h = Math.min(el.height, window.innerHeight < 480 ? 110 : 230, Math.round(window.innerHeight * .32)); c.className = "klm-mini"; c.setAttribute("aria-hidden", "true"); showIn(c, el, Math.round(h * el.width / el.height), h); box.before(c); }
+  }, wait);
+}
+
+/* ---- Buttons ---- */
+document.querySelectorAll("#klm-seg button").forEach(b => b.addEventListener("click", () => { tab = b.dataset.tab; menu(); }));
+$("go").addEventListener("click", () => { if (tab === "orders") startOrder(chosen); else startFree(); });
+$("on").addEventListener("click", () => { const g = readGame(); if (g) open(g); else menu(); });
+$("list").addEventListener("click", () => home());
+$("undo").addEventListener("click", undo);
+$("save").addEventListener("click", save);
+$("wall").addEventListener("click", () => { zoomed = !zoomed; fitBig(); $("wall").setAttribute("aria-pressed", String(zoomed)); });
+$("keep").addEventListener("click", () => { const has = inChest(shownKilim); if (has) write(CHEST_KEY, readChest().filter(q => !sameKilim(q, shownKilim))); else toChest(shownKilim, true); $("note").textContent = T(has ? "dropped" : "kept"); keepButton(); if (!game && tab === "chest") menu(); });
+$("sound").addEventListener("click", () => { soundOn = !soundOn; write(SOUND_KEY, soundOn ? "on" : "off"); showSound(); wake(); tone(392, .2, .06); });
+$("help").addEventListener("click", () => { letGo(); ladder(); $("help-dialog").showModal(); });
+document.addEventListener("gs-open", letGo);
+["help-dialog", "view"].forEach(id => $(id).addEventListener("click", e => { if (e.target === $(id) || e.target.closest("[data-close]")) $(id).close(); }));
+document.addEventListener("visibilitychange", () => { if (document.hidden) letGo(); });
+window.addEventListener("blur", () => { if (drag && drag.moved) letGo(); });
+window.addEventListener("storage", e => { if (e.key && !e.key.startsWith(NAME)) return; if (!game) menu(); else { done = readDone(); numbers(); } });
+let wide = 0; const again = () => { const k = window.innerWidth + "x" + window.innerHeight + "/" + app.clientWidth; if (k === wide) return; wide = k; if (drag) { letGo(); say(""); } if (game) layout(); else menu(); if ($("view").open) fitBig(); };
+window.addEventListener("resize", again); new ResizeObserver(again).observe(app);
+
+i18n = ToolI18n.setup(I18N, () => { if (i18n) { showSound(); if (game) { numbers(); showHand(); } else menu(); } });
+showSound();
+{ const g = readGame(); done = readDone(); while (done[chosen] && chosen < ORDERS.length) chosen++; if (g) { tab = g.order ? "orders" : "free"; chosen = g.order || chosen; open(g); } else menu(); }
+})();
+</script>
