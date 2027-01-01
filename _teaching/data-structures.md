@@ -24,7 +24,7 @@ Data structures provide systematic ways to organize, store, and access data. Cho
 
 ## Ders Kitabı
 
-[📕 Veri Yapıları: Java ile Tasarım ve Çözümleme (PDF, 20 MB)](https://sercankulcu.github.io/courses-pdfs/data_structures/Veri-Yapilari.pdf)
+[📕 Veri Yapıları: Java ile Tasarım ve Çözümleme (PDF, 18 MB)](https://sercankulcu.github.io/courses-pdfs/data_structures/Veri-Yapilari.pdf)
 
 ---
 
@@ -177,7 +177,7 @@ Küme, birbirinden farklı öğelerin sırasız topluluğudur; tekrar eden öğe
 
 ## Textbook
 
-[📕 Data Structures: Design and Analysis with Java — the course book (PDF, 19 MB)](https://sercankulcu.github.io/courses-pdfs/data_structures/Data-Structures.pdf)
+[📕 Data Structures: Design and Analysis with Java — the course book (PDF, 16 MB)](https://sercankulcu.github.io/courses-pdfs/data_structures/Data-Structures.pdf)
 
 ---
 

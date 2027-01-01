@@ -1,0 +1,732 @@
+---
+layout: without-sidebar
+title: "Teletext, 11:45 PM"
+description: "A living-room television late at night, drawn in pixels: a teletext weather map of Turkey, football results, a ferry timetable and a glass of tea."
+permalink: /art/teletext/
+header:
+  image: art/teletext.png
+excerpt: "A late-night teletext service on a living-room television, drawn pixel by pixel in the browser: a weather map of Turkey in coloured blocks, results from a league that does not exist, a ferry timetable and the page counter running to the number you typed. Loops every 48 seconds."
+---
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+.page__hero { display: none; }
+
+.teleyazi-app,
+.teleyazi-app *,
+.teleyazi-app *::before,
+.teleyazi-app *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.teleyazi-app {
+  --tyz-frame: #040406;
+  --tyz-ink: #b8b4bc;
+  --tyz-dim: #7c7884;
+  --tyz-line: #26242c;
+  --tyz-accent: #fff040;
+  width: min(940px, calc(100% - 24px));
+  margin: .5rem auto 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--tyz-ink);
+}
+
+.teleyazi-slate {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.teleyazi-app .teleyazi-slate h1 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(20px, 2.6vw, 28px);
+  line-height: 1.2;
+  letter-spacing: .01em;
+  color: var(--tyz-accent);
+}
+.teleyazi-slate .tyz-where {
+  font-size: 10px;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+  color: var(--tyz-dim);
+  white-space: nowrap;
+}
+.teleyazi-slate .tyz-rule {
+  flex: 1 1 40px;
+  min-width: 24px;
+  height: 1px;
+  background: var(--tyz-line);
+  transform: translateY(-5px);
+}
+
+.teleyazi-screen {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 74vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tyz-frame);
+  border: 1px solid var(--tyz-line);
+  overflow: hidden;
+  cursor: pointer;
+}
+.teleyazi-screen:focus-visible { outline: 2px solid var(--tyz-accent); outline-offset: 2px; }
+.teleyazi-screen canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.teleyazi-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.teleyazi-app button.tyz-key {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--tyz-line);
+  border-radius: 0;
+  color: var(--tyz-ink);
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 auto;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.teleyazi-app button.tyz-key:hover { border-color: #4a4652; color: var(--tyz-accent); background: transparent; }
+.teleyazi-app button.tyz-key:focus-visible { outline: 2px solid var(--tyz-accent); outline-offset: 2px; }
+.teleyazi-app button.tyz-key svg { width: 14px; height: 14px; fill: currentColor; }
+
+.teleyazi-app input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 auto;
+  min-width: 60px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.teleyazi-app input[type="range"]:focus-visible { outline: 2px solid var(--tyz-accent); outline-offset: 2px; }
+.teleyazi-app input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--tyz-line); }
+.teleyazi-app input[type="range"]::-moz-range-track { height: 1px; background: var(--tyz-line); }
+.teleyazi-app input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 3px; height: 13px; margin-top: -6px;
+  background: var(--tyz-accent); border: 0; border-radius: 0;
+}
+.teleyazi-app input[type="range"]::-moz-range-thumb {
+  width: 3px; height: 13px;
+  background: var(--tyz-accent); border: 0; border-radius: 0;
+}
+
+.teleyazi-clock {
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--tyz-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 520px) {
+  .teleyazi-slate .tyz-rule { display: none; }
+  .teleyazi-slate .tyz-where { white-space: normal; }
+}
+
+.teleyazi-screen:fullscreen {
+  max-height: none;
+  aspect-ratio: auto;
+  border: 0;
+  cursor: none;
+}
+.teleyazi-screen:-webkit-full-screen { max-height: none; border: 0; }
+
+.teleyazi-keys {
+  margin: -2px 0 0;
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--tyz-dim);
+}
+@media (hover: none) { .teleyazi-keys { display: none; } }
+
+</style>
+
+<div class="teleyazi-app" id="teleyazi-app">
+
+  <div class="teleyazi-slate">
+    <h1>Teletext, 11:45 PM</h1>
+    <span class="tyz-rule"></span>
+    <span class="tyz-where">23:45 · Friday, 12 April · page 151</span>
+  </div>
+
+  <div role="button" class="teleyazi-screen" id="tyz-screen" style="background-image:url(/images/art/teletext.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene">
+    <canvas id="tyz-stage" width="1280" height="720" aria-label="A television in a dark living room showing a teletext page in Turkish, a weather map of Turkey in green blocks on a blue sea with small suns, clouds and temperatures. In front of it a remote control and a waisted glass of tea on a crocheted mat"></canvas>
+  </div>
+
+  <div class="teleyazi-bar">
+    <button class="tyz-key" id="tyz-play" type="button" aria-label="Pause" title="Pause (Space)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="tyz-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
+    </button>
+    <input type="range" id="tyz-scrub" min="0" max="1439" step="1" value="0" aria-label="Time">
+    <span class="teleyazi-clock" id="tyz-clock">00:00 / 00:48</span>
+    <button class="tyz-key" id="tyz-sound" type="button" aria-label="Sound on" title="Sound on (M)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="tyz-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
+    </button>
+    <button class="tyz-key" id="tyz-full" type="button" aria-label="Fullscreen" title="Fullscreen (F)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="tyz-ico-full" d="M2 2h5v2H4v3H2zM9 2h5v5h-2V4H9zM2 9h2v3h3v2H2zM12 9h2v5H9v-2h3z"></path></svg>
+    </button>
+  </div>
+
+  <p class="teleyazi-keys">Space play/pause · ← → one second · F fullscreen · M sound · P N previous, next</p>
+
+  <nav class="art-nav" aria-label="Scenes">
+    <a class="art-prev" rel="prev" href="/art/copying/"><small>← Previous</small> <span>Copying, 11 PM</span></a>
+    <a class="art-next" rel="next" href="/art/dialling/"><small>Next →</small> <span>Dialling, 1 AM</span></a>
+  </nav>
+
+  <div class="art-note">
+    <p>You typed three digits and then you waited. Teletext pages were sent one after another, round and round, hidden in the part of the television signal that never reached the picture, and your set could only sit and watch the numbers go by until yours came past. At <button class="art-at" type="button" data-t="15">0:15</button> someone wants the football.</p>
+    <p>Every page had to fit into 24 rows of 40 characters, so nobody wasted a word. Ceefax, the first such service, began in Britain in 1974 and was switched off in 2012. The fog at <button class="art-at" type="button" data-t="36">0:36</button> needs a single line, and a ferry is gone.</p>
+  </div>
+
+</div>
+
+<script src="/assets/js/art-kit.js"></script>
+<script src="/assets/js/retro-kit.js"></script>
+<script>
+RetroKit.start(function () {
+  "use strict";
+
+  var A = ArtKit, R = RetroKit, ramp = A.ramp, hash = A.hash, frac = A.frac, clamp01 = R.clamp01, smooth = R.smooth;
+  var W = 480, H = 270, FPS = 30, DURATION = 48, FRAMES = DURATION * FPS, PI = Math.PI;
+
+  var PALETTE = [].concat(
+    ramp("#040406", "#24222a", 6),
+    ramp("#34303a", "#b8b4bc", 6),
+    ramp("#dcdcdc", "#ffffff", 2),
+    ramp("#160a06", "#7a4226", 6),
+    ramp("#a06038", "#f0c094", 4),
+    ramp("#5c0c04", "#ff6a1c", 5),
+    ramp("#081a10", "#2c6a44", 4),
+    ramp("#0a1440", "#2c4cb0", 4),
+    ["#00c020", "#20e840", "#0000c8", "#2030ff", "#c80000", "#ff3020", "#d8c800", "#fff040", "#00b8c8", "#30f0ff", "#c800b8", "#ff50f0"].map(A.hex)
+  );
+  var LUT = A.lut(PALETTE);
+  var PRINT = { vig: 0.07, grain: 0.04, grainOff: 0.4, dither: 0.4 };
+  var BLOOM = { threshold: 150, strength: 0.13, radius: 4, tint: [1, 1, 1] };
+  var FILM = A.film(W, H), film = FILM.canvas, fctx = FILM.ctx, frame = FILM.frame, px = FILM.px;
+
+  /*
+   * People: round cones and ellipsoids melted together and marched once per pixel, every frame.
+   * A figure is a list of parts [kind, material, blend, ...]; only the parts near an 8 x 8 tile are asked.
+   */
+  var Figure = function (o) {
+    var W = o.W, H = o.H, CX = o.cx, CY = o.cy, F = o.F, NM = o.mats;
+    var P = [], n = 0, near = new Int32Array(64), nn = 0, acc = new Float64Array(NM), blend = new Float64Array(NM), best = 0;
+    var SQ = Math.sqrt;
+    function part() { if (!P[n]) P[n] = new Float64Array(16); return P[n++]; }
+    var f = { lights: [], amb: [0.02, 0.02, 0.03], ambUp: 0.3 };
+    f.clear = function () { n = 0; };
+    /* a limb from a to b, thick ra at one end and rb at the other */
+    f.limb = function (m, a, b, ra, rb, k) {
+      var p = part(), dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
+      p[0] = 0; p[1] = m; p[2] = k === undefined ? 2 : k;
+      p[3] = a[0]; p[4] = a[1]; p[5] = a[2]; p[6] = dx; p[7] = dy; p[8] = dz; p[9] = 1 / (dx * dx + dy * dy + dz * dz + 1e-6); p[10] = ra; p[11] = rb - ra;
+      p[12] = a[0] + dx / 2; p[13] = a[1] + dy / 2; p[14] = a[2] + dz / 2; p[15] = SQ(dx * dx + dy * dy + dz * dz) / 2 + Math.max(ra, rb);
+    };
+    /* an egg: centre, half sizes, turned by yaw about the upright axis */
+    f.egg = function (m, c, rx, ry, rz, yaw, k) {
+      var p = part();
+      p[0] = 1; p[1] = m; p[2] = k === undefined ? 2 : k; p[3] = c[0]; p[4] = c[1]; p[5] = c[2]; p[6] = 1 / rx; p[7] = 1 / ry; p[8] = 1 / rz;
+      p[9] = Math.cos(yaw || 0); p[10] = Math.sin(yaw || 0); p[11] = Math.min(rx, ry, rz);
+      p[12] = c[0]; p[13] = c[1]; p[14] = c[2]; p[15] = Math.max(rx, ry, rz);
+    };
+    function dist(x, y, z) {
+      var i, m, d;
+      for (m = 0; m < NM; m++) acc[m] = 1e9;
+      for (i = 0; i < nn; i++) {
+        var p = P[near[i]], ax = x - p[3], ay = y - p[4], az = z - p[5];
+        if (p[0] === 0) {
+          var s = (ax * p[6] + ay * p[7] + az * p[8]) * p[9]; s = s < 0 ? 0 : (s > 1 ? 1 : s);
+          ax -= p[6] * s; ay -= p[7] * s; az -= p[8] * s;
+          d = SQ(ax * ax + ay * ay + az * az) - p[10] - p[11] * s;
+        } else {
+          var u = (ax * p[9] + az * p[10]) * p[6], w = (az * p[9] - ax * p[10]) * p[8], v = ay * p[7], r = SQ(u * u + v * v + w * w);
+          var g = SQ(u * u * p[6] * p[6] + v * v * p[7] * p[7] + w * w * p[8] * p[8]);
+          d = r < 0.05 ? -p[11] : r * (r - 1) / g;
+        }
+        m = p[1]; var a = acc[m], k = p[2], h = k - Math.abs(a - d);
+        acc[m] = (a < d ? a : d) - (h > 0 ? h * h / (4 * k) : 0);
+      }
+      d = 1e9;
+      for (m = 0; m < NM; m++) if (acc[m] < d) { d = acc[m]; best = m; }
+      return d;
+    }
+    var TONE = new Uint8ClampedArray(2049);
+    for (var ti = 0; ti <= 2048; ti++) { var tv = ti / 512; if (tv > 0.55) tv = 0.55 + 0.45 * (1 - Math.exp(-(tv - 0.55) / 0.6)); TONE[ti] = 255 * Math.pow(tv, 1 / 2.2); }
+    f.lin = function (v) { v = v * 512 | 0; return TONE[v < 0 ? 0 : (v > 2048 ? 2048 : v)]; };
+    var C = [0, 0, 0], tiles = [];
+    /* look: fn(material, x, y, z, out) gives the colour in linear light; dep: depth of the room behind */
+    f.draw = function (px, dep, look) {
+      var i, tw = Math.ceil(W / 8), th = Math.ceil(H / 8), x0 = W, x1 = 0, y0 = H, y1 = 0, p, q, L = f.lights;
+      var bx = [];
+      for (i = 0; i < n; i++) {
+        p = P[i]; q = F / (F + p[14]);
+        var sx = CX + (p[12] - CX) * q, sy = CY + (p[13] - CY) * q, r = p[15] * q * 1.06 + 1.5;
+        if (p[0] === 0) {
+          /* the limb as a fat line in the picture */
+          var qa = F / (F + p[5]), qb = F / (F + p[5] + p[8]), ax = CX + (p[3] - CX) * qa, ay = CY + (p[4] - CY) * qa, ex = CX + (p[3] + p[6] - CX) * qb - ax, ey = CY + (p[4] + p[7] - CY) * qb - ay;
+          bx.push([ax, ay, ex, ey, 1 / (ex * ex + ey * ey + 1e-6), Math.max(p[10], p[10] + p[11]) * Math.max(qa, qb) * 1.05 + 1 + p[2] * 0.25]);
+        } else bx.push([sx, sy, 0, 0, 0, r]);
+        if (sx - r < x0) x0 = sx - r; if (sx + r > x1) x1 = sx + r; if (sy - r < y0) y0 = sy - r; if (sy + r > y1) y1 = sy + r;
+      }
+      x0 = Math.max(0, x0) >> 3; y0 = Math.max(0, y0) >> 3; x1 = Math.min(tw - 1, x1 >> 3); y1 = Math.min(th - 1, y1 >> 3);
+      for (var ty = y0; ty <= y1; ty++) for (var tx = x0; tx <= x1; tx++) {
+        nn = 0; var zn = 1e9, zf = -1e9;
+        for (i = 0; i < n; i++) {
+          q = bx[i];
+          var mx = tx * 8 + 4 - q[0], my = ty * 8 + 4 - q[1], ms = (mx * q[2] + my * q[3]) * q[4]; ms = ms < 0 ? 0 : (ms > 1 ? 1 : ms);
+          mx -= q[2] * ms; my -= q[3] * ms; ms = q[5] + 5.7; if (mx * mx + my * my > ms * ms) continue;
+          near[nn++] = i; p = P[i]; if (p[14] - p[15] < zn) zn = p[14] - p[15]; if (p[14] + p[15] > zf) zf = p[14] + p[15];
+        }
+        if (!nn) continue;
+        for (var y = ty * 8; y < ty * 8 + 8 && y < H; y++) for (var x = tx * 8; x < tx * 8 + 8 && x < W; x++) {
+          var dx = x + 0.5 - CX, dy = y + 0.5 - CY, l = SQ(dx * dx + dy * dy + F * F); dx /= l; dy /= l; var dz = F / l;
+          var t = (zn + F) / dz, te = (zf + F) / dz, d = 0, md = 1e9, mt = t, hit = false, id = y * W + x;
+          if (dep[id] < zn) continue;
+          for (i = 0; i < 20 && t < te; i++) {
+            d = dist(CX + dx * t, CY + dy * t, -F + dz * t);
+            if (d < md) { md = d; mt = t; }
+            if (d < 0.25) { hit = true; break; }
+            t += d;
+          }
+          var cov = hit ? 1 : 0.5 - md / (mt / l);
+          if (cov <= 0.06) continue;
+          t = mt;
+          var X = CX + dx * t, Y = CY + dy * t, Z = -F + dz * t;
+          if (Z > dep[id] + 1) continue;
+          var e = 0.35, a = dist(X + e, Y - e, Z - e), b = dist(X - e, Y - e, Z + e), c = dist(X - e, Y + e, Z - e), g = dist(X + e, Y + e, Z + e);
+          var nx = a - b - c + g, ny = -a - b + c + g, nz = -a + b - c + g, nl = SQ(nx * nx + ny * ny + nz * nz) || 1;
+          nx /= nl; ny /= nl; nz /= nl;
+          dist(X, Y, Z); var m = best;
+          C[0] = C[1] = C[2] = 0.3; look(m, X, Y, Z, C, nx, ny, nz);
+          var up = 1 - f.ambUp * ny, R = f.amb[0] * up, G = f.amb[1] * up, B = f.amb[2] * up, sp = 0;
+          for (i = 0; i < L.length; i++) {
+            var li = L[i], lx = li[0] - X, ly = li[1] - Y, lz = li[2] - Z, d2 = lx * lx + ly * ly + lz * lz, dl = SQ(d2);
+            var co = (nx * lx + ny * ly + nz * lz) / dl, wr = li[7];
+            co = (co + wr) / (1 + wr); if (co <= 0) continue;
+            var em = li[8] === undefined ? 1 : -(lx * li[8] + ly * li[9] + lz * li[10]) / dl; if (em <= 0) continue;
+            co *= em * li[6] / (d2 + li[6] * 0.25); if (co > 1.3) co = 1.3;
+            R += li[3] * co; G += li[4] * co; B += li[5] * co;
+          }
+          var o4 = id * 4, k0 = 1 - cov;
+          px[o4] = px[o4] * k0 + f.lin(C[0] * R) * cov; px[o4 + 1] = px[o4 + 1] * k0 + f.lin(C[1] * G) * cov; px[o4 + 2] = px[o4 + 2] * k0 + f.lin(C[2] * B) * cov;
+          if (cov > 0.5) dep[id] = Z;
+        }
+      }
+    };
+    return f;
+  };
+
+  /* ---------- teletext: 40 columns, 24 rows, eight colours, blocks of 2 x 3 ---------- */
+  var FONT = {"A": "0ehhvhhh0", "B": "0uhhuhhu0", "C": "0ehggghe0", "D": "0uhhhhhu0", "E": "0vgguggv0", "F": "0vgguggg0", "G": "0ehgnhhe0", "H": "0hhhvhhh0", "I": "0e44444e0", "J": "072222ic0", "K": "0hikokih0", "L": "0ggggggv0", "M": "0hrllhhh0", "N": "0hppljjh0", "O": "0ehhhhhe0", "P": "0uhhuggg0", "Q": "0ehhhlid0", "R": "0uhhukih0", "S": "0fgge11u0", "T": "0v4444440", "U": "0hhhhhhe0", "V": "0hhhhaa40", "W": "0hhhllrh0", "X": "0hha4ahh0", "Y": "0hha44440", "Z": "0v1248gv0", "a": "000e1fhf0", "b": "0gguhhhu0", "c": "000fgggf0", "d": "011fhhhf0", "e": "000ehvge0", "f": "068u88880", "h": "0gguhhhh0", "i": "040c444e0", "k": "0ggikoki0", "l": "0c44444e0", "m": "000qllll0", "n": "000uhhhh0", "o": "000ehhhe0", "r": "000mpggg0", "s": "000fge1u0", "t": "088u88860", "u": "000hhhhf0", "v": "000hhha40", "w": "000hhlla0", "x": "000ha4ah0", "z": "000v248v0", "0": "0ehjlphe0", "1": "04c4444e0", "2": "0eh168gv0", "3": "0eh161he0", "4": "026aiv220", "5": "0vgu11he0", "6": "0egguhhe0", "7": "0v1224440", "8": "0ehhehhe0", "9": "0ehhf11e0", ".": "000000cc0", ":": "00cc0cc00", "-": "0000u0000", "/": "011248gg0", "?": "0eh164040", "!": "044444040", "'": "044800000", "+": "0044v4400", ">": "084212480", "(": "024888420", ")": "084222480", "%": "0pp248jj0", "*": "00level00", "=": "000u0u000", "\"": "0aa000000", " ": "000000000", "g": "000fhhf1e", "p": "000uhhhug", "y": "000hhhf1e", "j": "02062222c", ",": "000000c48", "Ö": "a0ehhhhe0", "Ü": "a0hhhhhe0", "İ": "40e4444e0", "Ğ": "e0ehnhhe0", "Ş": "0fgge11u4", "Ç": "0ehggghe4", "ş": "000fge1u4", "ç": "000fgggf4", "ö": "0a0ehhhe0", "ü": "0a0hhhhf0", "ı": "000c444e0", "ğ": "0e0fhhf1e", "°": "0cc000000"};
+  /* letters that need more than five columns */
+  var WIDE = { M: [99, 119, 127, 107, 107, 99, 99], W: [99, 99, 107, 107, 127, 119, 99], N: [51, 59, 59, 55, 55, 51, 51], m: [0, 0, 126, 107, 107, 107, 107], w: [0, 0, 99, 107, 107, 127, 54], "0": [30, 51, 51, 51, 51, 51, 30] };
+  var GLYPHS = {};
+  function glyph(ch) {
+    var g = GLYPHS[ch], r;
+    if (g) return g;
+    g = [];
+    for (r = 0; r < 9; r++) {
+      if (WIDE[ch]) { g.push(r > 0 && r < 8 ? WIDE[ch][r - 1] << (WIDE[ch][0] > 64 || ch === "m" || ch === "w" ? 0 : 1) : 0); continue; }
+      var b = FONT[ch] ? parseInt(FONT[ch].charAt(r), 32) : 0;
+      /* strokes two dots wide, like a real character generator */
+      g.push(b === 10 && r < 2 && "ÜÖüö".indexOf(ch) >= 0 ? 102 : (b << 1 | b) << 1);
+    }
+    GLYPHS[ch] = g;
+    return g;
+  }
+  var K = 0, RD = 1, G = 2, Y = 3, B = 4, M = 5, C = 6, WH = 7;
+  var RGB = [[0, 0, 0], [255, 30, 20], [20, 235, 50], [255, 245, 50], [24, 30, 255], [255, 60, 240], [40, 240, 255], [255, 255, 255]];
+  var COLS = 40, ROWS = 24, CW = 8, CH = 9;
+  var SCR = { x: 44, y: 8, w: 340, h: 230 }, BX = 10, BY = 7;
+  var tv = R.screen(SCR.w, SCR.h);
+  function sheet() { var p = []; for (var i = 0; i < COLS * ROWS; i++) p.push({ ch: " ", f: WH, b: K, s: 0, d: 0 }); return p; }
+  function say(p, r, c, str, f, b, d) {
+    for (var i = 0; i < str.length; i++) for (var k = 0; k < (d ? 2 : 1); k++) {
+      var q = p[(r + k) * COLS + c + i]; if (!q || c + i >= COLS) continue;
+      q.ch = str.charAt(i); q.f = f; if (b !== undefined) q.b = b; q.s = 0; q.d = d ? k + 1 : 0;
+    }
+  }
+  function band(p, r, b, c0, c1) { for (var c = c0 || 0; c < (c1 || COLS); c++) { p[r * COLS + c].b = b; p[r * COLS + c].s = 0; p[r * COLS + c].ch = " "; } }
+  /* one block of a picture: x counts half columns, y thirds of a row */
+  function plot(p, x, y, f) { var q = p[Math.floor(y / 3) * COLS + (x >> 1)]; if (!q) return; q.ch = " "; q.f = f; q.s |= 1 << ((x & 1) + (y % 3) * 2); }
+  function sprite(p, x, y, rows, f) { rows.forEach(function (r, j) { for (var i = 0; i < r.length; i++) if (r.charAt(i) === "#") plot(p, x + i, y + j, f); }); }
+  function big(p, x, y, str, f) {
+    for (var i = 0; i < str.length; i++) for (var r = 0; r < 8; r++) { var b = parseInt((FONT[str.charAt(i)] || "000000000").charAt(r), 32); for (var q = 0; q < 5; q++) if (b & (16 >> q)) plot(p, x + i * 6 + q, y + r, f); }
+  }
+  function keysRow(p, a, b, c, d) {
+    [[a, RD, WH], [b, G, K], [c, Y, K], [d, C, K]].forEach(function (q, i) { band(p, 23, q[1], i * 10, i * 10 + 10); say(p, 23, i * 10 + Math.floor((10 - q[0].length) / 2), q[0], q[2]); });
+  }
+
+  /* the outline of the country, 72 x 40 blocks (coast and borders from Natural Earth, public domain) */
+  var LAND = ["060000001000000000", "1f80001ff000000000", "1f80007ff200000000", "1fc000fffe00000000", "1fe003ffff00001f80", "1ff807ffffe0003fc0", "3ffffffffff400ffe0", "3e07fffffffffffff0", "3c03fffffffffffff0", "3c0ffffffffffffff0", "108ffffffffffffff0", "3ffffffffffffffff0", "bffffffffffffffff0", "3ffffffffffffffffc", "3ffffffffffffffffe", "3ffffffffffffffffe", "3ffffffffffffffffe", "0ffffffffffffffffc", "0ffffffffffffffff8", "0ffffffffffffffffc", "07fffffffffffffffc", "0ffffffffffffffffc", "0ffffffffffffffffc", "17fffffffffffffffc", "3ffffffffffffffffe", "0ffffffffffffffffc", "03fffffffffffffffc", "03fffffffffffffffc", "07fffffffffffffffe", "03fffffffffffffffe", "03ffffffffffffffff", "01fffffffffffffd03", "03ffffffffffff0002", "007ffffffffffe0000", "015fe3ff9cbc780000", "0007c1ff8980000000", "0007c0ff0380000000", "0007c07e0380000000", "000000380300000000", "000000000100000000"];
+  function land(x, y) { var r = LAND[y]; return r && x >= 0 && x < 72 && (parseInt(r.charAt(x >> 2), 16) & (8 >> (x & 3))) > 0; }
+  var SKY = { sun: [["#..##..#", "..####..", ".######.", ".######.", "..####..", "#..##..#"], Y], cloud: [["........", "...###..", ".######.", "########", "########", "........"], WH], rain: [["..####..", "########", "########", "..#...#.", ".#...#..", "#...#..."], WH, C], snow: [["#..##..#", ".#.##.#.", "..####..", "..####..", ".#.##.#.", "#..##..#"], WH] };
+  function weather(part) {
+    var p = sheet(), x, y;
+    band(p, 1, B); band(p, 2, B);
+    say(p, 1, 2, "HAVA DURUMU", Y, B, true); say(p, 1, 17, part === 1 ? "Bu gece" : "Yarın", WH, B, true); say(p, 1, 36, part + "/2", C, B);
+    for (y = 3; y < 18; y++) band(p, y, B);
+    for (y = 0; y < 40; y++) for (x = 0; x < 72; x++) if (land(x, y)) plot(p, x + 4, y + 12, G);
+    say(p, 4, 25, "KARADENİZ", C, B); say(p, 17, 25, "AKDENİZ", C, B);
+    /* row, column, tonight, tomorrow */
+    [[4, 6, "rain", 9, "cloud", 14], [11, 5, "sun", 11, "sun", 20], [8, 13, "cloud", 3, "sun", 13], [5, 23, "rain", 8, "rain", 11], [8, 30, "snow", -2, "cloud", 6], [11, 26, "cloud", 8, "sun", 19], [13, 16, "sun", 14, "sun", 24]].forEach(function (q) {
+      var s = SKY[part === 1 ? q[2] : q[4]], n = String(part === 1 ? q[3] : q[5]), w = 5 + n.length;
+      band(p, q[0], K, q[1], q[1] + w); band(p, q[0] + 1, K, q[1], q[1] + w);
+      sprite(p, q[1] * 2, q[0] * 3, s[0].slice(0, 3), s[1]); sprite(p, q[1] * 2, q[0] * 3 + 3, s[0].slice(3), s[2] || s[1]); say(p, q[0], q[1] + 4, n, WH, K, true);
+    });
+    if (part === 1) { say(p, 19, 2, "Karadeniz kıyıları yağmurlu, iç", WH); say(p, 20, 2, "kesimlerde don. Kıyıda yoğun sis", WH); say(p, 21, 2, "bekleniyor.", WH); }
+    else { say(p, 19, 2, "Batıda güneşli. Karadeniz'de yağmur", WH); say(p, 20, 2, "öğleden sonra diner. Sıcaklıklar", WH); say(p, 21, 2, "yurt genelinde artacak.", WH); }
+    keysRow(p, "Ana sayfa", "Maçlar", "Vapur", "Haberler");
+    return p;
+  }
+  function index() {
+    var p = sheet(), x;
+    for (x = 1; x < 6; x++) band(p, x, B);
+    big(p, 16, 5, "TELEYAZI", Y);
+    for (x = 0; x < 80; x++) plot(p, x, 15 + (x % 4 < 2 ? 0 : 1), C);
+    say(p, 7, 2, "Saat başı yenilenen gece servisi", C);
+    [["Haberler", "110"], ["Hava durumu", "151"], ["Maç sonuçları", "221"], ["Sinemalar", "280"], ["Vapur saatleri", "340"], ["Nöbetçi eczaneler", "410"], ["Televizyonda yarın", "500"], ["Yemek tarifi", "560"], ["Burçlar", "620"]].forEach(function (q, i) {
+      say(p, 9 + i, 4, q[0], i % 2 ? WH : Y); for (x = 5 + q[0].length; x < 29; x++) say(p, 9 + i, x, ".", B); say(p, 9 + i, 30, q[1], G);
+    });
+    say(p, 20, 4, "Uykusuzlar için bilmece ... 777", M);
+    keysRow(p, "Hava", "Maçlar", "Vapur", "Haberler");
+    return p;
+  }
+  function football(part) {
+    var p = sheet();
+    band(p, 1, G); band(p, 2, G);
+    say(p, 1, 2, part === 1 ? "MAÇ SONUÇLARI" : "PUAN DURUMU", K, G, true); say(p, 1, 36, part + "/2", K, G);
+    say(p, 4, 2, "Kıyı Ligi, 27. hafta", C);
+    /* a ball in blocks */
+    sprite(p, 62, 3, ["..####..", ".##..##.", "###..###", "##.##.##", ".##..##.", "..####.."], K);
+    if (part === 1) {
+      [["Limanspor", "2-1", "Yaylaspor"], ["Kalegücü", "0-0", "Tersane SK"], ["Poyrazspor", "3-2", "Ovagücü"], ["İskelespor", "1-1", "Çınaraltı SK"], ["Değirmenspor", "4-0", "Saatkulesi"], ["Yelkenspor", "1-2", "Taşocağı SK"], ["Fındıkgücü", "2-2", "Sahilgücü"], ["Köprüspor", "0-1", "Bağevi SK"]].forEach(function (q, i) {
+        var r = 6 + i * 2 - (i > 3 ? 0 : 0), c = i % 2 ? WH : Y; say(p, r, 2, q[0], c); say(p, r, 17, q[1], G); say(p, r, 23, q[2], c);
+      });
+    } else {
+      say(p, 6, 2, "Takım            O  G  B  M   P", C);
+      [["Limanspor", 18, 6, 3, 60], ["Kalegücü", 17, 7, 3, 58], ["Poyrazspor", 16, 5, 6, 53], ["Tersane SK", 14, 8, 5, 50], ["Yaylaspor", 13, 7, 7, 46], ["Değirmenspor", 12, 8, 7, 44], ["İskelespor", 11, 9, 7, 42], ["Çınaraltı SK", 10, 9, 8, 39], ["Ovagücü", 10, 7, 10, 37], ["Yelkenspor", 9, 8, 10, 35]].forEach(function (q, i) {
+        function n(v, l) { v = String(v); while (v.length < l) v = " " + v; return v; }
+        say(p, 8 + i, 2, n(i + 1, 2) + " " + q[0], i < 2 ? G : (i % 2 ? WH : Y)); say(p, 8 + i, 18, "27 " + n(q[1], 2) + " " + n(q[2], 2) + " " + n(q[3], 2) + "  " + n(q[4], 2), i < 2 ? G : (i % 2 ? WH : Y));
+      });
+      say(p, 20, 2, "İlk iki takım üst lige çıkar.", C);
+    }
+    keysRow(p, "Ana sayfa", "Hava", "Vapur", "Haberler");
+    return p;
+  }
+  function ferry(off) {
+    var p = sheet(), i, a = ["06.30", "08.00", "09.30", "12.00", "14.30", "17.00", "18.30", "20.00", "21.30", "23.50"], b = ["07.15", "08.45", "10.15", "12.45", "15.15", "17.45", "19.15", "20.45", "22.15", "00.30"];
+    band(p, 1, C); band(p, 2, C); say(p, 1, 2, "VAPUR SAATLERİ", K, C, true); say(p, 1, 20, "Kale - Ada", B, C, true);
+    /* a ferry, smoke and two waves */
+    sprite(p, 50, 15, ["............##....", "..........##......", ".........###......", ".........###......", "......#########...", "......#.#.#.#.#...", "...#############..", "##################", "################..", ".##############..."], WH);
+    for (i = 0; i < 24; i++) { plot(p, 47 + i, 25 + (i % 4 < 2 ? 0 : 1), B); plot(p, 47 + i, 28 + ((i + 2) % 4 < 2 ? 0 : 1), B); }
+    say(p, 4, 3, "Kale'den", C); say(p, 4, 13, "Ada'dan", C);
+    for (i = 0; i < 10; i++) { var last = i === 9; say(p, 6 + i, 4, a[i], last ? (off ? RD : G) : WH); say(p, 6 + i, 14, b[i], last ? (off ? RD : G) : WH); }
+    say(p, 11, 23, "Yolculuk", Y); say(p, 12, 23, "35 dakika sürer.", Y); say(p, 14, 23, "Pazar günleri", WH); say(p, 15, 23, "06.30 yoktur.", WH);
+    if (off) { band(p, 18, RD); band(p, 19, RD); say(p, 18, 2, "SİS: 23.50 SEFERİ İPTAL", off === 1 ? WH : RD, RD, true); say(p, 21, 2, "İlk vapur yarın 06.30'da kalkar.", Y); }
+    else say(p, 18, 2, "Son vapur 23.50'de kalkar.", G);
+    keysRow(p, "Ana sayfa", "Hava", "Maçlar", "Haberler");
+    return p;
+  }
+  var PAGE = { w1: weather(1), w2: weather(2), ix: index(), f1: football(1), f2: football(2), v0: ferry(0), v1: ferry(1), v2: ferry(2) };
+
+  /* ---------- the minute: which page is on, what is typed, which number runs by ---------- */
+  var SHOWS = [[-2, "w1", 151], [6.8, "w2", 151], [19.4, "f1", 221], [25.6, "f2", 221], [31.4, "v0", 340], [41.9, "ix", 100], [46, "w1", 151]], FOG = 36;
+  /* searches: begins, ends, number before, how far to count, what is typed [time, text] */
+  var SEEK = [
+    { a: 15.4, b: 19.4, from: 151, n: 70, keys: [[13.9, "2"], [14.65, "2"], [15.4, "1"]], to: 221 },
+    { a: 29.6, b: 31.4, from: 221, n: 119, keys: [[29.6, "y"]], to: 340 },
+    { a: 40.1, b: 41.9, from: 340, n: 660, keys: [[38.8, "1"], [39.45, "0"], [40.1, "0"]], to: 100 },
+    { a: 44.6, b: 46, from: 100, n: 51, keys: [[44.6, "r"]], to: 151 }
+  ];
+  function state(t) {
+    var s = { page: null, since: 0, want: "", num: 0, old: null }, i, k;
+    for (i = 0; i < SHOWS.length; i++) if (t >= SHOWS[i][0]) { s.page = SHOWS[i][1]; s.since = t - SHOWS[i][0]; s.num = SHOWS[i][2]; s.old = i ? SHOWS[i - 1][1] : "w1"; }
+    s.want = "P" + s.num;
+    for (i = 0; i < SEEK.length; i++) {
+      var q = SEEK[i], t0 = q.keys[0][0];
+      if (t < t0 || t >= q.b) continue;
+      if (q.keys.length === 1) s.want = "P" + q.to; else { s.want = "P"; for (k = 0; k < 3; k++) s.want += t >= q.keys[k][0] ? q.keys[k][1] : "-"; }
+      if (t >= q.a) { var n = q.from + Math.floor(q.n * (t - q.a) / (q.b - q.a)); s.num = n > 899 ? n - 800 : n; s.run = true; }
+    }
+    if (s.page === "v0" && t >= FOG) { s.page = frac((t - FOG) * 1.1) < 0.66 ? "v1" : "v2"; s.old = "v0"; s.since = t - FOG; }
+    return s;
+  }
+  var HEAD = sheet(), CACHE = "";
+  function cell(q, c, r) {
+    var x0 = BX + c * CW, y0 = BY + r * CH, S = tv.S, f = RGB[q.f], b = RGB[q.b], x, y, g = q.s ? null : glyph(q.ch);
+    for (y = 0; y < CH; y++) for (x = 0; x < CW; x++) {
+      var on = q.s ? q.s & (1 << ((x >> 2) + Math.floor(y / 3) * 2)) : g[q.d ? (y + (q.d - 1) * CH) >> 1 : y] & (128 >> x);
+      var o = ((y0 + y) * SCR.w + x0 + x) * 3, v = on ? f : b; S[o] = v[0]; S[o + 1] = v[1]; S[o + 2] = v[2];
+    }
+  }
+  function screen(t) {
+    var s = state(t), sec = 6 + Math.floor(t), rows = Math.min(24, Math.floor(s.since * 60) + 1), key = s.page + s.want + s.num + sec + rows, r, c;
+    if (key === CACHE) return s;
+    CACHE = key;
+    band(HEAD, 0, K);
+    say(HEAD, 0, 1, s.want, s.run || s.want.indexOf("-") > 0 ? G : WH); say(HEAD, 0, 8, "TELEYAZI", Y); say(HEAD, 0, 17, String(s.num), s.run ? G : WH); say(HEAD, 0, 21, "Cum 12 Nis", WH); say(HEAD, 0, 32, "23:45:" + (sec < 10 ? "0" : "") + sec, Y);
+    for (r = 0; r < ROWS; r++) { var p = r === 0 ? HEAD : PAGE[r < rows ? s.page : s.old]; for (c = 0; c < COLS; c++) cell(p[r * COLS + c], c, r); }
+    return s;
+  }
+
+  /* ---------- the room: a dark set, a low table in front of it with the remote control and a glass of tea ---------- */
+  var CX = 236, CY = 62, F = 600, TABLE = 199, ZW = 110;
+  var REM = { x: 196, z: -166, rot: -1.38 }, TEA = { x: 433, y: 260 };
+  var st = R.stage({ W: W, H: H, cx: CX, cy: CY, F: F, reach: 80 });
+  (function build() {
+    var x0 = SCR.x - 13, x1 = SCR.x + SCR.w + 46, y0 = SCR.y - 11, y1 = SCR.y + SCR.h + 14, xp = SCR.x + SCR.w + 12, i;
+    st.group();
+    st.box(-300, -300, ZW, 900, 500, ZW + 10, { col: "#7a6a58", tex: function (S, x) { if (frac(x / 15) < 0.5) R.dim(S, 0.84); } });
+    /* a curtain at the left, a bookcase at the right */
+    st.group();
+    for (i = 0; i < 5; i++) st.cone(-20 + i * 13, 70 + (i % 2) * 5, -300, 400, 8.5, 8.5, { col: "#5a3040" });
+    st.group();
+    st.box(432, -100, 40, 437, 400, ZW, { col: "#5a3820" }); st.box(437, 64, 44, 640, 69, ZW, { col: "#6a4428" }); st.box(437, 166, 44, 640, 171, ZW, { col: "#6a4428" }); st.box(437, -40, 44, 640, -35, ZW, { col: "#6a4428" });
+    [[441, 7, 60, "#8a3428"], [449, 9, 66, "#2c5a5c"], [459, 6, 54, "#c0a468"], [466, 10, 63, "#3c4a7c"], [477, 8, 58, "#7a5a30"], [486, 9, 62, "#8a3428"]].forEach(function (b) {
+      st.box(b[0], 64 - b[2], 52, b[0] + b[1], 64, 96, { col: b[3], bev: 1, tex: function (S, x, y) { if (S.face === 4 && ((y > 64 - b[2] + 8 && y < 64 - b[2] + 10.5) || (y > 54 && y < 56))) R.paint(S, R.L("#d8b868")); } });
+    });
+    /* a small framed photograph of the sea and a porcelain bird under it */
+    st.box(446, 108, 62, 490, 166, 66, { col: "#a08048", bev: 2, gloss: 0.2, tex: function (S, x, y) { if (S.face === 4 && x > 451 && x < 485 && y > 113 && y < 161) { R.paint(S, R.L("#c8c0a8")); if (x > 455 && x < 481 && y > 118 && y < 156) R.paint(S, R.L(y < 138 ? "#9ab0bc" : "#3c6478")); if (Math.abs(x - 470) < (y - 124) * 0.35 && y > 124 && y < 138) R.paint(S, R.L("#e8e4d8")); } } });
+
+    st.group();
+    st.slab(x0, y0, 0, x1, y1, 40, 8, { col: "#6a626c", bev: 3, gloss: 0.1, shin: 18, tag: 2, tex: function (S, x, y) {
+      if (S.face !== 4) return;
+      var dx = Math.max(SCR.x - x, x - SCR.x - SCR.w), dy = Math.max(SCR.y - y, y - SCR.y - SCR.h), e = Math.max(dx, dy);
+      if (e < 1) { R.paint(S, [0.005, 0.005, 0.005]); return; }
+      if (e < 6) { var q = 0.8; if (dx > dy) { S.n[0] = x < SCR.x ? q : -q; S.n[1] = 0; } else { S.n[0] = 0; S.n[1] = y < SCR.y ? q : -q; } S.n[2] = -0.6; S.glow = 0.9 * (1 - e / 7); return; }
+      if (x > xp && x < x1 - 5) {
+        if (y > SCR.y + 92 && y < SCR.y + 214 && Math.floor(y) % 5 < 2 && x > xp + 2 && x < x1 - 8) { R.dim(S, 0.08); return; }
+        for (var k = 0; k < 6; k++) if (Math.abs(y - SCR.y - 20 - k * 11) < 3.4 && x > xp + 5 && x < x1 - 11) { R.paint(S, R.L("#77727a")); if (y > SCR.y + 21.6 + k * 11) R.dim(S, 0.4); return; }
+      }
+    } });
+    st.taper([x0 + 6, y0 + 5, x1 - 6, y1 - 5], 40, [x0 + 50, y0 + 40, x1 - 60, y1 - 20], 105, { col: "#242024", bev: 3, tag: 2 });
+
+    st.group();
+    st.box(-300, TABLE, -330, 900, TABLE + 9, -112, { col: "#5a3420", bev: 1.6, gloss: 0.3, shin: 30, tex: R.wood("#452412", "#74462a") });
+    /* the remote: a dark slab with its keys */
+    st.group();
+    st.box(REM.x - 17, TABLE - 8, REM.z - 58, REM.x + 17, TABLE, REM.z + 58, { col: "#2c2a30", bev: 1.6, gloss: 0.12, rot: REM.rot, tag: 7, tex: function (S) {
+      if (S.face !== 2) return;
+      var a = S.u - REM.x, b = S.w - REM.z;
+      if (b > 47 && b < 54 && a > -13 && a < -6) R.paint(S, R.L("#d83020"));
+      for (var k = 0; k < 4; k++) if (Math.abs(a + 11.2 - k * 7.5) < 2.9 && Math.abs(b - 36) < 2.8) R.paint(S, [R.L("#e02818"), R.L("#20b838"), R.L("#e8d020"), R.L("#20b0d0")][k]);
+      for (var r = 0; r < 4; r++) for (var c = 0; c < 3; c++) if (Math.abs(a - (c - 1) * 10) < 3.9 && Math.abs(b - 23 + r * 11) < 4) R.paint(S, R.L("#c8c4c8"));
+      if (Math.abs(Math.abs(a) - 9) < 4 && b > -40 && b < -20 && Math.abs(b + 30) > 1) R.paint(S, R.L("#8a868c"));
+      if (Math.abs(a) < 3 && Math.abs(b + 30) < 4) R.paint(S, R.L("#8a868c"));
+    } });
+    /* a crocheted mat for the saucer */
+    st.group();
+    var m = [CX + (TEA.x - CX) * 0.683, -190];
+    st.cone(m[0], m[1], TABLE - 0.8, TABLE, 38, 38, { col: "#e0d8c8", tag: 8, tex: function (S, x, y, z) {
+      if (S.face !== 1) return;
+      var d = A.hyp2(x - m[0], z - m[1]), g = Math.atan2(z - m[1], x - m[0]) / PI * 14, a = Math.abs(frac(g) - 0.5) * 2;
+      if (d > 34 + 4 * (1 - a * a)) { R.paint(S, R.L("#5a3420")); return; }
+      if ((d > 26 && d < 31 && a < 0.5) || (d > 20 && d < 23 && a > 0.5)) R.paint(S, R.L("#6a4430"));
+    } });
+
+    st.light("amb", { t: "amb", c: [0.060, 0.054, 0.075], up: 0.3 });
+    /* what the wall behind the viewer gives back of the picture */
+    st.light("back", { t: "point", p: [250, 20, -560], r: 90, r2: 90000, n: 2 });
+    st.screenLights(SCR, 0.02);
+    st.build(SCR);
+  })();
+
+  /* ---------- the glass: a waisted one, drawn turn by turn from its outline ---------- */
+  var OUT = [[0, 14.5], [2, 15], [5, 13], [9, 14.5], [16, 19], [24, 21], [33, 19], [42, 15.2], [50, 13.6], [58, 14.4], [68, 17], [78, 19.6], [84, 20.6]];
+  function wide(h) { for (var i = 1; i < OUT.length; i++) if (h <= OUT[i][0]) { var a = OUT[i - 1], b = OUT[i], k = (h - a[0]) / (b[0] - a[0]); return a[1] + (b[1] - a[1]) * smooth(k) * 0.5 + (b[1] - a[1]) * k * 0.5; } return 0; }
+  function mixPx(x, y, r, g, b, k) { if (x < 0 || y < 0 || x >= W || y >= H) return; var o = (y * W + x) * 4; px[o] += (r - px[o]) * k; px[o + 1] += (g - px[o + 1]) * k; px[o + 2] += (b - px[o + 2]) * k; }
+  function saucer(L) {
+    for (var y = -13; y <= 13; y++) for (var x = -37; x <= 37; x++) {
+      var d = A.hyp2(x / 36, y / 11.5); if (d > 1) continue;
+      var v = (0.5 + 0.28 * (y < 0 ? -1 : 1) * (d > 0.62 ? 1 : 0.2) + (0.05 - 0.1 * x / 36)), an = Math.atan2(y / 11.5, x / 36) / PI * 10;
+      var red = d > 0.74 && d < 0.92 && frac(an) < 0.5, edge = d > 0.95 ? 1.3 : 1;
+      mixPx(TEA.x + x, TEA.y + y - 1, (red ? 190 : 225) * v * edge * L[0], (red ? 40 : 222) * v * edge * L[1], (red ? 36 : 214) * v * edge * L[2], 1);
+    }
+    /* the spoon */
+    for (x = 0; x < 34; x++) { var X = TEA.x + 10 + x, Yy = TEA.y + 9 - x * 0.28; mixPx(X | 0, Yy | 0, 235 * L[0], 235 * L[1], 240 * L[2], 1); mixPx(X | 0, (Yy | 0) + 1, 90 * L[0], 90 * L[1], 96 * L[2], 1); }
+  }
+  function tea(X0, Y0, L, t) {
+    X0 = Math.round(X0); Y0 = Math.round(Y0);
+    for (var h = 0; h <= 84; h++) {
+      var r = wide(h), y = Y0 - h;
+      for (var x = -Math.ceil(r); x <= r; x++) {
+        var u = x / r, e = Math.sqrt(Math.max(0, 1 - u * u)), full = h > 5 && h < 68 - 3 * e + 1.5;
+        if (Math.abs(u) > 1) continue;
+        if (full && Math.abs(u) < 0.93) {
+          /* tea: nearly black at the thick middle, red and amber where the light of the picture comes through */
+          var k = 0.3 + 0.75 * Math.pow(Math.abs(u), 2.2) + 0.28 * clamp01((h - 40) / 28) + (h < 14 ? 0.15 : 0); k *= (u < 0 ? 1.18 : 0.82);
+          mixPx(X0 + x, y, 250 * k * (0.35 + 0.65 * L[0]), 84 * k * k * (0.3 + 0.7 * L[1]), 16 * k * k * (0.3 + 0.7 * L[2]), 0.94);
+        } else if (h < 6) mixPx(X0 + x, y, (90 + 70 * Math.abs(u)) * L[0], (70 + 80 * Math.abs(u)) * L[1], (70 + 90 * Math.abs(u)) * L[2], 0.75);
+        else mixPx(X0 + x, y, 190 * L[0], 196 * L[1], 205 * L[2], 0.12 + 0.55 * Math.pow(Math.abs(u), 5));
+        /* the picture in the glass, along the left side and thinner on the right */
+        if (u > -0.82 && u < -0.6 && h > 9 && h < 80) mixPx(X0 + x, y, 255 * L[0], 255 * L[1], 255 * L[2], 0.62 - (h > 44 && h < 56 ? 0.25 : 0));
+        if (u > 0.74 && u < 0.86 && h > 14 && h < 76) mixPx(X0 + x, y, 225 * L[0], 225 * L[1], 235 * L[2], 0.3);
+      }
+    }
+    for (x = -20; x <= 20; x++) {
+      var q = Math.sqrt(Math.max(0, 1 - x * x / 424)) * 4.4;
+      [-q, q].forEach(function (d, i) { mixPx(X0 + x, Math.round(Y0 - 84 - d), 250 * L[0], 250 * L[1], 255 * L[2], i ? 0.5 : 0.8); });
+      if (Math.abs(x) < 16) for (var w = -3; w <= 3; w++) if (x * x / 256 + w * w / 10 < 1) mixPx(X0 + x, Y0 - 68 + w, 236 * (0.45 + 0.55 * L[0]), 96 * (0.35 + 0.65 * L[1]), 24, 0.85);
+    }
+    void t;
+  }
+
+  /* a little steam, coming round again every six seconds */
+  function steam(x0, y0, L, t, k) {
+    for (var h = 2; h < 54; h++) for (var w = 0; w < 2; w++) {
+      var c = x0 - 5 + w * 11 + Math.sin(h * 0.11 - t * PI * 2 / 3 + w * 2) * (1 + h * 0.07) + Math.sin(h * 0.05 - t * PI / 3 + w) * 3, d = 1.5 + h * 0.07, f = k * 0.17 * (1 - h / 54) * Math.min(1, h / 8) * (0.6 + 0.4 * Math.sin(h * 0.16 - t * PI + w * 3));
+      for (var x = -Math.ceil(d); x <= d; x++) mixPx(Math.round(c) + x, y0 - h, 220 * L[0], 222 * L[1], 230 * L[2], f * (1 - Math.abs(x) / (d + 1)));
+    }
+  }
+
+  /* ---------- the hand ---------- */
+  var fig = Figure({ W: W, H: H, cx: CX, cy: CY, F: F, mats: 4 }), DEP = new Float32Array(W * H);
+  /* a right hand, placed by the tip of its index finger. a: way the fingers point, n: way the back of the hand faces,
+     curl: bend of index, middle, ring, little finger and thumb (0 straight, 1 fist), rest: the bend the wrist is placed by, elbow: where the sleeve comes from */
+  function unit(v) { var l = A.hyp3(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function plus(a, b, k) { return [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]; }
+  function hand(tip, a, n, curl, elbow, k, rest) {
+    a = unit(a); var s = unit(cross(a, n)); n = unit(cross(s, a));
+    function chain(w, i, cv) {
+      var c = (cv || curl)[i], L = [[13, 8.5, 6.5], [14.5, 9.5, 7], [13.5, 9, 6.5], [10.5, 7, 6]][i], ang = 0.12 + c * 0.5, p = plus(plus(plus(w, a, (26 - Math.abs(i - 1.2) * 1.3) * k), s, (i - 1.5) * 6 * k), n, (1.5 - Math.abs(i - 1.3) * 0.6) * k), out = [p];
+      for (var j = 0; j < 3; j++) {
+        var d = plus([a[0] * Math.cos(ang), a[1] * Math.cos(ang), a[2] * Math.cos(ang)], n, -Math.sin(ang)); d = plus(d, s, (i - 1.5) * 0.06 * (1 - c));
+        p = plus(p, d, L[j] * k); out.push(p); ang += 0.18 + c * 1.35;
+      }
+      return out;
+    }
+    var w = [0, 0, 0], f = chain(w, 0, rest); w = plus(tip, f[3], -1);
+    var i, j, r = [3.5, 3.1, 2.8, 2.5];
+    for (i = 0; i < 4; i++) {
+      f = chain(w, i);
+      fig.limb(0, plus(plus(w, s, (i - 1.5) * 3 * k), a, 2 * k), f[0], 4.6 * k, 4.4 * k, 4);
+      for (j = 0; j < 3; j++) fig.limb(0, f[j], f[j + 1], (r[j] - (i === 3 ? 0.5 : 0)) * k, (r[j + 1] - (i === 3 ? 0.5 : 0)) * k, 1);
+      var nl = plus(f[3], n, 1.1 * k); fig.egg(1, nl, 1.7 * k, 1.5 * k, 1.7 * k, 0, 0.3);
+    }
+    var t0 = plus(plus(w, a, 6 * k), s, -7 * k), t1 = plus(plus(plus(w, a, (15 - 2 * curl[4]) * k), s, (-16 + 5 * curl[4]) * k), n, -4 * k), t2 = plus(plus(plus(w, a, 26 * k), s, (-18 + 11 * curl[4]) * k), n, -7 * k);
+    fig.limb(0, t0, t1, 5 * k, 3.9 * k, 3); fig.limb(0, t1, t2, 3.7 * k, 2.9 * k, 1);
+    var e = unit(plus(elbow, w, -1)), cuff = plus(w, e, 7 * k);
+    fig.limb(0, w, plus(w, e, 14 * k), 6.6 * k, 7 * k, 4);
+    fig.limb(3, plus(cuff, e, 3 * k), plus(cuff, e, 9 * k), 8.8 * k, 9 * k, 1); fig.limb(2, plus(cuff, e, 10 * k), elbow, 9.8 * k, 15 * k, 2);
+  }
+  function lerp(a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  function keyPlace(c) {
+    var a, b, q = { y: [3.8, 36], r: [-11.2, 36], "1": [-10, 23], "2": [0, 23], "0": [0, -10] }[c]; a = q[0]; b = q[1];
+    var cs = Math.cos(REM.rot), sn = Math.sin(REM.rot);
+    return [REM.x + a * cs + b * sn, TABLE - 8.5, REM.z - a * sn + b * cs];
+  }
+  var PRESS = []; SEEK.forEach(function (q) { q.keys.forEach(function (k) { PRESS.push(k); }); });
+  var AWAY = [330, 330, -330];
+  /* keys follow each other: the finger hovers, dips, moves on */
+  function finger(t) {
+    for (var i = 0; i < SEEK.length; i++) {
+      var k = SEEK[i].keys, a = k[0][0] - 1.1, b = k[k.length - 1][0] + 1.2;
+      if (t < a || t > b) continue;
+      var pts = [[a, AWAY]]; k.forEach(function (q) { var p = keyPlace(q[1]); pts.push([q[0] - 0.1, plus(p, [0, -5, 0], 1)], [q[0], p], [q[0] + 0.12, plus(p, [0, -5, 0], 1)]); }); pts.push([b, AWAY]);
+      for (var j = 1; j < pts.length; j++) if (t <= pts[j][0]) return lerp(pts[j - 1][1], pts[j][1], smooth((t - pts[j - 1][0]) / (pts[j][0] - pts[j - 1][0])));
+    }
+    return null;
+  }
+  /* a sip: the hand comes at 21.4, the glass leaves, and is back on its saucer at 27.6 */
+  var SIP = { come: 21.2, grip: 22.4, out: 23.8, back: 26, down: 27.4, gone: 28.5 };
+  function lift(t) { if (t < SIP.grip || t > SIP.down) return 0; return Math.min(smooth((t - SIP.grip) / (SIP.out - SIP.grip)), smooth((SIP.down - t) / (SIP.down - SIP.back))); }
+  var SKIN = R.L("#f0a878"), NAIL = R.L("#f8ccb0"), WOOL = R.L("#70809c"), CUFF = R.L("#d8d4cc");
+  function paintHand(m, X, Yy, Z, c) { var q = m === 0 ? SKIN : (m === 1 ? NAIL : (m === 3 ? CUFF : WOOL)), f = m > 1 ? 0.8 + 0.3 * (frac((X + Yy * 0.4) / 5) < 0.5 ? 1 : 0) : 1; c[0] = q[0] * f; c[1] = q[1] * f; c[2] = q[2] * f; }
+
+  var GLASS = R.mirror(SCR.w, SCR.h, function (u, v, c) { c[0] = 4; c[1] = 4; c[2] = 5; if (v > 0.5) { c[0] += 5; c[1] += 4; c[2] += 4; } });
+  var AUD = null, lastT = -1;
+  /* the picture and the room it lights; worked out again only when the page changes */
+  var LIT = { key: null, px: new Uint8ClampedArray(W * H * 4), l: null };
+  function light() {
+    var k, i, q = R.blit(px, W, tv, SCR, 1, -1, GLASS, 1), m = [0, 0, 0];
+    for (k = 0; k < 4; k++) for (i = 0; i < 3; i++) m[i] += q[k * 3 + i] / 4;
+    var l = m.map(function (v) { return Math.pow(v / 255, 1.5); });
+    /* a page of text lights the room less than a map does, but the eye gets used to it */
+    var top = Math.max(l[0], l[1], l[2], 0.02), even = Math.pow(top, -0.55) * 0.55, g = [];
+    for (k = 0; k < 12; k++) g.push(Math.min(255, q[k] * 0.6 + m[k % 3] * 0.3 + (m[0] + m[1] + m[2]) * 0.04));
+    l = l.map(function (v) { return (v * 0.8 + top * 0.2) * even; });
+    st.begin(); st.addScreen(g, 9 * even * 2.2); st.add("back", l[0] * 5, l[1] * 5, l[2] * 5); st.end(px);
+    LIT.l = l;
+  }
+  function render(fr) {
+    var t = (fr % FRAMES) / FPS;
+    screen(t);
+    if (LIT.key !== CACHE) { light(); LIT.key = CACHE; LIT.px.set(px); } else px.set(LIT.px);
+    var l = LIT.l, top;
+    /* skin is lit by a softer mixture of the colours */
+    var mean = (l[0] + l[1] + l[2]) / 3, lf = l.map(function (v) { return (v * 0.35 + mean * 0.65) * 1.35; });
+    DEP.set(st.dep); fig.amb = [0.07 + lf[0] * 0.5, 0.06 + lf[1] * 0.5, 0.06 + lf[2] * 0.5];
+    fig.lights = [[SCR.x + SCR.w * 0.5, SCR.y + SCR.h * 0.6, -4, lf[0] * 11, lf[1] * 11, lf[2] * 11, 9000, 0.25]];
+    top = Math.max(l[0], l[1], l[2], 0.02); var L = [0, 1, 2].map(function (j) { return 0.45 + 0.3 * l[j] / top + 0.7 * l[j]; });
+    var f = finger(t), up = lift(t), sip = t > SIP.come && t < SIP.gone;
+    saucer(L);
+    if (f) { fig.clear(); hand(f, [-0.62, 0.3, 0.85], [0.12, -1, 0.1], [0.3, 0.85, 0.95, 1, 0.75], [440, 300, -470], 1.3); fig.draw(px, DEP, paintHand); }
+    var gx = TEA.x + 92 * smooth((up - 0.25) / 0.75), gy = TEA.y - 46 * smooth(up / 0.6);
+    if (sip) {
+      var near = t < SIP.grip ? smooth((t - SIP.come) / (SIP.grip - SIP.come)) : (t > SIP.down ? smooth((SIP.gone - t) / (SIP.gone - SIP.down)) : 1), sc = (F - 190) / F;
+      var tip = [CX + (gx - 12 + (1 - near) * 90 - CX) * sc, CY + (gy - 50 + (1 - near) * 70 - CY) * sc, -176];
+      fig.clear(); hand(tip, [-0.6, -0.12, 0.8], [0.72, -0.35, -0.6], [0.62, 0.68, 0.74, 0.8, 0.4], [tip[0] + 130, tip[1] + 130, -330], 1.5); fig.draw(px, DEP, paintHand);
+    }
+    if (up < 0.99) { tea(gx, gy, L, t); steam(Math.round(gx), Math.round(gy) - 84, L, t, 1 - up); }
+    A.bloom(px, W, H, BLOOM);
+    A.print(px, W, H, LUT, fr, PRINT);
+    fctx.putImageData(frame, 0, 0);
+    if (AUD) sound(t);
+    lastT = t;
+  }
+  /* ---------- sound: rubber keys, glass on china, and a long way off a foghorn ---------- */
+  var CUES = [];
+  PRESS.forEach(function (k) { CUES.push([k[0], function (a, n) { a.burst(n, 1300, 1.5, 0.07, 0.02); a.tone(n, 260, 170, "sine", 0.04, 0.002, 0.04); }]); });
+  function clink(v) { return function (a, n) { a.tone(n, 2350, 2340, "sine", 0.022 * v, 0.002, 0.35); a.tone(n, 3710, 3700, "sine", 0.012 * v, 0.002, 0.22); a.burst(n, 2600, 3, 0.03 * v, 0.02); }; }
+  CUES.push([SIP.grip + 0.1, clink(0.6)], [SIP.down, clink(1)], [SIP.down + 0.09, clink(0.5)]);
+  function horn(a, n) { a.tone(n, 118, 112, "sawtooth", 0.05, 0.5, 2.1, 260); a.tone(n, 88, 84, "sine", 0.05, 0.5, 2.3); }
+  CUES.push([36.6, horn], [41.2, horn]);
+  function sound(t) {
+    var now = AUD.ctx.currentTime, dt = t - lastT;
+    if (lastT < 0 || dt <= 0 || dt > 0.3) return;
+    CUES.forEach(function (c) { if (c[0] > lastT && c[0] <= t) c[1](AUD, now + 0.03 + c[0] - lastT); });
+  }
+
+  A.mount({
+    prefix: "tyz", app: "teleyazi-app", W: W, H: H, fps: FPS, frames: FRAMES,
+    film: film, frameColor: "#040406", gain: 1.1, render: render,
+    startAudio: function () { AUD = R.audio({ fan: 0.04, hum: 0.014, humHz: 100 }); return AUD; }
+  });
+});
+</script>

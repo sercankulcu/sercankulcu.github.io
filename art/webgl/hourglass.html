@@ -1,0 +1,815 @@
+---
+layout: without-sidebar
+title: "Hourglass"
+description: "A 28-second sandglass on a sailing ship's deck, in three.js: single grains, small avalanches, blown glass, and a log line that stops with the sand."
+permalink: /art/webgl/hourglass/
+header:
+  image: art/webgl/hourglass.webp
+og_image: https://sercankulcu.github.io/images/art/webgl/hourglass.png
+excerpt: "A log glass on the quarterdeck of a sailing ship, made with three.js: sand that falls grain by grain and slides at its angle of repose, blown glass in a turned wooden frame, and a log reel that runs until the last grain is down, looping every 48 seconds."
+---
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,8..60,300;0,8..60,400;1,8..60,300&family=IBM+Plex+Mono:wght@400;500&display=swap">
+
+<style>
+.page__hero { display: none; }
+
+.kumsaat-app,
+.kumsaat-app *,
+.kumsaat-app *::before,
+.kumsaat-app *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kumsaat-app {
+  --kms-frame: #11100e;
+  --kms-ink: #c2c0b8;
+  --kms-dim: #83817a;
+  --kms-line: #2a2b2f;
+  --kms-accent: #e6b777;
+  width: min(940px, calc(100% - 24px));
+  margin: .5rem auto 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--kms-ink);
+}
+
+.kumsaat-slate {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.kumsaat-app .kumsaat-slate h1 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(20px, 2.6vw, 28px);
+  line-height: 1.2;
+  letter-spacing: .01em;
+  color: var(--kms-accent);
+}
+.kumsaat-slate .kms-where {
+  font-size: 10px;
+  letter-spacing: .17em;
+  text-transform: uppercase;
+  color: var(--kms-dim);
+  white-space: nowrap;
+}
+.kumsaat-slate .kms-rule {
+  flex: 1 1 40px;
+  min-width: 24px;
+  height: 1px;
+  background: var(--kms-line);
+  transform: translateY(-5px);
+}
+
+.kumsaat-screen {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 74vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--kms-frame);
+  border: 1px solid var(--kms-line);
+  overflow: hidden;
+  cursor: pointer;
+}
+.kumsaat-screen:focus-visible { outline: 2px solid var(--kms-accent); outline-offset: 2px; }
+.kumsaat-screen canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.kumsaat-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.kumsaat-app button.kms-key {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--kms-line);
+  border-radius: 0;
+  color: var(--kms-ink);
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  flex: 0 0 auto;
+  cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.kumsaat-app button.kms-key:hover { border-color: #57534a; color: var(--kms-accent); background: transparent; }
+.kumsaat-app button.kms-key:focus-visible { outline: 2px solid var(--kms-accent); outline-offset: 2px; }
+.kumsaat-app button.kms-key svg { width: 14px; height: 14px; fill: currentColor; }
+
+.kumsaat-app input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 auto;
+  min-width: 60px;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.kumsaat-app input[type="range"]:focus-visible { outline: 2px solid var(--kms-accent); outline-offset: 2px; }
+.kumsaat-app input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--kms-line); }
+.kumsaat-app input[type="range"]::-moz-range-track { height: 1px; background: var(--kms-line); }
+.kumsaat-app input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 3px; height: 13px; margin-top: -6px;
+  background: var(--kms-accent); border: 0; border-radius: 0;
+}
+.kumsaat-app input[type="range"]::-moz-range-thumb {
+  width: 3px; height: 13px;
+  background: var(--kms-accent); border: 0; border-radius: 0;
+}
+
+.kumsaat-clock {
+  font-size: 11px;
+  letter-spacing: .08em;
+  color: var(--kms-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 520px) {
+  .kumsaat-slate .kms-rule { display: none; }
+  .kumsaat-slate .kms-where { white-space: normal; }
+}
+
+.kumsaat-screen:fullscreen {
+  max-height: none;
+  aspect-ratio: auto;
+  border: 0;
+  cursor: none;
+}
+.kumsaat-screen:-webkit-full-screen { max-height: none; border: 0; }
+
+.kumsaat-keys {
+  margin: -2px 0 0;
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--kms-dim);
+}
+@media (hover: none) { .kumsaat-keys { display: none; } }
+
+</style>
+
+<div class="kumsaat-app" id="kumsaat-app">
+
+  <div class="kumsaat-slate">
+    <h1>Hourglass</h1>
+    <span class="kms-rule"></span>
+    <span class="kms-where">Quarterdeck · 17:00 · two bells</span>
+  </div>
+
+  <div role="button" class="kumsaat-screen" id="kms-screen" style="background-image:url(/images/art/webgl/hourglass.webp);background-position:center;background-size:contain;background-repeat:no-repeat" tabindex="0" aria-label="Play or pause the scene: a sandglass in a wooden frame on a ship's deck, the sand running, a log reel paying out its line over the stern behind it">
+  </div>
+
+  <div class="kumsaat-bar">
+    <button class="kms-key" id="kms-play" type="button" aria-label="Pause" title="Pause (Space)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="kms-ico-play" d="M4 2h3v12H4zM9 2h3v12H9z"></path></svg>
+    </button>
+    <input type="range" id="kms-scrub" min="0" max="1439" step="1" value="0" aria-label="Time">
+    <span class="kumsaat-clock" id="kms-clock">00:00 / 00:48</span>
+    <button class="kms-key" id="kms-sound" type="button" aria-label="Sound on" title="Sound on (M)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="kms-ico-sound" d="M3 6h2.5L9 3v10L5.5 10H3zM11.2 5.1l1-1c2.4 2 2.4 5.8 0 7.8l-1-1c1.7-1.5 1.7-4.3 0-5.8z"></path></svg>
+    </button>
+    <button class="kms-key" id="kms-full" type="button" aria-label="Fullscreen" title="Fullscreen (F)">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path id="kms-ico-full" d="M2 2h5v2H4v3H2zM9 2h5v5h-2V4H9zM2 9h2v3h3v2H2zM12 9h2v5H9v-2h3z"></path></svg>
+    </button>
+  </div>
+
+  <p class="kumsaat-keys">Space play/pause · ← → one second · F fullscreen · M sound · P N previous, next</p>
+
+  <nav class="art-nav" aria-label="Scenes">
+    <a class="art-prev" rel="prev" href="/art/webgl/jellyfish/"><small>← Previous</small> <span>Jellyfish</span></a>
+    <a class="art-next" rel="next" href="/art/webgl/paper-boat/"><small>Next →</small> <span>Paper Boat</span></a>
+  </nav>
+
+  <div class="art-note">
+    <p>The speed of a ship is still given in knots because sailors once counted real ones. A wooden chip on a line went over the stern, a small sandglass was turned, and the knots that ran out before the sand did were the speed.</p>
+    <p>This glass runs for 28 seconds, the usual time for the job, and here they are true seconds. Sand is good at this: water slows as its level sinks, but hard grains leave a wide enough hole at the same rate, full or nearly empty. At <button class="art-at" type="button" data-t="13">0:13</button> the last of it goes, and the reel stops. Three knots.</p>
+  </div>
+
+</div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { mergeGeometries, toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { mount } from "/assets/js/gl-player.js";
+
+/* One unit is a centimetre. The glass hangs on a pivot PY above the locker lid, the camera looks aft (-z). */
+var TAU = Math.PI * 2, DURATION = 48, PY = 9.15;
+function frac(v) { return v - Math.floor(v); }
+function hash(i) { return frac(Math.sin(i * 12.9898) * 43758.5453); }
+function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+function smooth(a, b, v) { var x = clamp((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }
+function mix(a, b, k) { return a + (b - a) * k; }
+function key(t, K) {
+  for (var i = 1; i < K.length; i++) if (t <= K[i][0]) return K[i - 1][1] + (K[i][1] - K[i - 1][1]) * smooth(K[i - 1][0], K[i][0], t);
+  return K[K.length - 1][1];
+}
+
+var renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.autoClear = false;
+var scene = new THREE.Scene(), over = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(26, 16 / 9, 4, 4000);
+function add(mesh, cast, receive, parent) { mesh.castShadow = !!cast; mesh.receiveShadow = !!receive; (parent || scene).add(mesh); return mesh; }
+function canvasTex(w, h, draw, srgb) {
+  var c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h);
+  var tx = new THREE.CanvasTexture(c); if (srgb !== false) tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; tx.wrapS = tx.wrapT = THREE.RepeatWrapping; return tx;
+}
+
+/* Smooth noise that repeats: fine and coarse in r and g, single grains in b, a soft sum in a */
+var noiseTex = (function () {
+  var N = 256, d = new Uint8Array(N * N * 4), i, x, y;
+  function h2(a, b) { return frac(Math.sin(a * 127.1 + b * 311.7) * 43758.5453); }
+  function per(x, y, p, s) {
+    var X = x * p / N, Y = y * p / N, i = Math.floor(X), j = Math.floor(Y), f = X - i, g = Y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g);
+    var a = h2(i % p + s, j % p), b = h2((i + 1) % p + s, j % p), c = h2(i % p + s, (j + 1) % p), e = h2((i + 1) % p + s, (j + 1) % p);
+    return a + (b - a) * f + (c - a) * g + (a - b - c + e) * f * g;
+  }
+  for (y = 0; y < N; y++) for (x = 0; x < N; x++) {
+    i = (y * N + x) * 4;
+    d[i] = 255 * (0.5 * per(x, y, 8, 0) + 0.25 * per(x, y, 16, 40) + 0.15 * per(x, y, 32, 80) + 0.10 * per(x, y, 64, 120));
+    d[i + 1] = 255 * (0.5 * per(x, y, 8, 200) + 0.25 * per(x, y, 16, 240) + 0.15 * per(x, y, 32, 280) + 0.10 * per(x, y, 64, 320));
+    d[i + 2] = 255 * h2(x + 0.5, y + 7.5);
+    d[i + 3] = 255 * (0.6 * per(x, y, 4, 400) + 0.4 * per(x, y, 9, 440));
+  }
+  var t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+})();
+
+/* ---------- Sky and sea, as seen from the quarterdeck ---------- */
+var SUN = new THREE.Vector3(-0.53, 0.40, -0.74).normalize();
+var uT = { value: 0 }, uN = { value: noiseTex }, uSea = { value: new THREE.Matrix3() }, uSun = { value: SUN.clone() }, uSunS = { value: SUN.clone() }, uCam = { value: new THREE.Vector3() };
+var SHIP_V = 1.5432, SEA_H = 4.6;
+var BG_GLSL = [
+  "uniform float uT; uniform sampler2D uN; uniform mat3 uSea; uniform vec3 uSunS;",
+  "vec3 skyc(vec3 d){",
+  "  float h = max(d.y, 0.0), s = max(dot(d, uSunS), 0.0);",
+  "  vec3 c = mix(mix(vec3(1.10, 0.76, 0.42), vec3(0.34, 0.50, 0.66), 1.0 - exp(-h * 13.0)), vec3(0.07, 0.20, 0.46), 1.0 - exp(-h * 2.6));",
+  "  c += vec3(0.95, 0.62, 0.30) * (0.75 * pow(s, 6.0) + 1.6 * pow(s, 50.0));",
+  "  vec2 q = d.xz / (h + 0.16); float U = uT / 48.0;",
+  "  float n = texture2D(uN, q * vec2(0.055, 0.085) + vec2(U * 0.10, 0.0) * (1.0 - U) + 0.11).r * 0.62 + texture2D(uN, q * vec2(0.16, 0.25) + 0.37).g * 0.38;",
+  "  float m = smoothstep(0.565, 0.67, n) * smoothstep(0.0, 0.05, h) * smoothstep(1.0, 0.35, h), th = smoothstep(0.58, 0.74, n);",
+  "  c = mix(c, mix(vec3(1.38, 1.08, 0.74), vec3(0.50, 0.47, 0.54), th) + vec3(0.7, 0.45, 0.2) * pow(s, 10.0), m * 0.92);",
+  "  return c;",
+  "}",
+  "vec3 seac(vec3 d, float px){",
+  "  float dy = max(-d.y, 0.0016), L = " + SEA_H.toFixed(2) + " / dy; vec2 p = d.xz * L; float go = uT * " + SHIP_V.toFixed(5) + "; p.y += go; float W = 6.28318 / 48.0 * uT;",
+  "  float fw = max(L * L * px / " + SEA_H.toFixed(2) + ", L * px), R = 74.0736;",
+  "  vec2 g = vec2(0.0); float kz = 6.28318 / R;",
+  "  g += vec2(0.20, 0.98) * 0.055 * cos(p.x * 0.10 + p.y * kz * 6.0 + W * 2.0 + 5.0 * texture2D(uN, p / R).a) * smoothstep(3.0, 0.8, fw);",
+  "  g += vec2(-0.5, 0.85) * 0.07 * cos(-p.x * 0.55 + p.y * kz * 11.0 - W * 7.0 + 1.0 + 6.0 * texture2D(uN, p / R + 0.4).a) * smoothstep(3.0, 0.8, fw);",
+  "  g += vec2(0.8, 0.6) * 0.06 * cos(p.x * 1.4 + p.y * kz * 13.0 + W * 9.0 + 2.0) * smoothstep(3.0, 0.6, fw);",
+  "  vec2 a = texture2D(uN, p / (R / 9.0) + vec2(uT / 48.0, 0.0)).rg - 0.5, b = texture2D(uN, p.yx / (R / 30.0) + vec2(0.0, -uT / 24.0)).rg - 0.5;",
+  "  g += a * 0.55 * smoothstep(7.0, 0.7, fw) + b * 0.42 * smoothstep(1.6, 0.2, fw);",
+  "  float ro = 0.06 + 0.16 * smoothstep(0.2, 7.0, fw);",
+  "  vec3 n = normalize(vec3(-g.x, 1.0, -g.y)), v = -d; float nv = clamp(dot(n, v), 0.02, 1.0);",
+  "  vec3 r = reflect(d, n); r.y = abs(r.y) + 0.02; r = normalize(r);",
+  "  float F = 0.02 + 0.98 * pow(1.0 - nv, 5.0) / (1.0 + 9.0 * ro * 0.45); F = clamp(F, 0.02, 0.72);",
+  "  vec3 deep = mix(vec3(0.008, 0.050, 0.075), vec3(0.025, 0.150, 0.165), smoothstep(-0.1, 0.35, g.y + g.x * 0.5) * 0.8);",
+  "  vec3 c = mix(deep, skyc(r) * 0.88, F);",
+  "  vec3 hv = normalize(uSunS + v); float e = ro * ro * 1.4, nh = max(dot(n, hv), 0.0), q = nh * nh * (e - 1.0) + 1.0;",
+  "  c += vec3(1.0, 0.78, 0.48) * min(e / (q * q) * (0.02 + 0.98 * pow(1.0 - max(dot(hv, v), 0.0), 5.0)) * 3.2, 9.0);",
+  /* the wake: churned water that widens behind the rudder */
+  "  float w = 0.9 + L * 0.055, ex = abs(d.x * L + 0.4) / w, far = smoothstep(75.0, 8.0, L);",
+  "  float fo = texture2D(uN, p / (R / 24.0)).r * 0.6 + texture2D(uN, p / (R / 60.0) + 0.3).g * 0.4;",
+  "  float band = exp(-ex * ex * 1.4) * 0.5 + exp(-pow(abs(ex - 1.0) * 3.0, 2.0)) * 0.55;",
+  "  float foam = smoothstep(0.66 - band * 0.42 * far, 0.80, fo + 0.10 * far * band);",
+  "  c = mix(c, vec3(0.86, 0.84, 0.78), foam * band * (0.35 + 0.65 * far)); c = mix(c, vec3(0.16, 0.30, 0.29), 0.30 * exp(-ex * ex) * far);",
+  "  float hz = smoothstep(0.030, 0.0, dy); return mix(c, mix(skyc(vec3(d.x, 0.0, d.z)), vec3(0.40, 0.44, 0.50), 0.55), hz * 0.6);",
+  "}",
+  "vec3 bg(vec3 d, float px){ d = normalize(uSea * d); return mix(seac(d, px), skyc(d), smoothstep(-px * 0.7 - 0.0002, px * 0.7, d.y)); }",
+  /* what the glass and the brass mirror: the same sky, a sunlit sail forward, the lid underneath */
+  "vec3 around(vec3 d){",
+  "  vec3 c = bg(d, 0.01);",
+  "  if (d.z > 0.0) { vec2 s = vec2(d.x, d.y) / max(d.z, 0.05); float k = smoothstep(-1.10, -0.75, s.x + s.y * 0.10) * smoothstep(0.75, 0.40, s.x + s.y * 0.08) * smoothstep(0.10, 0.34, s.y) * smoothstep(2.5, 1.9, s.y); c = mix(mix(c, vec3(0.34, 0.40, 0.46), 0.5), vec3(1.28, 1.08, 0.80), k); }",
+  "  vec3 w = vec3(0.34, 0.21, 0.12); return mix(c, w, smoothstep(0.02, -0.22, d.y));",
+  "}"
+].join("\n");
+var bgU = { uT: uT, uN: uN, uSea: uSea, uSunS: uSunS, uPx: { value: 0.0006 } };
+var sky = new THREE.Mesh(new THREE.SphereGeometry(3000, 24, 16), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, uniforms: bgU,
+  vertexShader: "varying vec3 vD; void main(){ vD = (modelMatrix * vec4(position, 1.0)).xyz - cameraPosition; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.999999; }",
+  fragmentShader: "varying vec3 vD; uniform float uPx;\n" + BG_GLSL + "\nvoid main(){ gl_FragColor = vec4(min(bg(normalize(vD), uPx), vec3(12.0)), 1.0); }"
+}));
+sky.frustumCulled = false; sky.renderOrder = 50; scene.add(sky);
+
+/* ---------- The shape of the glass ----------
+   Distance to the outer and the inner wall, baked over radius and height; the lower bulb mirrors the upper one. */
+var OUTP = [[0.40, 0], [0.42, 0.22], [0.64, 0.7], [1.36, 1.5], [2.18, 2.45], [2.68, 3.4], [2.80, 4.25], [2.56, 5.08], [2.0, 5.58], [1.2, 5.84], [0, 5.92]];
+var INP = [[0.15, 0], [0.165, 0.2], [0.42, 0.72], [1.21, 1.55], [2.05, 2.5], [2.55, 3.43], [2.67, 4.25], [2.43, 5.02], [1.88, 5.46], [1.12, 5.69], [0, 5.77]];
+function curve(P) { return new THREE.CatmullRomCurve3([[P[1][0], -P[1][1]]].concat(P, [[-P[9][0], P[9][1]]]).map(function (p) { return new THREE.Vector3(p[0], p[1], 0); }), false, "centripetal").getPoints(240).filter(function (v) { return v.x >= 0; }); }
+var cOut = curve(OUTP), cIn = curve(INP), SR = 3.2, SY = 6.4;
+function sdf(C, r, y) {
+  var best = 1e9, sg = 1, i;
+  for (i = 0; i < C.length - 1; i++) {
+    var a = C[i], b = C[i + 1], ex = b.x - a.x, ey = b.y - a.y, px = r - a.x, py = y - a.y, k = clamp((px * ex + py * ey) / (ex * ex + ey * ey + 1e-12), 0, 1), dx = px - ex * k, dy = py - ey * k, q = dx * dx + dy * dy;
+    if (q < best) { best = q; sg = ex * py - ey * px < 0 ? 1 : -1; }
+  }
+  return sg * Math.sqrt(best);
+}
+var wallTex = (function () {
+  var W = 128, H = 256, d = new Uint16Array(W * H * 4), x, y, h = THREE.DataUtils.toHalfFloat;
+  for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
+    var r = x / (W - 1) * SR, v = y / (H - 1) * SY, i = (y * W + x) * 4; d[i] = h(sdf(cOut, r, v)); d[i + 1] = h(sdf(cIn, r, v)); d[i + 3] = h(1);
+  }
+  var t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
+})();
+function innerR(y) { for (var i = 1; i < cIn.length; i++) if (cIn[i].y >= y) { var a = cIn[i - 1], b = cIn[i]; return a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y + 1e-9); } return 0; }
+
+/* ---------- The sand ----------
+   It is one amount, spread over the two bulbs. Random points fill a bulb evenly, so the height of any surface that
+   holds a given share of the sand is found by sorting them: nothing is lost in any position of the glass. */
+var PTS = (function () {
+  var P = [], i = 0; while (P.length < 7000 * 3) { i++; var x = (frac(i * 0.8191725134) * 2 - 1) * 2.7, y = frac(i * 0.6710436067) * 5.8, z = (frac(i * 0.5497004779) * 2 - 1) * 2.7, r = innerR(y); if (x * x + z * z < r * r) P.push(x, y, z); }
+  return new Float32Array(P);
+})();
+var PN = PTS.length / 3, BULB_V = (function () { var v = 0; for (var i = 0; i < 580; i++) { var r = innerR(i / 100 + 0.005); v += Math.PI * r * r * 0.01; } return v; })();
+var FILL = 0.50, REPOSE = 0.625, AN = 64;
+var buf = new Float32Array(PN), pang = new Float32Array(PN), prad = new Float32Array(PN);
+(function () { for (var i = 0; i < PN; i++) { pang[i] = frac(Math.atan2(PTS[i * 3 + 2], PTS[i * 3]) / TAU) * AN; prad[i] = Math.hypot(PTS[i * 3], PTS[i * 3 + 2]); } })();
+function quant(n, share) { var a = buf.subarray(0, n).sort(), f = clamp(share * PN - 0.5, 0, n - 1.001), i = Math.floor(f); return a[i] + (a[i + 1] - a[i]) * (f - i); }
+var wedge = new Float32Array(AN * 4), wedgeTex = new THREE.DataTexture(wedge, AN, 1, THREE.RGBAFormat, THREE.FloatType);
+wedgeTex.wrapS = THREE.RepeatWrapping; wedgeTex.magFilter = wedgeTex.minFilter = THREE.NearestFilter;
+var sU = {
+  tW: { value: wallTex }, tS: { value: wedgeTex },
+  uA: { value: new THREE.Vector4(0, 1, 0, -9) }, uA2: { value: new THREE.Vector4(REPOSE, 0, 0, 0) },
+  uB: { value: new THREE.Vector4(0, 1, 0, -9) }, uB2: { value: new THREE.Vector4(REPOSE, 9, 0, 0) }, uFlow: { value: 0 }
+};
+var SAND_GLSL = [
+  "uniform sampler2D tW; uniform highp sampler2D tS; uniform vec4 uA, uA2, uB, uB2; uniform float uFlow;",
+  "vec2 walls(vec3 p){ return texture2D(tW, (vec2(length(p.xz) / " + SR.toFixed(1) + " * 127.0, abs(p.y) / " + SY.toFixed(1) + " * 255.0) + 0.5) / vec2(128.0, 256.0)).rg; }",
+  "vec2 wedge(float a){ float f = fract(a / 6.2831853) * 64.0, i = floor(f); f = fract(f); return mix(texture2D(tS, vec2((i + 0.5) / 64.0, 0.5)).rg, texture2D(tS, vec2((i + 1.5) / 64.0, 0.5)).rg, f); }",
+  /* below zero inside the sand */
+  "float sandF(vec3 p){",
+  "  if (p.y \x3c 0.0) { if (uA2.w \x3c 0.5) return 9.0; vec2 q = p.xz - uA2.yz; float r = sqrt(dot(q, q) + 0.006); return dot(p, uA.xyz) + uA2.x * (1.0 + wedge(atan(q.y, q.x)).r) * r - uA.w; }",
+  "  if (uB2.w \x3c 0.5) return 9.0; float r = sqrt(dot(p.xz, p.xz) + 0.004); return max(dot(p, uB.xyz) - uB.w, p.y - uB2.x * r - uB2.y);",
+  "}"
+].join("\n");
+/* small slides: a side of the cone steepens, gives way and runs out at the foot */
+var SLIDES = (function () { var a = [], t = -11.0, i = 0; while (t < 16.2) { a.push([t, hash(i * 3 + 1) * AN, 4.5 + 4 * hash(i * 3 + 2), 0.55 + 0.45 * hash(i * 3 + 4)]); t += 0.75 + 1.15 * hash(i * 3 + 7); i++; } a.push([16.45, 17, 9, 1.1]); return a; })();
+function slides(tt) {
+  wedge.fill(0);
+  for (var j = 0; j < SLIDES.length; j++) {
+    var s = SLIDES[j], a = tt - s[0]; if (a < -2.6 || a > 2.2) continue;
+    var up = a < 0 ? smooth(-2.6, 0, a) : 1 - 1.35 * smooth(0, 0.42, a) + 0.35 * smooth(0.5, 2.2, a), act = smooth(-0.03, 0.06, a) * (1 - smooth(0.25, 0.75, a));
+    for (var k = -12; k <= 12; k++) { var i = ((Math.round(s[1]) + k) % AN + AN) % AN, x = (Math.round(s[1]) + k - s[1]) / s[2], g = Math.exp(-x * x * 2.2); wedge[i * 4] += 0.085 * s[3] * up * g; wedge[i * 4 + 1] = Math.max(wedge[i * 4 + 1], act * g); }
+  }
+  wedgeTex.needsUpdate = true;
+}
+function dAt(a) { var i = Math.floor(a), f = a - i; return wedge[(i % AN) * 4] * (1 - f) + wedge[((i + 1) % AN) * 4] * f; }
+/* share is measured against the whole bulb */
+function setCone(share, cone, ux, uy, uz, cx, cz) {
+  var i, n = PN;
+  for (i = 0; i < n; i++) {
+    /* the lower bulb is the upper one turned about x */
+    var x = PTS[i * 3], y = -PTS[i * 3 + 1], z = -PTS[i * 3 + 2], dx = x - cx, dz = z - cz;
+    var ang = cone > 0.01 ? (cx === 0 && cz === 0 ? (AN - pang[i]) % AN : frac(Math.atan2(dz, dx) / TAU) * AN) : 0;
+    buf[i] = x * ux + y * uy + z * uz + (cone > 0.01 ? cone * (1 + dAt(ang)) * Math.sqrt(dx * dx + dz * dz + 0.006) : 0);
+  }
+  sU.uA.value.set(ux, uy, uz, quant(n, share)); sU.uA2.value.set(cone, cx, cz, 1);
+}
+var HF0 = (function () { for (var i = 0; i < PN; i++) buf[i] = PTS[i * 3 + 1]; return quant(PN, FILL); })();
+var gSet = (function () { var g = []; for (var i = 0; i < PN; i++) if (PTS[i * 3 + 1] < HF0) g.push(PTS[i * 3 + 1] - REPOSE * Math.sqrt(prad[i] * prad[i] + 0.004)); return new Float32Array(g).sort(); })();
+function setFunnel(share) { var f = clamp(share * PN - 0.5, 0, gSet.length - 1.001), i = Math.floor(f), h = gSet[i] + (gSet[i + 1] - gSet[i]) * (f - i); sU.uB.value.set(0, 1, 0, HF0 + 0.001); sU.uB2.value.set(REPOSE, h, 0, share > 0.0004 ? 1 : 0); return h; }
+
+/* ---------- Glass and sand, followed ray by ray through the finished picture of the deck ---------- */
+var PX = 3.28, PZ = 2.28, CAPY = 6.02, CAPH = 0.86;
+var rt = new THREE.WebGLRenderTarget(16, 9, { type: THREE.HalfFloatType, samples: window.devicePixelRatio > 1.4 ? 2 : 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+rt.depthTexture = new THREE.DepthTexture(16, 9); rt.depthTexture.type = THREE.UnsignedIntType;
+var uInv = { value: new THREE.Matrix4() }, uRot = { value: new THREE.Matrix3() }, uSunL = { value: new THREE.Vector3() };
+var gU = Object.assign({
+  tC: { value: rt.texture }, tD: { value: rt.depthTexture }, uT: uT, uN: uN, uSea: uSea, uSunS: uSunS, uSunL: uSunL, uInv: uInv, uRot: uRot,
+  uVP: { value: new THREE.Matrix4() }, uRes: { value: new THREE.Vector2() }, uPx: { value: 0.03 }
+}, sU);
+var DEPTH_GLSL = "uniform highp sampler2D tD; float lin(float z){ return 16000.0 / (4000.0 - 3996.0 * z); }";
+var glassMat = new THREE.ShaderMaterial({
+  transparent: true, depthTest: false, depthWrite: false, uniforms: gU,
+  vertexShader: "varying vec3 vL; varying vec3 vC; uniform mat4 uInv; void main(){ vL = position; vC = (uInv * vec4(cameraPosition, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+  fragmentShader: [
+  "varying vec3 vL; varying vec3 vC; uniform sampler2D tC; uniform mat4 uVP; uniform mat3 uRot; uniform vec3 uSunL; uniform vec2 uRes; uniform float uPx;",
+  DEPTH_GLSL, BG_GLSL, SAND_GLSL,
+  "vec3 room(vec3 o, vec3 d, float gz){",
+  "  o = uRot * o; o.y += " + PY.toFixed(3) + "; d = uRot * d; float t = 170.0 / max(-d.z, 0.25); bool near = false;",
+  "  if (d.y \x3c -0.001) { float k = -o.y / d.y; if (o.z + d.z * k > -24.0) { t = k; near = true; } }",
+  "  vec3 q = o + d * t; vec4 c = uVP * vec4(q, 1.0); vec2 uv = c.xy / c.w * 0.5 + 0.5;",
+  "  vec3 g = near ? vec3(0.34, 0.22, 0.13) : bg(d, 0.004);",
+  "  vec2 e = smoothstep(vec2(0.0), vec2(0.03), uv) * smoothstep(vec2(1.0), vec2(0.97), uv); float k = d.z > 0.15 ? 0.0 : e.x * e.y;",
+  "  float z = lin(texture2D(tD, clamp(uv, 0.0, 1.0)).r); if (z \x3c gz) k = 0.0;",
+  "  return k > 0.0 ? mix(g, textureLod(tC, clamp(uv, 0.0, 1.0), near ? 0.0 : 1.6).rgb, k) : g;",
+  "}",
+  "float posts(vec3 p){",
+  "  vec2 l = normalize(uSunL.xz); float k = 1.0;",
+  "  for (int i = 0; i < 4; i++) { vec2 c = vec2(i < 2 ? " + PX + " : -" + PX + ", i == 0 || i == 2 ? " + PZ + " : -" + PZ + ") - p.xz; float a = dot(c, l), b = abs(c.x * l.y - c.y * l.x); if (a > 0.0) k *= smoothstep(0.20, 0.40, b); }",
+  "  float s = (sign(uSunL.y) * 6.0 - p.y) / uSunL.y; vec2 q = abs(p.xz + uSunL.xz * s) - vec2(4.1, 3.1); k *= smoothstep(-0.12, 0.12, max(q.x, q.y));",
+  "  return k;",
+  "}",
+  "vec3 sand(vec3 p, vec3 n, vec3 v, bool wall, float act){",
+  "  vec2 q = wall ? vec2(atan(p.z, p.x) * 2.6, p.y) : p.xz; float ph = fract(uT * 3.0), ph2 = fract(uT * 3.0 + 0.5);",
+  "  vec2 dr = normalize(p.xz + 1e-4) * (p.y > 0.0 ? -1.0 : 1.0) * (wall ? 0.0 : 1.0) * act;",
+  "  vec4 a = texture2D(uN, q * 0.11 - dr * 0.10 * ph + floor(uT * 3.0) * 0.37 * step(0.01, act)), b = texture2D(uN, q * 0.11 - dr * 0.10 * ph2 + 0.5 + floor(uT * 3.0 + 0.5) * 0.37 * step(0.01, act));",
+  "  float g = act > 0.01 ? mix(a.b, b.b, abs(ph * 2.0 - 1.0)) : a.b, g2 = texture2D(uN, q * 0.23 + 0.3).b;",
+  "  vec3 al = mix(vec3(0.66, 0.43, 0.22), vec3(0.95, 0.77, 0.50), g) * (0.84 + 0.32 * g2); al = mix(al, vec3(0.30, 0.16, 0.08), step(0.955, g2) * 0.6); al = mix(al, vec3(1.15, 1.05, 0.9), step(0.94, g) * 0.5);",
+  "  vec3 m = normalize(n + (vec3(g, g2, fract(g * 7.0)) - 0.5) * 0.45); float nl = dot(m, uSunL), sh = posts(p + n * 0.05);",
+  "  vec3 nw = uRot * n; float up = 0.5 + 0.5 * nw.y;",
+  "  vec3 li = vec3(6.6, 4.6, 2.75) * (max(nl, 0.0) * 0.88 + 0.12 * max(nl + 0.5, 0.0)) * sh;",
+  "  li += mix(vec3(0.26, 0.17, 0.10), vec3(0.36, 0.43, 0.56), up) * 0.80 + vec3(0.36, 0.29, 0.20) * max(nw.z, 0.0);",
+  "  vec3 h = normalize(uSunL + v); li += vec3(5.0, 4.0, 2.8) * step(0.90, g2) * pow(max(dot(normalize(n + (vec3(g2, g, fract(g2 * 9.0)) - 0.5) * 1.2), h), 0.0), 30.0) * sh;",
+  "  return al * li * 0.62;",
+  "}",
+  "vec3 nrm(vec3 p, int k){ vec2 e = vec2(0.03, 0.0); vec3 g = vec3(walls(p + e.xyy)[k] - walls(p - e.xyy)[k], walls(p + e.yxy)[k] - walls(p - e.yxy)[k], walls(p + e.yyx)[k] - walls(p - e.yyx)[k]); return normalize(g + 1e-6); }",
+  "vec3 snrm(vec3 p){ vec2 e = vec2(0.02, 0.0); return normalize(vec3(sandF(p + e.xyy) - sandF(p - e.xyy), sandF(p + e.yxy) - sandF(p - e.yxy), sandF(p + e.yyx) - sandF(p - e.yyx)) + 1e-6); }",
+  "int reg(vec3 p, vec2 w){ return w.x > 0.0 ? 0 : (w.y > 0.0 ? 1 : (sandF(p) \x3c 0.0 ? 3 : 2)); }",
+  "void main(){",
+  "  vec3 o = vC, d = normalize(vL - o), p = vL; float cw = dot(uRot * (vL - o), uRot * (vL - o)); cw = sqrt(cw);",
+  "  vec4 cp = uVP * vec4(uRot * vL + vec3(0.0, " + PY.toFixed(3) + ", 0.0), 1.0); float vis = 0.0; for (int i = 0; i < 4; i++) { vec2 j = vec2(i < 2 ? -0.33 : 0.33, i == 0 || i == 2 ? -0.33 : 0.33); vis += step(cp.w - 0.35, lin(texture2D(tD, (gl_FragCoord.xy + j * 1.4) / uRes).r)); }",
+  "  vis *= 0.25; if (vis \x3c 0.01) discard;",
+  "  vec3 T = vec3(1.0), L = vec3(0.0); int m = 0; float cover = 0.0; bool first = true, done = false; vec2 w = walls(p);",
+  "  for (int i = 0; i < 84; i++) {",
+  "    float ds = m == 0 ? w.x : (m == 1 ? min(-w.x, w.y) : min(-w.y, abs(sandF(p)) * 0.72)); ds = clamp(abs(ds) * 0.96, 0.006, 0.8);",
+  "    vec3 n = p + d * ds; vec2 wn = walls(n); int q = reg(n, wn);",
+  "    if (q != m) {",
+  "      float lo = 0.0, hi = ds; for (int b = 0; b < 6; b++) { float md = 0.5 * (lo + hi); vec3 x = p + d * md; if (reg(x, walls(x)) == m) lo = md; else hi = md; }",
+  "      p += d * lo; vec2 wp = walls(p); if (m == 1) T *= exp(-vec3(0.20, 0.10, 0.17) * lo);",
+  "      bool outer = abs(wp.x) \x3c abs(wp.y); vec3 v;",
+  "      if (q == 3 && m == 2) { v = snrm(p); float act = p.y \x3c 0.0 ? max(uFlow * 0.35, wedge(atan(p.z, p.x)).g) : uFlow * smoothstep(0.03, 0.0, uB.w - dot(p, uB.xyz) - 0.05) ; L += T * sand(p, v, -d, false, act); T = vec3(0.0); done = true; first = false; break; }",
+  "      v = nrm(p, outer ? 0 : 1); if (dot(v, d) > 0.0) v = -v;",
+  "      float c = max(-dot(d, v), 0.0);",
+  "      if (q == 3) { vec3 rf = reflect(d, v); float F = 0.03 + 0.5 * pow(1.0 - c, 5.0); vec3 n3 = nrm(p, 1); L += T * (sand(p, n3, -d, true, 0.0) * (1.0 - F) + F * 0.5 * around(uRot * rf)); T = vec3(0.0); done = true; break; }",
+  "      float n1 = m == 1 ? 1.5 : 1.0, n2 = q == 1 ? 1.5 : 1.0; float F = 0.04 + 0.96 * pow(1.0 - c, 5.0); vec3 t = refract(d, v, n1 / n2);",
+  "      if (dot(t, t) \x3c 0.5) { d = reflect(d, v); p += d * 0.002; w = walls(p); }",
+  "      else {",
+  "        if (first) cover = c * c * 1.2;",
+  "        if (m == 0 || q == 2 || (m == 2 && q == 1)) { vec3 rf = reflect(d, v), rw = uRot * rf; float st = m == 0 ? 1.0 : 0.7; L += T * F * st * around(rw); float sp = max(dot(rf, uSunL), 0.0); L += T * F * st * vec3(90.0, 70.0, 46.0) * (pow(sp, 1400.0) + 0.02 * pow(sp, 90.0)) * posts(p + v * 0.1); }",
+  "        T *= 1.0 - F; d = t; m = q; p += d * (hi - lo + 0.002); w = walls(p); first = false; if (m == 0) { done = true; break; }",
+  "      }",
+  "    } else { if (m == 1) T *= exp(-vec3(0.20, 0.10, 0.17) * ds); p = n; w = wn; if (m == 0 && (w.x > 0.55 && dot(p.xz, d.xz) > 0.0)) break; }",
+  "  }",
+  "  if (first) discard;",
+  "  vec3 c = L; if (dot(T, T) > 1e-4) c += T * room(p, d, cp.w + 1.0);",
+  "  gl_FragColor = vec4(min(c, vec3(14.0)), smoothstep(0.0, uPx * 1.1, cover) * vis);",
+  "  #include \x3ctonemapping_fragment>",
+  "  #include \x3ccolorspace_fragment>",
+  "}"
+].join("\n")
+});
+var glassG = new THREE.Group(); glassG.position.set(0, PY, 0); over.add(glassG);
+(function () {
+  var a = [], i, n = 30;
+  for (i = -n; i <= n; i++) { var y = i / n * 5.98, ay = Math.abs(y), r = 0; for (var k = 1; k < cOut.length; k++) if (cOut[k].y >= ay) { r = cOut[k].x; break; } if (ay > 5.3) r = Math.max(r, 2.3) + 0.1; a.push(new THREE.Vector2(r + 0.10, y)); }
+  a.unshift(new THREE.Vector2(0, -6.0)); a.push(new THREE.Vector2(0, 6.0));
+  var m = new THREE.Mesh(new THREE.LatheGeometry(a, 64), glassMat); m.renderOrder = 1; m.frustumCulled = false; glassG.add(m);
+})();
+
+/* ---------- Light ---------- */
+var sunL = new THREE.DirectionalLight(0xffc384, 6.6); sunL.castShadow = true; sunL.shadow.mapSize.set(1536, 1536);
+(function () { var c = sunL.shadow.camera; c.left = -34; c.right = 34; c.top = 26; c.bottom = -26; c.near = 20; c.far = 220; sunL.shadow.bias = -0.0006; sunL.shadow.normalBias = 0.04; sunL.shadow.radius = 2.5; })();
+sunL.target.position.set(4, 2, 2); scene.add(sunL, sunL.target);
+scene.add(new THREE.HemisphereLight(0xa9c6ea, 0x7a5030, 0.62));
+var bounce = new THREE.DirectionalLight(0xffdcae, 0.35); bounce.position.set(0.3, 0.5, 1); scene.add(bounce);
+scene.environment = (function () {
+  var s = new THREE.Scene();
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(50, 48, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: bgU, vertexShader: "varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: "varying vec3 vD;\n" + BG_GLSL + "\nvoid main(){ vec3 d = normalize(vD); gl_FragColor = vec4(min(around(d), vec3(6.0)), 1.0); }" })));
+  uSea.value.identity(); return new THREE.PMREMGenerator(renderer).fromScene(s, 0.01).texture;
+})();
+scene.environmentIntensity = 0.45;
+
+/* ---------- Wood and brass ---------- */
+function grain(w, h, base, dark, light, n, wav) {
+  return canvasTex(w, h, function (g) {
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (var i = 0; i < n; i++) {
+      var y = hash(i + 1) * h, a = 0.05 + hash(i + 7) * 0.16, f1 = 1 + Math.floor(hash(i) * 2), p1 = hash(i + 2) * 6; g.strokeStyle = (hash(i + 5) > 0.42 ? dark : light) + a + ")"; g.lineWidth = 0.6 + hash(i + 3) * 2.6;
+      g.beginPath(); for (var x = 0; x <= w; x += 16) g.lineTo(x, y + wav * Math.sin(x / w * TAU * f1 + p1) + wav * 0.3 * Math.sin(x / w * TAU * 4 + i)); g.stroke();
+    }
+  });
+}
+var mahTex = grain(512, 512, "#7c3f20", "rgba(40,14,6,", "rgba(196,116,66,", 420, 5);
+var ashTex = grain(512, 256, "#a8794a", "rgba(70,40,18,", "rgba(222,178,122,", 300, 4);
+var mah = new THREE.MeshPhysicalMaterial({ map: mahTex, roughness: 0.38, clearcoat: 0.55, clearcoatRoughness: 0.25 });
+var ash = new THREE.MeshStandardMaterial({ map: ashTex, roughness: 0.55 });
+var brass = new THREE.MeshStandardMaterial({ color: 0xb88a3e, metalness: 1, roughness: 0.27 });
+(function () {
+  var r = canvasTex(256, 256, function (g, w, h) { g.fillStyle = "#777"; g.fillRect(0, 0, w, h); for (var i = 0; i < 260; i++) { g.fillStyle = "rgba(" + (hash(i) > 0.5 ? "255,255,255," : "0,0,0,") + (0.03 + hash(i + 2) * 0.07) + ")"; g.beginPath(); g.arc(hash(i + 3) * w, hash(i + 4) * h, 2 + hash(i + 6) * 20, 0, 7); g.fill(); } }, false); brass.roughnessMap = r; brass.roughness = 0.55;
+})();
+function lathe(p, n, k) { var q = toCreasedNormals(new THREE.LatheGeometry(p.map(function (v) { return new THREE.Vector2(v[0], v[1]); }), n || 32).toNonIndexed(), 0.5); if (k) { var u = q.attributes.uv; for (var i = 0; i < u.count; i++) u.setXY(i, q.attributes.position.getY(i) * k, u.getX(i) * k * 4); } return q; }
+function wuv(g, sc, ax) {
+  var p = g.attributes.position, n = g.attributes.normal, u = new Float32Array(p.count * 2), i;
+  for (i = 0; i < p.count; i++) { var P = [p.getX(i), p.getY(i), p.getZ(i)], N = [Math.abs(n.getX(i)), Math.abs(n.getY(i)), Math.abs(n.getZ(i))]; N[ax] *= 0.4; var b = N[0] > N[1] ? (N[0] > N[2] ? 0 : 2) : (N[1] > N[2] ? 1 : 2), o = 3 - ax - b; if (b === ax) { u[i * 2] = P[(ax + 1) % 3] * sc * 0.2; u[i * 2 + 1] = P[(ax + 2) % 3] * sc; } else { u[i * 2] = P[ax] * sc; u[i * 2 + 1] = P[o] * sc * 1.0 + b * 0.31; } }
+  g.setAttribute("uv", new THREE.BufferAttribute(u, 2)); return g;
+}
+function box(x0, x1, y0, y1, z0, z1, r) { return new RoundedBoxGeometry(x1 - x0, y1 - y0, z1 - z0, 3, r).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); }
+
+/* ---------- The frame: one half, and the same half turned over ---------- */
+var frame = new THREE.Group(); frame.position.set(0, PY, 0); scene.add(frame);
+(function () {
+  var post = lathe([[0, 0], [0.46, 0], [0.46, 0.34], [0.36, 0.42], [0.36, 0.52], [0.44, 0.62], [0.36, 0.72], [0.25, 0.82], [0.21, 1.0], [0.22, 1.5], [0.29, 2.3], [0.37, 3.1], [0.41, 3.8], [0.37, 4.3], [0.25, 4.62], [0.22, 4.72], [0.38, 4.82], [0.42, 4.93], [0.38, 5.04], [0.25, 5.14], [0.25, 5.28], [0.40, 5.40], [0.46, 5.56], [0.46, CAPY + 0.05]], 28, 0.07);
+  var cap = wuv(mergeGeometries([new RoundedBoxGeometry(8.5, CAPH - 0.26, 6.5, 4, 0.2).translate(0, CAPY + 0.13 + CAPH / 2, 0), new RoundedBoxGeometry(8.0, 0.22, 6.0, 3, 0.08).translate(0, CAPY + 0.10, 0)]), 0.055, 0);
+  /* a cork ring holds the end of the bulb */
+  var ring = lathe([[1.1, 5.86], [1.95, 5.60], [2.15, 5.68], [2.2, CAPY + 0.02], [1.1, CAPY + 0.02]], 48), cork = new THREE.MeshStandardMaterial({ color: 0x8a5c34, roughness: 0.9 });
+  for (var h = 0; h < 2; h++) {
+    var g = new THREE.Group(); g.rotation.x = h * Math.PI; frame.add(g);
+    add(new THREE.Mesh(cap, mah), true, true, g); add(new THREE.Mesh(ring, cork), true, true, g);
+    [[PX, PZ], [PX, -PZ], [-PX, PZ], [-PX, -PZ]].forEach(function (q) { add(new THREE.Mesh(post, mah), true, true, g).position.set(q[0], 0, q[1]); });
+  }
+  [-1, 1].forEach(function (s) {
+    add(new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.9, 5.2, 3, 0.1), brass), true, true, frame).position.x = s * (PX + 0.5);
+    [PZ, -PZ].forEach(function (z) { var c = add(new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 8), brass), true, true, frame); c.position.set(s * (PX + 0.64), 0, z); c.scale.x = 0.5; });
+    var pin = add(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.7, 18), brass), true, true, frame); pin.rotation.z = Math.PI / 2; pin.position.x = s * (PX + 1.2);
+  });
+})();
+/* the brass fork that carries it */
+var fork = new THREE.Group(); scene.add(fork);
+(function () {
+  var X = PX + 1.35, s = new THREE.Shape(), i, r = 1.5, t = 0.34;
+  var BY = 0.72; s.moveTo(-X - t / 2, PY - 0.3); s.lineTo(-X - t / 2, r + 0.7); s.quadraticCurveTo(-X - t / 2, BY - t / 2, -X + r, BY - t / 2); s.lineTo(X - r, BY - t / 2); s.quadraticCurveTo(X + t / 2, BY - t / 2, X + t / 2, r + 0.7); s.lineTo(X + t / 2, PY - 0.3);
+  s.lineTo(X - t / 2, PY - 0.3); s.lineTo(X - t / 2, r + 0.8); s.quadraticCurveTo(X - t / 2, BY + t / 2, X - r - 0.1, BY + t / 2); s.lineTo(-X + r + 0.1, BY + t / 2); s.quadraticCurveTo(-X + t / 2, BY + t / 2, -X + t / 2, r + 0.8); s.lineTo(-X + t / 2, PY - 0.3); s.closePath();
+  var g = toCreasedNormals(new THREE.ExtrudeGeometry(s, { depth: 0.84, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 2, curveSegments: 12 }).translate(0, 0, -0.42), 0.5);
+  add(new THREE.Mesh(g, brass), true, true, fork);
+  [-1, 1].forEach(function (q) { var e = add(new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.46, 32), brass), true, true, fork); e.rotation.z = Math.PI / 2; e.position.set(q * X, PY, 0); var k = add(new THREE.Mesh(lathe([[0, -0.2], [0.5, -0.2], [0.56, 0], [0.5, 0.2], [0.3, 0.3], [0, 0.32]], 24), brass), true, true, fork); k.rotation.z = -q * Math.PI / 2; k.position.set(q * (X + 0.42), PY, 0); });
+  var bs = add(new THREE.Mesh(lathe([[0, 0], [2.3, 0], [2.3, 0.10], [2.1, 0.20], [1.2, 0.24], [0.9, 0.4], [0, 0.42]], 48), brass), true, true, fork); bs.position.y = 0.36;
+  for (i = 0; i < 4; i++) { var c = add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 8), brass), false, true, fork); c.scale.y = 0.45; c.position.set(Math.cos(i * TAU / 4 + 0.785) * 1.72, 0.56, Math.sin(i * TAU / 4 + 0.785) * 1.72); }
+  add(new THREE.Mesh(box(-5.6, 5.6, 0.0, 0.40, -2.7, 2.7, 0.14), mah), true, true, fork);
+})();
+
+/* ---------- The locker lid. Its shader adds the shadow of the glass itself: dark rims, a bright line inside, and the sand ---------- */
+var PLK = 11.5, deckTex = canvasTex(1024, 1024, function (g, w, h) {
+  var n = 8, pw = w / n, i, k;
+  for (k = 0; k < n; k++) {
+    var v = hash(k + 3); g.fillStyle = "rgb(" + Math.round(132 + v * 30) + "," + Math.round(104 + v * 24) + "," + Math.round(78 + v * 18) + ")"; g.fillRect(k * pw, 0, pw, h);
+    g.save(); g.beginPath(); g.rect(k * pw, 0, pw, h); g.clip();
+    for (i = 0; i < 210; i++) { var x = k * pw + hash(i + k * 91) * pw, a = 0.05 + hash(i * 3 + k) * 0.15; g.strokeStyle = hash(i + k * 7) > 0.35 ? "rgba(74,44,22," + a + ")" : "rgba(236,206,160," + a + ")"; g.lineWidth = 0.4 + hash(i + 2) * 1.3; g.beginPath(); for (var y = 0; y <= h; y += 16) g.lineTo(x + 5 * Math.sin(y / h * TAU + i * 0.3 + k), y); g.stroke(); }
+    g.restore(); g.fillStyle = "#17120e"; g.fillRect(k * pw - 3.5, 0, 7, h); g.fillStyle = "rgba(255,236,200,0.18)"; g.fillRect(k * pw + 3.5, 0, 2, h);
+    [0.16, 0.66].forEach(function (f) { [0.24, 0.76].forEach(function (q) { var X = (k + q) * pw, Y = ((f + k * 0.37) % 1) * h; g.fillStyle = "rgba(60,36,18,0.75)"; g.beginPath(); g.arc(X, Y, 8, 0, 7); g.fill(); g.fillStyle = "rgba(146,104,66,1)"; g.beginPath(); g.arc(X, Y, 6.5, 0, 7); g.fill(); }); });
+  }
+});
+var lidMat = new THREE.MeshPhysicalMaterial({ map: deckTex, bumpMap: deckTex, bumpScale: 0.6, roughness: 0.62, clearcoat: 0.12, clearcoatRoughness: 0.5 });
+lidMat.onBeforeCompile = function (s) {
+  Object.assign(s.uniforms, sU, { uInv: uInv, uSunL: uSunL });
+  s.vertexShader = s.vertexShader.replace("#include \x3ccommon>", "#include \x3ccommon>\nvarying vec3 vWP;").replace("#include \x3cbegin_vertex>", "#include \x3cbegin_vertex>\nvWP = (modelMatrix * vec4(position, 1.0)).xyz;");
+  s.fragmentShader = s.fragmentShader.replace("#include \x3clights_physical_pars_fragment>", "#include \x3clights_physical_pars_fragment>\nvarying vec3 vWP; uniform mat4 uInv; uniform vec3 uSunL;\n" + SAND_GLSL + [
+    "",
+    "float through(vec3 P){",
+    "  vec3 o = (uInv * vec4(P, 1.0)).xyz, l = uSunL; float a = 1.0 - l.y * l.y; vec3 w = o; float t = -(w.x * l.x + w.z * l.z) / max(a, 1e-3); if (t \x3c 0.0) return 1.0;",
+    "  vec3 q = o + l * t; vec2 e = walls(q); float s = length(q.xz);",
+    "  if (abs(q.y) > 6.0) return 1.0; float so = t * 0.0035 + 0.02;",
+    "  float ins = smoothstep(so, -so, e.x), rim = smoothstep(-0.34, -0.04, e.x), line = exp(-pow((e.x + 0.42) / 0.10, 2.0));",
+    "  float k = mix(1.0, 0.86 - 0.60 * rim + 0.75 * line, ins); float sd = max(sandF(q) * 0.75, e.y); k *= 1.0 - 0.97 * smoothstep(so, -so, sd) * ins;",
+    "  if (uFlow > 0.01 && q.y \x3c 0.0) k *= 1.0 - 0.55 * uFlow * smoothstep(0.10, 0.03, s); return k;",
+    "}"].join("\n"))
+    .replace("#include \x3clights_fragment_begin>", "float thr = through(vWP);\n#include \x3clights_fragment_begin>\nreflectedLight.directDiffuse *= thr; reflectedLight.directSpecular *= thr;");
+};
+(function () {
+  function plank(g) { var p = g.attributes.position, u = g.attributes.uv; for (var i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / (PLK * 8) + 0.06, p.getZ(i) / (PLK * 8)); return g; }
+  add(new THREE.Mesh(plank(new THREE.BoxGeometry(240, 3, 110, 1, 1, 1).translate(0, -1.5, 31)), lidMat), true, true);
+  add(new THREE.Mesh(wuv(box(-120, 120, -4.2, 0.35, -28, -23.9, 0.5), 0.03, 0), mah), false, true);
+  /* deck far below, mostly hidden */
+  var dk = new THREE.MeshStandardMaterial({ map: deckTex, roughness: 0.8 }); add(new THREE.Mesh(plank(new THREE.PlaneGeometry(700, 200).rotateX(-Math.PI / 2).translate(0, -78, -90)), dk), false, false);
+})();
+
+/* ---------- The log slate: hours, knots, fathoms since noon ---------- */
+(function () {
+  var tx = canvasTex(512, 720, function (g, w, h) {
+    g.fillStyle = "#2b3033"; g.fillRect(0, 0, w, h); var i;
+    for (i = 0; i < 60; i++) { g.fillStyle = "rgba(190,200,205," + (0.012 + hash(i) * 0.03) + ")"; g.beginPath(); g.ellipse(hash(i + 1) * w, hash(i + 2) * h, 30 + hash(i + 3) * 110, 12 + hash(i + 4) * 34, hash(i) * 3, 0, 7); g.fill(); }
+    g.strokeStyle = "rgba(226,228,222,0.62)"; g.lineWidth = 3; [[170, 20, 170, 700], [342, 20, 342, 700], [20, 118, 492, 118]].forEach(function (l) { g.beginPath(); g.moveTo(l[0], l[1]); g.lineTo(l[2], l[3]); g.stroke(); });
+    g.fillStyle = "rgba(238,238,230,0.90)"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "600 84px 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive";
+    [["H", "K", "F"], ["1", "4", "2"], ["2", "4", ""], ["3", "3", "4"], ["4", "3", "1"]].forEach(function (r, j) { r.forEach(function (c, k) { g.save(); g.translate([96, 256, 426][k] + hash(j * 3 + k) * 12 - 6, 72 + j * 128 + (j ? 8 : 0) + hash(j + k * 5) * 10); g.rotate((hash(j * 7 + k) - 0.5) * 0.14); g.fillText(c, 0, 0); g.restore(); }); });
+    for (i = 0; i < 2600; i++) { g.fillStyle = "rgba(43,48,51,0.5)"; g.fillRect(hash(i) * w, hash(i + 0.5) * h, 2, 2); }
+  });
+  var G = new THREE.Group(); G.position.set(14.6, 0, 5.6); G.rotation.y = -0.30; scene.add(G);
+  add(new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.35, 15.4), new THREE.MeshStandardMaterial({ color: 0x2b3033, roughness: 0.75 })), true, true, G).position.y = 0.30;
+  var f = add(new THREE.Mesh(new THREE.PlaneGeometry(11, 15.2).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.7 })), false, true, G); f.position.y = 0.48;
+  [[-6.9, -5.4, -8.6, 8.6], [5.4, 6.9, -8.6, 8.6], [-5.5, 5.5, -8.6, -7.3], [-5.5, 5.5, 7.3, 8.6]].forEach(function (b, i) { add(new THREE.Mesh(wuv(box(b[0], b[1], 0, 0.72, b[2], b[3], 0.14), 0.05, i < 2 ? 2 : 0), ash), true, true, G); });
+  var c = add(new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 3.2, 4, 12), new THREE.MeshStandardMaterial({ color: 0xe9e6dc, roughness: 0.95 })), true, true); c.rotation.set(Math.PI / 2, 0, 0.9, "YXZ"); c.rotation.set(0, 0.5, Math.PI / 2); c.position.set(6.6, 0.36, 9.2);
+})();
+
+/* ---------- The taffrail, its turned stanchions, and the log reel in two crutches ---------- */
+var RX = 37, RY = 18.5, RZ = -146, RAILZ = -150;
+var paint = new THREE.MeshStandardMaterial({ color: 0xd9d2c0, roughness: 0.6 });
+(function () {
+  add(new THREE.Mesh(wuv(box(-260, 260, -2.6, 2.6, RAILZ - 9, RAILZ + 9, 1.6), 0.012, 0), mah), false, false);
+  add(new THREE.Mesh(box(-260, 260, -5.2, -2.6, RAILZ - 5, RAILZ + 5, 0.6), paint), false, true);
+  var b = lathe([[3.4, -5], [3.4, -8], [2.2, -9], [3.0, -11], [2.0, -13], [2.2, -18], [3.6, -30], [4.3, -40], [3.0, -52], [2.0, -58], [3.4, -61], [3.4, -78]], 18); b.deleteAttribute("uv");
+  var im = new THREE.InstancedMesh(b, paint, 24), m = new THREE.Matrix4(); for (var i = 0; i < 24; i++) { m.makeTranslation((i - 11.5) * 21, 0, RAILZ); im.setMatrixAt(i, m); } add(im, false, true);
+  /* crutches */
+  [-1, 1].forEach(function (s) {
+    var q = new THREE.Shape(); q.moveTo(-3.6, 0); q.lineTo(-2.2, 6); q.lineTo(-2.6, RY - 2.6 + 3.2); q.lineTo(-1.5, RY - 2.6 + 3.2); q.absarc(0, RY - 2.6, 1.5, Math.PI, 0, false); q.lineTo(1.5, RY - 2.6 + 3.2); q.lineTo(2.6, RY - 2.6 + 3.2); q.lineTo(2.2, 6); q.lineTo(3.6, 0); q.closePath();
+    var g = wuv(new THREE.ExtrudeGeometry(q, { depth: 2.2, bevelEnabled: true, bevelSize: 0.2, bevelThickness: 0.2, bevelSegments: 2 }).translate(0, 0, -1.1).rotateY(Math.PI / 2), 0.03, 1); add(new THREE.Mesh(g, mah), false, false).position.set(RX + s * 21.5, 2.6, RZ);
+  });
+  /* two backstays and their lanyards, to port */
+  var rope = new THREE.MeshStandardMaterial({ color: 0x3a2c20, roughness: 0.95 });
+  [[-96, -70], [-122, -88]].forEach(function (x) { var c = new THREE.LineCurve3(new THREE.Vector3(x[0], -10, -142), new THREE.Vector3(x[1], 300, -40)); add(new THREE.Mesh(new THREE.TubeGeometry(c, 1, 1.5, 10), rope), false, false); var d = add(new THREE.Mesh(new THREE.SphereGeometry(5.2, 20, 14), mah), false, false); d.scale.set(1, 1.1, 0.5); d.position.copy(c.getPoint(0.07)); });
+})();
+var reel = new THREE.Group(); reel.position.set(RX, RY, RZ); scene.add(reel);
+var wound, ropeTex = canvasTex(64, 128, function (g, w, h) {
+  g.fillStyle = "#ecd09a"; g.fillRect(0, 0, w, h); for (var k = 0; k < 8; k++) { var y = k * 16, q = g.createLinearGradient(0, y, 0, y + 16); q.addColorStop(0, "rgba(70,40,16,0.72)"); q.addColorStop(0.35, "rgba(246,220,170,0.55)"); q.addColorStop(1, "rgba(70,40,16,0.72)"); g.fillStyle = q; g.fillRect(0, y, w, 16); g.strokeStyle = "rgba(60,38,18,0.4)"; for (var i = 0; i < 8; i++) { g.beginPath(); g.moveTo(i * 8, y); g.lineTo(i * 8 + 6, y + 16); g.stroke(); } }
+});
+(function () {
+  function lat(p, n, mt) { var m = add(new THREE.Mesh(lathe(p, n), mt), false, false, reel); m.rotation.z = Math.PI / 2; return m; }
+  [-1, 1].forEach(function (s) {
+    lat([[0, 12.6], [9.4, 12.6], [9.9, 13.0], [9.9, 14.0], [9.4, 14.4], [3.0, 14.4], [2.6, 15.2], [1.35, 15.4], [1.35, 19.5], [1.5, 20], [1.5, 23.5], [1.3, 24], [2.0, 27], [2.5, 31], [2.2, 35], [0.9, 36.2], [0, 36.4]].map(function (q) { return [q[0], q[1] * s]; }).sort(function (a, b) { return 0; }), 40, new THREE.MeshStandardMaterial({ map: ashTex, roughness: 0.5, side: THREE.DoubleSide }));
+    /* three holes show that it turns */
+    for (var k = 0; k < 3; k++) { var h = add(new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.5, 20), new THREE.MeshStandardMaterial({ color: 0x3c2413, roughness: 0.9 })), false, false, reel); h.rotation.z = Math.PI / 2; h.position.set(s * 14.35, Math.cos(k * TAU / 3) * 6, Math.sin(k * TAU / 3) * 6); }
+  });
+  for (var k = 0; k < 6; k++) { var d = add(new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 26, 8), ash), false, false, reel); d.rotation.z = Math.PI / 2; d.position.set(0, Math.cos(k * TAU / 6) * 3.4, Math.sin(k * TAU / 6) * 3.4); }
+  ropeTex.repeat.set(3, 4);
+  var g = new THREE.CylinderGeometry(1, 1, 24.6, 40, 1).toNonIndexed(), u = g.attributes.uv; for (k = 0; k < u.count; k++) u.setXY(k, u.getX(k), u.getY(k));
+  wound = add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: ropeTex, bumpMap: ropeTex, bumpScale: 2, roughness: 0.95 })), false, false, reel); wound.rotation.z = Math.PI / 2;
+})();
+
+/* ---------- The log line: how much is out (metres), its way to the water, the rag marks and the chip ---------- */
+var THROW = -17.2, STRAY = 14.4 * 3 + SHIP_V * 0 , OUT_END;
+/* tt runs from -18 to 30; the sand runs from -12 to 16 */
+function phase(t) { return t > 30 ? t - 48 : t; }
+function paidRaw(tt) { var a = tt - THROW; return a < 0 ? 0 : SHIP_V * (a - 0.5 * (1 - Math.exp(-a / 0.5))); }
+OUT_END = paidRaw(16);
+function paid(tt) { if (tt <= 16) return paidRaw(tt); if (tt < 17.7) return OUT_END; return OUT_END * (1 - key(tt, [[17.7, 0], [29.5, 1]])) ; }
+var MARKS = [OUT_END - 43.2, OUT_END - 28.8, OUT_END - 14.4, OUT_END - 0.30];
+var LN = 46, lpos = new Float32Array(LN * 6), luv = new Float32Array(LN * 4), lidx = [];
+for (var li = 0; li < LN - 1; li++) lidx.push(li * 2, li * 2 + 1, li * 2 + 2, li * 2 + 2, li * 2 + 1, li * 2 + 3);
+var lgeo = new THREE.BufferGeometry(); lgeo.setAttribute("position", new THREE.BufferAttribute(lpos, 3)); lgeo.setAttribute("uv", new THREE.BufferAttribute(luv, 2)); lgeo.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(LN * 6).fill(0.577), 3)); lgeo.setIndex(lidx);
+var lineTex = canvasTex(64, 16, function (g, w, h) { g.fillStyle = "#f0dcb4"; g.fillRect(0, 0, w, h); g.strokeStyle = "rgba(84,58,30,0.8)"; g.lineWidth = 5; for (var i = -1; i < 5; i++) { g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 16 + 14, h); g.stroke(); } });
+var lineM = add(new THREE.Mesh(lgeo, new THREE.MeshStandardMaterial({ map: lineTex, roughness: 0.9, side: THREE.DoubleSide })), false, false); lineM.frustumCulled = false;
+var chip = new THREE.Group(); scene.add(chip);
+(function () { var s = new THREE.Shape(); s.moveTo(0, 0); s.lineTo(-8.5, -12); s.quadraticCurveTo(0, -17.5, 8.5, -12); s.closePath(); add(new THREE.Mesh(wuv(new THREE.ExtrudeGeometry(s, { depth: 1, bevelEnabled: true, bevelSize: 0.2, bevelThickness: 0.2, bevelSegments: 1 }), 0.04, 1), ash), false, false, chip); })();
+var rags = MARKS.map(function (m, i) {
+  var g = new THREE.Group(); scene.add(g); var mt = new THREE.MeshStandardMaterial({ color: 0xc02a1e, roughness: 0.9, side: THREE.DoubleSide });
+  for (var k = 0; k < Math.max(1, i); k++) { var c = add(new THREE.Mesh(new THREE.PlaneGeometry(i ? 2.0 : 3.6, 7.5, 1, 6).translate(0, -3.75, 0), mt), false, false, g); c.position.x = (k - (i - 1) / 2) * 2.7; c.userData.ph = k; }
+  add(new THREE.Mesh(new THREE.SphereGeometry(1.0, 10, 8), mt), false, false, g); return g;
+});
+var LA = new THREE.Vector3(), LB = new THREE.Vector3(), lv = new THREE.Vector3(), lq = new THREE.Vector3(), inSea = new THREE.Matrix3(), lineLen = 1, lineSag = 0, lineLift = 0;
+function lineAt(k, o) { o.lerpVectors(LA, LB, k); o.y -= lineSag * 4 * k * (1 - k) - lineLift * 4 * k * (1 - k); return o; }
+function updLine(t, tt) {
+  var out = paid(tt), R = 4.6 + 3.6 * Math.sqrt(1 - out / OUT_END * 0.72), hauling = tt > 17.7;
+  wound.scale.set(R, 1, R); reel.rotation.x = -out * 100 / 7.0;
+  LA.set(RX - 8 * Math.cos(out * 0.9), RY + R * 0.95, RZ - R * 0.35);
+  LB.set(-40, -SEA_H * 100 + 20, -1500).applyMatrix3(inSea); lineLen = LA.distanceTo(LB) / 100;
+  var taut = smooth(15.9, 16.2, tt) * (1 - smooth(16.9, 17.3, tt)) + smooth(17.7, 18.4, tt), air = clamp(out / lineLen, 0, 1);
+  lineSag = 95 * (1 - taut) + 14 + (taut > 0.5 && tt < 17 ? 7 * Math.exp(-(tt - 16) * 3) * Math.sin(tt * 60) : 0); lineLift = air < 1 ? 260 * (1 - air) * (hauling ? 0.25 : 1) : 0; if (air < 1) lineSag *= air;
+  var i, k, w, px = 2 * Math.tan(camera.fov * Math.PI / 360) / 720;
+  for (i = 0; i < LN; i++) {
+    k = Math.pow(i / (LN - 1), 1.9) * air; lineAt(k, lv); w = Math.max(0.55, lv.distanceTo(camera.position) * px * 1.35);
+    lpos[i * 6] = lv.x; lpos[i * 6 + 1] = lv.y + w; lpos[i * 6 + 2] = lv.z; lpos[i * 6 + 3] = lv.x; lpos[i * 6 + 4] = lv.y - w; lpos[i * 6 + 5] = lv.z;
+    luv[i * 4] = luv[i * 4 + 2] = k * lineLen * 12 - out * 12; luv[i * 4 + 1] = 0; luv[i * 4 + 3] = 1;
+  }
+  lgeo.attributes.position.needsUpdate = lgeo.attributes.uv.needsUpdate = true; lineM.visible = out > 0.03;
+  rags.forEach(function (g, j) {
+    var s = out - MARKS[j]; g.visible = s > 0.02 && s < lineLen; if (!g.visible) return;
+    lineAt(s / lineLen, g.position); var f = 0.55 + 0.35 * Math.sin(t * 9 + j), v = tt > 16 && tt < 17.7 ? 0.25 + 0.12 * Math.sin(t * 7) : f; g.rotation.x = v; g.children.forEach(function (c) { if (c.userData.ph !== undefined) c.rotation.set(0.12 * Math.sin(t * 11 + c.userData.ph * 2), 0.3 * Math.sin(t * 6 + c.userData.ph), 0.14 * Math.sin(t * 8 + c.userData.ph * 1.7)); });
+  });
+  chip.visible = air < 0.995;
+  if (out < 0.02) { chip.position.set(RX + 4, 3.1 + 13.2 * 0 + 16.2, RZ + 12.2); chip.rotation.set(-0.30, 0.2, 0); chip.position.y = 18.6; }
+  else { lineAt(air, lv); chip.position.copy(lv); chip.rotation.set(0.3 + out * 1.2, out * 0.9, Math.sin(out * 2) * 0.5); }
+}
+
+/* ---------- Loose grains: the falling stream, the splash on the cone, the ones that roll ---------- */
+var NS = 330, NP = 70, NR = 130, NG = NS + NP + NR, RATE = 2400;
+var gpos = new Float32Array(NG * 4), gdir = new Float32Array(NG * 2);
+var ggeo = new THREE.InstancedBufferGeometry(); ggeo.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); ggeo.setIndex([0, 1, 2, 0, 2, 3]);
+ggeo.setAttribute("aP", new THREE.InstancedBufferAttribute(gpos, 4)); ggeo.setAttribute("aD", new THREE.InstancedBufferAttribute(gdir, 2)); ggeo.instanceCount = NG;
+var grains = new THREE.Mesh(ggeo, new THREE.ShaderMaterial({
+  transparent: true, depthTest: false, depthWrite: false, uniforms: { tD: { value: rt.depthTexture }, uRes: gU.uRes },
+  vertexShader: "attribute vec4 aP; attribute vec2 aD; varying vec2 vQ; varying vec2 vK; varying float vW; void main(){ vQ = position.xy; vec4 v = modelViewMatrix * vec4(aP.xyz, 1.0); float r = aP.w; v.xy += position.xy * vec2(r, r + aD.x); vQ.y *= (r + aD.x) / r; vK = vec2(aD.x / r, aD.y); gl_Position = projectionMatrix * v; vW = gl_Position.w; }",
+  fragmentShader: "varying vec2 vQ; varying vec2 vK; varying float vW; uniform vec2 uRes; " + DEPTH_GLSL + " void main(){ if (vK.y \x3c 0.0) discard; if (lin(texture2D(tD, gl_FragCoord.xy / uRes).r) \x3c vW - 0.4) discard; vec2 q = vec2(vQ.x, max(abs(vQ.y) - vK.x, 0.0)); float r = length(q); if (r > 1.0) discard; float lit = 0.55 + 0.45 * clamp(-vQ.x * 0.8 + 0.5, 0.0, 1.0); vec3 c = mix(vec3(0.95, 0.62, 0.32), vec3(1.5, 1.22, 0.86), vK.y) * lit; gl_FragColor = vec4(c, smoothstep(1.0, 0.55, r) * (vK.x > 0.5 ? 0.62 : 0.92));\n#include \x3ctonemapping_fragment>\n#include \x3ccolorspace_fragment>\n}"
+}));
+grains.frustumCulled = false; grains.renderOrder = 2; grains.position.set(0, PY, 0); over.add(grains);
+function coneY(x, z) { var dx = x - sU.uA2.value.y, dz = z - sU.uA2.value.z; return sU.uA.value.w - REPOSE * (1 + dAt(frac(Math.atan2(dz, dx) / TAU) * AN)) * Math.sqrt(dx * dx + dz * dz + 0.006); }
+function updGrains(t, tt, lx, lz, apex) {
+  var i, n = 0, on = tt > -12.25 && tt < 16.05, top = 0.05, g = 981, v0 = 9, K = RATE * 48;
+  function put(x, y, z, r, s, c) { gpos[n * 4] = x; gpos[n * 4 + 1] = y; gpos[n * 4 + 2] = z; gpos[n * 4 + 3] = r; gdir[n * 2] = s; gdir[n * 2 + 1] = c; n++; }
+  for (i = 0; i < NS; i++) {
+    var k = Math.floor(t * RATE) - i, a = t - k / RATE, kk = ((k % K) + K) % K, born = tt - a; if (!on || born < -12.2 || born > 16) continue;
+    /* towards the end the stream thins to single grains */
+    if (hash(kk + 0.3) > 1 - 0.9 * smooth(15.2, 16, born)) continue;
+    var y = top - v0 * a - g * a * a / 2, q = Math.sqrt(hash(kk)) * (0.085 + 0.45 * a), an = hash(kk + 0.7) * TAU, x = Math.cos(an) * q + lx * (top - y), z = Math.sin(an) * q + lz * (top - y);
+    if (y < apex) continue; put(x, y, z, 0.022 + 0.012 * hash(kk + 0.1), (v0 + g * a) / 300, hash(kk + 0.9));
+  }
+  var cx = lx * (top - apex), cz = lz * (top - apex);
+  for (i = 0; i < NP; i++) {
+    var per = 0.10 + 0.06 * hash(i), pk = Math.floor(t / per), f = t - pk * per, s = i * 31 + pk % 997; if (!on || tt < -12 || tt > 15.6) continue;
+    var an2 = hash(s) * TAU, v = 5 + 14 * hash(s + 0.5), x2 = cx + Math.cos(an2) * v * f, z2 = cz + Math.sin(an2) * v * f, y2 = apex + (14 + 26 * hash(s + 0.2)) * f - g * f * f / 2; if (y2 < coneY(x2, z2)) continue;
+    put(x2, y2, z2, 0.024, 0.01, hash(s + 0.9));
+  }
+  for (i = 0; i < NR; i++) {
+    var pr = 0.5 + 0.5 * hash(i + 400), rk = Math.floor(tt / pr + hash(i)), rf = tt / pr + hash(i) - rk, rs = i * 17 + rk * 3.1, t0 = tt - rf * pr; if (t0 < -11.9 || tt > 17.2 || t0 > 16) continue;
+    var an3 = hash(rs) * TAU, rr = 0.15 + rf * rf * (0.6 + 1.9 * hash(rs + 0.4)); var x3 = cx + Math.cos(an3) * rr, z3 = cz + Math.sin(an3) * rr, y3 = coneY(x3, z3) + 0.02; if (rr > innerR(Math.max(0, -y3)) - 0.06) continue;
+    put(x3, y3, z3, 0.026 + 0.01 * hash(rs + 2), 0, hash(rs + 0.9));
+  }
+  ggeo.instanceCount = n; grains.visible = n > 0; ggeo.attributes.aP.needsUpdate = ggeo.attributes.aD.needsUpdate = true;
+}
+
+/* ---------- The picture of the deck goes on screen first: soft distance, light that spills a little ---------- */
+var uDof = { value: 1 }, outMat = new THREE.ShaderMaterial({
+  depthTest: false, depthWrite: false, uniforms: { tC: { value: rt.texture }, tD: { value: rt.depthTexture }, uT: uT, uDof: uDof },
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
+  fragmentShader: [
+  "varying vec2 vUv; uniform sampler2D tC; uniform float uT; uniform float uDof;", DEPTH_GLSL,
+  "void main(){",
+  "  vec3 c = texture2D(tC, vUv).rgb, s = c; float d = lin(texture2D(tD, vUv).r), w = 1.0;",
+  "  float co = (smoothstep(66.0, 190.0, d) * 0.0031 + smoothstep(200.0, 2500.0, d) * 0.0012) * uDof + smoothstep(40.0, 20.0, d) * 0.003;",
+  "  float lod = clamp(log2(max(co * 720.0 * 0.6, 1.0)), 0.0, 1.6);",
+  "  if (co > 0.0003) for (int i = 0; i \x3c 10; i++) { float a = float(i) * 2.39996, r = sqrt((float(i) + 0.5) / 10.0); vec2 u = vUv + vec2(cos(a), sin(a) * 1.7778) * r * co; float k = step(d * 0.72, lin(texture2D(tD, u).r)); s += min(textureLod(tC, u, lod).rgb, vec3(8.0)) * k; w += k; }",
+  "  vec3 bl = vec3(0.0); for (int i = 0; i \x3c 6; i++) { float a = float(i) * 1.0472, r = i \x3c 3 ? 0.012 : 0.030; vec3 x = textureLod(tC, vUv + vec2(cos(a * 2.0), sin(a * 2.0) * 1.7778) * (i \x3c 3 ? r : -r), i \x3c 3 ? 4.6 : 5.6).rgb; float m = max(x.r, max(x.g, x.b)); bl += x / max(m, 0.01) * min(max(m - 1.3, 0.0), 1.0); }",
+  "  c = s / w + bl / 6.0 * 0.35; vec2 e = vUv - 0.5; c *= 1.0 - 0.38 * dot(e, e);",
+  "  gl_FragColor = vec4(c, 1.0);",
+  "  #include \x3ctonemapping_fragment>",
+  "  #include \x3ccolorspace_fragment>",
+  "}"
+].join("\n")
+});
+var quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), outMat); quad.frustumCulled = false; quad.renderOrder = 0; over.add(quad);
+
+/* ---------- One watch: the sand runs 28 seconds, from 0:36 to 0:16 ---------- */
+var T0 = -13.5, T1 = -12.05, now = 0, m4 = new THREE.Matrix4(), mR = new THREE.Matrix4(), eu = new THREE.Euler(), AIM = new THREE.Vector3(), lean = [0, 0];
+function roll(t) { return 0.034 * Math.sin(TAU * 6 * t / 48 + 0.5) + 0.013 * Math.sin(TAU * 5 * t / 48 + 2.0); }
+function pitch(t) { return 0.011 * Math.sin(TAU * 7 * t / 48 + 0.6); }
+function turnAngle(tt) { if (tt < T0) return 0; if (tt >= T1 + 1.2) return 0; var a = smooth(T0, T1, tt); a = a * 0.55 + 0.45 * a * a; return Math.PI * a + (tt > T1 ? 0.045 * Math.exp(-(tt - T1) * 6) * Math.sin((tt - T1) * 24) : 0) - (tt > T1 ? Math.PI : 0); }
+function render(t) {
+  now = t; var tt = phase(t), u = t / DURATION, rl = roll(t), pi = pitch(t); uT.value = t;
+  eu.set(pi, 0, rl); mR.makeRotationFromEuler(eu); uSea.value.setFromMatrix4(mR); m4.copy(mR).invert(); inSea.setFromMatrix4(m4);
+  uSun.value.copy(uSunS.value).applyMatrix3(inSea); sunL.position.copy(uSun.value).multiplyScalar(110).add(sunL.target.position);
+  /* a cloud takes a little of the sun, twice */
+  sunL.intensity = 6.6 - 0.5 * smooth(0.4, 1, Math.sin(u * TAU * 2 - 1.2));
+  /* camera: whole, then the cone, then the last of the funnel, then the reel, then back */
+  var D = key(t, [[0, 47], [1.5, 47], [7, 37], [9, 37], [13, 30], [16.1, 30], [19.5, 58], [29, 58], [34, 52], [38, 52], [43, 47], [48, 47]]);
+  var ay = key(t, [[0, 9.3], [1.5, 9.3], [7, 5.9], [9, 5.9], [13, 10.0], [16.1, 9.7], [19.5, 10.6], [29, 10.6], [34, 9.0], [38, 9.0], [43, 9.3], [48, 9.3]]);
+  var ax = key(t, [[0, 3.6], [1.5, 3.6], [7, 2.6], [9, 2.6], [13, 1.8], [16.1, 2.2], [19.5, 7.0], [29, 7.0], [34, 3.0], [38, 3.0], [43, 3.6], [48, 3.6]]);
+  var cyy = key(t, [[0, 14.2], [1.5, 14.2], [7, 11.0], [9, 11.0], [13, 14.0], [16.1, 14.2], [19.5, 14.6], [29, 14.6], [34, 14.2], [48, 14.2]]), az = 0.05 + 0.10 * Math.sin(u * TAU);
+  camera.position.set(ax * 0.6 + D * Math.sin(az), cyy, D * Math.cos(az)); AIM.set(ax, ay, 0); camera.lookAt(AIM); camera.updateMatrixWorld();
+  uDof.value = key(t, [[0, 1], [15.5, 1.15], [17.5, 0.12], [27, 0.12], [31, 0.8], [36, 1], [48, 1]]);
+  /* the glass */
+  var th = turnAngle(tt); frame.rotation.x = glassG.rotation.x = th; glassG.updateMatrixWorld(); uInv.value.copy(glassG.matrixWorld).invert(); uRot.value.setFromMatrix4(glassG.matrixWorld);
+  uSunL.value.copy(uSun.value).transformDirection(uInv.value);
+  /* down is where the ship says it is, so the stream leans with her */
+  lean[0] = Math.tan(rl) * 0.9; lean[1] = -Math.tan(pi) * 0.9; var apex = 0, flow = tt > -12.1 && tt < 16 ? 1 : 0; sU.uFlow.value = flow;
+  if (tt >= T1) {
+    slides(tt); var sh = clamp((tt + 12) / 28, 0, 1), low = FILL * sh;
+    setFunnel(FILL - low);
+    if (low > 0.0006) { var c = 0.55 * 4.2 * (1 - 0.3 * sh); setCone(low, REPOSE, 0, 1, 0, lean[0] * c * 0.35, lean[1] * c * 0.35); apex = sU.uA.value.w - REPOSE * 0.08; } else { sU.uA2.value.w = 0; apex = -5.7; }
+  } else if (tt < T0) { slides(99); setCone(FILL, REPOSE, 0, 1, 0, 0, 0); sU.uB2.value.w = 0; }
+  else {
+    /* turning: the surface of the sand follows a little late, then falls flat against the neck */
+    slides(99); var x = smooth(T0 + 0.22, T1 + 0.0, tt), b = Math.PI * x; setCone(FILL, REPOSE * (1 - smooth(T0 + 0.1, T0 + 0.6, tt)), 0, Math.cos(b), -Math.sin(b), 0, 0); sU.uB2.value.w = 0;
+  }
+  updLine(t, tt); updGrains(t, tt, lean[0], lean[1], apex);
+  gU.uVP.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); gU.uPx.value = 2 * Math.tan(camera.fov * Math.PI / 360) * D / gU.uRes.value.y;
+  renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera);
+  renderer.setRenderTarget(null); renderer.clear(); renderer.render(over, camera);
+}
+function resize(w, h) { camera.aspect = w / h; camera.updateProjectionMatrix(); var k = renderer.getPixelRatio(), a = Math.floor(w * k), b = Math.floor(h * k); rt.setSize(a, b); gU.uRes.value.set(a, b); bgU.uPx.value = 2 * Math.tan(camera.fov * Math.PI / 360) / b; }
+
+/* ---------- Sound: wind and water, the hiss of the sand, the reel, the click of the pivot, two bells ---------- */
+function startAudio() {
+  var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  var ctx = new AC(), out = ctx.createGain(); out.gain.value = 0.0001; out.connect(ctx.destination);
+  var sr = ctx.sampleRate, nb = ctx.createBuffer(1, 4 * sr, sr), d = nb.getChannelData(0), i; for (i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  function bed(type, f, q, g) { var s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), e = ctx.createGain(); s.buffer = nb; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; e.gain.value = g; s.connect(b); b.connect(e); e.connect(out); s.start(0, Math.random() * 3); return e; }
+  var water = bed("lowpass", 420, 0.3, 0.11), wash = bed("bandpass", 1100, 0.5, 0.02), sand = bed("highpass", 5200, 0.4, 0.0001), rush = bed("bandpass", 2300, 1.2, 0.0001);
+  function knock(w, f, q, g, dec) { var s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), e = ctx.createGain(); s.buffer = nb; b.type = "bandpass"; b.frequency.value = f; b.Q.value = q; e.gain.setValueAtTime(g, w); e.gain.exponentialRampToValueAtTime(0.0001, w + dec); s.connect(b); b.connect(e); e.connect(out); s.start(w, Math.random() * 3, dec + 0.03); }
+  function tone(w, f, g, dec, f2) { var o = ctx.createOscillator(), e = ctx.createGain(); o.frequency.setValueAtTime(f, w); if (f2) o.frequency.exponentialRampToValueAtTime(f2, w + dec); e.gain.setValueAtTime(0.0001, w); e.gain.exponentialRampToValueAtTime(g, w + 0.006); e.gain.exponentialRampToValueAtTime(0.0001, w + dec); o.connect(e); e.connect(out); o.start(w); o.stop(w + dec + 0.05); }
+  function bell(w) { [[880, 0.060, 2.6], [1775, 0.040, 1.7], [2640, 0.026, 1.1], [3720, 0.016, 0.7]].forEach(function (p) { tone(w, p[0], p[1], p[2]); }); }
+  function creak(w) { for (var k = 0; k < 7; k++) knock(w + k * (0.045 + 0.01 * k), 340 + 24 * k, 14, 0.16, 0.05); }
+  function splash(w) { knock(w, 900, 0.7, 0.20, 0.5); knock(w + 0.05, 2400, 0.6, 0.10, 0.7); }
+  var EV = [[16.05, function (w) { knock(w, 210, 3, 0.9, 0.12); knock(w + 0.01, 1500, 3, 0.25, 0.05); tone(w, 150, 0.10, 0.25, 92); }], [17.1, splash], [29.45, function (w) { knock(w, 500, 4, 0.5, 0.08); knock(w + 0.12, 620, 4, 0.3, 0.06); }], [29.8, bell], [30.35, bell], [31.9, splash],
+    [34.6, function (w) { knock(w, 700, 2, 0.10, 0.5); }], [35.95, function (w) { knock(w, 2600, 7, 0.6, 0.05); knock(w + 0.004, 900, 6, 0.6, 0.07); }], [3.2, creak], [11.1, creak], [19.3, creak], [27.0, creak], [43.2, creak]];
+  var was = now, nextTick = 0;
+  return { ctx: ctx, out: out, timers: [setInterval(function () {
+    if (ctx.state !== "running") return; var c = ctx.currentTime, n = now, tt = phase(n), v = Math.abs(paid(Math.min(tt + 0.06, 30)) - paid(tt)) / 0.06;
+    EV.forEach(function (e) { var a = (n - e[0] + 48) % 48, b = (was - e[0] + 48) % 48; if (a < 1 && b > a && a < 0.5) e[1](c + 0.01); });
+    sand.gain.setTargetAtTime(tt > -12 && tt < 16 ? 0.034 * (1 - 0.8 * smooth(15, 16, tt)) : 0.0001, c, 0.06); rush.gain.setTargetAtTime(0.0001 + 0.010 * v, c, 0.08);
+    water.gain.setTargetAtTime(0.11 + 0.05 * Math.sin(TAU * 6 * n / 48), c, 0.3); wash.gain.setTargetAtTime(0.02 + 0.014 * Math.sin(TAU * 7 * n / 48 + 1), c, 0.3);
+    if (v > 0.2) { if (nextTick < c) nextTick = c; while (nextTick < c + 0.08) { knock(nextTick, 620 + Math.random() * 160, 6, 0.10, 0.035); nextTick += 0.147 / v * 2; } }
+    was = n;
+  }, 50)] };
+}
+mount({ prefix: "kms", app: "kumsaat-app", duration: DURATION, renderer: renderer, render: render, resize: resize, startAudio: startAudio, gain: 1.0 });
+</script>

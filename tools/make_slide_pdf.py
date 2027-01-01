@@ -291,8 +291,9 @@ def main():
         return
 
     from playwright.sync_api import sync_playwright
+    import pdf_shrink
     shell = None if a.no_theme else fetch_shell()
-    bad = 0
+    bad = uyari = 0
     with sync_playwright() as p:
         browser = launch(p)
         context = browser.new_context(viewport={'width': 1280, 'height': 900})
@@ -315,15 +316,20 @@ def main():
                      margin={'top': '0', 'right': '0', 'bottom': '0', 'left': '0'}, prefer_css_page_size=True)
             with open(os.path.join(course_dir, where[n], n + '.html'), encoding='utf-8') as h:
                 set_pdf_info(out, page_title(h.read()))
+            kucuk = pdf_shrink.shrink(out)      # kucultur ve denetler; fark bulursa dosyayi oldugu gibi birakir
+            uyari += kucuk.startswith('UYARI')
             ok = len(snaps) == expected
             bad += not ok
             print('%-45s %4d sayfa%s  %5d KB' % (n, len(snaps), '' if ok else ' (beklenen %d!)' % expected,
                                                  os.path.getsize(out) // 1024))
+            print('    ' + kucuk)
             page.close()
         browser.close()
     if not a.out:
         import make_pdf_pages
         make_pdf_pages.write_sitemap()
+    if uyari:
+        print('UYARI: %d PDF kucultulemedi, normal boyutta kaldi (yukariya bakin).' % uyari)
     if bad:
         sys.exit('%d sunumda sayfa sayisi adim sayisiyla tutmadi.' % bad)
 

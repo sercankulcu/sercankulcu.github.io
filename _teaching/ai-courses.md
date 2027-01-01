@@ -25,7 +25,7 @@ This course is a map of the courses around artificial intelligence and data. Eac
 
 ## Ders Kitabı
 
-[📕 Yapay Zekâ ve Veri Dersleri Rehberi: Alanın Haritası, Dersler ve Yol Haritaları (PDF, 9 MB)](https://sercankulcu.github.io/courses-pdfs/ai_courses/Yapay-Zeka-ve-Veri-Dersleri-Rehberi.pdf)
+[📕 Yapay Zekâ ve Veri Dersleri Rehberi: Alanın Haritası, Dersler ve Yol Haritaları (PDF, 8 MB)](https://sercankulcu.github.io/courses-pdfs/ai_courses/Yapay-Zeka-ve-Veri-Dersleri-Rehberi.pdf)
 
 ---
 
@@ -318,7 +318,7 @@ Bütün dersler yaklaşım, girdi, çıktı, başarı ölçütü, matematik yük
 
 ## Textbook
 
-[📕 Guide to AI and Data Courses: A Map of the Field, Its Courses and Roadmaps — the course book (PDF, 9 MB)](https://sercankulcu.github.io/courses-pdfs/ai_courses/Guide-to-AI-and-Data-Courses.pdf)
+[📕 Guide to AI and Data Courses: A Map of the Field, Its Courses and Roadmaps — the course book (PDF, 7 MB)](https://sercankulcu.github.io/courses-pdfs/ai_courses/Guide-to-AI-and-Data-Courses.pdf)
 
 ---
 

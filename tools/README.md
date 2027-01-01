@@ -47,6 +47,18 @@ JSON-LD'si kurar.
 Sunum PDF'lerinde başlıktaki site adını atıp yazarı yazan adımı `make_slide_pdf.py`
 kendisi yapar (`set_pdf_info`).
 
+## PDF küçültme
+
+`pdf_shrink.py` Chrome'un ürettiği ders PDF'lerini görüntüyü bozmadan küçültür (kitapta
+%9–20, sunumda %20–36). `make_slide_pdf.py` ve `make_book.py` bunu kendiliğinden
+çağırır; elle çalıştırmak gerekmez. Her dosyanın bütün sayfalarında harflerin yerini,
+bağlantıları, çizimleri ve görüntüyü eskisiyle karşılaştırır; fark bulursa eski dosyayı
+bırakır ve `UYARI` yazar.
+
+```
+python tools/pdf_shrink.py --all    # courses-pdfs'teki bütün ders PDF'leri; küçük olanları atlar
+```
+
 ## Uygulamalar sayfası
 
 ```

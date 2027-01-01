@@ -21,7 +21,7 @@ An algorithm is a finite, well-defined sequence of steps for solving a problem. 
 
 ## Ders Kitabı
 
-[📕 Python ile Algoritmalar: Tasarım, Analiz ve Uygulama (PDF, 12 MB)](https://sercankulcu.github.io/courses-pdfs/alg_python/Python-ile-Algoritmalar.pdf)
+[📕 Python ile Algoritmalar: Tasarım, Analiz ve Uygulama (PDF, 10 MB)](https://sercankulcu.github.io/courses-pdfs/alg_python/Python-ile-Algoritmalar.pdf)
 
 ---
 
@@ -150,7 +150,7 @@ Tasarım paradigmaları (böl ve fethet, açgözlü algoritmalar, dinamik progra
 
 ## Textbook
 
-[📕 Algorithms with Python: Design, Analysis and Practice — the course book (PDF, 12 MB)](https://sercankulcu.github.io/courses-pdfs/alg_python/Algorithms-with-Python.pdf)
+[📕 Algorithms with Python: Design, Analysis and Practice — the course book (PDF, 10 MB)](https://sercankulcu.github.io/courses-pdfs/alg_python/Algorithms-with-Python.pdf)
 
 ---
 

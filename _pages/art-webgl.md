@@ -16,7 +16,7 @@ Within each group they run through one day, from sunrise into the small hours.
 
 <nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#water">On and under water</a> · <a href="#indoors">Indoors</a> · <a href="#space">Space</a></nav>
 
-<h2 class="collection-year" id="outside">Outside <span class="collection-year__count">17</span></h2>
+<h2 class="collection-year" id="outside">Outside <span class="collection-year__count">19</span></h2>
 
 <div class="art-grid">
 
@@ -80,6 +80,12 @@ Within each group they run through one day, from sunrise into the small hours.
     <span class="art-meta">A village threshing floor in July: an old tractor drives the machine through one long belt that slips and slaps, sheaves ride up into the hopper, chaff flies onto a growing heap, dust hangs in the sun, and sparrows scatter from the grain and come back · three.js · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/webgl/kite-festival/">
+    <img src="/images/art/webgl/kite-festival.webp" alt="A large red and yellow hexagonal paper kite with a white star and a long tail over a sandy beach, with many smaller kites and the people holding them, rendered in 3D" loading="lazy" width="960" height="540">
+    <span class="art-title">Kite Festival</span>
+    <span class="art-meta">Hexagonal paper kites over a wide beach in a steady wind: fringes and long tails rippling, cloud shadows crossing the sand, one kite caught just above the ground, one that breaks its string and is lost at sea, and a spare sent up in its place · three.js · 48 s loop</span>
+  </a>
+
   <a class="art-card" href="/art/webgl/village-fountain/">
     <img src="/images/art/webgl/village-fountain.webp" alt="A stone village fountain with a red and cream pointed arch, water running from two brass spouts into a long mossy trough and spilling into a gutter, a dry-stone wall behind, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Village Fountain</span>
@@ -96,6 +102,12 @@ Within each group they run through one day, from sunrise into the small hours.
     <img src="/images/art/webgl/thunder-over-the-wheat.webp" alt="Ripe wheat with an old wooden cart and a lone tree in the last golden sun, under a towering storm cloud with a piece of rainbow on the horizon, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Thunder over the Wheat</span>
     <span class="art-meta">Wind runs through a ripe wheat field in the last sun, while lightning flares inside a towering storm cloud and strikes the horizon beyond the rain · three.js · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/webgl/fireflies/">
+    <img src="/images/art/webgl/fireflies.webp" alt="A moonlit hazel orchard above the sea with hundreds of fireflies, a lit wooden store-house on posts and hazel leaves close by, rendered in 3D" loading="lazy" width="960" height="540">
+    <span class="art-title">Fireflies in the Hazel Orchard</span>
+    <span class="art-meta">A June night in a hazel orchard above the Black Sea: hundreds of fireflies that start out of step and end up flashing as one, lighting leaves, ferns and grass, one of them on a leaf close by, a hedgehog on the path, an owl and a store-house on posts · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/aurora-over-the-ice/">
@@ -124,7 +136,7 @@ Within each group they run through one day, from sunrise into the small hours.
 
 </div>
 
-<h2 class="collection-year" id="water">On and under water <span class="collection-year__count">8</span></h2>
+<h2 class="collection-year" id="water">On and under water <span class="collection-year__count">9</span></h2>
 
 <div class="art-grid">
 
@@ -144,6 +156,12 @@ Within each group they run through one day, from sunrise into the small hours.
     <img src="/images/art/webgl/jellyfish.webp" alt="Clear moon jellyfish drifting in green-blue water with sunbeams falling from above, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">Jellyfish</span>
     <span class="art-meta">A bloom of moon jellyfish pulsing in the Black Sea: a shoal of small fish parts round them, a large one passes close to the lens, and sparks of living light glow when a cloud covers the sun · three.js · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/webgl/hourglass/">
+    <img src="/images/art/webgl/hourglass.webp" alt="A sandglass in a turned wooden frame on a ship's deck, its sand half run, with a log reel on the rail and the sea behind, rendered in 3D" loading="lazy" width="960" height="540">
+    <span class="art-title">Hourglass</span>
+    <span class="art-meta">A ship's 28-second sandglass on the quarterdeck: a thin stream of sand, a cone that slips in small slides, a log line running off its reel until the last grain falls, two bells, and the glass turned over for the next run · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/paper-boat/">
@@ -178,7 +196,7 @@ Within each group they run through one day, from sunrise into the small hours.
 
 </div>
 
-<h2 class="collection-year" id="indoors">Indoors <span class="collection-year__count">8</span></h2>
+<h2 class="collection-year" id="indoors">Indoors <span class="collection-year__count">9</span></h2>
 
 <div class="art-grid">
 
@@ -198,6 +216,12 @@ Within each group they run through one day, from sunrise into the small hours.
     <img src="/images/art/webgl/at-the-forge.webp" alt="A dark stone smithy with a glowing coal hearth under an iron hood, a tilt hammer raised beside an anvil and daylight slanting from a high window, rendered in 3D" loading="lazy" width="960" height="540">
     <span class="art-title">At the Forge</span>
     <span class="art-meta">A blacksmith's workshop with nobody in it, late in the afternoon: coals pulsing with the bellows, a steel bar heating from dark red to yellow, swinging on a crane to the anvil, fifteen blows of the tilt hammer with sparks that bounce on the floor, and a cloud of quenching steam rising into the beam from a high window · three.js · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/webgl/glassblower/">
+    <img src="/images/art/webgl/glassblower.webp" alt="An orange bubble of hot glass on a blowpipe being pinched with iron jacks beside a glowing furnace mouth, with coloured bottles on a window shelf, rendered in 3D" loading="lazy" width="960" height="540">
+    <span class="art-title">The Glassblower</span>
+    <span class="art-meta">A glass workshop on a December evening: a glowing gather turned on the pipe, shaped in a wet wooden block under steam, blown, swung, reheated and pinched with jacks, its colour falling from yellow to orange to clear, until the finished carafe is knocked off and set to cool · three.js · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/webgl/mosaic-lamps/">

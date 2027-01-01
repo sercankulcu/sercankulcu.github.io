@@ -25,7 +25,7 @@ Microprocessors execute instructions, process data, and coordinate the operation
 
 ## Ders Kitabı
 
-[📕 Mikroişlemciler: İşlemcinin İçinden (PDF, 18 MB)](https://sercankulcu.github.io/courses-pdfs/microprocessors/Mikroislemciler.pdf)
+[📕 Mikroişlemciler: İşlemcinin İçinden (PDF, 16 MB)](https://sercankulcu.github.io/courses-pdfs/microprocessors/Mikroislemciler.pdf)
 
 ---
 
@@ -166,7 +166,7 @@ Makrolar, tekrar eden bir kod parçasına ad verir; prosedürlerden farklı olar
 
 ## Textbook
 
-[📕 Microprocessors: Inside the Processor — the course book (PDF, 18 MB)](https://sercankulcu.github.io/courses-pdfs/microprocessors/Microprocessors.pdf)
+[📕 Microprocessors: Inside the Processor — the course book (PDF, 14 MB)](https://sercankulcu.github.io/courses-pdfs/microprocessors/Microprocessors.pdf)
 
 ---
 

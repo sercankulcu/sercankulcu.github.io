@@ -25,7 +25,7 @@ Operating systems are a fundamental part of modern computing. Operating systems 
 
 ## Ders Kitabı
 
-[📕 İşletim Sistemleri: Kavramlar ve C ile Uygulama (PDF, 19 MB)](https://sercankulcu.github.io/courses-pdfs/os/Isletim-Sistemleri.pdf)
+[📕 İşletim Sistemleri: Kavramlar ve C ile Uygulama (PDF, 16 MB)](https://sercankulcu.github.io/courses-pdfs/os/Isletim-Sistemleri.pdf)
 
 ---
 
@@ -184,7 +184,7 @@ Linux, dersin kavramlarını gerçek bir sistemde bir arada gösterir. Bu bölü
 
 ## Textbook
 
-[📕 Operating Systems: Concepts and Practice in C — the course book (PDF, 19 MB)](https://sercankulcu.github.io/courses-pdfs/os/Operating-Systems.pdf)
+[📕 Operating Systems: Concepts and Practice in C — the course book (PDF, 15 MB)](https://sercankulcu.github.io/courses-pdfs/os/Operating-Systems.pdf)
 
 ---
 

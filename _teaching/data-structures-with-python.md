@@ -21,7 +21,7 @@ A data structure is a way of arranging data so that a program can find, add and 
 
 ## Ders Kitabı
 
-[📕 Python ile Veri Yapıları: Tasarım, Çözümleme ve Uygulama (PDF, 19 MB)](https://sercankulcu.github.io/courses-pdfs/ds_python/Python-ile-Veri-Yapilari.pdf)
+[📕 Python ile Veri Yapıları: Tasarım, Çözümleme ve Uygulama (PDF, 17 MB)](https://sercankulcu.github.io/courses-pdfs/ds_python/Python-ile-Veri-Yapilari.pdf)
 
 ---
 
@@ -171,7 +171,7 @@ Küme, birbirinden farklı öğelerin sırasız topluluğudur; tekrar eden öğe
 
 ## Textbook
 
-[📕 Data Structures with Python: Design, Analysis and Practice — the course book (PDF, 18 MB)](https://sercankulcu.github.io/courses-pdfs/ds_python/Data-Structures-with-Python.pdf)
+[📕 Data Structures with Python: Design, Analysis and Practice — the course book (PDF, 15 MB)](https://sercankulcu.github.io/courses-pdfs/ds_python/Data-Structures-with-Python.pdf)
 
 ---
 

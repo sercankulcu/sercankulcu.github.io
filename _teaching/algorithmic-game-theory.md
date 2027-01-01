@@ -25,7 +25,7 @@ Algorithmic game theory studies strategic interaction through the lens of comput
 
 ## Ders Kitabı
 
-[📕 Algoritmik Oyun Kuramı: Strateji, Denge ve Hesaplama (PDF, 16 MB)](https://sercankulcu.github.io/courses-pdfs/agt/Algoritmik-Oyun-Kurami.pdf)
+[📕 Algoritmik Oyun Kuramı: Strateji, Denge ve Hesaplama (PDF, 14 MB)](https://sercankulcu.github.io/courses-pdfs/agt/Algoritmik-Oyun-Kurami.pdf)
 
 ---
 
@@ -192,7 +192,7 @@ Alanın sınırındaki açık problemler: yapay zekâ ajanları ve algoritmik da
 
 ## Textbook
 
-[📕 Algorithmic Game Theory: Strategy, Equilibrium and Computation — the course book (PDF, 16 MB)](https://sercankulcu.github.io/courses-pdfs/agt/Algorithmic-Game-Theory.pdf)
+[📕 Algorithmic Game Theory: Strategy, Equilibrium and Computation — the course book (PDF, 13 MB)](https://sercankulcu.github.io/courses-pdfs/agt/Algorithmic-Game-Theory.pdf)
 
 ---
 

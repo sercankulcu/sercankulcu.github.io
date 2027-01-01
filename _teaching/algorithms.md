@@ -25,7 +25,7 @@ An algorithm is a finite and well-defined sequence of steps for solving a proble
 
 ## Ders Kitabı
 
-[📕 Algoritmalar: Tasarım, Analiz ve Java ile Uygulama (PDF, 12 MB)](https://sercankulcu.github.io/courses-pdfs/algorithms/Algoritmalar.pdf)
+[📕 Algoritmalar: Tasarım, Analiz ve Java ile Uygulama (PDF, 11 MB)](https://sercankulcu.github.io/courses-pdfs/algorithms/Algoritmalar.pdf)
 
 ---
 
@@ -157,7 +157,7 @@ Tasarım paradigmaları (böl ve fethet, açgözlü algoritmalar, dinamik progra
 
 ## Textbook
 
-[📕 Algorithms: Design, Analysis and Implementation in Java — the course book (PDF, 12 MB)](https://sercankulcu.github.io/courses-pdfs/algorithms/Algorithms.pdf)
+[📕 Algorithms: Design, Analysis and Implementation in Java — the course book (PDF, 10 MB)](https://sercankulcu.github.io/courses-pdfs/algorithms/Algorithms.pdf)
 
 ---
 

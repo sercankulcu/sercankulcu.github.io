@@ -25,7 +25,7 @@ This course is the continuation of [Algorithms](/teaching/algorithms/). It studi
 
 ## Ders Kitabı
 
-[📕 İleri Algoritmalar: Zor Problemler İçin Teknikler (PDF, 9 MB)](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/Ileri-Algoritmalar.pdf)
+[📕 İleri Algoritmalar: Zor Problemler İçin Teknikler (PDF, 8 MB)](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/Ileri-Algoritmalar.pdf)
 
 ---
 
@@ -132,7 +132,7 @@ Paralel algoritmalar, hesaplamayı birden çok işlem birimine bölerek çalış
 
 ## Textbook
 
-[📕 Advanced Algorithms: Techniques for Hard Problems — the course book (PDF, 9 MB)](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/Advanced-Algorithms.pdf)
+[📕 Advanced Algorithms: Techniques for Hard Problems — the course book (PDF, 7 MB)](https://sercankulcu.github.io/courses-pdfs/advanced_algorithms/Advanced-Algorithms.pdf)
 
 ---
 

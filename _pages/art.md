@@ -18,7 +18,7 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
 
 <nav class="collection-years" aria-label="Groups"><a href="#outside">Outside</a> · <a href="#underwater">Underwater</a> · <a href="#rooms">Rooms</a> · <a href="#still-lifes">Still lifes</a> · <a href="#portraits">Portraits</a> · <a href="#butcher">At the butcher's</a> · <a href="#computers">Computers</a> · <a href="#cars">Cars</a> · <a href="#aircraft">Aircraft</a> · <a href="#radar">Radar</a> · <a href="#air-defence">Air defence</a> · <a href="#tanks">Tanks</a> · <a href="#helicopters">Helicopters</a></nav>
 
-<h2 class="collection-year" id="outside">Outside <span class="collection-year__count">12</span></h2>
+<h2 class="collection-year" id="outside">Outside <span class="collection-year__count">13</span></h2>
 
 <div class="art-grid">
 
@@ -32,6 +32,12 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
     <img src="/images/art/silent-pier.webp" alt="A wooden pier running out into a hazy morning sea, fishing boats and crates beside it and a small red and white light at its end, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Silent Pier</span>
     <span class="art-meta">A Black Sea pier in the morning haze, walked end to end past a fishing boat and a gull at the fish crates to the harbour light, with dolphins rolling beyond it · 50 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/the-black-train/">
+    <img src="/images/art/the-black-train.webp" alt="A black steam locomotive with red wheels and tall smoke deflectors pulls its tender and green carriages with lit windows over a stone viaduct, snowy mountains pink in the first sun, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">The Black Train</span>
+    <span class="art-meta">A black 2-10-0 steam locomotive, the kara tren, on a stone viaduct in a snowy Anatolian valley at first light. The rods turn with the wheels, a child waves from a misted window, the whistle echoes before the tunnel and a fox hears the train pass under the snow · 58 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/tea-garden/">
@@ -138,9 +144,15 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
 
 </div>
 
-<h2 class="collection-year" id="rooms">Rooms <span class="collection-year__count">6</span></h2>
+<h2 class="collection-year" id="rooms">Rooms <span class="collection-year__count">10</span></h2>
 
 <div class="art-grid">
+
+  <a class="art-card" href="/art/bakery/">
+    <img src="/images/art/bakery.webp" alt="A dark street before dawn with one lit shop under the sign EKMEK FIRINI, a baker in white with a long peel at a glowing brick oven, a man in a blue coat waiting by the door and a ginger cat on a wooden crate, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Bakery, 5 AM</span>
+    <span class="art-meta">The only lit window in the street at five in the morning: loaves out on a long peel, a misted window wiped with a hand, the first loaf of the day wrapped in paper, and a cat who waits for the crumbs · 64 colours · 48 s loop</span>
+  </a>
 
   <a class="art-card" href="/art/exam-hall/">
     <img src="/images/art/exam-hall.webp" alt="An empty lecture hall with low sun through tall windows, a clock at nine and an exam announced on the blackboard, drawn in pixels" loading="lazy" width="960" height="540">
@@ -148,10 +160,28 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
     <span class="art-meta">An empty lecture hall a minute before the exam: low sun through tall windows, a shadow that stops outside the open door and walks on, and a clock that never reaches nine · 46 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/tailors-shop/">
+    <img src="/images/art/tailors-shop.webp" alt="An old tailor with white hair, glasses and a yellow tape measure at a black sewing machine with gold lines, a checked cloth under the needle, a heavy iron on the table and a half-finished jacket on a dummy behind him, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Tailor's Shop</span>
+    <span class="art-meta">A tailor's shop in the last sun of the afternoon: a needle that runs in short and long bursts, a chalk line, a hot iron breathing steam and half a jacket in white basting stitches · 60 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/dolmus-in-the-rain/">
+    <img src="/images/art/dolmus-in-the-rain.webp" alt="The second row of a minibus on a rainy evening, a woman in a mustard coat reaching back to take a green banknote from your hand, a balding driver beside a tray of coins, a blue bead under the mirror and blurred street lights on the windscreen, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Dolmuş in the Rain</span>
+    <span class="art-meta">A shared minibus in the evening rain, seen from the second row: the fare goes forward by hand and the change comes back, somebody gets off with a red umbrella, and a passing car finds a puddle · 64 colours · 48 s loop</span>
+  </a>
+
   <a class="art-card" href="/art/barber-shop/">
     <img src="/images/art/barber-shop.webp" alt="An old barber shop at closing time with two red leather and chrome chairs, a canary in a cage and a long mirror that shows the blue evening street behind the viewer, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Barber Shop, 9 PM</span>
     <span class="art-meta">An old barber shop at closing time: a chair still turning after the last customer, a tram whose light crosses the mirror, and a man who reads the sign on the door and walks on · 58 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/coffeehouse/">
+    <img src="/images/art/coffeehouse.webp" alt="Three men at an okey table with a blue cloth and a rack of numbered tiles in front, a stove with a steaming double teapot, a clock at ten and a football match on a television high on the wall, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Coffeehouse, 10 PM</span>
+    <span class="art-meta">A neighbourhood coffeehouse at ten in the evening: tiles going round the okey table, a man with a hanging tray of tea, a shot against the post on a silent television, and three players who look up when it is your turn · 65 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/last-screening/">
@@ -258,7 +288,7 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
 
 </div>
 
-<h2 class="collection-year" id="computers">Computers <span class="collection-year__count">11</span></h2>
+<h2 class="collection-year" id="computers">Computers <span class="collection-year__count">14</span></h2>
 
 <div class="art-grid">
 
@@ -286,6 +316,18 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
     <span class="art-meta">A sitting room on a Sunday afternoon: low sun climbing the wallpaper, a cat's tail beside the screen, an install asking for disk 3 of 7, and only disks 1 and 2 on the desk · 58 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/arcade-1991/">
+    <img src="/images/art/arcade-1991.webp" alt="A dark arcade with a row of four lit cabinets, a boy in a red T-shirt playing the first while his small brother watches, and a man selling jetons at a lit window, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Arcade, 1991</span>
+    <span class="art-meta">A Turkish arcade after school: four cabinets playing games of their own, a continue countdown from nine to nought, a boy who runs to the counter for one more jeton and comes back a tenth of a second late, and a record on the last machine · 54 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/loading-from-tape/">
+    <img src="/images/art/loading-from-tape.webp" alt="A small red television with a half-coloured octopus on its screen, a beige home computer and a cassette recorder with turning reels on a wooden desk, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Loading from Tape</span>
+    <span class="art-meta">A home computer of the early eighties loading a game from a cassette: stripes in the border, two reels at different speeds, a picture that arrives line by line in a strange order, fingers drumming on the desk, and a loading error · 48 colours · 48 s loop</span>
+  </a>
+
   <a class="art-card" href="/art/printing/">
     <img src="/images/art/printing.webp" alt="A teachers' room at dusk with a CRT showing a print queue, an inkjet printer with an empty tray, a noticeboard and bare trees outside a purple window, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Printing, 6 PM</span>
@@ -310,6 +352,12 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
     <span class="art-meta">An empty office at night: files going to a floppy, five seconds left that never pass, a snowplough in the street and a cleaner behind the frosted door · 62 colours · 48 s loop</span>
   </a>
 
+  <a class="art-card" href="/art/teletext/">
+    <img src="/images/art/teletext.webp" alt="A television in a dark living room showing a teletext weather map of Turkey in green blocks on a blue sea, with a remote control and a glass of tea in front of it, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Teletext, 11:45 PM</span>
+    <span class="art-meta">Teletext late at night: a weather map of Turkey in coloured blocks, results from a league that does not exist, a ferry cancelled by fog, a page counter running to the number somebody typed, and a glass of tea · 47 colours · 48 s loop</span>
+  </a>
+
   <a class="art-card" href="/art/dialling/">
     <img src="/images/art/dialling.webp" alt="An attic room on a summer night with an open window, a crescent moon, a telephone standing on a modem and a CRT showing a dial-up connection, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Dialling, 1 AM</span>
@@ -330,7 +378,7 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
 
 </div>
 
-<h2 class="collection-year" id="cars">Cars <span class="collection-year__count">7</span></h2>
+<h2 class="collection-year" id="cars">Cars <span class="collection-year__count">8</span></h2>
 
 <div class="art-grid">
 
@@ -350,6 +398,12 @@ A separate set of [WebGL studies](/art/webgl/) is made with three.js, in full re
     <img src="/images/art/dacia-sandero.webp" alt="A grey Dacia Sandero Stepway parked on gravel under a walnut tree in front of an old wooden village house on a foggy autumn morning, drawn in pixels" loading="lazy" width="960" height="540">
     <span class="art-title">Dacia Sandero</span>
     <span class="art-meta">A grey Sandero Stepway waits under a walnut tree at a village house above Giresun: fog drifting through the hazel orchards, leaves settling on the bonnet, stove smoke and one lit kitchen window. Fog lamps glow in the mist, the door opens and the wheels turn on the gravel · 51 colours · 48 s loop</span>
+  </a>
+
+  <a class="art-card" href="/art/anadol-a1/">
+    <img src="/images/art/anadol-a1.webp" alt="A mustard yellow two-door Anadol A1 with round headlamps on a stone quay in hard summer light, a donkey with a basket of melons by its bumper, a small boat and a white village on a hill behind, drawn in pixels" loading="lazy" width="960" height="540">
+    <span class="art-title">Anadol A1</span>
+    <span class="art-meta">A mustard yellow Anadol A1, Turkey's first mass-produced car, on the quay of a small harbour in the early seventies. The radio plays through the open door, a donkey tries the headlamp, the engine starts and the two of them have a short argument · 59 colours · 48 s loop</span>
   </a>
 
   <a class="art-card" href="/art/opel-astra/">

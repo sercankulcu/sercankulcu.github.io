@@ -30,6 +30,10 @@ for p in d:
             d.update_stream(x, s)
             n += k
 d.save(DST, garbage=3, deflate=True, use_objstms=1)
+d.close()
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import pdf_shrink
+print('kucultme: ' + pdf_shrink.shrink(DST))     # denetimden gecmezse DST oldugu gibi kalir
 print('gorunmez heceleme isareti: %d silindi' % n)
 print('once  : %.1f MB' % (os.path.getsize(SRC) / 1048576))
 print('sonra : %.1f MB  (%.0f sn)' % (os.path.getsize(DST) / 1048576, time.time() - t0))
