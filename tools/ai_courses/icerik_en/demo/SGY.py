@@ -72,7 +72,7 @@ DEMO = {
     var xl = mk("text", { x: (X0 + X1) / 2, y: 278, "text-anchor": "middle", "class": "lbl" }, "Anomaly score →"); xl.style.fontSize = "11px"; svg.appendChild(xl);
     var yak = at.filter(function (v) { return v >= e; }).length, ya = normal.filter(function (v) { return v >= e; }).length;
     out.innerHTML = "Attacks caught: <b>" + yak + " / 30</b> (" + Math.round(100 * yak / 30) + "%)<br>False alarms: <b>" + ya +
-      "</b> normal logins (" + f(100 * ya / 300, 1) + "%)<br>" + (ya > 20 ? "The security team cannot review this many alarms." : (yak < 24 ? "Some attacks slip through." : "The threshold is well balanced."));
+      "</b> normal login" + (ya === 1 ? "" : "s") + " (" + f(100 * ya / 300, 1) + "%)<br>" + (ya > 20 ? "The security team cannot review this many alarms." : (yak < 24 ? "Some attacks slip through." : "The threshold is well balanced."));
   }
   range.addEventListener("input", ciz);
   svg.addEventListener("click", function (ev) {
@@ -83,6 +83,6 @@ DEMO = {
   uBtn.addEventListener("click", function () { uyum = !uyum; uBtn.classList.toggle("is-on", uyum); ciz(); });
   ciz();
 ''',
-    'not': ('AI in cybersecurity <b>learns what is normal and catches deviations</b>, so it also sees attacks with no known signature. But '
-            'the opponent learns too: the model and its features must be updated continuously.'),
+    'not': ('AI in cybersecurity <b>learns what is normal and catches deviations</b>, so it can also see attacks with no known signature. But '
+            'the opponent learns too: the model and its features must be updated continuously. Real attacks are far rarer than the ones here.'),
 }

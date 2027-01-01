@@ -20,8 +20,8 @@ ICERIK = dict(
         ('Crossover', 'Combining parts of two parents into a new solution.'),
         ('Mutation', 'Changing a solution by small random steps to add diversity.'),
         ('Exploration vs. exploitation', 'Balance between searching new regions and refining a good one.'),
-        ('Local search', 'Hill climbing, simulated annealing, tabu search.'),
-        ('Pareto front', 'Solutions in a multi-objective problem that do not dominate each other.'),
+        ('Local search', 'Improving one solution by moving to its neighbors: hill climbing, annealing.'),
+        ('Pareto front', 'Solutions in a multi-objective problem that no other solution dominates.'),
     ],
     akis=[('Initialize', 'random\npopulation'), ('Evaluate', 'compute\nfitness'), ('Select', 'good parents'),
           ('Crossover,\nmutate', 'new solutions'), ('Stop?', 'generation cap,\nconvergence')],
@@ -35,7 +35,7 @@ ICERIK = dict(
     ayrisma=[
         ('OPT', 'Optimization reaches a provable optimum using derivatives and convexity; this course teaches derivative-free search with no guarantee but wide applicability.'),
         ('YZ', 'Searches such as A* in AI find a path to a goal in a state space; this course searches directly for a good complete solution.'),
-        ('PO', 'RL learns a policy from states to actions by interacting with an environment; this course seeks a good solution for a single objective function.'),
+        ('PO', 'RL learns a policy from states to actions by interacting with an environment; this course seeks a good solution under a given objective function.'),
         ('YSA', 'Neural networks train weights with gradients; this course searches without gradients, for example evolving network structure or hyperparameters.'),
     ],
     uygulamalar=[
@@ -57,7 +57,7 @@ ICERIK = dict(
         ('Use evolutionary methods even when derivatives exist.', 'When derivatives are available, gradient methods usually reach the result with far fewer evaluations.'),
     ],
     meslekler=['Operations researcher', 'Logistics and planning engineer', 'Design optimization engineer', 'Machine learning engineer'],
-    sonra=('This course goes beyond where classical optimization reaches. Next you can take Optimization for provable '
+    sonra=('This course deals with problems that do not meet the conditions of classical optimization. Next you can take Optimization for provable '
            'methods, Artificial Neural Networks to evolve network structures, or Multi-Agent Systems for an agent view '
            'of swarm behavior.'),
     kaynaklar=[
@@ -71,7 +71,7 @@ ICERIK = dict(
         'Local search: hill climbing, tabu search',
         'Simulated annealing and cooling schedules',
         'Genetic algorithms: selection, crossover, mutation',
-        'Evolution strategies and CMA-ES',
+        'Evolution strategies such as CMA-ES',
         'Differential evolution',
         'Genetic programming',
         'Ant colony optimization',

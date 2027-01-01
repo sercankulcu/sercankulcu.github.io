@@ -85,7 +85,7 @@ DEMO = {
     } else if (sec) {
       aciklama = "First row and column: only gaps are placed before the sequence, each gap " + isa(G) + ".";
     }
-    var ozet = "Score <b>" + say(T[m][n]) + "</b>: " + es + " matches, " + uy + " mismatches, " + bo + " gaps (orange path).";
+    var ozet = "Score <b>" + say(T[m][n]) + "</b>: " + es + (es === 1 ? " match, " : " matches, ") + uy + (uy === 1 ? " mismatch, " : " mismatches, ") + bo + (bo === 1 ? " gap (" : " gaps (") + "orange path).";
     hc.innerHTML = ozet + (aciklama ? "<br>" + aciklama : "");
   }
   [ia, ib].forEach(function (x) { x.addEventListener("input", function () { sec = null; ciz(); }); });
@@ -94,5 +94,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('Bioinformatics turns evolution into a <b>scoring model</b>: filling the table takes m×n steps, while trying every alignment '
-            'is exponential. The same idea underlies tools such as BLAST.'),
+            'is exponential. Several alignments may share the best score; one is shown here. Tools such as BLAST speed up this kind of scoring.'),
 }

@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 38</div>
   <h1>Tür Niteleyicileri, Satır İçi Fonksiyonlar ve Modern C</h1>
-  <p class="c-wk-lead">Bu hafta dilin geri kalan özelliklerini ele alıyoruz. Her biri küçüktür, ama zaman zaman gerekir. İkisi, eniyileyicinin doğrulayamadığı güvencelerdir. Biri donanım programlamaya geçişi hazırlar. Sonuncusu ise çoğu C programcısının hiç kullanmadığı, ama karşılaştığında tanıması gereken bir akış denetimi yapısıdır.</p>
+  <p class="c-wk-lead">Bu hafta dilin geri kalan özellikleri ele alınıyor. <code>volatile</code> ve <code>restrict</code>, programcının derleyiciye verdiği bilgilerdir; <code>volatile</code> donanım programlamada da gerekir. Ardından satır içi fonksiyonlar, bileşik sabit değerler, anonim üyeler ve değişken uzunluklu diziler geliyor. Son konu <code>setjmp</code> ile <code>longjmp</code>; seyrek kullanılırlar, ama var olan kodda karşınıza çıkabilirler.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
@@ -63,7 +63,9 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span><code>volatile</code></h2>
 
-  <p><code>volatile</code>, derleyiciye bir nesnenin onun göremediği yollarla değişebileceğini bildirir; bu yüzden <strong>her okuma gerçekten okumalı, her yazma gerçekten yazmalıdır</strong>. Erişimler programdaki sırayla yapılır, değerler yazmaçlarda önbelleğe alınmaz ve gereksiz görünen erişimler atılmaz.</p>
+  <p><code>volatile</code>, derleyiciye bir nesnenin, derleyicinin göremediği yollarla değişebileceğini bildirir; bu yüzden <strong>her okuma gerçekten okumalı, her yazma gerçekten yazmalıdır</strong>. <code>volatile</code> nesnelere yapılan erişimler kendi aralarında programdaki sırayla gerçekleşir, değer bir yazmaçta tutulup yeniden kullanılmaz ve gereksiz görünen erişimler atılmaz.</p>
+
+  <p>Aşağıdaki ilk döngüde <code>flag</code> değişkenini döngünün içinde değiştiren bir şey yoktur. Derleyici bu yüzden değeri bir kez okuyup hep onu sınayabilir; bazı derleyiciler döngüyü tümüyle de kaldırır:</p>
 
 <pre><code>/* without volatile, the compiler may hoist the load out of the loop */
 while (flag == 0) { }              /* becomes an infinite loop at -O2 */
@@ -76,14 +78,14 @@ while (flag == 0) { }              /* re-reads memory every iteration */</code><
   <table>
     <thead><tr><th>Kullanım</th><th>Neden</th></tr></thead>
     <tbody>
-      <tr><td>Bellek eşlemeli donanım yazmaçları</td><td>Değeri aygıt değiştirir; okumanın kendisi de bir etki yaratabilir. Bu konu 50. haftada ele alınacak.</td></tr>
+      <tr><td>Bellek eşlemeli donanım yazmaçları</td><td>Aygıtın yazmaçları bir bellek adresinden okunup yazılır. Değeri aygıt değiştirir; okumanın kendisi de bir etki yaratabilir. Bu konu 50. haftada ele alınacak.</td></tr>
       <tr><td>Bir sinyal işleyicisiyle paylaşılan değişken</td><td><code>volatile sig_atomic_t</code> olmalıdır. Bu konu 39. haftada ele alınacak.</td></tr>
       <tr><td><code>setjmp</code>/<code>longjmp</code> boyunca değiştirilen bir değişken</td><td>Aksi hâlde sıçramadan sonraki değeri belirsizdir.</td></tr>
     </tbody>
   </table>
 
   <div class="c-wk-trap">
-    <p><strong><code>volatile</code> iş parçacıkları arasında eşzamanlama için kullanılmaz.</strong> Erişimin yapılacağını garanti eder, ama atomiklik ya da öteki değişkenlere göre sıralama konusunda hiçbir garanti vermez. <code>volatile int counter; counter++;</code> hâlâ bir veri yarışıdır, çünkü artırma bir yükleme, bir toplama ve bir saklamadan oluşur. Bunun yerine 41. haftada ele alınan <code>&lt;stdatomic.h&gt;</code> başlığı kullanılmalıdır. Bu yanlış anlama yaygındır ve yalnızca yük altında ortaya çıkan hatalara yol açar.</p>
+    <p><strong><code>volatile</code> iş parçacıkları arasında senkronizasyon için kullanılmaz.</strong> İş parçacıkları (thread, 41. hafta), aynı programın eş zamanlı yürüyen ve belleği paylaşan akışlarıdır. <code>volatile</code> erişimin yapılacağını garanti eder, ama atomiklik (işlemin araya girilmeden bütün olarak yapılması) ya da öteki değişkenlere göre sıralama konusunda hiçbir garanti vermez. <code>volatile int counter; counter++;</code> hâlâ bir veri yarışıdır, çünkü artırma bir yükleme, bir toplama ve bir saklamadan oluşur. Bunun yerine 41. haftada ele alınan <code>&lt;stdatomic.h&gt;</code> başlığı kullanılmalıdır. Bu yanlış anlama yaygındır; yol açtığı hatalar çoğunlukla yalnızca program yoğun çalışırken ortaya çıkar.</p>
   </div>
 </section>
 
@@ -109,7 +111,7 @@ void add_restrict(int *restrict dst, const int *restrict a,
 
   <h3><code>register</code></h3>
 
-  <p>Eniyileme aracı olarak artık eskimiştir; derleyiciler 1980'lerden beri yazmaçları programcılardan daha iyi dağıtır. Geriye tek bir etkisi kalmıştır: bir <code>register</code> nesnesinin adresi alınamaz. Bu bazen programcının niyetini belgelemeye yarar. C23 bu sözcüğe yeni bir anlam vermez. Genellikle yalnızca eski kodda görülür.</p>
+  <p><code>register</code>, bir değişkenin yazmaçta tutulmasını isteyen eski bir ipucudur. Optimizasyon için artık gerekmez; hangi değerin yazmaçta duracağına derleyiciler kendileri karar verir. Geriye tek bir etkisi kalmıştır: bir <code>register</code> nesnesinin adresi alınamaz. Bu bazen programcının niyetini belgelemeye yarar. C23 bu sözcüğe yeni bir anlam vermez. Genellikle yalnızca eski kodda görülür.</p>
 </section>
 
 <section>
@@ -123,9 +125,9 @@ static inline int max_int(int a, int b)
     return a &gt; b ? a : b;
 }</code></pre>
 
-  <p>Başlık dosyasında işe yarayan çözüm <code>static inline</code> kullanmaktır. Her çeviri birimi iç bağlantılı kendi kopyasını alır. Böylece çoklu tanım sorunu çıkmaz ve derleyici fonksiyonu dilediği gibi satır içine açabilir. Bu yapı, işlev benzeri makronun modern karşılığıdır ve 28. haftadaki iki makro tehlikesini de ortadan kaldırır: argümanlar bir kez değerlendirilir ve sonuç tür denetiminden geçer.</p>
+  <p>Başlık dosyasında işe yarayan çözüm <code>static inline</code> kullanmaktır. Her çeviri birimi iç bağlantılı kendi kopyasını alır. Böylece çoklu tanım sorunu çıkmaz ve derleyici fonksiyonu dilediği gibi satır içine açabilir. Bu yapı, fonksiyon gibi argüman alan makronun (function-like macro) modern karşılığıdır ve 28. haftadaki iki makro tehlikesini de ortadan kaldırır: argümanlar bir kez değerlendirilir ve sonuç tür denetiminden geçer.</p>
 
-  <p><code>static</code> olmadan yalın <code>inline</code>, dış tanım sayılmayan bir <em>satır içi tanım</em> verir. Derleyici bir çağrıyı satır içine açmamaya karar verirse ve çeviri birimlerinden tam olarak biri ayrıca bir dış tanım sağlamıyorsa tanımsız başvuru (undefined reference) hatası alınır. Bu kural sezgiye aykırıdır; çoğu kod tabanı bu yüzden doğrudan <code>static inline</code> yazar.</p>
+  <p><code>static</code> olmadan yalın <code>inline</code>, dış tanım sayılmayan bir <em>satır içi tanım</em> verir. Derleyici bir çağrıyı satır içine açmamaya karar verirse ve çeviri birimlerinden tam olarak biri ayrıca bir dış tanım sağlamıyorsa tanımsız başvuru (undefined reference) hatası alınır. Bu kuralla uğraşmamak için çoğu projede doğrudan <code>static inline</code> yazılır.</p>
 
   <p>Her durumda <code>inline</code> yalnızca bir ipucudur. Derleyici <code>-O2</code>'de küçük fonksiyonları programcı istemese de satır içine açar, büyük fonksiyonları ise ne yazılırsa yazılsın açmaz.</p>
 </section>
@@ -141,7 +143,7 @@ int *table = (int[]){ 1, 1, 2, 3, 5, 8 };       /* an unnamed array */
 
 config = (Config){ 0 };                          /* reset every field */</code></pre>
 
-  <p>Bileşik sabit değer, içinde bulunduğu blok bitene kadar yaşar. Bu yüzden bir fonksiyondan böyle bir nesneye işaretçi döndürmek, 13. haftadaki sarkan işaretçi hatasının başka bir biçimidir.</p>
+  <p>Bir fonksiyonun içindeki bileşik sabit değer, içinde bulunduğu blok bitene kadar yaşar; fonksiyonların dışında yazılmışsa ömrü program boyuncadır. Bu yüzden bir fonksiyondan böyle bir nesneye işaretçi döndürmek, 13. haftadaki sarkan işaretçi hatasının başka bir biçimidir.</p>
 
   <p><em>Anonim yapılar ve birleşimler</em> (C11) sayesinde iç içe bir üyeye doğrudan üyeymiş gibi erişilebilir. Bu, 22. haftadaki etiketli birleşimi (tagged union) çok daha okunur kılar:</p>
 
@@ -165,9 +167,9 @@ v.as_int = 42;                       /* not v.data.as_int */</code></pre>
     …
 }</code></pre>
 
-  <p>Değişken uzunluklu diziler C99'da eklendi, C11'de isteğe bağlı hâle getirildi. Bir gerçekleştirim <code>__STDC_NO_VLA__</code> tanımlayarak onları reddedebilir; MSVC onları hiç desteklememiştir. Taşınabilir kodda kullanılmamaları için bu tek başına yeterli bir nedendir.</p>
+  <p>Değişken uzunluklu diziler C99'da eklendi, C11'de isteğe bağlı hâle getirildi. Bir gerçekleme <code>__STDC_NO_VLA__</code> tanımlayarak onları reddedebilir; MSVC onları hiç desteklememiştir. Taşınabilir kodda bu yüzden kullanılmazlar.</p>
 
-  <p>Daha büyük sorun, VLA'nın yığında durması ve <strong>başarısızlığı algılamanın hiçbir yolunun olmamasıdır</strong>. 17. haftada yığın taşmasının bir dönüş değeriyle değil, ölümcül bir sinyalle bildirildiği gösterilmişti. Boyut girdiden alınırsa bu durum uzaktan tetiklenebilen bir çökmeye dönüşür:</p>
+  <p>Daha büyük sorun, VLA'nın yığında durması ve <strong>başarısızlığı algılamanın hiçbir yolunun olmamasıdır</strong>. 17. haftada yığın taşmasının bir dönüş değeriyle değil, ölümcül bir sinyalle bildirildiği gösterilmişti. Boyut ağdan gelen bir girdiden alınırsa, büyük bir sayı gönderen herkes programı çökertebilir:</p>
 
 <pre><code>void handle(size_t count)      /* count came from the network */
 {
@@ -176,7 +178,7 @@ v.as_int = 42;                       /* not v.data.as_int */</code></pre>
 
   <p>Bunun yerine başarısızlığı denetlenebilen <code>malloc</code> ya da açık bir sınırı olan sabit boyutlu bir tampon kullanılmalıdır. VLA'lar var olan kodda tanınmalı, ama yeni kodda kullanılmamalıdır.</p>
 
-  <p>Değişken olarak değiştirilmiş <em>parametre</em> türleri ise ayrı bir konudur ve hâlâ yararlıdır: 16. haftadaki <code>void f(size_t rows, size_t cols, int m[rows][cols])</code> bildirimi bellek ayırmaz, yalnızca derleyicinin doğru konumları hesaplamasını sağlar.</p>
+  <p>Boyutu başka bir parametreden gelen dizi <em>parametreleri</em> (variably modified type) ise ayrı bir konudur ve yararlıdır: 16. haftadaki <code>void f(size_t rows, size_t cols, int m[rows][cols])</code> bildirimi bellek ayırmaz, yalnızca derleyicinin doğru konumları hesaplamasını sağlar.</p>
 </section>
 
 <section>
@@ -205,15 +207,19 @@ if (setjmp(recovery) == 0) {
 /* somewhere far below */
 longjmp(recovery, 1);               /* unwinds straight back */</code></pre>
 
-  <p>Bu çift, C'de istisna mekanizmasına en çok yaklaşan yapıdır, ama kaba bir araçtır. <code>setjmp</code> makine durumunu kaydeder; <code>longjmp</code> onu geri yükler ve aradaki bütün çerçeveleri <strong>hiçbir temizlik işlemi çalıştırmadan</strong> atar. İkisi arasında açılan her dosya ve ayrılan her blok sızar.</p>
+  <p><code>setjmp</code>, programın o andaki yürütme durumunu (yığın konumu, yazmaçlar) bir <code>jmp_buf</code> değişkenine kaydeder ve 0 döndürür. <code>longjmp</code> bu durumu geri yükler: program, <code>setjmp</code> çağrısından ikinci kez dönüyormuş gibi sürer, ama bu kez dönüş değeri <code>longjmp</code>'a verilen sayıdır. <code>if</code>'in iki dalı bu iki dönüşü ayırır.</p>
 
-  <p>Öteki kurallar şunlardır: <code>setjmp</code> çağıran fonksiyon döndüğünde <code>jmp_buf</code> geçersiz olur ve <code>setjmp</code> ile <code>longjmp</code> arasında değiştirilen her yerel değişken <code>volatile</code> olmalıdır; yoksa sonrasında değeri belirsizdir.</p>
+  <p>Bu çift, başka dillerdeki istisna (exception) mekanizmasına en yakın C yapısıdır, ama ondan çok daha basittir: <code>longjmp</code> aradaki bütün çerçeveleri <strong>hiçbir temizlik işlemi çalıştırmadan</strong> atar. İkisi arasında açılan her dosya ve ayrılan her blok sızar.</p>
+
+  <p>Öteki kurallar şunlardır: <code>setjmp</code> çağıran fonksiyon döndüğünde <code>jmp_buf</code> geçersiz olur ve <code>setjmp</code>'i çağıran fonksiyonun, <code>setjmp</code> ile <code>longjmp</code> arasında değiştirilen yerel değişkenleri <code>volatile</code> olmalıdır; yoksa sonrasında değerleri belirsizdir. Ayrıca standart, <code>setjmp</code>'in dönüş değerinin bir değişkene atanmasına izin vermez; çağrı <code>if</code>, <code>switch</code> ya da döngü koşulunda kullanılır. Aşağıdaki program, taşınacak değeri bu yüzden <code>landed</code> adlı genel bir değişkende tutar.</p>
 
   <p>Yerinde kullanıldığı durumlar azdır. Çok katmanlı, iç içe bir özyinelemeli çözümlemeyi yarıda bırakan bir ayrıştırıcı ya da başarısız bir sınamadan (assertion) sonra çalışmayı sürdüren bir test düzeneği buna örnektir. Öteki bütün durumlarda doğru araç 27. haftadaki hata sözleşmesidir.</p>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">7</span>Çalışılmış örnek: niteleyicilerin iş başında görülmesi</h2>
+  <h2><span class="c-wk-num">7</span>Çözümlü örnek: niteleyicilerin iş başında görülmesi</h2>
+
+  <p>Program haftanın özelliklerini sırayla dener: <code>restrict</code> olan ve olmayan döngünün süresi, makro ile <code>static inline</code> farkı, bileşik sabit değerler, anonim birleşim, <code>volatile</code> sayaç, <code>setjmp</code>/<code>longjmp</code> ve VLA yerine <code>malloc</code>.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -416,7 +422,7 @@ int main(void)
 sed -n '/^add_plain:/,/ret/p'    modern.s | grep -c 'xmm\|ymm'   # needs add_plain non-static or noinline
 sed -n '/^add_restrict:/,/ret/p' modern.s | grep -c 'xmm\|ymm'</code></pre>
 
-  <p>Vektör yazmaçları <code>restrict</code> sürümünde görünür, öteki sürümde çoğu zaman görünmez. Farkı yaratan, niteleyicinin örtüşme olasılığını ortadan kaldırmasıdır; derleyicinin artık buna karşı önlem alması gerekmez.</p>
+  <p>Vektör yazmaçları <code>restrict</code> sürümünde görünür, öteki sürümde çoğu zaman görünmez. Bunun nedeni, niteleyicinin örtüşme olasılığını ortadan kaldırmasıdır; derleyicinin buna karşı önlem alması gerekmez. Eski GCC sürümleri <code>-O2</code>'de iki döngüyü de vektörleştirmeyebilir. O zaman <code>-O3</code> ile deneyin: iki sürümde de vektör yazmaçları görülebilir, ama <code>add_plain</code>'in başında bir örtüşme denetimi bulunur.</p>
 
   <h3>Güvenceyi bilerek ihlal etme</h3>
 
@@ -434,7 +440,7 @@ grep -B3 -A6 'observed' modern.s   # build modern.s with -fverbose-asm so local 
 <pre><code>int flag = 0;
 while (flag == 0) { }        /* -O2: the load is hoisted; infinite loop */</code></pre>
 
-  <p><code>volatile</code> eklenince yükleme döngü gövdesine geri döner. 50. haftada çalışan bir sürücüyü kilitlenen bir sürücüden ayıran fark budur.</p>
+  <p><code>volatile</code> eklenince yükleme döngü gövdesine geri döner. 50. haftada bir donanım yazmacını bekleyen kodda aynı fark, sürücünün çalışmasını ya da kilitlenmesini belirleyecek.</p>
 </section>
 
 <section>
@@ -442,8 +448,8 @@ while (flag == 0) { }        /* -O2: the load is hoisted; infinite loop */</code
   <table>
     <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
     <tbody>
-      <tr><td>İş parçacığı eşzamanlaması için <code>volatile</code></td><td>Hâlâ veri yarışı vardır; atomiklik sağlanmaz</td><td><code>&lt;stdatomic.h&gt;</code> kullanın (41. hafta).</td></tr>
-      <tr><td>Bir donanım yazmacında <code>volatile</code> kullanmamak</td><td>Okumalar önbellekten gelir; sürücü kilitlenir</td><td>Bu, 50. haftanın temelini oluşturur.</td></tr>
+      <tr><td>İş parçacığı senkronizasyonu için <code>volatile</code></td><td>Hâlâ veri yarışı vardır; atomiklik sağlanmaz</td><td><code>&lt;stdatomic.h&gt;</code> kullanın (41. hafta).</td></tr>
+      <tr><td>Bir donanım yazmacında <code>volatile</code> kullanmamak</td><td>Yazmaç bir kez okunur, eski değer kullanılır; sürücü kilitlenir</td><td>Yazmacı <code>volatile</code> yapın (50. hafta).</td></tr>
       <tr><td>Örtüşebilecek işaretçilerde <code>restrict</code></td><td>Tanımsız davranış; tanı iletisi üretilmez</td><td>Yalnızca garanti edebildiğiniz durumlarda kullanın.</td></tr>
       <tr><td>Başlıkta yalın <code>inline</code></td><td>Satır içine açılmadığında <code>undefined reference</code></td><td><code>static inline</code>.</td></tr>
       <tr><td>Bir bileşik sabit değere işaretçi döndürmek</td><td>Blok sonunda sarkar</td><td>Değeri döndürün ya da bellek ayırın.</td></tr>
@@ -459,7 +465,7 @@ while (flag == 0) { }        /* -O2: the load is hoisted; infinite loop */</code
 
   <details>
     <summary><code>volatile</code> neyi garanti eder, neyi etmez?</summary>
-    <p>Kaynaktaki her okuma ve yazmanın, programdaki sırayla gerçek bir bellek erişimine dönüşeceğini garanti eder. Hiçbir değer yazmaçta önbelleğe alınmaz ya da eniyilemeyle atılmaz. Atomiklik ya da öteki değişkenlere göre sıralama konusunda ise garanti vermez; bu yüzden <code>counter++</code> işlemini iş parçacıkları arasında güvenli kılmaz. Gerçek kullanım alanları donanım yazmaçları, sinyal işleyicisi bayrakları ve <code>longjmp</code> boyunca kullanılan değişkenlerdir.</p>
+    <p>Kaynaktaki her <code>volatile</code> okuma ve yazmanın, programdaki sırayla gerçek bir bellek erişimine dönüşeceğini garanti eder. Değer bir yazmaçta tutulup yeniden kullanılmaz, erişim optimizasyonla atılmaz. Atomiklik ya da öteki değişkenlere göre sıralama konusunda ise garanti vermez; bu yüzden <code>counter++</code> işlemini iş parçacıkları arasında güvenli kılmaz. Gerçek kullanım alanları donanım yazmaçları, sinyal işleyicisi bayrakları ve <code>longjmp</code> boyunca kullanılan değişkenlerdir.</p>
   </details>
 
   <details>

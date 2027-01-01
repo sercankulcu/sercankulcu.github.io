@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Professional · Week 51</div>
   <h1>Interrupts and Real-Time Behavior</h1>
-  <p class="c-wk-lead">Polling burns the whole processor waiting. An interrupt inverts it: the hardware calls you. That inversion brings back week 41's concurrency problems in their sharpest form — an ISR can interrupt any instruction, and there is no mutex to take.</p>
+  <p class="c-wk-lead">Polling spends all of the processor's time waiting. With an interrupt it is the other way round: the hardware calls your code. This brings back week 41's concurrency problems in their hardest form, because an interrupt service routine (ISR) can interrupt any instruction, and there is no mutex to take.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -66,7 +66,7 @@ course:
   <p>When a peripheral raises an interrupt, the processor finishes the current instruction and then, in hardware:</p>
 
   <ol>
-    <li>Pushes enough state to resume — on Cortex-M, eight registers.</li>
+    <li>Pushes enough state to resume. On Cortex-M this is eight registers: r0–r3, r12, lr, pc, and the status register.</li>
     <li>Looks up the handler address in the vector table.</li>
     <li>Branches to it.</li>
   </ol>
@@ -99,21 +99,25 @@ void (* const vector_table[])(void) = {
     uart0_handler,                 /* 21 IRQ 5  UART0      */
 };</code></pre>
 
-  <p>Because the processor branches through this table, an entry left at zero means an unhandled interrupt jumps to address 0 — which on Cortex-M is the stack pointer value, and produces an immediate hard fault. Fill every slot with a default handler rather than leaving gaps; only the architecturally reserved entries stay zero, because nothing can ever be delivered through them. The table must also be long enough: an interrupt whose entry lies past its end is dispatched through whatever code the linker placed there.</p>
+  <p>An <strong>IRQ</strong> (interrupt request) number identifies the interrupt line of a peripheral; the chip's manual says which peripheral uses which number. The NMI is the non-maskable interrupt, and SVCall and PendSV are exceptions used by operating systems. <code>hard_fault_handler</code> and <code>gpio_a_handler</code> are here as examples.</p>
 
-  <p>On Cortex-M an ISR is an ordinary C function taking no arguments and returning <code>void</code>; the hardware handles saving and restoring. On other architectures a compiler attribute such as <code>__attribute__((interrupt))</code> is required to generate the correct prologue and return instruction.</p>
+  <p>Because the processor branches through this table, an entry left at zero means an unhandled interrupt jumps to address 0. That address holds the initial stack pointer value, not code, and the lowest bit of the entry, the Thumb bit, is also 0, so the processor takes a hard fault at once. Fill every slot with a default handler rather than leaving gaps; only the architecturally reserved entries stay zero, because nothing can ever be delivered through them. The table must also be long enough: an interrupt whose entry lies past its end is dispatched through whatever code the linker placed there.</p>
+
+  <p>On Cortex-M an ISR is an ordinary C function taking no arguments and returning <code>void</code>; the registers the hardware saves are the ones the ABI lets any function change, and the compiler saves the rest if it needs them, as in every function. On other architectures a compiler attribute such as <code>__attribute__((interrupt))</code> is required to generate the correct prologue and return instruction.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">2</span>Priorities, nesting, and latency</h2>
 
-  <p>A higher-priority interrupt preempts a lower one. On Cortex-M, <strong>lower numbers mean higher priority</strong> — priority 0 preempts priority 1 — which is the opposite of most people's expectation.</p>
+  <p>A higher-priority interrupt preempts a lower one. On Cortex-M, <strong>lower numbers mean higher priority</strong>: priority 0 preempts (interrupts) priority 1. Most people expect the opposite. Two interrupts of equal priority do not preempt each other; the second stays pending and runs when the first is finished. These settings live in the interrupt controller inside the processor, the <strong>NVIC</strong> (nested vectored interrupt controller):</p>
 
 <pre><code>#define NVIC_ISER0  (*(volatile uint32_t *)0xE000E100u)
 #define NVIC_IPR(n) (*(volatile uint8_t  *)(0xE000E400u + (n)))
 
 NVIC_IPR(5) = 0x40;            /* set a priority for IRQ 5 */
 NVIC_ISER0  = (1u &lt;&lt; 5);       /* enable it */</code></pre>
+
+  <p>Writing a 1 to <code>NVIC_ISER0</code> enables that interrupt and zero bits have no effect, so no read-modify-write is needed. Only the top bits of a priority byte are used (three on this chip), which is why the values go 0x00, 0x20, 0x40.</p>
 
   <p><strong>Latency</strong> is the time from the hardware event to the first instruction of your handler. It is the sum of three things, or four if a critical section is in the way:</p>
 
@@ -124,10 +128,10 @@ NVIC_ISER0  = (1u &lt;&lt; 5);       /* enable it */</code></pre>
   <input type="radio" name="w51lat" id="w51lat-4">
   <div class="c-wk-step-tabs"><b>Step</b><label for="w51lat-1">1</label><label for="w51lat-2">2</label><label for="w51lat-3">3</label><label for="w51lat-4">4</label></div>
   <div class="c-wk-step-panes">
-    <figure><svg viewBox="0 0 660 176" role="img" aria-label="the hardware event arrives and the current instruction must finish" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">event</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">finish current<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 cycles</text></svg><figcaption>The event arrives. The processor cannot abandon the instruction it is in the middle of, so the first cost is finishing it &mdash; short for most instructions, long for a division or a multi-register move.</figcaption></figure>
-    <figure><svg viewBox="0 0 660 176" role="img" aria-label="the processor stacks registers and fetches the vector" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">event</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">finish current<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 cycles</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">hardware entry</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 cycles</text></svg><figcaption>Then the hardware entry: push the registers the ABI says must be saved, fetch the vector, jump. Fixed, and out of your hands.</figcaption></figure>
-    <figure><svg viewBox="0 0 660 176" role="img" aria-label="a higher priority handler may run first" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">event</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">finish current<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 cycles</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">hardware entry</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 cycles</text><rect x="330" y="76" width="140" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="400" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">higher-priority ISR</text><text x="400" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">if one is active</text></svg><figcaption>And if a higher-priority interrupt is active, yours waits for it. On Cortex-M lower numbers mean <em>higher</em> priority, which is the opposite of most people&rsquo;s first guess.</figcaption></figure>
-    <figure><svg viewBox="0 0 660 176" role="img" aria-label="latency is the sum of all three before your handler starts" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">event</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">finish current<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1&ndash;30 cycles</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">hardware entry</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 cycles</text><rect x="330" y="76" width="140" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="400" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">higher-priority ISR</text><text x="400" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">if one is active</text><line x1="470" y1="60" x2="470" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="520" y="95" fill="currentColor" font-size="12" text-anchor="start" font-family="inherit" font-weight="700">your handler</text><line x1="60" y1="146" x2="470" y2="146" stroke="currentColor" stroke-width="1.5" opacity=".6"/><line x1="60" y1="142" x2="60" y2="150" stroke="currentColor" stroke-width="1.5" opacity=".6"/><line x1="470" y1="142" x2="470" y2="150" stroke="currentColor" stroke-width="1.5" opacity=".6"/><text x="265" y="164" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">latency &mdash; the sum, not any one part</text></svg><figcaption>Only now does your handler&rsquo;s first instruction run. Latency is the whole bracket. This is why a long handler is not just slow in itself &mdash; it is the third bar in somebody else&rsquo;s picture.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 176" role="img" aria-label="the hardware event arrives and the current instruction must finish" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">event</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">finish current<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">a few cycles</text></svg><figcaption>The event arrives. The first cost is the instruction in progress, usually a few cycles. A Cortex-M3 does not wait for its longest ones: it interrupts a division or a multi-register move and restarts or resumes it later.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 176" role="img" aria-label="the processor stacks registers and fetches the vector" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">event</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">finish current<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">a few cycles</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">hardware entry</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 cycles</text></svg><figcaption>Then the hardware entry: push the registers the ABI says must be saved, fetch the vector, jump. This time is fixed; software cannot change it.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 176" role="img" aria-label="a higher priority handler may run first" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">event</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">finish current<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">a few cycles</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">hardware entry</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 cycles</text><rect x="330" y="76" width="140" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="400" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">higher-priority ISR</text><text x="400" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">if one is active</text></svg><figcaption>If a higher-priority interrupt is active, yours waits for it. On Cortex-M lower numbers mean <em>higher</em> priority, which is the opposite of most people&rsquo;s first guess.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 176" role="img" aria-label="latency is the sum of all three before your handler starts" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w51lat4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="60" y1="60" x2="60" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="60" y="52" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8" font-weight="700">event</text><rect x="60" y="76" width="90" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="105" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">finish current<tspan></tspan></text><text x="105" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">a few cycles</text><rect x="150" y="76" width="180" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="240" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">hardware entry</text><text x="240" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">~12 cycles</text><rect x="330" y="76" width="140" height="30" rx="5" fill="currentColor" fill-opacity=".07" stroke="currentColor" stroke-width="1.5"/><text x="400" y="95" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">higher-priority ISR</text><text x="400" y="122" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">if one is active</text><line x1="470" y1="60" x2="470" y2="122" stroke="currentColor" stroke-width="1.5" opacity=".5"/><text x="520" y="95" fill="currentColor" font-size="12" text-anchor="start" font-family="inherit" font-weight="700">your handler</text><line x1="60" y1="146" x2="470" y2="146" stroke="currentColor" stroke-width="1.5" opacity=".6"/><line x1="60" y1="142" x2="60" y2="150" stroke="currentColor" stroke-width="1.5" opacity=".6"/><line x1="470" y1="142" x2="470" y2="150" stroke="currentColor" stroke-width="1.5" opacity=".6"/><text x="265" y="164" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">latency &mdash; the sum, not any one part</text></svg><figcaption>Only now does your handler&rsquo;s first instruction run. Latency is the whole time from the event to this point. A long handler is not only slow itself; it is also the third part of another interrupt&rsquo;s latency.</figcaption></figure>
   </div>
 </div>
 
@@ -136,22 +140,22 @@ NVIC_ISER0  = (1u &lt;&lt; 5);       /* enable it */</code></pre>
     <tbody>
       <tr><td>Hardware entry (stacking, vector fetch)</td><td>~12 cycles on Cortex-M</td><td>Fixed</td></tr>
       <tr><td>Finishing the current instruction</td><td>a few cycles</td><td>Fixed by the core</td></tr>
-      <tr><td>Waiting for a higher or equal priority ISR</td><td><strong>unbounded</strong></td><td>You — keep handlers short</td></tr>
-      <tr><td>Waiting for a critical section</td><td><strong>unbounded</strong></td><td>You — keep them shorter still</td></tr>
+      <tr><td>Waiting for a higher or equal priority ISR</td><td><strong>unbounded</strong></td><td>You: keep handlers short</td></tr>
+      <tr><td>Waiting for a critical section</td><td><strong>unbounded</strong></td><td>You: keep them even shorter</td></tr>
     </tbody>
   </table>
 
-  <p>The last two are the whole of real-time engineering. Worst-case latency is not the average; it is what happens when every other handler and every critical section conspire. A system that meets its deadline 99.99% of the time has missed it, if the deadline was a requirement.</p>
+  <p>A system is <strong>real-time</strong> if it must produce its result within a fixed time. The last two parts are the ones your design affects most. Worst-case latency is not the average; it is the latency when every other handler and every critical section add their delay at the same moment. A system that meets its deadline 99.99% of the time has missed it, if the deadline was a requirement.</p>
 
   <div class="c-wk-note">
-    <p><strong>The rule for ISRs: do the minimum and return.</strong> Read the byte, set a flag, enqueue the work. Anything longer delays every other interrupt in the system. The pattern is exactly week 39's signal handler, for the same reason and with harder consequences.</p>
+    <p><strong>The rule for ISRs: do the minimum and return.</strong> Read the byte, set a flag, enqueue the work. Anything longer delays every other interrupt in the system. It is the same pattern as week 39's signal handler, for the same reason, but the consequences are more serious.</p>
   </div>
 </section>
 
 <section>
   <h2><span class="c-wk-num">3</span>Sharing data with an ISR</h2>
 
-  <p>An ISR and the main loop share memory with no scheduler, no mutex, and no way for the main loop to know when it will be interrupted. Three mechanisms, in increasing strength.</p>
+  <p>An ISR and the main loop share memory with no scheduler, no mutex, and no way for the main loop to know when it will be interrupted. There are three mechanisms, each stronger than the one before.</p>
 
   <h3><code>volatile</code>: necessary, not sufficient</h3>
 
@@ -162,7 +166,7 @@ void gpio_a_handler(void) { button_pressed = true; }
 /* main */
 while (!button_pressed) { }          /* volatile keeps the load in the loop */</code></pre>
 
-  <p>Without <code>volatile</code> the main loop caches the value and never sees the change — week 50's hoisting, in a different disguise. With it, a single-word flag works.</p>
+  <p>Without <code>volatile</code> the main loop keeps the value in a register and never sees the change. This is the same problem as in week 50, where the load was moved out of the loop. With it, a single-word flag works.</p>
 
   <h3>Atomicity: <code>volatile</code> does not provide it</h3>
 
@@ -172,11 +176,15 @@ static volatile uint64_t micros;             /* 64-bit: NOT atomic         */
 /* in main, on a 32-bit machine */
 uint64_t now = micros;     /* two loads; an ISR can run between them */</code></pre>
 
-  <p>A 64-bit read on a 32-bit processor is two instructions. If the ISR updates the value between them, you get the low half of one value and the high half of another — a number that was never correct. Week 41's data race, with no thread library in sight.</p>
+  <p>A 64-bit read on a 32-bit processor is two 32-bit loads. The compiler may emit two <code>ldr</code> instructions or one <code>ldm</code>, and an <code>ldm</code> can also be interrupted halfway and resumed. If the ISR updates the value between the two loads, you get the low half of one value and the high half of another: a number that was never correct. This is week 41's data race, here without any thread library.</p>
 
-  <p>Two fixes. Use <code>&lt;stdatomic.h&gt;</code> where the toolchain supports it, or disable interrupts for the two instructions.</p>
+  <p>The 32-bit <code>tick_count</code> is read with a single load, which cannot be split. But <code>tick_count++</code> is a read-modify-write: if both the ISR and the main loop incremented the variable, one of the increments could be lost even at 32 bits. Here only the ISR writes it, so there is no problem.</p>
+
+  <p>There are two fixes for the 64-bit read: use <code>&lt;stdatomic.h&gt;</code> where the toolchain supports it, or disable interrupts for the two loads. A Cortex-M3 has no instruction for a 64-bit atomic read; the compiler calls a library function, which is not there with <code>-nostdlib</code>. The example therefore uses the second way.</p>
 
   <h3>Critical sections</h3>
+
+  <p><strong>PRIMASK</strong> is a one-bit register of the processor; while it is 1, every interrupt with a configurable priority is held back. <code>cpsid i</code> sets the bit, <code>cpsie i</code> clears it, and <code>mrs</code> reads it into an ordinary register. C has no equivalent for these instructions, so week 46's inline assembly is used:</p>
 
 <pre><code>static inline uint32_t enter_critical(void)
 {
@@ -200,11 +208,11 @@ exit_critical(state);</code></pre>
 
   <p>Saving and restoring the previous state matters: an unconditional re-enable inside a function called from an ISR would enable interrupts in the middle of a handler. The <code>"memory"</code> clobber prevents the compiler moving accesses across the boundary.</p>
 
-  <p>A critical section blocks <em>every</em> interrupt, so it directly increases worst-case latency for the whole system. Keep them to a handful of instructions.</p>
+  <p>A critical section blocks <em>every</em> interrupt, so it directly increases worst-case latency for the whole system. Keep critical sections to a handful of instructions.</p>
 
   <h3>The lock-free alternative</h3>
 
-  <p>A single-producer, single-consumer ring buffer needs no critical section at all, because each index is written by exactly one side:</p>
+  <p>A single-producer, single-consumer ring buffer needs no critical section at all, because each index is written by exactly one side. A ring buffer is a queue of fixed size whose indices go back to the start when they reach the end; <code>rx_head</code> is where the next byte will be written and <code>rx_tail</code> is where the next byte will be read:</p>
 
 <pre><code>static volatile uint8_t  rx_buf[64];
 static volatile uint8_t  rx_head;      /* written only by the ISR   */
@@ -217,7 +225,7 @@ if (next != rx_tail) {                 /* drop on overflow */
     rx_head = next;                    /* publish after the data */
 }</code></pre>
 
-  <p>The ordering of that last write matters: the data must be stored before the index that makes it visible. With <code>volatile</code> the compiler preserves the order; on a weakly ordered processor a barrier would also be needed. This structure is the standard way to get data out of an ISR, and week 54's RTOS queue is the general version of it.</p>
+  <p>The ordering of that last write matters: the data must be stored before the index that makes it visible. With <code>volatile</code> the compiler preserves the order; on a processor that can reorder memory accesses (a weakly ordered one) a barrier would also be needed. This structure is the standard way to get data out of an ISR, and week 54's RTOS queue is the general version of it.</p>
 </section>
 
 <section>
@@ -234,7 +242,9 @@ if (next != rx_tail) {                 /* drop on overflow */
     </tbody>
   </table>
 
-  <p>Polling is not primitive — a tight loop reading a sensor at a known rate is often the right design, and it is far easier to reason about. Interrupts earn their complexity when events are rare, urgent, or when the processor should be asleep between them.</p>
+  <p>On Cortex-M the core sleeps with the <code>wfi</code> (wait for interrupt) instruction: it stops until an interrupt arrives and draws less current.</p>
+
+  <p>A tight loop reading a sensor at a known rate is often the right design, and it is much easier to reason about. Interrupts are worth their complexity when events are rare, urgent, or when the processor should be asleep between them.</p>
 
   <h3>Debouncing</h3>
 
@@ -251,13 +261,13 @@ void gpio_a_handler(void)
     GPIO_ICR = PIN_MASK;           /* W1C: acknowledge — week 50 */
 }</code></pre>
 
-  <p>Forgetting that last line is the classic interrupt bug: the peripheral keeps the request asserted, so the handler re-enters immediately and the system appears to hang.</p>
+  <p>Forgetting that last line is a common interrupt bug: the peripheral keeps the request asserted, so the handler re-enters immediately and the system appears to hang.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Worked example: polling against interrupts, measured</h2>
 
-  <p>Continuing week 49's QEMU target. SysTick provides a periodic interrupt; the UART provides an asynchronous one.</p>
+  <p>This example uses week 49's QEMU target. SysTick provides a periodic interrupt; the UART provides an asynchronous one. In QEMU this board runs at 12.5 MHz; the baud setting has no effect in the emulation, so <code>IBRD</code> and <code>FBRD</code> keep their values from week 50.</p>
 
 <pre><code>/* interrupts.c */
 #include &lt;stdint.h&gt;
@@ -475,10 +485,11 @@ int main(void)
     for (;;) { }
 }</code></pre>
 
-  <p>The handlers only run if the vector table points at them. This week's <code>startup.c</code> is week 49's with the table grown to 22 entries, as in the first section: <code>systick_handler</code> at index 15 and <code>uart0_handler</code> at 16 + 5. Left at week 49's four entries, the first SysTick would be dispatched through whatever code follows the table, and the program would stop dead after enabling interrupts.</p>
+  <p>The handlers only run if the vector table points at them. This week's <code>startup.c</code> is week 49's with the table grown to 22 entries, as in the first section: <code>systick_handler</code> at index 15 and <code>uart0_handler</code> at 16 + 5; every unused slot holds <code>default_handler</code>. SysTick is a core exception, so it needs no enable in the NVIC. Left at week 49's four entries, the first SysTick would be dispatched through whatever code follows the table, and the program would stop dead after enabling interrupts.</p>
 
 <pre><code>arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
     -ffreestanding -nostdlib -O2 -Wall -Wextra -g \
+    -fno-tree-loop-distribute-patterns \
     -T firmware.ld -o firmware.elf startup.c interrupts.c -lgcc
 
 qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
@@ -487,13 +498,13 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 
   <p>The polling phase reports millions of wasted iterations for one character. Every one of those cycles was available for other work and was spent asking "is it here yet".</p>
 
-  <p>The interrupt phase runs the main loop continuously while characters arrive. The loop counter keeps climbing, the tick counter advances, and bytes appear — three things happening without any of them waiting for the others.</p>
+  <p>The interrupt phase runs the main loop continuously while characters arrive. The loop counter keeps climbing, the tick counter advances, and bytes appear: three things happen together and none of them waits for the others.</p>
 
   <h3>Forget to acknowledge</h3>
 
   <p>Reduce <code>uart0_handler</code> to <code>isr_entries++;</code> and rerun. (Removing only the <code>ICR</code> line is not enough on this UART: reading the byte from <code>DR</code> also clears the receive request.) The moment a byte arrives, the system appears to freeze: the peripheral still asserts the request, so the handler returns and is immediately re-entered, forever. The main loop never runs again.</p>
 
-  <p>This is the most common interrupt bug and the symptom — a hang with no crash — gives no clue. Set a watchpoint on <code>isr_entries</code> in GDB and you will see it climbing at millions per second.</p>
+  <p>This is a common interrupt bug, and the symptom, a hang with no crash, gives no clue to the cause. Stop the program a few times in GDB and print <code>isr_entries</code>: it climbs very fast while the main loop makes no progress.</p>
 
   <h3>Remove <code>volatile</code> from <code>tick_count</code></h3>
 
@@ -501,7 +512,7 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 …
 while (tick_count &lt; 100) { }            /* in main */</code></pre>
 
-  <p>At <code>-O2</code> the loop never exits: the compiler hoisted the load, exactly as in week 50, and no interrupt can change a value held in a register. At <code>-O0</code> it works. This is the same lesson as the UART flag, now with the ISR as the invisible writer.</p>
+  <p>At <code>-O2</code> the loop never exits: the compiler moved the load out of the loop, as in week 50, and no interrupt can change a value held in a register. At <code>-O0</code> it works. It is the same situation as the UART flag; the only difference is that the write the compiler cannot see now comes from the ISR.</p>
 
   <h3>Measure the response time</h3>
 
@@ -510,20 +521,20 @@ uint32_t entry_cycle = SYST_CVR;     /* SysTick counts down */
 
 /* compare against the value captured when the event was triggered */</code></pre>
 
-  <p>SysTick's current-value register gives a cycle-resolution timer. Capture it at the start of the ISR and compare with a value captured just before the triggering event; the difference is the latency, in processor cycles. Under QEMU the absolute numbers are not those of real silicon, but the <em>relative</em> effect is faithful: add a long critical section to the main loop and watch the worst case grow.</p>
+  <p>SysTick's current-value register gives a cycle-resolution timer. Capture it at the start of the ISR and compare with a value captured just before the triggering event; the counter counts down, so the first value minus the second is the latency in processor cycles (provided the counter did not reach 0 and reload in between). Under QEMU the absolute numbers are not those of real silicon, but the <em>relative</em> effect is faithful: add a long critical section to the main loop and watch the worst case grow.</p>
 
 <pre><code>uint32_t s = enter_critical();
 for (volatile int i = 0; i &lt; 10000; i++) { }    /* a terrible idea */
 exit_critical(s);</code></pre>
 
-  <p>Every interrupt in the system is delayed by the whole of that loop. That is why the rule is not "keep critical sections short" as a style preference — it is the mechanism by which one function's carelessness becomes another subsystem's missed deadline.</p>
+  <p>Every interrupt in the system is delayed by the whole of that loop. This is the reason for the rule "keep critical sections short": a long critical section in one function can make an unrelated subsystem miss its deadline.</p>
 
   <h3>Overflow the ring buffer</h3>
 
 <pre><code>( head -c 2000 /dev/zero | tr '\0' a; sleep 1; printf q ) \
     | qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 
-  <p><code>rx_dropped</code> becomes non-zero. The <code>q</code> comes a second later, because sent at once it could be dropped too and the program would never end. The buffer is 64 bytes and the main loop consumed slowly, so the ISR had to discard. Dropping is a deliberate choice — the alternatives are blocking in the ISR, which is never acceptable, or an unbounded buffer, which is not available. Choosing and reporting the drop is the correct design; silently overwriting is not.</p>
+  <p><code>rx_dropped</code> grows whenever the main loop cannot keep up; the exact number depends on the speed of your computer. The <code>q</code> comes a second later, because sent at once it could be dropped too and the program would never end. The buffer holds at most 63 bytes. For every byte it receives the main loop prints a line of about 20 characters, so it takes bytes out more slowly than they arrive, and when the buffer is full the ISR drops new ones. Dropping is a deliberate choice: the alternatives are blocking in the ISR, which is never acceptable, or an unbounded buffer, for which there is no memory. Here the bytes are dropped and counted. Overwriting the buffer without a trace would be worse, because nobody would notice the loss.</p>
 </section>
 
 <section>
@@ -554,28 +565,28 @@ exit_critical(s);</code></pre>
 
   <details>
     <summary>Why is <code>volatile</code> necessary but not sufficient for ISR-shared data?</summary>
-    <p>Necessary because without it the main loop caches the value in a register and never observes the ISR's write. Insufficient because it says nothing about atomicity: a 64-bit variable on a 32-bit core is read in two instructions, and an interrupt between them yields half of one value and half of another. That needs a critical section or an atomic type.</p>
+    <p>Necessary because without it the main loop keeps the value in a register and never observes the ISR's write. Insufficient because it says nothing about atomicity: a 64-bit variable on a 32-bit core is read with two loads, and an interrupt between them yields half of one value and half of another. That needs a critical section or an atomic type.</p>
   </details>
 
   <details>
     <summary>Why does a long critical section hurt the whole system?</summary>
-    <p>Because disabling interrupts blocks every one of them, not just the one you are protecting against. Worst-case latency for every subsystem grows by the length of the longest critical section anywhere in the program — so one careless function can cause another's deadline to be missed.</p>
+    <p>Because disabling interrupts blocks every one of them, not just the one you are protecting against. Worst-case latency for every subsystem grows by the length of the longest critical section anywhere in the program, so one careless function can cause another's deadline to be missed.</p>
   </details>
 
   <details>
     <summary>Why does a single-producer single-consumer ring buffer need no lock?</summary>
-    <p>Because each index is written by exactly one side: the ISR advances the head, the main loop advances the tail, and each only reads the other's. No value is ever modified by both, so there is no read-modify-write to be interrupted. The remaining requirement is ordering — the data must be stored before the index that publishes it.</p>
+    <p>Because each index is written by exactly one side: the ISR advances the head, the main loop advances the tail, and each only reads the other's. No value is ever modified by both, so there is no read-modify-write to be interrupted. The remaining requirement is ordering: the data must be stored before the index that publishes it.</p>
   </details>
 
   <details>
     <summary>When is polling the better choice?</summary>
-    <p>When the event is frequent and predictable, when the timing must be deterministic, or when the code simplicity is worth more than the wasted cycles. A tight loop reading a sensor at a known rate has no concurrency, no shared state, and no latency variance. Interrupts earn their complexity for rare or urgent events, and when the processor should sleep between them.</p>
+    <p>When the event is frequent and predictable, when the timing must be deterministic, or when the code simplicity is worth more than the wasted cycles. A tight loop reading a sensor at a known rate has no concurrency, no shared state, and no latency variance. Interrupts are worth their complexity for rare or urgent events, or when the processor should sleep between them.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">8</span>Where this leads</h2>
-  <p>Week 52 opens the linker script that has been quietly making all of this work — where the vector table lands, why <code>.data</code> is stored in one place and addressed in another, and how to prove from the map file that the image is laid out as intended.</p>
+  <p>Week 52 explains the linker script that all of this depends on: where the vector table lands, why <code>.data</code> is stored in one place and addressed in another, and how to check in the map file that the image is laid out as intended.</p>
 </section>
 
 <div class="c-wk-next">

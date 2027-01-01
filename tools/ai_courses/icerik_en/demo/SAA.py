@@ -106,7 +106,7 @@ DEMO = {
       outs[1].innerHTML = "Step <b>" + adim + "</b>: " + b + " / " + n + " people heard the news" + (timer ? "…" : ". Spreading stopped.") +
         (etiket ? " Communities reached: <b>" + Object.keys(gr).length + "</b> / " + etiket.k : "");
     } else if (etiket) {
-      outs[1].innerHTML = "Label propagation stopped after " + etiket.tur + " rounds: <b>" + etiket.k + "</b> communities, modularity Q = <b>" + f2(etiket.Q) + "</b>. Dashed edges are bridges between communities.";
+      outs[1].innerHTML = "Label propagation (everyone takes the label most common among their friends) stopped after " + etiket.tur + " rounds: <b>" + etiket.k + "</b> communities, modularity Q = <b>" + f2(etiket.Q) + "</b>. Dashed edges are bridges between communities.";
     } else outs[1].textContent = "Betweenness counts how many shortest paths pass through a person; bridges score high even with few friends.";
   }
   function dur() { if (timer) { clearInterval(timer); timer = null; } }

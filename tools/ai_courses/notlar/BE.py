@@ -24,7 +24,7 @@ NOT = dict(
         'sıra üretir. Başarı, ilgili belgelerin listenin başına ne kadar yakın durduğuyla ölçülür.',
         'Dersin ilk yarısı bu sorunun iki bileşenini işler. <strong>Hız</strong>: milyonlarca belgeyi taramadan '
         'yalnızca sorgudaki terimleri içerenlere ulaşmak için ters dizin kurulur. <strong>Sıra</strong>: bulunan '
-        'belgeler puanlanır (TF-IDF, BM25) ve ilgililik tahminine göre dizilir. İkinci yarıda sorgu ortadan kalkar; öneri '
+        'belgeler puanlanır (TF-IDF, BM25; ikisi de aşağıda açıklanır) ve ilgililik tahminine göre dizilir. İkinci yarıda sorgu ortadan kalkar; öneri '
         'sistemi kullanıcının geçmiş davranışından ne isteyeceğini kestirmeye çalışır.',
         ('h3', 'Bu ders neden makine öğrenmesi dersi değildir?'),
         'Makine öğrenmesinde başarı çoğunlukla tek tek örneklerde doğru tahmin etmektir. Burada tek tek tahmin değil, '
@@ -50,13 +50,16 @@ NOT = dict(
              '<span class="m">{1, 4}</span>; köpek → <span class="m">{2, 3}</span>.</li>'
              '<li><strong>Boole VE.</strong> <span class="m">{1, 3, 4}</span> ile <span class="m">{1, 4}</span> '
              'kesiştirilir: 1 = 1 ekle; 3 &lt; 4, 3\'ü atla; 4 = 4 ekle. Sonuç <span class="m">{1, 4}</span>.</li>'
-             '<li><strong>Ters belge sıklığı.</strong> <span class="m">N = 4</span> belge. '
+             '<li><strong>Ters belge sıklığı (idf).</strong> <span class="m">N = 4</span> belge var; '
+             '<span class="m">df</span>, terimi içeren belge sayısıdır. '
              '<span class="m">idf = log<sub>10</sub>(N / df)</span>: kedi için '
              '<span class="m">log<sub>10</sub>(4/3) ≈ 0,125</span>, süt için '
              '<span class="m">log<sub>10</sub>(4/2) ≈ 0,301</span>. Nadir olan "süt" daha çok ağırlık taşır.</li>'
-             '<li><strong>Terim ağırlığı.</strong> <span class="m">w = (1 + log<sub>10</sub> tf) · idf</span>. '
+             '<li><strong>Terim ağırlığı.</strong> <span class="m">tf</span>, terimin o belgede kaç kez geçtiğidir (terim '
+             'sıklığı). <span class="m">w = (1 + log<sub>10</sub> tf) · idf</span>. '
              'D1\'de "süt" iki kez geçer: <span class="m">1 + log<sub>10</sub> 2 ≈ 1,301</span>.</li>'
-             '<li><strong>Puanlar.</strong> D1: <span class="m">0,125 · 1 + 0,301 · 1,301 ≈ 0,517</span>; '
+             '<li><strong>Puanlar.</strong> Belgenin puanı, sorgu terimlerinin o belgedeki ağırlıklarının toplamıdır; '
+             'bu yönteme TF-IDF denir. D1: <span class="m">0,125 · 1 + 0,301 · 1,301 ≈ 0,517</span>; '
              'D4: <span class="m">0,125 + 0,301 ≈ 0,426</span>; D3 (yalnız kedi): <span class="m">0,125</span>; '
              'D2: <span class="m">0</span>.</li></ol>'
              '<p>Sıra D1, D4, D3, D2 olur. Boole sorgusu D1 ve D4\'ü eşit saydı; puanlama "süt"ü daha çok geçen D1\'i öne '
@@ -76,14 +79,16 @@ NOT = dict(
             'Bir arama sistemi iyi mi? Bunu söylemek için sorular, belgeler ve her belgenin ilgili olup olmadığını '
             'söyleyen insan yargıları gerekir (Cranfield koleksiyonu bu yaklaşımın klasiğidir). Sistem bir sorguya '
             'sıralı bir liste verir; ölçüt bu listeyi yargılarla karşılaştırır. Sıra önemli olduğu için '
-            'makine öğrenmesindeki kesinlik ve duyarlılık yeterli olmaz; listenin önüne ağırlık veren ölçütler gerekir.',
+            '<a href="Bolum_03_Makine_Ogrenmesi.html">makine öğrenmesindeki</a> kesinlik (getirilenlerin ne kadarı ilgili) '
+            've duyarlılık (ilgililerin ne kadarı getirildi) yeterli olmaz; listenin önüne ağırlık veren ölçütler gerekir.',
             ('tanim', 'Başlıca sıralama ölçütleri', '<p><strong>P@k</strong>: ilk <span class="m">k</span> sonucun '
              'ilgili olanlarının oranı. <strong>Duyarlılık@k</strong>: koleksiyondaki ilgili belgelerin ilk '
              '<span class="m">k</span>\'da bulunan oranı. <strong>AP</strong> (ortalama kesinlik): her ilgili belgenin '
              'sırasında hesaplanan P@k değerlerinin, koleksiyondaki toplam ilgili sayısına bölünmüş toplamı. '
-             '<strong>NDCG</strong>: dereceli ilgililik için, sıradaki konumla azaltılmış kazanç '
-             '<span class="m">DCG = Σ g<sub>i</sub> / log<sub>2</sub>(i + 1)</span> değerinin kusursuz sıralamanın '
-             'DCG\'sine bölümü.</p>'),
+             '<strong>NDCG</strong> (normalized discounted cumulative gain): dereceli ilgililik için kullanılır. '
+             '<span class="m">i</span>. sıradaki belgenin derecesi <span class="m">g<sub>i</sub></span> ise sıradaki konumla '
+             'azaltılmış kazanç <span class="m">DCG = Σ g<sub>i</sub> / log<sub>2</sub>(i + 1)</span> olur; NDCG bu '
+             'değerin kusursuz sıralamanın DCG\'sine bölümüdür.</p>'),
             ('ornek', 'Aynı listede dört ölçüt', '<p>Bir sorgunun ilk beş sonucundan ilgili olanlar (1) ve olmayanlar '
              '(0) sırayla <span class="m">1, 0, 1, 1, 0</span>. Koleksiyonda bu sorgu için toplam 4 ilgili belge var.</p>'
              '<ol class="nt-steps">'
@@ -102,8 +107,9 @@ NOT = dict(
              'Bazı kaynaklar kazancı <span class="m">2<sup>g</sup> − 1</span> olarak yazar.)</p>'),
             'Tek sorguda ölçüt gürültülüdür. Bu yüzden değerler onlarca ya da yüzlerce sorgu üzerinden ortalanır: '
             'AP\'nin ortalamasına MAP denir. Yalnızca ilk ilgili sonucun yeri önemliyse (ör. "tek yanıt arıyorum") '
-            'ters sıra ortalaması kullanılır: ilk ilgili belge 2. sıradaysa bu sorgunun değeri 1/2 olur.',
-            ('hata', '<p>P@k ile değerlendirirken ilk k içindeki sıranın önemsiz olduğunu unutmak. İlgili iki belge 1. ve '
+            'ters sıra kullanılır: ilk ilgili belge 2. sıradaysa bu sorgunun değeri 1/2 olur. Bu değerin sorgular üzerinden '
+            'ortalamasına MRR denir.',
+            ('hata', '<p>P@k ile değerlendirirken ilk k içindeki sıranın önemsiz olduğunu unutmak. Toplam iki ilgili belge 1. ve '
              '2. sırada olsa da, 4. ve 5. sırada olsa da P@5 = 0,4\'tür. AP ise ilkinde '
              '<span class="m">(1 + 1)/2 = 1</span>, ikincisinde <span class="m">(1/4 + 2/5)/2 = 0,325</span> çıkar ve '
              'farkı gösterir.</p>'),
@@ -122,7 +128,8 @@ NOT = dict(
              '<li><strong>Ortak ürünler.</strong> A ile B\'nin ortak puanladığı ürünler u1, u2, u4: '
              '<span class="m">A = (5, 4, 1)</span>, <span class="m">B = (5, 5, 1)</span>, '
              '<span class="m">C = (1, 2, 4)</span>.</li>'
-             '<li><strong>Kosinüs benzerliği A–B.</strong> <span class="m">(25 + 20 + 1) / (√42 · √51) = 46 / '
+             '<li><strong>Kosinüs benzerliği A–B.</strong> İki vektörün iç çarpımı, uzunluklarının çarpımına bölünür; değer '
+             '1\'e yaklaştıkça vektörler aynı yöne bakar. <span class="m">(25 + 20 + 1) / (√42 · √51) = 46 / '
              '(6,481 · 7,141) ≈ 0,994</span>.</li>'
              '<li><strong>Kosinüs benzerliği A–C.</strong> <span class="m">(5 + 8 + 4) / (√42 · √21) = 17 / '
              '(6,481 · 4,583) ≈ 0,572</span>.</li>'
@@ -131,14 +138,14 @@ NOT = dict(
              '<p>A\'ya u3 yüksek puanla önerilir. Tahmin B\'ye daha yakındır, çünkü A\'ya daha çok benziyor.</p>'),
             ('hata', '<p>Ham puanlar üzerinde kosinüs kullanmanın bütün kullanıcıları birbirine benzer göstereceğini '
              'unutmak. Yukarıda A ile C\'nin zevkleri ters olduğu hâlde benzerlik 0,57 çıktı, çünkü bütün puanlar '
-             'pozitif. Uygulamada her kullanıcının ortalama puanı önce çıkarılır (Pearson ilintisi ya da merkezlenmiş '
+             'pozitif. Uygulamada her kullanıcının ortalama puanı önce çıkarılır (Pearson ilintisi, yani korelasyonu, ya da merkezlenmiş '
              'kosinüs); böylece "ortalamanın üstünde mi altında mı" karşılaştırılır.</p>'),
             ('h3', 'Matris ayrıştırma'),
             'Matris ayrıştırmada her kullanıcıya bir <span class="m">p<sub>u</sub></span> ve her ürüne bir '
             '<span class="m">q<sub>i</sub></span> vektörü atanır (gizli etkenler: ör. "aksiyon ağırlığı", "duygusallık"). '
             'Tahmin iç çarpımdır: <span class="m">r̂ = p<sub>u</sub> · q<sub>i</sub></span>. Vektörler, bilinen puanlardaki '
-            'kare hatayı küçülterek öğrenilir. Netflix Prize\'da öne çıkan bu fikir, gradyan inişiyle '
-            'makine öğrenmesi dersindekiyle aynı biçimde eğitilir.',
+            'kare hatayı küçülterek öğrenilir. 2006\'da başlayan Netflix Prize yarışmasında öne çıkan bu fikir, gradyan inişiyle '
+            '(hatayı azaltan yönde küçük adımlarla) makine öğrenmesi dersindekiyle aynı biçimde eğitilir.',
             ('ornek', 'Bir gradyan adımı', '<p>Kullanıcı vektörü <span class="m">p = (1; 0,5)</span>, ürün vektörü '
              '<span class="m">q = (2; 1)</span>, gerçek puan <span class="m">r = 4</span>, öğrenme hızı '
              '<span class="m">η = 0,1</span> (düzenlileştirme yok).</p>'

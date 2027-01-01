@@ -14,7 +14,7 @@ NOT = dict(
                                 'question each one asks.'),
         ('Placing a problem', 'Break a problem into parts and say, with reasons, which course each part belongs to.'),
         ('Roadmaps', 'Describe the six roadmaps in order and choose a suitable track for a given goal.'),
-        ('Where the course fits', 'Starting from your interests, rank elective courses by how many of those interests they '
+        ('From interest to elective', 'Starting from your interests, rank elective courses by how many of those interests they '
                                 'touch.'),
     ],
     bolumler=[
@@ -22,8 +22,8 @@ NOT = dict(
             'Two courses may use the same algorithm, so a list of algorithms cannot tell them apart. Instead, the guide '
             'describes every course by answering the same six questions: <strong>approach</strong> (how the course treats '
             'a problem), <strong>input</strong>, <strong>output</strong>, <strong>success measure</strong>, '
-            '<strong>math load</strong> and <strong>data needs</strong>. The large table in Chapter 40 gives each course\'s '
-            'six-column profile; the profiles of four courses, taken from that table, are shown below.',
+            '<strong>math load</strong> and <strong>data needs</strong>. The large table in this chapter\'s slides gives each course\'s '
+            'profile on these six criteria, the last two on separate slides; the profiles of four courses, taken from that table, are shown below.',
             ('tablo', ['Criterion', 'Image Processing', 'Computer Vision', 'Machine Learning', 'Data Mining'],
              [['<strong>Approach</strong>', 'pixel-level transformations', 'extracting meaning from images',
                'statistical learning', 'discovery-driven analysis'],
@@ -31,7 +31,7 @@ NOT = dict(
                'large tables or transaction data'],
               ['<strong>Output</strong>', 'processed image or regions', 'label, box, depth, 3D structure',
                'a model that makes predictions', 'rules, clusters, outliers'],
-              ['<strong>Success measure</strong>', 'visual quality, PSNR', 'accuracy, mAP, IoU',
+              ['<strong>Success measure</strong>', 'visual quality, PSNR (peak signal-to-noise ratio)', 'accuracy, mAP, IoU',
                'error on unseen data', 'interestingness, support, confidence'],
               ['<strong>Math load</strong>', 'medium: convolution, Fourier', 'high: geometry, linear algebra',
                'high: linear algebra, probability, optimization', 'medium'],
@@ -41,7 +41,8 @@ NOT = dict(
              '<ol class="nt-steps">'
              '<li><strong>Image Processing and Computer Vision.</strong> Both take an image as input, but their outputs '
              'differ: one produces a processed image, the other a label or a box. The success measures follow from this, '
-             'visual quality (PSNR) on one side and accuracy, mAP and IoU on the other. Their data needs differ as well: '
+             'visual quality (PSNR) on one side and accuracy, IoU (the overlap of a predicted box with the true one, as '
+             'intersection over union) and mAP (average precision, averaged over the classes) on the other. Their data needs differ as well: '
              'image processing needs little data, while computer vision needs many labeled images.</li>'
              '<li><strong>Machine Learning and Data Mining.</strong> Their inputs are similar (examples, a table), but their '
              'outputs and measures diverge. Machine learning aims to reduce error on unseen data, whereas data mining finds '
@@ -64,9 +65,9 @@ NOT = dict(
              [['Image Processing ↔ Computer Vision', 'In image processing both the input and the output are images; in '
                                                       'computer vision the input is an image and the output is meaning: '
                                                       'a label, a box, depth.'],
-              ['Machine Learning ↔ Data Mining', 'They share algorithms, but ML aims to predict new examples while data '
+              ['Machine Learning ↔ Data Mining', 'They share algorithms, but machine learning (ML) aims to predict new examples while data '
                                                   'mining aims to discover patterns in data.'],
-              ['Artificial Intelligence ↔ Machine Learning', 'AI is the overall framework; ML is the part of it that '
+              ['Artificial Intelligence ↔ Machine Learning', 'Artificial intelligence (AI) is the overall framework; ML is the part of it that '
                                                               'focuses on learning from data.'],
               ['Data Science ↔ Data Mining', 'Data science covers the whole path from question to decision; data mining '
                                               'concentrates on the pattern-finding step.']]),
@@ -101,7 +102,7 @@ NOT = dict(
              '<li><strong>Input and output.</strong> An image goes in and regions come out: this is segmentation, core '
              'territory for image processing and computer vision.</li>'
              '<li><strong>Context.</strong> The data are clinical, labels are scarce, and the decision concerns health and '
-             'carries accountability. These factors turn generic segmentation into medical image processing.</li>'
+             'carries accountability. Success is measured by how well the outline overlaps the one drawn by an expert. These factors turn generic segmentation into medical image processing.</li>'
              '<li><strong>Answer.</strong> Medical Image Processing, Computer Vision and Image Processing.</li></ol>'),
             ('ornek', '"Customers who bought this also bought"', '<p><em>Problem:</em> Build a "customers who bought this '
              'also bought" list for an online shop.</p>'
@@ -109,13 +110,14 @@ NOT = dict(
              '<li><strong>Part 1.</strong> Finding which products are bought together means searching transaction data '
              'for patterns, that is, association rules, a data mining technique.</li>'
              '<li><strong>Part 2.</strong> Presenting the relations found to the user as a ranked list is the job of '
-             'information retrieval and recommender systems.</li>'
+             'information retrieval and recommender systems. Success means that the products the user goes on to buy appear near '
+             'the top of the list.</li>'
              '<li><strong>Answer.</strong> Information Retrieval and Recommender Systems, and Data Mining.</li></ol>'),
             ('ornek', 'A drone staying level in the wind', '<p><em>Problem:</em> A drone learns by trial and error to stay '
              'level in the wind.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Are there labels?</strong> No. No teacher supplies the correct move; there is only a reward for '
-             'staying level. Learning by trial and error from a reward is the question studied in '
+             'staying level, and success is the total reward collected. Learning by trial and error from a reward is the question studied in '
              '<a href="Chapter_07_Reinforcement_Learning.html">Reinforcement Learning</a>.</li>'
              '<li><strong>Body and sensors.</strong> The vehicle is a physical system, and sensing and actuation belong to '
              'robotics.</li>'
@@ -125,7 +127,7 @@ NOT = dict(
         ]),
         dict(baslik='Roadmaps', govde=[
             'Choosing a course is a single decision; choosing a <em>track</em> is a sequence of them. The guide proposes '
-            'six tracks of six courses each, ordered from prerequisites to specialization. The tracks intersect: Linear '
+            'six tracks of six courses each, ordered from foundations to specialization. The tracks intersect: Linear '
             'Algebra, for example, opens three tracks, and Deep Learning appears in three.',
             ('tablo', ['Track', 'Aim', 'Order'],
              [['<strong>Vision track</strong>', 'Systems that make sense of images',
@@ -191,7 +193,7 @@ NOT = dict(
         'Often-confused pairs come in three kinds: same input but different output, shared methods but different goals, '
         'and framework and part.',
         'A problem is broken into parts by input, output and success measure; most problems combine several courses.',
-        'Six roadmaps (vision, language, data, robotics, theory and production) lead from prerequisites to specialization '
+        'Six roadmaps (vision, language, data, robotics, theory and production) lead from foundations to specialization '
         'and intersect one another.',
         'Choosing by interest ranks courses by how many interests they touch; the ranking is a starting point and does not '
         'replace prerequisites.',

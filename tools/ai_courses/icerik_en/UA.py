@@ -18,7 +18,7 @@ ICERIK = dict(
         ('Passive and active', 'Optical sensors measure sunlight; radar sends its own signal.'),
         ('Types of resolution', 'Spatial, spectral, temporal and radiometric.'),
         ('Spectral signature', 'Water, plants and soil reflect differently in each band.'),
-        ('Band indices', 'NDVI for vegetation, NDWI for water.'),
+        ('Band indices', 'Normalized difference of two bands: NDVI shows plants, NDWI water.'),
         ('Corrections', 'Atmospheric, terrain and geometric correction.'),
         ('Land classification', 'Labeling each pixel as forest, field, urban or water.'),
         ('Change detection', 'Comparing images from different dates.'),
@@ -27,7 +27,7 @@ ICERIK = dict(
           ('Classify', 'land cover,\nobjects'), ('Map', 'GIS, change\nreport')],
     akis_ornek=('<b>Example:</b> Sentinel-2 images taken before and after a forest fire are corrected for the atmosphere. '
                 'A burn index is computed from the near-infrared and shortwave infrared bands; the difference between the two '
-                'dates reveals the burned area. The result is measured in hectares and drawn on a map.'),
+                'dates reveals the burned area. The result is measured in hectares and mapped in a geographic information system (GIS).'),
     onkosul_ek=[
         ('Physics', 'electromagnetic waves, reflection and absorption', None),
         ('Geographic information systems', 'coordinate systems, map projections and layers', None),

@@ -4,7 +4,7 @@ ICERIK = dict(
     gundem=['Olasılık ve Bayes', 'Dağılımlar', 'Kestirim', 'Hipotez testi', 'YZ\'de nerede', 'Komşu dersler'],
     tanim=('Olasılık belirsizliği ölçmenin dilidir; istatistik bu dili kullanarak <b>sınırlı veriden</b> genel sonuç '
            'çıkarır. Yapay zekâ ve veri derslerindeki her model bir belirsizlikle çalışır: tahminin ne kadar güvenilir '
-           'olduğunu ancak bu ders söyleyebilir.'),
+           'olduğu bu dersin araçlarıyla ölçülür.'),
     tarihce=[
         ('1654', 'Pascal ve Fermat, yarıda kalan bir şans oyununun paylaşımı üzerine mektuplaşır.'),
         ('1763', 'Bayes\'in makalesi ölümünden sonra yayımlanır: kanıtla güncellenen olasılık.'),
@@ -16,11 +16,11 @@ ICERIK = dict(
     kavramlar=[
         ('Koşullu olasılık', 'Bir bilgi verildiğinde olasılığın değişmesi.'),
         ('Bayes kuralı', 'Önsel inancı kanıtla sonsal inanca çevirmek.'),
-        ('Rastgele değişken', 'Beklenen değer, varyans ve dağılım.'),
-        ('Normal dağılım', 'Merkezi limit kuramı: ortalamalar normale yaklaşır.'),
+        ('Rastgele değişken', 'Değeri rastlantıya bağlı sayı; beklenen değeri ve varyansı vardır.'),
+        ('Normal dağılım', 'Çan biçimli dağılım; ortalamalar ona yaklaşır (merkezi limit teoremi).'),
         ('En çok olabilirlik', 'Veriyi en olası kılan parametreyi seçmek.'),
         ('Güven aralığı', 'Kestirimin belirsizliğini bir aralıkla vermek.'),
-        ('Hipotez testi', 'Gözlenen fark rastlantı mı, gerçek mi?'),
+        ('Hipotez testi', 'Gözlenen farkın rastlantıyla açıklanıp açıklanamayacağını sınamak.'),
         ('Regresyon', 'Bir değişkeni ötekilerle açıklamak ve sınamak.'),
     ],
     akis=[('Soru sor', 'neyi merak\nediyoruz?'), ('Örnekle', 'rastgele\nörneklem'), ('Modelle', 'dağılım\nvarsayımı'),
@@ -41,7 +41,7 @@ ICERIK = dict(
     uygulamalar=[
         ('A/B testi', 'Yeni modelin gerçekten daha iyi olup olmadığı.'),
         ('Naive Bayes', 'Metin ve istenmeyen e-posta sınıflandırma.'),
-        ('Belirsizlik', 'Tahminin güven aralığı ve kalibrasyonu.'),
+        ('Belirsizlik', 'Tahminin güven aralığı; olasılıkların gerçeğe uyması (kalibrasyon).'),
         ('Model karşılaştırma', 'İki modelin farkı anlamlı mı?'),
         ('Üretken modeller', 'Verinin dağılımını öğrenip örneklemek.'),
         ('Tıbbi testler', 'Duyarlılık, özgüllük ve taban oranı.'),
@@ -73,7 +73,7 @@ ICERIK = dict(
         'Sürekli dağılımlar: düzgün, üstel, normal',
         'Beklenen değer, varyans ve kovaryans',
         'Ortak ve koşullu dağılımlar',
-        'Büyük sayılar yasası ve merkezi limit kuramı',
+        'Büyük sayılar yasası ve merkezi limit teoremi',
         'Nokta kestirimi: moment yöntemi, en çok olabilirlik',
         'Güven aralıkları ve bootstrap',
         'Hipotez testi: t testi, ki-kare, p değeri',
@@ -84,7 +84,7 @@ ICERIK = dict(
         'scipy.stats ile test yapmak',
         'R ya da statsmodels ile regresyon',
         'güven aralığı hesaplamak',
-        'benzetimle olasılık sınamak',
+        'simülasyonla olasılık sınamak',
         'A/B testi tasarlamak',
     ],
     hazirlik=[

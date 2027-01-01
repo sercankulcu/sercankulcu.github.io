@@ -84,7 +84,7 @@ DEMO = {
       "Step <b>" + (pts.length - 1) + "</b>: loss <b>" + f2(L) + "</b> (minimum " + f2(an.L) + ")<br>w = " + f2(son[0]) + ", b = " + f2(son[1]);
     var lmax = 1 / an.l1;
     outs[1].innerHTML = "Valley elongation (condition number) <b>" + Math.round(an.l1 / an.l2) + "</b>; stable only if η &lt; " + f2(lmax) + ". " +
-      (+range.value > lmax ? "The chosen rate exceeds this." : (an.l1 / an.l2 > 5 ? "It zigzags across the narrow direction and crawls along the long one." : "It descends quickly in a round valley."));
+      (+range.value > lmax ? "The chosen rate exceeds this." : (an.l1 / an.l2 > 5 ? (+range.value > lmax / 2 ? "It zigzags across the narrow direction and crawls along the long one." : "It crawls along the long direction.") : "In a round valley it heads straight for the bottom."));
   }
   function dur() { if (timer) { clearInterval(timer); timer = null; } aBtn[1].classList.remove("is-on"); }
   svg.addEventListener("click", function (ev) {
@@ -102,5 +102,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('With a small learning rate the model crawls; with a large one it bounces across the narrow valley and diverges. Scaling '
-            'the features makes the valley round, which is why normalization speeds up neural network training.'),
+            'the features makes the valley round, which is why normalizing the inputs speeds up neural network training.'),
 }

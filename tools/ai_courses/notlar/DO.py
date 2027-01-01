@@ -19,20 +19,18 @@ NOT = dict(
                         'üretken modellerden ayıran noktaları söylemek.'),
     ],
     giris=[
-        'Klasik makine öğrenmesinde işin büyük kısmı öznitelik tasarlamaktır: görüntüden kenar histogramı, metinden kelime '
-        'sayıları çıkarılır, model bu özniteliklerin üzerine kurulur. Derin öğrenmede model ham veriyi (piksel, ses '
-        'örneği, kelime) doğrudan alır ve ara öznitelikleri, yani <em>temsilleri</em>, eğitim sırasında kendisi bulur. '
+        'Klasik makine öğrenmesinde işin büyük kısmı öznitelik tasarlamaktır: görüntüden kenar histogramı, metinden sözcük sayıları çıkarılır, model bu özniteliklerin üzerine kurulur. Derin öğrenmede model ham veriyi (piksel, ses '
+        'örneği, sözcük) doğrudan alır ve ara öznitelikleri, yani <em>temsilleri</em>, eğitim sırasında kendisi bulur. '
         'İlk katmanlar basit örüntüleri (kenar, ses frekansı), sonraki katmanlar bunların birleşimlerini (köşe, göz, hece), '
-        'son katmanlar ise sınıfı belirleyen soyut kavramları (yaprak lekesi, kelime anlamı) yakalar.',
+        'son katmanlar ise sınıfı belirleyen soyut kavramları (yaprak lekesi, sözcük anlamı) yakalar.',
         'Bu yaklaşımı pratik kılan üç şeydir: çok büyük etiketli veri, paralel hesaplayan GPU\'lar ve eğitilebilen mimariler. '
         'Fikirlerin çoğu onlarca yıllıktır; 2012\'deki sıçramayı aynı fikirlerin bu üç kaynakla buluşması getirdi. Bu '
-        'nedenle ders yalnızca "daha çok katman" demek değildir. Her mimari bir <em>varsayımı</em> koda döker: evrişimli '
+        'nedenle ders yalnızca "daha çok katman" demek değildir. Her mimari bir <em>varsayıma</em> dayanır: evrişimli '
         'ağ "aynı örüntü görüntünün her yerinde olabilir" der, yinelemeli ağ "dizi sırayla okunur" der, dönüştürücü '
-        '"her öğe, gerekirse çok uzaktaki öğelere doğrudan bakabilir" der. Doğru varsayımı seçmek, derinliğin kendisinden '
-        'daha önemlidir.',
+        '"her öğe, gerekirse çok uzaktaki öğelere doğrudan bakabilir" der. Doğru varsayımı seçmek en az derinlik kadar önemlidir.',
         ('h3', 'Dersin yöntemi'),
         'Ders üç parçaya ayrılabilir: <strong>mimariler</strong> (evrişimli ağlar, yinelemeli ağlar, dönüştürücüler), '
-        '<strong>eğitim teknikleri</strong> (eniyileyiciler, normalizasyon, dropout, veri artırma) ve '
+        '<strong>eğitim teknikleri</strong> (ağırlıkları güncelleyen eniyileyiciler, normalizasyon, eğitimde bazı birimleri rastgele kapatan dropout, örnekleri kırpıp döndürerek çoğaltan veri artırma) ve '
         '<strong>aktarım</strong> (önceden eğitilmiş modeli yeni göreve uyarlamak). Geri yayılım ve gradyan inişi '
         '<a href="Bolum_04_Yapay_Sinir_Aglari.html">Yapay Sinir Ağları</a> dersinden bilinen kabul edilir; kayıp, '
         'genelleme ve doğrulama kümesi ise <a href="Bolum_03_Makine_Ogrenmesi.html">Makine Öğrenmesi</a> dersinden gelir. '
@@ -42,14 +40,13 @@ NOT = dict(
         dict(baslik='Evrişim ve havuzlama', govde=[
             'Bir görüntüyü sıradan bir tam bağlı ağa vermek iki sorun doğurur. Birincisi parametre sayısıdır: 28×28 '
             'boyutunda küçücük bir görüntüden 24×24×6 = 3456 değerlik bir ara çıktı üretmek tam bağlı katmanda '
-            '784 · 3456 = 2.709.504 ağırlık ister. İkincisi, bir örüntünün (örneğin dikey kenar) görüntünün her yerinde '
+            '784 · 3456 = 2 709 504 ağırlık ister. İkincisi, bir örüntünün (örneğin dikey kenar) görüntünün her yerinde '
             'aynı anlama gelmesine karşın bu katmanın her konum için ayrı şey öğrenmesidir. <strong>Evrişim</strong> iki '
             'sorunu birlikte çözer: küçük bir <em>süzgeç</em> (çekirdek) görüntü üzerinde kayar ve her konumda aynı '
             'ağırlıklarla bir toplam hesaplar. Ağırlıklar konumlar arasında paylaşılır.',
             ('tanim', 'Evrişim (kuramsal olarak çapraz ilinti)', '<span class="m">n × n</span> bir görüntüye '
-             '<span class="m">k × k</span> bir süzgeç adım <span class="m">s</span> ve her kenarda <span class="m">p</span> '
-             'sıfır dolgusuyla uygulanırsa çıktı kenarı <span class="m">(n − k + 2p)/s + 1</span> olur (bölme tam çıkmazsa aşağı yuvarlanır). Her çıktı '
-             'değeri, süzgeçle üstüne oturduğu görüntü penceresinin elemanlar arası çarpımlarının toplamıdır. '
+             '<span class="m">k × k</span> bir süzgeç <span class="m">s</span> piksellik adımlarla kaydırılır ve her kenara <span class="m">p</span> sıra sıfır eklenirse (<em>dolgu</em>) çıktı kenarı <span class="m">(n − k + 2p)/s + 1</span> olur (bölme tam çıkmazsa aşağı yuvarlanır). Her çıktı '
+             'değeri, süzgeçle üstüne oturduğu görüntü penceresinin karşılıklı sayılarının çarpımları toplamıdır. '
              'Kütüphaneler süzgeci çevirmez; bu işlem matematikte çapraz ilinti, derin öğrenmede ise "evrişim" diye anılır.'),
             ('ornek', 'Dikey kenar süzgeci', '<p>5×5 bir ikili görüntüde sol iki sütun 1, kalanlar 0; yalnızca üçüncü ve '
              'dördüncü satırlarda üçüncü sütun da 1 (kenar düz olmasın). Süzgeç, her satırı '
@@ -81,7 +78,7 @@ NOT = dict(
               ['Maksimum havuzlama 2×2', '12 × 12 × 6', '0'],
               ['Evrişim 5×5, 16 süzgeç', '8 × 8 × 16', '5·5·6·16 + 16 = 2416'],
               ['Maksimum havuzlama 2×2', '4 × 4 × 16', '0']]),
-            'Tablo LeNet tarzı küçük bir ağı gösterir. İlk evrişim katmanı yalnızca 156 parametreyle '
+            'Tablo LeNet tarzı küçük bir ağı gösterir. Girdi birkaç haritadan oluşuyorsa süzgeç hepsini birden kapsar: ikinci evrişimde bir süzgecin 5·5·6 ağırlığı ve bir eşiği vardır. İlk evrişim katmanı yalnızca 156 parametreyle '
             'çalışır; aynı çıktıyı tam bağlı katman 2,7 milyon ağırlıkla üretirdi. Havuzlamanın öğrenilen parametresi yoktur; '
             'boyutu küçültür ve özniteliğin birkaç piksel kaymasına karşı dayanıklılık verir. Katman katman ilerledikçe '
             'görüntü küçülür, süzgeç sayısı artar: uzamsal ayrıntı soyut özniteliğe dönüşür.',
@@ -92,12 +89,11 @@ NOT = dict(
         ]),
         dict(baslik='Derin ağı eğitmek: momentum, Adam ve normalizasyon', govde=[
             'Derin bir ağın kaybı milyonlarca parametreye bağlıdır ve düz bir kase gibi değildir: bir yönde dik, başka bir '
-            'yönde neredeyse düzdür, vadiler ve eyer noktaları vardır. Düz gradyan inişi (<em>SGD</em>) her adımda yalnızca '
-            'o anki gradyana bakar. Bunu iki yolla iyileştiririz. <em>Momentum</em> geçmiş gradyanların birikimini de '
+            'yönde neredeyse düzdür, vadiler ve eyer noktaları (bir yönde çukur, başka bir yönde tepe olan noktalar) vardır. Derin öğrenmede gradyan bütün veriyle değil, rastgele seçilen küçük bir parçayla, <em>mini yığınla</em> hesaplanır; bu gradyan inişine <em>SGD</em> (stokastik gradyan inişi) denir. SGD her adımda yalnızca o anki gradyana bakar. Bunu iki yolla iyileştiririz. <em>Momentum</em> geçmiş gradyanların birikimini de '
             'hesaba katar: <span class="m">v ← βv + g</span>, <span class="m">w ← w − ηv</span>; tutarlı bir yönde '
             'giderken hız artar, salınan yönlerde kendini söndürür. <em>Adam</em> ise hem gradyanın üstel ortalamasını '
             '(<span class="m">m</span>) hem karesinin ortalamasını (<span class="m">v</span>) tutar ve adımı '
-            '<span class="m">η · m̂ / (√v̂ + ε)</span> olarak ayarlar; böylece her parametrenin adımı kendi gradyan '
+            '<span class="m">η · m̂ / (√v̂ + ε)</span> olarak ayarlar. Bunlar <span class="m">m ← β<sub>1</sub>m + (1 − β<sub>1</sub>)g</span> ve <span class="m">v ← β<sub>2</sub>v + (1 − β<sub>2</sub>)g<sup>2</sup></span> ile güncellenir; <span class="m">t</span>. adımda <span class="m">m̂ = m/(1 − β<sub>1</sub><sup>t</sup>)</span>, <span class="m">v̂ = v/(1 − β<sub>2</sub><sup>t</sup>)</span> ile düzeltilir, <span class="m">ε</span> ise sıfıra bölmeyi önleyen küçük bir sayıdır. Böylece her parametrenin adımı kendi gradyan '
             'ölçeğine göre bölünür.',
             ('ornek', 'Üç eniyileyici, aynı kayıp', '<p>Kayıp <span class="m">L(w) = w<sup>2</sup></span> (gradyan '
              '<span class="m">2w</span>), başlangıç <span class="m">w = 1</span>, <span class="m">η = 0,1</span>. '
@@ -114,7 +110,7 @@ NOT = dict(
              '<span class="m">m̂ = 0,2/(1 − 0,9) = 2</span>, <span class="m">v̂ = 0,004/(1 − 0,999) = 4</span>. Adım '
              '<span class="m">0,1 · 2/√4 = 0,1</span>, yani <span class="m">w = 0,9</span>.</li>'
              '<li><strong>Adam, adım 2.</strong> <span class="m">g = 1,8</span>; <span class="m">m = 0,36</span>, '
-             '<span class="m">v ≈ 0,007236</span>; <span class="m">m̂ ≈ 1,895</span>, <span class="m">v̂ ≈ 3,620</span>. '
+             '<span class="m">v ≈ 0,007236</span>; <span class="m">m̂ = 0,36/(1 − 0,9<sup>2</sup>) ≈ 1,895</span>, <span class="m">v̂ = 0,007236/(1 − 0,999<sup>2</sup>) ≈ 3,620</span>. '
              'Adım <span class="m">≈ 0,0996</span>, <span class="m">w ≈ 0,8004</span>.</li></ol>'
              '<p>Adam\'ın ilk iki adımı gradyan 2 de olsa 200 de olsa hemen hemen <span class="m">η</span> kadardır; '
              'gradyanın ölçeği bölme yoluyla elenir. Momentum üçüncü adımda <span class="m">w ≈ 0,062</span>\'ye iner ve '
@@ -150,12 +146,11 @@ NOT = dict(
             'Yinelemeli ağlar (RNN, LSTM) diziyi adım adım okur ve bir durum taşır; uzak iki öğe arasındaki bilgi bu '
             'durumdan birçok kez geçmek zorundadır. <em>Dikkat</em> bu yolu kısaltır: her öğe, dizideki bütün öğelere '
             'doğrudan bakar ve hangisine ne kadar önem vereceğini ağırlıkla seçer. Dönüştürücü (transformer) mimarisi, '
-            'yinelemeyi tamamen bırakıp yalnızca dikkatle kurulur.',
+            'yinelemeyi tamamen bırakır; öğeler arasındaki bilgiyi yalnızca dikkatle taşır.',
             ('tanim', 'Ölçekli nokta çarpımlı öz dikkat', 'Her öğe için bir sorgu <span class="m">q</span>, bir anahtar '
              '<span class="m">k</span> ve bir değer <span class="m">v</span> vektörü üretilir (girdinin öğrenilen '
              'matrislerle çarpımı). Çıktı <span class="m">softmax(QK<sup>T</sup>/√d) · V</span>: sorgunun her anahtarla '
-             'nokta çarpımı <span class="m">√d</span>\'ye bölünür, softmax ile ağırlığa çevrilir ve değerler bu ağırlıklarla '
-             'toplanır.'),
+             'nokta çarpımı <span class="m">√d</span>\'ye bölünür, softmax ile ağırlığa çevrilir ve değerler bu ağırlıklarla toplanır. Burada Q, K ve V öğelerin q, k ve v vektörlerini satır satır tutan matrisler, <span class="m">d</span> anahtar vektörünün boyutudur. <em>Softmax</em> her sayının <span class="m">e</span> üssünü alıp bu üslerin toplamına böler; çıkan ağırlıklar pozitiftir ve toplamları 1\'dir.'),
             ('ornek', 'Üç öğelik dizide dikkat', '<p>Üç öğenin vektörleri <span class="m">x<sub>1</sub> = (1, 0)</span>, '
              '<span class="m">x<sub>2</sub> = (0, 1)</span>, <span class="m">x<sub>3</sub> = (1, 1)</span>. Sayıları '
              'küçük tutmak için sorgu, anahtar ve değer matrislerini birim matris alıyoruz (öyle ki '
@@ -178,7 +173,7 @@ NOT = dict(
             'Bir dönüştürücü bloğu bu dikkati birkaç <em>başlık</em> halinde paralel çalıştırır ve ardından küçük bir '
             'ileri beslemeli ağ, artık bağlantı ve katman normalizasyonu ekler; bu bloklar üst üste dizilir. '
             'Dikkat matrisi bütün çiftleri hesapladığı için maliyeti dizi uzunluğunun karesiyle büyür, ama tüm adımlar '
-            'paralel hesaplanabilir; GPU\'larda eğitimi RNN\'den çok hızlıdır. Bu ölçeklenebilirlik '
+            'paralel hesaplanabilir; GPU\'larda eğitimi genellikle RNN\'den çok daha hızlıdır. Bu ölçeklenebilirlik '
             '<a href="Bolum_06_Dogal_Dil_Isleme.html">Doğal Dil İşleme</a> dersinde göreceğiniz büyük dil modellerinin '
             'temelidir.',
             ('hata', '<p>Öz dikkatin sırayı bildiğini sanmak. Yukarıdaki hesapta öğelerin dizilişini değiştirirsek '
@@ -188,8 +183,7 @@ NOT = dict(
         ]),
     ],
     ozet=[
-        'Derin öğrenme, elle öznitelik tasarlamak yerine ham veriden katman katman temsil öğrenir; mimari bir varsayımı '
-        'koda döker (evrişim: aynı örüntü her yerde olabilir; dikkat: her öğe herkese bakabilir).',
+        'Derin öğrenme, elle öznitelik tasarlamak yerine ham veriden katman katman temsil öğrenir; her mimari bir varsayıma dayanır (evrişim: aynı örüntü her yerde olabilir; dikkat: her öğe herkese bakabilir).',
         'Evrişim paylaşılan küçük bir süzgeçle görüntüyü tarar; çıktı kenarı <span class="m">(n − k + 2p)/s + 1</span>, '
         'parametre sayısı süzgeç boyutuna bağlıdır, görüntü boyutuna değil. Havuzlama boyutu küçültür.',
         'Momentum geçmiş gradyanları biriktirir, Adam adımı gradyan ölçeğine böler; toplu normalizasyon ve artık '
@@ -204,7 +198,7 @@ NOT = dict(
          '2×2 maksimum havuzlama (adım 2). Çıktı boyutlarını ve evrişim katmanının parametre sayısını bulun.',
          'Evrişim çıktısı <span class="m">(32 − 3 + 2)/1 + 1 = 32</span>, yani 32×32×16. Parametre '
          '<span class="m">3·3·3·16 + 16 = 448</span>. Havuzlamadan sonra 16×16×16. (Aynı 3072 girdiden 16384 çıktı '
-         'üreten tam bağlı katman 3072·16384 = 50.331.648 ağırlık isterdi.)'),
+         'üreten tam bağlı katman 3072·16384 = 50 331 648 ağırlık isterdi.)'),
         ('<span class="m">L(w) = w<sup>2</sup></span>, <span class="m">w = 2</span>, <span class="m">η = 0,1</span>, '
          'momentum <span class="m">β = 0,9</span>. İki momentum adımından sonra <span class="m">w</span> kaçtır?',
          '1. adım: <span class="m">g = 4</span>, <span class="m">v = 4</span>, <span class="m">w = 2 − 0,4 = 1,6</span>. '
@@ -231,14 +225,13 @@ NOT = dict(
          'temsilidir; gerçekte türevler katmandan katmana değişir.)'),
         ('Bir hastane 600 satırlık, 15 sütunlu bir tablodan hastaların yeniden başvurusunu tahmin etmek istiyor. '
          'Derin bir ağ mı, yoksa klasik bir yöntem mi önerirsiniz? Neden?',
-         'Klasik bir yöntem (lojistik regresyon ya da gradyan artırmalı ağaçlar). Küçük tablo verisinde derin ağ '
+         'Klasik bir yöntem (lojistik regresyon ya da her biri öncekilerin hatasını azaltan çok sayıda karar ağacından oluşan gradyan artırmalı ağaçlar). Küçük tablo verisinde derin ağ '
          'aşırı uydurur, kurulumu ve ayarı pahalıdır; tablodaki öznitelikler zaten anlamlıdır. Derin öğrenme '
          'ham ve yüksek boyutlu veride (görüntü, ses, metin) ve büyük veri kümelerinde öne çıkar. Bu ayrım '
          '<a href="Bolum_03_Makine_Ogrenmesi.html">Makine Öğrenmesi</a> dersinin model seçimi konusuna uzanır.'),
     ],
     ileri=[
-        'I. Goodfellow, Y. Bengio ve A. Courville, <em>Deep Learning</em> (2016), Bölüm 8 ve 9: derin modellerde '
-        'eniyilemeyi ve evrişimli ağları ders kitabı düzeyinde anlatır.',
+        'I. Goodfellow, Y. Bengio ve A. Courville, <em>Deep Learning</em> (2016), Bölüm 8 ve 9: derin modellerde optimizasyonu ve evrişimli ağları ders kitabı düzeyinde anlatır.',
         'A. Zhang, Z. Lipton, M. Li ve A. Smola, <em>Dive into Deep Learning</em> (2023): her konuyu çalışan kodla '
         'birlikte işler; evrişim, Adam ve dikkat örneklerini kendiniz çalıştırabilirsiniz.',
         'S. Prince, <em>Understanding Deep Learning</em> (2023): aynı mimarileri ve eğitim tekniklerini sezgisel '

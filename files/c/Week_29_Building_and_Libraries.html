@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Advanced · Week 29</div>
   <h1>Building Programs and Libraries</h1>
-  <p class="c-wk-lead">Typing compiler commands by hand stops working at about three files. This week replaces them with a build system, turns week 28's module into a real library, and opens the linker up far enough that <code>undefined reference</code> stops being mysterious.</p>
+  <p class="c-wk-lead">Typing compiler commands by hand becomes impractical once a program has more than about three files. This week replaces them with a build system, turns week 28's module into a real library, and looks at how the linker works, so that you can explain an <code>undefined reference</code> error.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -63,13 +63,13 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>Make</h2>
 
-  <p>A Makefile is a set of rules: a target, the prerequisites it depends on, and the commands to rebuild it. Make rebuilds a target only when it does not exist or a prerequisite is newer.</p>
+  <p>A Makefile is a set of rules: a target, the prerequisites it depends on, and the commands to rebuild it, which are called the recipe. Make rebuilds a target only when it does not exist or a prerequisite is newer.</p>
 
 <pre><code>target: prerequisites
 &lt;TAB&gt;command</code></pre>
 
   <div class="c-wk-trap">
-    <p><strong>The recipe line must begin with a literal tab.</strong> Spaces produce <code>Makefile:4: *** missing separator. Stop.</code> — the single most common Make error, and invisible in most editors. Configure your editor to keep real tabs in Makefiles.</p>
+    <p><strong>The recipe line must begin with a literal tab.</strong> Spaces produce <code>Makefile:4: *** missing separator. Stop.</code>. This is the most common Make error, and in most editors a tab and spaces look the same. Configure your editor to keep real tabs in Makefiles.</p>
   </div>
 
   <h3>A usable Makefile</h3>
@@ -123,9 +123,19 @@ clean:
     </tbody>
   </table>
 
-  <h3>The two lines that matter most</h3>
+  <p>A few pieces of notation in this file are new:</p>
 
-  <p><code>-MMD -MP</code> makes the compiler emit a <code>.d</code> file listing every header each source includes. <code>-include $(DEPS)</code> pulls those in as extra rules. The result: editing <code>intarray.h</code> rebuilds every file that includes it. Without this, Make tracks only <code>.c</code> files and a header change silently produces a stale, inconsistent binary — the most confusing class of build bug there is.</p>
+  <ul>
+    <li><strong>Variables.</strong> <code>CC := gcc</code> sets a variable, <code>$(CC)</code> uses its value and <code>+=</code> appends to it. <code>:=</code> evaluates the right-hand side once, on the spot. <code>=</code> evaluates it again every time the variable is used; this is called recursive assignment. By convention <code>CFLAGS</code> holds the compile options, and <code>LDFLAGS</code> and <code>LDLIBS</code> hold the link options.</li>
+    <li><strong>Suffix replacement.</strong> <code>$(SRCS:.c=.o)</code> changes the <code>.c</code> at the end of every name in the list to <code>.o</code>, giving <code>main.o intarray.o</code>.</li>
+    <li><strong>Pattern rule.</strong> The <code>%</code> in <code>%.o: %.c</code> matches any name, so <code>main.o</code> is built from <code>main.c</code> and <code>intarray.o</code> from <code>intarray.c</code> without a separate rule for each file.</li>
+    <li><strong>Target-specific setting.</strong> The line <code>release: CFLAGS += -O2 -DNDEBUG</code> adds these options only when you run <code>make release</code>.</li>
+    <li><strong>Default target.</strong> <code>make</code> without a target name builds the first target in the file, here <code>all</code>.</li>
+  </ul>
+
+  <h3>Dependency tracking and phony targets</h3>
+
+  <p><code>-MMD -MP</code> makes the compiler emit a <code>.d</code> file listing every header each source includes. <code>-include $(DEPS)</code> pulls those in as extra rules, so editing <code>intarray.h</code> rebuilds every file that includes it. Without this, Make tracks only <code>.c</code> files and a header change goes unnoticed: old object files are linked into an inconsistent binary. This is one of the hardest build problems to diagnose.</p>
 
   <p><code>.PHONY</code> tells Make that <code>clean</code> is not a file. Without it, a file named <code>clean</code> in the directory would make <code>make clean</code> do nothing.</p>
 
@@ -137,7 +147,7 @@ make -n         # show the commands without running them</code></pre>
 
   <h3>Warning profiles</h3>
 
-  <p><code>-Wall -Wextra</code> is a floor, not a ceiling. Several valuable warnings are in neither, and a project decides once which set it holds itself to:</p>
+  <p><code>-Wall -Wextra</code> is a starting point. Several useful warnings are in neither, and a project decides once which set it will use:</p>
 
 <pre><code># beyond -Wall -Wextra, each of these is worth its noise
 -Wpedantic            strict conformance to the chosen standard
@@ -155,13 +165,13 @@ make -n         # show the commands without running them</code></pre>
 
 <pre><code>release: CFLAGS += -Werror</code></pre>
 
-  <p>A warning that nobody fixes is noise, and noise hides the next real warning. Making the build fail is the only mechanism that keeps the count at zero. Apply it in the continuous integration configuration of week 35 rather than in the everyday developer build, so that work in progress is not blocked by an unused variable.</p>
+  <p>Warnings that nobody fixes pile up and hide the next real one. Making the build fail is the only reliable way to keep the count at zero. Apply this in the continuous integration configuration of week 35 rather than in the everyday developer build, so that work in progress is not blocked by an unused variable. Continuous integration (CI) means that a server builds and tests every change sent to the shared repository.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">2</span>CMake</h2>
 
-  <p>CMake generates build files rather than building directly, which is how a single configuration produces Makefiles on Linux, Ninja builds, and Visual Studio projects on Windows.</p>
+  <p>CMake generates build files rather than building directly, which is how a single configuration can produce Makefiles or Ninja files on Linux (Ninja is a fast build tool that works like Make) and Visual Studio projects on Windows.</p>
 
 <pre><code>cmake_minimum_required(VERSION 3.16)
 project(intarray_demo C)
@@ -188,6 +198,8 @@ cmake --build build -j8
 cmake -S . -B build-asan -DENABLE_ASAN=ON
 cmake --build build-asan</code></pre>
 
+  <p><code>add_library</code> and <code>add_executable</code> each define a target and list its source files. <code>target_link_libraries</code> links the program against the library. <code>PUBLIC</code> means that a setting applies to the target and to everything that uses it, <code>PRIVATE</code> only to the target itself. <code>option</code> defines a setting that can be switched on and off with <code>-D</code> on the command line. A build has two steps: the first command reads <code>CMakeLists.txt</code> from the directory given with <code>-S</code> and writes the build files into the directory given with <code>-B</code>; the second compiles there.</p>
+
   <table>
     <thead><tr><th>Make</th><th>CMake</th></tr></thead>
     <tbody>
@@ -198,7 +210,7 @@ cmake --build build-asan</code></pre>
     </tbody>
   </table>
 
-  <p>Learn Make first: it exposes what a build actually is, and CMake ultimately emits one. Use CMake for anything that must build on more than one platform or consume third-party libraries.</p>
+  <p>Learn Make first: it shows which steps a build consists of, and CMake often generates Makefiles anyway. Use CMake for anything that must build on more than one platform or consume third-party libraries.</p>
 </section>
 
 <section>
@@ -226,12 +238,12 @@ gcc -shared intarray.o -o libintarray.so
 gcc main.c -L. -lintarray -o app
 LD_LIBRARY_PATH=. ./app                  # must be findable at run time</code></pre>
 
-  <p><code>-fPIC</code> — position-independent code — is required because a shared library can be loaded at any address, so it must not contain absolute addresses. Omit it and the link usually fails with a relocation error; whether it does depends on the code and on the compiler's defaults, so do not rely on the error to remind you.</p>
+  <p><code>-fPIC</code> — position-independent code — is required because a shared library can be loaded at a different address in every process (every running program), so it must not contain absolute addresses. Without it the link usually fails with a relocation error; relocation is the filling-in of addresses in an object file at link or load time. Whether the error appears depends on the code and on the compiler's defaults, so do not rely on the error to remind you.</p>
 
   <p>The <code>LD_LIBRARY_PATH</code> is needed because the loader searches standard directories, not the one you built in. That is a development convenience; week 45 covers installing properly and embedding a search path.</p>
 
 <div class="c-wk-fig" data-gen="1"><svg viewBox="0 0 640 216" role="img" aria-label="a static library is copied into the executable while a shared one stays a separate file loaded at run time" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w29fig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="162" y="34" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" font-weight="700">static &mdash; libintarray.a</text><rect x="36" y="52" width="252" height="84" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="162" y="70" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">app</text><rect x="52" y="80" width="104" height="44" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="104" y="106" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">main.o</text><rect x="168" y="80" width="104" height="44" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="220" y="106" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">intarray.o</text><text x="162" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".7">one file, nothing to find at run time</text><text x="162" y="178" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">a library fix needs a relink</text><text x="478" y="34" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" font-weight="700">shared &mdash; libintarray.so</text><rect x="352" y="52" width="252" height="84" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="478" y="70" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">app</text><rect x="368" y="80" width="104" height="44" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="420" y="106" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">main.o</text><rect x="484" y="80" width="104" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6" stroke-dasharray="4 3"/><text x="536" y="100" fill="currentColor" font-size="10" text-anchor="middle" font-family="inherit" opacity=".6">reference</text><text x="536" y="116" fill="currentColor" font-size="10" text-anchor="middle" font-family="inherit" opacity=".6">to intarray</text><line x1="536" y1="128" x2="536" y2="150" stroke="currentColor" stroke-width="1.5" marker-end="url(#w29fig)" opacity=".55"/><rect x="468" y="154" width="136" height="30" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="536" y="174" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">libintarray.so</text><text x="412" y="168" fill="currentColor" font-size="10" text-anchor="middle" font-family="inherit" opacity=".55">found by the</text><text x="412" y="182" fill="currentColor" font-size="10" text-anchor="middle" font-family="inherit" opacity=".55">loader</text><line x1="322" y1="40" x2="322" y2="196" stroke="currentColor" stroke-width="1.5" opacity=".15"/></svg></div>
-<p class="c-wk-cap" data-gen="1">The same code, two places to keep it. The choice is about who has to be present at run time and who has to relink when the library changes.</p>
+<p class="c-wk-cap" data-gen="1">The same code can be kept in either of two places. The choice decides which files must be present at run time and which programs must be relinked when the library changes.</p>
 
   <table>
     <thead><tr><td></td><th>Static (<code>.a</code>)</th><th>Shared (<code>.so</code>, <code>.dll</code>, <code>.dylib</code>)</th></tr></thead>
@@ -251,8 +263,8 @@ LD_LIBRARY_PATH=. ./app                  # must be findable at run time</code></
 
   <p>The traditional Unix linker processes its arguments left to right, keeping a list of symbols still undefined. When it reaches a library it takes only the members that resolve something currently outstanding — and then moves on.</p>
 
-<pre><code>gcc -lintarray main.c -o app     # FAILS
-gcc main.c -lintarray -o app     # works</code></pre>
+<pre><code>gcc -L. -lintarray main.c -o app     # FAILS
+gcc main.c -L. -lintarray -o app     # works</code></pre>
 
   <p>In the first form the library is examined before <code>main.o</code> has introduced any undefined symbols, so nothing is taken from it; by the time <code>main.o</code> needs <code>intarray_create</code>, the library has been passed. <strong>Libraries go after the objects that use them</strong>, and for mutually dependent libraries you may need to list one twice.</p>
 
@@ -278,12 +290,14 @@ gcc main.c -lintarray -o app     # works</code></pre>
     </tbody>
   </table>
 
-  <p>Note <code>grow</code> appearing as lowercase <code>t</code>: week 28's <code>static</code> keyword, visible in the object file. Other translation units cannot link against it, which is exactly what was intended.</p>
+  <p>The output is shortened; the full list also has the other <code>intarray_*</code> functions and <code>U free</code>. Note <code>grow</code> appearing as lowercase <code>t</code>: week 28's <code>static</code> keyword, visible in the object file. Other translation units cannot link against it, which is exactly what was intended.</p>
 
 <pre><code>nm -D libintarray.so | grep ' T '      # the exported interface
 nm -u main.o                           # what main.o still needs
 objdump -d intarray.o | head -30       # disassemble
 ldd app                                # shared libraries an executable needs</code></pre>
+
+  <p><code>objdump -d</code> shows the machine code as assembly; <code>head -30</code> keeps the first 30 lines. <code>ldd</code> lists the shared libraries a program needs and where the loader finds them.</p>
 </section>
 
 <section>
@@ -315,7 +329,9 @@ LD_LIBRARY_PATH=. ./app_shared</code></pre>
 
   <p>Compare the sizes. The statically linked executable is larger by roughly the size of the library's code; the shared one is smaller but will not run without <code>libintarray.so</code> on the loader's path.</p>
 
-  <h3>Watch incremental rebuilding work — and then fail</h3>
+  <h3>Watch incremental rebuilding work, then fail</h3>
+
+  <p>An incremental build recompiles only what depends on a changed file. The <code>touch</code> command updates a file's modification time without changing its contents, so Make treats the file as changed.</p>
 
 <pre><code>make clean &amp;&amp; make
 touch main.c &amp;&amp; make          # rebuilds main.o only, then relinks
@@ -327,7 +343,7 @@ touch intarray.h &amp;&amp; make      # rebuilds BOTH: the .d files did their jo
 touch intarray.h &amp;&amp; make
 make: Nothing to be done for 'all'.</code></pre>
 
-  <p>Make does not know the header exists. Change a struct in it and you get an executable whose two halves disagree about the layout — which manifests as memory corruption, not a build error. This is why dependency generation is not optional.</p>
+  <p>Make does not know the header exists. Change a struct in it and you get an executable whose object files disagree about its layout. The problem shows up as memory corruption at run time, not as a build error, so do not leave dependency generation out.</p>
 
   <h3>Reproduce the linking-order failure</h3>
 
@@ -339,7 +355,7 @@ gcc -std=c17 -L. -lintarray main.c -o broken</code></pre>
 main.c:(.text+0x1f): undefined reference to `intarray_create'
 collect2: error: ld returned 1 exit status</code></pre>
 
-  <p>Identical inputs, different order, different outcome. Confirm the library does contain the symbol:</p>
+  <p>The inputs are the same, but the order differs and so does the result. Confirm the library does contain the symbol:</p>
 <pre><code>nm libintarray.a | grep intarray_create</code></pre>
 
   <h3>Inspect the symbol table</h3>
@@ -358,7 +374,7 @@ nm -D libintarray.so | grep ' T '</code></pre>
 make clean &amp;&amp; make debug   &amp;&amp; ls -l app &amp;&amp; mv app app_debug
 make clean &amp;&amp; make asan    &amp;&amp; ls -l app</code></pre>
 
-  <p>The release build has assertions compiled out and usually the smallest code, but <code>ls -l</code> also counts the debug information, so compare the code with <code>size app_release app_debug</code>; the debug build is unoptimized (all three carry symbols, because <code>CFLAGS</code> already has <code>-g</code>); the sanitizer build is several times larger because of the instrumentation. Run <code>make clean</code> when you switch: Make compares times, not flags, so it would otherwise reuse objects built with the old flags. Having all three as named targets means the switch itself costs one word, which is what makes running the instrumented build routine rather than exceptional.</p>
+  <p>The release build has assertions compiled out and usually the smallest code, but <code>ls -l</code> also counts the debug information, so compare the code with <code>size app_release app_debug</code>; the debug build is unoptimized (all three carry symbols, because <code>CFLAGS</code> already has <code>-g</code>); the sanitizer build is several times larger because of the instrumentation. Run <code>make clean</code> when you switch: Make compares times, not flags, so it would otherwise reuse objects built with the old flags. With all three as named targets, switching takes a single word, so it is easy to run the instrumented build often.</p>
 </section>
 
 <section>
@@ -393,17 +409,17 @@ make clean &amp;&amp; make asan    &amp;&amp; ls -l app</code></pre>
 
   <details>
     <summary>Why is <code>-fPIC</code> required for a shared library?</summary>
-    <p>Because a shared library may be loaded at a different address in every process, so its code cannot contain absolute addresses. Position-independent code addresses everything relative to the program counter or through an indirection table. Without it, the link usually fails with a relocation error.</p>
+    <p>Because a shared library may be loaded at a different address in every process, so its code cannot contain absolute addresses. Position-independent code addresses everything relative to the program counter (the address of the instruction being executed) or through a table of addresses. Without it, the link usually fails with a relocation error.</p>
   </details>
 
   <details>
     <summary>In <code>nm</code> output, what is the difference between <code>T</code> and <code>t</code>?</summary>
-    <p>Both mean the symbol is defined in the text section of this object file. Uppercase means external linkage — other translation units can link against it. Lowercase means internal linkage, produced by <code>static</code>, so the name is invisible outside this file. Seeing your helpers as <code>t</code> confirms the encapsulation actually took effect.</p>
+    <p>Both mean the symbol is defined in the text section of this object file. Uppercase means external linkage — other translation units can link against it. Lowercase means internal linkage, produced by <code>static</code>, so the name is invisible outside this file. Seeing your helpers as <code>t</code> shows that they really are hidden from other files.</p>
   </details>
 
   <details>
     <summary>When would you choose a static library over a shared one?</summary>
-    <p>When single-file deployment matters more than size — a command-line tool distributed on its own, or a program that must run on systems where you cannot install libraries. Shared libraries win when many programs use the same code, when a bug fix should reach them all by replacing one file, or when startup memory across many processes matters.</p>
+    <p>When single-file deployment matters more than size — a command-line tool distributed on its own, or a program that must run on systems where you cannot install libraries. Shared libraries win when many programs use the same code, when a bug fix should reach them all by replacing one file, or when memory use across many processes matters.</p>
   </details>
 </section>
 

@@ -103,7 +103,7 @@ int main(void)          /* 2. where execution begins          */
 <pre><code>./hello
 echo $?</code></pre>
 
-  <p><code>$?</code> holds the exit status of the last command. Run it after a successful program and you get <code>0</code>. Run it after a failing one and you get something else.</p>
+  <p><code>echo</code> prints what it is given, and <code>$?</code> holds the exit status of the last command. Run it after a successful program and you get <code>0</code>. Run it after a failing one and you get something else.</p>
 
   <p>By convention, <strong>0 means success and any non-zero value means failure</strong>. This is backwards from most people's intuition, and there is a reason: there is one way to succeed and many ways to fail, so the non-zero values are free to distinguish between them.</p>
 
@@ -114,7 +114,7 @@ return EXIT_FAILURE;   /* an implementation-defined non-zero value */</code></pr
   <p>Use them. <code>return 0;</code> is correct and extremely common, but the named constants say what you mean, and <code>EXIT_FAILURE</code> has no fixed numeric spelling you could write by hand portably.</p>
 
   <h3>Why this matters early</h3>
-  <p>Shell scripts, build systems, and continuous integration all branch on exit status:</p>
+  <p>Shell scripts, build systems, and continuous integration (systems that build and test changed code automatically) all branch on exit status. In the shell, <code>&amp;&amp;</code> runs the command on its right only if the one on its left succeeded, and <code>||</code> only if it failed:</p>
 <pre><code>./myprogram &amp;&amp; echo "worked"
 ./myprogram || echo "failed"</code></pre>
   <p>A program that always returns 0, even when it could not open its input file, is a program that silently breaks every automation around it. Week 31 designs command-line tools properly; the habit starts here.</p>
@@ -145,12 +145,14 @@ int main(void){printf("ready\n");return 0;}</code></pre>
   <p>The compiler does not care. Everyone who ever reads your code does. Which brings us to the real subject of this week.</p>
 
   <div class="c-wk-trap">
-    <p><strong>The stray semicolon.</strong> <code>if (x &gt; 0);</code> is legal C. The semicolon is an empty statement, so the <code>if</code> controls nothing and the block after it always runs. The compiler will not stop you, though <code>-Wextra</code> may warn. This bug has cost people entire afternoons.</p>
+    <p><strong>The stray semicolon.</strong> An <code>if</code> runs the statement or block after it when the condition in parentheses is true (week 9). <code>if (x &gt; 0);</code> is legal C. The semicolon is an empty statement, so the <code>if</code> controls nothing and the block after it always runs. The compiler will not stop you, though <code>-Wextra</code> may warn. This bug has cost people entire afternoons.</p>
   </div>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Printing with <code>printf</code></h2>
+
+  <p>The example below has three variables: an <code>int</code> holds an integer, a <code>double</code> holds a number with a fractional part, and a <code>char</code> holds a single character. Week 5 covers types in detail.</p>
 
   <p><code>printf</code> takes a <em>format string</em> and then whatever values that string refers to. Inside the format string, a <code>%</code> introduces a conversion specifier — a placeholder that says "insert the next argument here, formatted this way".</p>
 
@@ -197,13 +199,13 @@ printf("%d items at %f each\n", count, ratio);</code></pre>
     <thead><tr><th>Guideline</th><th>Good</th><th>Poor</th></tr></thead>
     <tbody>
       <tr><td>Say what it holds</td><td><code>student_count</code></td><td><code>n2</code></td></tr>
-      <tr><td>Length matches scope</td><td><code>i</code> as a loop index</td><td><code>i</code> as a global</td></tr>
+      <tr><td>Length matches scope</td><td><code>i</code> as a loop index</td><td><code>i</code> as a global (visible to every function in the file)</td></tr>
       <tr><td>Consistent word separation</td><td><code>read_line</code>, <code>line_length</code></td><td><code>read_line</code>, <code>lineLength</code></td></tr>
       <tr><td>Constants stand out</td><td><code>MAX_STUDENTS</code></td><td><code>maxstudents</code></td></tr>
       <tr><td>No abbreviation games</td><td><code>average</code></td><td><code>avrg</code></td></tr>
     </tbody>
   </table>
-  <p>C traditionally uses <code>snake_case</code> for functions and variables and <code>UPPER_CASE</code> for macros and constants. The standard library follows it; so should you.</p>
+  <p>C traditionally uses <code>snake_case</code> for functions and variables and <code>UPPER_CASE</code> for macros and constants. The standard library also writes function names in lower case (<code>printf</code>) and constants in upper case (<code>EXIT_SUCCESS</code>). Follow the same tradition.</p>
 
   <h3>Comments</h3>
   <p>Comments should explain <em>why</em>, not <em>what</em>. The code already says what it does.</p>
@@ -229,7 +231,7 @@ int d=0;for(int i=1;i&lt;=c;i++){d+=i;}printf("%d\n",d);return 0;}</code></pre>
 
   <p>Read it and answer: what does it print, and what are the two numbers for? The program works and tells you nothing.</p>
 
-  <p>Now the same computation, rewritten. Nothing about the behavior changed.</p>
+  <p>Now the same computation, rewritten. The numbers it computes are the same; only labels were added to the output. (A <em>triangular number</em> is the sum of the integers from 1 to n.)</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -268,12 +270,15 @@ gcc -std=c17 -Wall -Wextra -g -o clean clean.c
 ./ugly &gt; a.txt
 ./clean | grep -o '[0-9]*$' &gt; b.txt
 diff a.txt b.txt &amp;&amp; echo "same numbers"</code></pre>
+  <p>Here <code>&gt;</code> writes a program's output to a file and <code>|</code> passes it to the command on the right. <code>grep -o '[0-9]*$'</code> keeps only the number at the end of each line, which drops the labels. <code>diff</code> compares two files and reports success when they are the same.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">7</span>Putting it under version control</h2>
 
-  <p>From this week on, keep your work in Git. Not because the course requires it, but because you will want to know what you changed when something that worked yesterday does not work today — and because week 43's exercise in finding a regression with <code>git bisect</code> only makes sense if you have a history to bisect.</p>
+  <p><em>Git</em> is a version control program: it keeps the earlier states of your files. The directory that holds this history is a <em>repository</em>, and each recorded state is a <em>commit</em>. On Ubuntu, <code>sudo apt install git</code> installs it.</p>
+
+  <p>From this week on, keep your work in Git. Not because the course requires it, but because you will want to know what you changed when something that worked yesterday does not work today — and because week 43's exercise in finding a regression (something that used to work and no longer does) with <code>git bisect</code> only makes sense if you have a history to bisect.</p>
 
 <pre><code>mkdir c-course &amp;&amp; cd c-course
 git init
@@ -299,6 +304,8 @@ a.out
 *.swp
 .DS_Store
 .vscode/</code></pre>
+
+  <p>With this file in place, build programs into the <code>build</code> directory: <code>mkdir build</code> once, then <code>gcc -std=c17 -Wall -Wextra -g -o build/clean clean.c</code>.</p>
 
   <p>Then the loop you will repeat for the next fifty-three weeks:</p>
 

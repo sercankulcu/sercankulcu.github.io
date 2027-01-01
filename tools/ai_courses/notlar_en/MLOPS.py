@@ -40,13 +40,14 @@ NOT = dict(
     ],
     cekirdek=[
         dict(baslik='Serving a model: latency, scale and capacity', govde=[
-            'Once a model sits behind an API, accuracy is no longer the only measure of success; '
+            'Once a model sits behind an API (an interface through which other programs send requests and get answers), accuracy is no longer the only measure of success; '
             '<strong>latency</strong> (the time taken to answer a single request) and <strong>throughput</strong> '
             '(requests answered per second) count as well. The mean is a misleading way to look at latency, because an '
-            'average hides a heavy tail. Monitoring dashboards therefore show the median and percentiles (p95, p99).',
+            'average hides the few very slow requests (the heavy tail). Monitoring dashboards therefore show the median and percentiles (p95, p99).',
             ('tanim', 'Percentile', '<span class="m">p95</span> is the time within which 95% of requests are answered. '
              'Using the nearest-rank method, the <span class="m">p</span> percentile of <span class="m">n</span> sorted '
-             'measurements is the measurement at rank <span class="m">⌈p · n⌉</span>.'),
+             'measurements is the measurement at rank <span class="m">⌈p · n⌉</span>, where <span class="m">⌈ ⌉</span> means '
+             'rounding up.'),
             ('ornek', 'Why the mean is not enough', '<p>A model service answers 20 requests with the following latencies in '
              'milliseconds (illustrative values): <span class="m">12, 13, 13, 14, 14, 15, 15, 15, 16, 16, 17, 17, '
              '18, 18, 19, 20, 22, 25, 60, 180</span>.</p>'
@@ -63,7 +64,7 @@ NOT = dict(
              '(<span class="m">80%</span>) succeed and 4 fail.</li></ol>'
              '<p>The mean (about 27 ms) and the median (16.5 ms) look healthy, yet one user in twenty waits 60 ms and one '
              'waits 180 ms. That is why targets and service contracts are written in terms of p95 or p99.</p>'),
-            'The second question is how many replicas to run. <strong>Little\'s law</strong> gives the number of requests '
+            'The second question is how many replicas (identical copies of the model service) to run. <strong>Little\'s law</strong> gives the number of requests '
             'a system is handling at any moment: <span class="m">L = λ · W</span>, where '
             '<span class="m">λ</span> is the number of requests arriving per second, <span class="m">W</span> is the '
             'average time a request spends in the system, and <span class="m">L</span> is the average number of requests '
@@ -103,7 +104,7 @@ NOT = dict(
             ('tanim', 'Population stability index (PSI)', '<p>The values of a feature are divided into '
              '<span class="m">k</span> bins. Let <span class="m">e<sub>i</sub></span> be the share of values falling in bin '
              '<span class="m">i</span> during training and <span class="m">a<sub>i</sub></span> the share in production. '
-             'Then <span class="m">PSI = Σ (a<sub>i</sub> − e<sub>i</sub>) · ln(a<sub>i</sub> / e<sub>i</sub>)</span>. '
+             'Then <span class="m">PSI = Σ (a<sub>i</sub> − e<sub>i</sub>) · ln(a<sub>i</sub> / e<sub>i</sub>)</span>, where ln is the natural logarithm. '
              'Each term is zero or positive, and PSI is zero when the two distributions are identical.</p>'),
             ('ornek', 'Computing the drift of one feature', '<p>In the training data a feature\'s values are split into '
              'four equally populated bins, each holding <span class="m">25%</span>. A month later the production data '
@@ -137,13 +138,16 @@ NOT = dict(
              'uses both signals together.</p>'),
         ]),
         dict(baslik='Deploying with confidence: canary and A/B testing', govde=[
-            'A new model version may behave differently on live data even if it beats the old one in offline tests, so a '
+            'A new model version may behave differently on live data even if it beats the old one in offline tests on past data, so a '
             'new version is never opened to everyone at once. In a <strong>canary deployment</strong> the new version '
             'first receives a small share of the traffic (say 1%); its error rate and latency are watched, and if all is '
             'well its share is increased step by step. In a <strong>shadow deployment</strong> the new model receives real '
             'requests, but its answers never reach users; its outputs are only compared with those of the old model. In an '
-            '<strong>A/B test</strong> users are split randomly into two groups and a business metric, such as the '
-            'conversion rate, is compared between them.',
+            '<strong>A/B test</strong> users are split randomly into two groups and a business metric is compared between them. '
+            'This is often the conversion rate, the share of users who do what we hope for, such as buying. Whether chance '
+            'could explain the difference is judged with a <em>z value</em>: how many of its own standard errors is the '
+            'difference? Standard errors and significance levels are explained in '
+            '<a href="Chapter_32_Probability_and_Statistics.html">Probability and Statistics</a>.',
             ('ornek', 'Is the A/B result significant?', '<p>The old model (A) and the new model (B) are each shown to '
              '10,000 randomly assigned users. Group A produces 500 conversions (<span class="m">5.0%</span>) and group B '
              '560 conversions (<span class="m">5.6%</span>) (illustrative values). Is the difference real, or could it be '
@@ -152,8 +156,8 @@ NOT = dict(
              '<li><strong>Difference.</strong> <span class="m">0.056 − 0.050 = 0.006</span>, a relative increase of '
              '<span class="m">12%</span>.</li>'
              '<li><strong>Pooled rate.</strong> Assume there is no difference and merge the two groups: '
-             '<span class="m">p = 1060 / 20000 = 0.053</span>.</li>'
-             '<li><strong>Standard error.</strong> <span class="m">SE = √(p(1 − p) · (2 / 10000)) = '
+             '<span class="m">p = 1060 / 20,000 = 0.053</span>.</li>'
+             '<li><strong>Standard error.</strong> <span class="m">SE = √(p(1 − p) · (2 / 10,000)) = '
              '√(0.053 · 0.947 · 0.0002) ≈ 0.00317</span>.</li>'
              '<li><strong>Test statistic.</strong> <span class="m">z = 0.006 / 0.00317 ≈ 1.89</span>.</li>'
              '<li><strong>Decision.</strong> At the two-sided 5% level the threshold is <span class="m">1.96</span>, and '
@@ -161,9 +165,10 @@ NOT = dict(
              '<p>A 12% relative increase looks impressive, but with this sample it could also be due to chance. Reaching a '
              'decision requires either more data or accepting that the difference may be small.</p>'),
             'How many users would we have needed? If the true rates are <span class="m">5.0%</span> and '
-            '<span class="m">5.6%</span>, then at a 5% significance level and 80% power each group needs about '
+            '<span class="m">5.6%</span>, then at a 5% significance level and 80% power (an 80% chance of detecting the difference) each group needs about '
             '<span class="m">n ≈ (1.96 + 0.84)<sup>2</sup> · (0.05·0.95 + 0.056·0.944) / 0.006<sup>2</sup> ≈ 21,900</span> '
-            'users, so our 10,000 are too few to detect such a small difference reliably. As the difference shrinks, the '
+            'users, so our 10,000 are too few to detect such a small difference reliably. The numbers 1.96 and 0.84 are the '
+            'normal-distribution values for this level and this power. As the difference shrinks, the '
             'required sample grows with the inverse of its square.',
             ('h3', 'Enough evidence in a canary'),
             'In a canary the question is whether the new version is broken, and it often has to be answered with little '
@@ -227,7 +232,7 @@ NOT = dict(
          'version was trained on which data. What happens when a customer challenges a decision made a month ago? Which '
          'MLOps practices solve this?',
          'Since the model and data versions are unknown, the decision cannot be reproduced, explained or, if necessary, '
-         'rolled back. The fix is to version data, code and model together (Git, DVC), to record every training run with '
+         'rolled back. The fix is to version data, code and model together (with tools such as Git for code and DVC for data and models), to record every training run with '
          'its parameters and metrics (experiment tracking such as MLflow), and to keep approved versions in a model '
          'registry.'),
     ],

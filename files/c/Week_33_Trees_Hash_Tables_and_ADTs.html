@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Advanced · Week 33</div>
   <h1>Trees, Hash Tables, and Abstract Data Types</h1>
-  <p class="c-wk-lead">Two structures that answer the same question — "is this key present, and what is its value?" — with completely different trade-offs. Both go behind the opaque interface of week 28, so the caller can be given one and later handed the other without noticing.</p>
+  <p class="c-wk-lead">This week covers two data structures. Both answer the question "is this key present, and what is its value?", but their strengths and weaknesses are different. Both can sit behind the opaque interface of week 28, so one can replace the other without changing the calling code.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -63,13 +63,16 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>Binary search trees</h2>
 
+  <p>A <em>tree</em> is a data structure in which each node links to the nodes below it. The node at the top is the <em>root</em>; the nodes directly below a node are its <em>children</em>, and it is their <em>parent</em>. A child together with everything below it forms a <em>subtree</em>. The number of nodes on the path from the root to the deepest node is the <em>height</em> of the tree. In a <em>binary</em> tree a node has at most two children, so it carries two pointers where a list node of week 32 carried one:</p>
+
+
 <pre><code>typedef struct TreeNode {
     int              key;
     struct TreeNode *left;
     struct TreeNode *right;
 } TreeNode;</code></pre>
 
-  <p>The invariant is the whole structure: <strong>every key in the left subtree is less than the node's key, and every key in the right subtree is greater</strong>. Maintaining it makes lookup a sequence of comparisons that, in a balanced tree, halves the remaining candidates at each step.</p>
+  <p>The structure rests on one <em>invariant</em>, a condition that must hold after every insertion and removal: <strong>every key in the left subtree is less than the node's key, and every key in the right subtree is greater</strong>. While it holds, a lookup is a sequence of comparisons, and in a balanced tree each comparison halves the remaining candidates.</p>
 
   <div class="c-wk-fig">
     <svg viewBox="0 0 520 170" role="img" aria-label="A binary search tree with 50 at the root, 30 and 70 below, and four leaves" xmlns="http://www.w3.org/2000/svg">
@@ -91,7 +94,7 @@ course:
         <text x="16" y="66">30 → right</text><text x="16" y="82">found</text>
       </g>
     </svg>
-    <p class="c-wk-cap">Three comparisons instead of seven. The saving compounds: a million keys need about twenty.</p>
+    <p class="c-wk-cap">Three comparisons instead of seven. The saving grows quickly with the number of keys: a million keys need about twenty comparisons, because halving a million twenty times leaves one. That count is the base-2 logarithm, and work that grows in proportion to it is written <em>O(log n)</em>. Expressions such as O(1), O(n), and O(log n) are called <em>big-O</em> notation.</p>
   </div>
 
   <h3>Insertion and lookup</h3>
@@ -112,32 +115,32 @@ static bool tree_insert(TreeNode **link, int key)
 }</code></pre>
 
   <h3>Traversal</h3>
-  <p>Three orders, distinguished by when the node itself is visited relative to its subtrees:</p>
+  <p>There are three orders. They differ in whether the node itself is visited before, between, or after its subtrees:</p>
 
   <table>
     <thead><tr><th>Order</th><th>Visit</th><th>Produces</th></tr></thead>
     <tbody>
       <tr><td>In-order</td><td>left, node, right</td><td><strong>Sorted order</strong></td></tr>
-      <tr><td>Pre-order</td><td>node, left, right</td><td>A copyable structure</td></tr>
-      <tr><td>Post-order</td><td>left, right, node</td><td>Safe destruction — children freed first</td></tr>
+      <tr><td>Pre-order</td><td>node, left, right</td><td>An insertion order that rebuilds the same tree</td></tr>
+      <tr><td>Post-order</td><td>left, right, node</td><td>Safe destruction: children freed first</td></tr>
     </tbody>
   </table>
 
-  <p>Post-order is not a curiosity: freeing a tree in any other order frees a node before its children, losing the pointers to them.</p>
+  <p>Freeing a tree requires post-order. The other two orders free a node before at least one of its children, and the pointer to that child is lost.</p>
 
   <div class="c-wk-trap">
-    <p><strong>An unbalanced tree is a linked list.</strong> Insert 1, 2, 3, 4, 5 in order and every node becomes the right child of the previous one. Lookup is then O(n), not O(log n) — and sorted input is extremely common. Self-balancing variants (AVL, red-black) restore the guarantee by rotating after insertion; their implementation is beyond this week, but knowing that a plain BST has no worst-case guarantee is not.</p>
+    <p><strong>An unbalanced tree can degrade to a linked list.</strong> Insert 1, 2, 3, 4, 5 in order and every node becomes the right child of the previous one. Lookup is then O(n) instead of O(log n), and sorted input is common. Self-balancing variants (AVL, red-black) restore the O(log n) guarantee: after an insertion they <em>rotate</em> where needed, changing which of a few nodes is the parent while keeping the order. Implementing them is beyond this week. What you should remember is that a plain binary search tree (BST) has no worst-case guarantee.</p>
   </div>
 </section>
 
 <section>
   <h2><span class="c-wk-num">2</span>Hash tables</h2>
 
-  <p>A hash table converts a key into an array index directly, so lookup costs one computation and one access rather than a search.</p>
+  <p>A hash table converts a key directly into an array index. The conversion is done by a <em>hash function</em>, which computes a number from the key, so a lookup needs one computation and one array access instead of a search. Each element of that array is called a <em>bucket</em>.</p>
 
 <pre><code>size_t index = hash(key) % bucket_count;</code></pre>
 
-  <p>Different keys can produce the same index — a <em>collision</em> — and how you handle that defines the table. The simplest and most common approach is <strong>chaining</strong>: each bucket holds a linked list of the entries that landed there.</p>
+  <p>Different keys can produce the same index. This is a <em>collision</em>, and the way collisions are handled largely determines the design of the table. The simplest and most common approach is <strong>chaining</strong>: each bucket holds a linked list of the entries that landed there.</p>
 
 <pre><code>typedef struct Entry {
     char         *key;
@@ -164,13 +167,13 @@ static size_t hash_string(const char *s)
     return (size_t)h;
 }</code></pre>
 
-  <p>A good hash spreads keys evenly and is cheap. It does <em>not</em> need to be cryptographic — but note that a predictable hash lets an attacker choose keys that all land in one bucket, turning every lookup into a list walk. That is a real denial-of-service technique, which is why language runtimes randomize their hash seed. Week 48 returns to it.</p>
+  <p>A good hash function spreads keys evenly over the buckets and is cheap to compute. It does <em>not</em> need to be cryptographic, that is, secure enough to use in encryption. But if the function is predictable, an attacker can choose keys that all land in one bucket and turn every lookup into a list walk. This is a known denial-of-service attack, one that makes a program too slow to be useful. For this reason the runtimes of languages such as Python start the hash computation from a <em>seed</em> chosen at random when the program starts; an attacker who does not know the seed cannot tell which keys will collide. Week 48 returns to this subject.</p>
 
-  <p>Never write your own hash for production use; FNV-1a, xxHash, or SipHash are all better than anything improvised.</p>
+  <p>In real programs, use an existing function such as FNV-1a, xxHash, or SipHash instead of writing your own. Their speed and distribution have been tested on large amounts of data.</p>
 
   <h3>Load factor and resizing</h3>
 
-  <p>Performance depends on the <em>load factor</em> — entries divided by buckets. Below about 0.75, chains stay short and lookup is effectively constant. Above it, chains lengthen and the table degrades toward a list.</p>
+  <p>Performance depends on the <em>load factor</em>, the number of entries divided by the number of buckets. Below about 0.75, chains stay short and lookup is effectively constant. Above it, chains lengthen and the table degrades toward a list.</p>
 
   <p>The fix is to double the bucket count and <strong>rehash every entry</strong>, because each key's index depends on the bucket count. Like the growable array of week 19, the doubling makes insertion O(1) amortized.</p>
 
@@ -185,7 +188,7 @@ static size_t hash_string(const char *s)
     <figure><svg viewBox="0 0 640 232" role="img" aria-label="four buckets hold three entries: cod in bucket 1, dov in 2, ash in 3" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w33rehash1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="60" y="40" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="59.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">0</text><rect x="60" y="76" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="95.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">1</text><rect x="60" y="112" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="131.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">2</text><rect x="60" y="148" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="167.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">3</text><text x="119" y="28" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">4 buckets</text><line x1="178" y1="91" x2="194" y2="91" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash1)" opacity=".6"/><rect x="198" y="76" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="95.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">cod</text><line x1="178" y1="127" x2="194" y2="127" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash1)" opacity=".6"/><rect x="198" y="112" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="131.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">dov</text><line x1="178" y1="163" x2="194" y2="163" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash1)" opacity=".6"/><rect x="198" y="148" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="167.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">ash</text><text x="190" y="210" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">load factor 3 / 4 = 0.75</text></svg><figcaption>Three entries in four buckets. The indices are real FNV-1a values of <code>hash_string</code> taken <code>% 4</code>. Load factor 0.75, chains of one, lookup effectively constant.</figcaption></figure>
     <figure><svg viewBox="0 0 640 232" role="img" aria-label="a fourth key, pug, waits outside the table because inserting it would push the load factor past 0.75" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w33rehash2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="60" y="40" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="59.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">0</text><rect x="60" y="76" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="95.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">1</text><rect x="60" y="112" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="131.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">2</text><rect x="60" y="148" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="167.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">3</text><text x="119" y="28" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">4 buckets</text><line x1="178" y1="91" x2="194" y2="91" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash2)" opacity=".6"/><rect x="198" y="76" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="95.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">cod</text><line x1="178" y1="127" x2="194" y2="127" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash2)" opacity=".6"/><rect x="198" y="112" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="131.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">dov</text><line x1="178" y1="163" x2="194" y2="163" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash2)" opacity=".6"/><rect x="198" y="148" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="167.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">ash</text><rect x="380" y="112" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4"/><text x="411" y="131.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">pug</text><text x="411" y="98" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">map_put(m, "pug", …)</text><text x="411" y="162" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">hash % 4 = 3</text><text x="320" y="210" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">(3 + 1) · 4 = 16 &gt; 4 · 3 = 12: grow first</text></svg><figcaption>A fourth key, <code>pug</code>, arrives; it would go to bucket 3, beside <code>ash</code>. Before inserting, <code>map_put</code> checks the load factor the table <em>would</em> have: 4 / 4 = 1.0 is above 0.75, so it grows the table first.</figcaption></figure>
     <figure><svg viewBox="0 0 640 232" role="img" aria-label="a new array of eight empty buckets sits beside the old four" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w33rehash3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="60" y="40" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="59.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">0</text><rect x="60" y="76" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="95.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">1</text><rect x="60" y="112" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="131.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">2</text><rect x="60" y="148" width="118" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="78" y="167.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">3</text><text x="119" y="28" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">4 buckets</text><line x1="178" y1="91" x2="194" y2="91" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash3)" opacity=".6"/><rect x="198" y="76" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="95.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">cod</text><line x1="178" y1="127" x2="194" y2="127" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash3)" opacity=".6"/><rect x="198" y="112" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="131.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">dov</text><line x1="178" y1="163" x2="194" y2="163" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash3)" opacity=".6"/><rect x="198" y="148" width="62" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="229" y="167.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">ash</text><rect x="372" y="30" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="44" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">0</text><rect x="372" y="54" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="68" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1</text><rect x="372" y="78" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="92" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">2</text><rect x="372" y="102" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="116" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">3</text><rect x="372" y="126" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="140" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">4</text><rect x="372" y="150" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="164" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">5</text><rect x="372" y="174" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="188" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">6</text><rect x="372" y="198" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="388" y="212" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">7</text><text x="424" y="20" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">8 buckets</text></svg><figcaption>Double the bucket count: allocate eight, all empty. Nothing has moved yet.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 232" role="img" aria-label="the three entries have been rehashed into the new array: cod stays in bucket 1, dov moves to 6, ash moves to 7" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w33rehash4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="60" y="30" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="44" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">0</text><rect x="60" y="54" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="68" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1</text><rect x="60" y="78" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="92" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">2</text><rect x="60" y="102" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="116" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">3</text><rect x="60" y="126" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="140" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">4</text><rect x="60" y="150" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="164" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">5</text><rect x="60" y="174" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="188" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">6</text><rect x="60" y="198" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="212" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">7</text><text x="112" y="20" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">8 buckets</text><line x1="164" y1="64" x2="184" y2="64" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash4)" opacity=".6"/><rect x="184" y="54" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="68" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">cod</text><line x1="164" y1="184" x2="184" y2="184" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash4)" opacity=".6"/><rect x="184" y="174" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="188" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">dov</text><line x1="164" y1="208" x2="184" y2="208" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash4)" opacity=".6"/><rect x="184" y="198" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="212" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ash</text><text x="430" y="120" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">ash 3 → 7, dov 2 → 6; cod stays at 1</text></svg><figcaption>Now rehash <em>every</em> entry. This is the part people forget: the index is <code>hash(key) % bucket_count</code>, so changing the count can change where a key belongs. Here <code>ash</code> moves from 3 to 7 and <code>dov</code> from 2 to 6, while <code>cod</code> stays in bucket 1. With a power-of-two count, doubling sends each key either to the same index or to index + old count; you cannot know which without recomputing, so every entry must be rehashed.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 232" role="img" aria-label="the three entries have been rehashed into the new array: cod stays in bucket 1, dov moves to 6, ash moves to 7" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w33rehash4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="60" y="30" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="44" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">0</text><rect x="60" y="54" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="68" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1</text><rect x="60" y="78" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="92" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">2</text><rect x="60" y="102" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="116" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">3</text><rect x="60" y="126" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="140" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">4</text><rect x="60" y="150" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="164" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">5</text><rect x="60" y="174" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="188" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">6</text><rect x="60" y="198" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="212" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">7</text><text x="112" y="20" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">8 buckets</text><line x1="164" y1="64" x2="184" y2="64" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash4)" opacity=".6"/><rect x="184" y="54" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="68" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">cod</text><line x1="164" y1="184" x2="184" y2="184" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash4)" opacity=".6"/><rect x="184" y="174" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="188" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">dov</text><line x1="164" y1="208" x2="184" y2="208" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash4)" opacity=".6"/><rect x="184" y="198" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="212" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ash</text><text x="430" y="120" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">ash 3 → 7, dov 2 → 6; cod stays at 1</text></svg><figcaption>Now rehash <em>every</em> entry. This step is often forgotten: the index is <code>hash(key) % bucket_count</code>, so changing the count can change where a key belongs. Here <code>ash</code> moves from 3 to 7 and <code>dov</code> from 2 to 6, while <code>cod</code> stays in bucket 1. With a power-of-two count, doubling sends each key either to the same index or to index + old count; you cannot know which without recomputing, so every entry must be rehashed.</figcaption></figure>
     <figure><svg viewBox="0 0 640 232" role="img" aria-label="pug has been inserted into bucket 3 of the eight-bucket table" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w33rehash5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="60" y="30" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="44" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">0</text><rect x="60" y="54" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="68" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">1</text><rect x="60" y="78" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="92" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">2</text><rect x="60" y="102" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="116" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">3</text><rect x="60" y="126" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="140" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">4</text><rect x="60" y="150" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="164" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">5</text><rect x="60" y="174" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="188" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">6</text><rect x="60" y="198" width="104" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="76" y="212" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">7</text><text x="112" y="20" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">8 buckets</text><line x1="164" y1="64" x2="184" y2="64" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash5)" opacity=".6"/><rect x="184" y="54" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="68" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">cod</text><line x1="164" y1="184" x2="184" y2="184" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash5)" opacity=".6"/><rect x="184" y="174" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="188" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">dov</text><line x1="164" y1="208" x2="184" y2="208" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash5)" opacity=".6"/><rect x="184" y="198" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="212" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">ash</text><line x1="164" y1="112" x2="184" y2="112" stroke="currentColor" stroke-width="1.5" marker-end="url(#w33rehash5)" opacity=".6"/><rect x="184" y="102" width="58" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="213" y="116" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">pug</text><text x="430" y="212" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">load factor 4 / 8 = 0.5</text></svg><figcaption>The old array is freed, and only now is <code>pug</code> inserted, into bucket 3 of the new table. Load factor is 4 / 8 = 0.5 and chains are short. Doubling is what makes this O(1) amortized, exactly as in week 19&rsquo;s growable array.</figcaption></figure>
   </div>
 </div>
@@ -193,7 +196,7 @@ static size_t hash_string(const char *s)
 </section>
 
 <section>
-  <h2><span class="c-wk-num">3</span>Complexity, honestly</h2>
+  <h2><span class="c-wk-num">3</span>Comparing complexity</h2>
 
   <table>
     <thead><tr><th>Operation</th><th>Array</th><th>Sorted array</th><th>List</th><th>BST (balanced)</th><th>Hash table</th></tr></thead>
@@ -206,11 +209,11 @@ static size_t hash_string(const char *s)
     </tbody>
   </table>
 
-  <p>Three things big-O does not tell you, and all three decide real choices.</p>
+  <p>Big-O leaves out three things, and all three matter when you choose a structure.</p>
 
   <p><strong>Constants matter.</strong> O(1) with a hash computation and a pointer chase can be slower than O(log n) over twenty contiguous elements. For small collections, a linear scan of an array beats both.</p>
 
-  <p><strong>Memory locality is invisible to the notation.</strong> Week 32 measured an array beating a list several-fold at identical complexity. Trees and hash tables have the same problem: every node is a separate allocation.</p>
+  <p><strong>Memory locality is not part of the notation.</strong> Locality means that data used one after another also lies side by side in memory. Week 32 measured an array beating a list several-fold at identical complexity. Trees and hash tables have the same problem: every node is a separate allocation.</p>
 
   <p><strong>The average is not the worst case.</strong> A hash table is O(1) on average and O(n) when every key collides. If an adversary chooses the keys, you get the worst case on purpose.</p>
 
@@ -220,7 +223,7 @@ static size_t hash_string(const char *s)
 <section>
   <h2><span class="c-wk-num">4</span>The abstract data type</h2>
 
-  <p>Both structures answer the same question, so both can hide behind one interface — week 28's opaque pointer, now earning its keep:</p>
+  <p>Both structures answer the same question, so both can be hidden behind one interface. A type defined only by the operations it offers, with nothing said about what is inside, is called an <em>abstract data type</em> (ADT). In C it is built with week 28's opaque pointer:</p>
 
 <pre><code>/* map.h — the caller sees no implementation at all */
 #include &lt;stddef.h&gt;
@@ -236,13 +239,15 @@ bool   map_remove(Map *m, const char *key);
 size_t map_count(const Map *m);
 void   map_each(const Map *m, void (*visit)(const char *, int, void *), void *ctx);</code></pre>
 
-  <p>Nothing in that header says "tree" or "hash". You can ship the tree version, discover that sorted iteration is never used, switch to a hash table, and every caller keeps compiling unchanged — the property week 45 shows is essential once other people depend on your library.</p>
+  <p>Nothing in that header says "tree" or "hash". You can release the tree version first. If it turns out that nobody uses sorted iteration, you can switch to a hash table, and every caller still compiles without a change. Once other people depend on your library this property becomes essential; week 45 looks at that situation.</p>
 
-  <p>Note the visitor in <code>map_each</code>: it is week 30's callback, and it exists because the caller cannot write a traversal loop over a structure it cannot see.</p>
+  <p>The visitor in <code>map_each</code> is week 30's callback. It is needed because the caller cannot write a loop over a structure it cannot see.</p>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">5</span>Worked example: one interface, two implementations</h2>
+  <h2><span class="c-wk-num">5</span>Worked example: two structures in one file</h2>
+
+  <p>The program tries the two structures separately, in a single file. To keep the tree short it stores only <code>int</code> keys; the hash map implements the operations of <code>map.h</code> (except <code>map_each</code>). <code>tree_contains</code> and <code>map_get</code> take an extra <code>steps</code> parameter so that the program can report how many steps they needed, and the functions are <code>static</code> because they stay in one file. In a real project <code>struct Map</code> and the <code>map_</code> functions would move to <code>map.c</code>, and <code>main</code> would see only <code>map.h</code>.</p>
 
 <pre><code>#include &lt;stdint.h&gt;
 #include &lt;stdio.h&gt;
@@ -568,28 +573,28 @@ int main(void)
     return EXIT_SUCCESS;
 }</code></pre>
 
-  <p><code>map_count</code> in the listing is that one-line accessor returning <code>m-&gt;count</code> — the smallest possible demonstration of why an opaque type needs accessors.</p>
+  <p><code>map_count</code> in the listing is a one-line <em>accessor</em> that returns <code>m-&gt;count</code>. A caller that cannot see inside the structure can learn the number of entries only through such a function.</p>
 
 <pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o adt adt.c
 ./adt</code></pre>
 
-  <h3>What the degenerate case shows</h3>
+  <h3>The degenerate case: a tree that became a list</h3>
 
-  <p>A thousand keys inserted in sorted order produce a tree of height 1000 — every node is the right child of the previous one. Finding the last key takes 1000 comparisons instead of about 10. The structure is a linked list wearing a tree's type.</p>
+  <p>A thousand keys inserted in sorted order produce a tree of height 1000: every node is the right child of the previous one. Finding the last key takes 1000 comparisons instead of about 10. The structure is declared as a tree, but in practice it is a linked list.</p>
 
-  <p>Sorted input is not a pathological case you can dismiss; it is what you get from a sorted file, a database export, or an auto-incrementing identifier. A plain BST has no worst-case guarantee, which is precisely why AVL and red-black trees exist and why ordered containers such as C++'s <code>std::map</code> and Java's <code>TreeMap</code> are built on one.</p>
+  <p>Sorted input is not rare: a sorted file, a database export, and an auto-incrementing identifier all produce it. A plain BST has no worst-case guarantee. AVL and red-black trees were developed for this reason, and ordered containers such as C++'s <code>std::map</code> and Java's <code>TreeMap</code> use such a tree.</p>
 
   <h3>Watch the rehash</h3>
 
   <p>Insert entries one at a time and print <code>map_stats</code> after each. The bucket count jumps 8 → 16 → 32 → 64 → 128 → 256 as the load factor crosses 0.75, and after each jump the longest chain drops back to one or two. Remove the growth check and insert a thousand keys into eight buckets: the longest chain reaches about 125 and lookup becomes a list walk.</p>
 
-  <h3>Make the collision attack concrete</h3>
+  <h3>Demonstrating the collision attack</h3>
 
-  <p>Replace <code>hash_string</code> with a deliberately terrible hash:</p>
+  <p>Replace <code>hash_string</code> with a deliberately bad hash:</p>
 
 <pre><code>static size_t hash_string(const char *s) { return (size_t)strlen(s); }</code></pre>
 
-  <p>Now insert a hundred keys of the same length. Every one lands in the same bucket, <code>map_stats</code> reports a longest chain of 100, and the lookups become several times slower. The program's timing loop also calls <code>snprintf</code> on every pass, so the measured time does not show the full gap; on the machine used for this course it came out at about 3–6×. The exact factor depends on the machine and on how much other work the loop does, and it grows with the number of colliding keys, because the chain grows with them. An attacker who can choose your keys and knows your hash function can do exactly this on purpose — which is why production hash tables randomize their seed.</p>
+  <p>Now insert a hundred keys of the same length. Every one lands in the same bucket, <code>map_stats</code> reports a longest chain of 100, and the lookups become several times slower. The program's timing loop also calls <code>snprintf</code> on every pass, so the measured time does not show the full gap; on the machine used for this course it came out at about 3–6×. The exact factor depends on the machine and on how much other work the loop does, and it grows with the number of colliding keys, because the chain grows with them. An attacker who can choose your keys and knows your hash function can do this on purpose, so the hash tables in real programs choose their seed at random.</p>
 </section>
 
 <section>
@@ -603,7 +608,7 @@ int main(void)
       <tr><td>Storing the caller's key pointer</td><td>Dangles when the caller frees it</td><td>Copy the key; free it in <code>destroy</code>.</td></tr>
       <tr><td>Never resizing</td><td>Chains grow; O(1) becomes O(n)</td><td>Grow past a load factor of about 0.75.</td></tr>
       <tr><td>A weak or predictable hash</td><td>Everything collides; denial of service</td><td>FNV-1a for trusted keys; for keys an attacker can choose, SipHash with a random secret key.</td></tr>
-      <tr><td>Exposing the struct in the header</td><td>Implementation frozen</td><td>Opaque handle plus accessors.</td></tr>
+      <tr><td>Exposing the struct in the header</td><td>Callers depend on the members; the implementation cannot change</td><td>Opaque handle plus accessors.</td></tr>
       <tr><td>Choosing O(1) for a ten-element set</td><td>Slower than a linear scan</td><td>Measure; constants dominate at small sizes.</td></tr>
     </tbody>
   </table>
@@ -614,12 +619,12 @@ int main(void)
 
   <details>
     <summary>Why must a tree be freed in post-order?</summary>
-    <p>Because a node holds the only pointers to its children. Freeing the parent first makes those pointers unreachable, so the subtrees leak — and reading them afterwards is a use-after-free. Post-order frees both children before the node that referenced them.</p>
+    <p>Because a node holds the only pointers to its children. Freeing the parent first makes those pointers unreachable, so the subtrees leak, and reading them afterwards is a use-after-free. Post-order frees both children before the node that referenced them.</p>
   </details>
 
   <details>
     <summary>What happens to a binary search tree given sorted input, and why does it matter?</summary>
-    <p>Every key is larger than the last, so each becomes the right child of its predecessor and the tree degenerates into a linked list of height n. Lookup drops from O(log n) to O(n). It matters because sorted input is common — exported data, sequential identifiers — not a contrived case. Self-balancing trees exist to remove the possibility.</p>
+    <p>Every key is larger than the last, so each becomes the right child of its predecessor and the tree degenerates into a linked list of height n. Lookup drops from O(log n) to O(n). It matters because sorted input is common: exported data and sequential identifiers are two examples. Self-balancing trees were developed to remove this problem.</p>
   </details>
 
   <details>
@@ -629,18 +634,18 @@ int main(void)
 
   <details>
     <summary>Why is a hash table's O(1) only an average?</summary>
-    <p>Because it assumes keys distribute evenly across buckets. If they all hash to the same bucket, every lookup walks one long chain and the cost is O(n). That can happen by bad luck with a weak hash, or deliberately if an attacker can choose keys and knows the function — which is why real implementations randomize the hash seed.</p>
+    <p>Because it assumes keys distribute evenly across buckets. If they all hash to the same bucket, every lookup walks one long chain and the cost is O(n). That can happen by bad luck with a weak hash, or deliberately if an attacker can choose keys and knows the function. Real implementations choose the hash seed at random for this reason.</p>
   </details>
 
   <details>
-    <summary>What does the opaque handle buy you here specifically?</summary>
-    <p>The freedom to replace a tree with a hash table, or add a cache, or change the growth policy, without recompiling or even notifying callers. Because the header never reveals the structure, no caller can hold a dependency on it. The cost is that every field access must go through an accessor function you must remember to write.</p>
+    <summary>What do you gain from the opaque handle here?</summary>
+    <p>The freedom to replace a tree with a hash table, or add a cache, or change the growth policy, without recompiling or even notifying callers. Because the header never reveals the structure, no caller can hold a dependency on it. The cost is that you must write an accessor function for every field a caller needs.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">8</span>Where this leads</h2>
-  <p>Week 34 takes the measurements this week started seriously: why a contiguous array beats a pointer-chasing structure at the same complexity, how to read the assembly the compiler produced, and how to profile rather than guess. It is where the gap between big-O and the stopwatch finally gets explained.</p>
+  <p>Week 34 looks at measurement in detail: why a contiguous array beats a pointer-chasing structure at the same complexity, how to read the assembly the compiler produced, and how to profile instead of guessing. It explains the gap between big-O and the measured time.</p>
 </section>
 
 <div class="c-wk-next">

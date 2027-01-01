@@ -2,9 +2,9 @@
 ICERIK = dict(
     excerpt='Chapter 2 slides, Artificial Intelligence: intelligent agents, search, logic, uncertainty, planning, prerequisites and neighboring courses.',
     gundem=['Intelligent agents', 'Search', 'Knowledge and logic', 'Uncertainty', 'Planning', 'Neighboring courses'],
-    tanim=('Artificial intelligence studies how to design <b>intelligent agents</b> that perceive their environment and choose '
+    tanim=('Artificial intelligence (AI) studies how to design <b>intelligent agents</b> that perceive their environment and choose '
            'the action that best serves their goal. The course brings search, logical inference, probabilistic reasoning, '
-           'planning and learning into one framework. Machine learning is part of that framework, not all of it.'),
+           'planning and learning into one framework. Machine learning (ML) is part of that framework, not all of it.'),
     not_=None,
     tarihce=[
         ('1950', 'Turing proposes the imitation game (the Turing test) in "Computing Machinery and Intelligence".'),
@@ -17,8 +17,8 @@ ICERIK = dict(
     kavramlar=[
         ('Intelligent agent', 'Perceives the environment through sensors, acts on it through actuators.'),
         ('Rationality', 'Choosing the action expected to maximize the performance measure.'),
-        ('State-space search', 'BFS, DFS, A*; heuristic functions.'),
-        ('Adversarial search', 'Minimax and alpha-beta pruning in games.'),
+        ('State-space search', 'Breadth-first (BFS) and depth-first (DFS) search, A*; heuristic functions.'),
+        ('Adversarial search', 'Minimax, which assumes the opponent plays its best; alpha-beta pruning.'),
         ('Constraint satisfaction', 'Variables, domains, constraints: Sudoku, timetabling.'),
         ('Logic and knowledge', 'Propositional and first-order logic, inference rules.'),
         ('Uncertainty', 'Bayes\' rule, Bayesian networks, decision theory.'),
@@ -56,7 +56,7 @@ ICERIK = dict(
         ('AI and machine learning are the same thing.', 'ML is a subfield of AI. Search, planning and logic are AI even without learning.'),
         ('AI aims to think like humans.', 'The course mostly aims at <b>acting rationally</b>; imitating humans is only one approach.'),
         ('Chess engines learn by playing.', 'Classic engines like Deep Blue use search and a hand-written evaluation; learning is not required.'),
-        ('Chatbots are all of AI.', 'Large language models come from NLP and generative models; AI is a much broader field.'),
+        ('Chatbots are all of AI.', 'Large language models come from natural language processing and generative models; AI is a much broader field.'),
     ],
     meslekler=['AI engineer', 'Researcher', 'Game AI developer', 'Robotics software engineer', 'Decision support specialist'],
     sonra=('AI is the roof of this guide: machine learning, natural language processing, fuzzy logic, evolutionary '
@@ -77,7 +77,7 @@ ICERIK = dict(
         'Constraint satisfaction problems and backtracking',
         'Propositional logic and inference by resolution',
         'First-order logic and knowledge representation',
-        'Classical planning: STRIPS and PDDL',
+        'Classical planning and its languages: STRIPS, PDDL',
         'Probability, Bayes\' rule and Bayesian networks',
         'Decision theory and Markov decision processes',
         'Learning from examples and reinforcement learning',

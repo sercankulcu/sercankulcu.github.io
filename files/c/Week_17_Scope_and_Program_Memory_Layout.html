@@ -97,7 +97,7 @@ void demo(void)
     printf("%d\n", count);   /* 20 — the inner one wins      */
 }</code></pre>
 
-  <p>An inner declaration hides an outer one of the same name. This is legal and occasionally intentional, but far more often it is an accident that produces a bug the compiler will not mention unless asked. Turn it on:</p>
+  <p>An inner declaration hides an outer one of the same name. This is legal and occasionally intentional, but far more often it is an accident, and the compiler does not mention it unless asked. Turn the warning on:</p>
 
 <pre><code>gcc -Wshadow …</code></pre>
 
@@ -117,7 +117,7 @@ void demo(void)
     </tbody>
   </table>
 
-  <p>Scope and duration are independent, which is the point of separating them. A <code>static</code> local has <em>block scope</em> — only its function can name it — and <em>static duration</em> — it exists for the whole run and keeps its value between calls.</p>
+  <p>Scope and duration are independent. A <code>static</code> local has <em>block scope</em>, so only its function can name it. It also has <em>static duration</em>, so it exists for the whole run and keeps its value between calls.</p>
 
 <pre><code>void counter(void)
 {
@@ -130,12 +130,12 @@ void demo(void)
   <p>Two guarantees worth knowing. A <code>static</code> variable's initializer must be a constant expression and runs once, before <code>main</code>. And any static object without an initializer is <strong>zero-initialized</strong> — unlike an automatic variable, which contains garbage.</p>
 
   <h3>When a static local is right</h3>
-  <p>For a counter or cache private to one function, it is exactly the tool: file-scope visibility would expose it unnecessarily. The cost is that the function is no longer reentrant — two threads calling it share the variable, and so do two nested calls. <code>strtok</code> from week 14 is the standard library's example of this design and its consequences.</p>
+  <p>A static local suits a counter or a cache (here, a variable that keeps a result computed earlier) that belongs to one function; moving it to file scope would expose it unnecessarily. The cost is that the function is no longer reentrant. A reentrant function still works correctly when it is called again before an earlier call has finished. Here every call shares one variable: two nested calls do, and so do two threads calling the function at the same time. <code>strtok</code> from week 14 is the standard library's example of this design and its consequences.</p>
 
   <h3><code>static</code> at file scope means something else</h3>
 <pre><code>static int helper_count;         /* not visible to other .c files */
 static void helper(void) { … }   /* likewise */</code></pre>
-  <p>Applied to a file-scope name, <code>static</code> restricts <em>linkage</em> rather than duration — the name cannot be referenced from another translation unit. That is week 28's subject, and it is the basis of information hiding in C.</p>
+  <p>Applied to a file-scope name, <code>static</code> restricts <em>linkage</em> rather than duration — the name cannot be referenced from another translation unit. A translation unit is one <code>.c</code> file compiled together with everything it includes, and linkage decides whether a name can be used from other translation units. That is week 28's subject, and it is the basis of information hiding in C.</p>
 </section>
 
 <section>
@@ -191,15 +191,19 @@ static void helper(void) { … }   /* likewise */</code></pre>
     </tbody>
   </table>
 
-  <p><code>.bss</code> deserves a note. Zero-initialized statics are not stored in the executable file at all — only their total size is recorded, and the loader zeroes that much memory at startup. A program with a ten-megabyte zeroed array has a tiny executable. Week 52 makes this visible with the <code>size</code> command.</p>
+  <p><code>.bss</code> deserves a note. Zero-initialized statics are not stored in the executable file at all — only their total size is recorded, and the loader (the part of the operating system that places a program in memory) zeroes that much memory at startup. A program with a ten-megabyte zeroed array has a tiny executable. Section 6 shows this with the <code>size</code> command.</p>
 
-  <p>This map also explains week 14's crash. A string literal lives in <code>.rodata</code>, which the hardware marks read-only; writing there is refused by the memory management unit, not by C.</p>
+  <p>The "<code>const</code> data" in the table means <code>const</code> objects with static duration. A <code>const</code> variable declared inside a function without <code>static</code> is on the stack like any other local.</p>
+
+  <p>This map also explains week 14's crash. A string literal lives in <code>.rodata</code>, which the hardware marks read-only; C does not stop a write there; the memory management unit (MMU), the part of the processor that checks every memory access, refuses it.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>The call stack</h2>
 
   <p>Each function call pushes a <strong>stack frame</strong> containing its parameters, its local variables, and the address to return to. The frame is popped on return.</p>
+
+  <p>The "top" of the stack is the end where the newest frame was added. Because the stack grows downward, the frame on top is at <em>lower</em> addresses in memory.</p>
 
 <pre><code>void inner(int x)
 {
@@ -230,7 +234,7 @@ void outer(void)
   <p>There is no error message for this, only a segmentation fault. Anything large belongs on the heap, which is week 19. Check your limit with <code>ulimit -s</code>.</p>
 
   <div class="c-wk-trap">
-    <p><strong>Stack overflow is not reported gracefully.</strong> The stack grows downward into an unmapped guard page and the program receives a fatal signal. There is no <code>NULL</code> to check and no error code. Sanitizers detect it — <code>-fsanitize=address</code> reports <em>stack-overflow</em> — but the language itself gives you nothing.</p>
+    <p><strong>Stack overflow is not reported gracefully.</strong> The stack grows downward into an unmapped guard page (memory at the end of the stack that is deliberately left inaccessible), and the operating system sends the program a signal that terminates it (signals are week 39). There is no <code>NULL</code> to check and no error code. Sanitizers detect it — <code>-fsanitize=address</code> reports <em>stack-overflow</em> — but the language itself has no way to check for it.</p>
   </div>
 <!-- c-try:memmap begin -->
 <div class="c-wk-try" id="try-mem">
@@ -290,7 +294,7 @@ void outer(void)
 <section>
   <h2><span class="c-wk-num">5</span>The cost of global state</h2>
 
-  <p>A file-scope variable is visible to every function below it, which sounds convenient and is the reason it is overused.</p>
+  <p>A file-scope variable is also called a global variable. It is visible to every function below it, which sounds convenient and is the reason it is overused.</p>
 
 <pre><code>int total = 0;                    /* everyone can read and write this */
 
@@ -307,7 +311,7 @@ int  report(void) { return total; }</code></pre>
     <li><strong>Threads.</strong> Two threads calling <code>add</code> concurrently corrupt the value. Week 41.</li>
   </ul>
 
-  <p>The alternative is to pass state explicitly — a parameter now, a pointer to a structure from week 21 onward:</p>
+  <p>The alternative is to keep the state in a structure and pass its address as a parameter. A structure is a type that groups several values under one name; week 21 covers it. Below, <code>Accumulator</code> is the name of a structure type with a single member, <code>total</code>, and <code>a-&gt;total</code> is the <code>total</code> member of the structure <code>a</code> points to:</p>
 
 <pre><code>typedef struct { int total; } Accumulator;
 
@@ -315,7 +319,7 @@ void add(Accumulator *a, int n)   { a-&gt;total += n; }
 void reset(Accumulator *a)        { a-&gt;total = 0;  }
 int  report(const Accumulator *a) { return a-&gt;total; }</code></pre>
 
-  <p>Longer to write and better in every other respect: independent instances, testable in isolation, no data race as long as each thread uses its own instance, and the <code>const</code> says which operations are read-only. Week 33 makes this an opaque handle.</p>
+  <p>Longer to write and better in every other respect: independent instances, testable in isolation, no data race (two threads accessing the same variable at the same time, at least one of them writing) as long as each thread uses its own instance, and the <code>const</code> says which operations are read-only. Week 33 makes this an opaque handle, a structure whose members are hidden from the caller.</p>
 
   <p>Where a genuinely global resource exists — a log file, a configuration loaded once — make it <code>static</code> at file scope so at least the name does not leak into other translation units.</p>
 </section>
@@ -423,6 +427,8 @@ int main(void)
 <pre><code>gcc -std=c17 -Wall -Wextra -Wshadow -g -o layout layout.c
 ./layout</code></pre>
 
+  <p>The address order the program describes is the Linux one. Windows may place the heap and the stack below the executable, and there the addresses of those two regions are smaller than the code's.</p>
+
   <h3>What the compiler adds</h3>
   <p>Because <code>-Wshadow</code> is on:</p>
 <pre><code>layout.c:39:9: warning: declaration of 'file_private' shadows
@@ -435,10 +441,10 @@ int main(void)
 <pre><code>   text	   data	    bss	    dec	    hex	filename
    3521	    664	 400064	 404249	  62b19	layout</code></pre>
 
-  <p>The <code>bss</code> figure is roughly 400 KB — the 100,000-element zeroed array — yet the executable on disk is only a few kilobytes. Zeroed statics are recorded as a size, not as content. Delete <code>big_zero_array</code>, rebuild, and watch <code>bss</code> collapse.</p>
+  <p>The <code>text</code> column is <code>.text</code> and <code>.rodata</code> together; <code>dec</code> and <code>hex</code> give the sum of the three columns in decimal and hexadecimal. The <code>bss</code> figure is roughly 400 KB — the 100,000-element zeroed array — yet the executable on disk is only a few kilobytes. Zeroed statics are recorded as a size, not as content. Delete <code>big_zero_array</code>, rebuild, and you will see <code>bss</code> become much smaller.</p>
 
 <pre><code>nm layout | grep -E ' [BbDdRrTt] ' | sort</code></pre>
-  <p>The letter in <code>nm</code>'s output is the section: <code>T</code> for text, <code>D</code> for data, <code>B</code> for bss, <code>R</code> for read-only. You can see the variables land where the table in section 3 predicted. The one exception is <code>message</code>: it holds an address that is filled in at load time, so it may appear as D, while <code>lookup</code> is R.</p>
+  <p><code>nm</code> lists the names in an executable. The letter in its output is the section: <code>T</code> for text, <code>D</code> for data, <code>B</code> for bss, <code>R</code> for read-only. A lowercase letter means the name is <code>static</code>, so it cannot be used from outside the file: <code>file_private</code> appears with <code>d</code> and <code>calls</code> with <code>b</code>. You can see the variables land where the table in section 3 predicted. The one exception is <code>message</code>: it holds an address that is filled in at load time, so it may appear as D, while <code>lookup</code> is R.</p>
 
   <h3>Exhaust the stack on purpose</h3>
 
@@ -454,7 +460,7 @@ int main(void)
 <pre><code>ulimit -s            # your stack limit in kilobytes
 ./layout             # add a call to recurse(1)</code></pre>
 
-  <p>It prints an increasing depth and then dies with a segmentation fault — no message, no chance to recover. Each frame holds a 1 KB array plus a little overhead, so the depth at which it fails should be a little below your stack limit in kilobytes. Week 18 does this arithmetic deliberately.</p>
+  <p>It prints an increasing depth and then dies with a segmentation fault — no message, no chance to recover. Each frame holds a 1 KB array plus a little overhead, so the depth at which it fails should be a little below your stack limit in kilobytes. Week 18 does this calculation in detail.</p>
 </section>
 
 <section>
@@ -469,7 +475,7 @@ int main(void)
       <tr><td>Globals instead of parameters</td><td>Untestable, unreusable, thread-unsafe</td><td>Pass state explicitly; group it in a struct.</td></tr>
       <tr><td>A static local in a function called from threads</td><td>Shared state, data race</td><td>Make the state a parameter — week 41.</td></tr>
       <tr><td>Writing through a pointer to a literal</td><td>Crash: <code>.rodata</code> is read-only</td><td>Declare it <code>const char *</code>.</td></tr>
-      <tr><td>Assuming a static initializer runs at first call</td><td>It runs once, before <code>main</code></td><td>Use a flag if you need lazy initialization.</td></tr>
+      <tr><td>Assuming a static initializer runs at first call</td><td>It runs once, before <code>main</code></td><td>Use a flag variable if the value must be computed on first use.</td></tr>
     </tbody>
   </table>
 </section>
@@ -484,7 +490,7 @@ int main(void)
 
   <details>
     <summary>Why is a static variable guaranteed to be zero when an uninitialized local is not?</summary>
-    <p>Statics are allocated once at program start, and the loader zeroes the <code>.bss</code> region before <code>main</code> runs. A local is created by adjusting the stack pointer on each call, which does not clear the memory; whatever the previous call left there remains.</p>
+    <p>Statics are allocated once at program start, and the loader zeroes the <code>.bss</code> region before <code>main</code> runs. A local is created by adjusting the stack pointer (the register that holds the end of the stack) on each call, which does not clear the memory; whatever the previous call left there remains.</p>
   </details>
 
   <details>
@@ -505,7 +511,7 @@ int main(void)
 
 <section>
   <h2><span class="c-wk-num">9</span>Where this leads</h2>
-  <p>You can now picture where every object lives. Week 18 uses the stack half of that picture directly: recursion is the construct that makes frames visible, and you will watch them accumulate and unwind in a debugger. Week 19 then uses the heap half, where lifetime stops being automatic and becomes your responsibility.</p>
+  <p>You can now picture where every object lives. Week 18 uses the stack half of that picture directly: recursion adds one frame after another, and you will watch them accumulate and unwind in a debugger. Week 19 then uses the heap half, where the programmer decides when an object's lifetime ends.</p>
 </section>
 
 <div class="c-wk-next">

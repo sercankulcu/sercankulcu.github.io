@@ -170,21 +170,31 @@ uint32_t v = _data_start;</pre></div>
 <p class="dsq-q">This program models the reset handler on an array that stands for RAM at power-on (every word 0xEEEEEEEE). <code>ram[0..1]</code> is .data, <code>ram[2..4]</code> is .bss and <code>ram[5]</code> belongs to the stack. What does it print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
 <span class="kw">#include</span> &lt;stdint.h&gt;
 
-<span class="kw">static</span> <span class="kw">const</span> uint32_t flash_init[] = { 0xA5A5A5A5u, 42u };  <span class="cm">/* LMA */</span>
-<span class="kw">static</span> uint32_t ram[6] = { 0xEEEEEEEEu, 0xEEEEEEEEu, 0xEEEEEEEEu,
-                           0xEEEEEEEEu, 0xEEEEEEEEu, 0xEEEEEEEEu };
+<span class="cm">/* LMA */</span>
+<span class="kw">static</span> <span class="kw">const</span> uint32_t flash_init[] = {
+    0xA5A5A5A5u, 42u };
+<span class="kw">static</span> uint32_t ram[6] = {
+    0xEEEEEEEEu, 0xEEEEEEEEu, 0xEEEEEEEEu,
+    0xEEEEEEEEu, 0xEEEEEEEEu, 0xEEEEEEEEu };
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    uint32_t *data_start = &amp;ram[0], *data_end = &amp;ram[2];
-    uint32_t *bss_start = &amp;ram[2], *bss_end = &amp;ram[5];
+    uint32_t *data_start = &amp;ram[0];
+    uint32_t *data_end = &amp;ram[2];
+    uint32_t *bss_start = &amp;ram[2];
+    uint32_t *bss_end = &amp;ram[5];
     <span class="kw">const</span> uint32_t *src = flash_init;
-    <span class="kw">for</span> (uint32_t *p = data_start; p &lt; data_end; p++) *p = *src++;
-    <span class="kw">for</span> (uint32_t *p = bss_start; p &lt; bss_end; p++) *p = 0;
+    uint32_t *p;
+    <span class="kw">for</span> (p = data_start; p &lt; data_end; p++)
+        *p = *src++;
+    <span class="kw">for</span> (p = bss_start; p &lt; bss_end; p++)
+        *p = 0;
     <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 6; i++)
-        printf(<span class="st">"ram[%d] = 0x%08lX\n"</span>, i, (<span class="kw">unsigned</span> <span class="kw">long</span>)ram[i]);
+        printf(<span class="st">"ram[%d] = 0x%08lX\n"</span>, i,
+               (<span class="kw">unsigned</span> <span class="kw">long</span>)ram[i]);
     printf(<span class="st">".data %d words, .bss %d words\n"</span>,
-           (<span class="kw">int</span>)(data_end - data_start), (<span class="kw">int</span>)(bss_end - bss_start));
+           (<span class="kw">int</span>)(data_end - data_start),
+           (<span class="kw">int</span>)(bss_end - bss_start));
     <span class="kw">return</span> 0;
 }</pre>
             </div>
@@ -209,23 +219,27 @@ ram[5] = 0xEEEEEEEE
 
 <span class="kw">typedef</span> <span class="kw">unsigned</span> <span class="kw">long</span> addr_t;
 
-<span class="kw">static</span> addr_t align(addr_t a, addr_t n)    <span class="cm">/* like ALIGN(n) */</span>
+<span class="cm">/* like ALIGN(n) */</span>
+<span class="kw">static</span> addr_t align(addr_t a, addr_t n)
 {
     <span class="kw">return</span> (a + n - 1) &amp; ~(n - 1);
 }
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    addr_t etext = align(0x00000000ul + 0x65Aul, 4); <span class="cm">/* .text size */</span>
+    addr_t etext = align(0x65Aul, 4);
     addr_t data = 0x20000000ul;
-    addr_t edata = align(data + 0x6ul, 4);           <span class="cm">/* .data size */</span>
-    addr_t ebss = align(edata + 0x403ul, 4);         <span class="cm">/* .bss size */</span>
+    addr_t edata = align(data + 0x6ul, 4);
+    addr_t ebss = align(edata + 0x403ul, 4);
     addr_t stack = align(ebss, 8);
     printf(<span class="st">".text  %08lX..%08lX\n"</span>, 0ul, etext);
-    printf(<span class="st">".data  %08lX..%08lX  LMA %08lX\n"</span>, data, edata, etext);
+    printf(<span class="st">".data  %08lX..%08lX  LMA %08lX\n"</span>,
+           data, edata, etext);
     printf(<span class="st">".bss   %08lX..%08lX\n"</span>, edata, ebss);
-    printf(<span class="st">"stack  %08lX..%08lX\n"</span>, stack, stack + 0x1000ul);
-    printf(<span class="st">"flash  %lu bytes\n"</span>, etext + (edata - data));
+    printf(<span class="st">"stack  %08lX..%08lX\n"</span>,
+           stack, stack + 0x1000ul);
+    printf(<span class="st">"flash  %lu bytes\n"</span>,
+           etext + (edata - data));
     <span class="kw">return</span> 0;
 }</pre>
             </div>
@@ -239,20 +253,59 @@ flash  1636 bytes</pre><p>.text ends at 0x65A, rounded up to 0x65C. The initial 
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 7: A Painted Stack Remembers" data-section="Week 52">
+        <section class="ds-deck__slide" data-id="question-11-the-size-of-a-section" data-title="Question 7: The Size of a Section" data-section="Week 52">
+          <p class="ds-deck__kicker">Coding Question · Week 52: Linker Scripts and Firmware Memory Layout</p>
+          <h2>Question 7: The Size of a Section</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Write <code>size_bytes</code>, which takes the addresses of the start and end symbols of a section and returns its size in bytes. In this program, addresses inside an array stand for the symbols.</p><pre>uint32_t size_bytes(
+    <span class="kw">const</span> uint32_t *start,
+    <span class="kw">const</span> uint32_t *end);
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="cm">/* two adjacent sections */</span>
+    <span class="kw">static</span> uint32_t ram[259];
+    uint32_t *edata = ram + 2;
+    uint32_t *ebss = ram + 259;
+    printf(<span class="st">".data %u\n"</span>, (<span class="kw">unsigned</span>)
+           size_bytes(ram, edata));
+    printf(<span class="st">".bss  %u\n"</span>, (<span class="kw">unsigned</span>)
+           size_bytes(edata, ebss));
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>uint32_t size_bytes(
+    <span class="kw">const</span> uint32_t *start,
+    <span class="kw">const</span> uint32_t *end)
+{
+    <span class="kw">return</span> (uint32_t)
+        ((<span class="kw">const</span> uint8_t *)end
+         - (<span class="kw">const</span> uint8_t *)start);
+}</pre><pre>.data 8
+.bss  1028</pre><p>A plain <code>end - start</code> would count <code>uint32_t</code> elements: 2 and 257. After the cast to <code>uint8_t *</code> the difference is in bytes. Multiplying by 4 would give the same result. In real firmware the call is <code>size_bytes(_bss_start, _bss_end)</code>.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-7-a-painted-stack-remembers" data-title="Question 8: A Painted Stack Remembers" data-section="Week 52">
           <p class="ds-deck__kicker">Output Question · Week 52: Linker Scripts and Firmware Memory Layout</p>
-          <h2>Question 7: A Painted Stack Remembers</h2>
+          <h2>Question 8: A Painted Stack Remembers</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">The stack is modeled as 16 words painted with a pattern; it grows down from <code>stack[15]</code>. Each call overwrites the words it uses, and <code>used_bytes</code> searches upward from the bottom for the first changed word. What does the program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
 <span class="kw">#include</span> &lt;stdint.h&gt;
 <span class="kw">#define</span> WORDS 16
 <span class="kw">#define</span> PAINT 0xC0DEC0DEu
-<span class="kw">static</span> uint32_t stack[WORDS];        <span class="cm">/* stack[0] is the bottom */</span>
+<span class="cm">/* stack[0] is the bottom */</span>
+<span class="kw">static</span> uint32_t stack[WORDS];
 
-<span class="kw">static</span> <span class="kw">void</span> call_using(<span class="kw">int</span> words)    <span class="cm">/* the stack grows down */</span>
+<span class="cm">/* the stack grows down */</span>
+<span class="kw">static</span> <span class="kw">void</span> call_using(<span class="kw">int</span> words)
 {
-    <span class="kw">for</span> (<span class="kw">int</span> i = WORDS - words; i &lt; WORDS; i++) stack[i] = 0;
+    <span class="kw">for</span> (<span class="kw">int</span> i = WORDS - words; i &lt; WORDS; i++)
+        stack[i] = 0;
 }
 <span class="kw">static</span> <span class="kw">unsigned</span> used_bytes(<span class="kw">void</span>)
 {
@@ -263,10 +316,14 @@ flash  1636 bytes</pre><p>.text ends at 0x65A, rounded up to 0x65C. The initial 
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; WORDS; i++) stack[i] = PAINT;
-    call_using(3); printf(<span class="st">"3 words : %u bytes\n"</span>, used_bytes());
-    call_using(7); printf(<span class="st">"7 words : %u bytes\n"</span>, used_bytes());
-    call_using(2); printf(<span class="st">"2 words : %u bytes\n"</span>, used_bytes());
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; WORDS; i++)
+        stack[i] = PAINT;
+    call_using(3);
+    printf(<span class="st">"3 words : %u bytes\n"</span>, used_bytes());
+    call_using(7);
+    printf(<span class="st">"7 words : %u bytes\n"</span>, used_bytes());
+    call_using(2);
+    printf(<span class="st">"2 words : %u bytes\n"</span>, used_bytes());
     <span class="kw">return</span> 0;
 }</pre>
             </div>
@@ -278,22 +335,64 @@ flash  1636 bytes</pre><p>.text ends at 0x65A, rounded up to 0x65C. The initial 
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 8: Two Lines Every Script Needs" data-section="Week 52">
+        <section class="ds-deck__slide" data-id="question-12-a-canary-for-the-stack" data-title="Question 9: A Canary for the Stack" data-section="Week 52">
+          <p class="ds-deck__kicker">Coding Question · Week 52: Linker Scripts and Firmware Memory Layout</p>
+          <h2>Question 9: A Canary for the Stack</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">An array of 16 words stands for a stack that grows down from <code>stack[15]</code>. Write <code>canary_set</code>, which stores <code>CANARY</code> in the lowest word, and <code>canary_ok</code>, which says whether that word is still intact.</p><pre><span class="kw">#define</span> CANARY 0x5AFE5AFEu
+<span class="kw">static</span> uint32_t stack[16];
+
+<span class="kw">void</span> canary_set(<span class="kw">void</span>);
+<span class="kw">bool</span> canary_ok(<span class="kw">void</span>);
+
+<span class="kw">static</span> <span class="kw">void</span> use(<span class="kw">int</span> words)
+{
+    <span class="kw">for</span> (<span class="kw">int</span> i = 1; i &lt;= words; i++)
+        stack[16 - i] = 0;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    canary_set();
+    use(10); printf(<span class="st">"%d\n"</span>, canary_ok());
+    use(15); printf(<span class="st">"%d\n"</span>, canary_ok());
+    use(16); printf(<span class="st">"%d\n"</span>, canary_ok());
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">void</span> canary_set(<span class="kw">void</span>)
+{
+    stack[0] = CANARY;
+}
+
+<span class="kw">bool</span> canary_ok(<span class="kw">void</span>)
+{
+    <span class="kw">return</span> stack[0] == CANARY;
+}</pre><pre>1
+1
+0</pre><p>With 15 words in use, <code>stack[0]</code> is untouched; the 16th word overwrites the canary. In a real program the main loop makes this check at regular intervals. An overflow that skips over the canary goes unnoticed, for example when only part of a large local array is written.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-8-two-lines-every-script-needs" data-title="Question 10: Two Lines Every Script Needs" data-section="Week 52">
           <p class="ds-deck__kicker">Classic Question · Week 52: Linker Scripts and Firmware Memory Layout</p>
-          <h2>Question 8: Two Lines Every Script Needs</h2>
+          <h2>Question 10: Two Lines Every Script Needs</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">Explain what goes wrong without each of these lines in a firmware linker script: (a) <code>KEEP(*(.vectors))</code> in a build that links with <code>--gc-sections</code>; (b) <code>ASSERT(_stack_top &lt;= ORIGIN(RAM) + LENGTH(RAM), "RAM overflow")</code>.</p>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>(a) No C code refers to the vector table: the processor reads it directly from address 0. Section garbage collection therefore sees an unused section and discards it. The image links without an error, and the device does not boot. <code>KEEP</code> forbids discarding it, and the table must also come first in .text, or the processor reads the wrong initial stack pointer.</p><p>(b) Without the check, a stack that is too large for the remaining RAM is found only at run time, when it grows into .bss and changes variables silently. The <code>ASSERT</code> fails the link instead: the build breaks rather than the device. When the stack is its own section, GNU ld also reports a region overflow; the assertion matters most when the stack top is only a symbol, such as the end of RAM, which nothing else checks.</p>
+<p>(a) No C code refers to the vector table: the processor reads it directly from address 0. Section garbage collection therefore sees an unused section and discards it. The image links without an error, and the device does not boot. <code>KEEP</code> forbids discarding it, and the table must also come first in .text, or the processor reads the wrong initial stack pointer.</p><p>(b) Without the check, a stack that is too large for the remaining RAM is found only at run time, when it grows into .bss and changes variables without any warning. The <code>ASSERT</code> fails the link instead: the mistake shows up in the build, before it reaches the device. When the stack is its own section, GNU ld also reports a region overflow; the assertion matters most when the stack top is only a symbol, such as the end of RAM, which nothing else checks.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 9: LMA And VMA In objdump" data-section="Week 52">
+        <section class="ds-deck__slide" data-id="question-9-lma-and-vma-in-objdump" data-title="Question 11: LMA And VMA In objdump" data-section="Week 52">
           <p class="ds-deck__kicker">Classic Question · Week 52: Linker Scripts and Firmware Memory Layout</p>
-          <h2>Question 9: LMA And VMA In objdump</h2>
+          <h2>Question 11: LMA And VMA In objdump</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q"><code>objdump -h</code> prints these rows. Explain each one, and write the reset-handler code that makes .data and .bss valid, with the linker symbols declared as arrays.</p><pre>Idx Name   Size      VMA       LMA
@@ -303,7 +402,8 @@ flash  1636 bytes</pre><p>.text ends at 0x65A, rounded up to 0x65C. The initial 
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>.text has equal VMA and LMA: the code runs straight from flash where it is stored. .data is addressed at 0x20000000 in RAM, but its 8 bytes of initial values are stored in flash at 0x660, right after .text, because RAM is empty at power-on. .bss starts after .data in RAM; it is NOLOAD, so nothing of it is stored in the file, and its LMA simply equals its VMA.</p><pre>extern uint32_t _data_start[], _data_end[], _data_load[];
+<p>.text has equal VMA and LMA: the code runs straight from flash where it is stored. .data is addressed at 0x20000000 in RAM, but its 8 bytes of initial values are stored in flash at 0x660, right after .text, because RAM is empty at power-on. .bss starts after .data in RAM; it is NOLOAD, so nothing of it is stored in the file, and its LMA simply equals its VMA.</p><pre>extern uint32_t _data_start[], _data_end[];
+extern uint32_t _data_load[];
 extern uint32_t _bss_start[], _bss_end[];
 int main(void);
 
@@ -311,24 +411,27 @@ void reset_handler(void)
 {
     const uint32_t *src = _data_load;
     uint32_t *dst = _data_start;
-    while (dst &lt; _data_end) *dst++ = *src++;   /* LMA -&gt; VMA */
-    for (dst = _bss_start; dst &lt; _bss_end; dst++) *dst = 0;
+    while (dst &lt; _data_end)
+        *dst++ = *src++;   /* LMA -&gt; VMA */
+    dst = _bss_start;
+    while (dst &lt; _bss_end)
+        *dst++ = 0;
     main();
     for (;;) { }
 }</pre><p>Declared as arrays, each symbol name already is its address, so no <code>&amp;</code> is needed and the value cannot be read by mistake.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 10: Measure The Stack, Do Not Guess" data-section="Week 52">
+        <section class="ds-deck__slide" data-id="question-10-measure-the-stack-do-not-guess" data-title="Question 12: Measure The Stack, Do Not Guess" data-section="Week 52">
           <p class="ds-deck__kicker">Classic Question · Week 52: Linker Scripts and Firmware Memory Layout</p>
-          <h2>Question 10: Measure The Stack, Do Not Guess</h2>
+          <h2>Question 12: Measure The Stack, Do Not Guess</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">A colleague sets the stack to 1 KB "because the last project used that". Describe how to size the stack with evidence, and name two other defenses against overflow with their cost.</p>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>Fill the whole stack region with a known pattern early in the reset handler, run the worst-case workload (deepest call chains, every interrupt nested as deeply as it can), then search from the bottom for the first word whose pattern was overwritten. The distance from there to the top is the high-water mark. Add a margin, set the size, and keep the linker <code>ASSERT</code> so that the regions are checked to fit on every build.</p><p>A canary: one word with a known value at the bottom of the stack, checked periodically. It costs almost nothing, but it detects an overflow only after it has happened. An MPU region with no access just below the stack: the overflow becomes a fault at the moment it happens, at the cost of configuring the MPU and using up one of its regions. Cortex-M has no guard page by default, so without these an overflow runs silently into .bss.</p>
+<p>Fill the whole stack region with a known pattern early in the reset handler, run the worst-case workload (deepest call chains, every interrupt nested as deeply as it can), then search from the bottom for the first word whose pattern was overwritten. The distance from there to the top is the high-water mark. Add a margin, set the size, and keep the linker <code>ASSERT</code> so that the regions are checked to fit on every build.</p><p>A canary: one word with a known value at the bottom of the stack, checked periodically. It costs almost nothing, but it detects an overflow only after it has happened. An MPU region with no access just below the stack: the overflow becomes a fault at the moment it happens, at the cost of configuring the MPU and using up one of its regions. Cortex-M has no guard page by default, so without these an overflow writes into .bss without any warning.</p>
             </details>
           </div>
         </section>

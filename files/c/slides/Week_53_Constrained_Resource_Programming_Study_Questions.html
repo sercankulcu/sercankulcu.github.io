@@ -137,35 +137,39 @@ course:
           <h2>Question 1: Q16.16 Fixed-Point Arithmetic</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
-<p class="dsq-q">This program uses the Q16.16 format from the notes, with a 64-bit intermediate in the multiplication. What does it print? Note the last line.</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+<p class="dsq-q">This program uses the Q16.16 format from the notes, with a 64-bit intermediate in the multiplication. What does it print? Pay attention to the last line.</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
 <span class="kw">#include</span> &lt;stdint.h&gt;
 
 <span class="kw">typedef</span> int32_t q16_t;
 <span class="kw">#define</span> Q16_SHIFT 16
-<span class="kw">#define</span> INT_TO_Q16(n) ((q16_t)((n) * (1 &lt;&lt; Q16_SHIFT)))
+<span class="kw">#define</span> Q16_ONE   (1 &lt;&lt; Q16_SHIFT)
+<span class="kw">#define</span> INT_TO_Q16(n) ((q16_t)((n) * Q16_ONE))
 
 <span class="kw">static</span> q16_t q16_mul(q16_t a, q16_t b)
 {
-    <span class="kw">return</span> (q16_t)(((int64_t)a * b) &gt;&gt; Q16_SHIFT);
+    int64_t p = (int64_t)a * b;
+    <span class="kw">return</span> (q16_t)(p &gt;&gt; Q16_SHIFT);
 }
 
 <span class="kw">static</span> q16_t q16_div(q16_t a, q16_t b)
 {
-    <span class="kw">return</span> (q16_t)((((int64_t)a) &lt;&lt; Q16_SHIFT) / b);
+    <span class="kw">return</span> (q16_t)((int64_t)a * Q16_ONE / b);
 }
 
 <span class="kw">static</span> <span class="kw">void</span> show(<span class="kw">const</span> <span class="kw">char</span> *label, q16_t q)
 {
-    <span class="kw">unsigned</span> whole = (<span class="kw">unsigned</span>)(q &gt;&gt; Q16_SHIFT);
-    <span class="kw">unsigned</span> frac  = ((<span class="kw">unsigned</span>)(q &amp; 0xFFFF) * 1000u) &gt;&gt; Q16_SHIFT;
-    printf(<span class="st">"%-6s raw=%ld  %u.%03u\n"</span>, label, (<span class="kw">long</span>)q, whole, frac);
+    <span class="kw">unsigned</span> u = (<span class="kw">unsigned</span>)q;
+    <span class="kw">unsigned</span> frac = (u &amp; 0xFFFFu) * 1000u;
+    printf(<span class="st">"%-6s raw=%ld  %u.%03u\n"</span>,
+           label, (<span class="kw">long</span>)q,
+           u &gt;&gt; Q16_SHIFT, frac &gt;&gt; Q16_SHIFT);
 }
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
     q16_t a = INT_TO_Q16(3);
-    q16_t b = q16_div(INT_TO_Q16(1), INT_TO_Q16(4));
-    q16_t c = q16_div(INT_TO_Q16(1), INT_TO_Q16(10));
+    q16_t b = q16_div(Q16_ONE, INT_TO_Q16(4));
+    q16_t c = q16_div(Q16_ONE, INT_TO_Q16(10));
     show(<span class="st">"a"</span>, a);
     show(<span class="st">"b"</span>, b);
     show(<span class="st">"a*b"</span>, q16_mul(a, b));
@@ -189,23 +193,23 @@ a/b    raw=786432  12.000
           <h2>Question 2: Pools Instead Of malloc</h2>
           <div class="ds-deck__two dsq-two">
             <div>
-<p class="dsq-q">Why do embedded coding standards forbid <code>malloc</code> after initialization, and how does a fixed-block pool solve the problem? What does the pool cost you?</p>
+<p class="dsq-q">Why do embedded coding standards forbid <code>malloc</code> after initialization, and how does a fixed-block pool solve the problem? What is the cost of the pool?</p>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>The decisive reason is fragmentation: a device that runs for months and allocates and frees varying sizes ends up with free memory in pieces too small to use, and nothing restarts it. A general allocator also has unbounded allocation time, which breaks deadlines, and failure has nowhere to be reported. It is impossible to prove that a general heap cannot run out.</p><p>A fixed-block pool keeps every block the same size on a free list stored inside the free blocks, so any free block satisfies any request. Allocation and release are a few pointer assignments with identical timing and no search or coalescing, and fragmentation cannot happen. The only failure is honest exhaustion: <code>pool_alloc</code> returns NULL.</p><p>The cost is flexibility: variable-sized objects need one pool per size class, spare blocks are wasted memory, and the pool needs a critical section if an interrupt can allocate.</p>
+<p>The most important reason is fragmentation: a device that runs for months and allocates and frees varying sizes ends up with free memory in pieces too small to use, and nothing restarts it. The time <code>malloc</code> takes also has no upper limit, so a deadline can be missed, and there is nowhere to report a failed allocation. It is impossible to prove that a general heap cannot run out.</p><p>A fixed-block pool keeps every block the same size on a free list stored inside the free blocks, so any free block satisfies any request that fits in a block. Allocation and release are a few pointer assignments with identical timing and no search or coalescing, and fragmentation cannot happen. An allocation fails only when every block is in use; then <code>pool_alloc</code> returns NULL.</p><p>The cost is flexibility: variable-sized objects need one pool per size class, unused blocks take up memory, and the pool needs a critical section if an interrupt can allocate.</p>
             </details>
           </div>
         </section>
         <section class="ds-deck__slide" data-title="Question 3: What Fits In Q16.16" data-section="Week 53">
           <p class="ds-deck__kicker">Multiple Choice · Week 53: Constrained-Resource Programming</p>
           <h2>Question 3: What Fits In Q16.16</h2>
-          <div class="dsq-mc"><p class="dsq-q">A Q16.16 value is an <code>int32_t</code> with 16 integer bits, sign included, and 16 fraction bits. Which of these values cannot be represented?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>-1.5</span></button><button type="button" class="dsq-opt"><b>B)</b><span>1/65536</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>40000.0</span></button><button type="button" class="dsq-opt"><b>D)</b><span>32767.5</span></button></div><p class="dsq-why">C: the integer part has 16 bits including the sign, so the range is -32768 up to just below 32768. 40000 is outside it, which is why <code>200 * 200</code> in the notes overflows silently. 32767.5 is 0x7FFF8000 and still fits; -1.5 is an ordinary negative value; 1/65536 is exactly one step, the resolution of the format.</p></div>
+          <div class="dsq-mc"><p class="dsq-q">A Q16.16 value is an <code>int32_t</code> with 16 integer bits, sign included, and 16 fraction bits. Which of these values cannot be represented?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>-1.5</span></button><button type="button" class="dsq-opt"><b>B)</b><span>1/65536</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>40000.0</span></button><button type="button" class="dsq-opt"><b>D)</b><span>32767.5</span></button></div><p class="dsq-why">C: the integer part has 16 bits including the sign, so the range is -32768 up to just below 32768. 40000 is outside it, which is why <code>200 * 200</code> in the notes overflows too. 32767.5 is 0x7FFF8000 and still fits; -1.5 is an ordinary negative value; 1/65536 is exactly one step, the resolution of the format.</p></div>
         </section>
         <section class="ds-deck__slide" data-title="Question 4: Where To Feed The Watchdog" data-section="Week 53">
           <p class="ds-deck__kicker">Multiple Choice · Week 53: Constrained-Resource Programming</p>
           <h2>Question 4: Where To Feed The Watchdog</h2>
-          <div class="dsq-mc"><p class="dsq-q">A device must reset itself if its software stops doing useful work. Where should the code feed the watchdog?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>In the SysTick handler, so it is fed on time whatever main does.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>In the main loop, and only after the real work has been completed.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>In the hard fault handler, so that a crash never causes a reset.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Once at startup, with the longest timeout the hardware supports.</span></button></div><p class="dsq-why">B: the watchdog exists to detect that useful work has stopped, so it must be fed from the path that does the work, after the work is done. A timer interrupt keeps firing while the main loop is deadlocked, so the device looks alive and does nothing. Feeding from the fault handler blocks the very recovery the watchdog is for, and feeding once means it fires after the timeout whatever happens.</p></div>
+          <div class="dsq-mc"><p class="dsq-q">A device must reset itself if its software stops doing useful work. Where should the code feed the watchdog?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>In the SysTick handler, so it is fed on time whatever main does.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>In the main loop, and only after the real work has been completed.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>In the hard fault handler, so that a crash never causes a reset.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Once at startup, with the longest timeout the hardware supports.</span></button></div><p class="dsq-why">B: the watchdog exists to detect that useful work has stopped, so it must be fed from the path that does the work, after the work is done. A timer interrupt keeps firing while the main loop hangs, so the device looks alive and does nothing. If the fault handler feeds it, the device is not reset after a crash. If it is fed only once, the device is reset when the time runs out even though the program works correctly.</p></div>
         </section>
         <section class="ds-deck__slide" data-title="Question 5: Why --gc-sections Needs Help" data-section="Week 53">
           <p class="ds-deck__kicker">Multiple Choice · Week 53: Constrained-Resource Programming</p>
@@ -215,7 +219,7 @@ a/b    raw=786432  12.000
         <section class="ds-deck__slide" data-title="Question 6: wfi In The Idle Loop" data-section="Week 53">
           <p class="ds-deck__kicker">Multiple Choice · Week 53: Constrained-Resource Programming</p>
           <h2>Question 6: wfi In The Idle Loop</h2>
-          <div class="dsq-mc"><p class="dsq-q">An interrupt-driven device changes its idle loop from <code>while (!work_pending) { }</code> to executing <code>wfi</code> whenever there is no work. What does this gain?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Interrupts are taken sooner, because wfi shortens their latency.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>The core sleeps until an interrupt instead of burning full current.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The watchdog is paused while the core waits for the next interrupt.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Interrupts are masked while waiting, so no race can happen there.</span></button></div><p class="dsq-why">B: <code>wfi</code> halts the core until an interrupt arrives, while a busy-wait draws full current doing nothing; on a battery that is the difference between weeks and years. It does not make interrupts faster (waking takes a little time), it does not pause the watchdog, and it does not mask interrupts: an interrupt is exactly what wakes it.</p></div>
+          <div class="dsq-mc"><p class="dsq-q">An interrupt-driven device changes its idle loop from <code>while (!work_pending) { }</code> to executing <code>wfi</code> whenever there is no work. What does this gain?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Interrupts are taken sooner, because wfi shortens their latency.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>The core sleeps until an interrupt instead of burning full current.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The watchdog is paused while the core waits for the next interrupt.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>wfi turns interrupts off by itself, so cpsid is not needed.</span></button></div><p class="dsq-why">B: <code>wfi</code> halts the core until an interrupt arrives, while a busy-wait draws full current doing nothing; on a battery the difference can be weeks against years. <code>wfi</code> does not make interrupts faster (waking takes a little time) and does not pause the watchdog. It does not turn interrupts off either; the <code>cpsid</code> in the notes is still needed so that no interrupt comes between the test of <code>work_pending</code> and the <code>wfi</code>.</p></div>
         </section>
         <section class="ds-deck__slide" data-title="Question 7: The Free List Is A Stack" data-section="Week 53">
           <p class="ds-deck__kicker">Output Question · Week 53: Constrained-Resource Programming</p>
@@ -224,27 +228,44 @@ a/b    raw=786432  12.000
             <div>
 <p class="dsq-q">This is the fixed-block pool from the notes with four blocks; <code>id</code> prints a block's index, or -1 for NULL. The loop at the start of <code>main</code> frees blocks 0 to 3 to build the free list. What does the program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
 <span class="kw">#define</span> BLOCKS 4
-<span class="kw">typedef</span> <span class="kw">union</span> Block { <span class="kw">union</span> Block *next; <span class="kw">char</span> data[32]; } Block;
+<span class="kw">typedef</span> <span class="kw">union</span> Block {
+    <span class="kw">union</span> Block *next;
+    <span class="kw">char</span> data[32];
+} Block;
 <span class="kw">static</span> Block pool[BLOCKS];
-<span class="kw">static</span> Block *head;                 <span class="cm">/* the free list */</span>
+<span class="kw">static</span> Block *head;   <span class="cm">/* the free list */</span>
 
-<span class="kw">static</span> <span class="kw">void</span> pool_free(Block *b) { b-&gt;next = head; head = b; }
+<span class="kw">static</span> <span class="kw">void</span> pool_free(Block *b)
+{
+    b-&gt;next = head;
+    head = b;
+}
 <span class="kw">static</span> Block *pool_alloc(<span class="kw">void</span>)
 {
     Block *b = head;
     <span class="kw">if</span> (b != <span class="kw">NULL</span>) head = b-&gt;next;
     <span class="kw">return</span> b;
 }
-<span class="kw">static</span> <span class="kw">int</span> id(<span class="kw">const</span> Block *b) { <span class="kw">return</span> b ? (<span class="kw">int</span>)(b - pool) : -1; }
+<span class="kw">static</span> <span class="kw">int</span> id(<span class="kw">const</span> Block *b)
+{
+    <span class="kw">return</span> b ? (<span class="kw">int</span>)(b - pool) : -1;
+}
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; BLOCKS; i++) pool_free(&amp;pool[i]);
-    Block *a = pool_alloc(), *b = pool_alloc(), *c = pool_alloc();
-    printf(<span class="st">"a=%d b=%d c=%d\n"</span>, id(a), id(b), id(c));
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; BLOCKS; i++)
+        pool_free(&amp;pool[i]);
+    Block *a = pool_alloc();
+    Block *b = pool_alloc();
+    Block *c = pool_alloc();
+    printf(<span class="st">"a=%d b=%d c=%d\n"</span>,
+           id(a), id(b), id(c));
     pool_free(b);
-    Block *d = pool_alloc(), *e = pool_alloc(), *f = pool_alloc();
-    printf(<span class="st">"d=%d e=%d f=%d\n"</span>, id(d), id(e), id(f));
+    Block *d = pool_alloc();
+    Block *e = pool_alloc();
+    Block *f = pool_alloc();
+    printf(<span class="st">"d=%d e=%d f=%d\n"</span>,
+           id(d), id(e), id(f));
     <span class="kw">return</span> 0;
 }</pre>
             </div>
@@ -255,26 +276,64 @@ d=2 e=0 f=-1</pre><p>Each <code>pool_free</code> pushes onto the head, so after 
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 8: Printing Q16.16 Without Floating Point" data-section="Week 53">
+        <section class="ds-deck__slide" data-id="question-11-how-many-values-are-in-the-ring" data-title="Question 8: How Many Values Are in the Ring" data-section="Week 53">
+          <p class="ds-deck__kicker">Coding Question · Week 53: Constrained-Resource Programming</p>
+          <h2>Question 8: How Many Values Are in the Ring</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">In the ring buffer from the notes, <code>head</code> is the next position to write and <code>tail</code> is the next position to read. Without a loop, write <code>ring_count</code>, which returns the number of values in the buffer. Think about the case where <code>head</code> has wrapped around and is smaller than <code>tail</code>. What does the program print?</p><pre><span class="kw">#define</span> RING_SIZE 16
+<span class="kw">typedef</span> <span class="kw">struct</span> {
+    uint8_t data[RING_SIZE];
+    uint8_t head, tail;
+} Ring;
+
+<span class="cm">/* write ring_count here */</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    Ring r = { .head = 5, .tail = 2 };
+    printf(<span class="st">"%u\n"</span>, ring_count(&amp;r));
+    r.head = 1; r.tail = 14;
+    printf(<span class="st">"%u\n"</span>, ring_count(&amp;r));
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">static</span> <span class="kw">unsigned</span> ring_count(<span class="kw">const</span> Ring *r)
+{
+    <span class="cm">/* unsigned: never negative */</span>
+    <span class="kw">unsigned</span> gap = r-&gt;head + RING_SIZE
+                 - r-&gt;tail;
+    <span class="kw">return</span> gap % RING_SIZE;
+}</pre><pre>3
+3</pre><p>In the first case there are 5 - 2 = 3 values. In the second, <code>head</code> has wrapped around: slots 14, 15 and 0 are in use. 1 - 14 would be negative, so <code>RING_SIZE</code> is added first: 1 + 16 - 14 = 3. In the first case this gives 5 + 16 - 2 = 19, and <code>% RING_SIZE</code> turns it into 3.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-8-printing-q16-16-without-floating-point" data-title="Question 9: Printing Q16.16 Without Floating Point" data-section="Week 53">
           <p class="ds-deck__kicker">Output Question · Week 53: Constrained-Resource Programming</p>
-          <h2>Question 8: Printing Q16.16 Without Floating Point</h2>
+          <h2>Question 9: Printing Q16.16 Without Floating Point</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q"><code>put_q16</code> prints a Q16.16 value with three decimals using integer arithmetic only, as in the notes. What does the program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
 <span class="kw">#include</span> &lt;stdint.h&gt;
 
-<span class="kw">typedef</span> int32_t q16_t;               <span class="cm">/* Q16.16 */</span>
+<span class="kw">typedef</span> int32_t q16_t;    <span class="cm">/* Q16.16 */</span>
 
 <span class="kw">static</span> <span class="kw">void</span> put_q16(q16_t q)
 {
-    <span class="kw">if</span> (q &lt; 0) { putchar(<span class="st">'-'</span>); q = -q; }
-    <span class="kw">unsigned</span> frac = ((<span class="kw">unsigned</span>)(q &amp; 0xFFFF) * 1000u) &gt;&gt; 16;
-    printf(<span class="st">"%ld.%03u\n"</span>, (<span class="kw">long</span>)(q &gt;&gt; 16), frac);
+    <span class="kw">if</span> (q &lt; 0) { putchar('-'); q = -q; }
+    <span class="kw">unsigned</span> bits = (<span class="kw">unsigned</span>)q &amp; 0xFFFFu;
+    printf(<span class="st">"%ld.%03u\n"</span>, (<span class="kw">long</span>)(q &gt;&gt; 16),
+           bits * 1000u &gt;&gt; 16);
 }
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">const</span> q16_t v[] = { 163840, -98304, 3277, 655, 65535 };
+    <span class="kw">const</span> q16_t v[] = {
+        163840, -98304, 3277, 655, 65535
+    };
     <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 5; i++) {
         printf(<span class="st">"%7ld -&gt; "</span>, (<span class="kw">long</span>)v[i]);
         put_q16(v[i]);
@@ -292,29 +351,65 @@ d=2 e=0 f=-1</pre><p>Each <code>pool_free</code> pushes onto the head, so after 
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 9: Fixed Point Or Float" data-section="Week 53">
-          <p class="ds-deck__kicker">Classic Question · Week 53: Constrained-Resource Programming</p>
-          <h2>Question 9: Fixed Point Or Float</h2>
+        <section class="ds-deck__slide" data-id="question-12-q16-16-addition-that-does-not-overflow" data-title="Question 10: Q16.16 Addition That Does Not Overflow" data-section="Week 53">
+          <p class="ds-deck__kicker">Coding Question · Week 53: Constrained-Resource Programming</p>
+          <h2>Question 10: Q16.16 Addition That Does Not Overflow</h2>
           <div class="ds-deck__two dsq-two">
             <div>
-<p class="dsq-q">A Cortex-M3 without an FPU runs a PID control step 1000 times a second on sensor readings between 0 and 500. Argue for fixed point or floating point, choose a Q format, and say what you must check.</p>
+<p class="dsq-q">The sum of two Q16.16 values may not fit in the range. Write <code>q16_add_sat</code>, which returns <code>INT32_MAX</code> if the result is too large and <code>INT32_MIN</code> if it is too small. What does the program print?</p><pre><span class="kw">typedef</span> int32_t q16_t;     <span class="cm">/* Q16.16 */</span>
+
+<span class="cm">/* write q16_add_sat here */</span>
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    q16_t a = 30000 * 65536;
+    q16_t b = 5000 * 65536;
+    q16_t s = q16_add_sat(a, b);
+    printf(<span class="st">"%ld\n"</span>, (<span class="kw">long</span>)(s &gt;&gt; 16));
+    s = q16_add_sat(b, b);
+    printf(<span class="st">"%ld\n"</span>, (<span class="kw">long</span>)(s &gt;&gt; 16));
+    s = q16_add_sat(-a, -b);
+    printf(<span class="st">"%d\n"</span>, s == INT32_MIN);
+    <span class="kw">return</span> 0;
+}</pre>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>Fixed point. Without an FPU every <code>float</code> operation is a soft-float library call of around a hundred cycles, the library adds two to six kilobytes of flash, and its timing varies with the operands. A Q16.16 multiplication is a few cycles with constant timing and needs no library.</p><p>The range is known, so Q16.16 fits: values up to 500 leave plenty of room below 32768, and the resolution is 1/65536 everywhere. Multiplication must use the 64-bit intermediate, <code>((int64_t)a * b) &gt;&gt; 16</code>, or it overflows already at products of about 0.5.</p><p>What to check: the integral term, which grows with every step and can leave the range unless it is clamped (anti-windup); every product that could exceed 32767; and that 1/65536 is fine enough for the smallest gain used. Floating point is the better choice when the range is not known in advance or when the part has an FPU.</p>
+<pre>q16_t q16_add_sat(q16_t a, q16_t b)
+{
+    int64_t s = (int64_t)a + b;
+    <span class="kw">if</span> (s &gt; INT32_MAX) <span class="kw">return</span> INT32_MAX;
+    <span class="kw">if</span> (s &lt; INT32_MIN) <span class="kw">return</span> INT32_MIN;
+    <span class="kw">return</span> (q16_t)s;
+}</pre><pre>32767
+10000
+1</pre><p>The addition is done in 64 bits, so it does not overflow, and the limits are checked before the value goes back to 32 bits. 30000 + 5000 = 35000 does not fit, so the result stays at the largest value, just below 32768, and its integer part prints as 32767. If the sum of the errors in a PID is limited this way, it cannot wrap around and change sign.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 10: A Crash Log That Survives Reset" data-section="Week 53">
+        <section class="ds-deck__slide" data-id="question-9-fixed-point-or-float" data-title="Question 11: Fixed Point Or Float" data-section="Week 53">
           <p class="ds-deck__kicker">Classic Question · Week 53: Constrained-Resource Programming</p>
-          <h2>Question 10: A Crash Log That Survives Reset</h2>
+          <h2>Question 11: Fixed Point Or Float</h2>
           <div class="ds-deck__two dsq-two">
             <div>
-<p class="dsq-q">A device in the field sometimes resets after a hard fault, and nobody can attach a debugger to it. What should the fault handler record, where should it keep the record, and how must the startup code and the linker script cooperate?</p>
+<p class="dsq-q">A Cortex-M3 without an FPU runs a PID control step 1000 times a second on sensor readings between 0 and 500. Would you use fixed point or floating point? Give your reasons, choose a Q format, and say what must be checked.</p>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>On a fault the processor stacks eight registers. The handler records a magic number, the faulting PC (<code>frame[6]</code>), the LR (<code>frame[5]</code>) and the PSR (<code>frame[7]</code>), increments a counter, and then resets the device.</p><p>The record must live in RAM that survives the reset: not in .bss, which the startup code clears, and not in .data, which is overwritten by the copy from flash. The linker script gives it its own NOLOAD section, and the startup loops skip that range.</p><p>On the next boot the program checks the magic number. If it is there, it reports the PC over the UART or into its log and clears the magic. The PC, looked up in the map file or with <code>addr2line</code>, usually points to the faulty function. (Reading the stack pointer reliably needs a small naked assembly stub in real code, as the notes point out.)</p>
+<p>Fixed point. Without an FPU every <code>float</code> operation is a soft-float library call of around a hundred cycles, the library adds one to six kilobytes of flash, and its timing varies with the operands. A Q16.16 multiplication is a few cycles with constant timing and needs no library.</p><p>The range is known, so Q16.16 fits: values up to 500 leave plenty of room below 32768, and the resolution is 1/65536 everywhere. Multiplication must use the 64-bit intermediate, <code>((int64_t)a * b) &gt;&gt; 16</code>, or it overflows already at products of about 0.5.</p><p>What to check: the <code>integral</code> field, which is the sum of the errors and can leave the range unless it is limited; every product that could exceed 32767; and that 1/65536 is fine enough for the smallest coefficient used. Floating point is the better choice when the range is not known in advance or when the part has an FPU.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-10-a-crash-log-that-survives-reset" data-title="Question 12: A Crash Log That Survives Reset" data-section="Week 53">
+          <p class="ds-deck__kicker">Classic Question · Week 53: Constrained-Resource Programming</p>
+          <h2>Question 12: A Crash Log That Survives Reset</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">A device in the field sometimes resets after a hard fault, and nobody can attach a debugger to it. What should the fault handler record, where should it keep the record, and how must the startup code and the linker script be arranged for this?</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<p>On a fault the processor stacks eight registers. The handler records a magic number, the faulting PC (<code>frame[6]</code>), the LR (<code>frame[5]</code>) and the PSR (<code>frame[7]</code>), increments a counter, and then resets the device.</p><p>The record must live in RAM that survives the reset: not in .bss, which the startup code clears, and not in .data, which is overwritten by the copy from flash. The linker script gives it its own NOLOAD section, and the startup loops skip that range.</p><p>On the next boot the program checks the magic number. If it is there, it reports the PC over the UART or into its log and clears the magic. Looking up the PC in the map file usually gives the faulty function; the <code>addr2line</code> tool turns the address into a source file and line number. (As the notes point out, real code reads the stack pointer in a short <code>naked</code> assembly function.)</p>
             </details>
           </div>
         </section>

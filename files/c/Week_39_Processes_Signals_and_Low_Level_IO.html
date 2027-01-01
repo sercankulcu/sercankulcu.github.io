@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Advanced · Week 39</div>
   <h1>Processes, Signals, and Low-Level I/O</h1>
-  <p class="c-wk-lead">Below <code>FILE *</code> there is a file descriptor, and below <code>system()</code> there is <code>fork</code> and <code>exec</code>. This week opens the layer where a C program meets the operating system — the system call interface of Unix, and the one every shell is built from.</p>
+  <p class="c-wk-lead">Below <code>FILE *</code> there is a file descriptor, and below <code>system()</code> there is <code>fork</code> and <code>exec</code>. This week is about the layer where a C program meets the operating system: the system call interface of Unix, on which every shell is built.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -63,7 +63,9 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>File descriptors</h2>
 
-  <p>A file descriptor is a small non-negative integer indexing a per-process table of open files. Three are open when your program starts:</p>
+  <p>A running program is called a <em>process</em>, and every process has an identification number, its <em>pid</em>. The part of the operating system that manages processes, memory, and devices is the <em>kernel</em>. A request from a program to the kernel is a <em>system call</em>; <code>open</code>, <code>read</code>, and <code>write</code> below are system calls.</p>
+
+  <p>A file descriptor is a small non-negative integer used as an index into a per-process table of open files. Three are open when your program starts:</p>
 
   <table>
     <thead><tr><th>Descriptor</th><th>Name</th><th>Stream</th></tr></thead>
@@ -96,10 +98,10 @@ close(fd);</code></pre>
     </tbody>
   </table>
 
-  <p>Convert between them with <code>fileno(FILE *)</code> and <code>fdopen(int, mode)</code>. Do not mix buffered and unbuffered access to the same file without flushing — the two layers have separate ideas of the position.</p>
+  <p>Convert between them with <code>fileno(FILE *)</code> and <code>fdopen(int, mode)</code>. Do not mix buffered and unbuffered access to the same file without flushing — each layer keeps track of the file position separately.</p>
 
   <div class="c-wk-trap">
-    <p><strong><code>read</code> and <code>write</code> may transfer less than you asked.</strong> A short read is normal at end of file, on a pipe, or on a socket; a short write can happen on a non-blocking pipe, or when a signal interrupts the call. Code that assumes the full count silently loses data. Always loop until the total is satisfied or an error occurs, and treat <code>EINTR</code> — interrupted by a signal — as "retry", not as a failure.</p>
+    <p><strong><code>read</code> and <code>write</code> may transfer less than you asked.</strong> A short read is normal at end of file, on a pipe, or on a socket; a short write can happen when a signal interrupts the call, or on a non-blocking pipe (one that returns at once instead of waiting for free space). Code that assumes the full count loses part of the data without any error message. Always loop until the total is satisfied or an error occurs, and treat <code>EINTR</code> — interrupted by a signal — as "retry", not as a failure.</p>
   </div>
 </section>
 
@@ -120,7 +122,7 @@ if (pid &lt; 0) {
 
   <p><code>fork</code> duplicates the calling process. Both continue from the same point with the same memory contents, the same open descriptors, and the same variable values — and the program tells them apart by the return value.</p>
 
-  <p>The memory is copied lazily: pages are shared until one process writes, at which point that page is duplicated. So <code>fork</code> is cheap, and the two processes are nonetheless fully independent — a variable changed in the child is unchanged in the parent.</p>
+  <p>The memory is not copied at the moment of the call. The operating system manages memory in <em>pages</em>, blocks of usually 4 KB; the pages are shared until one process writes, and only then is that one page duplicated. So <code>fork</code> is cheap, and the memory of the two processes is still separate: a variable changed in the child is unchanged in the parent.</p>
 
 <div class="c-wk-step" role="group" aria-label="One call, two processes, step by step">
   <input type="radio" name="w39fork" id="w39fork-1" checked>
@@ -131,26 +133,26 @@ if (pid &lt; 0) {
   <div class="c-wk-step-tabs"><b>Step</b><label for="w39fork-1">1</label><label for="w39fork-2">2</label><label for="w39fork-3">3</label><label for="w39fork-4">4</label><label for="w39fork-5">5</label></div>
   <div class="c-wk-step-panes">
     <figure><svg viewBox="0 0 640 206" role="img" aria-label="a single process about to call fork" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="260" y="40" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="335" y="66" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">one process</text><text x="335" y="120" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".75">pid_t pid = fork();</text><line x1="335" y1="86" x2="335" y2="104" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork1)" opacity=".5"/></svg><figcaption>One process, about to call <code>fork</code>.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 206" role="img" aria-label="fork has returned twice and there are two processes" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork2)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork2)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">parent</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">child</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 0</text></svg><figcaption>The call returns <em>twice</em>, once in each process. Same code, same memory contents, same open descriptors &mdash; the only difference in the whole universe is the value it returned: the child&rsquo;s pid in the parent, and 0 in the child.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 206" role="img" aria-label="fork has returned twice and there are two processes" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork2)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork2)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">parent</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">child</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 0</text></svg><figcaption>The call returns <em>twice</em>, once in each process. Same code, same memory contents, same open descriptors &mdash; the main difference is the value it returned: the child&rsquo;s pid in the parent, and 0 in the child.</figcaption></figure>
     <figure><svg viewBox="0 0 640 206" role="img" aria-label="each process takes a different branch on the return value" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork3)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork3)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">parent</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">child</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 0</text><text x="205" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">takes the else branch</text><text x="475" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">takes the if branch</text></svg><figcaption>So the return value is the branch. Both processes run the same <code>if</code>, and take opposite sides of it. Memory is copied lazily, so a variable the child changes is unchanged in the parent.</figcaption></figure>
     <figure><svg viewBox="0 0 640 206" role="img" aria-label="exec has replaced the program running in the child" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork4)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork4)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">parent</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ls</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">same pid, new program</text><text x="205" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">takes the else branch</text><text x="475" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">execvp replaced the image</text></svg><figcaption><code>execvp</code> replaces the program running in the child. Same process, same pid, same descriptors &mdash; an entirely different program. This is why <code>fork</code> and <code>exec</code> are two calls and not one.</figcaption></figure>
     <figure><svg viewBox="0 0 640 206" role="img" aria-label="the parent collects the exit status with wait" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w39fork5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="335" y1="30" x2="335" y2="52" stroke="currentColor" stroke-width="1.5" opacity=".4"/><line x1="320" y1="52" x2="266" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork5)" opacity=".55"/><line x1="350" y1="52" x2="414" y2="84" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork5)" opacity=".55"/><text x="335" y="24" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">fork()</text><rect x="130" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="205" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">parent</text><text x="205" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">pid = 4711</text><rect x="400" y="86" width="150" height="44" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="475" y="106" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">ls</text><text x="475" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">same pid, new program</text><text x="205" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">takes the else branch</text><text x="475" y="158" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".65">execvp replaced the image</text><line x1="394" y1="108" x2="286" y2="108" stroke="currentColor" stroke-width="1.5" marker-end="url(#w39fork5)" opacity=".6"/><text x="335" y="100" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".7">exit status</text><text x="335" y="186" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">wait() reaps the child</text></svg><figcaption>The parent calls <code>wait</code> and collects the exit status. Skip this and the child stays a zombie: finished, but still holding a slot until somebody reads its status.</figcaption></figure>
   </div>
 </div>
 
-  <p>Descriptors, by contrast, are genuinely shared: both processes hold references to the same open file description, including the file position. That sharing is what makes pipes work.</p>
+  <p>Descriptors, by contrast, refer to a shared record. For every open file the kernel keeps an <em>open file description</em>, which includes the file position, and after <code>fork</code> the descriptors of both processes refer to the same one. That sharing is what makes pipes work.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">3</span><code>exec</code> and waiting</h2>
 
-  <p><code>exec</code> replaces the current process image with a different program. It does not return on success — there is nothing to return to.</p>
+  <p><code>exec</code> replaces the current process image with a different program. It does not return on success, because the program it would return to is gone. <code>exec</code> is the name of a family of functions, and the last letters show the difference: <code>execlp</code> takes the arguments one by one (<code>l</code> for list), <code>execvp</code> takes them in an array (<code>v</code> for vector), and <code>p</code> means that the program is searched for in the directories of <code>PATH</code>. In both, the argument list ends with a null pointer.</p>
 
 <pre><code>execlp("ls", "ls", "-l", (char *)NULL);      /* searches PATH */
 perror("execlp");                             /* only reached on failure */
 _exit(127);                                   /* note _exit, not exit */</code></pre>
 
-  <p>The <code>_exit</code> matters: after a failed <code>exec</code> in a child, calling <code>exit</code> would run the parent's <code>atexit</code> handlers and flush the parent's buffered output a second time, producing duplicated text. Use <code>_exit</code> in a child that is abandoning ship.</p>
+  <p>The <code>_exit</code> matters: after a failed <code>exec</code> in a child, calling <code>exit</code> would run the <code>atexit</code> handlers (week 31) that <code>fork</code> copied from the parent, and the child would also write out the text in its copy of the parent's buffers, so that text would appear twice. <code>_exit</code> ends the process at once and does neither.</p>
 
 <pre><code>#include &lt;sys/wait.h&gt;
 
@@ -165,15 +167,15 @@ if (WIFEXITED(status)) {
 
   <h3>Zombies</h3>
 
-  <p>When a child exits, the kernel keeps its exit status until the parent collects it. Until then the child is a <em>zombie</em> — no memory, no code, just a table entry. A parent that never waits accumulates them until the process table fills.</p>
+  <p>When a child exits, the kernel keeps its exit status until the parent collects it. Until then the child is a <em>zombie</em>: it has no memory and no code, only an entry in the kernel's process table. A parent that never waits accumulates them until the process table fills.</p>
 
-  <p>Three remedies: call <code>waitpid</code> for each child; reap them in a <code>SIGCHLD</code> handler; or set <code>SIGCHLD</code> to <code>SIG_IGN</code>, which tells the kernel you will never ask.</p>
+  <p>Three remedies: call <code>waitpid</code> for each child; reap them in a <code>SIGCHLD</code> handler; or set <code>SIGCHLD</code> to <code>SIG_IGN</code>, which tells the kernel that you will not ask for their status.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Signals</h2>
 
-  <p>A signal is an asynchronous notification. Your handler runs at an arbitrary point in whatever the program was doing.</p>
+  <p>A signal is an asynchronous notification that the kernel sends to a process. A program can name a function to be called when a particular signal arrives; this function is the <em>signal handler</em>. It can run at any point in the program.</p>
 
   <table>
     <thead><tr><th>Signal</th><th>Cause</th><th>Default</th></tr></thead>
@@ -203,7 +205,7 @@ sigemptyset(&amp;sa.sa_mask);
 sa.sa_flags = SA_RESTART;          /* restart interrupted system calls */
 sigaction(SIGINT, &amp;sa, NULL);</code></pre>
 
-  <p>Use <code>sigaction</code>, not <code>signal</code>: the older interface has behavior that varies between systems, and <code>sigaction</code> lets you control the mask and the restart flag.</p>
+  <p>Use <code>sigaction</code>, not <code>signal</code>: the older interface has behavior that varies between systems, while <code>sigaction</code> lets you set two things explicitly. <code>sa_mask</code> is the set of other signals held back while the handler runs; <code>sigemptyset</code> makes it empty. The <code>SA_RESTART</code> flag restarts most system calls that the signal interrupted; waiting calls such as <code>nanosleep</code> are not restarted.</p>
 
   <h3>Async-signal safety</h3>
 
@@ -211,7 +213,7 @@ sigaction(SIGINT, &amp;sa, NULL);</code></pre>
 
   <p>Only functions POSIX lists as <em>async-signal-safe</em> may be called: <code>write</code>, <code>_exit</code>, <code>signal</code>, <code>kill</code>, and well over a hundred others. <code>printf</code>, <code>malloc</code>, and <code>free</code> are not among them.</p>
 
-  <p>The practical discipline is to set a flag and return:</p>
+  <p>In practice the handler only sets a flag and returns:</p>
 
 <pre><code>static volatile sig_atomic_t should_stop = 0;
 
@@ -220,7 +222,7 @@ while (!should_stop) {
 }
 puts("shutting down cleanly");    /* printf is safe out here */</code></pre>
 
-  <p><code>volatile</code> so the loop actually re-reads it — week 38's first legitimate use. <code>sig_atomic_t</code> because it is an integer type guaranteed to be read and written atomically with respect to a signal.</p>
+  <p>The flag is <code>volatile</code> so that the loop reads it again on every pass; this is one of the correct uses listed in week 38. It is a <code>sig_atomic_t</code> because that is an integer type guaranteed to be read and written atomically with respect to a signal.</p>
 </section>
 
 <section>
@@ -236,11 +238,19 @@ pipe(fds);            /* fds[0] to read, fds[1] to write */</code></pre>
 <pre><code>dup2(fds[1], STDOUT_FILENO);      /* the child's stdout becomes the pipe */
 close(fds[1]);</code></pre>
 
-  <p>After this the child's <code>printf</code> writes into the pipe without knowing anything has changed. That is precisely what a shell does for <code>ls | grep foo</code>, and the reason descriptor numbers rather than <code>FILE *</code> are the operating system's currency.</p>
+  <p>After this the child's <code>printf</code> writes into the pipe, with no change to its code. This is what a shell does for <code>ls | grep foo</code>. The operating system knows nothing about <code>FILE *</code>; it works only with descriptor numbers.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">6</span>Worked example: a miniature shell</h2>
+
+  <p>The program runs through this week's topics in nine sections. Four points help when reading the code:</p>
+  <ul>
+    <li>In the call to <code>open</code>, <code>O_WRONLY</code> opens the file for writing only, <code>O_CREAT</code> creates it if it does not exist, and <code>O_TRUNC</code> empties it if it does. <code>0644</code> gives the permissions of a new file in octal: the owner may read and write, everyone else may only read.</li>
+    <li><code>_exit(127)</code> reports that the command was not found; in this program <code>_exit(126)</code> reports that the output could not be redirected to the file.</li>
+    <li><code>setvbuf(…, _IOLBF, 0)</code> flushes the output buffer at the end of every line (week 26), so there is no unwritten text in the buffer for <code>fork</code> to copy into the child.</li>
+    <li><code>getpid</code> returns the number of the process itself, <code>getppid</code> that of its parent. <code>nanosleep</code> waits for a tenth of a second.</li>
+  </ul>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -472,17 +482,17 @@ int main(void)
 <pre><code>gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -g -o minishell minishell.c
 ./minishell</code></pre>
 
-  <p>The <code>-D_POSIX_C_SOURCE=200809L</code> is needed because <code>-std=c17</code> asks for strict standard C, which hides the POSIX declarations. Without it you get implicit-declaration errors for <code>sigemptyset</code>, <code>nanosleep</code> and friends (and an incomplete <code>struct sigaction</code>) — week 11's diagnostic, from an unexpected direction.</p>
+  <p>The <code>-D_POSIX_C_SOURCE=200809L</code> is needed because <code>-std=c17</code> asks for strict standard C, which hides the POSIX declarations. Without it you get implicit-declaration errors for <code>sigemptyset</code>, <code>nanosleep</code> and friends (and an incomplete <code>struct sigaction</code>) — the diagnostic described in week 11.</p>
 
   <h3>Four things the output demonstrates</h3>
 
   <p><strong>Memory is copied, descriptors are shared.</strong> The child sets <code>shared</code> to 999 and the parent still sees 100 — separate address spaces. Yet both write to the same terminal, because descriptor 1 refers to the same open file description in both.</p>
 
-  <p><strong>The parent must close both pipe ends.</strong> Comment out <code>close(fds[1])</code> in the parent and run the pipeline again: <code>grep</code> never terminates, because a write end is still open in the parent, so the pipe never reaches end of file. This is the single most common pipe bug.</p>
+  <p><strong>The parent must close both pipe ends.</strong> Comment out <code>close(fds[1])</code> in the parent and run the pipeline again: <code>grep</code> never terminates, because a write end is still open in the parent, so the pipe never reaches end of file. This is a very common pipe bug.</p>
 
-  <p><strong>Exit code 127.</strong> The failed <code>execvp</code> child calls <code>_exit(127)</code>, the conventional "command not found" code that shells use. Week 31's exit-code conventions, on the producing side.</p>
+  <p><strong>Exit code 127.</strong> The failed <code>execvp</code> child calls <code>_exit(127)</code>, the conventional "command not found" code that shells use. Exit-code conventions were covered in week 31.</p>
 
-  <p><strong>The signal handler does almost nothing.</strong> It sets one flag of type <code>volatile sig_atomic_t</code> and returns. All reporting happens in the main loop, where the standard library is safe to call.</p>
+  <p><strong>The signal handler does very little.</strong> It sets one flag of type <code>volatile sig_atomic_t</code> and returns. All reporting happens in the main loop, where the standard library is safe to call.</p>
 
   <h3>Break the signal handler on purpose</h3>
 
@@ -495,7 +505,7 @@ int main(void)
     interrupted = 1;
 }</code></pre>
 
-  <p>This usually appears to work, which is why the rule is so often ignored. Press Ctrl-C repeatedly while the program is inside <code>malloc</code> and the heap can be corrupted, producing a crash somewhere unrelated later. Run it under <code>-fsanitize=address</code> and hammer the key; the failure mode is exactly the action-at-a-distance of week 20.</p>
+  <p>This usually appears to work, which is why the rule is so often ignored. Press Ctrl-C repeatedly while the program is inside <code>malloc</code> and the heap can be corrupted, producing a crash somewhere unrelated later. As with the heap overflows of week 20, the damage shows up far from its cause. You can compile with <code>-fsanitize=address</code> and press the key many times; the error does not appear in every run.</p>
 
   <h3>Watch the zombie</h3>
 
@@ -506,7 +516,7 @@ ps -el | grep defunct</code></pre>
 
   <h3>Handle a short write</h3>
 
-  <p><code>write_all</code> loops because a single <code>write</code> may transfer fewer bytes than requested. Prove it by making the pipe non-blocking (<code>O_NONBLOCK</code>) and writing several megabytes while the reader is slow: the first <code>write</code> returns as soon as the pipe buffer is full, typically after 64 KB. Code that ignores the return value loses the remainder silently.</p>
+  <p><code>write_all</code> loops because a single <code>write</code> may transfer fewer bytes than requested. Prove it by making the pipe non-blocking (<code>O_NONBLOCK</code>) and writing several megabytes while the reader is slow: the first <code>write</code> returns as soon as the pipe buffer is full, typically after 64 KB. Code that ignores the return value loses the remainder and never notices.</p>
 </section>
 
 <section>
@@ -517,8 +527,8 @@ ps -el | grep defunct</code></pre>
       <tr><td>Not closing unused pipe ends</td><td>The reader never sees end of file</td><td>Close both ends you do not use, in every process.</td></tr>
       <tr><td>Never calling <code>waitpid</code></td><td>Zombies accumulate</td><td>Reap every child, or ignore <code>SIGCHLD</code>.</td></tr>
       <tr><td><code>printf</code> or <code>malloc</code> in a signal handler</td><td>Heap corruption; deadlock</td><td>Set a <code>volatile sig_atomic_t</code> flag and return.</td></tr>
-      <tr><td><code>exit</code> instead of <code>_exit</code> in a child</td><td>Parent's buffers flushed twice</td><td><code>_exit</code> after a failed <code>exec</code>.</td></tr>
-      <tr><td>Assuming <code>read</code>/<code>write</code> transfer everything</td><td>Silent data loss</td><td>Loop until complete; retry on <code>EINTR</code>.</td></tr>
+      <tr><td><code>exit</code> instead of <code>_exit</code> in a child</td><td>The child's copy of the parent's buffer is written too; the text is duplicated</td><td><code>_exit</code> after a failed <code>exec</code>.</td></tr>
+      <tr><td>Assuming <code>read</code>/<code>write</code> transfer everything</td><td>Part of the data is lost with no error message</td><td>Loop until complete; retry on <code>EINTR</code>.</td></tr>
       <tr><td>Ignoring <code>EINTR</code></td><td>Spurious failures once signals are in use</td><td>Retry, or set <code>SA_RESTART</code>.</td></tr>
       <tr><td>Using <code>signal</code> rather than <code>sigaction</code></td><td>Behavior differs between systems</td><td><code>sigaction</code>.</td></tr>
       <tr><td>Mixing <code>FILE *</code> and raw descriptors</td><td>Interleaved or lost output</td><td>Flush before switching layers.</td></tr>
@@ -546,7 +556,7 @@ ps -el | grep defunct</code></pre>
 
   <details>
     <summary>Why may a signal handler not call <code>printf</code>?</summary>
-    <p>Because the handler can interrupt the program at any instruction, including inside <code>printf</code> or <code>malloc</code> while their internal state is inconsistent. Re-entering them then corrupts that state. Only functions the standard designates async-signal-safe may be called; the safe discipline is to set a <code>volatile sig_atomic_t</code> flag and do the work in the main loop.</p>
+    <p>Because the handler can interrupt the program at any instruction, including inside <code>printf</code> or <code>malloc</code> while their internal state is inconsistent. Re-entering them then corrupts that state. Only functions that POSIX lists as async-signal-safe may be called; the safe way is to set a <code>volatile sig_atomic_t</code> flag and do the work in the main loop.</p>
   </details>
 
   <details>
@@ -557,7 +567,7 @@ ps -el | grep defunct</code></pre>
 
 <section>
   <h2><span class="c-wk-num">9</span>Where this leads</h2>
-  <p>Week 40 extends the descriptor model across a network: a socket is a file descriptor, <code>read</code> and <code>write</code> work on it, and the same short-transfer and <code>EINTR</code> rules apply. The forked-child-per-connection server built there is the direct descendant of this week's pipeline, and week 47 replaces it with an event loop.</p>
+  <p>Week 40 extends the descriptor model across a network: a socket is a file descriptor, <code>read</code> and <code>write</code> work on it, and the same short-transfer and <code>EINTR</code> rules apply. The server built there starts a child process for each connection, using this week's <code>fork</code> and <code>waitpid</code>, and week 47 replaces it with an event loop.</p>
 </section>
 
 <div class="c-wk-next">

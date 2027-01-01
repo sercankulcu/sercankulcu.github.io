@@ -21,7 +21,7 @@ NOT = dict(
     giris=[
         'Yazılım dünyasında bir program girdiyi alır, çıktıyı üretir ve iş biter. Robot ise çevresiyle kapalı bir döngü '
         'içinde yaşar: algılar, kestirir, planlar, denetler ve eyler; eylemi çevreyi değiştirir, değişen çevre bir sonraki '
-        'ölçümü belirler. Bu döngünün her halkası kusurludur. Kamera aydınlığa, lidar yansıtıcı yüzeylere duyarlıdır; '
+        'ölçümü belirler. Bu döngünün her halkası kusurludur. Kamera ışık koşullarından, lidar (lazerle uzaklık ölçen algılayıcı) yansıtıcı yüzeylerden etkilenir; '
         'tekerlek kayar; motor komutu ile gerçekleşen hareket arasında gecikme vardır. Robotik dersi, kusurlu halkalardan '
         'oluşan bir sistemin yine de görevini yapabilmesinin yöntemlerini öğretir.',
         'Bu yüzden dersin sorusu "robot ne yapmalı?" kadar "robot ne olduğunu nereden bilecek?" sorusudur. Yapay zekâ '
@@ -71,7 +71,8 @@ NOT = dict(
              '<span class="m">cos θ<sub>2</sub> = (x² + y² − L<sub>1</sub>² − L<sub>2</sub>²) / (2 L<sub>1</sub> L<sub>2</sub>) '
              '= (1 + 1 − 1 − 1) / 2 = 0</span>; yani <span class="m">θ<sub>2</sub> = ±90°</span>.</li>'
              '<li><strong>Ters: birinci açı.</strong> <span class="m">θ<sub>1</sub> = atan2(y, x) − atan2(L<sub>2</sub> sin θ<sub>2</sub>, '
-             'L<sub>1</sub> + L<sub>2</sub> cos θ<sub>2</sub>)</span>. <span class="m">θ<sub>2</sub> = +90°</span> için '
+             'L<sub>1</sub> + L<sub>2</sub> cos θ<sub>2</sub>)</span>; burada <span class="m">atan2(y, x)</span>, orijinden '
+             '<span class="m">(x, y)</span> noktasına giden doğrultunun açısıdır. <span class="m">θ<sub>2</sub> = +90°</span> için '
              '<span class="m">45° − atan2(1, 1) = 0°</span>; <span class="m">θ<sub>2</sub> = −90°</span> için '
              '<span class="m">45° − atan2(−1, 1) = 45° + 45° = 90°</span>.</li>'
              '<li><strong>Sağlama.</strong> <span class="m">(0°, 90°)</span>: <span class="m">x = 1 + cos 90° = 1</span>, '
@@ -93,7 +94,9 @@ NOT = dict(
             ('tanim', 'PID denetleyici (ayrık zaman)',
              '<span class="m">e<sub>k</sub> = r − x<sub>k</sub></span> hata, '
              '<span class="m">u<sub>k</sub> = K<sub>p</sub> e<sub>k</sub> + K<sub>i</sub> Σ e<sub>j</sub> + '
-             'K<sub>d</sub> (e<sub>k</sub> − e<sub>k−1</sub>)</span> komuttur. <span class="m">r</span> istenen değerdir. '
+             'K<sub>d</sub> (e<sub>k</sub> − e<sub>k−1</sub>)</span> komuttur. <span class="m">r</span> istenen değer, '
+             '<span class="m">K<sub>p</sub>, K<sub>i</sub>, K<sub>d</sub></span> üç terimin katsayılarıdır ve bunlara '
+             '<em>kazanç</em> denir; <span class="m">Σ e<sub>j</sub></span> şimdiye kadarki hataların toplamıdır. '
              'Orantı hatayı hemen küçültür, integral kalıcı hatayı siler, türev ani değişimi yumuşatır.'),
             ('ornek', 'Orantılı denetimin üç davranışı', '<p>Basit bir model: her adımda konum, komut kadar değişir, '
              '<span class="m">x<sub>k+1</sub> = x<sub>k</sub> + u<sub>k</sub></span>. İstenen konum '
@@ -110,7 +113,7 @@ NOT = dict(
              '<p>Çarpanın mutlak değeri 1\'den küçükse hata küçülür; bu modelde kararlılık koşulu '
              '<span class="m">0 &lt; K<sub>p</sub> &lt; 2</span> olur. Kazancı artırmak hızlandırır, ama bir noktadan sonra kararlılığı bozar.</p>'),
             'Gerçek robotta bir de sürekli bir bozucu etki vardır: eğim, sürtünme ya da yük. Orantılı denetim bu durumda '
-            'hedefe tam varamaz, çünkü komutu üretebilmek için hatanın sıfırdan büyük kalması gerekir. İntegral terimi '
+            'hedefe tam varamaz, çünkü komutu üretebilmek için hatanın sıfırdan farklı kalması gerekir. İntegral terimi '
             'bunu giderir.',
             ('ornek', 'Kalıcı hata ve integral', '<p>Aynı model, ama her adımda konuma <span class="m">−1</span> '
              'bozucu ekleniyor: <span class="m">x<sub>k+1</sub> = x<sub>k</sub> + u<sub>k</sub> − 1</span>; '
@@ -137,11 +140,17 @@ NOT = dict(
             'yaklaşım konumu tek bir sayı olarak değil, bir olasılık dağılımı olarak tutar. En basit durumda dağılım '
             'Gauss\'tur ve iki sayıyla anlatılır: ortalama (en iyi tahmin) ve varyans (belirsizlik). Kalman süzgeci iki '
             'adımı sırayla tekrarlar.',
+            'Robot ne kadar ilerlediğini tekerleklerinin dönüşünden hesaplar; dönüşü sayan algılayıcıya enkoder, bu hesaba '
+            '<em>odometri</em> denir. İki tekerlekli bir robotta sol tekerlek <span class="m">s<sub>sol</sub></span>, sağ '
+            'tekerlek <span class="m">s<sub>sağ</sub></span> yol aldıysa ve aralarındaki uzaklık <span class="m">b</span> ise '
+            'ilerleme <span class="m">Δs = (s<sub>sol</sub> + s<sub>sağ</sub>)/2</span>, yön değişimi '
+            '<span class="m">Δθ = (s<sub>sağ</sub> − s<sub>sol</sub>)/b</span> radyandır. Aşağıdaki '
+            '<span class="m">u</span> bu ilerlemedir.',
             ('tanim', 'Tek boyutlu Kalman süzgeci',
              '<strong>Tahmin (hareket):</strong> robot <span class="m">u</span> kadar ilerlerse ortalama '
              '<span class="m">μ ← μ + u</span>, varyans <span class="m">σ² ← σ² + q</span> olur; hareket gürültüsü '
              '<span class="m">q</span> belirsizliği artırır. <strong>Düzeltme (ölçüm):</strong> ölçüm '
-             '<span class="m">z</span> ve ölçüm varyansı <span class="m">r</span> ise kazanç '
+             '<span class="m">z</span> ve ölçüm varyansı <span class="m">r</span> (denetimdeki istenen değer değil) ise kazanç '
              '<span class="m">K = σ² / (σ² + r)</span>; ortalama <span class="m">μ ← μ + K (z − μ)</span>, varyans '
              '<span class="m">σ² ← (1 − K) σ²</span>.'),
             ('ornek', 'Bir koridorda konum', '<p>Robot koridorda tek eksende ilerliyor. Başlangıç inancı: ortalama '
@@ -160,11 +169,11 @@ NOT = dict(
              'ne kadar güvenileceğini belirler: ilk adımda tahmin belirsiz olduğu için ölçüme ağırlık '
              '<span class="m">0,8</span> verildi. Sonuç, ölçüm ile tahmin arasında, daha güvenilir olana yakın bir '
              'ortalamadır.</p>'),
-            'Kalman süzgeci doğrusal modeller ve Gauss gürültüsü için en iyisidir. Robot birden çok olası yerde olabilirse '
+            'Model doğrusal, gürültü Gauss ise ortalama kare hatası en küçük olan kestirimi Kalman süzgeci verir. Robot birden çok olası yerde olabilirse '
             '(simetrik bir koridor gibi) tek tepeli Gauss yetmez; <strong>parçacık süzgeci</strong> konumu çok sayıda '
             'ağırlıklı örnekle temsil eder. Ölçümle uyuşan parçacıkların ağırlığı artar, uyuşmayanlar elenir. Robot '
             'bilinmeyen bir yerde haritayı çıkarırken konumunu da kestirmek zorundaysa bu probleme '
-            '<strong>SLAM</strong> denir; ders bu fikirleri haritalamaya genişletir.',
+            '<strong>SLAM</strong> (eşzamanlı konumlama ve haritalama) denir; ders bu fikirleri haritalamaya genişletir.',
             ('hata', '<p>Ölçüme güvenip tahmini bırakmak, ya da tersini yapmak. Yalnız ölçüm alınırsa gürültü olduğu '
              'gibi geçer; yalnız hareket modeli kullanılırsa belirsizlik (<span class="m">σ² + q</span>) adım adım '
              'büyür ve robot kaybolur. Kalman süzgecinin değeri ikisini varyanslarıyla ağırlıklandırmasındadır.</p>'),

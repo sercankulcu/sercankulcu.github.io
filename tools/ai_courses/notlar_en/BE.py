@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt='Chapter 28 lecture notes, Information Retrieval and Recommender Systems: the inverted index and scoring, evaluating rankings.',
+    excerpt='Chapter 28 lecture notes, Information Retrieval and Recommender Systems: the inverted index, ranking metrics and collaborative filtering, with examples.',
     lead=('Type two words into a search box and the answer comes back in milliseconds, even though millions of documents lie '
           'behind it and reading them one by one would be out of the question. A video platform, meanwhile, suggests what '
           'to watch next without our typing anything at all. Both systems produce a ranked list, and the hard part is '
@@ -25,7 +25,7 @@ NOT = dict(
         'likely to be relevant at the top. Success is measured by how near the top the relevant documents appear.',
         'The first half of the course deals with the two parts of this problem. <strong>Speed</strong>: an inverted index '
         'is built so that the system can go straight to the documents containing the query terms without scanning millions '
-        'of others. <strong>Order</strong>: the documents found are scored (TF-IDF, BM25) and sorted by estimated '
+        'of others. <strong>Order</strong>: the documents found are scored (TF-IDF and BM25, both explained below) and sorted by estimated '
         'relevance. In the second half the query disappears, and a recommender system tries to predict what a user will '
         'want from past behavior.',
         ('h3', 'Why this is not a machine learning course'),
@@ -54,14 +54,17 @@ NOT = dict(
              '<li><strong>Boolean AND.</strong> Intersect <span class="m">{1, 3, 4}</span> with '
              '<span class="m">{1, 4}</span>: 1 = 1, add it; 3 &lt; 4, skip 3; 4 = 4, add it. The result is '
              '<span class="m">{1, 4}</span>.</li>'
-             '<li><strong>Inverse document frequency.</strong> There are <span class="m">N = 4</span> documents and '
+             '<li><strong>Inverse document frequency (idf).</strong> There are <span class="m">N = 4</span> documents, and '
+             '<span class="m">df</span> is the number of documents that contain the term. Then '
              '<span class="m">idf = log<sub>10</sub>(N / df)</span>, which gives '
              '<span class="m">log<sub>10</sub>(4/3) ≈ 0.125</span> for cat and '
              '<span class="m">log<sub>10</sub>(4/2) ≈ 0.301</span> for milk. The rarer word, "milk", carries more '
              'weight.</li>'
-             '<li><strong>Term weight.</strong> <span class="m">w = (1 + log<sub>10</sub> tf) · idf</span>. '
+             '<li><strong>Term weight.</strong> The term frequency <span class="m">tf</span> is how many times the term occurs in '
+             'that document. <span class="m">w = (1 + log<sub>10</sub> tf) · idf</span>. '
              '"Milk" appears twice in D1, giving <span class="m">1 + log<sub>10</sub> 2 ≈ 1.301</span>.</li>'
-             '<li><strong>Scores.</strong> D1: <span class="m">0.125 · 1 + 0.301 · 1.301 ≈ 0.517</span>; '
+             '<li><strong>Scores.</strong> A document\'s score is the sum of the weights of the query terms in it; this is '
+             'TF-IDF scoring. D1: <span class="m">0.125 · 1 + 0.301 · 1.301 ≈ 0.517</span>; '
              'D4: <span class="m">0.125 + 0.301 ≈ 0.426</span>; D3 (cat only): <span class="m">0.125</span>; '
              'D2: <span class="m">0</span>.</li></ol>'
              '<p>The ranking is D1, D4, D3, D2. The Boolean query treated D1 and D4 as equals, but scoring puts D1 first '
@@ -84,15 +87,17 @@ NOT = dict(
             'How do we know whether a search system is good? We need a set of queries, a set of documents and human '
             'judgments of whether each document is relevant; the Cranfield collection is the classic example of this '
             'approach. The system returns a ranked list for each query, and a metric compares that list with the judgments. '
-            'Because order matters, the precision and recall of machine learning are not enough. We need metrics that give '
+            'Because order matters, the precision (how much of what was retrieved is relevant) and recall (how much of what is relevant '
+            'was retrieved) of <a href="Chapter_03_Machine_Learning.html">machine learning</a> are not enough. We need metrics that give '
             'more weight to the top of the list.',
             ('tanim', 'The main ranking metrics', '<p><strong>P@k</strong>: the fraction of the first <span class="m">k</span> '
              'results that are relevant. <strong>Recall@k</strong>: the fraction of all relevant documents in the collection '
              'that appear in the first <span class="m">k</span>. <strong>AP</strong> (average precision): the P@k values taken '
              'at the rank of each relevant document, summed and divided by the total number of relevant documents in the '
-             'collection. <strong>NDCG</strong>: for graded relevance, the gain discounted by position, '
-             '<span class="m">DCG = Σ g<sub>i</sub> / log<sub>2</sub>(i + 1)</span>, divided by the DCG of the ideal '
-             'ranking.</p>'),
+             'collection. <strong>NDCG</strong> (normalized discounted cumulative gain) is used for graded relevance. If the document at '
+             'rank <span class="m">i</span> has grade <span class="m">g<sub>i</sub></span>, the gain discounted by position is '
+             '<span class="m">DCG = Σ g<sub>i</sub> / log<sub>2</sub>(i + 1)</span>, and NDCG is this value divided by the DCG '
+             'of the ideal ranking.</p>'),
             ('ornek', 'Four metrics on one list', '<p>In the first five results for a query, the relevant (1) and '
              'non-relevant (0) documents appear in the order <span class="m">1, 0, 1, 1, 0</span>. The collection contains '
              '4 relevant documents for this query in all.</p>'
@@ -113,8 +118,8 @@ NOT = dict(
             'A metric computed on a single query is noisy, so values are averaged over tens or hundreds of queries; the mean '
             'of AP is called MAP. When only the position of the first relevant result matters (as in "I just want one '
             'answer"), the reciprocal rank is used instead: if the first relevant document is at rank 2, the query scores '
-            '1/2.',
-            ('hata', '<p>Forgetting that P@k ignores the order within the first k results. Whether two relevant documents '
+            '1/2. Its mean over all queries is called MRR.',
+            ('hata', '<p>Forgetting that P@k ignores the order within the first k results. Whether the only two relevant documents '
              'sit at ranks 1 and 2 or at ranks 4 and 5, P@5 = 0.4 either way. AP gives <span class="m">(1 + 1)/2 = 1</span> '
              'in the first case and <span class="m">(1/4 + 2/5)/2 = 0.325</span> in the second, so it captures the '
              'difference.</p>'),
@@ -132,7 +137,8 @@ NOT = dict(
              '<li><strong>Common items.</strong> All three users have rated i1, i2 and i4: '
              '<span class="m">A = (5, 4, 1)</span>, <span class="m">B = (5, 5, 1)</span>, '
              '<span class="m">C = (1, 2, 4)</span>.</li>'
-             '<li><strong>Cosine similarity of A and B.</strong> <span class="m">(25 + 20 + 1) / (√42 · √51) = 46 / '
+             '<li><strong>Cosine similarity of A and B.</strong> Divide the dot product of the two vectors by the product of their '
+             'lengths; the closer the value is to 1, the more the vectors point the same way. <span class="m">(25 + 20 + 1) / (√42 · √51) = 46 / '
              '(6.481 · 7.141) ≈ 0.994</span>.</li>'
              '<li><strong>Cosine similarity of A and C.</strong> <span class="m">(5 + 8 + 4) / (√42 · √21) = 17 / '
              '(6.481 · 4.583) ≈ 0.572</span>.</li>'
@@ -149,7 +155,8 @@ NOT = dict(
             'vector <span class="m">q<sub>i</sub></span> of latent factors, such as "amount of action" or "sentimentality". '
             'The prediction is the dot product <span class="m">r̂ = p<sub>u</sub> · q<sub>i</sub></span>. The vectors are '
             'learned by minimizing the squared error on the known ratings. This idea, which came to prominence in the '
-            'Netflix Prize, is trained with gradient descent just as in a machine learning course.',
+            'Netflix Prize competition that began in 2006, is trained with gradient descent (small steps in the direction that '
+            'reduces the error), just as in a machine learning course.',
             ('ornek', 'One gradient step', '<p>Take the user vector <span class="m">p = (1, 0.5)</span>, the item vector '
              '<span class="m">q = (2, 1)</span>, the true rating <span class="m">r = 4</span> and the learning rate '
              '<span class="m">η = 0.1</span>, with no regularization.</p>'

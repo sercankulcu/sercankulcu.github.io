@@ -85,12 +85,13 @@ NOT = dict(
             'modeller bu varsayımla kurulur. Eğilimli ya da mevsimli bir seri durağan değildir; fark alma, logaritma ve '
             'ayrıştırma seriyi durağana yaklaştırmak için kullanılır.',
             'Durağan bir serinin yapısını <strong>öz ilinti</strong> gösterir: serinin kendi gecikmeli kopyasıyla '
-            'ilintisi. Gecikme <span class="m">k</span> için öz ilinti katsayısı, ortalamadan sapmaların çarpımlarının '
+            'ilintisi (korelasyonu). Gecikme <span class="m">k</span> için öz ilinti katsayısı, ortalamadan sapmaların çarpımlarının '
             'toplamının, sapmaların kareleri toplamına oranıdır.',
             ('tanim', 'Öz ilinti katsayısı', '<p><span class="m">r<sub>k</sub> = Σ<sub>t=k+1…n</sub> (y<sub>t</sub> − ȳ)'
              '(y<sub>t−k</sub> − ȳ) / Σ<sub>t=1…n</sub> (y<sub>t</sub> − ȳ)<sup>2</sup></span>. '
-             '<span class="m">r<sub>k</sub></span>, −1 ile 1 arasındadır; gecikmeye göre çizilmiş grafiğine ACF denir. '
-             'Gürültüden başka bir şey yoksa katsayılar yaklaşık <span class="m">±2/√n</span> bandının içinde kalır.</p>'),
+             '<span class="m">r<sub>k</sub></span>, −1 ile 1 arasındadır; gecikmeye göre çizilmiş grafiğine ACF '
+             '(autocorrelation function) denir. Gürültüden başka bir şey yoksa katsayıların yaklaşık %95\'i '
+             '<span class="m">±2/√n</span> bandının içinde kalır.</p>'),
             ('ornek', 'Sekiz ölçümde öz ilinti', '<p>Seri: <span class="m">3, 5, 4, 6, 8, 7, 9, 10</span> '
              '(<span class="m">n = 8</span>, değerler temsilidir).</p>'
              '<ol class="nt-steps">'
@@ -103,7 +104,8 @@ NOT = dict(
              '<li><strong>Gecikme 2.</strong> İki adım ötedeki çarpımların toplamı <span class="m">11</span>; '
              '<span class="m">r<sub>2</sub> = 11/42 ≈ 0,26</span>.</li>'
              '<li><strong>Yorum.</strong> Bant <span class="m">±2/√8 ≈ ±0,71</span>. İki katsayı da bandın içinde: bu '
-             'kadar kısa bir seride bağımlılığı gürültüden ayıramayız.</li></ol>'),
+             'kadar kısa bir seride bağımlılığı gürültüden ayıramayız. Seri yükselme de gösteriyor; gerçek bir çözümlemede öz '
+             'ilintiye bakmadan önce farkı alınırdı. Burada amaç yalnızca hesabı göstermektir.</li></ol>'),
             'En basit öz ilintili model <strong>birinci derece özbağlanımdır</strong>, AR(1): '
             '<span class="m">y<sub>t</sub> − μ = φ (y<sub>t−1</sub> − μ) + e<sub>t</sub></span>. Burada '
             '<span class="m">μ</span> serinin ortalaması, <span class="m">φ</span> geçmişin bugüne taşınan payıdır. '
@@ -119,8 +121,11 @@ NOT = dict(
              '<span class="m">h = 4</span>: <span class="m">54,096</span>.</li></ol>'
              '<p>Tahmin her adımda ortalamaya yaklaşıyor: geçmişin etkisi <span class="m">φ</span> ile çarpılarak '
              'eriyor. <span class="m">φ</span> 1\'e yakınsa bellek uzundur, 0\'a yakınsa model neredeyse ortalamayı '
-             'tahmin eder. <span class="m">φ = 1</span> olursa seri rastgele yürüyüştür ve durağan değildir; farkı '
-             'alınmalıdır. ARIMA\'daki "I" (bütünleşik) tam olarak bu fark almayı temsil eder.</p>'),
+             'tahmin eder. <span class="m">φ = 1</span> olursa seri rastgele yürüyüştür (her değer, bir öncekine '
+             'rastgele bir adım eklenmiş hâlidir) ve durağan değildir; farkı alınmalıdır.</p>'),
+            '<strong>ARIMA</strong> (autoregressive integrated moving average) adının üç parçası vardır: AR özbağlanımdır; "I" '
+            '(bütünleşik) fark almayı, MA ise geçmiş tahmin <em>hatalarının</em> ağırlıklı toplamını modele katmayı gösterir. '
+            'Buradaki "hareketli ortalama", yukarıda eğilimi bulan hareketli ortalamadan farklıdır.',
             ('hata', '<p>Öz ilinti grafiğinde bandın dışına çıkan tek bir çubuğu bağımlılık kanıtı saymak. %95 bandı '
              'kullanıldığında saf gürültüde bile yirmi gecikmeden ortalama biri banda sığmaz. Tek tek çubuklardan çok '
              'örüntüye bakılır: ilk gecikmeler anlamlı ve düzgün sönüyor mu, yoksa her mevsim gecikmesinde bir tepe mi '
@@ -136,7 +141,8 @@ NOT = dict(
              '<span class="m">ℓ<sub>t</sub></span> serinin düzeyidir; bir sonraki değerin tahmini '
              '<span class="m">ŷ<sub>t+1</sub> = ℓ<sub>t</sub></span> ve ileri ufuklar için de aynıdır. '
              '<span class="m">α</span> 0 ile 1 arasındadır: 1\'e yakınsa tahmin son gözleme yapışır, 0\'a yakınsa '
-             'yavaş kayar.</p>'),
+             'yavaş kayar. Bu basit biçim eğilimi ve mevsimi izlemez; ikisini de ekleyen biçimine Holt-Winters yöntemi '
+             'denir.</p>'),
             ('ornek', 'Düzleştirme ve tek adım hatası', '<p>Seri: <span class="m">20, 24, 22, 26, 30, 28</span>, '
              '<span class="m">α = 0,5</span> (değerler temsilidir).</p>'
              '<ol class="nt-steps">'
@@ -146,10 +152,10 @@ NOT = dict(
              '<span class="m">ℓ<sub>6</sub> = 27,5</span>.</li>'
              '<li><strong>Tek adım tahminler.</strong> <span class="m">t = 2…6</span> için tahmin bir önceki düzeydir: '
              '<span class="m">20, 22, 22, 24, 27</span>. Gerçek değerler <span class="m">24, 22, 26, 30, 28</span>; '
-             'hatalar <span class="m">4, 0, 4, 6, 1</span>.</li>'
+             'hataların mutlak değerleri <span class="m">4, 0, 4, 6, 1</span>.</li>'
              '<li><strong>Ortalama mutlak hata.</strong> <span class="m">MAE = (4 + 0 + 4 + 6 + 1)/5 = 3,0</span>.</li>'
-             '<li><strong>Karşılaştırma.</strong> "Naif" yöntem (tahmin = bir önceki değer) hataları '
-             '<span class="m">4, 2, 4, 4, 2</span> verir, <span class="m">MAE = 3,2</span>. Düzleştirme biraz daha '
+             '<li><strong>Karşılaştırma.</strong> "Naif" yöntemin (tahmin = bir önceki değer) mutlak '
+             'hataları <span class="m">4, 2, 4, 4, 2</span>, <span class="m">MAE = 3,2</span>. Düzleştirme biraz daha '
              'iyi; ama beş nokta bir sonuç için çok az, fark tesadüf olabilir.</li>'
              '<li><strong>Gelecek.</strong> Sonraki değerin tahmini <span class="m">27,5</span>. Hataların kareleri '
              'ortalaması <span class="m">(16 + 0 + 16 + 36 + 1)/5 = 13,8</span>, karekökü '
@@ -181,8 +187,8 @@ NOT = dict(
         'mevsimi siler.',
         'Durağan seride öz ilinti geçmişin etkisini ölçer; AR(1) tahmini ortalamaya <span class="m">φ<sup>h</sup></span> '
         'hızıyla döner, ARIMA bu fikre fark almayı ekler.',
-        'Üstel düzleştirme yakın geçmişe üstel azalan ağırlık verir; basit ama güçlü bir yöntemdir ve her yeni '
-        'yöntemin geçmesi gereken çıtadır.',
+        'Üstel düzleştirme yakın geçmişe üstel azalan ağırlık verir; basit ama güçlü bir yöntemdir. Her yeni '
+        'yöntem önce naif tahmini geçmelidir.',
         'Sınama zaman sırasına uyar (kaydırmalı doğrulama); tahmin aralığıyla birlikte verilir ve naif tahminle kıyaslanır.',
     ],
     sorular=[

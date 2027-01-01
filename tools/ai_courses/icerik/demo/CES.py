@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 DEMO = {
     'baslik': 'Teslimat Robotları İhaleye Çıkıyor',
-    'problem': ('Kampüste üç teslimat robotu var, yönetici yok. Her paket ihaleye çıkar; her robot rotasına ekleyeceği yolu '
+    'problem': ('Kampüste üç teslimat robotu var, merkezî bir planlayıcı yok. Her paket ihaleye çıkar; her robot rotasına ekleyeceği yolu '
                 'teklif eder, en ucuzu kazanır. Adım adım ihale yapın ya da haritaya tıklayıp paket ekleyin.'),
     'html': '''
 <svg viewBox="0 0 390 270" width="390" height="270" role="img" aria-label="Robotlar, paketler ve rotalar"></svg>
@@ -114,6 +114,6 @@ DEMO = {
   });
   kur(); while (sira < gorev.length) ihale(); ciz();
 ''',
-    'not': ('Sorun tek bir programla değil, <b>pazarlık eden etmenlerle</b> çözüldü: sözleşme ağında yönetici görevi duyurur, '
-            'etmenler kendi maliyetine göre teklif verir. Yeni robot eklemek için merkezî bir plan gerekmez.'),
+    'not': ('Sorun tek bir programla değil, <b>teklif veren etmenlerle</b> çözüldü: Sözleşme Ağı\'nda işi olan etmen görevi duyurur, '
+            'ötekiler kendi maliyetine göre teklif verir. Yeni robot eklemek için merkezî bir plan gerekmez.'),
 }

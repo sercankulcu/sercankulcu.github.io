@@ -6,7 +6,7 @@ ICERIK = dict(
            'are, what 3D structure the scene has. The input is an image, but the output is not an image: it is a label, a box, a mask '
            'or depth. Transforming the image is the job of image processing.'),
     tarihce=[
-        ('1963', 'Larry Roberts\'s PhD thesis recovers 3D blocks from line drawings: the field\'s first work.'),
+        ('1963', 'Larry Roberts\'s PhD thesis rebuilds 3D blocks from the lines in a photograph; one of the field\'s first works.'),
         ('1966', 'MIT\'s "Summer Vision Project" expects to solve vision in one summer; it does not.'),
         ('1982', 'Marr\'s book Vision appears, describing vision as a layered computational process.'),
         ('1999', 'Lowe introduces SIFT features: local point matching invariant to scale and rotation.'),
@@ -18,10 +18,10 @@ ICERIK = dict(
         ('Classification', 'One label for the whole image: "cat".'),
         ('Object detection', 'A box and label per object: YOLO, Faster R-CNN.'),
         ('Semantic segmentation', 'A class for every pixel: road, pedestrian, car.'),
-        ('Camera model', 'Pinhole model, calibration, intrinsics and extrinsics.'),
-        ('Multi-view geometry', 'Stereo, epipolar geometry, structure from motion.'),
+        ('Camera model', 'Which pixel a 3D point lands on: the pinhole model.'),
+        ('Multi-view geometry', 'Recovering depth and 3D structure from several images: stereo.'),
         ('Motion and tracking', 'Optical flow; following an object frame to frame.'),
-        ('Convolutional networks', 'CNNs; vision transformers (ViT) are the alternative.'),
+        ('Convolutional networks', 'Networks that learn their filters from data (CNNs); ViT does without convolution.'),
     ],
     akis=[('Capture', 'camera,\nvideo'), ('Preprocess', 'image proc.\nsteps'), ('Extract\nfeatures', 'features,\nCNN'),
           ('Interpret', 'class, box,\ndepth'), ('Decide', 'brake, alarm,\ncount')],
@@ -35,7 +35,7 @@ ICERIK = dict(
         ('Algorithms', 'search, matching and complexity: feature matching and tracking', '/teaching/algorithms/?lang=en'),
     ],
     ayrisma=[
-        ('GI', 'In image processing both input and output are images; in computer vision the input is an image and the output is meaning: a label, a box, depth.'),
+        ('GI', 'In image processing both input and output are usually images; in computer vision the input is an image and the output is meaning: a label, a box, depth.'),
         ('DO', 'Deep learning is a general tool; vision uses it together with camera geometry, multi-view and motion knowledge.'),
         ('BGR', 'Graphics produces an image from a scene description; vision does the reverse, rebuilding the scene from the image.'),
         ('OT', 'Pattern recognition classifies any kind of measurement; vision treats classification together with spatial structure, position and 3D.'),
@@ -54,7 +54,7 @@ ICERIK = dict(
     yanilgilar=[
         ('Computer vision is another name for image processing.', 'Image processing transforms the image; vision extracts meaning from it. Vision uses image processing as a first step.'),
         ('Vision is a solved problem.', 'Networks can still fail noticeably when the lighting, weather or camera differs from the training data.'),
-        ('Vision is just deep learning.', 'Calibration, stereo, SLAM and 3D reconstruction rest largely on geometry.'),
+        ('Vision is just deep learning.', 'Calibration, stereo, SLAM (localization and mapping) and 3D reconstruction rest largely on geometry.'),
         ('A model "sees" an object the way a human does.', 'Networks can over-rely on texture and context; a small pixel change can flip a decision.'),
     ],
     meslekler=['Computer vision engineer', 'Autonomous systems engineer', 'AR/VR developer', 'Robotics perception engineer', 'Researcher'],

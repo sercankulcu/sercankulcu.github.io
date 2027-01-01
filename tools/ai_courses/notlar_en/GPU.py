@@ -38,7 +38,8 @@ NOT = dict(
         dict(baslik='The thread model: grid, block, thread', govde=[
             'In a model such as CUDA, a program has two parts: host code that runs on the CPU and a <em>kernel</em> that '
             'runs on the GPU. The kernel is written once and then executed by a very large number of threads at the same '
-            'time. These threads are organized on three levels: threads are grouped into <strong>blocks</strong>, and '
+            'time; a <em>thread</em> is one strand of execution that runs the program on its own share of the data. These '
+            'threads are organized on three levels: threads are grouped into <strong>blocks</strong>, and '
             'blocks into a <strong>grid</strong>. Each thread knows its block number and its position within the block, '
             'and from these it works out which data element is its own.',
             ('tanim', 'Global index and number of blocks', '<p>In a one-dimensional layout a thread\'s global index is '
@@ -65,21 +66,21 @@ NOT = dict(
              '<p>The 2 million additions are independent of one another, and the GPU hands them out to its cores block by '
              'block.</p>'),
             ('h3', 'Warps and branch divergence'),
-            'The hardware runs threads in groups of 32 called <em>warps</em>, and all 32 threads in a warp execute the '
-            'same instruction at the same moment (SIMT). If an <span class="m">if/else</span> sends threads of the same '
+            'NVIDIA hardware runs threads in groups of 32 called <em>warps</em>, and all 32 threads in a warp execute the '
+            'same instruction at the same moment (SIMT, single instruction, multiple threads). If an <span class="m">if/else</span> sends threads of the same '
             'warp down different paths (<em>branch divergence</em>), the hardware runs one path and then the other, and '
             'the threads not on the current path simply wait. A divergent warp therefore takes as long as both paths '
             'combined, which is why decisions inside kernels should line up with warp boundaries whenever possible.',
             ('hata', '<p>Treating every thread as an independent CPU core. The 32 threads of a warp execute the same '
              'instruction together; if half take one branch and half the other, the two branches run one after the '
-             'other and the gain is cut in half. A second trap: because the thread count is rounded up, a kernel without '
+             'other and, if they are equally long, the gain is cut in half. A second trap: because the thread count is rounded up, a kernel without '
              'the <span class="m">i &lt; n</span> check writes past the end of the array.</p>'),
         ]),
         dict(baslik='Memory hierarchy, coalescing and tiling', govde=[
             'On a GPU, computation is cheap and memory access is expensive. Data lives in three main places: '
             '<strong>registers</strong>, private to each thread (the fastest and very small); <strong>shared '
             'memory</strong>, shared by the threads of a block (fast, a few tens of kilobytes per block); and '
-            '<strong>global memory</strong>, visible to the whole grid (large but much slower). A good kernel touches '
+            '<strong>global memory</strong>, visible to the whole grid (gigabytes in size but much slower). A good kernel touches '
             'global memory as rarely as possible and reuses data held in shared memory.',
             ('h3', 'Coalesced access'),
             'The 32 threads of a warp access global memory together. When neighboring threads read neighboring addresses, '
@@ -88,7 +89,7 @@ NOT = dict(
             ('tablo', ['Access pattern', 'Range covered', 'Reads needed'],
              [['32 threads read 32 consecutive elements', '32 · 4 = 128 bytes', '1'],
               ['Stride 2: every second element is read', '256 bytes', '2'],
-              ['One column of a row-major matrix with 1024 columns (elements 4096 bytes apart)', '32 separate locations',
+              ['One column of a row-major matrix (rows stored one after another) with 1024 columns (elements 4096 bytes apart)', '32 separate locations',
                '32']]),
             'Reading the same 32 elements can cost 32 times as much memory traffic. Storing matrices in row-major order and '
             'giving neighboring threads neighboring elements is therefore often the cheapest improvement available.',
@@ -96,7 +97,8 @@ NOT = dict(
             'In the naive way of computing <span class="m">C = A · B</span>, each thread computes one '
             '<span class="m">C[i][j]</span> by reading a row of A and a column of B from global memory. Neighboring '
             'threads read many of the same <span class="m">A</span> and <span class="m">B</span> elements, so the same '
-            'data is fetched over and over. <em>Tiling</em> cuts the matrices into <span class="m">T × T</span> tiles: at '
+            'data is fetched over and over. <em>Tiling</em> cuts the matrices into <span class="m">T × T</span> tiles '
+            'and the threads into blocks of <span class="m">T × T</span>: at '
             'each step the block loads one tile of A and one tile of B into shared memory once, and every thread in the '
             'block reuses them.',
             ('ornek', '4 × 4 matrices, 2 × 2 tiles', '<p>Take <span class="m">A = [[1,2,3,4],[5,6,7,8],[1,0,1,0],[0,1,0,1]]</span>, '
@@ -119,8 +121,11 @@ NOT = dict(
              'falls to <span class="m">2048 / 16 = 128</span>.</p>'),
             ('hata', '<p>Leaving out the barrier after writing to shared memory. Each thread writes only part of the tile '
              'but reads what all the others wrote, so if it reads before they have finished, it gets stale data. The block '
-             'needs a barrier (<span class="m">__syncthreads</span>) after loading a tile and again before loading the '
-             'next one.</p>'),
+             'needs a barrier (<span class="m">__syncthreads</span>, which makes every thread of the block wait until all have '
+             'arrived) after loading a tile and again before loading the next one.</p>'),
+            'When several threads write to the same address, the result may depend on which of them gets there first; this '
+            'is a <em>race condition</em>. An <em>atomic operation</em> reads, changes and writes a value as one step that no '
+            'other thread can interrupt. It prevents the race, but it is slow because the threads have to take turns.',
         ]),
         dict(baslik='Speedup and Amdahl\'s law', govde=[
             'GPU programs are judged by their speedup, <span class="m">S = T<sub>seq</sub> / T<sub>par</sub></span>. If '

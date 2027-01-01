@@ -17,7 +17,7 @@ ICERIK = dict(
         ('Artificial neuron', 'Weighted sum of inputs, a bias and an output.'),
         ('Activation', 'Sigmoid, tanh, ReLU: adds nonlinearity to the network.'),
         ('Perceptron', 'Single-layer network that separates linearly separable classes.'),
-        ('Multilayer network', 'Hidden layers learn nonlinear boundaries.'),
+        ('Multilayer network', 'Hidden layers, between input and output, learn nonlinear boundaries.'),
         ('Forward pass', 'Computing the prediction layer by layer from input to output.'),
         ('Backpropagation', 'Finding the gradient of every weight with the chain rule.'),
         ('Gradient descent', 'Moves the weights in small steps where the loss decreases.'),
@@ -26,14 +26,14 @@ ICERIK = dict(
     akis=[('Initialize\nweights', 'small random\nvalues'), ('Forward\npass', 'compute\nprediction'), ('Measure\nloss', 'error,\ncross-entropy'),
           ('Back-\npropagate', 'gradients'), ('Update', 'learning rate,\nepoch by epoch')],
     akis_ornek=('<b>Example:</b> A small network that reads handwritten digits takes a 28×28-pixel image as 784 inputs, '
-                'passes it through a hidden layer and outputs probabilities for 10 classes. A wrong guess means a large loss; '
+                'passes it through a hidden layer and outputs probabilities for 10 classes. If the correct class gets a low probability, the loss (cross-entropy) is large; '
                 'backpropagation computes each weight\'s share and gradient descent corrects the weights a little.'),
     onkosul_ek=[
         ('Calculus', 'derivatives, partial derivatives and the chain rule: the math of backpropagation', None),
         ('Programming', 'arrays, loops and functions in Python', '/teaching/computer-and-introduction-to-programming/?lang=en'),
     ],
     ayrisma=[
-        ('MO', 'ML covers many model families from decision trees to SVMs; this course focuses only on networks built from neurons.'),
+        ('MO', 'Machine learning covers many model families, from decision trees to support vector machines; this course focuses only on networks built from neurons.'),
         ('DO', 'Deep learning moves on to convolutional, recurrent and transformer architectures; this course builds the basic network and training they rest on.'),
         ('OPT', 'Optimization studies gradient methods in general; this course uses them to learn weights.'),
         ('EMO', 'Neuroevolution searches weights or architectures by evolution; this course learns weights by gradients and backpropagation.'),

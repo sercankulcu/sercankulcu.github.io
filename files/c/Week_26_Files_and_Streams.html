@@ -74,20 +74,20 @@ if (fclose(f) != 0) {
 }</code></pre>
 
   <table>
-    <thead><tr><th>Mode</th><th>Meaning</th><th>If the file exists</th></tr></thead>
+    <thead><tr><th>Mode</th><th>Meaning</th><th>What happens to the file</th></tr></thead>
     <tbody>
       <tr><td><code>"r"</code></td><td>read</td><td>Fails if it does not exist</td></tr>
-      <tr><td><code>"w"</code></td><td>write</td><td><strong>Truncates to zero length</strong></td></tr>
-      <tr><td><code>"a"</code></td><td>append</td><td>Writes always go to the end</td></tr>
-      <tr><td><code>"r+"</code></td><td>read and write</td><td>Must exist; does not truncate</td></tr>
-      <tr><td><code>"w+"</code></td><td>read and write</td><td>Truncates</td></tr>
-      <tr><td><code>"a+"</code></td><td>read and append</td><td>Reads anywhere, writes at the end</td></tr>
+      <tr><td><code>"w"</code></td><td>write</td><td><strong>Truncated to zero length</strong>; created if missing</td></tr>
+      <tr><td><code>"a"</code></td><td>append</td><td>Writes always go to the end; created if missing</td></tr>
+      <tr><td><code>"r+"</code></td><td>read and write</td><td>Must exist; contents are kept</td></tr>
+      <tr><td><code>"w+"</code></td><td>read and write</td><td>Truncated to zero length; created if missing</td></tr>
+      <tr><td><code>"a+"</code></td><td>read and append</td><td>Reads anywhere, writes at the end; created if missing</td></tr>
     </tbody>
   </table>
 
   <p>Add <code>b</code> for binary: <code>"rb"</code>, <code>"wb"</code>. On Unix it changes nothing; on Windows, text mode translates <code>\n</code> to <code>\r\n</code> on write and back on read, which silently corrupts binary data. Always use <code>b</code> for non-text, for portability. In the modes with <code>+</code>, a switch between writing and reading needs a call to <code>fseek</code> or <code>rewind</code> in between (<code>fflush</code> also works after writing); without it the behavior is undefined.</p>
 
-  <p>Two things people skip. <code>perror</code> prints your message followed by the system's explanation of <code>errno</code> — "No such file or directory" — which turns a useless error into a useful one. And <code>fclose</code> can fail: it flushes buffered data, and that write can hit a full disk. Ignoring its return value on a file you wrote means you may report success after losing data.</p>
+  <p>Two things people skip. <code>perror</code> prints your message followed by the system's explanation of <code>errno</code> — "No such file or directory" — so the reader learns what went wrong. And <code>fclose</code> can fail: it flushes buffered data, and that write can hit a full disk. Ignoring its return value on a file you wrote means you may report success after losing data.</p>
 </section>
 
 <section>
@@ -123,9 +123,9 @@ if (ferror(f)) {
 fputs("a line\n", f);                   /* no formatting, no newline added */
 fputc('\n', f);                         /* one character */</code></pre>
 
-  <p><code>fprintf</code> returns the number of characters written, or negative on error. For a file that matters — a report, an export — check it, or at minimum check <code>ferror</code> before closing. A full disk or a broken pipe produces no exception; the call simply fails and your program continues.</p>
+  <p><code>fprintf</code> returns the number of characters written, or negative on error. For a file that matters — a report, an export — check it, or at minimum check <code>ferror</code> before closing. A full disk does not stop the program; the call simply fails and execution continues.</p>
 
-  <p>Note that <code>fputs</code> does not append a newline while <code>puts</code> does. That asymmetry catches everyone once.</p>
+  <p>Note that <code>fputs</code> does not append a newline while <code>puts</code> does. The difference is easy to overlook.</p>
 </section>
 
 <section>
@@ -143,10 +143,11 @@ if (fwrite(&amp;r, sizeof r, 1, f) != 1) {
     perror("write failed");
 }</code></pre>
 
-  <p>Because every record is the same size, the <em>n</em>th record starts at offset <code>n * sizeof(Record)</code> — so you can jump straight to it without reading what precedes it:</p>
+  <p>A stream keeps track of which byte of the file it is at; this number is its position, and every read or write moves it forward. Records are numbered from 0, and because they are all the same size, the <em>n</em>th record starts at offset <code>n * sizeof(Record)</code> — so you can jump straight to it without reading what precedes it:</p>
 
 <pre><code>fseek(f, (long)(index * sizeof(Record)), SEEK_SET);
 fread(&amp;r, sizeof r, 1, f);</code></pre>
+  <p>The return values are left unchecked here to keep the lines short; <code>read_record_at</code> in section 6 checks both.</p>
 
   <table>
     <thead><tr><th>Call</th><th>Does</th></tr></thead>
@@ -159,13 +160,13 @@ fread(&amp;r, sizeof r, 1, f);</code></pre>
     </tbody>
   </table>
 
-  <p><strong>This file format is not portable.</strong> It embeds your machine's integer size, byte order, and structure padding — the padding that week 22 measured. Reading it on another architecture gives nonsense. That is acceptable for a cache or a temporary index and unacceptable for anything exchanged between machines; week 37 builds the portable alternative.</p>
+  <p><strong>This file format is not portable.</strong> It embeds your machine's integer size, byte order, and structure padding — the padding that week 22 measured. Reading it on another architecture gives nonsense. That is acceptable for a temporary file that only the same program will read, and unacceptable for anything exchanged between machines; week 37 builds the portable alternative.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Buffering</h2>
 
-  <p>Writes do not reach the file immediately. The C library collects them in a buffer and writes in blocks, because one large write is far cheaper than a thousand small ones.</p>
+  <p>Writes do not reach the file immediately. The C library collects them in a buffer and writes in blocks, because one large write is far cheaper than a thousand small ones. Sending the buffered data on its way is called <em>flushing</em>. To do it the library asks the operating system to write; a request from a program to the operating system is a <em>system call</em>, and on Unix the one used here is <code>write</code> (week 39).</p>
 
 <div class="c-wk-fig" data-gen="1"><svg viewBox="0 0 620 168" role="img" aria-label="a program writes into a buffer which is flushed to the file in blocks" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w26fig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="30" y="52" width="130" height="46" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="95" y="80" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">your program</text><rect x="238" y="52" width="140" height="46" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="308" y="72" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">buffer</text><text x="308" y="90" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">in the C library</text><rect x="452" y="52" width="130" height="46" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="517" y="80" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">the file</text><line x1="160" y1="75" x2="232" y2="75" stroke="currentColor" stroke-width="1.5" marker-end="url(#w26fig)"/><line x1="378" y1="75" x2="446" y2="75" stroke="currentColor" stroke-width="1.5" marker-end="url(#w26fig)"/><text x="196" y="42" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".6">fputs</text><text x="412" y="42" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".6">write</text><text x="238" y="122" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".75">fully buffered</text><text x="378" y="122" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">when the buffer fills</text><text x="238" y="137" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".75">line buffered</text><text x="378" y="137" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">on every newline</text><text x="238" y="152" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".75">unbuffered</text><text x="378" y="152" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">immediately</text></svg></div>
 <p class="c-wk-cap">Nothing reaches the file until the buffer is flushed &mdash; which is why a crash loses output and why a prompt without a newline may not appear.</p>
@@ -179,7 +180,7 @@ fread(&amp;r, sizeof r, 1, f);</code></pre>
     </tbody>
   </table>
 
-  <p>Three consequences you will actually meet.</p>
+  <p>This has three practical consequences.</p>
 
   <p><strong>A prompt without a newline may not appear</strong> before the program blocks for input — week 8's <code>fflush(stdout)</code>.</p>
 
@@ -426,21 +427,21 @@ int main(void)
 <pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o files files.c
 ./files</code></pre>
 
-  <h3>Three details worth extracting</h3>
+  <h3>Three details</h3>
 
-  <p><strong><code>%31[^,]</code> in the <code>sscanf</code> format.</strong> It reads up to 31 characters that are not a comma — a bounded scan set. Without the 31 it is as dangerous as a bare <code>%s</code>, and week 8's overflow warning applies. The bound is one less than the array size, to leave room for the terminator.</p>
+  <p><strong><code>%31[^,]</code> in the <code>sscanf</code> format.</strong> A specifier in square brackets is called a scan set: <code>%[abc]</code> reads only the characters a, b, and c, while <code>%[^,]</code>, starting with <code>^</code>, reads everything except a comma and stops there. The number is the limit: at most 31 characters are read. Without the 31 it is as dangerous as a bare <code>%s</code>, and week 8's overflow warning applies. The bound is one less than the array size, to leave room for the terminator.</p>
 
   <p><strong><code>fclose</code> is checked.</strong> On the write path its return value decides whether the function reports success. A program that ignores it can claim to have written a file that never reached the disk.</p>
 
-  <p><strong>Seeking reads one record, not <em>n</em>.</strong> <code>read_record_at(2, …)</code> asks for 48 bytes, not the whole file. In a million-record file, reaching the last record takes one seek and one read instead of a million reads — which is what fixed-size records buy you, and why variable-length text formats need an index.</p>
+  <p><strong>Seeking reads one record, not <em>n</em>.</strong> <code>read_record_at(2, …)</code> asks for 48 bytes, not the whole file. In a million-record file, reaching the last record takes one seek and one read instead of a million reads — which is the advantage of fixed-size records. In a text file whose lines differ in length this is impossible unless the start of each line is recorded separately.</p>
 
   <h3>Experiments</h3>
 
-  <p><strong>See the non-portability.</strong> Print the raw bytes of a record:</p>
+  <p><strong>Look at the raw bytes.</strong> The program deletes both files when it finishes, so first comment out the two <code>remove</code> lines at the end of <code>main</code>, rebuild, and run it. <code>xxd</code> prints the bytes of a file in hex, and <code>head -4</code> shows the first four lines:</p>
 <pre><code>xxd records.dat | head -4</code></pre>
-  <p>Find the integer <code>1</code> stored as <code>01 00 00 00</code> — little-endian — and the padding bytes between <code>name</code> and <code>score</code> holding whatever was in memory. Both are why week 37 exists.</p>
+  <p>Find the integer <code>1</code> stored as <code>01 00 00 00</code> — little-endian — and the padding bytes between <code>name</code> and <code>score</code> holding whatever was in memory. The portable formats of week 37 are needed because of these two things.</p>
 
-  <p><strong>Break the buffering assumption.</strong></p>
+  <p><strong>Redirect the output.</strong> <code>&gt; out.txt</code> sends standard output to the file; <code>2&gt;&amp;1</code> sends standard error to the same place.</p>
 <pre><code>./files            # stdout to a terminal: line buffered
 ./files &gt; out.txt 2&gt;&amp;1
 cat out.txt        # different interleaving of stdout and stderr</code></pre>
@@ -460,7 +461,7 @@ cat out.txt        # different interleaving of stdout and stderr</code></pre>
       <tr><td>Opening with <code>"w"</code> to read</td><td>Truncates the file to nothing</td><td><code>"r"</code>, or <code>"r+"</code> to modify.</td></tr>
       <tr><td>Omitting <code>b</code> for binary on Windows</td><td>Newline translation corrupts data</td><td>Always <code>"rb"</code>/<code>"wb"</code>.</td></tr>
       <tr><td>Assuming <code>fread</code> returns bytes</td><td>Off by a factor of the item size</td><td>It returns items.</td></tr>
-      <tr><td>Writing structs and reading them elsewhere</td><td>Byte order and padding differ</td><td>Serialize field by field — week 37.</td></tr>
+      <tr><td>Writing structs and reading them elsewhere</td><td>Byte order and padding differ</td><td>Write the fields one by one in a fixed byte order (serialization) — week 37.</td></tr>
       <tr><td>Expecting output before a newline</td><td>Prompt invisible; program looks frozen</td><td><code>fflush(stdout)</code>.</td></tr>
     </tbody>
   </table>
@@ -476,12 +477,12 @@ cat out.txt        # different interleaving of stdout and stderr</code></pre>
 
   <details>
     <summary>Why can <code>fclose</code> fail, and why does that matter?</summary>
-    <p>Because it flushes any buffered data, and that write can fail — a full disk, a broken pipe, a network filesystem error. Data you thought was written is then lost. Ignoring the return value on a file you wrote means your program can report success after losing the user's data.</p>
+    <p>Because it flushes any buffered data, and that write can fail — a full disk, or an error on a network file system. Data you thought was written is then lost. Ignoring the return value on a file you wrote means your program can report success after losing the user's data.</p>
   </details>
 
   <details>
     <summary>Why is a file of raw structures not portable?</summary>
-    <p>It embeds the writing machine's integer widths, byte order, and the compiler's structure padding — none of which the standard fixes. Reading it on a different architecture or with a different compiler yields wrong values. Such a format is fine for a private cache and unsuitable for anything exchanged between machines.</p>
+    <p>It embeds the writing machine's integer widths, byte order, and the compiler's structure padding — none of which the standard fixes. Reading it on a different architecture or with a different compiler yields wrong values. Such a format is fine for a temporary file that only the same program reads, and unsuitable for anything exchanged between machines.</p>
   </details>
 
   <details>

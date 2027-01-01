@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 DEMO = {
     'baslik': 'Segment the Tumor in an MRI Slice',
-    'problem': ('In a contrast-enhanced brain MRI slice the tumor appears bright; the radiologist wants its volume. '
+    'problem': ('In a contrast-enhanced brain MRI slice the tumor appears bright; the radiologist wants to measure its area in this slice. '
                 'Click inside the tumor to place a seed and change the tolerance: does the region cover the tumor or leak into healthy tissue?'),
     'html': '''
 <svg viewBox="0 0 262 262" width="262" height="262" role="img" aria-label="Synthetic brain MRI slice" style="cursor:crosshair"></svg>
@@ -106,7 +106,7 @@ DEMO = {
     var sx = O + seed[0] * C + 2, sy = O + seed[1] * C + 2;
     isaret.setAttribute("d", "M" + (sx - 6) + " " + sy + "H" + (sx + 6) + "M" + sx + " " + (sy - 6) + "V" + (sy + 6));
     var dice = 2 * kesisim / (b.n + uzmanSay);
-    out.innerHTML = "Region: " + b.n + " pixels = <b>" + (b.n * 9).toLocaleString("en-US") + " mm²</b><br>" +
+    out.innerHTML = "Region: " + b.n + (b.n === 1 ? " pixel" : " pixels") + " = <b>" + (b.n * 9).toLocaleString("en-US") + " mm²</b><br>" +
       "Expert: " + uzmanSay + " pixels = " + (uzmanSay * 9).toLocaleString("en-US") + " mm²<br>" +
       "Dice score: <b>" + dice.toFixed(2) + "</b>" +
       (b.n > 2.5 * uzmanSay ? "<br>The region <b>leaked</b> into healthy tissue." : (dice < 0.75 && kesisim > 0 ? "<br>The region did not <b>cover</b> the whole tumor." : (kesisim === 0 ? "<br>The seed is outside the tumor." : "")));

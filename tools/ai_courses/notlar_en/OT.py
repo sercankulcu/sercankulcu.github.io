@@ -48,9 +48,11 @@ NOT = dict(
              'the measurement x is for class D) and <span class="m">P(D | x)</span> is the posterior. The Bayes decision '
              'chooses the class with the largest posterior. With two classes <span class="m">P(x)</span> appears on both '
              'sides, so it is enough to compare <span class="m">P(x | D)·P(D)</span> with <span class="m">P(x | G)·P(G)</span>. '
-             'No other decision rule achieves a lower expected error.</p>'),
+             'No other decision rule achieves a lower expected error; the error that still remains, because the classes '
+             'overlap, is called the <em>Bayes error</em>.</p>'),
             ('ornek', 'Deciding from a screw length', '<p>Suppose good screws have a mean length of 50 mm and defective ones '
-             '56 mm, both normally distributed with a standard deviation of 2 mm. On this line 20% of the screws are '
+             '56 mm, both normally distributed (the bell curve, see '
+             '<a href="Chapter_32_Probability_and_Statistics.html">Chapter 32</a>) with a standard deviation of 2 mm. On this line 20% of the screws are '
              'defective, so <span class="m">P(D) = 0.2</span> and <span class="m">P(G) = 0.8</span> (the values are '
              'illustrative). We measure a screw at <span class="m">x = 53.5</span> mm.</p>'
              '<ol class="nt-steps">'
@@ -76,9 +78,10 @@ NOT = dict(
             '<span class="m">x* = (μ<sub>G</sub> + μ<sub>D</sub>)/2 + σ<sup>2</sup>/(μ<sub>D</sub> − μ<sub>G</sub>) · '
             'ln(P(G)/P(D))</span>, and we say "defective" whenever <span class="m">x &gt; x*</span>. With equal priors and '
             'equal costs the threshold sits at the midpoint of the two means, 53 mm. Priors of 0.8/0.2 push it up to '
-            '<span class="m">53 + (4/6) · ln 4 ≈ 53.92</span> mm, and bringing in the cost ratio of 5 pulls it down to '
-            '<span class="m">53 + (4/6) · ln(0.8) ≈ 52.85</span> mm. Because a missed defective screw is expensive, the '
-            'threshold drops and shorter screws come under suspicion too.',
+            '<span class="m">53 + (4/6) · ln 4 ≈ 53.92</span> mm. If a missed defect costs 5 times as much, <span class="m">P(D)</span> is multiplied by 5, the ratio becomes '
+            '<span class="m">0.8 / (5 · 0.2) = 0.8</span>, and the threshold drops to '
+            '<span class="m">53 + (4/6) · ln(0.8) ≈ 52.85</span> mm. Because a missed defective screw is '
+            'expensive, shorter screws now come under suspicion too.',
             ('hata', '<p>Assuming the decision boundary always lies at the midpoint of the two class means. That is true only '
              'when the classes are equally common and both errors cost the same. In the example above the threshold came '
              'out at 53.92 mm rather than 53 mm, which is why the 53.5 mm screw, although above the midpoint, was '
@@ -111,8 +114,8 @@ NOT = dict(
              'neighbor, which may be noisy; larger values of k make the decision smoother. Cover and Hart showed in 1967 that, '
              'as the number of examples goes to infinity, the error of the 1-NN rule is at most twice the Bayes error, so '
              'this simple rule performs reasonably well without any assumptions about the distributions.</p>'),
-            'Choosing k is a matter of model selection: too small a k overfits, too large a k oversmooths. It is usually '
-            'taken to be odd, to avoid ties, and chosen with a validation set or with cross-validation, both of which are '
+            'Choosing k is a matter of model selection: too small a k overfits, too large a k oversmooths. With two '
+            'classes it is usually taken to be odd, to avoid ties, and it is chosen with a validation set or with cross-validation, both of which are '
             'covered in the <a href="Chapter_03_Machine_Learning.html">Machine Learning</a> course.',
             ('hata', '<p>Using features as they are when their scales differ. Suppose people are described by age and income, '
              'the query is <span class="m">q = (30 years, 50,000)</span>, and there are two examples, '
@@ -144,7 +147,8 @@ NOT = dict(
              '<span class="m">s<sub>yy</sub> = (4+1+1+0+4)/4 = 2.5</span>; '
              '<span class="m">s<sub>xy</sub> = (4+1+0+0+4)/4 = 2.25</span>. '
              'This gives the matrix <span class="m">[[2.5, 2.25], [2.25, 2.5]]</span>.</li>'
-             '<li><strong>Eigenvalues.</strong> Because the diagonal entries are equal, '
+             '<li><strong>Eigenvalues.</strong> A matrix of the form <span class="m">[[a, b], [b, a]]</span> has '
+             'eigenvalues <span class="m">a ± b</span>. Because the diagonal entries are equal here, '
              '<span class="m">λ = 2.5 ± 2.25</span>, so <span class="m">λ<sub>1</sub> = 4.75</span> and '
              '<span class="m">λ<sub>2</sub> = 0.25</span>, with eigenvectors <span class="m">(1, 1)/√2</span> and '
              '<span class="m">(1, −1)/√2</span>.</li>'
@@ -155,7 +159,9 @@ NOT = dict(
              '<span class="m">−2.83, −1.41, 0.71, 0.71, 2.83</span>. Each two-dimensional point has become a single number.</li></ol>'),
             'PCA ignores the labels. It finds the direction in which the data spreads out, not the one that separates the '
             'classes. A method that does aim at separation is Fisher\'s linear discriminant analysis (LDA), which looks for '
-            'the direction that pushes the class means apart while keeping the spread within each class small. Matrices, '
+            'the direction that pushes the class means apart while keeping the spread within each class small. (It shares '
+            'only its abbreviation with the topic modeling method in '
+            '<a href="Chapter_06_Natural_Language_Processing.html">Chapter 6</a>.) Matrices, '
             'eigenvalues and eigenvectors are treated in detail in the '
             '<a href="Chapter_31_Linear_Algebra.html">Linear Algebra</a> course.',
             ('hata', '<p>Believing that the direction of largest variance is always the most discriminative. Take six points, '

@@ -136,7 +136,7 @@ DEMO = {
     svg.appendChild(mk("text", { x: X0 + PW, y: SY + 8 * BH + 16, "text-anchor": "end", "class": "lbl" }, "time →"));
     var snr = pn > 0 ? 10 * Math.log10(ps / pn) : Infinity;
     var dogru = en === kelime;
-    o1.innerHTML = "Spoken: “" + ADLAR[kelime] + "” (" + (snr === Infinity ? "no noise" : "SNR " + Math.round(snr) + " dB") + ")<br>Recognized: <b>" + ADLAR[en] +
+    o1.innerHTML = "Spoken: “" + ADLAR[kelime] + "” (" + (snr === Infinity ? "no noise" : "signal/noise " + Math.round(snr) + " dB") + ")<br>Recognized: <b>" + ADLAR[en] +
       "</b> · confidence " + Math.round(100 * p[en]) + "%" + (dogru ? " ✓" : " ✗ wrong");
     o2.innerHTML = "DTW distance to templates (small = similar)" + d.map(function (v, k) {
       return "<div class=\"ai-bar\"><span>" + ADLAR[k] + "</span><i style=\"width:" + Math.round(Math.min(150, v * 90)) + "px;" + (k === en ? "background:var(--ds-accent)" : "") + "\"></i><span>" + v.toFixed(2) + "</span></div>";
@@ -153,6 +153,6 @@ DEMO = {
   range.addEventListener("input", hesapla);
   yeniKayit(); hesapla();
 ''',
-    'not': ('Sound is first turned into a <b>spectrogram</b>, a time–frequency picture. The same word can be said fast or slow; DTW '
+    'not': ('Sound is first turned into a <b>spectrogram</b>, a time–frequency picture. The same word can be said fast or slow; DTW (dynamic time warping) '
             'matches them by stretching the time axis. As noise grows, confidence drops.'),
 }

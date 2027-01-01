@@ -2,9 +2,9 @@
 ICERIK = dict(
     excerpt='Bölüm 2 sunumu, Yapay Zekâ: akıllı etmen, arama, mantık, belirsizlik, planlama, ön koşullar, tarihçe ve komşu dersler.',
     gundem=['Akıllı etmen', 'Arama', 'Bilgi ve mantık', 'Belirsizlik', 'Planlama', 'Komşu dersler'],
-    tanim=('Yapay zekâ, çevresini algılayıp amacına en uygun eylemi seçen <b>akıllı etmenler</b> tasarlamayı inceler. '
+    tanim=('Yapay zekâ (YZ), çevresini algılayıp amacına en uygun eylemi seçen <b>akıllı etmenler</b> tasarlamayı inceler. '
            'Ders arama, mantıksal çıkarım, olasılıklı akıl yürütme, planlama ve öğrenmeyi tek bir çerçevede toplar. '
-           'Makine öğrenmesi bu çerçevenin bir parçasıdır, tamamı değildir.'),
+           'Makine öğrenmesi (MÖ) bu çerçevenin bir parçasıdır, tamamı değildir.'),
     not_=None,
     tarihce=[
         ('1950', 'Turing, "Computing Machinery and Intelligence" makalesinde taklit oyununu (Turing testi) önerir.'),
@@ -17,8 +17,8 @@ ICERIK = dict(
     kavramlar=[
         ('Akıllı etmen', 'Algılayıcılarla çevreyi algılar, eyleyicilerle onu etkiler.'),
         ('Rasyonellik', 'Başarım ölçütünü en büyük yapması beklenen eylemi seçmek.'),
-        ('Durum uzayı araması', 'BFS, DFS, A*; sezgisel (heuristic) fonksiyonlar.'),
-        ('Düşmanca arama', 'Oyunlarda minimaks ve alfa-beta budama.'),
+        ('Durum uzayı araması', 'Genişlik (BFS) ve derinlik (DFS) öncelikli arama, A*; sezgisel (heuristic) fonksiyonlar.'),
+        ('Düşmanca arama', 'Rakibin en iyi oynayacağını varsayan minimaks; alfa-beta budama.'),
         ('Kısıt sağlama', 'Değişken, alan, kısıt: Sudoku, ders programı.'),
         ('Mantık ve bilgi', 'Önerme ve yüklem mantığı, çıkarım kuralları.'),
         ('Belirsizlik', 'Bayes kuralı, Bayes ağları, karar kuramı.'),
@@ -56,7 +56,7 @@ ICERIK = dict(
         ('Yapay zekâ ile makine öğrenmesi aynı şeydir.', 'MÖ, YZ\'nin bir alt alanıdır. Arama, planlama ve mantık öğrenme olmadan da YZ\'dir.'),
         ('YZ insan gibi düşünmeyi amaçlar.', 'Ders çoğunlukla <b>rasyonel davranmayı</b> amaçlar; insanı taklit etmek yaklaşımlardan yalnız biridir.'),
         ('Satranç motorları oynayarak öğrenir.', 'Deep Blue gibi klasik motorlar arama ve elle yazılmış değerlendirme kullanır; öğrenme şart değildir.'),
-        ('Sohbet robotları YZ\'nin tamamıdır.', 'Büyük dil modelleri NLP ve üretken modellerin ürünüdür; YZ çok daha geniş bir alandır.'),
+        ('Sohbet robotları YZ\'nin tamamıdır.', 'Büyük dil modelleri doğal dil işleme ile üretken modellerin ürünüdür; YZ çok daha geniş bir alandır.'),
     ],
     meslekler=['YZ mühendisi', 'Araştırmacı', 'Oyun YZ geliştiricisi', 'Robotik yazılım mühendisi', 'Karar destek uzmanı'],
     sonra=('YZ bu rehberin çatısıdır: makine öğrenmesi, doğal dil işleme, bulanık mantık, evrimsel optimizasyon, '
@@ -77,7 +77,7 @@ ICERIK = dict(
         'Kısıt sağlama problemleri ve geri izleme',
         'Önerme mantığı ve çözülüm ile çıkarım',
         'Yüklem mantığı ve bilgi temsili',
-        'Klasik planlama: STRIPS ve PDDL',
+        'Klasik planlama ve planlama dilleri: STRIPS, PDDL',
         'Olasılık, Bayes kuralı ve Bayes ağları',
         'Karar kuramı ve Markov karar süreçleri',
         'Örneklerden öğrenme ve pekiştirmeli öğrenme',

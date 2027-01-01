@@ -17,10 +17,10 @@ ICERIK = dict(
         ('Bilgi keşfi (KDD)', 'Seçme, ön işleme, dönüştürme, madencilik, yorum.'),
         ('Sık öğe kümeleri', 'Birlikte sık görülen ürünler: Apriori, FP-growth.'),
         ('Birliktelik kuralı', 'X ise Y; destek, güven ve kaldıraç (lift) ile ölçülür.'),
-        ('Kümeleme', 'k-ortalamalar, hiyerarşik, DBSCAN; etiketsiz gruplar.'),
+        ('Kümeleme', 'Etiketsiz kayıtları benzerliğe göre gruplamak: k-ortalamalar, DBSCAN.'),
         ('Aykırı değer', 'Çoğunluğa benzemeyen kayıt: hata mı, sahtekârlık mı?'),
-        ('Tanımlayıcı model', 'Karar ağacı gibi okunabilir, açıklayan modeller.'),
-        ('Ön işleme', 'Eksik değer, gürültü, ayrıklaştırma, normalleştirme.'),
+        ('Tanımlayıcı model', 'Tahmin etmek yerine veriyi özetleyen model: kurallar, kümeler.'),
+        ('Ön işleme', 'Eksik değeri ve gürültüyü gidermek, sayıları ölçeklemek ya da aralıklara bölmek.'),
         ('Dizisel örüntü', 'Zaman sırasıyla tekrarlanan olay dizileri.'),
     ],
     akis=[('Seç', 'hedef veri,\nilgili alanlar'), ('Ön işle', 'temizleme,\neksik değer'), ('Dönüştür', 'ayrıklaştırma,\nboyut azaltma'),
@@ -43,7 +43,7 @@ ICERIK = dict(
         ('Market sepeti', 'Birlikte alınan ürünler, raf ve kampanya.'),
         ('Müşteri bölütleme', 'Benzer müşterileri gruplamak.'),
         ('Sahtekârlık tespiti', 'Olağandışı işlemleri öne çıkarmak.'),
-        ('Web kullanım', 'Ziyaretçilerin gezinme örüntüleri.'),
+        ('Web kullanımı', 'Ziyaretçilerin gezinme örüntüleri.'),
         ('Arıza kayıtları', 'Birlikte görülen hata kodları.'),
         ('Tıbbi kayıtlar', 'Birlikte görülen tanı ve ilaçlar.'),
     ],
@@ -56,7 +56,7 @@ ICERIK = dict(
         ('Kümelemenin tek doğru sonucu vardır.', 'Sonucu küme sayısı, uzaklık ölçüsü ve ölçekleme belirler; farklı seçim, farklı küme.'),
     ],
     meslekler=['Veri madenciliği uzmanı', 'Veri analisti', 'İş zekâsı uzmanı', 'Müşteri analitiği uzmanı', 'Sahtekârlık analisti'],
-    sonra=('Veri madenciliği, veri kısmının keşif ayağıdır. Buradan kurallarla öneri sistemlerine, topluluk bulmayla '
+    sonra=('Veri madenciliği, veri derslerinin keşif ayağıdır. Buradan kurallarla öneri sistemlerine, topluluk bulmayla '
            'sosyal ağ analizine, ölçeklenebilir madencilikle büyük veri sistemlerine ya da tahmine odaklanmak için '
            'makine öğrenmesine geçilebilir.'),
     kaynaklar=[
@@ -69,7 +69,7 @@ ICERIK = dict(
         'Veri madenciliği süreci: KDD ve CRISP-DM',
         'Veriyi tanımak: öznitelik türleri, benzerlik',
         'Ön işleme: temizleme, bütünleştirme, indirgeme',
-        'Veri ambarı ve OLAP küpleri',
+        'Veri ambarı ve OLAP küpleri (çok boyutlu özetler)',
         'Sık öğe kümeleri: Apriori ve FP-growth',
         'Birliktelik kuralları ve ilginçlik ölçütleri',
         'Sınıflandırma: karar ağaçları, kural tabanlı yöntemler',
@@ -91,6 +91,6 @@ ICERIK = dict(
         ('Hassas bilgiyi çıkarsamak', 'Alışveriş sepetinden hamilelik, hastalık ya da maddi sıkıntı çıkarılabilir; kişi bunu hiç paylaşmamış olsa bile.'),
         ('Anonim veri anonim kalmaz', 'Netflix Prize verisi IMDb puanlarıyla eşleştirilip bazı kullanıcılar tanındı; ikinci yarışma bu yüzden iptal edildi.'),
         ('Veri tarama', 'Yeterince çok örüntü aranırsa tesadüfi olanlar da anlamlı görünür; çoklu karşılaştırma düzeltmesi ve yeni veride sınama gerekir.'),
-        ('Ayrımcı profilleme', 'Posta koduna ya da alışveriş örüntüsüne göre kurulan müşteri kümeleri, bazı gruplara dolaylı olarak farklı fiyat ve hizmet getirir.'),
+        ('Ayrımcı profilleme', 'Posta koduna ya da alışveriş örüntüsüne göre kurulan müşteri kümeleri, bazı gruplara dolaylı olarak farklı fiyat ve hizmet getirebilir.'),
     ],
 )

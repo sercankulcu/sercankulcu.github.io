@@ -76,17 +76,17 @@ course:
 
   <p>Everything runs in one sequence at one priority. That makes it trivially easy to reason about — no races, no stack per task, no scheduler — and it is the right design for most small devices.</p>
 
-  <p>The limit is visible above. <code>read_sensors</code> runs once every 54 ms, not every 10, because the flash write is in front of it. The response time of every task is the sum of all the others, and one slow function degrades the entire system.</p>
+  <p>The limit is visible above. <code>read_sensors</code> runs once every 54 ms, not every 10, because in every pass it waits for the flash write to finish. The time between two runs of a task is the sum of the times of all the tasks in the loop (2 + 1 + 50 + 1), and one slow function slows down the entire system.</p>
 
   <p>Two ways out without an RTOS. Break the long operation into a state machine that yields each iteration — week 47's technique, on a microcontroller. Or move it into an interrupt, which only works when the work is short.</p>
 
-  <p>When neither is enough, a scheduler is the answer.</p>
+  <p>When neither is enough, use a scheduler.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">2</span>Tasks</h2>
 
-  <p>An RTOS gives each task its own stack and switches between them. A preemptive scheduler interrupts a running task the instant a higher-priority one becomes ready.</p>
+  <p>In an RTOS each job is written as a <em>task</em>. A task corresponds to a thread in week 41: it has its own stack and runs in an endless loop. The scheduler stops the running task and continues another. A <em>preemptive</em> scheduler interrupts a running task the instant a higher-priority one becomes ready.</p>
 
 <pre><code>void sensor_task(void *arg)
 {
@@ -100,7 +100,7 @@ xTaskCreate(sensor_task, "sensor", 256, NULL, 3, NULL);
 /*                        name    stack  arg  priority  handle */
 vTaskStartScheduler();                          /* never returns */</code></pre>
 
-  <p>The examples here use FreeRTOS because it is the most widely deployed and runs under QEMU; Zephyr, ThreadX and RT-Thread differ in spelling, not in concept.</p>
+  <p>The third argument of <code>xTaskCreate</code> is the size of the stack, in words and not in bytes: on a 32-bit processor 256 words are 1024 bytes. A larger number means a higher priority. FreeRTOS counts time in ticks; <code>pdMS_TO_TICKS</code> converts milliseconds to ticks. The examples use FreeRTOS because it is widely used and runs under QEMU. Zephyr, ThreadX and RT-Thread differ in spelling, not in concept.</p>
 
   <table>
     <thead><tr><th>Task state</th><th>Means</th></tr></thead>
@@ -112,10 +112,10 @@ vTaskStartScheduler();                          /* never returns */</code></pre>
     </tbody>
   </table>
 
-  <p>The distinction that matters: <strong>a blocked task costs nothing</strong>. It is not scheduled and consumes no cycles, which is what lets the processor sleep. A task that polls in a loop instead of blocking defeats the entire design.</p>
+  <p>The important point is that <strong>a blocked task costs nothing</strong>. It is not scheduled and consumes no cycles, which is what lets the processor sleep. A task that polls in a loop instead of blocking keeps the processor busy all the time.</p>
 
   <div class="c-wk-trap">
-    <p><strong>Every task needs its own stack, sized correctly.</strong> Ten tasks with 512-byte stacks consume 5 KB before any of them does anything — a large fraction of a small part's RAM. Too small and the task overflows into its neighbor, silently, because there is no MMU. Size them with week 52's painting technique; FreeRTOS provides <code>uxTaskGetStackHighWaterMark</code> for exactly this.</p>
+    <p><strong>Every task needs its own stack, sized correctly.</strong> Ten tasks with 512-byte stacks consume 5 KB before any of them does anything — a large fraction of a small part's RAM. If the stack is too small, the task overflows into its neighbor with no warning, because there is no MMU. Size them with week 52's painting technique; FreeRTOS provides <code>uxTaskGetStackHighWaterMark</code> for exactly this.</p>
   </div>
 </section>
 
@@ -127,21 +127,21 @@ vTaskStartScheduler();                          /* never returns */</code></pre>
     <tbody>
       <tr><td>Preemptive priority</td><td>The highest-priority ready task runs. The FreeRTOS default, and the usual choice when deadlines matter.</td></tr>
       <tr><td>Round robin</td><td>Equal-priority tasks share time slices.</td></tr>
-      <tr><td>Cooperative</td><td>A task runs until it yields. Predictable; one bad task hangs everything.</td></tr>
+      <tr><td>Cooperative</td><td>A task runs until it yields. Easy to predict, but one task that never yields hangs everything.</td></tr>
     </tbody>
   </table>
 
   <p>"Real-time" means <em>predictable</em>, not fast. A system that responds within 10 ms every single time is real-time; one that usually responds in 1 ms and occasionally takes 50 is not.</p>
 
-  <p>Assign priorities by deadline, not by importance. A task that must respond in 1 ms outranks one that must respond in 100 ms, even if the second is doing something more valuable — that is deadline-monotonic scheduling (rate-monotonic when each deadline equals the period), and it is provably optimal for fixed priorities.</p>
+  <p>Assign priorities by deadline, not by importance. A task that must respond in 1 ms outranks one that must respond in 100 ms, even if the second is doing something more valuable — that is deadline-monotonic scheduling (rate-monotonic when each deadline equals the period), and it is provably optimal for fixed priorities when no deadline is longer than its period: if any fixed priority order meets every deadline, this one does too.</p>
 
-  <p><strong>Starvation</strong> is the failure mode: a high-priority task that never blocks prevents every lower one from running at all. Every task must block on something — a delay, a queue, a semaphore.</p>
+  <p><strong>Starvation</strong> means that a high-priority task that never blocks prevents every lower one from running at all. Every task must block on something — a delay, a queue, a semaphore.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Communication</h2>
 
-  <p>Sharing a global between tasks is week 41's data race with no thread sanitizer available. Use the primitives instead.</p>
+  <p>Sharing a global between tasks is week 41's data race with no ThreadSanitizer to find it. Use the tools the RTOS provides instead: queues, semaphores and mutexes.</p>
 
   <h3>Queues</h3>
 
@@ -152,14 +152,15 @@ xQueueReceive(q, &amp;reading, portMAX_DELAY);     /* blocks if empty */
 
 xQueueSendFromISR(q, &amp;reading, &amp;woken);        /* the ISR variant */</code></pre>
 
-  <p>A queue copies the data, so ownership never crosses — the sender may reuse its buffer immediately. It also provides the blocking that lets the receiver sleep. This is week 41's producer-consumer, with the mutex and condition variable inside the primitive.</p>
+  <p>A queue copies the data, so the sender may reuse its variable immediately. While the queue is empty the receiver blocks. The last argument is the largest number of ticks to wait: 0 means do not wait, <code>portMAX_DELAY</code> means wait without limit. This is week 41's producer-consumer; the queue does the work of the mutex and the condition variable inside.</p>
 
-  <p>The <code>FromISR</code> suffix is not optional: the ordinary functions may block, and blocking inside an interrupt handler deadlocks the system.</p>
+  <p>The <code>FromISR</code> suffix is not optional: the ordinary functions may block, and blocking inside an interrupt handler deadlocks the system. <code>woken</code> reports whether the call woke a task with a higher priority; the handler uses it to request a task switch on exit.</p>
 
   <h3>Semaphores and mutexes</h3>
+  <p>A <em>semaphore</em> is a counter. Taking it lowers the counter by one; if the counter is 0, the task blocks. Giving it raises the counter by one and wakes a waiting task. The counter of a <em>binary</em> semaphore is at most 1.</p>
 
   <table>
-    <thead><tr><th>Primitive</th><th>For</th></tr></thead>
+    <thead><tr><th>Tool</th><th>For</th></tr></thead>
     <tbody>
       <tr><td>Binary semaphore</td><td>Signaling: an ISR tells a task something happened</td></tr>
       <tr><td>Counting semaphore</td><td>Managing N identical resources</td></tr>
@@ -167,22 +168,22 @@ xQueueSendFromISR(q, &amp;reading, &amp;woken);        /* the ISR variant */</co
     </tbody>
   </table>
 
-  <p>A mutex is not merely a binary semaphore with a different name. It records its owner, which enables the inheritance mechanism in the next section, and it must be released by the task that took it.</p>
+  <p>A mutex and a binary semaphore are not the same thing. A mutex records which task took it (its owner), and the same task must release it. This record makes the priority inheritance of the next section possible.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Priority inversion</h2>
 
-  <p>The classic real-time failure, and the one that famously reset the Mars Pathfinder lander repeatedly in 1997.</p>
+  <p><em>Priority inversion</em> means that a high-priority task has to wait for work with a lower priority than its own. In 1997 this failure reset the Mars Pathfinder lander repeatedly.</p>
 
 <pre><code>Low  priority: takes mutex M, starts working
 Mid  priority: becomes ready, preempts Low  ← Low never finishes
 High priority: becomes ready, needs M, blocks ← waits for Low
                                                which waits for Mid</code></pre>
 
-  <p>The high-priority task is blocked behind a <em>medium</em>-priority task it does not interact with, for an unbounded time. The priorities have effectively inverted.</p>
+  <p>The high-priority task is blocked behind a <em>medium</em>-priority task it does not interact with, for an unbounded time. In effect the priorities are reversed.</p>
 
-  <p><strong>Priority inheritance</strong> fixes it: while a high-priority task waits on a mutex, the owner temporarily inherits that priority, so it cannot be preempted by the medium task and finishes promptly. FreeRTOS mutexes do this; binary semaphores do not — which is the practical reason to use a mutex for mutual exclusion and a semaphore only for signaling.</p>
+  <p><strong>Priority inheritance</strong> fixes it: while a high-priority task waits on a mutex, the owner temporarily inherits that priority, so it cannot be preempted by the medium task and finishes promptly. FreeRTOS mutexes do this; binary semaphores do not. This is why you use a mutex for mutual exclusion and a semaphore only for signaling.</p>
 
 <div class="c-wk-step" role="group" aria-label="Priority inversion, and what inheritance fixes, step by step">
   <input type="radio" name="w54inv" id="w54inv-1" checked>
@@ -193,10 +194,10 @@ High priority: becomes ready, needs M, blocks ← waits for Low
   <div class="c-wk-step-tabs"><b>Step</b><label for="w54inv-1">1</label><label for="w54inv-2">2</label><label for="w54inv-3">3</label><label for="w54inv-4">4</label><label for="w54inv-5">5</label></div>
   <div class="c-wk-step-panes">
     <figure><svg viewBox="0 0 660 186" role="img" aria-label="the low priority task holds the mutex and runs" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w54inv1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="61.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">High</text><line x1="96" y1="57" x2="640" y2="57" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="103.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Mid</text><line x1="96" y1="99" x2="640" y2="99" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="145.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Low</text><line x1="96" y1="141" x2="640" y2="141" stroke="currentColor" stroke-width="1.5" opacity=".12"/><rect x="96" y="128" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="166" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">holds M</text><line x1="96" y1="26" x2="96" y2="158" stroke="currentColor" stroke-width="1.5" opacity=".2"/><text x="100" y="20" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">time</text></svg><figcaption>The low-priority task takes mutex <code>M</code> and starts working. Nothing is wrong yet.</figcaption></figure>
-    <figure><svg viewBox="0 0 660 186" role="img" aria-label="the high priority task becomes ready and blocks on the mutex" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w54inv2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="61.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">High</text><line x1="96" y1="57" x2="640" y2="57" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="103.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Mid</text><line x1="96" y1="99" x2="640" y2="99" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="145.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Low</text><line x1="96" y1="141" x2="640" y2="141" stroke="currentColor" stroke-width="1.5" opacity=".12"/><rect x="96" y="128" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="166" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">holds M</text><rect x="236" y="44" width="194" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="333" y="61.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">blocked on M</text><line x1="96" y1="26" x2="96" y2="158" stroke="currentColor" stroke-width="1.5" opacity=".2"/><text x="100" y="20" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">time</text></svg><figcaption>The high-priority task becomes ready and needs <code>M</code>. It blocks. Still reasonable &mdash; it is waiting for a resource, and the owner is running.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 186" role="img" aria-label="the high priority task becomes ready and blocks on the mutex" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w54inv2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="61.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">High</text><line x1="96" y1="57" x2="640" y2="57" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="103.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Mid</text><line x1="96" y1="99" x2="640" y2="99" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="145.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Low</text><line x1="96" y1="141" x2="640" y2="141" stroke="currentColor" stroke-width="1.5" opacity=".12"/><rect x="96" y="128" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="166" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">holds M</text><rect x="236" y="44" width="194" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="333" y="61.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">blocked on M</text><line x1="96" y1="26" x2="96" y2="158" stroke="currentColor" stroke-width="1.5" opacity=".2"/><text x="100" y="20" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">time</text></svg><figcaption>The high-priority task becomes ready and needs <code>M</code>. It blocks. This is still normal: it is waiting for a resource, and the owner is running.</figcaption></figure>
     <figure><svg viewBox="0 0 660 186" role="img" aria-label="the medium priority task preempts the low one" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w54inv3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="61.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">High</text><line x1="96" y1="57" x2="640" y2="57" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="103.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Mid</text><line x1="96" y1="99" x2="640" y2="99" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="145.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Low</text><line x1="96" y1="141" x2="640" y2="141" stroke="currentColor" stroke-width="1.5" opacity=".12"/><rect x="96" y="128" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="166" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">holds M</text><rect x="236" y="128" width="194" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="333" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">preempted</text><rect x="236" y="86" width="194" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="333" y="103.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">runs</text><rect x="236" y="44" width="194" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="333" y="61.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">blocked on M</text><line x1="96" y1="26" x2="96" y2="158" stroke="currentColor" stroke-width="1.5" opacity=".2"/><text x="100" y="20" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">time</text></svg><figcaption>Now the medium-priority task becomes ready. It outranks Low, so it preempts it. Low stops running &mdash; while still holding <code>M</code>.</figcaption></figure>
     <figure><svg viewBox="0 0 660 186" role="img" aria-label="the high priority task waits behind a medium task that never touches the mutex" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w54inv4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="61.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">High</text><line x1="96" y1="57" x2="640" y2="57" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="103.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Mid</text><line x1="96" y1="99" x2="640" y2="99" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="145.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Low</text><line x1="96" y1="141" x2="640" y2="141" stroke="currentColor" stroke-width="1.5" opacity=".12"/><rect x="96" y="128" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="166" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">holds M</text><rect x="236" y="128" width="194" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="333" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">preempted</text><rect x="236" y="86" width="344" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="408" y="103.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">runs</text><rect x="236" y="44" width="344" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="408" y="61.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">blocked on M</text><text x="408" y="172" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">High waits behind Mid, which never touches M</text><line x1="96" y1="26" x2="96" y2="158" stroke="currentColor" stroke-width="1.5" opacity=".2"/><text x="100" y="20" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">time</text></svg><figcaption>This is the inversion. The highest-priority task in the system is waiting on the <em>lowest</em>, which cannot run because of a task in the middle that has nothing to do with the mutex. The wait is unbounded: more medium work means more waiting. This is what reset Mars Pathfinder.</figcaption></figure>
-    <figure><svg viewBox="0 0 660 186" role="img" aria-label="priority inheritance lets the low task finish and release the mutex promptly" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w54inv5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="61.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">High</text><line x1="96" y1="57" x2="640" y2="57" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="103.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Mid</text><line x1="96" y1="99" x2="640" y2="99" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="145.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Low</text><line x1="96" y1="141" x2="640" y2="141" stroke="currentColor" stroke-width="1.5" opacity=".12"/><rect x="96" y="128" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="166" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">holds M</text><rect x="236" y="128" width="94" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="283" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">inherits High</text><rect x="236" y="44" width="94" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="283" y="61.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">waiting</text><rect x="330" y="44" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="400" y="61.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">runs</text><rect x="330" y="86" width="140" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="400" y="103.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">ready</text><rect x="470" y="86" width="110" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="525" y="103.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">runs</text><text x="408" y="172" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">M released at the mark; nothing unbounded happens</text><line x1="96" y1="26" x2="96" y2="158" stroke="currentColor" stroke-width="1.5" opacity=".2"/><text x="100" y="20" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">time</text></svg><figcaption>Priority inheritance. While High waits on <code>M</code>, its owner temporarily runs at High&rsquo;s priority, so Mid cannot preempt it. Low finishes, releases <code>M</code>, and High proceeds. Mid runs last, which is what its priority always said should happen.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 186" role="img" aria-label="priority inheritance lets the low task finish and release the mutex promptly" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w54inv5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="61.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">High</text><line x1="96" y1="57" x2="640" y2="57" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="103.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Mid</text><line x1="96" y1="99" x2="640" y2="99" stroke="currentColor" stroke-width="1.5" opacity=".12"/><text x="46" y="145.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">Low</text><line x1="96" y1="141" x2="640" y2="141" stroke="currentColor" stroke-width="1.5" opacity=".12"/><rect x="96" y="128" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="166" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">holds M</text><rect x="236" y="128" width="94" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="283" y="145.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">inherits High</text><rect x="236" y="44" width="94" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="283" y="61.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">waiting</text><rect x="330" y="44" width="140" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="400" y="61.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">runs</text><rect x="330" y="86" width="140" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".45" stroke-dasharray="5 4"/><text x="400" y="103.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".75">ready</text><rect x="470" y="86" width="110" height="26" rx="5" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="525" y="103.5" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">runs</text><text x="408" y="172" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">M released at the mark; nothing unbounded happens</text><line x1="96" y1="26" x2="96" y2="158" stroke="currentColor" stroke-width="1.5" opacity=".2"/><text x="100" y="20" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">time</text></svg><figcaption>Priority inheritance. While High waits on <code>M</code>, its owner temporarily runs at High&rsquo;s priority, so Mid cannot preempt it. Low finishes, releases <code>M</code>, and High proceeds. Mid runs last, as its priority says it should.</figcaption></figure>
   </div>
 </div>
 
@@ -206,7 +207,7 @@ High priority: becomes ready, needs M, blocks ← waits for Low
 <section>
   <h2><span class="c-wk-num">6</span>Worked example: the same device, two ways</h2>
 
-  <p>A device that samples a sensor every 10 ms, updates a control loop, writes a slow log, and responds to input. First as a superloop, then with a scheduler — the same work, measured.</p>
+  <p>A device that samples a sensor every 10 ms, updates a control loop, writes a slow log, and responds to input. The program is written first as a superloop, then with a scheduler, and both versions are measured. <code>busy_wait</code> spins for the given number of ticks to imitate the time a job takes; one tick is 1 ms.</p>
 
   <h3>Superloop</h3>
 
@@ -269,7 +270,7 @@ int main(void)
   log runs         : 38
   WORST sensor gap : 54 ticks  (wanted 10)</code></pre>
 
-  <p>Thirty-eight samples where two hundred were wanted, and a worst-case gap of 54 ticks — the sum of every task in the loop. No amount of tuning fixes this; the structure causes it.</p>
+  <p>Thirty-eight samples where two hundred were wanted, and a worst-case gap of 54 ticks — the sum of every task in the loop. Small improvements inside the functions do not fix this, because in every pass the sensor waits for the log write.</p>
 
   <h3>With FreeRTOS</h3>
 
@@ -415,13 +416,13 @@ in 2000 ticks:
     <tbody>
       <tr><td>Sensor samples</td><td>38</td><td><strong>201</strong></td></tr>
       <tr><td>Worst sensor gap</td><td>54 ticks</td><td><strong>10 ticks</strong></td></tr>
-      <tr><td>Log writes</td><td>40</td><td>38</td></tr>
+      <tr><td>Log writes</td><td>38</td><td>40</td></tr>
       <tr><td>RAM overhead</td><td>0</td><td>~5.5 KB of stacks and kernel objects</td></tr>
       <tr><td>Flash overhead</td><td>0</td><td>~13 KB</td></tr>
     </tbody>
   </table>
 
-  <p>The sensor now meets its deadline every time, and the log runs in the gaps. Its count needs care: <code>busy_wait</code> measures elapsed ticks, including those during which the log was preempted. A log that needed 50 ms of real CPU time would finish only about 28 times, because the other tasks take 3 ticks of every 10. That is the whole value proposition, and it costs a dozen or so kilobytes of flash and a few of RAM. Measured on this example: <code>rtos.elf</code> has about 14 KB of <code>.text</code> against the superloop's 1 KB, built at <code>-Os</code> with FreeRTOS V11.3.3 and with <code>configASSERT</code> and stack checking switched on; the four task stacks alone are 4 KB of the 16 KB heap, and under QEMU the report shows <code>free heap: 10880 bytes</code>, so about 5.5 KB of the heap is in use. A build without the checks is smaller.</p>
+  <p>The sensor now meets its deadline every time, and the log runs in the gaps. This version has no UI work; only the report task runs at priority 2. The report task reads the counters without the mutex: on a Cortex-M3 a 32-bit read is a single access, and an approximate value is enough here. Be careful when you read the log count: <code>busy_wait</code> measures elapsed ticks, including those during which the log was preempted. A log that needed 50 ms of real CPU time would finish only about 28 times, because the other tasks take 3 ticks of every 10. The cost is about thirteen kilobytes of flash and a few of RAM. Measured on this example: <code>rtos.elf</code> has about 14 KB of <code>.text</code> against the superloop's 1 KB, built at <code>-Os</code> with FreeRTOS V11.3.3 and with <code>configASSERT</code> and stack checking switched on; the four task stacks alone are 4 KB of the 16 KB heap, and under QEMU the report shows <code>free heap: 10880 bytes</code>, so about 5.5 KB of the heap is in use. A build without the checks is smaller.</p>
 
   <h3>Build and run under QEMU</h3>
 
@@ -429,7 +430,7 @@ in 2000 ticks:
 make rtos.elf FREERTOS=$PWD/FreeRTOS-Kernel
 make run-rtos FREERTOS=$PWD/FreeRTOS-Kernel</code></pre>
 
-  <p>The Makefile links <code>rtos.c</code> with the kernel, the Cortex-M3 port and the <code>heap_4.c</code> allocator, plus this week's <code>startup.c</code>, <code>firmware.ld</code> and <code>rtos_hooks.c</code>. Spelled out, the build is:</p>
+  <p>The Makefile links <code>rtos.c</code> with the kernel, the Cortex-M3 port and the <code>heap_4.c</code> allocator, plus this week's <code>startup.c</code>, <code>firmware.ld</code> and <code>rtos_hooks.c</code>. The full build command is:</p>
 
 <pre><code>arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -std=c17 -Wall -Wextra -g -Os -ffreestanding \
     -I. -IFreeRTOS-Kernel/include \
@@ -461,7 +462,7 @@ xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
 
   <p>The sensor task now blocks waiting for the low-priority log task to release the semaphore, while the medium-priority greedy task prevents the log task from running. With the code as written, though, <code>sensor_task</code> takes the semaphore with a 5 ms timeout and records the gap only when the take succeeds, so the reported gap stays near 10; take it with <code>portMAX_DELAY</code> to see the gap jump to about 30.</p>
 
-  <p>Change one line back — <code>xSemaphoreCreateMutex()</code> — and the gap returns to 10. Priority inheritance raises the log task's priority while the sensor waits, so it finishes and releases immediately. One function call is the difference between a system that meets its deadline and one that does not, which is why the distinction between a mutex and a semaphore is worth knowing precisely.</p>
+  <p>Create a mutex again instead of the semaphore (<code>xSemaphoreCreateMutex()</code>) and the gap returns to 10. Priority inheritance raises the log task's priority while the sensor waits, so it finishes and releases immediately. This is why shared data is protected with a mutex and not with a semaphore.</p>
 
   <h3>Measure the stacks</h3>
 
@@ -469,7 +470,7 @@ xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
 
   <p>Run the worst-case workload and check each task. A value near zero means the stack is about to overflow into its neighbor with no fault; a large value means RAM is being wasted. This is week 52's painting, provided by the kernel.</p>
 
-  <p>The configuration here sets <code>configCHECK_FOR_STACK_OVERFLOW 2</code>, and <code>rtos_hooks.c</code> provides <code>vApplicationStackOverflowHook</code> — the kernel then checks the pattern on every switch and calls you rather than corrupting memory silently. The hook prints the task's name on the UART and stops, which on a device with no debugger attached is the difference between a diagnosis and a mystery.</p>
+  <p>The configuration here sets <code>configCHECK_FOR_STACK_OVERFLOW 2</code>, and <code>rtos_hooks.c</code> provides <code>vApplicationStackOverflowHook</code> . On every task switch the kernel checks the paint pattern at the end of the stack and calls this function (a hook) if the pattern has been overwritten. The hook prints the task's name on the UART and stops the program, so you can find the cause even on a device with no debugger attached.</p>
 </section>
 
 <section>
@@ -479,14 +480,14 @@ xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
     <thead><tr><th>Superloop</th><th>RTOS</th><th>Event loop</th></tr></thead>
     <tbody>
       <tr><td>Everything is short</td><td>Mixed deadlines, some long work</td><td>Many I/O sources, one core</td></tr>
-      <tr><td>No races between tasks, only with interrupts</td><td>Every week-41 hazard returns</td><td>No locking; state machines</td></tr>
+      <tr><td>No races between tasks, only with interrupts</td><td>Every bug of week 41 is possible</td><td>No locking; state machines</td></tr>
       <tr><td>Zero overhead</td><td>~10–15 KB and a stack per task</td><td>Small</td></tr>
-      <tr><td>Trivial to reason about</td><td>Needs priority analysis</td><td>Needs explicit state</td></tr>
+      <tr><td>Easy to understand</td><td>Needs priority analysis</td><td>You keep the state yourself</td></tr>
       <tr><td>Most small devices</td><td>Motor control, protocol stacks</td><td>Network servers — week 47</td></tr>
     </tbody>
   </table>
 
-  <p><strong>Start with a superloop.</strong> Most embedded products ship with one, and its tasks cannot race with one another; only interrupts need care. Move to an RTOS when you can name a deadline the superloop demonstrably misses — as this week's measurement did — and not before.</p>
+  <p><strong>Start with a superloop.</strong> Many embedded products use one, and its tasks cannot race with one another; only interrupts need care. Move to an RTOS when a measurement shows that the superloop misses a deadline and splitting the work is not enough.</p>
 </section>
 
 <section>
@@ -496,13 +497,13 @@ xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
     <tbody>
       <tr><td>A binary semaphore for mutual exclusion</td><td>No priority inheritance; inversion</td><td>Use a mutex.</td></tr>
       <tr><td>A high-priority task that never blocks</td><td>Everything below it starves</td><td>Every task blocks on something.</td></tr>
-      <tr><td>Stack too small</td><td>Silent corruption of a neighbor</td><td>High-water marks plus the overflow hook.</td></tr>
+      <tr><td>Stack too small</td><td>The neighbor's memory is corrupted with no warning</td><td><code>uxTaskGetStackHighWaterMark</code> and the overflow check.</td></tr>
       <tr><td>Blocking calls inside an ISR</td><td>Deadlock</td><td>The <code>FromISR</code> variants.</td></tr>
       <tr><td>Sharing a global instead of using a queue</td><td>Data race, no sanitizer available</td><td>Queues copy; use them.</td></tr>
       <tr><td>Taking two mutexes in different orders</td><td>Deadlock — week 41</td><td>A consistent lock order.</td></tr>
       <tr><td><code>vTaskDelay</code> for a periodic task</td><td>Period drifts by the execution time</td><td><code>vTaskDelayUntil</code>.</td></tr>
       <tr><td>Priorities assigned by importance</td><td>Deadlines missed</td><td>By deadline: shortest gets highest.</td></tr>
-      <tr><td>Reaching for an RTOS by default</td><td>10–15 KB and a class of bugs, for nothing</td><td>Measure the superloop first.</td></tr>
+      <tr><td>Using an RTOS when it is not needed</td><td>10–15 KB of flash and new kinds of bugs</td><td>Measure the superloop first.</td></tr>
     </tbody>
   </table>
 </section>
@@ -512,17 +513,17 @@ xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
 
   <details>
     <summary>What exactly does a superloop get wrong?</summary>
-    <p>Response time. Every task's period is the sum of all the tasks' execution times, so one slow operation degrades everything — the measurement above showed a 10 ms sensor deadline stretching to 54 ms because a 50 ms log write sat in front of it. Nothing about the individual functions is wrong; the structure imposes the coupling.</p>
+    <p>Response time. Every task's period is the sum of all the tasks' execution times, so one slow operation slows down everything. In the measurement above, a sensor that should run every 10 ms ran every 54 ms because of the 50 ms log write. None of the functions is wrong; the problem is that they all run one after another in the same loop.</p>
   </details>
 
   <details>
-    <summary>Why is a mutex not just a binary semaphore?</summary>
-    <p>Because a mutex records its owner, which allows priority inheritance: while a high-priority task waits, the owner temporarily runs at that priority and cannot be preempted by unrelated medium-priority work. A binary semaphore has no owner and no inheritance, so it permits unbounded priority inversion — the Mars Pathfinder failure.</p>
+    <summary>How does a mutex differ from a binary semaphore?</summary>
+    <p>A mutex records its owner, which allows priority inheritance: while a high-priority task waits, the owner temporarily runs at that priority and cannot be preempted by unrelated medium-priority work. A binary semaphore has no owner and no inheritance, so it permits unbounded priority inversion — the Mars Pathfinder failure.</p>
   </details>
 
   <details>
     <summary>What does "real-time" actually mean?</summary>
-    <p>Predictable, not fast. A system that always responds within 10 ms is real-time; one that usually responds in 1 ms and occasionally takes 50 is not, because the guarantee is what matters. That is why worst-case analysis, not average throughput, is the measure of a real-time design.</p>
+    <p>Predictable, not fast. A system that always responds within 10 ms is real-time; one that usually responds in 1 ms and occasionally takes 50 is not, because what matters is that the response never takes longer than a fixed limit. That is why worst-case analysis, not average throughput, is the measure of a real-time design.</p>
   </details>
 
   <details>
@@ -538,7 +539,7 @@ xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
 
 <section>
   <h2><span class="c-wk-num">10</span>Where this leads</h2>
-  <p>Week 55 is about finding out what went wrong on a device where most host tools are missing: on-chip debugging, tracing on a constrained target, hardware abstraction layers that let firmware be tested on a host, and the simulator-in-the-loop setup this whole block has been using.</p>
+  <p>Week 55 is about finding out what went wrong on a device where most host tools are missing: on-chip debugging, tracing on a constrained target, hardware abstraction layers that let firmware be tested on a host, and automatic tests with the simulator used in these weeks.</p>
 </section>
 
 <div class="c-wk-next">

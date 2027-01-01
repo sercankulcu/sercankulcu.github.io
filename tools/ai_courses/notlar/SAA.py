@@ -11,8 +11,8 @@ NOT = dict(
                       'hesaplamak.'),
         ('Merkezilik', 'Küçük bir ağda derece, yakınlık ve arasındalık merkeziliğini elle hesaplamak ve sonuçlar '
                        'birbirinden ayrıldığında nedenini açıklamak.'),
-        ('Kümelenme ve yol', 'Kümelenme katsayısını ve ortalama yol uzunluğunu hesaplamak; tek bir kısa yolun ağı nasıl '
-                             '"küçük dünyaya" çevirdiğini göstermek.'),
+        ('Kümelenme ve yol', 'Kümelenme katsayısını ve ortalama yol uzunluğunu hesaplamak; tek bir kısayolun ortalama yolu nasıl '
+                             'kısalttığını göstermek.'),
         ('Topluluk bulma', 'Bir bölünmenin modülerliğini hesaplamak ve iki bölünmeyi bu ölçüye göre karşılaştırmak.'),
         ('Dersin yeri', 'Sosyal ağ analizini veri madenciliği, bilgi erişimi, doğrusal cebir ve çok etmenli sistemlerden '
                         'ayıran noktaları söylemek.'),
@@ -25,7 +25,9 @@ NOT = dict(
         'Dersin soruları üç gruba ayrılır. <em>Önem:</em> hangi düğüm ağda kritik bir yerdedir? <em>Yapı:</em> ağ kümeler '
         'hâlinde mi, yoksa tek parça mı, iki rastgele insan arasında kaç adım var? <em>Süreç:</em> bir haber, bir moda ya da '
         'bir hastalık ağda nasıl yayılır? Aşağıdaki üç çekirdek bölüm sırasıyla önemi (merkezilik), yapıyı (kümelenme ve '
-        'küçük dünya, topluluklar) ele alır; yayılım modelleri (SIR) derste bu yapıların üstüne kurulur.',
+        'küçük dünya, topluluklar) ele alır; yayılım modelleri derste bu yapıların üstüne kurulur '
+        '(ör. kişileri duyarlı, hastalanmış ve iyileşmiş diye ayıran SIR modeli; adı susceptible, infected, recovered '
+        'sözcüklerinden gelir).',
         ('h3', 'Bu notta kullanılan örnek ağ'),
         'Üç bölümde de aynı küçük ağı kullanacağız: altı kişi, yedi dostluk. A, B ve C birbirini tanır; D, E ve F de '
         'birbirini tanır; iki grubu yalnızca C ile D arasındaki tek bağlantı birleştirir. Bağlantılar: '
@@ -70,7 +72,7 @@ NOT = dict(
             'Bu küçük örnek, derslerin neden birden çok ölçü öğrettiğini gösterir. Sosyal medyada çok takipçisi olan biri '
             '(yüksek derece) ile farklı toplulukları birbirine bağlayan biri (yüksek arasındalık) aynı kişi olmak '
             'zorunda değildir. Granovetter\'in "zayıf bağların gücü" bulgusu da buradan okunur: iki grubu bağlayan tek bir '
-            'tanıdık, grup içindeki yüzlerce yakın bağdan daha değerli bir bilgi kaynağı olabilir.',
+            'tanıdık, grup içindeki birçok yakın bağdan daha değerli bir bilgi kaynağı olabilir.',
             'Bir düğümün önemi, ona bağlantı verenlerin öneminden de gelebilir. PageRank bu fikrin yönlü ağlardaki '
             'biçimidir; <a href="Bolum_28_PageRank_Simulatoru.html">PageRank simülatöründe</a> bir bağlantı eklendiğinde '
             'sıralamanın nasıl değiştiği görülür.',
@@ -85,8 +87,8 @@ NOT = dict(
             'kapanma</em> denir ve ağda çok sayıda üçgen oluşturur. Kümelenme katsayısı bu eğilimi sayıya döker.',
             ('tanim', 'Kümelenme katsayısı', '<p>Bir düğümün <strong>yerel kümelenme katsayısı</strong>, komşularının '
              'kendi aralarında ne kadarının bağlı olduğudur: <span class="m">C<sub>v</sub> = (komşular arası bağlantı '
-             'sayısı) / (k(k − 1)/2)</span>, burada k düğümün derecesidir. Derecesi 1 olan düğüm için tanım gereği '
-             '0 alınır. Ağın bütününe ilişkin olarak ya yerel değerlerin ortalaması ya da '
+             'sayısı) / (k(k − 1)/2)</span>, burada k düğümün derecesidir. Derecesi 0 ya da 1 olan düğüm için değer '
+             '0 kabul edilir. Ağın bütününe ilişkin olarak ya yerel değerlerin ortalaması ya da '
              '<strong>geçişlilik</strong> kullanılır: <span class="m">3 × (üçgen sayısı) / (bağlı üçlü sayısı)</span>.</p>'),
             ('ornek', 'Aynı ağda kümelenme', '<p>Altı düğümlü ağı yeniden alalım.</p>'
              '<ol class="nt-steps">'
@@ -102,8 +104,8 @@ NOT = dict(
              '<p>İki tanım aynı ağda 0,78 ve 0,6 verdi: köprü düğümleri (C ve D) az üçgen içinde olduğu hâlde çok sayıda '
              'üçlü oluşturur ve geçişlilikte daha ağır basarlar.</p>'),
             ('h3', 'Kısa yollar: küçük dünya'),
-            'Milgram\'ın mektup deneyinden beri bilinen şey, çok büyük ağlarda bile iki kişinin birkaç adımla birbirine '
-            'ulaşabilmesidir. Watts ve Strogatz, bunun için bir ağda yalnızca birkaç "kısayol" bağlantısının yettiğini '
+            'Milgram\'ın mektup deneyinde, tanımadığı bir hedef kişiye tanıdıktan tanıdığa gönderilen mektupların hedefe '
+            'varanları yalnızca birkaç adımda varmıştı: çok büyük ağlarda bile iki kişi arasındaki yol çoğu zaman kısadır. Watts ve Strogatz, bunun için bir ağda yalnızca birkaç "kısayol" bağlantısının yettiğini '
             'gösterdi: çoğu bağlantı yerel kalır (kümelenme yüksek), birkaçı uzağa atlar (ortalama yol kısalır). '
             'Yüksek kümelenme ve kısa ortalama yolun birlikte görüldüğü ağlara <em>küçük dünya</em> ağı denir.',
             ('ornek', 'Tek bir kısayolun etkisi', '<p>Sekiz kişi bir halkada oturuyor ve her biri yalnızca iki '
@@ -131,7 +133,7 @@ NOT = dict(
              '<span class="m">d<sub>c</sub></span> topluluktaki düğümlerin dereceleri toplamıdır. İlk terim "bağlantıların '
              'ne kadarı topluluk içinde", ikinci terim "derece dağılımı aynı kalıp bağlantılar rastgele kurulsaydı '
              'bunun ne kadarı beklenirdi". Q ne kadar büyükse bölünme o kadar belirgindir.</p>'),
-            ('ornek', 'İki bölünmeyi karşılaştırmak', '<p>Altı düğümlü ağda <span class="m">m = 7</span> ve toplam derece '
+            ('ornek', 'Bölünmeleri karşılaştırmak', '<p>Altı düğümlü ağda <span class="m">m = 7</span> ve toplam derece '
              '<span class="m">2m = 14</span>. Üç bölünmeyi sınayalım.</p>'
              '<ol class="nt-steps">'
              '<li><strong>{A, B, C} ve {D, E, F}.</strong> Her toplulukta 3 iç bağlantı, derece toplamı '
@@ -143,12 +145,12 @@ NOT = dict(
              '<span class="m">Q = (4/7 − (10/14)<sup>2</sup>) + (1/7 − (4/14)<sup>2</sup>) ≈ 0,061 + 0,061 ≈ 0,122</span>.</li>'
              '<li><strong>Herkes tek toplulukta.</strong> <span class="m">L<sub>c</sub> = 7</span>, '
              '<span class="m">d<sub>c</sub> = 14</span>: <span class="m">Q = 7/7 − (14/14)<sup>2</sup> = 0</span>.</li></ol>'
-             '<p>En iyi bölünme, gözle de seçeceğimiz üçgen–üçgen ayrımıdır (0,357). C ile D\'yi aynı gruba '
-             'koymak köprü bağlantısını topluluk içine alır ve puanı düşürür. Tek topluluk 0 verir: yapıyı açıklamaz.</p>'),
+             '<p>En iyi bölünme, gözle de seçeceğimiz üçgen–üçgen ayrımıdır (0,357). D\'yi C\'nin grubuna '
+             'geçirmek köprüyü topluluk içine alır ama D–E ve D–F bağlantılarını dışarıda bırakır; puan düşer. Tek topluluk 0 verir: yapıyı açıklamaz.</p>'),
             'Topluluk bulma algoritmaları bu ölçüyü büyütmeye çalışır. Louvain yöntemi, her düğümü komşusunun '
             'topluluğuna taşıdığında Q\'nun artıp artmadığına bakar; en iyi taşımalar bittiğinde toplulukları tek bir '
             'düğüme dönüştürüp aynı işlemi bir üst düzeyde yineler. Bu sayede milyonlarca düğümlü ağlarda hızlı '
-            'çalışır. Yukarıdaki üç bölünmeyi elle sınamak, algoritmanın ne yaptığının küçük bir benzetimidir.',
+            'çalışır. Yukarıdaki üç bölünmeyi elle sınamak, algoritmanın ne yaptığının küçük bir simülasyonudur.',
             ('hata', '<p>Algoritmanın bulduğu bölünmeyi "gerçek gruplar" saymak. Modülerlik bir puandır; en yüksek '
              'puanlı bölünme alan bilgisiyle çelişebilir ve farklı yöntemler farklı bölünmeler verir. Ayrıca rastgele '
              'kurulmuş bir ağda bile pozitif Q\'lu bölünmeler bulunabilir. Sonuç, ağın dışından gelen bilgiyle '
@@ -158,8 +160,8 @@ NOT = dict(
     ozet=[
         'Sosyal ağ analizi veriyi düğümler ve bağlantılar olarak ele alır; asıl bilgi kayıtların kendisinde değil, aralarındaki '
         'ilişkilerdedir.',
-        'Merkezilik "önem"in farklı anlamlarını ölçer: derece komşu sayısını, yakınlık herkese uzaklığı, arasındalık köprü '
-        'olmayı. Köprü düğümler dereceyle değil arasındalıkla öne çıkar.',
+        'Merkezilik "önem"in farklı anlamlarını ölçer: derece komşu sayısını, yakınlık herkese ne kadar kısa yoldan ulaşıldığını, arasındalık köprü '
+        'olmayı. Köprü düğümleri en açık biçimde arasındalık gösterir.',
         'Kümelenme katsayısı komşuların birbirini tanıma oranıdır; küçük dünya ağlarında kümelenme yüksek, ortalama yol '
         'kısadır ve birkaç kısayol yolu belirgin biçimde kısaltır.',
         'Modülerlik bir bölünmenin topluluk yapısını gözlenen ve beklenen iç bağlantı farkıyla ölçer; Louvain gibi '
@@ -193,14 +195,16 @@ NOT = dict(
          'Zorunlu değildir. Örnek ağda C ve D derece bakımından ancak 3\'e karşı 2 farkla öne çıkar; ama arasındalıkta 6\'ya '
          'karşı 0 ile ağın tek köprüleridir. Çok arkadaşı olan öğrencinin arkadaşları kendi grubundaysa, ağda bilgi '
          'taşımada yeri sınırlı kalabilir. Etki, sorulan soruya göre uygun ölçüyle (derece, yakınlık, arasındalık) '
-         'incelenmeli, ayrıca bağlı olmanın etkilemek anlamına gelmediği (homofili) unutulmamalıdır.'),
+         'incelenmeli. Bağlı olmak etkilemek anlamına da gelmez: birbirine benzeyen kişiler zaten arkadaş olmaya '
+         'yatkındır (buna <em>homofili</em> denir).'),
         ('Bir banka (a) hangi müşterinin kredi kartını bırakacağını tahmin etmek, (b) aynı cihazı ve telefon numarasını '
          'paylaşan sahte hesap halkalarını bulmak istiyor. Hangisi daha çok sosyal ağ analizi, hangisi daha çok '
          'veri madenciliği sorusudur?',
          '(a) Her müşterinin kendi özelliklerinden (yaş, harcama, süre) kurulan tablo üzerinde tahmindir; veri madenciliği ve '
          'makine öğrenmesine daha yakındır. (b) Hesapların ortak cihaz ve numara üzerinden bağlantılarının yapısını '
-         'incelemektir: hesaplar düğüm, paylaşım bağlantıdır; bağlı bileşenler ve topluluklar aranır. Bu, sosyal ağ '
-         'analizi sorusudur. Pratikte ikisi birleştirilir: ağdan çıkarılan ölçüler tahmin modeline özellik olarak girer.'),
+         'incelemektir: hesaplar düğüm, paylaşım bağlantıdır; bağlı bileşenler (kendi içinde bağlı, '
+         'ötekilerden kopuk parçalar) ve topluluklar aranır. Bu, sosyal ağ '
+         'analizi sorusudur. Pratikte ikisi birleştirilir: ağdan çıkarılan ölçüler tahmin modeline öznitelik olarak girer.'),
     ],
     ileri=[
         'M. Newman, <em>Networks</em> (2. baskı, 2018): derece, merkezilik, kümelenme, küçük dünya ve modülerlik '

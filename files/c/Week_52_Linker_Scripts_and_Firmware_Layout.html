@@ -45,15 +45,15 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Professional · Week 52</div>
   <h1>Linker Scripts and Firmware Memory Layout</h1>
-  <p class="c-wk-lead">On a hosted system the linker's default script is invisible and correct. On bare metal you write it, and it decides where every byte lands. This week opens the file that weeks 49 through 51 have been quietly relying on.</p>
+  <p class="c-wk-lead">On a hosted system the linker's default script is out of sight and usually does the job. On bare metal you write the script yourself, and it decides where every byte goes. This week explains the file that the programs of weeks 49 through 51 used without a closer look.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
       <li>Write a linker script defining memory regions and section placement.</li>
       <li>Explain load address versus virtual address, and why <code>.data</code> has both.</li>
       <li>Define and use symbols that C code can read.</li>
-      <li>Place the stack, and detect an overflow before it corrupts anything.</li>
-      <li>Read a map file and account for every byte of an image.</li>
+      <li>Place the stack, and measure whether its size is enough.</li>
+      <li>Read a map file and say where every byte of an image comes from.</li>
     </ul>
   </div>
 </header>
@@ -70,20 +70,20 @@ course:
     <tbody>
       <tr><td><code>.text</code></td><td>Machine code</td><td>Flash</td><td>Yes</td></tr>
       <tr><td><code>.rodata</code></td><td><code>const</code> data, string literals</td><td>Flash</td><td>Yes</td></tr>
-      <tr><td><code>.data</code></td><td>Initialized globals</td><td>RAM</td><td><strong>Yes — the initial values</strong></td></tr>
-      <tr><td><code>.bss</code></td><td>Zero-initialized globals</td><td>RAM</td><td>No — only its size</td></tr>
+      <tr><td><code>.data</code></td><td>Initialized globals</td><td>RAM</td><td><strong>Yes: the initial values</strong></td></tr>
+      <tr><td><code>.bss</code></td><td>Zero-initialized globals</td><td>RAM</td><td>No: only its size</td></tr>
       <tr><td>Stack</td><td>Locals, call frames</td><td>RAM</td><td>No</td></tr>
       <tr><td>Heap</td><td><code>malloc</code>, if used at all</td><td>RAM</td><td>No</td></tr>
     </tbody>
   </table>
 
-  <p>Week 17 met these on a hosted system, where the loader handles them. Here the same four sections exist and nothing handles them for you.</p>
+  <p>Week 17 met these on a hosted system, where the loader handles them. The same four sections exist here, but there is no loader to handle them.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">2</span>Load address and virtual address</h2>
 
-  <p>This is the idea the whole script turns on. Most sections live where they are stored. <code>.data</code> does not.</p>
+  <p>The whole script depends on this distinction. Most sections are used at the address where they are stored; <code>.data</code> is the exception.</p>
 
   <div class="c-wk-fig">
     <svg viewBox="0 0 620 180" role="img" aria-label="Flash holds text, rodata and the initial values of data; RAM holds data and bss after the startup copy" xmlns="http://www.w3.org/2000/svg">
@@ -116,11 +116,11 @@ course:
   </div>
 
   <ul>
-    <li><strong>VMA</strong> — virtual memory address — is where the code expects the section to be. For <code>.data</code>, RAM.</li>
-    <li><strong>LMA</strong> — load memory address — is where it is actually stored in the image. For <code>.data</code>, flash.</li>
+    <li><strong>VMA</strong> (virtual memory address) is where the code expects the section to be. For <code>.data</code> this is RAM. The name comes from the GNU linker; a Cortex-M3 has no virtual memory, and here it simply means the address used at run time.</li>
+    <li><strong>LMA</strong> (load memory address) is where it is actually stored in the image. For <code>.data</code> this is flash.</li>
   </ul>
 
-  <p>For <code>.text</code> and <code>.rodata</code> the two are the same: code executes directly from flash. For <code>.data</code> they differ, and the gap is exactly what the startup copy closes.</p>
+  <p>For <code>.text</code> and <code>.rodata</code> the two are the same: code executes directly from flash. For <code>.data</code> they differ, and the startup copy bridges the difference.</p>
 </section>
 
 <section>
@@ -181,8 +181,14 @@ SECTIONS
     <thead><tr><th>Construct</th><th>Means</th></tr></thead>
     <tbody>
       <tr><td><code>MEMORY</code></td><td>Names the physical regions and their sizes</td></tr>
+      <tr><td><code>ENTRY(...)</code></td><td>Sets the entry symbol recorded in the ELF file; the processor does not use it, it starts from the reset vector</td></tr>
+      <tr><td><code>ORIGIN</code>, <code>LENGTH</code></td><td>The start address and size of a region; <code>K</code> means 1024</td></tr>
+      <tr><td><code>(rx)</code>, <code>(rwx)</code></td><td>Attributes of the region: readable (r), writable (w), executable (x)</td></tr>
+      <tr><td><code>*(.text*)</code></td><td>Gather the sections whose names start with <code>.text</code> from every object file</td></tr>
+      <tr><td><code>*(COMMON)</code></td><td>Gather the place where some compilers put uninitialized globals</td></tr>
       <tr><td><code>&gt; FLASH</code></td><td>Place this section in that region</td></tr>
-      <tr><td><code>AT&gt; FLASH</code></td><td>…but store it in this one — sets the LMA</td></tr>
+      <tr><td><code>AT&gt; FLASH</code></td><td>…but store it in this one: sets the LMA</td></tr>
+      <tr><td><code>LOADADDR(...)</code></td><td>Gives the LMA of a section</td></tr>
       <tr><td><code>.</code></td><td>The location counter, assignable</td></tr>
       <tr><td><code>KEEP(...)</code></td><td>Do not discard even if nothing references it</td></tr>
       <tr><td><code>NOLOAD</code></td><td>Reserve the space; store nothing in the image</td></tr>
@@ -191,22 +197,22 @@ SECTIONS
     </tbody>
   </table>
 
-  <p><code>KEEP</code> on the vector table is not optional. With <code>--gc-sections</code> the linker discards anything unreferenced, and nothing in C refers to the vector table — the processor reads it directly. Without <code>KEEP</code> it disappears and the device does not boot.</p>
+  <p><code>KEEP</code> on the vector table is required. With <code>--gc-sections</code> the linker discards every section that nothing refers to; this is called section garbage collection. It is mostly used together with <code>-ffunction-sections</code>, which puts each function in its own section, to make the image smaller. Nothing in C refers to the vector table, because the processor reads it directly. Without <code>KEEP</code> it disappears and the device does not boot.</p>
 
-  <p>The <code>ASSERT</code> is the difference between a link error and a device that runs until the stack meets <code>.bss</code>. Every embedded project should have one.</p>
+  <p>With the <code>ASSERT</code>, too little memory is reported as a link error. Without it, the device runs until the stack reaches <code>.bss</code>. Every embedded project should have one.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Linker symbols in C</h2>
 
-  <p>A symbol defined in the script has no storage — the linker records only an <em>address</em>. That makes the C declaration counter-intuitive:</p>
+  <p>A symbol defined in the script has no storage; the linker records only an <em>address</em>. The C declaration therefore means something different from what it seems to say:</p>
 
 <pre><code>extern uint32_t _data_start;      /* declares a variable AT that address */
 
 uint32_t *p = &amp;_data_start;       /* CORRECT: take its address */
 uint32_t  v = _data_start;        /* WRONG: reads whatever is stored there */</code></pre>
 
-  <p>The value of a linker symbol <em>is</em> its address, so you always want <code>&amp;</code>. Some projects avoid the trap by declaring them as arrays, where the name already decays to an address:</p>
+  <p>The value of a linker symbol <em>is</em> its address, so you refer to it with <code>&amp;</code>. Some projects avoid this mistake by declaring them as arrays, where the name already decays to an address:</p>
 
 <pre><code>extern uint32_t _data_start[];    /* now _data_start is the address */
 uint32_t *p = _data_start;        /* no &amp; needed, and no way to misuse it */</code></pre>
@@ -215,7 +221,7 @@ uint32_t *p = _data_start;        /* no &amp; needed, and no way to misuse it */
 <section>
   <h2><span class="c-wk-num">5</span>Stack placement and overflow</h2>
 
-  <p>The stack grows downward from its top. Place it at the end of RAM and it grows toward <code>.bss</code>; there is no guard page and no fault — week 49's point about the absent MMU.</p>
+  <p>The stack grows downward from its top. Place it at the end of RAM and it grows toward <code>.bss</code>. This week's script puts it right above <code>.bss</code> instead and leaves the rest of RAM empty. In both cases there is no guard page and no fault when the stack overflows; week 49 gave this as a result of having no MMU.</p>
 
   <p>Three defenses, in increasing cost:</p>
 
@@ -239,7 +245,7 @@ size_t stack_used(void)
 
   <p><strong>A canary.</strong> Reserve a word at the bottom of the stack, set it to a known value, and check it periodically. Cheap, and it detects an overflow after the fact rather than before.</p>
 
-  <p><strong>Hardware.</strong> An MPU region marked no-access below the stack turns an overflow into a fault at the moment it happens. Available on many Cortex-M parts and worth configuring on anything safety-relevant.</p>
+  <p><strong>Hardware.</strong> An MPU (memory protection unit) does not translate addresses; it only checks the access rights of regions. An MPU region marked no-access below the stack turns an overflow into a fault at the moment it happens. Available on many Cortex-M parts and worth configuring on anything safety-relevant.</p>
 </section>
 
 <section>
@@ -396,6 +402,7 @@ int main(void)
 
 <pre><code>arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
     -ffreestanding -nostdlib -O2 -Wall -Wextra -g \
+    -fno-tree-loop-distribute-patterns \
     -T firmware.ld -Wl,-Map=firmware.map \
     -o firmware.elf startup.c layout.c -lgcc
 
@@ -407,7 +414,7 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 <pre><code>   text    data     bss     dec     hex filename
    1632       8    1028    2668     a6c firmware.elf</code></pre>
 
-  <p>Eight bytes of <code>.data</code> — the <code>uint32_t</code> and the <code>uint16_t</code> with padding — and 1028 of <code>.bss</code>, which is the 1024-byte <code>scratch</code> plus <code>counter</code>. (These listings leave out the 4 KB that the script reserves in <code>.stack</code>: <code>size</code> adds it to bss, and <code>objdump -h</code> shows it as a section of its own.) The <code>.data</code> figure appears in <em>both</em> flash and RAM; the <code>.bss</code> figure only in RAM. Add <code>= {1}</code> to <code>scratch</code> and watch <code>data</code> grow by a kilobyte as it moves into <code>.data</code>.</p>
+  <p>There are eight bytes of <code>.data</code> (the <code>uint32_t</code> and the <code>uint16_t</code> with padding) and 1028 of <code>.bss</code>, which is the 1024-byte <code>scratch</code> plus <code>counter</code>. (These listings leave out the 4 KB that the script reserves in <code>.stack</code>: <code>size</code> adds it to bss, and <code>objdump -h</code> shows it as a section of its own.) The <code>.data</code> figure appears in <em>both</em> flash and RAM; the <code>.bss</code> figure only in RAM. Add <code>= {1}</code> to <code>scratch</code> and watch <code>data</code> grow by a kilobyte as it moves into <code>.data</code>.</p>
 
 <pre><code>arm-none-eabi-objdump -h firmware.elf</code></pre>
 <pre><code>Idx Name      Size      VMA       LMA       File off  Algn
@@ -415,7 +422,7 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
   1 .data     00000008  20000000  00000660  00020000  2**2
   2 .bss      00000404  20000008  20000008  00020008  2**2</code></pre>
 
-  <p>There it is, printed by the tool: <code>.text</code> has VMA equal to LMA, and <code>.data</code> does not — VMA <code>0x20000000</code> in RAM, LMA <code>0x00000660</code> in flash. That one row is the entire content of section 2.</p>
+  <p>In this output <code>.text</code> has VMA equal to LMA, and <code>.data</code> does not: VMA <code>0x20000000</code> in RAM, LMA <code>0x00000660</code> in flash. This row shows what section 2 described.</p>
 
   <h3>Read the map file</h3>
 
@@ -423,7 +430,7 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 grep -E '^\s+\.(text|data|bss)' firmware.map | head -20
 grep -B2 -A8 '_stack_top' firmware.map</code></pre>
 
-  <p>The map file accounts for every byte: which object file contributed which bytes to which section, at which address. When an image is unexpectedly large, this is where the answer is — usually one function, or a library pulled in by a single call to <code>printf</code>.</p>
+  <p>The map file accounts for every byte: which object file contributed which bytes to which section, at which address. When an image is unexpectedly large, this is where the answer is: usually one function, or a library pulled in by a single call to <code>printf</code>.</p>
 
 <pre><code>arm-none-eabi-nm --size-sort -S firmware.elf | tail -10   # the biggest symbols</code></pre>
 
@@ -431,7 +438,7 @@ grep -B2 -A8 '_stack_top' firmware.map</code></pre>
 
 <pre>__attribute__((section(".rodata"), used)) static const uint32_t big_table[256] = { … };</pre>
 
-  <p>Rebuild and compare <code>size</code>: <code>text</code> grows by a kilobyte and RAM is untouched. On a part with 8 KB of RAM and 64 KB of flash, moving constant tables out of RAM is often the difference between fitting and not.</p>
+  <p>Rebuild and compare <code>size</code>: <code>text</code> grows by 1024 bytes and RAM use stays the same. On a chip with 8 KB of RAM and 64 KB of flash, moving constant tables out of RAM often decides whether the program fits.</p>
 
   <h3>Make the linker catch a mistake</h3>
 
@@ -440,15 +447,15 @@ grep -B2 -A8 '_stack_top' firmware.map</code></pre>
 <pre><code>arm-none-eabi-ld: RAM overflow
 collect2: error: ld returned 1 exit status</code></pre>
 
-  <p>The <code>ASSERT</code> turned a device that would have corrupted itself at run time into a build failure. Here the stack is its own section placed in <code>RAM</code>, so even without the assertion GNU ld refuses with “region `RAM' overflowed”; the <code>ASSERT</code> earns its place when the stack top is a symbol (such as the end of RAM) rather than a section, where nothing else checks that <code>.bss</code> and the stack fit.</p>
+  <p>The <code>ASSERT</code> turned a device that would have corrupted itself at run time into a build failure. Here the stack is its own section placed in <code>RAM</code>, so even without the assertion GNU ld refuses with “region `RAM' overflowed”; the <code>ASSERT</code> is needed most when the stack top is a symbol (such as the end of RAM) rather than a section, where nothing else checks that <code>.bss</code> and the stack fit.</p>
 
   <h3>Watch the stack grow into the danger zone</h3>
 
   <p>Raise the recursion depth until the high-water mark approaches the reserved size:</p>
 
-<pre><code>(void)consume(50);   /* 50 frames of 64 bytes plus overhead */</code></pre>
+<pre><code>(void)consume(50);   /* 51 frames of 64 bytes plus overhead */</code></pre>
 
-  <p>The reported headroom shrinks toward zero. Push past it and variables in <code>.bss</code> start changing — silently, because nothing is watching. That is the failure this week's painting and <code>ASSERT</code> exist to make visible, and it is why embedded projects size the stack from a measurement rather than a guess.</p>
+  <p>The reported headroom shrinks toward zero. Push past it and variables in <code>.bss</code> start to change without any warning, because nothing checks for it. Painting shows how close the stack came to the limit; the <code>ASSERT</code> checks that the reserved size fits in RAM. This is why the stack size should come from a measurement and not from a guess.</p>
 </section>
 
 <section>
@@ -460,9 +467,9 @@ collect2: error: ld returned 1 exit status</code></pre>
       <tr><td>Vector table not first</td><td>The processor reads the wrong initial SP</td><td>Place it at the start of <code>.text</code>.</td></tr>
       <tr><td>Omitting <code>AT&gt; FLASH</code> on <code>.data</code></td><td>Initial values are never stored in the image</td><td>Set the LMA explicitly.</td></tr>
       <tr><td>Reading a linker symbol's value</td><td>Reads the memory at that address</td><td>Take its address, or declare it as an array.</td></tr>
-      <tr><td>No RAM-overflow <code>ASSERT</code></td><td>Stack silently overlaps <code>.bss</code></td><td>Add the check to the script.</td></tr>
-      <tr><td>Guessing the stack size</td><td>Either wasted RAM or an overflow in the field</td><td>Paint it and measure.</td></tr>
-      <tr><td>Forgetting <code>ALIGN</code></td><td>Unaligned access faults — week 37</td><td>Align sections to 4, the stack to 8.</td></tr>
+      <tr><td>No RAM-overflow <code>ASSERT</code></td><td>Stack overlaps <code>.bss</code> without any warning</td><td>Add the check to the script.</td></tr>
+      <tr><td>Guessing the stack size</td><td>Either wasted RAM or an overflow in the finished product</td><td>Paint it and measure.</td></tr>
+      <tr><td>Forgetting <code>ALIGN</code></td><td>The word-by-word copy loop can run past the end of the section; some instructions fault on an unaligned address (week 37)</td><td>Align sections to 4, the stack to 8.</td></tr>
       <tr><td>Large tables without <code>const</code></td><td>They occupy RAM as well as flash</td><td><code>const</code> keeps them in <code>.rodata</code>.</td></tr>
     </tbody>
   </table>
@@ -473,33 +480,33 @@ collect2: error: ld returned 1 exit status</code></pre>
 
   <details>
     <summary>What is the difference between a section's LMA and VMA, and which section needs both?</summary>
-    <p>The LMA is where the section is stored in the image; the VMA is the address the code expects it at. They are the same for <code>.text</code> and <code>.rodata</code>, which execute from flash. <code>.data</code> needs both: its initial values must be stored in flash because RAM is empty at power-on, but the variables are addressed in RAM — and the startup code copies one to the other.</p>
+    <p>The LMA is where the section is stored in the image; the VMA is the address the code expects it at. They are the same for <code>.text</code> and <code>.rodata</code>, which execute from flash. <code>.data</code> needs both: its initial values must be stored in flash because RAM is empty at power-on, but the variables are addressed in RAM. The startup code copies the values from flash to RAM.</p>
   </details>
 
   <details>
     <summary>Why does <code>.bss</code> occupy no space in the image?</summary>
-    <p>Because every byte is zero, so there is nothing to store — only the size is recorded, and the startup code clears that much RAM. Give a <code>.bss</code> variable a non-zero initializer and it moves to <code>.data</code>, where the contents must actually be present in flash.</p>
+    <p>Because every byte is zero, so there is nothing to store; only the size is recorded, and the startup code clears that much RAM. Give a <code>.bss</code> variable a non-zero initializer and it moves to <code>.data</code>, where the contents must actually be present in flash.</p>
   </details>
 
   <details>
     <summary>Why must the vector table be wrapped in <code>KEEP</code>?</summary>
-    <p>Because nothing in the C code references it — the processor reads it directly from address 0 — so section garbage collection sees an unused section and discards it. Without it the image links successfully and the device fails to boot, which is a particularly unhelpful combination.</p>
+    <p>Because nothing in the C code references it (the processor reads it directly from address 0), so section garbage collection sees an unused section and discards it. Without it the image links successfully and the device fails to boot, so the mistake is not noticed at link time.</p>
   </details>
 
   <details>
     <summary>Why is <code>uint32_t v = _data_start;</code> wrong?</summary>
-    <p>Because a linker symbol has no storage: the linker records only an address, and the declaration <code>extern uint32_t _data_start</code> describes a variable located <em>at</em> that address. Reading it reads whatever bytes are there. You want <code>&amp;_data_start</code> — or declare it as an array, where the name is already the address.</p>
+    <p>Because a linker symbol has no storage: the linker records only an address, and the declaration <code>extern uint32_t _data_start</code> describes a variable located <em>at</em> that address. Reading it reads whatever bytes are there. Use <code>&amp;_data_start</code>, or declare it as an array, where the name is already the address.</p>
   </details>
 
   <details>
     <summary>How do you size a stack with evidence rather than a guess?</summary>
-    <p>Fill the reserved region with a known pattern at startup, run the worst-case workload, then find the lowest address whose pattern has been overwritten. The distance from there to the top is the high-water mark. Combined with an <code>ASSERT</code> in the linker script that the regions fit, that converts a guess into a measurement and a build-time check.</p>
+    <p>Fill the reserved region with a known pattern at startup, run the worst-case workload, then find the lowest address whose pattern has been overwritten. The distance from there to the top is the high-water mark. Combined with an <code>ASSERT</code> in the linker script that the regions fit, the stack size then rests on a measurement and a build-time check.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Where this leads</h2>
-  <p>Week 53 takes the constraint seriously: no heap at all. Pool allocators, ring buffers, fixed-point arithmetic instead of floating point, and optimizing for code size — the techniques that let a program fit in the flash and RAM this week's script has been measuring.</p>
+  <p>Week 53 is about limited memory and programs that use no heap at all. Its topics are pool allocators, ring buffers, fixed-point arithmetic instead of floating point, and optimizing for code size. These techniques help a program fit in the flash and RAM that this week's script describes.</p>
 </section>
 
 <div class="c-wk-next">

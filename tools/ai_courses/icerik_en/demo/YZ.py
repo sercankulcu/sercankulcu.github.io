@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 DEMO = {
     'baslik': 'A Warehouse Robot Finds Its Way',
-    'problem': ('A warehouse robot must travel from cell <b>R</b> between the shelves to the item in cell <b>H</b>. '
+    'problem': ('A warehouse robot must travel from cell <b>R</b> between the shelves to the item in cell <b>G</b>. '
                 'Click a cell to add or remove a shelf; compare how many cells the two search methods examine.'),
     'html': '''
 <svg viewBox="0 0 390 262" width="390" height="262" role="img" aria-label="Warehouse grid"></svg>
@@ -37,7 +37,7 @@ DEMO = {
       cell[k(x, y)] = r;
     })(x, y);
   }
-  [[start, "R"], [goal, "H"]].forEach(function (p) {
+  [[start, "R"], [goal, "G"]].forEach(function (p) {
     var t = mk("text", { x: OX + p[0][0] * S + S / 2 - 1, y: OY + p[0][1] * S + S / 2 + 5, "text-anchor": "middle" });
     t.setAttribute("class", "txt"); t.style.pointerEvents = "none"; t.textContent = p[1];
     svg.appendChild(t);

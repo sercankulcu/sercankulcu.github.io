@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 27 — Error Handling Strategies"
 permalink: /files/c/Week_27_Error_Handling.html
-excerpt: "Programming with C, Week 27 lecture notes: checking return values, errno with perror and strerror, assert and static_assert, the goto cleanup idiom."
+excerpt: "Programming with C, Week 27 lecture notes: checking return values, errno with perror and strerror, assert and static_assert, the goto cleanup pattern."
 lang: en
 hreflang:
   tr: /files/c/Hafta_27_Hata_Yonetimi.html
@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Intermediate · Week 27</div>
   <h1>Error Handling Strategies</h1>
-  <p class="c-wk-lead">C has no exceptions. Every failure travels back to the caller as a return value, and every caller must look. What separates robust C from fragile C is not cleverness but consistency: one convention, applied everywhere, with exactly one cleanup path per function.</p>
+  <p class="c-wk-lead">C has no exceptions. Every failure travels back to the caller as a return value, and every caller must look. Reliable C code is consistent: it uses one convention everywhere and has exactly one cleanup path in each function.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -73,7 +73,7 @@ course:
     </tbody>
   </table>
 
-  <p>The last two are often confused, and the distinction drives every decision in this session. A file that does not exist is not a bug — it is a legitimate state of the world your program must handle. A null pointer passed to a function that documented it must not be null <em>is</em> a bug, and no amount of runtime handling will make the program correct.</p>
+  <p>The last two are often confused, and the distinction drives every decision in this session. A file that does not exist is not a bug — it is an ordinary situation that your program must handle. A null pointer passed to a function that documented it must not be null <em>is</em> a bug, and no amount of runtime handling will make the program correct.</p>
 
   <p><strong>Environmental failures get error handling. Programmer errors get assertions.</strong></p>
 </section>
@@ -97,11 +97,11 @@ course:
     </tbody>
   </table>
 
-  <p>There is no way to be told you forgot. GCC's <code>__attribute__((warn_unused_result))</code> and C23's <code>[[nodiscard]]</code> let you mark your own functions so callers are warned:</p>
+  <p>If you forget to check a return value, the compiler usually says nothing. GCC's <code>__attribute__((warn_unused_result))</code> and C23's <code>[[nodiscard]]</code> let you mark your own functions, so that callers who ignore the result are warned. The second form needs C23: compile with <code>-std=c23</code>, or <code>-std=c2x</code> in older versions of GCC:</p>
 
 <pre><code>[[nodiscard]] bool buffer_append(Buffer *b, const char *text);   /* C23 */</code></pre>
 
-  <p>Use it on anything whose result must not be ignored. It is the only mechanism C offers for enforcing that a caller checks.</p>
+  <p>Use it on anything whose result must not be ignored. The mark only produces a warning; add <code>-Werror</code> if you want the build to stop.</p>
 </section>
 
 <section>
@@ -149,7 +149,7 @@ bool buffer_append(Buffer *b, const char *text)
 <pre><code>gcc -DNDEBUG -O2 …          # assertions compiled out</code></pre>
 
   <div class="c-wk-trap">
-    <p><strong>Never put a side effect in an assertion.</strong> <code>assert(buffer_append(b, "x"));</code> works in a debug build and silently does nothing in a release build, because the whole expression disappears. This produces a program that works while you are testing it and fails when you ship it — the worst possible failure mode.</p>
+    <p><strong>Never put a side effect in an assertion.</strong> <code>assert(buffer_append(b, "x"));</code> works in a debug build and does nothing in a release build, because the whole expression disappears. This produces a program that works while you are testing it and fails when you ship it.</p>
   </div>
 
   <table>
@@ -168,7 +168,7 @@ static_assert(sizeof(Record) == 48, "Record layout changed unexpectedly");</code
 </section>
 
 <section>
-  <h2><span class="c-wk-num">5</span>The <code>goto</code> cleanup idiom</h2>
+  <h2><span class="c-wk-num">5</span>The <code>goto</code> cleanup pattern</h2>
 
   <p>A function that acquires several resources must release exactly the ones it managed to acquire, on every exit path. Written with early returns, the releases multiply:</p>
 
@@ -192,12 +192,12 @@ bool process(const char *in_path, const char *out_path)
     return true;
 }</code></pre>
 
-  <p><code>fclose(in)</code> appears four times. Add a fourth resource and it appears five. Every duplicate is a place to forget one — and the error paths are exactly the ones your tests do not cover.</p>
+  <p><code>fclose(in)</code> appears four times. Add a fourth resource and it appears five. Every duplicate is a place to forget one — and the error paths are the ones your tests usually do not cover. This version has one more flaw: it ignores the result of <code>fclose(out)</code>, so if the last data cannot be written to disk, the function still returns <code>true</code>.</p>
 
 <div class="c-wk-fig" data-gen="1"><svg viewBox="0 0 620 232" role="img" aria-label="each failure jumps to the label that undoes exactly what succeeded" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w27fig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="40" y="34" width="176" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="128" y="54" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">open in</text><line x1="216" y1="49" x2="306" y2="49" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".5" stroke-dasharray="4 3"/><text x="261" y="44" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">on failure</text><rect x="316" y="34" width="150" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6" stroke-dasharray="4 3"/><text x="391" y="54" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">fail_in:</text><line x1="128" y1="64" x2="128" y2="72" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".45"/><line x1="466" y1="49" x2="508" y2="49" stroke="currentColor" stroke-width="1.5" opacity=".35"/><rect x="40" y="74" width="176" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="128" y="94" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">open out</text><line x1="216" y1="89" x2="306" y2="89" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".5" stroke-dasharray="4 3"/><text x="261" y="84" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">on failure</text><rect x="316" y="74" width="150" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6" stroke-dasharray="4 3"/><text x="391" y="94" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">close_in:</text><line x1="128" y1="104" x2="128" y2="112" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".45"/><line x1="466" y1="89" x2="508" y2="89" stroke="currentColor" stroke-width="1.5" opacity=".35"/><rect x="40" y="114" width="176" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="128" y="134" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">allocate buf</text><line x1="216" y1="129" x2="306" y2="129" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".5" stroke-dasharray="4 3"/><text x="261" y="124" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">on failure</text><rect x="316" y="114" width="150" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6" stroke-dasharray="4 3"/><text x="391" y="134" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">close_out:</text><line x1="128" y1="144" x2="128" y2="152" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".45"/><line x1="466" y1="129" x2="508" y2="129" stroke="currentColor" stroke-width="1.5" opacity=".35"/><rect x="40" y="154" width="176" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="128" y="174" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">do the work</text><line x1="216" y1="169" x2="306" y2="169" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".5" stroke-dasharray="4 3"/><text x="261" y="164" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">on failure</text><rect x="316" y="154" width="150" height="30" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".6" stroke-dasharray="4 3"/><text x="391" y="174" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">free_buf:</text><line x1="466" y1="169" x2="508" y2="169" stroke="currentColor" stroke-width="1.5" opacity=".35"/><line x1="508" y1="49" x2="508" y2="169" stroke="currentColor" stroke-width="1.5" opacity=".45"/><line x1="508" y1="169" x2="508" y2="196" stroke="currentColor" stroke-width="1.5" marker-end="url(#w27fig)" opacity=".55"/><text x="508" y="214" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">return</text><text x="128" y="210" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">one exit path, one release each</text></svg></div>
-<p class="c-wk-cap">Each acquisition jumps to the label that undoes exactly what had succeeded by then, and every path leaves through the same door.</p>
+<p class="c-wk-cap">Each acquisition jumps to the label that undoes exactly what had succeeded by then, and every path leaves through the same exit.</p>
 
-  <p>The idiom that fixes it — and that the Linux kernel, SQLite, and most serious C libraries use throughout:</p>
+  <p>The Linux kernel, SQLite, and most serious C libraries solve this with the following pattern:</p>
 
 <pre><code>bool process(const char *in_path, const char *out_path)
 {
@@ -240,21 +240,22 @@ cleanup:
     return ok;
 }</code></pre>
 
-  <p>What makes it work: every resource variable is initialized to a null value at the top, so the single cleanup block can unconditionally attempt to release all of them. <code>free(NULL)</code> is defined to do nothing, and the <code>NULL</code> guards handle the file pointers. There is exactly one exit, and adding a fourth resource means adding one acquisition and one release.</p>
+  <p>What makes it work: every resource variable is initialized to a null value at the top, so the single cleanup block can unconditionally attempt to release all of them. <code>free(NULL)</code> is defined to do nothing, and the <code>NULL</code> guards handle the file pointers. There is exactly one exit, and a fourth resource needs only a variable, one acquisition, and one release.</p>
 
   <p>For several resources with distinct cleanup, use cascading labels in reverse order of acquisition:</p>
 
 <pre><code>    …
      ok = true;           /* success falls through every label */
-cleanup_all:
+free_buf:
     free(buffer);
-cleanup_out:
+close_out:
     fclose(out);
-cleanup_in:
+close_in:
     fclose(in);
+fail_in:
     return ok;</code></pre>
 
-  <p>Each failure jumps to the label that releases only what has been acquired so far. This is the one place where week 10's warning about <code>goto</code> does not apply — it is the standard C solution to a problem the language gives no other tool for.</p>
+  <p>Each failure jumps to the label that releases only what has been acquired so far. This is the second of the two accepted uses of <code>goto</code> from week 10. C has nothing that releases resources automatically, so this pattern is the usual solution.</p>
 </section>
 
 <section>
@@ -284,7 +285,9 @@ typedef enum {
 
 const char *csv_status_name(CsvStatus s);</code></pre>
 
-  <p>Four decisions worth copying:</p>
+  <p>The declaration of <code>csv_last_message</code>, mentioned in the comment, is not shown here. "On this thread" means the last failure in the thread that calls the function; threads are the subject of week 41.</p>
+
+  <p>The example makes four decisions that you can use in your own modules:</p>
 
   <ul>
     <li><strong>A named enumeration, not bare integers.</strong> Week 22's <code>switch</code> warning then tells every caller when you add a status.</li>
@@ -488,20 +491,22 @@ int main(void)
 <pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o errors errors.c
 ./errors</code></pre>
 
-  <h3>What the design buys</h3>
+  <h3>Looking at the results</h3>
 
-  <p><strong>Four failing inputs are tried</strong> and none of them leaks. Run it under the leak checker and there is no output — including on the runs that failed after opening two files and allocating a buffer. That is the point of the single cleanup block.</p>
+  <p><strong>Four failing inputs are tried</strong> and none of them leaks. Run it under the leak checker and no leak is reported, not even for the runs that failed after opening two files and allocating a buffer. That is the point of the single cleanup block.</p>
 
-  <p><strong><code>lines_out</code> is untouched on failure.</strong> The output shows <code>-1</code> for every failing case except the missing file (which prints the <code>errno</code> message instead), because the assignment happens only on the success path. A caller that ignores the status still cannot mistake stale data for a result.</p>
+  <p><strong><code>lines_out</code> is untouched on failure.</strong> The output shows <code>-1</code> for every failing case except the missing file (which prints the <code>errno</code> message instead), because the assignment happens only on the success path. A caller that ignores the status still cannot mistake old data for a result.</p>
 
-  <p><strong>Adding a resource is one line in two places.</strong> Try it: add a second buffer, initialize it to <code>NULL</code>, allocate it after the first, and add one <code>free</code> to the cleanup block. Compare that with the early-return version, where you would edit five places.</p>
+  <p><strong>The cleanup block can change <code>errno</code> too.</strong> The <code>fclose</code> in it is a library call, and the caller looks at <code>errno</code> only after the function has returned. In a module where the cause must not be lost, copy <code>errno</code> into a local variable before <code>goto cleanup</code> and write it back just before the <code>return</code>. The example leaves this out to stay short.</p>
+
+  <p><strong>Adding a resource takes three small additions.</strong> Try it: add a second buffer, initialize it to <code>NULL</code>, allocate it after the first, and add one <code>free</code> to the cleanup block. Compare that with the early-return version, where you would edit five places.</p>
 
   <h3>Two experiments</h3>
 
-  <p><strong>Break the assertion.</strong> Call <code>double_numbers(NULL, "out.txt", &amp;lines)</code>:</p>
+  <p><strong>Make the assertion fail.</strong> Call <code>double_numbers(NULL, "out.txt", &amp;lines)</code>:</p>
 <pre><code>errors: errors.c:41: double_numbers: Assertion `in_path != NULL' failed.
 Aborted (core dumped)</code></pre>
-  <p>Now rebuild with <code>-DNDEBUG</code>: the null pointer reaches <code>fopen</code>, which is undefined behavior. With glibc <code>fopen</code> simply fails with <code>errno</code> set to <code>EFAULT</code>, so the function returns <code>FC_ERRNO</code> and the bug looks like an ordinary system error (Bad address). The assertion did not make the program correct; it made the bug obvious at the boundary where it was introduced.</p>
+  <p>Now rebuild with <code>-DNDEBUG</code>: the null pointer reaches <code>fopen</code>, which is undefined behavior. With glibc <code>fopen</code> simply fails with <code>errno</code> set to <code>EFAULT</code>, so the function returns <code>FC_ERRNO</code> and the bug looks like an ordinary system error (Bad address). The assertion does not make the program correct, but it shows the bug in the place where it was made.</p>
 
   <p><strong>Remove the <code>goto</code> and write it with early returns.</strong> Then delete one <code>fclose(in)</code> from one branch — a one-line mistake — and run under the leak checker with an input that triggers that branch. The leak is reported; the version with one cleanup path had no branch in which to make the mistake.</p>
 </section>
@@ -515,7 +520,7 @@ Aborted (core dumped)</code></pre>
       <tr><td>Reading <code>errno</code> after other calls</td><td>Overwritten by the reporting code</td><td>Save it immediately.</td></tr>
       <tr><td>Testing <code>errno</code> without a failure indication</td><td>Meaningless — it may be set on success</td><td>Check the return value first.</td></tr>
       <tr><td>Side effects inside <code>assert</code></td><td>Disappears under <code>NDEBUG</code></td><td>Never put work in an assertion.</td></tr>
-      <tr><td><code>assert</code> on user input</td><td>Release build accepts bad input silently</td><td>Real checks for anything external.</td></tr>
+      <tr><td><code>assert</code> on user input</td><td>Release build accepts bad input without a warning</td><td>Real checks for anything external.</td></tr>
       <tr><td>Cleanup duplicated per early return</td><td>One branch forgets a release</td><td>Single cleanup label.</td></tr>
       <tr><td>Uninitialized resource variables</td><td>Cleanup frees garbage</td><td>Initialize all to <code>NULL</code> at the top.</td></tr>
       <tr><td>Writing output parameters before validating</td><td>Caller sees half-written results</td><td>Write only on the success path.</td></tr>
@@ -528,22 +533,22 @@ Aborted (core dumped)</code></pre>
 
   <details>
     <summary>When is <code>assert</code> the right tool and when is it the wrong one?</summary>
-    <p>Right for conditions that should be impossible if your code is correct — preconditions your own callers must satisfy, invariants within a module. Wrong for anything the program can legitimately encounter: a missing file, a malformed input line, a failed allocation. Assertions vanish under <code>NDEBUG</code>, so relying on one to validate external input means the release build silently accepts it.</p>
+    <p>Right for conditions that should be impossible if your code is correct — preconditions your own callers must satisfy, invariants within a module. Wrong for anything the program can legitimately encounter: a missing file, a malformed input line, a failed allocation. Assertions vanish under <code>NDEBUG</code>, so relying on one to validate external input means the release build accepts it without a warning.</p>
   </details>
 
   <details>
     <summary>Why must <code>errno</code> be saved immediately after a failure?</summary>
-    <p>Because any subsequent library call may overwrite it — including the <code>fprintf</code> you use to report the problem. By the time you read it, the value can describe an unrelated event. Copy it into a local variable in the same breath as detecting the failure.</p>
+    <p>Because any subsequent library call may overwrite it — including the <code>fprintf</code> you use to report the problem. By the time you read it, the value can describe an unrelated event. Copy it into a local variable as soon as you detect the failure.</p>
   </details>
 
   <details>
-    <summary>Why does the <code>goto cleanup</code> idiom initialize every resource to <code>NULL</code> first?</summary>
+    <summary>Why does the <code>goto cleanup</code> pattern initialize every resource to <code>NULL</code> first?</summary>
     <p>So the single cleanup block can release all of them unconditionally, regardless of how far the function got. <code>free(NULL)</code> is defined to do nothing and a <code>NULL</code> check guards the rest, so one block correctly handles every failure point. Without the initialization, cleanup would free indeterminate values.</p>
   </details>
 
   <details>
     <summary>What is wrong with duplicating cleanup code in each early return?</summary>
-    <p>Each duplicate is an independent opportunity to forget one release, and error paths are precisely the paths least likely to be tested. Adding a fourth resource means editing every branch. One cleanup label makes correctness structural rather than a matter of vigilance.</p>
+    <p>Each duplicate is an independent opportunity to forget one release, and error paths are precisely the paths least likely to be tested. Adding a fourth resource means editing every branch. With one cleanup label, each release is written once and every path goes through it.</p>
   </details>
 
   <details>

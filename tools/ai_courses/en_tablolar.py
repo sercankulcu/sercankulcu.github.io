@@ -84,7 +84,7 @@ KONU = {
     ('BV', 'MLOPS'): 'data pipelines',
     ('BE', 'VM'): 'association, collaborative filtering',
     ('BE', 'DC'): 'vector space model, matrix factorization',
-    ('ZS', 'OI'): 'stationarity, autocorrelation, ARIMA',
+    ('ZS', 'OI'): 'correlation, regression, confidence intervals',
     ('ZS', 'SSI'): 'frequency analysis, filtering',
     ('ZS', 'DO'): 'recurrent networks, attention-based forecasting',
     ('SAA', 'VM'): 'community detection',
@@ -216,7 +216,7 @@ PROFIL = {
         yaklasim='pixel-level transformations',
         girdi='image',
         cikti='processed image or regions',
-        olcut='visual quality, PSNR',
+        olcut='visual quality, PSNR (peak signal-to-noise ratio)',
         matematik='medium: convolution, Fourier',
         veri='little; learning not required')),
     'BG': ('Computer Vision', dict(

@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Advanced · Week 41</div>
   <h1>Concurrency and the C Memory Model</h1>
-  <p class="c-wk-lead">Week 39's processes were isolated. Threads share one address space, which makes communication free and correctness hard: two threads touching one variable without synchronization is undefined behavior, and the resulting bugs appear only under load.</p>
+  <p class="c-wk-lead">A thread is a path of execution that runs alongside others inside one program. Week 39's processes were isolated; the threads of a process share one address space. Exchanging data is therefore easy, but being sure of the result is hard: if two threads access the same variable without synchronization and one of them writes, the behavior is undefined, and the resulting bugs often appear only under load.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -63,7 +63,7 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>Threads</h2>
 
-  <p>C11 added <code>&lt;threads.h&gt;</code>; POSIX has had pthreads since 1995. The C11 interface is cleaner but less widely implemented — notably absent from glibc until version 2.28 (2018) and from macOS — so pthreads remains what production code uses.</p>
+  <p>C11 added <code>&lt;threads.h&gt;</code>; POSIX has had pthreads since 1995. The C11 interface is cleaner but less widely implemented: glibc gained it only in version 2.28 (2018), and macOS still lacks it. Most code therefore still uses pthreads.</p>
 
 <pre><code>/* POSIX */
 #include &lt;pthread.h&gt;
@@ -80,10 +80,12 @@ int id = 1;
 pthread_create(&amp;t, NULL, worker, &amp;id);
 pthread_join(t, NULL);                 /* wait for it to finish */</code></pre>
 
-  <p>All threads share the heap, globals, and file descriptors. Each has its own stack, so locals are private. That asymmetry is the whole subject: anything reachable from more than one thread needs protection.</p>
+  <p><code>pthread_create</code> starts the call <code>worker(&amp;id)</code> in a new thread and returns at once. Its arguments are the variable that receives the thread's identifier, the attributes (<code>NULL</code> means the defaults), the function to run, and the <code>void *</code> argument to pass to it. <code>pthread_join</code> waits for the thread to finish. A thread that nobody will wait for is <em>detached</em> with <code>pthread_detach</code>; its resources are then released automatically when it ends.</p>
+
+  <p>All threads share the heap, globals, and file descriptors. Each has its own stack, so locals are private. This is where the difficulty of concurrency comes from: anything that more than one thread can reach needs protection.</p>
 
   <div class="c-wk-trap">
-    <p><strong>Passing the address of a loop variable.</strong> <code>pthread_create(&amp;t[i], NULL, worker, &amp;i)</code> passes the address of a variable that keeps changing — every thread reads whatever <code>i</code> holds when it happens to run, and after the loop it may not exist at all. Give each thread its own object: an element of an array, or a small allocated structure.</p>
+    <p><strong>Passing the address of a loop variable.</strong> <code>pthread_create(&amp;t[i], NULL, worker, &amp;i)</code> passes the address of a variable that keeps changing. Every thread reads whatever <code>i</code> holds when it happens to run, and after the loop the variable may no longer exist. Give each thread its own object: an element of an array, or a small allocated structure.</p>
   </div>
 </section>
 
@@ -100,9 +102,9 @@ void *increment(void *arg)
     return NULL;
 }</code></pre>
 
-  <p>Run this on four threads and the result is usually not 4,000,000. <code>counter++</code> is three operations — load, add, store — and two threads interleaving them lose updates.</p>
+  <p>Run this on four threads and the result is usually not 4,000,000. <code>counter++</code> is three operations: <em>load</em> the value from memory into a register, <em>add</em> one, and <em>store</em> the result back. When two threads interleave these steps, updates are lost.</p>
 
-  <p>The C standard's position is stronger than "you get a wrong number". Two threads accessing the same object without synchronization, where at least one writes, is a <strong>data race and therefore undefined behavior</strong>. The compiler may keep the variable in a register, reorder the accesses, or assume the race cannot happen. Reasoning about which interleaving you got is already the wrong question.</p>
+  <p>For the C standard the problem is bigger than a wrong number. Two threads accessing the same object without synchronization, where at least one writes, is a <strong>data race and therefore undefined behavior</strong>. The compiler may keep the variable in a register, reorder the accesses, or assume the race cannot happen. So there is no point in asking which interleaving took place.</p>
 
 <div class="c-wk-step" role="group" aria-label="Losing an update, one operation at a time, step by step">
   <input type="radio" name="w41race" id="w41race-1" checked>
@@ -122,11 +124,13 @@ void *increment(void *arg)
   </div>
 </div>
 
-  <p>And, as week 38 said: <code>volatile</code> does not fix this. It forces the accesses to happen; it makes nothing atomic.</p>
+  <p>As week 38 said, <code>volatile</code> does not fix this. It makes sure the accesses happen, but it makes no operation atomic (indivisible).</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">3</span>Mutexes</h2>
+
+  <p>A <em>mutex</em> (short for mutual exclusion) is a lock that only one thread can hold at a time. If another thread has it, a thread that calls <code>pthread_mutex_lock</code> waits until it is released. The code between locking and unlocking is called the <em>critical section</em>:</p>
 
 <pre><code>pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 
@@ -134,19 +138,21 @@ pthread_mutex_lock(&amp;lock);
 counter++;                             /* the critical section */
 pthread_mutex_unlock(&amp;lock);</code></pre>
 
-  <p>A mutex guarantees that only one thread is inside the critical section at a time, and — equally important — establishes the ordering that makes one thread's writes visible to the next.</p>
+  <p>A mutex guarantees that only one thread is inside the critical section at a time. It also makes everything a thread wrote before unlocking visible to the thread that takes the lock next.</p>
 
   <table>
     <thead><tr><th>Rule</th><th>Why</th></tr></thead>
     <tbody>
-      <tr><td>Keep critical sections short</td><td>Every other thread is waiting</td></tr>
-      <tr><td>Never return while holding the lock</td><td>It stays locked forever</td></tr>
+      <tr><td>Keep critical sections short</td><td>Every thread that wants the lock is waiting</td></tr>
+      <tr><td>Never return without releasing the lock</td><td>It stays locked forever</td></tr>
       <tr><td>Always lock multiple mutexes in the same order</td><td>Otherwise: deadlock</td></tr>
       <tr><td>Do not call unknown code while holding a lock</td><td>It may take the same lock</td></tr>
     </tbody>
   </table>
 
   <h3>Deadlock</h3>
+
+  <p>In a <em>deadlock</em>, threads wait forever for locks that the others hold. Here two threads take the same two locks in opposite orders:</p>
 
 <pre><code>/* thread 1 */            /* thread 2 */
 lock(A);                  lock(B);
@@ -158,7 +164,7 @@ lock(B);   /* waits */    lock(A);   /* waits */</code></pre>
 <section>
   <h2><span class="c-wk-num">4</span>Condition variables</h2>
 
-  <p>A mutex protects data. A condition variable lets a thread <em>wait</em> for the data to reach a state — without spinning.</p>
+  <p>A mutex protects data. A condition variable lets a thread <em>wait</em> for the data to reach a state without checking it over and over. The thread that changes the state wakes one waiter with <code>pthread_cond_signal</code>, or all of them with <code>pthread_cond_broadcast</code>. These signals have nothing to do with the process signals of week 39.</p>
 
 <pre><code>pthread_mutex_lock(&amp;lock);
 while (queue_is_empty(&amp;q)) {           /* while, not if */
@@ -167,9 +173,9 @@ while (queue_is_empty(&amp;q)) {           /* while, not if */
 item = queue_pop(&amp;q);
 pthread_mutex_unlock(&amp;lock);</code></pre>
 
-  <p><code>pthread_cond_wait</code> atomically releases the mutex and sleeps; on waking it reacquires the mutex before returning. That atomicity is the point — without it, a signal arriving between the test and the sleep would be missed.</p>
+  <p><code>pthread_cond_wait</code> atomically releases the mutex and sleeps; on waking it reacquires the mutex before returning. The two steps must be atomic: otherwise a signal arriving between the test and the sleep would be missed.</p>
 
-  <p><strong>The loop is mandatory.</strong> A waiting thread can wake without the condition being true: a <em>spurious wakeup</em>, permitted by the standard, or another thread taking the item first. <code>if</code> instead of <code>while</code> produces a bug that appears once a month under load.</p>
+  <p><strong>The loop is mandatory.</strong> A waiting thread can wake without the condition being true: a <em>spurious wakeup</em>, permitted by the standard, or another thread taking the item first. Writing <code>if</code> instead of <code>while</code> produces a bug that shows up rarely, and only under load.</p>
 </section>
 
 <section>
@@ -181,7 +187,7 @@ atomic_int counter = 0;
 atomic_fetch_add(&amp;counter, 1);         /* indivisible */
 counter++;                              /* also atomic for an atomic type */</code></pre>
 
-  <p>For a single counter, an atomic is faster than a mutex — one instruction rather than a system call in the contended case. For anything involving two related values, a mutex is required: two atomic operations are not one atomic operation.</p>
+  <p>An operation on an atomic object is indivisible: another thread sees it either not started or complete. Concurrent access to atomic objects is not a data race. For a single counter, an atomic is faster than a mutex: even under contention it takes one instruction and no system call. For anything involving two related values, a mutex is required: two atomic operations are not one atomic operation.</p>
 
   <h3>Memory ordering</h3>
 
@@ -190,13 +196,15 @@ counter++;                              /* also atomic for an atomic type */</co
   <table>
     <thead><tr><th>Order</th><th>Guarantees</th><th>Cost</th></tr></thead>
     <tbody>
-      <tr><td><code>memory_order_seq_cst</code></td><td>A single total order, visible to all — the default</td><td>Highest</td></tr>
+      <tr><td><code>memory_order_seq_cst</code></td><td>A single total order, seen by all threads (sequential consistency); the default</td><td>Highest</td></tr>
       <tr><td><code>memory_order_acquire</code> / <code>release</code></td><td>Pairs up to order everything before a release with everything after the matching acquire</td><td>Moderate</td></tr>
       <tr><td><code>memory_order_relaxed</code></td><td>Atomicity only; no ordering at all</td><td>Lowest</td></tr>
     </tbody>
   </table>
 
-  <p>Use the default. Relaxed ordering is correct only in narrow cases — a statistics counter nobody reads until the end — and reasoning about it is genuinely difficult. A wrong choice produces a bug that appears on one processor architecture and not another.</p>
+  <p>Acquire and release are typically used like this: one thread prepares some data and sets a flag to 1 with release. A thread that reads the flag with acquire and sees 1 also sees all of the prepared data.</p>
+
+  <p>Use the default. Relaxed ordering is correct only in narrow cases, such as a statistics counter that nobody reads until the end, and it is hard to show that it is correct anywhere else. A wrong choice produces a bug that appears on one processor architecture and not another.</p>
 
   <h3><code>_Thread_local</code></h3>
 
@@ -218,7 +226,7 @@ counter++;                              /* also atomic for an atomic type */</co
       <tr><td><code>asctime</code>, <code>ctime</code></td><td><code>asctime_r</code>, <code>ctime_r</code></td></tr>
       <tr><td><code>rand</code></td><td>A per-thread generator (POSIX.1-2024 removed <code>rand_r</code>)</td></tr>
       <tr><td><code>strerror</code></td><td><code>strerror_r</code></td></tr>
-      <tr><td><code>getenv</code> with concurrent <code>setenv</code></td><td>Read the environment once at startup</td></tr>
+      <tr><td><code>getenv</code> while another thread changes the environment with <code>setenv</code> (POSIX)</td><td>Read the environment once at startup</td></tr>
     </tbody>
   </table>
 
@@ -227,6 +235,8 @@ counter++;                              /* also atomic for an atomic type */</co
 
 <section>
   <h2><span class="c-wk-num">7</span>Worked example: a producer-consumer pipeline</h2>
+
+  <p>The program has three parts. First, four threads increment three counters in the same loop: one unprotected, one atomic, and one protected by a mutex. Then three <em>producers</em> put numbers into a queue and two <em>consumers</em> take them out. The queue holds eight items; producers wait when it is full, consumers when it is empty. Once the producers are done, <code>queue_close</code> closes the queue, and the consumers leave their loops after draining it. The last part shows <code>localtime_r</code> and <code>strtok_r</code>.</p>
 
 <pre><code>#define _POSIX_C_SOURCE 200809L
 #include &lt;stdio.h&gt;
@@ -448,9 +458,9 @@ int main(void)
 <pre><code>gcc -std=c17 -Wall -Wextra -g -pthread -o concurrent concurrent.c
 ./concurrent</code></pre>
 
-  <p><code>-pthread</code> rather than <code>-lpthread</code>: it sets the required preprocessor definitions as well as linking the library.</p>
+  <p>Prefer <code>-pthread</code> to <code>-lpthread</code>: it sets the required preprocessor definitions as well as linking the library.</p>
 
-  <h3>Let the sanitizer name the race</h3>
+  <h3>Find the race with the sanitizer</h3>
 
 <pre><code>gcc -std=c17 -Wall -Wextra -g -pthread -fsanitize=thread -o concurrent_tsan concurrent.c
 ./concurrent_tsan</code></pre>
@@ -464,13 +474,13 @@ int main(void)
 
   Location is global 'racy_counter' of size 8</code></pre>
 
-  <p>It names the variable, both threads, and the line. ThreadSanitizer reports races that did not manifest on this run — it reasons about the synchronization, not about what happened to interleave. That is what makes it worth the five- to fifteen-fold slowdown. Note that it cannot be combined with AddressSanitizer; run them in separate builds.</p>
+  <p>The report names the variable, both threads, and the line. ThreadSanitizer also reports races that did no harm on this run, because it checks whether the accesses were synchronized, not how they happened to interleave. In return the program runs about five to fifteen times slower. It cannot be combined with AddressSanitizer; run them in separate builds. It can only examine code that actually ran, so it misses a race in a function that was never called.</p>
 
   <h3>Run the racy counter ten times</h3>
 
 <pre><code>for i in $(seq 10); do ./concurrent | grep 'racy'; done</code></pre>
 
-  <p>Ten different numbers, all below 800,000. Every lost update is one thread's store overwriting another's. Then raise <code>BUMPS</code> and watch the loss grow — and note that at low contention the racy counter is sometimes exactly right, which is precisely why these bugs reach production.</p>
+  <p>The numbers change from run to run and are almost always below 800,000. Every lost update is one thread's store overwriting another's. Then raise <code>BUMPS</code> and watch the loss grow. When contention is low, that is, when the threads rarely access the variable at the same moment, the racy counter is sometimes exactly right. This is how such bugs reach production.</p>
 
   <h3>Cause a deadlock deliberately</h3>
 
@@ -485,16 +495,16 @@ static void *ba(void *_) { (void)_;
     pthread_mutex_lock(&amp;b); sleep(1); pthread_mutex_lock(&amp;a);
     pthread_mutex_unlock(&amp;a); pthread_mutex_unlock(&amp;b); return NULL; }</code></pre>
 
-  <p>The program hangs with no message. Attach a debugger to see why:</p>
+  <p>Add these functions to <code>concurrent.c</code>, and at the start of <code>main</code> create one thread for each and join both. The program hangs with no message. To see why, attach a debugger to the running process from a second terminal. <code>pgrep</code> prints the process ID of the named program, and <code>bt</code> is the backtrace from week 35:</p>
 
 <pre><code>sudo gdb -p $(pgrep concurrent)
 (gdb) thread apply all bt</code></pre>
 
-  <p>Both threads sit in <code>pthread_mutex_lock</code>, each holding what the other wants. Now make both functions lock <code>a</code> then <code>b</code> — the same order — and the deadlock becomes impossible. That single rule is the whole prevention.</p>
+  <p>Both threads sit in <code>pthread_mutex_lock</code>, each holding what the other wants. Now make both functions lock <code>a</code> and then <code>b</code>. With the same order in both, the deadlock cannot happen.</p>
 
   <h3>Break the condition-variable loop</h3>
 
-  <p>Change <code>while (q-&gt;count == 0 &amp;&amp; !q-&gt;closed)</code> to <code>if</code>. The program usually still works, and occasionally a consumer wakes to find the queue empty, takes that for the closed signal, and quits early; if both consumers do, the producers block forever on a full queue. Run it a hundred times to see it. This is the shape of a concurrency bug: correct almost always, wrong rarely, and impossible to reproduce on demand — which is why the rule is followed unconditionally rather than tested.</p>
+  <p>Change <code>while (q-&gt;count == 0 &amp;&amp; !q-&gt;closed)</code> to <code>if</code>. The program usually still works, and occasionally a consumer wakes to find the queue empty, takes that for the closed signal, and quits early; if both consumers do, the producers block forever on a full queue. Run it a hundred times to see it. Many concurrency bugs are like this: the program rarely goes wrong, and never on demand. A test may not reveal the bug, so the rule is followed everywhere.</p>
 </section>
 
 <section>
@@ -504,12 +514,12 @@ static void *ba(void *_) { (void)_;
     <tbody>
       <tr><td>Sharing a variable without a lock</td><td>Data race; undefined behavior</td><td>Mutex, or an atomic type.</td></tr>
       <tr><td><code>volatile</code> as synchronization</td><td>Still a race</td><td><code>&lt;stdatomic.h&gt;</code> or a mutex.</td></tr>
-      <tr><td><code>if</code> instead of <code>while</code> around <code>cond_wait</code></td><td>Proceeds on a spurious wakeup</td><td>Always loop on the predicate.</td></tr>
+      <tr><td><code>if</code> instead of <code>while</code> around <code>cond_wait</code></td><td>Proceeds on a spurious wakeup</td><td>Always loop on the condition.</td></tr>
       <tr><td>Locking two mutexes in different orders</td><td>Deadlock, silent</td><td>A global lock ordering.</td></tr>
       <tr><td>Returning while holding a lock</td><td>Permanently locked</td><td>One exit, or unlock on every path.</td></tr>
       <tr><td>Passing <code>&amp;i</code> from a loop to a thread</td><td>Every thread sees the same changing value</td><td>Give each its own object.</td></tr>
       <tr><td><code>strtok</code> or <code>localtime</code> from threads</td><td>Threads corrupt each other's state</td><td>The <code>_r</code> variants.</td></tr>
-      <tr><td>Relaxed memory order without a reason</td><td>Works on x86, fails on ARM</td><td>Default to sequential consistency.</td></tr>
+      <tr><td>Relaxed memory order without a reason</td><td>May work on x86 and fail on ARM</td><td>Default to sequential consistency.</td></tr>
       <tr><td>Not joining or detaching a thread</td><td>Resource leak</td><td><code>pthread_join</code> or <code>pthread_detach</code>.</td></tr>
     </tbody>
   </table>
@@ -525,28 +535,28 @@ static void *ba(void *_) { (void)_;
 
   <details>
     <summary>Why does <code>volatile</code> not make <code>counter++</code> thread-safe?</summary>
-    <p>Because it only forces each read and write to touch memory. The increment is still three separate operations — load, add, store — and another thread can act between them. <code>volatile</code> provides no atomicity and no ordering relative to other variables. Use an atomic type or a mutex.</p>
+    <p>Because it only makes sure that each read and write happens. The increment is still three separate operations (load, add, store), and another thread can act between them. <code>volatile</code> provides no atomicity and no ordering relative to other variables. Use an atomic type or a mutex.</p>
   </details>
 
   <details>
     <summary>Why must <code>pthread_cond_wait</code> be called inside a <code>while</code> loop?</summary>
-    <p>Because waking does not prove the condition holds. The standard permits spurious wakeups, and another thread may consume the item between the signal and your reacquiring the mutex. Re-testing the predicate after every wake is the only correct pattern; <code>if</code> produces a bug that surfaces rarely and under load.</p>
+    <p>Because waking does not prove the condition holds. The standard permits spurious wakeups, and another thread may consume the item between the signal and your reacquiring the mutex. The correct pattern is to test the condition again after every wake; <code>if</code> produces a bug that surfaces rarely and under load.</p>
   </details>
 
   <details>
     <summary>What single rule prevents deadlock between two mutexes?</summary>
-    <p>A consistent global acquisition order: rank every mutex and always lock in increasing rank. Deadlock requires a cycle in the wait-for graph, and a total order makes a cycle impossible. It must be followed by every thread without exception, since one violation reintroduces the possibility.</p>
+    <p>A consistent global acquisition order: rank every mutex and always lock in increasing rank. Deadlock requires a cycle in the wait-for graph (which thread waits for which), and a single order makes a cycle impossible. It must be followed by every thread without exception, since one violation reintroduces the possibility.</p>
   </details>
 
   <details>
     <summary>What does the <code>_r</code> suffix mean, and why do those functions exist?</summary>
-    <p>Reentrant: the caller supplies the buffer or the state, so the function keeps none of its own. The originals — <code>strtok</code>, <code>localtime</code>, <code>strerror</code> — keep their result or position in shared static storage, so two threads calling them overwrite each other's results. The <code>_r</code> variants move that state into the caller and become safe.</p>
+    <p>Reentrant: the caller supplies the buffer or the state, so the function keeps none of its own. The originals (<code>strtok</code>, <code>localtime</code>, <code>strerror</code>) keep their result or position in shared static storage, so two threads calling them overwrite each other's results. The <code>_r</code> variants move that state into the caller and become safe.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">10</span>Where this leads</h2>
-  <p>That completes the language itself, the standard library, the operating system interface, and concurrency — everything C can express. Week 42 closes the Advanced level by turning outward: why C has the shape it does, and how to read the excellent C that other people have written.</p>
+  <p>That completes the language itself, the standard library, the operating system interface, and concurrency. Week 42 closes the Advanced level: why C is the way it is, and how to read excellent C written by others.</p>
 </section>
 
 <div class="c-wk-next">

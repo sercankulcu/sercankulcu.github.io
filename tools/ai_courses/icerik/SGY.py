@@ -11,14 +11,14 @@ ICERIK = dict(
         ('2002', 'Paul Graham, "A Plan for Spam" ile Bayesçi istenmeyen e-posta süzgecini yaygınlaştırır.'),
         ('2014', 'Szegedy ve ark. düşmanca örnekleri gösterir: gözle görülmeyen değişiklik sınıflandırıcıyı yanıltır.'),
         ('2016', 'DARPA Cyber Grand Challenge: makineler insan müdahalesi olmadan açık bulup yamalar.'),
-        ('2023', 'OWASP büyük dil modeli uygulamaları için ilk Top 10 listesini yayımlar; istem enjeksiyonu başta gelir.'),
+        ('2023', 'Güvenlik topluluğu OWASP, büyük dil modeli uygulamaları için ilk Top 10 risk listesini yayımlar; başında istem enjeksiyonu vardır.'),
     ],
     kavramlar=[
         ('Saldırı tespiti', 'İmza tabanlı ve anormallik tabanlı yaklaşımlar.'),
         ('Zararlı yazılım', 'Dosyayı statik ya da davranışsal özniteliklerle sınıflama.'),
         ('Oltalama tespiti', 'Sahte e-posta, alan adı ve web sayfalarını ayırmak.'),
         ('Dengesiz veri', 'Saldırılar normal trafiğin yanında çok nadirdir.'),
-        ('Yanlış alarm', 'Kesinlik, duyarlılık; analistin yorulması.'),
+        ('Yanlış alarm', 'Normal olaya verilen alarm; çoğalınca analist uyarılara bakmaz olur.'),
         ('Düşmanca örnekler', 'Modeli yanıltmak için özenle bozulmuş girdiler.'),
         ('Veri zehirleme', 'Eğitim verisine kötü niyetli örnek sokmak.'),
         ('İstem enjeksiyonu', 'Dil modeline gizli talimatla amacını değiştirtmek.'),
@@ -35,7 +35,7 @@ ICERIK = dict(
         ('C ile Programlama', 'bellek ve işaretçiler: taşma açıklarının nasıl oluştuğunu görmek', '/teaching/programming-with-c/'),
     ],
     ayrisma=[
-        ('MO', 'MÖ veri dağılımının sabit kaldığını varsayar; bu derste karşı taraf modeli atlatmak için girdiyi bilerek değiştirir.'),
+        ('MO', 'MÖ çoğunlukla veri dağılımının sabit kaldığını varsayar; bu derste karşı taraf modeli atlatmak için girdiyi bilerek değiştirir.'),
         ('AYE', 'Açıklanabilir YZ güvenilirliği genel olarak ele alır; bu ders saldırgana karşı dayanıklılığa ve saldırıyı yakalamaya odaklanır.'),
         ('BIO', 'Biyometri kişiyi tanıyarak kimlik doğrular; bu ders ağdan dosyaya, e-postadan modele kadar geniş saldırı yüzeyine bakar.'),
         ('VM', 'Veri madenciliği olağandışı örüntüleri keşif için arar; bu ders onları saldırı olarak yorumlar ve alarma dönüştürür.'),
@@ -48,16 +48,16 @@ ICERIK = dict(
         ('Güvenlik operasyonu', 'Binlerce uyarıyı önceliklendirip sunmak.'),
         ('YZ\'yi korumak', 'Düşmanca örnek, zehirleme, istem enjeksiyonu.'),
     ],
-    araclar=['scikit-learn', 'Zeek', 'Suricata', 'Wireshark', 'YARA', 'Elastic Stack', 'Adversarial Robustness Toolbox'],
+    araclar=['scikit-learn', 'Zeek', 'Suricata', 'Wireshark', 'YARA', 'Elastic Stack', 'Adversarial Robustness Toolbox (ART)'],
     veriler=['KDD Cup 1999 / NSL-KDD', 'CICIDS2017', 'UNSW-NB15', 'EMBER (zararlı yazılım)', 'Enron-Spam', 'PhishTank'],
     araclar_not='Eski veri setleri (KDD Cup 1999) hâlâ çok kullanılır ama bugünün trafiğini yansıtmaz; sonuçlar güncel veri setlerinde de sınanmalıdır.',
     yanilgilar=[
         ('%99 doğruluk iyi bir saldırı tespitidir.', 'Saldırılar çok nadirse her şeye normal diyen model de %99 doğrudur; kesinliğe ve yanlış alarm oranına bakılır.'),
         ('Model bir kez eğitilince saldırıları yakalar.', 'Saldırganlar yöntem değiştirir; model yeni örneklerle sürekli güncellenmelidir.'),
         ('YZ güvenlik analistinin yerini alır.', 'YZ uyarıları süzer ve önceliklendirir; karar ve soruşturma hâlâ insandadır.'),
-        ('Derin ağlar saldırıya karşı dayanıklıdır.', 'Göze görünmeyen küçük değişiklikler (düşmanca örnekler) modelin kararını kolayca değiştirebilir.'),
+        ('Derin ağlar saldırıya karşı dayanıklıdır.', 'Göze görünmeyen küçük değişiklikler (düşmanca örnekler) modelin kararını değiştirebilir.'),
     ],
-    meslekler=['Güvenlik analisti (SOC)', 'Tehdit avcısı', 'Zararlı yazılım analisti', 'Güvenlik veri bilimcisi',
+    meslekler=['Güvenlik operasyon merkezi (SOC) analisti', 'Tehdit avcısı', 'Zararlı yazılım analisti', 'Güvenlik veri bilimcisi',
                'YZ güvenliği uzmanı'],
     sonra=('Bu ders iki yöne açılır: güvenlik tarafında ağ güvenliği, adli bilişim ve zararlı yazılım analizi; yapay zekâ '
            'tarafında düşmanca dayanıklılık, gizliliği koruyan öğrenme ve büyük dil modellerinin güvenliği. '
@@ -92,7 +92,7 @@ ICERIK = dict(
     riskler=[
         ('Çift kullanım', 'Tespit için öğrenilen teknikler, tespiti atlatan zararlı yazılım ya da ikna edici oltalama e-postası üretmekte de kullanılır.'),
         ('İzinsiz test', 'Başkasının ağını ya da sistemini izinsiz taramak suç sayılabilir; deneyler yalnız yalıtılmış laboratuvarda ve yazılı izinle yapılır.'),
-        ('Çalışanların gözetlenmesi', 'İç tehdit tespiti çalışanların e-posta ve davranışlarını izler; orantılılık ve KVKK sınırları gözetilmelidir.'),
+        ('Çalışanların gözetlenmesi', 'İç tehdit tespiti çalışanların e-posta ve davranışlarını izler; orantılılık ve kişisel verileri koruma yasasının (KVKK) sınırları gözetilmelidir.'),
         ('Otomatik müdahale', 'Modelin kararıyla bağlantıyı ya da hesabı kendiliğinden kesmek, yanlış alarmda meşru kullanıcıları ve işi durdurur.'),
     ],
 )

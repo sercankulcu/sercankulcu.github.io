@@ -8,14 +8,14 @@ ICERIK = dict(
     tarihce=[
         ('1920s', 'The Bartlane system sends digitally coded newspaper photos across the Atlantic by cable.'),
         ('1957', 'Russell Kirsch makes the first digitally scanned photo: a 176×176-pixel image of his infant son.'),
-        ('1964', 'JPL corrects Ranger 7\'s lunar images by computer; digital image processing is born.'),
+        ('1964', 'JPL corrects Ranger 7\'s lunar images by computer, one of the field\'s first major applications.'),
         ('1979', 'Otsu publishes his method for picking a threshold from the histogram; still one of the most widely used thresholding methods.'),
         ('1986', 'The Canny edge detector appears: noise-robust, thin and continuous edges.'),
-        ('1992', 'The JPEG standard is adopted; DCT-based lossy compression becomes the common language of photos.'),
+        ('1992', 'The JPEG standard is adopted: lossy compression based on the discrete cosine transform (DCT) spreads.'),
     ],
     kavramlar=[
         ('Pixels and channels', 'An image is a matrix of numbers; color has three channels.'),
-        ('Histogram', 'Brightness distribution; contrast via histogram equalization.'),
+        ('Histogram', 'Distribution of brightness; equalizing it raises contrast.'),
         ('Spatial filter', 'Convolution with neighboring pixels: blurring, sharpening.'),
         ('Frequency domain', '2D Fourier transform; filtering periodic noise.'),
         ('Edge detection', 'Brightness jumps via gradient, Sobel and Canny.'),
@@ -34,7 +34,7 @@ ICERIK = dict(
         ('Data Structures', 'queues and union-find: region growing and connected-component labeling', '/teaching/data-structures/?lang=en'),
     ],
     ayrisma=[
-        ('BG', 'In image processing both input and output are images; in computer vision the input is an image and the output is meaning: a label, a box, depth.'),
+        ('BG', 'In image processing both input and output are usually images; in computer vision the input is an image and the output is meaning: a label, a box, depth.'),
         ('SSI', 'Signal processing works with a 1D time signal; image processing carries the same convolution and Fourier tools to two dimensions.'),
         ('BGR', 'Graphics produces an image from a scene description; image processing takes an existing image and transforms it.'),
         ('TGI', 'Medical image processing applies this course\'s methods to medical images such as CT and MRI, under clinical constraints.'),

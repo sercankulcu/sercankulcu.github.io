@@ -33,7 +33,8 @@ NOT = dict(
         'The second question is as much social as technical. Measuring what can be measured (error rates across groups) is '
         'not the same as deciding what counts as fair (which metric, which threshold). The course teaches the first with '
         'numbers and states plainly that the second is a value judgement. A good audit addresses both: explanation, '
-        'fairness measurement and documentation (the model card) are parts of a single job.',
+        'fairness measurement and documentation are parts of a single job. The documentation usually takes the form of a '
+        '<em>model card</em>, which summarizes the model\'s purpose, data, measured results and limits.',
         ('h3', 'How this differs from machine learning'),
         'Training and evaluating a model is the subject of <a href="Chapter_03_Machine_Learning.html">Machine Learning</a>. '
         'Here the model is taken as given and examined from the outside: what does a decision rest on, whom do its errors '
@@ -51,7 +52,8 @@ NOT = dict(
              '<span class="m">S</span> are set to the applicant\'s values and the rest take their values from the data. '
              'The Shapley value of feature <span class="m">i</span> is the average change it causes when added to the '
              'features that precede it, taken over all orderings: '
-             '<span class="m">φ<sub>i</sub> = average [ v(S ∪ {i}) − v(S) ]</span>. Additivity: '
+             '<span class="m">φ<sub>i</sub> = average [ v(S ∪ {i}) − v(S) ]</span>, where <span class="m">S</span> is the '
+             'set of features that come before <span class="m">i</span> and <span class="m">∅</span> is the empty set. Additivity: '
              '<span class="m">Σ φ<sub>i</sub> = v(all) − v(∅)</span>.'),
             ('ornek', 'The share of three features', '<p>The features are debt ratio (D), income (I) and credit history (H). '
              'The applicant\'s prediction is <span class="m">v(D,I,H) = 0.35</span>, and with nothing known it is the '
@@ -83,7 +85,7 @@ NOT = dict(
              'credit history lowers it by 4. This is what justifies telling the applicant that the rejection is mainly due '
              'to the debt ratio.</p>'),
             'With <span class="m">n</span> features there are <span class="m">n!</span> orderings, so exact computation soon '
-            'becomes infeasible. SHAP therefore uses a fast exact algorithm for tree models and approximates '
+            'becomes infeasible. SHAP, the widely used explanation method built on these values, therefore uses a fast exact algorithm for tree models and approximates '
             'the values by sampling for models in general. In the second case the result is an estimate.',
             ('h3', 'Counterfactual explanations'),
             'What the applicant usually wants to know is "what would have had to change for me to be approved?" A '
@@ -119,7 +121,8 @@ NOT = dict(
              'people who are approved, the share who truly qualify should be the same in every group.</p>'),
             ('ornek', 'Confusion matrices of two groups', '<p>Consider two groups of 200 applicants each (the values are '
              'illustrative). "Positive" means the person will repay the loan, and an approval counts as a positive '
-             'prediction.</p>'
+             'prediction. TP and TN are the numbers of true positives and true negatives, FP and FN those of false '
+             'positives and false negatives.</p>'
              '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Group</th><th>TP</th><th>FP</th><th>FN</th>'
              '<th>TN</th></tr></thead><tbody>'
              '<tr><td>A</td><td>80</td><td>20</td><td>40</td><td>60</td></tr>'
@@ -157,8 +160,9 @@ NOT = dict(
             'The previous section introduced three metrics. It would be convenient to satisfy all of them at once, but in '
             'most cases that is impossible, and the reason lies in base rates. The <strong>base rate</strong> is the share '
             'of actual positives in a group (for example, the share of people who will repay). When base rates differ '
-            'between groups, an imperfect model cannot be calibrated and have equal error rates at the same time. The COMPAS '
-            'debate turned on exactly this conflict: ProPublica pointed to the gap in false positive rates, while the '
+            'between groups, a model that makes any mistaken approvals cannot be calibrated and have equal error rates at the same time. The '
+            'debate over COMPAS, a score used in US courts to predict reoffending, turned on exactly this conflict: the news '
+            'organization ProPublica pointed to the gap in false positive rates, while the '
             'company behind the risk score pointed to its calibration.',
             ('tanim', 'Base rate and error rates', '<p>For base rate <span class="m">p</span>, precision '
              '<span class="m">P</span> and false negative rate <span class="m">FNR</span>, the false positive rate is '
@@ -247,7 +251,8 @@ NOT = dict(
     ],
     ileri=[
         'C. Molnar, <em>Interpretable Machine Learning</em> (2nd ed., 2022; online): an accessible reference full of '
-        'examples, covering Shapley values, LIME and counterfactual explanations.',
+        'examples, covering Shapley values, LIME (which explains one prediction with a simple local model) and counterfactual '
+        'explanations.',
         'S. Barocas, M. Hardt and A. Narayanan, <em>Fairness and Machine Learning</em> (MIT Press, 2023): a rigorous '
         'treatment of fairness metrics and the conflicts between them.',
         'C. O\'Neil, <em>Weapons of Math Destruction</em> (2016): a book that requires no mathematics and shows the social '

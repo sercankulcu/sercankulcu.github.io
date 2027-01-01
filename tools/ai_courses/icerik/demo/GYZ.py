@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 DEMO = {
     'baslik': 'Modeli Mikrodenetleyiciye Sığdır',
-    'problem': ('Bir motorun üstündeki titreşim sensörü arızayı kendisi tanımalı, ama işlemcinin belleği 512 KB. '
+    'problem': ('Bir motorun üstündeki titreşim sensörü arızayı kendisi tanımalı, ama işlemcinin flash belleği 512 KB. '
                 'Ağırlıkları kaç bitle saklayacağınızı seçin; boyut, hız ve doğruluk birlikte değişir.'),
     'html': '''
 <svg viewBox="0 0 390 286" width="390" height="286" role="img" aria-label="Nicemlenmiş ağırlıklar, karar bölgeleri ve bellek göstergesi"></svg>
@@ -128,5 +128,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('Gömülü yapay zekâ modeli küçültmeyi işin parçası sayar: 8 bit <b>nicemleme</b> çoğu zaman doğruluğu korur, belleği dörtte '
-            'bire indirir. 2 bitte ise karar sınırları dağılır.'),
+            'bire indirir. 4 bitteki küçük artış 240 test örneğinden yalnız biridir, rastlantıdır. 2 bitte ise karar sınırları dağılır.'),
 }

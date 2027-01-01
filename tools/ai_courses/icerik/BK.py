@@ -18,7 +18,7 @@ ICERIK = dict(
         ('Koşullu entropi', 'Bir değişken bilindiğinde ötekinde kalan belirsizlik.'),
         ('Ortak bilgi', 'İki değişkenin birbiri hakkında ne kadar bilgi taşıdığı.'),
         ('KL ıraksaması', 'Bir dağılımı ötekiyle kodlamanın fazladan maliyeti.'),
-        ('Çapraz entropi', 'Sınıflandırmada en yaygın kayıp fonksiyonu.'),
+        ('Çapraz entropi', 'Yanlış dağılıma göre kodlamanın ortalama maliyeti; sınıflandırma kaybı.'),
         ('Kaynak kodlama', 'Kayıpsız sıkıştırma: Huffman, aritmetik kodlama, LZ.'),
         ('Kanal kapasitesi', 'Gürültülü kanaldan güvenle geçebilecek en yüksek hız.'),
         ('Hata düzelten kodlar', 'Artıklık ekleyerek hataları bulmak ve düzeltmek.'),
@@ -59,7 +59,7 @@ ICERIK = dict(
     ],
     meslekler=['Haberleşme mühendisi', 'Sıkıştırma ve kodek geliştiricisi', 'Makine öğrenmesi araştırmacısı',
                'Kriptografi uzmanı', 'Veri depolama mühendisi'],
-    sonra=('Bilgi kuramı, MÖ\'nün matematik temeline açılan kapıdır: çapraz entropi, KL ıraksaması ve ortak bilgi '
+    sonra=('Bilgi kuramı, MÖ\'nün matematik temellerinden biridir: çapraz entropi, KL ıraksaması ve ortak bilgi '
            'üretken modellerde, karar ağaçlarında ve temsil öğrenmede yeniden karşınıza çıkar. Haberleşme yönünde ise '
            'sayısal sinyal işleme ve kodlama kuramıyla devam edilir.'),
     kaynaklar=[
@@ -97,8 +97,8 @@ ICERIK = dict(
     ],
     riskler=[
         ('Az veriyle ortak bilgi', 'Az örnekte histogramla kestirilen ortak bilgi yukarı yanlıdır; ilgisiz bir öznitelik bilgilendirici görünür.'),
-        ('Yanlış KL yönü', 'KL(p‖q) ile KL(q‖p) farklı modeller üretir: biri bütün kipleri örtmeye, öteki tek bir kipe kilitlenmeye iter.'),
-        ('Sıkıştırmadan sızan sır', "Gizli veri ile saldırganın metni birlikte sıkıştırılınca boyut sırrı ele verir; TLS'e yönelik CRIME saldırısı buydu."),
+        ('Yanlış KL yönü', 'KL(p‖q) ile KL(q‖p) farklı modeller üretir: biri dağılımın bütün tepelerini (kiplerini) örtmeye, öteki tek bir tepeye kilitlenmeye iter.'),
+        ('Sıkıştırmadan sızan sır', "Gizli veri ile saldırganın metni birlikte sıkıştırılınca boyut sırrı ele verir; web şifrelemesine (TLS) yönelik CRIME saldırısı buydu."),
         ('Bağımsızlık varsayımı', 'Sembolleri bağımsız saymak entropiyi olduğundan büyük gösterir; sıkıştırma ve rastgelelik değerlendirmesi yanılır.'),
     ],
 )

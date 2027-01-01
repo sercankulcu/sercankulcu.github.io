@@ -132,42 +132,282 @@ course:
           <div class="ds-deck__subtitle">Programming with C · Concurrency and the C Memory Model</div>
           <small>Sercan KÜLCÜ · Giresun University · Computer Engineering</small>
         </section>
-        <section class="ds-deck__slide" data-title="Question 1: Waiting on a Condition" data-section="Week 41">
+        <section class="ds-deck__slide" data-id="question-4-passing-i-to-a-thread" data-title="Question 1: Passing &amp;i to a Thread" data-section="Week 41">
           <p class="ds-deck__kicker">Multiple Choice · Week 41: Concurrency and the C Memory Model</p>
-          <h2>Question 1: Waiting on a Condition</h2>
-          <div class="dsq-mc"><p class="dsq-q">Why must <code>pthread_cond_wait</code> be called inside a <code>while</code> loop that re-tests the predicate, rather than inside an <code>if</code>?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>The call can wake without the condition being true, or another thread may take the item first.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The call returns at once unless the mutex has been released before it was made.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The loop keeps the mutex locked, which an <code>if</code> statement would release.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The loop is what counts the signals, so that none of them is ever lost.</span></button></div><p class="dsq-why">A: spurious wakeups are allowed, and between the signal and the moment the waiter reacquires the mutex another thread may consume what it was waiting for. Re-testing the predicate after every wakeup is the only correct pattern, and an <code>if</code> produces a bug that shows up rarely and under load.</p></div>
+          <h2>Question 1: Passing &amp;i to a Thread</h2>
+          <div class="dsq-mc"><p class="dsq-q">A program starts its workers with <code>for (int i = 0; i &lt; 4; i++) pthread_create(&amp;t[i], NULL, worker, &amp;i);</code> and each worker prints <code>*(int *)arg</code>. The output often repeats a number, or shows 4. Why?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span><code>pthread_create</code> copies the <code>int</code>, but only after the thread starts</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>Every thread gets the address of one variable that the loop keeps changing</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The threads run in reverse order, so each one sees the next iteration</span></button><button type="button" class="dsq-opt"><b>D)</b><span>An <code>int</code> is too small to pass to a thread, so its high bits are lost</span></button></div><p class="dsq-why">B: <code>pthread_create</code> passes the pointer, not the value. All four threads share <code>&amp;i</code>, and by the time a thread reads it the loop may have moved on or finished (and after the loop <code>i</code> no longer exists). Each thread needs its own object, for example an element of an array <code>int ids[4]</code> that lives until the threads are joined.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 2: Why a Data Race Is Undefined" data-section="Week 41">
+        <section class="ds-deck__slide" data-title="Question 2: Summing an Array With Two Threads" data-section="Week 41">
+          <p class="ds-deck__kicker">Coding Question · Week 41: Concurrency and the C Memory Model</p>
+          <h2>Question 2: Summing an Array With Two Threads</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Write a function <code>long sum_two(const int *a, size_t n)</code> that finds the sum of an <code>int</code> array of <code>n</code> elements with two threads. Each thread adds up one half of the array. Do not use a global variable or a lock.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">#include</span> &lt;pthread.h&gt;
+<span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">const</span> <span class="kw">int</span> *a;
+    <span class="kw">size_t</span> n;
+    <span class="kw">long</span> sum;
+} Part;
+
+<span class="kw">static</span> <span class="kw">void</span> *sum_part(<span class="kw">void</span> *arg)
+{
+    Part *p = arg;
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; p-&gt;n; i++)
+        p-&gt;sum += p-&gt;a[i];
+    <span class="kw">return</span> <span class="kw">NULL</span>;
+}
+
+<span class="kw">long</span> sum_two(<span class="kw">const</span> <span class="kw">int</span> *a, <span class="kw">size_t</span> n)
+{
+    Part p[2] = {
+        { a, n / 2, 0 },
+        { a + n / 2, n - n / 2, 0 }
+    };
+    pthread_t t[2];
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 2; i++)
+        pthread_create(&amp;t[i], <span class="kw">NULL</span>,
+                       sum_part, &amp;p[i]);
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 2; i++)
+        pthread_join(t[i], <span class="kw">NULL</span>);
+    <span class="kw">return</span> p[0].sum + p[1].sum;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> a[] = { 3, 1, 4, 1, 5, 9, 2 };
+    printf(<span class="st">"%ld\n"</span>, sum_two(a, 7));
+    <span class="kw">return</span> 0;
+}</pre><pre>25</pre><p>Each thread writes to its own <code>Part</code> object, and the array itself is only read. Nothing shared is written, so no lock is needed. The sums are read only after <code>pthread_join</code>. The length <code>n - n / 2</code> makes sure that no element is skipped when <code>n</code> is odd.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-2-why-a-data-race-is-undefined" data-title="Question 3: Why a Data Race Is Undefined" data-section="Week 41">
           <p class="ds-deck__kicker">Classic Question · Week 41: Concurrency and the C Memory Model</p>
-          <h2>Question 2: Why a Data Race Is Undefined</h2>
+          <h2>Question 3: Why a Data Race Is Undefined</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">Two threads execute <code>counter++</code> on a shared <code>int</code> without any synchronization. Explain why the standard calls this undefined behavior rather than saying that the result is merely a wrong number.</p>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>The increment is three steps (load, add, store), so two interleaved threads can lose an update. That alone would only give a wrong value. But the standard goes further: two threads accessing one object without synchronization, with at least one writing, is a data race, and a data race withdraws all requirements from the program.</p><p>The compiler may therefore keep the variable in a register, reorder the accesses, or optimize on the assumption that no race exists. Asking which interleaving happened already presumes a guarantee that the language does not give. The fix is a mutex or an atomic type from <code>&lt;stdatomic.h&gt;</code>; <code>volatile</code> does not help.</p>
+<p>The increment is three steps (load, add, store), so two interleaved threads can lose an update. That alone would only give a wrong value. By the standard, however, two threads accessing one object without synchronization, with at least one writing, is a data race, and the standard places no requirements on a program with a data race.</p><p>The compiler may therefore keep the variable in a register, reorder the accesses, or optimize on the assumption that no race exists. Asking which interleaving happened assumes a guarantee that the language does not give. The fix is a mutex or an atomic type from <code>&lt;stdatomic.h&gt;</code>; <code>volatile</code> does not help.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 3: Two Locks, Two Orders" data-section="Week 41">
+        <section class="ds-deck__slide" data-id="question-9-returning-with-the-lock-held" data-title="Question 4: Returning With the Lock Held" data-section="Week 41">
+          <p class="ds-deck__kicker">Classic Question · Week 41: Concurrency and the C Memory Model</p>
+          <h2>Question 4: Returning With the Lock Held</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q">After some hours under load every thread that touches an account hangs. Find the bug and fix it.</p><pre><span class="kw">int</span> account_withdraw(Account *a,
+                     <span class="kw">long</span> amount)
+{
+    pthread_mutex_lock(&amp;a-&gt;lock);
+    <span class="kw">if</span> (a-&gt;balance &lt; amount)
+        <span class="kw">return</span> -1;
+    a-&gt;balance -= amount;
+    pthread_mutex_unlock(&amp;a-&gt;lock);
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<p>The early <code>return -1</code> leaves the function with the mutex still locked. The next thread that calls <code>pthread_mutex_lock</code> on this account waits forever. It only happens when a withdrawal is refused, which is why it shows up late and under load.</p><pre>int account_withdraw(Account *a,
+                     long amount)
+{
+    int result = 0;
+    pthread_mutex_lock(&amp;a-&gt;lock);
+    if (a-&gt;balance &lt; amount) {
+        result = -1;
+    } else {
+        a-&gt;balance -= amount;
+    }
+    pthread_mutex_unlock(&amp;a-&gt;lock);
+    return result;
+}</pre><p>With a single exit path it is hard to forget the unlock; in longer functions the same is done with <code>goto unlock</code>. Every path between lock and unlock must be checked, including error paths.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-title="Question 5: A Shared Maximum" data-section="Week 41">
+          <p class="ds-deck__kicker">Coding Question · Week 41: Concurrency and the C Memory Model</p>
+          <h2>Question 5: A Shared Maximum</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">The largest of the values found by many threads is to be kept in a <code>Max</code> structure. Write the <code>Max</code> structure and the function <code>max_update(Max *m, int v)</code>, using a mutex. Try it with four threads.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">#include</span> &lt;pthread.h&gt;
+<span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">typedef</span> <span class="kw">struct</span> {
+    pthread_mutex_t lock;
+    <span class="kw">int</span> max;
+} Max;
+
+<span class="kw">static</span> <span class="kw">void</span> max_update(Max *m, <span class="kw">int</span> v)
+{
+    pthread_mutex_lock(&amp;m-&gt;lock);
+    <span class="kw">if</span> (v &gt; m-&gt;max)
+        m-&gt;max = v;
+    pthread_mutex_unlock(&amp;m-&gt;lock);
+}
+
+<span class="kw">static</span> Max best = {
+    PTHREAD_MUTEX_INITIALIZER, 0
+};
+
+<span class="kw">static</span> <span class="kw">void</span> *work(<span class="kw">void</span> *arg)
+{
+    <span class="kw">int</span> id = *(<span class="kw">int</span> *)arg;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 1000; i++)
+        max_update(&amp;best, id * 1000 + i);
+    <span class="kw">return</span> <span class="kw">NULL</span>;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    pthread_t t[4];
+    <span class="kw">int</span> id[4] = { 0, 1, 2, 3 };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 4; i++)
+        pthread_create(&amp;t[i], <span class="kw">NULL</span>,
+                       work, &amp;id[i]);
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 4; i++)
+        pthread_join(t[i], <span class="kw">NULL</span>);
+    printf(<span class="st">"%d\n"</span>, best.max);
+    <span class="kw">return</span> 0;
+}</pre><pre>3999</pre><p>The comparison must be inside the lock too. If the lock protected only the assignment, two threads could both compare with the old <code>max</code> and both decide to write, and the smaller value could be written last and replace the larger one. Keeping the mutex in the same structure as the data also shows which lock protects which data.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-3-two-locks-two-orders" data-title="Question 6: Two Locks, Two Orders" data-section="Week 41">
           <p class="ds-deck__kicker">Multiple Choice · Week 41: Concurrency and the C Memory Model</p>
-          <h2>Question 3: Two Locks, Two Orders</h2>
+          <h2>Question 6: Two Locks, Two Orders</h2>
           <div class="dsq-mc"><p class="dsq-q">Thread 1 locks mutex A and then B; thread 2 locks B and then A. Now and then both threads stop for good. What is the reliable fix?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Declare both mutexes <code>volatile</code>, so the threads see their state</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Lock each mutex twice, to be sure that it is really held</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>Make every thread take the mutexes in one fixed global order</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Replace both mutexes with one shared condition variable</span></button></div><p class="dsq-why">C: this is a deadlock: each thread holds one mutex and waits for the other, a cycle in the wait-for graph. If all threads rank the mutexes and always lock in increasing rank, no cycle can form. <code>volatile</code> has nothing to do with locks, locking a normal mutex twice deadlocks a thread with itself, and a condition variable always needs a mutex.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 4: Passing &amp;i to a Thread" data-section="Week 41">
+        <section class="ds-deck__slide" data-id="question-1-waiting-on-a-condition" data-title="Question 7: Waiting on a Condition" data-section="Week 41">
           <p class="ds-deck__kicker">Multiple Choice · Week 41: Concurrency and the C Memory Model</p>
-          <h2>Question 4: Passing &amp;i to a Thread</h2>
-          <div class="dsq-mc"><p class="dsq-q">A program starts its workers with <code>for (int i = 0; i &lt; 4; i++) pthread_create(&amp;t[i], NULL, worker, &amp;i);</code> and each worker prints <code>*(int *)arg</code>. The output often repeats a number, or shows 4. Why?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span><code>pthread_create</code> copies the <code>int</code>, but only after the thread starts</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>Every thread gets the address of one variable that the loop keeps changing</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The threads run in reverse order, so each one sees the next iteration</span></button><button type="button" class="dsq-opt"><b>D)</b><span>An <code>int</code> is too small to pass to a thread, so its high bits are lost</span></button></div><p class="dsq-why">B: <code>pthread_create</code> passes the pointer, not the value. All four threads share <code>&amp;i</code>, and by the time a thread reads it the loop may have moved on or finished (and after the loop <code>i</code> no longer exists). Each thread needs its own object, for example an element of an array <code>int ids[4]</code> that lives until the threads are joined.</p></div>
+          <h2>Question 7: Waiting on a Condition</h2>
+          <div class="dsq-mc"><p class="dsq-q">Why must <code>pthread_cond_wait</code> be called inside a <code>while</code> loop that tests the condition again, rather than inside an <code>if</code>?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>The call can wake without the condition being true, or another thread may take the item first.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The call returns at once unless the mutex has been released before it was made.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The loop keeps the mutex locked, which an <code>if</code> statement would release.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The loop is what counts the signals, so that none of them is ever lost.</span></button></div><p class="dsq-why">A: spurious wakeups are allowed, and between the signal and the moment the waiter reacquires the mutex another thread may consume what it was waiting for. So the condition is tested again after every wakeup; an <code>if</code> produces a bug that shows up rarely and under load.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 5: What _Thread_local Gives" data-section="Week 41">
+        <section class="ds-deck__slide" data-id="question-10-taking-from-a-bounded-queue" data-title="Question 8: Taking From a Bounded Queue" data-section="Week 41">
+          <p class="ds-deck__kicker">Classic Question · Week 41: Concurrency and the C Memory Model</p>
+          <h2>Question 8: Taking From a Bounded Queue</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">A queue has <code>items[CAP]</code>, <code>head</code>, <code>count</code>, a mutex <code>lock</code> and condition variables <code>not_empty</code> and <code>not_full</code>. Write <code>int queue_pop(Queue *q)</code>, which waits while the queue is empty, and explain each step.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>int queue_pop(Queue *q)
+{
+    pthread_mutex_lock(&amp;q-&gt;lock);
+    while (q-&gt;count == 0) {
+        pthread_cond_wait(&amp;q-&gt;not_empty,
+                          &amp;q-&gt;lock);
+    }
+    int v = q-&gt;items[q-&gt;head];
+    q-&gt;head = (q-&gt;head + 1) % CAP;
+    q-&gt;count--;
+    pthread_cond_signal(&amp;q-&gt;not_full);
+    pthread_mutex_unlock(&amp;q-&gt;lock);
+    return v;
+}</pre><p>The mutex protects <code>items</code>, <code>head</code> and <code>count</code>, which producers change too. <code>pthread_cond_wait</code> releases the mutex while the thread sleeps and takes it back before returning, so a producer can add an item in the meantime. The test is a <code>while</code>, not an <code>if</code>, because a wakeup can be spurious or another consumer may take the item first. After removing an item the function signals <code>not_full</code>, so that a producer waiting for space wakes up.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-7-atomic-operations" data-title="Question 9: Atomic Operations" data-section="Week 41">
+          <p class="ds-deck__kicker">Output Question · Week 41: Concurrency and the C Memory Model</p>
+          <h2>Question 9: Atomic Operations</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q">What does this program print? (It has only one thread.) Two functions are not in the notes: <code>atomic_load(&amp;n)</code> reads the value. <code>atomic_compare_exchange_strong(&amp;n, &amp;expected, v)</code> stores <code>v</code> in <code>n</code> and returns <code>true</code> if <code>n</code> equals <code>expected</code>; otherwise it copies the value of <code>n</code> into <code>expected</code> and returns <code>false</code>.</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdatomic.h&gt;
+<span class="kw">#include</span> &lt;stdbool.h&gt;
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    atomic_int n = 5;
+    <span class="kw">int</span> old = atomic_fetch_add(&amp;n, 3);
+    printf(<span class="st">"%d %d\n"</span>, old,
+           atomic_load(&amp;n));
+    <span class="kw">int</span> expected = 5;
+    <span class="kw">bool</span> ok =
+        atomic_compare_exchange_strong(
+            &amp;n, &amp;expected, 100);
+    printf(<span class="st">"%d %d %d\n"</span>, ok, expected,
+           atomic_load(&amp;n));
+    ok = atomic_compare_exchange_strong(
+        &amp;n, &amp;expected, 100);
+    printf(<span class="st">"%d %d %d\n"</span>, ok, expected,
+           atomic_load(&amp;n));
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>5 8
+0 8 8
+1 8 100</pre><p><code>atomic_fetch_add</code> adds as one indivisible step and returns the <em>old</em> value. <code>atomic_compare_exchange_strong</code> stores the new value only if the object still equals <code>expected</code>. The first time it holds 8, not 5, so the exchange fails and the current value 8 is written into <code>expected</code>. The second attempt therefore succeeds. Updates without a lock are written with this kind of retry.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-5-what-thread-local-gives" data-title="Question 10: What _Thread_local Gives" data-section="Week 41">
           <p class="ds-deck__kicker">Multiple Choice · Week 41: Concurrency and the C Memory Model</p>
-          <h2>Question 5: What _Thread_local Gives</h2>
+          <h2>Question 10: What _Thread_local Gives</h2>
           <div class="dsq-mc"><p class="dsq-q">What does the declaration <code>static _Thread_local int depth;</code> give a multi-threaded program?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>One copy shared by all threads, and every access to it is atomic</span></button><button type="button" class="dsq-opt"><b>B)</b><span>A copy on each thread's stack that is lost when the function returns</span></button><button type="button" class="dsq-opt"><b>C)</b><span>A variable that only the main thread may write and others may read</span></button><button type="button" class="dsq-opt" data-ok><b>D)</b><span>Each thread has its own copy of <code>depth</code>, so it needs no lock</span></button></div><p class="dsq-why">D: thread storage duration means every thread gets its own instance, created when the thread starts and destroyed when it ends. Because no other thread can reach it, there is nothing to synchronize. It is useful for per-thread state such as a recursion depth or an error code (<code>errno</code> itself is thread-local). It is not atomic sharing and does not live on the stack.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 6: Nested strtok" data-section="Week 41">
+        <section class="ds-deck__slide" data-id="question-8-a-function-with-a-static-buffer" data-title="Question 11: A Function With a Static Buffer" data-section="Week 41">
           <p class="ds-deck__kicker">Output Question · Week 41: Concurrency and the C Memory Model</p>
-          <h2>Question 6: Nested strtok</h2>
+          <h2>Question 11: A Function With a Static Buffer</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q">What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> *name_static(<span class="kw">int</span> n)
+{
+    <span class="kw">static</span> <span class="kw">char</span> buf[16];
+    snprintf(buf, <span class="kw">sizeof</span> buf,
+             <span class="st">"item-%d"</span>, n);
+    <span class="kw">return</span> buf;
+}
+
+<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> *name_r(<span class="kw">int</span> n,
+                          <span class="kw">char</span> *buf,
+                          <span class="kw">size_t</span> size)
+{
+    snprintf(buf, size, <span class="st">"item-%d"</span>, n);
+    <span class="kw">return</span> buf;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">const</span> <span class="kw">char</span> *a = name_static(1);
+    <span class="kw">const</span> <span class="kw">char</span> *b = name_static(2);
+    printf(<span class="st">"%s %s\n"</span>, a, b);
+    <span class="kw">char</span> x[16], y[16];
+    printf(<span class="st">"%s %s\n"</span>,
+           name_r(1, x, <span class="kw">sizeof</span> x),
+           name_r(2, y, <span class="kw">sizeof</span> y));
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>item-2 item-2
+item-1 item-2</pre><p><code>name_static</code> returns the same static buffer every time, so the second call overwrites the text the first pointer refers to. In one thread that already gives a surprising result; with two threads calling it at once it is a data race. <code>name_r</code> is reentrant: the caller supplies the storage, so the function keeps no state of its own. This is what the <code>_r</code> variants such as <code>localtime_r</code> and <code>strtok_r</code> do.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-6-nested-strtok" data-title="Question 12: Nested strtok" data-section="Week 41">
+          <p class="ds-deck__kicker">Output Question · Week 41: Concurrency and the C Memory Model</p>
+          <h2>Question 12: Nested strtok</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -176,10 +416,12 @@ course:
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
     <span class="kw">char</span> text[] = <span class="st">"a,b;c,d;e"</span>;
-    <span class="kw">for</span> (<span class="kw">char</span> *g = strtok(text, <span class="st">";"</span>); g != <span class="kw">NULL</span>;
+    <span class="kw">for</span> (<span class="kw">char</span> *g = strtok(text, <span class="st">";"</span>);
+         g != <span class="kw">NULL</span>;
          g = strtok(<span class="kw">NULL</span>, <span class="st">";"</span>)) {
         printf(<span class="st">"group:"</span>);
-        <span class="kw">for</span> (<span class="kw">char</span> *t = strtok(g, <span class="st">","</span>); t != <span class="kw">NULL</span>;
+        <span class="kw">for</span> (<span class="kw">char</span> *t = strtok(g, <span class="st">","</span>);
+             t != <span class="kw">NULL</span>;
              t = strtok(<span class="kw">NULL</span>, <span class="st">","</span>))
             printf(<span class="st">" %s"</span>, t);
         printf(<span class="st">"\n"</span>);
@@ -192,130 +434,6 @@ course:
               <summary>Show answer</summary>
 <pre>group: a b
 done</pre><p><code>strtok</code> keeps its position in one hidden static variable. The inner loop's <code>strtok(g, ",")</code> replaces the outer loop's saved position with its own. When the inner loop reaches the end of <code>"a,b"</code> (the <code>;</code> there was already replaced by a null byte), the saved position is at that end, so the outer <code>strtok(NULL, ";")</code> also returns <code>NULL</code> and the groups <code>c,d</code> and <code>e</code> are never seen. The same shared state is why <code>strtok</code> is unsafe in threads; <code>strtok_r</code> takes the position as an argument.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 7: Atomic Operations" data-section="Week 41">
-          <p class="ds-deck__kicker">Output Question · Week 41: Concurrency and the C Memory Model</p>
-          <h2>Question 7: Atomic Operations</h2>
-          <div class="ds-deck__two dsq-two dsq-two--code">
-            <div>
-<p class="dsq-q">What does this program print? (It is single-threaded; it only shows what each operation returns.)</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
-<span class="kw">#include</span> &lt;stdatomic.h&gt;
-<span class="kw">#include</span> &lt;stdbool.h&gt;
-
-<span class="kw">int</span> main(<span class="kw">void</span>)
-{
-    atomic_int n = 5;
-    <span class="kw">int</span> old = atomic_fetch_add(&amp;n, 3);
-    printf(<span class="st">"%d %d\n"</span>, old, atomic_load(&amp;n));
-    <span class="kw">int</span> expected = 5;
-    <span class="kw">bool</span> ok = atomic_compare_exchange_strong(&amp;n, &amp;expected, 100);
-    printf(<span class="st">"%d %d %d\n"</span>, ok, expected, atomic_load(&amp;n));
-    ok = atomic_compare_exchange_strong(&amp;n, &amp;expected, 100);
-    printf(<span class="st">"%d %d %d\n"</span>, ok, expected, atomic_load(&amp;n));
-    <span class="kw">return</span> 0;
-}</pre>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<pre>5 8
-0 8 8
-1 8 100</pre><p><code>atomic_fetch_add</code> adds as one indivisible step and returns the <em>old</em> value. <code>atomic_compare_exchange_strong</code> stores the new value only if the object still equals <code>expected</code>. The first time it holds 8, not 5, so the exchange fails and the current value 8 is written into <code>expected</code>. The second attempt therefore succeeds. This retry pattern is the basis of lock-free updates.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 8: A Function With a Static Buffer" data-section="Week 41">
-          <p class="ds-deck__kicker">Output Question · Week 41: Concurrency and the C Memory Model</p>
-          <h2>Question 8: A Function With a Static Buffer</h2>
-          <div class="ds-deck__two dsq-two dsq-two--code">
-            <div>
-<p class="dsq-q">What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
-
-<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> *name_static(<span class="kw">int</span> n)
-{
-    <span class="kw">static</span> <span class="kw">char</span> buf[16];
-    snprintf(buf, <span class="kw">sizeof</span> buf, <span class="st">"item-%d"</span>, n);
-    <span class="kw">return</span> buf;
-}
-
-<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> *name_r(<span class="kw">int</span> n, <span class="kw">char</span> *buf, <span class="kw">size_t</span> size)
-{
-    snprintf(buf, size, <span class="st">"item-%d"</span>, n);
-    <span class="kw">return</span> buf;
-}
-
-<span class="kw">int</span> main(<span class="kw">void</span>)
-{
-    <span class="kw">const</span> <span class="kw">char</span> *a = name_static(1);
-    <span class="kw">const</span> <span class="kw">char</span> *b = name_static(2);
-    printf(<span class="st">"%s %s\n"</span>, a, b);
-    <span class="kw">char</span> x[16], y[16];
-    printf(<span class="st">"%s %s\n"</span>, name_r(1, x, <span class="kw">sizeof</span> x), name_r(2, y, <span class="kw">sizeof</span> y));
-    <span class="kw">return</span> 0;
-}</pre>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<pre>item-2 item-2
-item-1 item-2</pre><p><code>name_static</code> returns the same static buffer every time, so the second call overwrites the text the first pointer refers to. In one thread that already gives a surprising result; with two threads calling it at once it is a data race. <code>name_r</code> is reentrant: the caller supplies the storage, so the function keeps no state of its own. This is what the <code>_r</code> variants such as <code>localtime_r</code> and <code>strtok_r</code> do.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 9: Returning With the Lock Held" data-section="Week 41">
-          <p class="ds-deck__kicker">Classic Question · Week 41: Concurrency and the C Memory Model</p>
-          <h2>Question 9: Returning With the Lock Held</h2>
-          <div class="ds-deck__two dsq-two dsq-two--code">
-            <div>
-<p class="dsq-q">After some hours under load every thread that touches an account hangs. Find the bug and fix it.</p><pre><span class="kw">int</span> account_withdraw(Account *a, <span class="kw">long</span> amount)
-{
-    pthread_mutex_lock(&amp;a-&gt;lock);
-    <span class="kw">if</span> (a-&gt;balance &lt; amount)
-        <span class="kw">return</span> -1;
-    a-&gt;balance -= amount;
-    pthread_mutex_unlock(&amp;a-&gt;lock);
-    <span class="kw">return</span> 0;
-}</pre>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<p>The early <code>return -1</code> leaves the function with the mutex still locked. The next thread that calls <code>pthread_mutex_lock</code> on this account waits forever. It only happens when a withdrawal is refused, which is why it shows up late and under load.</p><pre>int account_withdraw(Account *a, long amount)
-{
-    int result = 0;
-    pthread_mutex_lock(&amp;a-&gt;lock);
-    if (a-&gt;balance &lt; amount) {
-        result = -1;
-    } else {
-        a-&gt;balance -= amount;
-    }
-    pthread_mutex_unlock(&amp;a-&gt;lock);
-    return result;
-}</pre><p>A single exit path makes it impossible to forget the unlock; in longer functions the same is done with <code>goto unlock</code>. Every path between lock and unlock must be checked, including error paths.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 10: Taking From a Bounded Queue" data-section="Week 41">
-          <p class="ds-deck__kicker">Classic Question · Week 41: Concurrency and the C Memory Model</p>
-          <h2>Question 10: Taking From a Bounded Queue</h2>
-          <div class="ds-deck__two dsq-two">
-            <div>
-<p class="dsq-q">A queue has <code>items[CAP]</code>, <code>head</code>, <code>count</code>, a mutex <code>lock</code> and condition variables <code>not_empty</code> and <code>not_full</code>. Write <code>int queue_pop(Queue *q)</code>, which waits while the queue is empty, and explain each step.</p>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<pre>int queue_pop(Queue *q)
-{
-    pthread_mutex_lock(&amp;q-&gt;lock);
-    while (q-&gt;count == 0) {
-        pthread_cond_wait(&amp;q-&gt;not_empty, &amp;q-&gt;lock);
-    }
-    int v = q-&gt;items[q-&gt;head];
-    q-&gt;head = (q-&gt;head + 1) % CAP;
-    q-&gt;count--;
-    pthread_cond_signal(&amp;q-&gt;not_full);
-    pthread_mutex_unlock(&amp;q-&gt;lock);
-    return v;
-}</pre><p>The mutex protects <code>items</code>, <code>head</code> and <code>count</code>, which producers change too. <code>pthread_cond_wait</code> releases the mutex while the thread sleeps and takes it back before returning, so a producer can add an item in the meantime. The test is a <code>while</code>, not an <code>if</code>, because a wakeup can be spurious or another consumer may take the item first. After removing an item the function signals <code>not_full</code>, so that a producer waiting for space wakes up.</p>
             </details>
           </div>
         </section>

@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Advanced · Week 38</div>
   <h1>Type Qualifiers, Inlining, and Modern C</h1>
-  <p class="c-wk-lead">The features left over — each small, each occasionally essential. Two of them are promises to the optimizer that it cannot verify, one is the bridge to hardware programming, and one is a control-flow construct most C programmers never use and should recognize when they meet it.</p>
+  <p class="c-wk-lead">This week covers the features of the language that are left. <code>volatile</code> and <code>restrict</code> give the compiler information that it cannot find out by itself; <code>volatile</code> is also needed in hardware programming. Then come inline functions, compound literals, anonymous members and variable-length arrays. The last topic is <code>setjmp</code> and <code>longjmp</code>, which are rarely used but which you may meet in existing code.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -63,7 +63,9 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span><code>volatile</code></h2>
 
-  <p><code>volatile</code> tells the compiler that an object may change by means it cannot see, so <strong>every read must actually read and every write must actually write</strong>, in program order, with no caching in registers and no elimination of "redundant" accesses.</p>
+  <p><code>volatile</code> tells the compiler that an object may change by means it cannot see, so <strong>every read must actually read and every write must actually write</strong>. Accesses to <code>volatile</code> objects happen in program order relative to each other, the value is not kept in a register and reused, and accesses that look redundant are not removed.</p>
+
+  <p>In the first loop below, nothing inside the loop changes <code>flag</code>. The compiler may therefore read it once and keep testing that value; some compilers remove the loop altogether:</p>
 
 <pre><code>/* without volatile, the compiler may hoist the load out of the loop */
 while (flag == 0) { }              /* becomes an infinite loop at -O2 */
@@ -76,21 +78,21 @@ while (flag == 0) { }              /* re-reads memory every iteration */</code><
   <table>
     <thead><tr><th>Use</th><th>Why</th></tr></thead>
     <tbody>
-      <tr><td>Memory-mapped hardware registers</td><td>The device changes the value; reading may itself have an effect. Week 50.</td></tr>
+      <tr><td>Memory-mapped hardware registers</td><td>The registers of the device are read and written through a memory address. The device changes the value; reading may itself have an effect. Week 50.</td></tr>
       <tr><td>A variable shared with a signal handler</td><td>Must be <code>volatile sig_atomic_t</code>. Week 39.</td></tr>
       <tr><td>A variable modified across <code>setjmp</code>/<code>longjmp</code></td><td>Otherwise its value after a jump is indeterminate.</td></tr>
     </tbody>
   </table>
 
   <div class="c-wk-trap">
-    <p><strong><code>volatile</code> is not for threads.</strong> It guarantees the access happens; it guarantees nothing about atomicity, and nothing about ordering relative to other variables. <code>volatile int counter; counter++;</code> is still a data race — the increment is a load, an add, and a store. Use <code>&lt;stdatomic.h&gt;</code>, which week 41 covers. This misconception is widespread and produces bugs that appear only under load.</p>
+    <p><strong><code>volatile</code> is not for threads.</strong> Threads (week 41) are parts of one program that run concurrently and share its memory. <code>volatile</code> guarantees that the access happens. It guarantees nothing about atomicity (the operation being done as one indivisible step), and nothing about ordering relative to other variables. <code>volatile int counter; counter++;</code> is still a data race — the increment is a load, an add, and a store. Use <code>&lt;stdatomic.h&gt;</code>, which week 41 covers. This misconception is widespread, and the bugs it causes often appear only when the program is busy.</p>
   </div>
 </section>
 
 <section>
   <h2><span class="c-wk-num">2</span><code>restrict</code></h2>
 
-  <p>Week 36 introduced it as a promise: within this scope, if the object reached through this pointer is modified, it is reached through no other. The payoff is visible in the generated code.</p>
+  <p>Week 36 introduced it as a promise: within this scope, if the object reached through this pointer is modified, it is reached through no other. You can see its effect in the generated code.</p>
 
 <pre><code>void add_plain(int *dst, const int *a, const int *b, size_t n)
 {
@@ -109,13 +111,13 @@ void add_restrict(int *restrict dst, const int *restrict a,
 
   <h3><code>register</code></h3>
 
-  <p>Obsolete as an optimization — compilers have allocated registers better than humans since the 1980s. It retains one effect: you cannot take the address of a <code>register</code> object, which occasionally documents intent. C23 gives it no new meaning. You will meet it only in old code.</p>
+  <p><code>register</code> is an old hint that asks for a variable to be kept in a processor register. It is no longer needed for optimization: compilers decide for themselves which values go into registers. One effect remains: you cannot take the address of a <code>register</code> object, which occasionally documents intent. C23 gives it no new meaning. You will meet it only in old code.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">3</span><code>inline</code></h2>
 
-  <p>C's inline rules differ from C++'s and confuse people reliably.</p>
+  <p>C's inline rules differ from C++'s and are often misunderstood.</p>
 
 <pre><code>/* In a header — this is the form to use. */
 static inline int max_int(int a, int b)
@@ -123,9 +125,9 @@ static inline int max_int(int a, int b)
     return a &gt; b ? a : b;
 }</code></pre>
 
-  <p><code>static inline</code> in a header is the practical answer. Each translation unit gets its own copy with internal linkage, so there is no multiple-definition problem and the compiler inlines it freely. This is the modern replacement for a function-like macro, and it fixes both macro hazards from week 28: arguments are evaluated once, and the result is type-checked.</p>
+  <p>In a header, use <code>static inline</code>. Each translation unit gets its own copy with internal linkage, so there is no multiple-definition problem and the compiler inlines it freely. This is the modern replacement for a function-like macro, and it fixes both macro hazards from week 28: arguments are evaluated once, and the result is type-checked.</p>
 
-  <p>Plain <code>inline</code> without <code>static</code> provides an <em>inline definition</em> that is not an external definition, so if the compiler chooses not to inline a call you get an undefined reference unless exactly one translation unit also provides an external definition. The rule is unintuitive and the reason most codebases simply write <code>static inline</code>.</p>
+  <p>Plain <code>inline</code> without <code>static</code> provides an <em>inline definition</em> that is not an external definition, so if the compiler chooses not to inline a call you get an undefined reference unless exactly one translation unit also provides an external definition. Most projects avoid the whole question and simply write <code>static inline</code>.</p>
 
   <p>In all cases <code>inline</code> is a hint. The compiler inlines small functions at <code>-O2</code> whether or not you ask, and declines large ones whatever you say.</p>
 </section>
@@ -141,7 +143,7 @@ int *table = (int[]){ 1, 1, 2, 3, 5, 8 };       /* an unnamed array */
 
 config = (Config){ 0 };                          /* reset every field */</code></pre>
 
-  <p>Its lifetime is that of the enclosing block, so returning a pointer to one from a function is the dangling-pointer bug of week 13 in a new costume.</p>
+  <p>Inside a function, a compound literal lives until the end of the enclosing block; outside all functions it lives for the whole run of the program. Returning a pointer to one from a function is therefore another form of the dangling-pointer bug of week 13.</p>
 
   <p><em>Anonymous structures and unions</em> (C11) let a nested member be accessed as though it were direct — which makes week 22's tagged union considerably more readable:</p>
 
@@ -165,9 +167,9 @@ v.as_int = 42;                       /* not v.data.as_int */</code></pre>
     …
 }</code></pre>
 
-  <p>Added in C99, made optional in C11 — an implementation may define <code>__STDC_NO_VLA__</code> and refuse them, and MSVC never supported them. That alone disqualifies them from portable code.</p>
+  <p>Added in C99, made optional in C11 — an implementation may define <code>__STDC_NO_VLA__</code> and refuse them, and MSVC never supported them. Portable code therefore does not use them.</p>
 
-  <p>The larger problem is that a VLA is on the stack and <strong>there is no way to detect failure</strong>. Week 17 established that stack overflow is a fatal signal, not a return value. A size derived from input turns that into a remotely triggerable crash:</p>
+  <p>The larger problem is that a VLA is on the stack and <strong>there is no way to detect failure</strong>. Week 17 established that stack overflow is a fatal signal, not a return value. If the size comes from the network, anyone who sends a large number can crash the program:</p>
 
 <pre><code>void handle(size_t count)      /* count came from the network */
 {
@@ -176,7 +178,7 @@ v.as_int = 42;                       /* not v.data.as_int */</code></pre>
 
   <p>Use <code>malloc</code>, whose failure you can check, or a fixed-size buffer with an explicit bound. VLAs are worth recognizing in existing code and worth avoiding in new code.</p>
 
-  <p>Variably modified <em>parameter</em> types are a different matter and remain useful — week 16's <code>void f(size_t rows, size_t cols, int m[rows][cols])</code> allocates nothing and lets the compiler compute correct offsets.</p>
+  <p>Array <em>parameters</em> whose size comes from another parameter (variably modified types) are a different matter and are useful: week 16's <code>void f(size_t rows, size_t cols, int m[rows][cols])</code> allocates nothing and lets the compiler compute correct offsets.</p>
 </section>
 
 <section>
@@ -205,15 +207,19 @@ if (setjmp(recovery) == 0) {
 /* somewhere far below */
 longjmp(recovery, 1);               /* unwinds straight back */</code></pre>
 
-  <p>This is the closest C has to an exception, and it is a blunt instrument. <code>setjmp</code> records the machine state; <code>longjmp</code> restores it, discarding every intervening frame — <strong>without running any cleanup</strong>. Every file left open and every block allocated between the two is leaked.</p>
+  <p><code>setjmp</code> saves the current state of execution (the stack position and the registers) in a <code>jmp_buf</code> and returns 0. <code>longjmp</code> restores that state: the program continues as if <code>setjmp</code> were returning a second time, but now the return value is the number given to <code>longjmp</code>. The two branches of the <code>if</code> separate these two returns.</p>
 
-  <p>Further rules: the <code>jmp_buf</code> is invalid once the function that called <code>setjmp</code> returns, and any local modified between <code>setjmp</code> and <code>longjmp</code> must be <code>volatile</code> or its value is indeterminate afterwards.</p>
+  <p>This pair is the closest thing in C to the exceptions of other languages, but it is much simpler: <code>longjmp</code> discards every frame in between — <strong>without running any cleanup</strong>. Every file left open and every block allocated between the two is leaked.</p>
+
+  <p>Further rules: the <code>jmp_buf</code> is invalid once the function that called <code>setjmp</code> returns, and any local variable of that function that is modified between <code>setjmp</code> and <code>longjmp</code> must be <code>volatile</code>, or its value is indeterminate afterwards. The standard also does not allow the return value of <code>setjmp</code> to be assigned to a variable; the call is used as the condition of an <code>if</code>, a <code>switch</code> or a loop. This is why the program below carries its value in the global variable <code>landed</code>.</p>
 
   <p>Legitimate uses are rare — a parser abandoning a deeply nested descent, or a test harness recovering from a failed assertion. Week 27's error contract is the right tool for everything else.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">7</span>Worked example: seeing the qualifiers work</h2>
+
+  <p>The program tries the features of the week in turn: the time of a loop with and without <code>restrict</code>, a macro against a <code>static inline</code> function, compound literals, an anonymous union, a <code>volatile</code> counter, <code>setjmp</code>/<code>longjmp</code>, and <code>malloc</code> instead of a VLA.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -416,13 +422,13 @@ int main(void)
 sed -n '/^add_plain:/,/ret/p'    modern.s | grep -c 'xmm\|ymm'   # needs add_plain non-static or noinline
 sed -n '/^add_restrict:/,/ret/p' modern.s | grep -c 'xmm\|ymm'</code></pre>
 
-  <p>Vector registers appear in the <code>restrict</code> version, and often not in the other. That is the qualifier doing its job: it removed the possibility the compiler had to defend against.</p>
+  <p>Vector registers appear in the <code>restrict</code> version, and often not in the other. The qualifier has removed the possibility of overlap, so the compiler no longer has to guard against it. Older GCC versions may vectorize neither loop at <code>-O2</code>. In that case try <code>-O3</code>: both versions may then use vector registers, but <code>add_plain</code> begins with an overlap check.</p>
 
   <h3>Violate the promise</h3>
 
 <pre><code>add_restrict(a + 1, a, b, N - 1);        /* dst and a overlap */</code></pre>
 
-  <p>This usually compiles silently and is undefined behavior. The result may be correct, or may be wrong in a way that depends on the vector width. GCC's <code>-Wrestrict</code>, part of <code>-Wall</code>, catches only simple cases — which is exactly why <code>restrict</code> must only be applied where you can guarantee the condition.</p>
+  <p>This usually compiles without a warning and is undefined behavior. The result may be correct, or may be wrong in a way that depends on the vector width. GCC's <code>-Wrestrict</code>, part of <code>-Wall</code>, catches only simple cases — which is exactly why <code>restrict</code> must only be applied where you can guarantee the condition.</p>
 
   <h3>Watch <code>volatile</code> change the generated code</h3>
 
@@ -434,7 +440,7 @@ grep -B3 -A6 'observed' modern.s   # build modern.s with -fverbose-asm so local 
 <pre><code>int flag = 0;
 while (flag == 0) { }        /* -O2: the load is hoisted; infinite loop */</code></pre>
 
-  <p>Add <code>volatile</code> and the load returns to the loop body. In week 50 that difference is a driver that works versus a driver that hangs.</p>
+  <p>Add <code>volatile</code> and the load returns to the loop body. In week 50 the same difference decides whether code that waits for a hardware register works or hangs.</p>
 </section>
 
 <section>
@@ -443,11 +449,11 @@ while (flag == 0) { }        /* -O2: the load is hoisted; infinite loop */</code
     <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
     <tbody>
       <tr><td><code>volatile</code> for thread synchronization</td><td>Still a data race; no atomicity</td><td><code>&lt;stdatomic.h&gt;</code> — week 41.</td></tr>
-      <tr><td>Omitting <code>volatile</code> on a hardware register</td><td>Reads cached; the driver hangs</td><td>Week 50 depends on it.</td></tr>
+      <tr><td>Omitting <code>volatile</code> on a hardware register</td><td>The register is read once and the old value is reused; the driver hangs</td><td>Make the register <code>volatile</code> (week 50).</td></tr>
       <tr><td><code>restrict</code> on pointers that may overlap</td><td>Undefined, no diagnostic</td><td>Promise only what you can guarantee.</td></tr>
       <tr><td>Plain <code>inline</code> in a header</td><td><code>undefined reference</code> when not inlined</td><td><code>static inline</code>.</td></tr>
       <tr><td>Returning a pointer to a compound literal</td><td>Dangles at the end of the block</td><td>Return by value, or allocate.</td></tr>
-      <tr><td>A VLA sized from input</td><td>Unstoppable stack overflow</td><td><code>malloc</code>, whose failure you can check.</td></tr>
+      <tr><td>A VLA sized from input</td><td>Stack overflow that cannot be handled</td><td><code>malloc</code>, whose failure you can check.</td></tr>
       <tr><td><code>longjmp</code> past resources</td><td>Files and allocations leak</td><td>Prefer an error contract — week 27.</td></tr>
       <tr><td>Non-<code>volatile</code> local across <code>setjmp</code></td><td>Indeterminate value after the jump</td><td>Mark it <code>volatile</code>.</td></tr>
     </tbody>
@@ -459,7 +465,7 @@ while (flag == 0) { }        /* -O2: the load is hoisted; infinite loop */</code
 
   <details>
     <summary>What does <code>volatile</code> guarantee, and what does it not?</summary>
-    <p>It guarantees that every read and write in the source produces an actual memory access, in program order, with nothing cached in a register or optimized away. It guarantees nothing about atomicity or about ordering relative to other variables, so it does not make <code>counter++</code> safe between threads. Its real uses are hardware registers, signal-handler flags, and variables live across <code>longjmp</code>.</p>
+    <p>It guarantees that every <code>volatile</code> read and write in the source produces an actual memory access, in program order, with nothing cached in a register or optimized away. It guarantees nothing about atomicity or about ordering relative to other variables, so it does not make <code>counter++</code> safe between threads. Its real uses are hardware registers, signal-handler flags, and variables live across <code>longjmp</code>.</p>
   </details>
 
   <details>

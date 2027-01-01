@@ -83,6 +83,6 @@ DEMO = {
   uBtn.addEventListener("click", function () { uyum = !uyum; uBtn.classList.toggle("is-on", uyum); ciz(); });
   ciz();
 ''',
-    'not': ('Siber güvenlikte yapay zekâ <b>olağanı öğrenip sapmayı</b> yakalar; imzası bilinmeyen saldırıyı da görür. Ama karşıda '
-            'öğrenen bir rakip var: model ve öznitelikler sürekli güncellenmeli.'),
+    'not': ('Siber güvenlikte yapay zekâ <b>olağanı öğrenip sapmayı</b> yakalar; imzası bilinmeyen saldırıyı da görebilir. Ama karşıda '
+            'öğrenen bir rakip var: model ve öznitelikler sürekli güncellenmeli. Gerçekte saldırılar buradakinden çok daha seyrektir.'),
 }

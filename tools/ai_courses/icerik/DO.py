@@ -11,11 +11,11 @@ ICERIK = dict(
         ('2006', 'Hinton ve arkadaşları derin inanç ağlarını katman katman ön eğitimle eğitir; ilgi yeniden canlanır.'),
         ('2012', 'AlexNet, GPU\'da eğitilen evrişimli ağla ImageNet yarışmasını büyük farkla kazanır.'),
         ('2015', 'He ve arkadaşlarının artık ağları (ResNet) 152 katmanla ImageNet yarışmasını kazanır.'),
-        ('2017', 'Vaswani ve arkadaşları dönüştürücü (transformer) mimarisini tanıtır: yalnız dikkat mekanizması.'),
+        ('2017', 'Vaswani ve arkadaşları dönüştürücü (transformer) mimarisini tanıtır: yineleme yok, yalnız dikkat.'),
     ],
     kavramlar=[
         ('Temsil öğrenme', 'Katmanlar kenardan nesneye giderek soyut öznitelikler öğrenir.'),
-        ('Evrişim', 'Küçük süzgeçler görüntü üzerinde kayar; ağırlıklar paylaşılır.'),
+        ('Evrişim', 'CNN\'de küçük süzgeçler görüntü üzerinde kayar; ağırlıklar paylaşılır.'),
         ('Havuzlama', 'Uzamsal boyutu küçültür, küçük kaymalara dayanıklılık sağlar.'),
         ('Yinelemeli ağ', 'RNN ve LSTM: diziyi adım adım işler, durum taşır.'),
         ('Dikkat', 'Her öğe dizinin hangi öğelerine bakacağını ağırlıkla seçer.'),
@@ -33,8 +33,8 @@ ICERIK = dict(
         ('Programlama', 'Python, NumPy ve bir derin öğrenme kütüphanesine alışkanlık', '/teaching/computer-and-introduction-to-programming/'),
     ],
     ayrisma=[
-        ('YSA', 'YSA nöron, kayıp ve geri yayılımı küçük ağlarda kurar; bu ders derin mimarileri ve onları eğitmenin pratiğini işler.'),
-        ('MO', 'Klasik MÖ elle tasarlanmış özniteliklerle çalışır; derin öğrenme öznitelikleri ham veriden kendisi öğrenir.'),
+        ('YSA', 'Yapay sinir ağları dersi nöron, kayıp ve geri yayılımı küçük ağlarda kurar; bu ders derin mimarileri ve onları eğitmenin pratiğini işler.'),
+        ('MO', 'Klasik makine öğrenmesi elle tasarlanmış özniteliklerle çalışır; derin öğrenme öznitelikleri ham veriden kendisi öğrenir.'),
         ('BG', 'Bilgisayarlı görü görüntüyü anlama problemidir; derin öğrenme ise görü, dil ve seste ortak kullanılan araç takımıdır.'),
         ('UM', 'Üretken modeller veri dağılımından örnek üretmeyi amaçlar; bu ders çoğunlukla ayırt edici, tahmin yapan ağlara odaklanır.'),
     ],
@@ -54,7 +54,7 @@ ICERIK = dict(
         ('Derin öğrenme 2012\'de icat edildi.', 'Fikirler onlarca yıllıktır; 2012\'deki sıçramayı büyük veri ve GPU getirdi.'),
         ('Katman sayısı arttıkça başarı artar.', 'Artık bağlantı ve normalizasyon olmadan çok derin ağlar eğitilemeyebilir.'),
     ],
-    meslekler=['Derin öğrenme mühendisi', 'Bilgisayarlı görü mühendisi', 'Araştırmacı', 'MÖ altyapı mühendisi', 'Uygulamalı bilimci'],
+    meslekler=['Derin öğrenme mühendisi', 'Bilgisayarlı görü mühendisi', 'Araştırmacı', 'Makine öğrenmesi altyapı mühendisi', 'Uygulamalı bilimci'],
     sonra=('Derin öğrenme bugün haritanın en çok kullanılan aracıdır: bilgisayarlı görü, doğal dil işleme, konuşma tanıma, '
            'üretken modeller ve derin pekiştirmeli öğrenme onun üzerine kurulur. Sistem tarafında GPU programlama, gömülü '
            'YZ ve MLOps bu modelleri hızlandırmayı ve üretime taşımayı öğretir.'),

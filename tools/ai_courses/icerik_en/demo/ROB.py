@@ -2,7 +2,7 @@
 DEMO = {
     'baslik': 'A Robot Arm Picks Up a Part',
     'problem': ('The tip of a two-joint arm on an assembly line must reach a part on the table, but motors take joint angles, not tip positions. '
-                'Click a target: inverse kinematics computes the angles and the arm turns there.'),
+                'Click a point to set the target: inverse kinematics computes the angles and the arm turns there.'),
     'html': '''
 <svg viewBox="0 0 390 290" width="390" height="290" role="img" aria-label="Two-joint robot arm and its workspace"></svg>
 <div class="ai-side">
@@ -83,8 +83,9 @@ DEMO = {
       outs[0].innerHTML = "Target (" + f(hedef[0], 0) + ", " + f(hedef[1], 0) + ") mm, distance from base " + f(uz, 0) + " mm<br>" +
         "θ1 = <b>" + f(derece(son[0]), 1) + "°</b>, θ2 = <b>" + f(derece(son[1]), 1) + "°</b><br>" +
         (s.ulas ? "Forward kinematics check: tip is " + f(hata, 1) + " mm from the target." :
-          "<b>Unreachable:</b> distance is " + (uz > L1 + L2 ? "outside" : "inside") + " the limit " + (uz > L1 + L2 ? "L1 + L2 = " + (L1 + L2) : "|L1 − L2| = " + Math.abs(L1 - L2)) + ". The arm reaches toward the nearest point; the tip falls " + f(hata, 0) + " mm short.");
+          "<b>Unreachable:</b> distance is " + (uz > L1 + L2 ? "outside" : "inside") + " the limit " + (uz > L1 + L2 ? "L1 + L2 = " + (L1 + L2) : "|L1 − L2| = " + Math.abs(L1 - L2)) + ". The arm reaches toward the nearest point; the tip is " + f(hata, 0) + " mm from the target.");
       outs[1].innerHTML = r.carp ? "<b>Warning:</b> in this solution the elbow goes below the table (collision). Try the other elbow solution." :
+        !s.ulas ? "At the edge of the reachable area there is only one posture: the arm is fully stretched or fully folded." :
         "Two angle pairs reach the same tip position: elbow up and elbow down. The planner picks the collision-free one.";
     }
     if (timer) { clearInterval(timer); timer = null; }
@@ -117,6 +118,6 @@ DEMO = {
   coz(false);
 ''',
     'not': ('Robotics turns “where?” into “which angles?”: <b>inverse kinematics</b>, workspace limits and choosing '
-            'the collision-free one among several solutions. A real arm has 6 joints and obstacles.'),
+            'the collision-free one among several solutions. Most industrial arms have 6 joints, and obstacles matter too.'),
     'css': '.ds-deck .ai-demo svg { overflow: hidden; }',
 }

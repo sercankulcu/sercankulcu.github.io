@@ -6,7 +6,7 @@ ICERIK = dict(
            'data elements at once. Using a model such as CUDA, the course teaches how to organize threads, use the memory '
            'hierarchy efficiently and measure speedup; this is also the hardware that makes deep learning practical.'),
     tarihce=[
-        ('1966', 'Flynn classifies computers as SISD, SIMD, MISD and MIMD.'),
+        ('1966', 'Flynn sorts computers by single or multiple instruction and data streams: SISD, SIMD, MISD, MIMD.'),
         ('1967', 'Amdahl shows that the remaining sequential part limits parallel speedup (Amdahl\'s law).'),
         ('1999', 'NVIDIA GeForce 256 is marketed under the name "GPU".'),
         ('2007', 'NVIDIA releases CUDA: the GPU becomes general-purpose programmable in a C-like language.'),
@@ -18,10 +18,10 @@ ICERIK = dict(
         ('Thread organization', 'The grid, block and thread hierarchy.'),
         ('Memory hierarchy', 'Registers, shared memory, global memory.'),
         ('Coalesced access', 'Neighboring threads should access neighboring addresses.'),
-        ('Synchronization', 'Barriers, atomic operations and race conditions.'),
+        ('Synchronization', 'Barriers and atomic operations that prevent race conditions.'),
         ('Amdahl\'s law', 'The sequential part caps the achievable speedup.'),
-        ('Occupancy', 'Enough threads to keep the cores busy.'),
-        ('Parallel patterns', 'Map, reduction, prefix sum, stencil.'),
+        ('Occupancy', 'Having enough threads ready to keep the GPU busy.'),
+        ('Parallel patterns', 'Map (each element), reduction (one result), prefix sum, stencil (neighbors).'),
     ],
     akis=[('Find\nparallelism', 'data-parallel\nloops'), ('Copy\ndata', 'CPU → GPU\nmemory'),
           ('Launch\nkernel', 'grid, block,\nthread'), ('Copy\nback', 'GPU → CPU'),
@@ -35,10 +35,10 @@ ICERIK = dict(
         ('Microprocessors', 'registers, caches and the memory hierarchy', '/teaching/microprocessors/?lang=en'),
     ],
     ayrisma=[
-        ('DO', 'Deep learning uses the GPU through ready-made libraries; this course writes the kernels and memory access beneath them.'),
+        ('DO', 'Deep learning uses the GPU through ready-made libraries; this course writes the kernels beneath them and organizes their memory access.'),
         ('BV', 'Big data systems spread work across many machines; this course makes efficient use of thousands of cores on one device.'),
         ('BGR', 'Computer graphics programs the GPU with shaders to draw images; this course uses it for general-purpose computation.'),
-        ('GYZ', 'Embedded AI teaches making do with little power; this course teaches getting peak performance from the largest accelerator.'),
+        ('GYZ', 'Embedded AI teaches making do with little power; this course teaches getting peak performance from large accelerators.'),
     ],
     uygulamalar=[
         ('Deep learning', 'Matrix multiplication and convolution on tensor cores.'),

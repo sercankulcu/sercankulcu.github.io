@@ -76,8 +76,8 @@ NOT = dict(
              '<li><strong>Bir piksellik hata.</strong> <span class="m">d = 16</span> yerine 15 ölçülürse '
              '<span class="m">Z = 6,4</span> m: hata 0,4 m. <span class="m">d = 4</span> yerine 3 ölçülürse '
              '<span class="m">Z = 32</span> m: hata 8 m.</li></ol>'
-             '<p>Aynı bir piksellik hata, 6 metrede 0,4 metre, 24 metrede 8 metre yanılgı doğurur. Derinlik '
-             'hatası uzaklığın karesiyle büyür; bu yüzden stereo kameralar yakın mesafede güvenilirdir ve uzun menzil '
+             '<p>Aynı bir piksellik hata, 6 metrede 0,4 metre, 24 metrede 8 metre yanılgı doğurur. Küçük '
+             'farklılık hatalarında derinlik hatası yaklaşık uzaklığın karesiyle büyür; bu yüzden stereo kameralar yakın mesafede güvenilirdir ve uzun menzil '
              'için daha geniş taban çizgisi ya da başka algılayıcılar gerekir.</p>'),
             ('hata', '<p>Tek bir görüntünün geometrisinden derinliğin hesaplanabileceğini sanmak. Yukarıdaki kamerada '
              '<span class="m">(0,5; 0,25; 5)</span> noktası ile iki kat uzaktaki '
@@ -94,11 +94,14 @@ NOT = dict(
             ('tanim', 'Yapı tensörü ve Harris ölçütü', '<p>Pencere üzerinde '
              '<span class="m">M = [ ΣI<sub>x</sub><sup>2</sup>&nbsp;&nbsp;ΣI<sub>x</sub>I<sub>y</sub> ; '
              'ΣI<sub>x</sub>I<sub>y</sub>&nbsp;&nbsp;ΣI<sub>y</sub><sup>2</sup> ]</span> '
-             'matrisi kurulur (<span class="m">I<sub>x</sub>, I<sub>y</sub></span> yatay ve düşey gradyanlardır). '
+             'matrisi kurulur (<span class="m">I<sub>x</sub>, I<sub>y</sub></span> yatay ve düşey gradyanlar, yani '
+             'parlaklığın iki yöndeki değişim hızıdır). '
              '<strong>Harris yanıtı</strong> <span class="m">R = det(M) − k · iz(M)<sup>2</sup></span> ile verilir; '
+             '<span class="m">det</span> determinant, <span class="m">iz</span> köşegendeki sayıların toplamıdır; '
              '<span class="m">k</span> genellikle 0,04 ile 0,06 arasında seçilir. Büyük pozitif '
              '<span class="m">R</span> köşe, büyük negatif <span class="m">R</span> kenar, sıfıra yakın '
-             '<span class="m">R</span> düz bölge demektir. Matrisin iki özdeğeri de büyükse köşe, yalnızca biri büyükse kenar '
+             '<span class="m">R</span> düz bölge demektir. Matrisin iki özdeğeri, parlaklığın en çok ve en az değiştiği iki '
+             'dik yöndeki değişimi ölçer: ikisi de büyükse köşe, yalnızca biri büyükse kenar '
              'söz konusudur.</p>'),
             ('ornek', 'Üç pencerede Harris yanıtı', '<p><span class="m">k = 0,05</span> alalım. Üç pencerenin yapı '
              'tensörleri şöyle olsun (değerler temsilidir).</p>'
@@ -116,16 +119,18 @@ NOT = dict(
              'determinant küçük kaldığı için ölçüt negatife döner.</p>'),
             ('h3', 'Eşleme ve oran sınaması'),
             'Köşeler bulunduktan sonra her biri bir <em>tanımlayıcı</em> vektörle (SIFT, ORB) betimlenir ve iki görüntü '
-            'arasında en yakın tanımlayıcılar eşlenir. Ama en yakın komşu çoğu zaman yanlıştır; tekrarlayan desenlerde '
-            'özellikle. Lowe\'un önerdiği <strong>oran sınaması</strong>, en yakın komşunun uzaklığını ikinci en yakın '
+            'arasında en yakın tanımlayıcılar eşlenir. Ama en yakın komşu sık sık yanlıştır, özellikle de tekrarlayan '
+            'desenlerde. Lowe\'un önerdiği <strong>oran sınaması</strong>, en yakın komşunun uzaklığını ikinci en yakın '
             'komşunun uzaklığına böler ve oran yaklaşık 0,8\'den büyükse eşlemeyi atar. Bir eşlemede uzaklıklar 0,30 ve '
             '0,80 ise oran <span class="m">0,30 / 0,80 = 0,375</span> olur ve eşleme kabul edilir: en yakın komşu belirgin '
             'biçimde daha iyidir. Başka bir eşlemede 0,55 ve 0,60 ise oran <span class="m">0,917</span>\'dir ve eşleme '
             'atılır: iki aday neredeyse aynı derecede iyidir, seçim güvenilmez.',
             ('h3', 'RANSAC'),
             'Sınamadan geçen eşlemelerin içinde bile hatalı olanlar kalır. <strong>RANSAC</strong> bu aykırı değerlerle '
-            'başa çıkar: veriden rastgele en az sayıda örnek (bir homografi için 4 eşleme) seçip modeli kurar, kaç eşlemenin '
-            'bu modele uyduğunu sayar, bunu yineler ve en çok desteği alan modeli seçer. Eşlemelerin doğru oranı '
+            'başa çıkar: veriden rastgele en az sayıda örnek seçip modeli kurar, kaç eşlemenin '
+            'bu modele uyduğunu sayar, bunu yineler ve en çok desteği alan modeli seçer. Model çoğu '
+            'zaman bir <em>homografidir</em>: düz bir yüzeyin iki görüntüsünü birbirine taşıyan dönüşüm; onu belirlemeye 4 '
+            'eşleme yeter. Eşlemelerin doğru oranı '
             '<span class="m">w</span>, örnek boyutu <span class="m">s</span>, istenen başarı olasılığı '
             '<span class="m">p</span> ise gereken yineleme sayısı '
             '<span class="m">N = log(1 − p) / log(1 − w<sup>s</sup>)</span> olur. Eşlemelerin yarısı doğruysa '
@@ -151,7 +156,7 @@ NOT = dict(
              '<ol class="nt-steps">'
              '<li><strong>A ile B.</strong> Kesişim <span class="m">9 × 9 = 81</span>, birleşim '
              '<span class="m">100 + 100 − 81 = 119</span>; <span class="m">IoU = 81 / 119 ≈ 0,68</span>.</li>'
-             '<li><strong>Ayıklama (NMS).</strong> Kutular güvenirliğe göre sıralanır. A en yüksektir, tutulur. B, A ile '
+             '<li><strong>Ayıklama (maksimum olmayanı bastırma, NMS).</strong> Kutular güvenirliğe göre sıralanır. A en yüksektir, tutulur. B, A ile '
              '0,68 örtüştüğü (eşik 0,5) için aynı nesnenin ikinci tahmini sayılır ve atılır. C, A ile hiç örtüşmez '
              '(IoU = 0), tutulur.</li>'
              '<li><strong>Sonuç.</strong> İki kutu kalır: A (gerçek kutuyla IoU = 1, doğru) ve C (hiçbir gerçek nesneyle '
@@ -183,7 +188,7 @@ NOT = dict(
         'Bilgisayarlı görü, görüntüden anlam çıkarır: çıktı bir etiket, kutu, maske ya da derinliktir; görüntüyü '
         'dönüştürmek görüntü işlemenin işidir.',
         'İğne deliği modeli bir noktayı <span class="m">u = f · X / Z + c</span> ile piksele düşürür; derinlik kaybolur ve '
-        'stereoda <span class="m">Z = f · B / d</span> ile geri alınır. Derinlik hatası uzaklığın karesiyle büyür.',
+        'stereoda <span class="m">Z = f · B / d</span> ile geri alınır. Derinlik hatası yaklaşık uzaklığın karesiyle büyür.',
         'İyi bir öznitelik köşedir: Harris ölçütü, yapı tensörünün iki özdeğerinin de büyük olduğu pencereleri bulur.',
         'Eşlemeler oran sınamasıyla süzülür, RANSAC ise geometrik olarak tutarlı olanları seçer; gereken yineleme sayısı '
         'doğru oranından ve örnek boyutundan hesaplanır.',

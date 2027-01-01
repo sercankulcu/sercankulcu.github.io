@@ -16,7 +16,7 @@ ICERIK = dict(
     kavramlar=[
         ('Hacim, hız, çeşitlilik', 'Verinin boyutu, geliş hızı ve biçim çokluğu.'),
         ('Dağıtık dosya sistemi', 'Dosyayı bloklara bölüp makinelere kopyalamak.'),
-        ('MapReduce', 'Eşle, karıştır, indirge: veriye hesabı götürmek.'),
+        ('MapReduce', 'Eşle, karıştır, indirge: hesabı verinin yanına götürmek.'),
         ('Bellek içi işleme', 'Spark: ara sonuçları diske yazmadan zincirlemek.'),
         ('Akış işleme', 'Veri gelirken, sınırsız olay akışını işlemek.'),
         ('NoSQL', 'Anahtar-değer, belge, sütun ailesi ve çizge depoları.'),
@@ -30,7 +30,7 @@ ICERIK = dict(
                 'analistlerin SQL ile sorgulayabileceği tablolara yazar.'),
     onkosul_ek=[
         ('İşletim Sistemleri', 'süreç, iş parçacığı, dosya sistemi ve G/Ç maliyeti', '/teaching/operating-systems/'),
-        ('Java ile Nesneye Yönelik Programlama', 'Hadoop, Spark ve Kafka JVM üzerinde çalışır', '/teaching/object-oriented-programming-with-java/'),
+        ('Java ile Nesneye Yönelik Programlama', 'Hadoop, Spark ve Kafka Java sanal makinesinde (JVM) çalışır', '/teaching/object-oriented-programming-with-java/'),
         ('Veritabanı ve SQL', 'ilişkisel model, dizin, işlem (transaction)', None),
     ],
     ayrisma=[

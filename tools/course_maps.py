@@ -231,7 +231,7 @@ _C_NAMES_TR = {
     9: 'Hafta 29–31: Derleme, kütüphaneler, fonksiyon işaretçileri, komut satırı',
     10: 'Hafta 32–34: Bağlı yapılar, ağaçlar, hash tabloları, başarım',
     11: 'Hafta 35–38: Hata ayıklama, tanımsız davranış, taşınabilirlik, niteleyiciler',
-    12: 'Hafta 39–42: Süreçler, ağ, eşzamanlılık, usta işi kod',
+    12: 'Hafta 39–42: Süreçler, ağ, eş zamanlılık, usta işi kod',
     13: 'Hafta 43–46: Kod tabanı, ortak geliştirme, paketleme, ABI',
     14: 'Hafta 47–48: Olay güdümlü G/Ç, fuzzing ve güvenlik testi',
     15: 'Hafta 49–52: Gömülü C, yazmaçlar, kesmeler, bağlayıcı betikleri',

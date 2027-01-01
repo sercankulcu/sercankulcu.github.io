@@ -30,7 +30,7 @@ ICERIK = dict(
                 'tables that analysts can query with SQL.'),
     onkosul_ek=[
         ('Operating Systems', 'processes, threads, file systems and the cost of I/O', '/teaching/operating-systems/?lang=en'),
-        ('Object Oriented Programming with Java', 'Hadoop, Spark and Kafka run on the JVM', '/teaching/object-oriented-programming-with-java/?lang=en'),
+        ('Object Oriented Programming with Java', 'Hadoop, Spark and Kafka run on the Java virtual machine (JVM)', '/teaching/object-oriented-programming-with-java/?lang=en'),
         ('Databases and SQL', 'the relational model, indexes, transactions', None),
     ],
     ayrisma=[

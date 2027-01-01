@@ -7,7 +7,7 @@ ICERIK = dict(
            'kolonisi gibi süreçlerden esinlenen bu yöntemler en iyi çözümü garanti etmez ama kısa sürede iyi bir çözüm verir.'),
     tarihce=[
         ('1975', 'Holland, genetik algoritmanın temelini atan "Adaptation in Natural and Artificial Systems"i yayımlar.'),
-        ('1983', 'Kirkpatrick, Gelatt ve Vecchi benzetilmiş tavlamayı (simulated annealing) tanıtır.'),
+        ('1983', 'Kirkpatrick, Gelatt ve Vecchi benzetimli tavlamayı (simulated annealing) tanıtır.'),
         ('1992', 'Dorigo doktora tezinde karınca kolonisi optimizasyonunu önerir.'),
         ('1995', 'Kennedy ve Eberhart parçacık sürüsü optimizasyonunu (PSO) yayımlar.'),
         ('1997', 'Wolpert ve Macready "bedava öğle yemeği yok" teoremini yayımlar: tüm problemlerde üstün yöntem yok.'),
@@ -20,8 +20,8 @@ ICERIK = dict(
         ('Çaprazlama', 'İki ebeveynin parçalarını birleştirip yeni çözüm kurmak.'),
         ('Mutasyon', 'Çözümü rastgele küçük adımlarla değiştirip çeşitlilik katmak.'),
         ('Keşif ve sömürü', 'Yeni bölgeleri aramak ile iyi bölgeyi incelemek arasında denge.'),
-        ('Yerel arama', 'Tepe tırmanma, benzetilmiş tavlama, tabu araması.'),
-        ('Pareto cephesi', 'Çok amaçlı problemde birbirine üstün olmayan çözümler.'),
+        ('Yerel arama', 'Tek çözümü komşularına geçerek iyileştirmek: tepe tırmanma, tavlama.'),
+        ('Pareto cephesi', 'Çok amaçlı problemde hiçbir çözümün üstün gelemediği çözümler.'),
     ],
     akis=[('Başlat', 'rastgele\npopülasyon'), ('Değerlendir', 'uygunluk\nhesabı'), ('Seç', 'iyi ebeveynler'),
           ('Çaprazla,\nmutasyon', 'yeni çözümler'), ('Durdur?', 'nesil sınırı,\nyakınsama')],
@@ -35,7 +35,7 @@ ICERIK = dict(
     ayrisma=[
         ('OPT', 'Optimizasyon türev ve konvekslikle kanıtlanabilir en iyiye ulaşır; bu ders türevsiz, garantisiz ama geniş uygulanabilir aramayı öğretir.'),
         ('YZ', 'YZ\'deki A* gibi aramalar durum uzayında hedefe giden yolu bulur; bu ders doğrudan eksiksiz ve iyi bir çözüm arar.'),
-        ('PO', 'PÖ ortamla etkileşerek durumdan eyleme bir politika öğrenir; bu ders tek bir amaç fonksiyonu için iyi çözüm arar.'),
+        ('PO', 'PÖ çevreyle etkileşerek durumdan eyleme bir politika öğrenir; bu ders verilen amaç fonksiyonuna göre iyi bir çözüm arar.'),
         ('YSA', 'YSA ağırlıkları gradyanla eğitir; bu ders gradyan olmadan, örneğin ağ yapısını ya da hiperparametreleri evrimle arar.'),
     ],
     uygulamalar=[
@@ -53,11 +53,11 @@ ICERIK = dict(
     yanilgilar=[
         ('Genetik algoritma en iyi çözümü bulur.', 'Metasezgiseller en iyiyi garanti etmez; makul sürede iyi bir çözüm bulmayı hedefler.'),
         ('Doğadan esinlenen yöntem daha güçlüdür.', 'Esin kaynağı başarımı belirlemez; yeni adlı birçok yöntem eskilerin küçük çeşitlemesidir.'),
-        ('Bir yöntem her probleme en iyisidir.', '"Bedava öğle yemeği yok" teoremine göre tüm problemler üzerinde ortalamada hiçbir yöntem üstün değildir.'),
+        ('Tek bir yöntem her problem için en iyisidir.', '"Bedava öğle yemeği yok" teoremine göre tüm problemler üzerinde ortalamada hiçbir yöntem üstün değildir.'),
         ('Türev varken de evrimsel yöntem seçilmeli.', 'Türev kullanılabiliyorsa gradyan yöntemleri çoğunlukla çok daha az değerlendirmeyle sonuca ulaşır.'),
     ],
     meslekler=['Yöneylem araştırmacısı', 'Lojistik ve planlama mühendisi', 'Tasarım optimizasyonu mühendisi', 'Makine öğrenmesi mühendisi'],
-    sonra=('Bu ders klasik optimizasyonun eriştiği yerin ötesine geçer. Sonrasında kanıtlanabilir yöntemler için '
+    sonra=('Bu ders, klasik optimizasyonun koşullarını sağlamayan problemleri ele alır. Sonrasında kanıtlanabilir yöntemler için '
            'optimizasyona, ağ yapılarını evrimle aramak için yapay sinir ağlarına ya da sürü davranışının etmen '
            'bakışı için çok etmenli sistemlere geçilebilir.'),
     kaynaklar=[
@@ -69,9 +69,9 @@ ICERIK = dict(
     islenenler=[
         'Optimizasyon problemi, arama uzayı ve gösterim',
         'Yerel arama: tepe tırmanma, tabu araması',
-        'Benzetilmiş tavlama ve soğutma çizelgesi',
+        'Benzetimli tavlama ve soğutma çizelgesi',
         'Genetik algoritma: seçilim, çaprazlama, mutasyon',
-        'Evrim stratejileri ve CMA-ES',
+        'Evrim stratejileri (CMA-ES gibi)',
         'Diferansiyel evrim',
         'Genetik programlama',
         'Karınca kolonisi optimizasyonu',
@@ -91,7 +91,7 @@ ICERIK = dict(
     riskler=[
         ('Uygunluk fonksiyonunun açığı', 'Arama, amacın kusurunu bulup sömürür: puan yükselir ama istenen davranış çıkmaz; evrimsel deneylerde sık görülür.'),
         ('Haksız karşılaştırma', 'Tek koşu, farklı değerlendirme bütçesi ya da yalnız kendi yöntemine ayar yapmak yeni algoritmayı olduğundan iyi gösterir.'),
-        ('Benzetimde kalan tasarım', 'Benzetimde iyi görünen anten ya da yapı, modelin dışında kalan etkiler yüzünden gerçekte başarısız olabilir.'),
-        ('Hesaplama ve enerji maliyeti', 'Pahalı benzetimleri binlerce nesil boyunca çalıştırmak günlerce işlemci zamanı ve ciddi enerji tüketir.'),
+        ('Simülasyonda kalan tasarım', 'Simülasyonda iyi görünen anten ya da yapı, modelin dışında kalan etkiler yüzünden gerçekte başarısız olabilir.'),
+        ('Hesaplama ve enerji maliyeti', 'Pahalı simülasyonları binlerce nesil boyunca çalıştırmak günlerce işlemci zamanı ve ciddi enerji tüketir.'),
     ],
 )

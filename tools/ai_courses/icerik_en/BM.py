@@ -17,10 +17,10 @@ ICERIK = dict(
         ('Fuzzy set', 'Each element has a membership degree between 0 and 1.'),
         ('Membership function', 'Triangle, trapezoid, Gaussian: maps a value to a degree.'),
         ('Linguistic variable', 'A variable whose values are words: low, medium, high.'),
-        ('Fuzzy operators', 'Minimum for AND, maximum for OR, 1-µ for NOT.'),
+        ('Fuzzy operators', 'Minimum for AND, maximum for OR, 1 − µ for NOT.'),
         ('Rule base', 'Rules like IF temperature is high THEN fan is fast.'),
         ('Mamdani inference', 'Rule outputs are fuzzy sets, later defuzzified.'),
-        ('Sugeno inference', 'Rule outputs are functions of the inputs; fast to compute.'),
+        ('Sugeno inference', 'Rule outputs are constants or functions of the inputs; fast to compute.'),
         ('Defuzzification', 'Reducing the fuzzy result to one number: the centroid.'),
     ],
     akis=[('Measure', 'crisp input'), ('Map to\nmembership', 'fuzzification'), ('Apply\nrules', 'IF-THEN\nbase'),
@@ -31,7 +31,7 @@ ICERIK = dict(
     onkosul_ek=[
         ('Discrete Mathematics', 'sets, relations and propositional logic', None),
         ('Programming', 'writing functions and building simple simulations', '/teaching/computer-and-introduction-to-programming/?lang=en'),
-        ('Control Systems', 'feedback and the PID controller', None),
+        ('Control Systems', 'feedback; the PID controller, which uses the error, its sum and its rate of change', None),
     ],
     ayrisma=[
         ('OI', 'Probability measures uncertainty about whether an event will happen; this course measures how far a concept applies, that is, a vague boundary.'),

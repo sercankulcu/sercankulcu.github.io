@@ -132,14 +132,154 @@ course:
           <div class="ds-deck__subtitle">C ile Programlama · Olay Güdümlü ve Ölçeklenebilir G/Ç</div>
           <small>Sercan KÜLCÜ · Giresun Üniversitesi · Bilgisayar Mühendisliği</small>
         </section>
-        <section class="ds-deck__slide" data-title="Soru 1: Yüzde 100&#x27;de Boşta Duran Sunucu" data-section="Hafta 47">
+        <section class="ds-deck__slide" data-id="soru-3-recv-eagain-dondurdu" data-title="Soru 1: recv EAGAIN Döndürdü" data-section="Hafta 47">
           <p class="ds-deck__kicker">Çoktan Seçmeli · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
-          <h2>Soru 1: Yüzde 100&#x27;de Boşta Duran Sunucu</h2>
-          <div class="dsq-mc"><p class="dsq-q">Tek iş parçacıklı bir <code>epoll</code> sunucusu, bağlı ve boşta tek bir istemciyle bir çekirdeği yüzde 100 kullanıyor. Her istemci soketi <code>EPOLLIN | EPOLLOUT</code> ile kaydedilmiş ve kayıt hiç değiştirilmemiş. En olası neden nedir?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Soket neredeyse hep yazılabilir olduğundan epoll_wait hemen döner.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Kenar tetiklemeli kip açıktır ve döngü EAGAIN'e kadar okumamıştır.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>epoll_wait kayıtlı her tanımlayıcıyı tarar; bu, çağrı başına O(n) maliyetlidir.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>recv EAGAIN döndürmüş ve döngü bunu ölümcül hata saymıştır.</span></button></div><p class="dsq-why">A: gönderim arabelleğinde yeri olan bir soket neredeyse her zaman yazılabilirdir; bu yüzden <code>epoll_wait</code> hep hemen döner ve döngü boşuna döner. Yazılabilirliği yalnızca bekleyen çıktı varken isteyin. Boşaltılmamış kenar tetiklemeli bir soket bağlantıyı takılı bırakır, boşa döndürmez; epoll da O(n) değil, O(hazır) maliyetlidir.</p></div>
+          <h2>Soru 1: recv EAGAIN Döndürdü</h2>
+          <div class="dsq-mc"><p class="dsq-q">Olay döngüsünde, engellemesiz bir istemci soketindeki <code>recv</code> çağrısı -1 döndürüyor ve <code>errno</code> değeri <code>EAGAIN</code>. İşleyici ne yapmalıdır?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Bağlantıyı kapatmalıdır; çünkü recv bir hata bildirmiştir.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Veri gelene kadar recv'i bir döngü içinde hemen yeniden çağırmalıdır.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>Döngüye dönüp epoll soketi hazır bildirene kadar beklemelidir.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Soketi yeniden engelleyen moda alıp recv'i bir kez daha çağırmalıdır.</span></button></div><p class="dsq-why">C: engellemesiz bir tanımlayıcıda <code>EAGAIN</code> başarısızlık değil, "şu an bir şey yok" demektir. İşleyici <code>epoll_wait</code>'e döner; veri geldiğinde epoll soketi bildirir. Kapatmak sorunsuz bir istemcinin bağlantısını keser, hemen yeniden deneyen bir döngü işlemciyi boşa çalıştırır, engelleyen mod ise öbür bütün bağlantıları durdurur.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Soru 2: Akıştan Satır Ayırmak" data-section="Hafta 47">
+        <section class="ds-deck__slide" data-id="soru-6-recv-in-bes-durumu" data-title="Soru 2: recv&#x27;in Beş Durumu" data-section="Hafta 47">
           <p class="ds-deck__kicker">Çıktı Sorusu · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
-          <h2>Soru 2: Akıştan Satır Ayırmak</h2>
+          <h2>Soru 2: recv&#x27;in Beş Durumu</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q">Bu program, engellemesiz bir <code>recv</code> sonucunu beş duruma ayıran sınıflandırmayı bir dizi taklit sonuca uygular. Ne yazdırır?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">enum</span> err { NONE, AGAIN, INTR, RESET };
+
+<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> *action(<span class="kw">long</span> n, <span class="kw">enum</span> err e)
+{
+    <span class="kw">if</span> (n &gt; 0) <span class="kw">return</span> <span class="st">"got data, read again"</span>;
+    <span class="kw">if</span> (n == 0) <span class="kw">return</span> <span class="st">"peer closed, close"</span>;
+    <span class="kw">if</span> (e == AGAIN)
+        <span class="kw">return</span> <span class="st">"not ready, back to loop"</span>;
+    <span class="kw">if</span> (e == INTR)
+        <span class="kw">return</span> <span class="st">"interrupted, retry"</span>;
+    <span class="kw">return</span> <span class="st">"real error, close"</span>;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">const</span> <span class="kw">long</span> n[] = {
+        120, -1, 40, -1, 0, -1
+    };
+    <span class="kw">const</span> <span class="kw">enum</span> err e[] = {
+        NONE, INTR, NONE, AGAIN, NONE, RESET
+    };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 6; i++)
+        printf(<span class="st">"recv=%ld: %s\n"</span>, n[i],
+               action(n[i], e[i]));
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Cevabı göster</summary>
+<pre>recv=120: got data, read again
+recv=-1: interrupted, retry
+recv=40: got data, read again
+recv=-1: not ready, back to loop
+recv=0: peer closed, close
+recv=-1: real error, close</pre><p>Pozitif sonuç veridir ve işleyici yeniden okur, çünkü bekleyen veri olabilir. Sıfır, karşı tarafın düzenli kapanışıdır. -1 sonucu <code>errno</code>'ya göre üç farklı anlam taşır: <code>EAGAIN</code> (ya da <code>EWOULDBLOCK</code>) boşaltmanın olağan sonudur, <code>EINTR</code> yeniden denenir, yalnızca geri kalanlar gerçek hatadır.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="soru-1-yuzde-100-de-bosta-duran-sunucu" data-title="Soru 3: Yüzde 100&#x27;de Boşta Duran Sunucu" data-section="Hafta 47">
+          <p class="ds-deck__kicker">Çoktan Seçmeli · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
+          <h2>Soru 3: Yüzde 100&#x27;de Boşta Duran Sunucu</h2>
+          <div class="dsq-mc"><p class="dsq-q">Tek iş parçacıklı bir <code>epoll</code> sunucusu, bağlı ve boşta tek bir istemciyle bir çekirdeği yüzde 100 kullanıyor. Her istemci soketi <code>EPOLLIN | EPOLLOUT</code> ile kaydedilmiş ve kayıt hiç değiştirilmemiş. En olası neden nedir?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Soket neredeyse hep yazılabilir olduğundan epoll_wait hemen döner.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Kenar tetiklemeli mod açıktır ve döngü EAGAIN'e kadar okumamıştır.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>epoll_wait kayıtlı her tanımlayıcıyı tarar; bu, çağrı başına O(n) maliyetlidir.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>recv EAGAIN döndürmüş ve döngü bunu gerçek bir hata saymıştır.</span></button></div><p class="dsq-why">A: gönderim tamponunda yeri olan bir soket neredeyse her zaman yazılabilirdir; bu yüzden <code>epoll_wait</code> hep hemen döner ve döngü boşuna döner. Yazılabilirliği yalnızca bekleyen çıktı varken isteyin. Boşaltılmamış kenar tetiklemeli bir soket bağlantıyı bekletir, döngüyü boşuna döndürmez; epoll da O(n) değil, O(hazır) maliyetlidir.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="soru-7-yazilabilirlik-istemek" data-title="Soru 4: Yazılabilirlik İstemek" data-section="Hafta 47">
+          <p class="ds-deck__kicker">Çıktı Sorusu · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
+          <h2>Soru 4: Yazılabilirlik İstemek</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q">Bu program ders notundaki kuralı izler: <code>EPOLLOUT</code> yalnızca bekleyen çıktı varken istenir ve tamponun alabileceğinden fazlası kuyruğa konmaz. Program ne yazdırır?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">#define</span> BUF_SIZE 8
+<span class="kw">static</span> <span class="kw">size_t</span> out_used, out_sent;
+
+<span class="kw">static</span> <span class="kw">void</span> show(<span class="kw">const</span> <span class="kw">char</span> *what)
+{
+    printf(<span class="st">"%-8s used=%zu sent=%zu "</span>
+           <span class="st">"interest=%s\n"</span>,
+           what, out_used, out_sent,
+           out_used &gt; out_sent ? <span class="st">"IN|OUT"</span> : <span class="st">"IN"</span>);
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    show(<span class="st">"start"</span>);
+    out_used += 6;   show(<span class="st">"queue 6"</span>);
+    out_sent += 4;   show(<span class="st">"send 4"</span>);
+    out_sent += 2;   show(<span class="st">"send 2"</span>);
+    <span class="kw">if</span> (out_sent == out_used)
+        out_used = out_sent = 0;
+    show(<span class="st">"drained"</span>);
+    <span class="kw">size_t</span> n = 9;
+    printf(<span class="st">"queue %zu: %s\n"</span>, n,
+           out_used + n &gt; BUF_SIZE
+               ? <span class="st">"too much, close"</span> : <span class="st">"ok"</span>);
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Cevabı göster</summary>
+<pre>start    used=0 sent=0 interest=IN
+queue 6  used=6 sent=0 interest=IN|OUT
+send 4   used=6 sent=4 interest=IN|OUT
+send 2   used=6 sent=6 interest=IN
+drained  used=0 sent=0 interest=IN
+queue 9: too much, close</pre><p>Yazılabilirlik yalnızca <code>out_used &gt; out_sent</code> iken istenir; kısmi bir gönderim bu isteği sürdürür, tampon boşaldığı anda istek kaldırılır. Böylece boşta bir bağlantı <code>epoll_wait</code>'in boşuna dönmesine yol açmaz. Tam boşaltmadan sonra iki sayaç da sıfıra döner. Sığmayan bir yanıt, istemcinin okumadığı anlamına gelir; sunucu sınırsız tamponlamak yerine bağlantıyı kapatır.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="soru-4-epollet-altinda-tek-recv" data-title="Soru 5: EPOLLET Altında Tek recv" data-section="Hafta 47">
+          <p class="ds-deck__kicker">Çoktan Seçmeli · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
+          <h2>Soru 5: EPOLLET Altında Tek recv</h2>
+          <div class="dsq-mc"><p class="dsq-q">Bir soket <code>EPOLLIN | EPOLLET</code> ile kaydedilmiş. 10.000 bayt geliyor; işleyici 4096 baytlık bir tamponla <code>recv</code>'i bir kez çağırıp döngüye dönüyor. Kalan baytlara ne olur?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Sokette kalırlar ve daha fazla veri gelene kadar yeni bir olay gelmez.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>epoll_wait soketi hemen yeniden bildirir; bu yüzden sonra okunurlar.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Çekirdek, tampona sığmayan baytları atar.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>recv, çağıran hepsine yetecek bir tampon verene kadar bekler.</span></button></div><p class="dsq-why">A: kenar tetiklemeli mod bir durumu değil bir geçişi bildirir: veri geldiğinde size bir kez haber verilir. Okunmayan baytlar başka bir bildirim olmadan sokette bekler ve bağlantı takılmış gibi görünür. EPOLLET altında <code>EAGAIN</code> gelene kadar döngüyle okuyun. B seçeneği varsayılan seviye tetiklemeli modu anlatır.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="soru-5-isleyici-neden-tek-bayt-yazar" data-title="Soru 6: İşleyici Neden Tek Bayt Yazar" data-section="Hafta 47">
+          <p class="ds-deck__kicker">Çoktan Seçmeli · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
+          <h2>Soru 6: İşleyici Neden Tek Bayt Yazar</h2>
+          <div class="dsq-mc"><p class="dsq-q">Çözümlü örnekte <code>SIGINT</code> işleyicisi <code>wake[1]</code>'e yalnızca bir bayt yazıyor, döngü de <code>wake[0]</code>'ı izliyor. Kapanış neden bu yolla yapılır?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Bir işleyici, sinyal tamamen işlenene kadar dönemez.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>write sinyal-güvenlidir; döngü de olayı sıradan biçimde işler.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>epoll'un sinyaller için izleyebildiği tek tanımlayıcı borudur.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Bayt, çekirdeğin kesilen epoll_wait çağrısını yeniden başlatmasını sağlar.</span></button></div><p class="dsq-why">B: bir sinyal işleyicisi yalnızca sinyal-güvenli (async-signal-safe) fonksiyonları çağırabilir ve <code>write</code> bunlardan biridir. Self-pipe yöntemi sinyali sıradan bir okunabilirlik olayına dönüştürür; böylece kapanış işi (bağlantıları kapatmak, istatistikleri yazdırmak) döngüde, kütüphanenin tamamı kullanılabilirken yapılır. Linux'taki <code>signalfd</code> aynı işi borusuz yapar; yani tek yol boru değildir.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="soru-11-en-yakin-zamanlayici" data-title="Soru 7: En Yakın Zamanlayıcı" data-section="Hafta 47">
+          <p class="ds-deck__kicker">Kod Yazma · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
+          <h2>Soru 7: En Yakın Zamanlayıcı</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Bir olay döngüsü, <code>epoll_wait</code>'e geçireceği zaman aşımını hesaplıyor. Süreler milisaniyedir. En yakın son tarihe kalan süreyi döndüren <code>next_timeout</code> fonksiyonunu yazın. Son tarih geçmişse 0, hiç zamanlayıcı yoksa -1 dönsün; <code>epoll_wait</code> için 0 "hiç bekleme", -1 "süresiz bekle" anlamına gelir.</p><pre><span class="cm">/* deadline[i]: expiry of timer i, ms */</span>
+<span class="kw">int</span> next_timeout(<span class="kw">const</span> <span class="kw">long</span> *deadline,
+                 <span class="kw">size_t</span> n, <span class="kw">long</span> now);
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">long</span> d[] = { 5200, 3500, 9000 };
+    <span class="kw">int</span> a = next_timeout(d, 3, 3000);
+    <span class="kw">int</span> b = next_timeout(d, 3, 4000);
+    <span class="kw">int</span> c = next_timeout(d, 0, 4000);
+    printf(<span class="st">"%d %d %d\n"</span>, a, b, c);
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Cevabı göster</summary>
+<pre><span class="kw">int</span> next_timeout(<span class="kw">const</span> <span class="kw">long</span> *deadline,
+                 <span class="kw">size_t</span> n, <span class="kw">long</span> now)
+{
+    <span class="kw">if</span> (n == 0) <span class="kw">return</span> -1;
+    <span class="kw">long</span> first = deadline[0];
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 1; i &lt; n; i++)
+        <span class="kw">if</span> (deadline[i] &lt; first)
+            first = deadline[i];
+    <span class="kw">if</span> (first &lt;= now) <span class="kw">return</span> 0;
+    <span class="kw">return</span> (<span class="kw">int</span>)(first - now);
+}</pre><pre>500 0 -1</pre><p>En küçük son tarih 3500'dür. Saat 3000 iken 500 ms kalır. Saat 4000 iken bu süre geçmiştir; fark eksi çıkacağı için ayrıca denetlenir ve 0 döndürülür. Yoksa -500 gibi bir değer <code>epoll_wait</code>'e geçer ve döngü süresiz bekleyebilir. Boş dizide <code>deadline[0]</code> okunmaması için n önce denetlenir.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="soru-2-akistan-satir-ayirmak" data-title="Soru 8: Akıştan Satır Ayırmak" data-section="Hafta 47">
+          <p class="ds-deck__kicker">Çıktı Sorusu · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
+          <h2>Soru 8: Akıştan Satır Ayırmak</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">Akışta ileti sınırı yoktur; bu yüzden olay döngülü sunucu okumalar arasında artan baytları tutar. Bu program ne yazdırır?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -158,11 +298,16 @@ course:
 
     <span class="kw">char</span> *start = in;
     <span class="kw">char</span> *nl;
-    <span class="kw">while</span> ((nl = memchr(start, <span class="st">'\n'</span>, (<span class="kw">size_t</span>)(in + in_used - start))) != <span class="kw">NULL</span>) {
-        printf(<span class="st">"line: %.*s\n"</span>, (<span class="kw">int</span>)(nl - start), start);
+    <span class="kw">while</span> ((nl = memchr(start, '\n',
+                        (<span class="kw">size_t</span>)(in + in_used
+                                 - start)))
+           != <span class="kw">NULL</span>) {
+        printf(<span class="st">"line: %.*s\n"</span>,
+               (<span class="kw">int</span>)(nl - start), start);
         start = nl + 1;
     }
-    <span class="kw">size_t</span> leftover = (<span class="kw">size_t</span>)(in + in_used - start);
+    <span class="kw">size_t</span> leftover =
+        (<span class="kw">size_t</span>)(in + in_used - start);
     memmove(in, start, leftover);
     in_used = leftover;
     printf(<span class="st">"kept %zu byte(s)\n"</span>, in_used);
@@ -185,107 +330,64 @@ kept 2 byte(s)
 line: def
 kept 1 byte(s)
 line: g
-kept 0 byte(s)</pre><p>Bir satır parça parça gelebilir; bu yüzden eksik veri arabellekte kalır ve her okumadan sonra öne taşınır. "abc" ancak ikinci parça satır sonunu getirince, "g" ise ancak son parça getirince tamamlanır.</p>
+kept 0 byte(s)</pre><p>Bir satır parça parça gelebilir; bu yüzden eksik veri tamponda kalır ve her okumadan sonra öne taşınır. "abc" ancak ikinci parça satır sonunu getirince, "g" ise ancak son parça getirince tamamlanır.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Soru 3: recv EAGAIN Döndürdü" data-section="Hafta 47">
-          <p class="ds-deck__kicker">Çoktan Seçmeli · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
-          <h2>Soru 3: recv EAGAIN Döndürdü</h2>
-          <div class="dsq-mc"><p class="dsq-q">Olay döngüsünde, engellemesiz bir istemci soketindeki <code>recv</code> çağrısı -1 döndürüyor ve <code>errno</code> değeri <code>EAGAIN</code>. İşleyici ne yapmalıdır?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Bağlantıyı kapatmalıdır; çünkü recv bir hata bildirmiştir.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Veri gelene kadar recv'i bir döngü içinde hemen yeniden çağırmalıdır.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>Döngüye dönüp epoll soketi hazır bildirene kadar beklemelidir.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Soketi yeniden engelleyen kipe alıp recv'i bir kez daha çağırmalıdır.</span></button></div><p class="dsq-why">C: engellemesiz bir tanımlayıcıda <code>EAGAIN</code> başarısızlık değil, "şu an bir şey yok" demektir. İşleyici <code>epoll_wait</code>'e döner; veri geldiğinde epoll soketi bildirir. Kapatmak sağlıklı bir istemciyi düşürür (yeni başlayanların en sık hatası), sıkı bir yeniden deneme döngüsü işlemciyi boşa harcar, engelleyen kip ise öbür bütün bağlantıları durdurur.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Soru 4: EPOLLET Altında Tek recv" data-section="Hafta 47">
-          <p class="ds-deck__kicker">Çoktan Seçmeli · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
-          <h2>Soru 4: EPOLLET Altında Tek recv</h2>
-          <div class="dsq-mc"><p class="dsq-q">Bir soket <code>EPOLLIN | EPOLLET</code> ile kaydedilmiş. 10.000 bayt geliyor; işleyici 4096 baytlık bir tamponla <code>recv</code>'i bir kez çağırıp döngüye dönüyor. Kalan baytlara ne olur?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Sokette kalırlar ve daha fazla veri gelene kadar yeni bir olay gelmez.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>epoll_wait soketi hemen yeniden bildirir; bu yüzden sonra okunurlar.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Çekirdek, tampona sığmayan baytları atar.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>recv, çağıran hepsine yetecek bir tampon verene kadar bekler.</span></button></div><p class="dsq-why">A: kenar tetiklemeli kip bir durumu değil bir geçişi bildirir: veri geldiğinde size bir kez haber verilir. Okunmayan baytlar başka bir bildirim olmadan sokette bekler ve bağlantı takılmış gibi görünür. EPOLLET altında <code>EAGAIN</code> gelene kadar döngüyle okuyun. B seçeneği varsayılan seviye tetiklemeli kipi anlatır.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Soru 5: İşleyici Neden Tek Bayt Yazar" data-section="Hafta 47">
-          <p class="ds-deck__kicker">Çoktan Seçmeli · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
-          <h2>Soru 5: İşleyici Neden Tek Bayt Yazar</h2>
-          <div class="dsq-mc"><p class="dsq-q">Çalışılmış örnekte <code>SIGINT</code> işleyicisi <code>wake[1]</code>'e yalnızca bir bayt yazıyor, döngü de <code>wake[0]</code>'ı izliyor. Kapanış neden bu yolla yapılır?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Bir işleyici, sinyal tamamen işlenene kadar dönemez.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>write sinyal güvenlidir; döngü de olayı sıradan biçimde işler.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>epoll'un sinyaller için izleyebildiği tek tanımlayıcı borudur.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Bayt, çekirdeğin kesilen epoll_wait çağrısını yeniden başlatmasını sağlar.</span></button></div><p class="dsq-why">B: bir sinyal işleyicisi yalnızca async-signal-safe fonksiyonları çağırabilir ve <code>write</code> bunlardan biridir. Kendine boru (self-pipe) yöntemi sinyali sıradan bir okunabilirlik olayına dönüştürür; böylece kapanış işi (bağlantıları kapatmak, istatistikleri yazdırmak) döngüde, kütüphanenin tamamı kullanılabilirken yapılır. Linux'taki <code>signalfd</code> aynı işi borusuz yapar; yani tek yol boru değildir.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Soru 6: recv&#x27;in Beş Durumu" data-section="Hafta 47">
-          <p class="ds-deck__kicker">Çıktı Sorusu · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
-          <h2>Soru 6: recv&#x27;in Beş Durumu</h2>
-          <div class="ds-deck__two dsq-two dsq-two--code">
+        <section class="ds-deck__slide" data-id="soru-12-parca-parca-gondermek" data-title="Soru 9: Parça Parça Göndermek" data-section="Hafta 47">
+          <p class="ds-deck__kicker">Kod Yazma · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
+          <h2>Soru 9: Parça Parça Göndermek</h2>
+          <div class="ds-deck__two dsq-two">
             <div>
-<p class="dsq-q">Bu program, engellemesiz bir <code>recv</code> sonucunu beş duruma ayıran sınıflandırmayı bir dizi taklit sonuca uygular. Ne yazdırır?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+<p class="dsq-q"><code>fake_send</code>, engellemesiz bir soketteki <code>send</code>'i taklit eder: verinin bir kısmını kabul edebilir ya da hazır olmadığını bildirebilir. Bekleyen çıktıyı gönderen <code>flush</code> fonksiyonunu yazın. Tampon boşalınca <code>true</code>, <code>fake_send</code> hazır değilse <code>false</code> döndürsün. Program ne yazdırır?</p><pre><span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">char</span>   out[32];
+    <span class="kw">size_t</span> used, sent;
+} Conn;
 
-<span class="kw">enum</span> err { NONE, AGAIN, INTR, RESET };
-
-<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> *action(<span class="kw">long</span> n, <span class="kw">enum</span> err e)
+<span class="cm">/* takes up to 3 bytes; -1: not ready */</span>
+<span class="kw">static</span> <span class="kw">long</span> fake_send(<span class="kw">const</span> <span class="kw">char</span> *p,
+                      <span class="kw">size_t</span> n)
 {
-    <span class="kw">if</span> (n &gt; 0) <span class="kw">return</span> <span class="st">"got data, read again"</span>;
-    <span class="kw">if</span> (n == 0) <span class="kw">return</span> <span class="st">"peer closed, close"</span>;
-    <span class="kw">if</span> (e == AGAIN) <span class="kw">return</span> <span class="st">"not ready, back to loop"</span>;
-    <span class="kw">if</span> (e == INTR) <span class="kw">return</span> <span class="st">"interrupted, retry"</span>;
-    <span class="kw">return</span> <span class="st">"real error, close"</span>;
+    <span class="kw">static</span> <span class="kw">int</span> calls;
+    <span class="kw">if</span> (++calls % 3 == 0) <span class="kw">return</span> -1;
+    <span class="kw">if</span> (n &gt; 3) n = 3;
+    printf(<span class="st">"[%.*s]\n"</span>, (<span class="kw">int</span>)n, p);
+    <span class="kw">return</span> (<span class="kw">long</span>)n;
 }
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">const</span> <span class="kw">long</span> n[] = { 120, -1, 40, -1, 0, -1 };
-    <span class="kw">const</span> <span class="kw">enum</span> err e[] = { NONE, INTR, NONE, AGAIN, NONE, RESET };
-    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 6; i++)
-        printf(<span class="st">"recv=%ld: %s\n"</span>, n[i], action(n[i], e[i]));
+    Conn c = { <span class="st">"HELLOWORLD"</span>, 10, 0 };
+    <span class="kw">while</span> (!flush(&amp;c)) puts(<span class="st">"wait"</span>);
+    puts(<span class="st">"done"</span>);
     <span class="kw">return</span> 0;
 }</pre>
             </div>
             <details class="ds-deck__answers">
               <summary>Cevabı göster</summary>
-<pre>recv=120: got data, read again
-recv=-1: interrupted, retry
-recv=40: got data, read again
-recv=-1: not ready, back to loop
-recv=0: peer closed, close
-recv=-1: real error, close</pre><p>Pozitif sonuç veridir ve işleyici yeniden okur, çünkü bekleyen veri olabilir. Sıfır, karşı tarafın düzenli kapanışıdır. -1 sonucu <code>errno</code>'ya göre üç farklı anlam taşır: <code>EAGAIN</code> (ya da <code>EWOULDBLOCK</code>) boşaltmanın olağan sonudur, <code>EINTR</code> yeniden denenir, yalnızca geri kalanlar gerçek hatadır.</p>
+<pre><span class="kw">static</span> <span class="kw">bool</span> flush(Conn *c)
+{
+    <span class="kw">while</span> (c-&gt;sent &lt; c-&gt;used) {
+        <span class="kw">long</span> n = fake_send(
+            c-&gt;out + c-&gt;sent,
+            c-&gt;used - c-&gt;sent);
+        <span class="kw">if</span> (n &lt; 0) <span class="kw">return</span> false;
+        c-&gt;sent += (<span class="kw">size_t</span>)n;
+    }
+    c-&gt;used = c-&gt;sent = 0;
+    <span class="kw">return</span> true;
+}</pre><pre>[HEL]
+[LOW]
+wait
+[ORL]
+[D]
+done</pre><p><code>sent</code> yapının içinde durduğu için ikinci çağrı kaldığı yerden sürer; yerel bir değişken olsaydı gönderim baştan başlardı. Gerçek sunucuda <code>false</code>, <code>epoll_wait</code>'e dönüp <code>EPOLLOUT</code> beklemek demektir. Buradaki <code>while</code> döngüsü o beklemenin yerini tutar. Tampon boşalınca iki sayaç da sıfırlanır.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Soru 7: Yazılabilirlik İstemek" data-section="Hafta 47">
-          <p class="ds-deck__kicker">Çıktı Sorusu · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
-          <h2>Soru 7: Yazılabilirlik İstemek</h2>
-          <div class="ds-deck__two dsq-two dsq-two--code">
-            <div>
-<p class="dsq-q">Bu program notlardaki kuralı izler: <code>EPOLLOUT</code> yalnızca bekleyen çıktı varken istenir ve tamponun alabileceğinden fazlası kuyruğa konmaz. Program ne yazdırır?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
-
-<span class="kw">#define</span> BUF_SIZE 8
-<span class="kw">static</span> <span class="kw">size_t</span> out_used, out_sent;
-
-<span class="kw">static</span> <span class="kw">void</span> show(<span class="kw">const</span> <span class="kw">char</span> *what)
-{
-    printf(<span class="st">"%-8s used=%zu sent=%zu interest=%s\n"</span>, what, out_used,
-           out_sent, out_used &gt; out_sent ? <span class="st">"IN|OUT"</span> : <span class="st">"IN"</span>);
-}
-
-<span class="kw">int</span> main(<span class="kw">void</span>)
-{
-    show(<span class="st">"start"</span>);
-    out_used += 6;   show(<span class="st">"queue 6"</span>);
-    out_sent += 4;   show(<span class="st">"send 4"</span>);
-    out_sent += 2;   show(<span class="st">"send 2"</span>);
-    <span class="kw">if</span> (out_sent == out_used) out_used = out_sent = 0;
-    show(<span class="st">"drained"</span>);
-    <span class="kw">size_t</span> n = 9;
-    printf(<span class="st">"queue %zu: %s\n"</span>, n,
-           out_used + n &gt; BUF_SIZE ? <span class="st">"too much, close"</span> : <span class="st">"ok"</span>);
-    <span class="kw">return</span> 0;
-}</pre>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Cevabı göster</summary>
-<pre>start    used=0 sent=0 interest=IN
-queue 6  used=6 sent=0 interest=IN|OUT
-send 4   used=6 sent=4 interest=IN|OUT
-send 2   used=6 sent=6 interest=IN
-drained  used=0 sent=0 interest=IN
-queue 9: too much, close</pre><p>Yazılabilirlik yalnızca <code>out_used &gt; out_sent</code> iken istenir; kısmi bir gönderim bu isteği sürdürür, tampon boşaldığı anda istek kaldırılır. Böylece boşta bir bağlantı <code>epoll_wait</code>'in boşuna dönmesine yol açmaz. Tam boşaltmadan sonra iki sayaç da sıfıra döner. Sığmayan bir yanıt, istemcinin okumadığı anlamına gelir; sunucu sınırsız tamponlamak yerine bağlantıyı kapatır.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Soru 8: Yerel Değişkenler Nereye Gitti" data-section="Hafta 47">
+        <section class="ds-deck__slide" data-id="soru-8-yerel-degiskenler-nereye-gitti" data-title="Soru 10: Yerel Değişkenler Nereye Gitti" data-section="Hafta 47">
           <p class="ds-deck__kicker">Klasik Soru · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
-          <h2>Soru 8: Yerel Değişkenler Nereye Gitti</h2>
+          <h2>Soru 10: Yerel Değişkenler Nereye Gitti</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">Engelleyen, bağlantı başına bir iş parçacığı kullanan bir sunucu, bir bağlantının ilerlemesini yerel değişkenlerde tutar. Olay döngüsü bunu neden yapamaz, onların yerini ne alır ve model karşılığında ne kazanır?</p>
@@ -296,39 +398,40 @@ queue 9: too much, close</pre><p>Yazılabilirlik yalnızca <code>out_used &gt; o
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Soru 9: Olay Döngüsü mü, İş Parçacığı Havuzu mu" data-section="Hafta 47">
+        <section class="ds-deck__slide" data-id="soru-9-olay-dongusu-mu-is-parcacigi-havuzu-mu" data-title="Soru 11: Olay Döngüsü mü, İş Parçacığı Havuzu mu" data-section="Hafta 47">
           <p class="ds-deck__kicker">Klasik Soru · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
-          <h2>Soru 9: Olay Döngüsü mü, İş Parçacığı Havuzu mu</h2>
+          <h2>Soru 11: Olay Döngüsü mü, İş Parçacığı Havuzu mu</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">Olay döngüsü ne zaman doğru tasarımdır, iş parçacığı havuzu ne zaman daha iyidir? nginx ya da Redis gibi gerçek sunucular ikisini nasıl birleştirir?</p>
             </div>
             <details class="ds-deck__answers">
               <summary>Cevabı göster</summary>
-<p>Olay döngüsü, her biri az iş gerektiren çok sayıda bağlantıya uygundur: vekil sunucular, sohbet ya da önbellek gibi G/Ç ağırlıklı sunucular. Kilit gerektirmez ve bağlantı başına az bellek harcar; ama tek bir iş parçacığıdır, yani tek bir çekirdek kullanır ve tek bir engelleyen çağrı (eşzamanlı bir DNS sorgusu, bir disk okuması, yavaş bir özetleme) bütün bağlantıları durdurur.</p><p>İş parçacığı havuzu, ağır ya da kaçınılmaz biçimde engelleyen işleri olan daha az sayıda bağlantıya uygundur: işlemci ağırlıklı hesaplama, disk G/Ç'si, parola özetleme, eşzamanlı çalışan bir dış kütüphane. Bütün çekirdekleri kullanır ve kodu düz bir akış olarak bırakır; bedeli kilitler ve iş parçacığı başına yığınlardır.</p><p>Gerçek sunucular ikisini birleştirir: her biri kendi bağlantılarına sahip, çekirdek başına bir olay döngüsü ve gerçekten engelleyen işler için ayrı bir havuz; havuzun sonuçları döngüye olay olarak geri döner.</p>
+<p>Olay döngüsü, her biri az iş gerektiren çok sayıda bağlantıya uygundur: vekil sunucular (istekleri başka sunuculara ileten proxy'ler), sohbet ya da önbellek gibi G/Ç ağırlıklı sunucular. Kilit gerektirmez ve bağlantı başına az bellek harcar; ama tek bir iş parçacığıdır, yani tek bir çekirdek kullanır ve tek bir engelleyen çağrı (senkron bir DNS sorgusu, bir disk okuması, yavaş bir özetleme) bütün bağlantıları durdurur.</p><p>İş parçacığı havuzu, ağır ya da kaçınılmaz biçimde engelleyen işleri olan daha az sayıda bağlantıya uygundur: işlemci ağırlıklı hesaplama, disk G/Ç'si, parola özetleme, senkron çalışan bir dış kütüphane. Bütün çekirdekleri kullanır ve kodu düz bir akış olarak bırakır; bedeli kilitler ve iş parçacığı başına yığınlardır.</p><p>Gerçek sunucular ikisini birleştirir: her biri kendi bağlantılarına sahip, çekirdek başına bir olay döngüsü ve gerçekten engelleyen işler için ayrı bir havuz; havuzun sonuçları döngüye olay olarak geri döner.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Soru 10: Kaybolan Veda" data-section="Hafta 47">
+        <section class="ds-deck__slide" data-id="soru-10-kaybolan-veda" data-title="Soru 12: Kaybolan Veda" data-section="Hafta 47">
           <p class="ds-deck__kicker">Klasik Soru · Hafta 47: Olay Güdümlü ve Ölçeklenebilir G/Ç</p>
-          <h2>Soru 10: Kaybolan Veda</h2>
+          <h2>Soru 12: Kaybolan Veda</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">Bir öğrenci <code>conn_process_input</code> içindeki "quit" işleyişini aşağıdaki gibi değiştiriyor. İstemciler artık çoğu zaman "bye" yanıtını alamıyor ve sunucu ara sıra çöküyor. İki sorunu da açıklayın ve düzeltmeyi verin.</p><pre><span class="kw">if</span> (len == 4 &amp;&amp; memcmp(start, <span class="st">"quit"</span>, 4) == 0) {
     conn_queue(c, <span class="st">"bye\n"</span>, 4);
-    conn_close(c);              <span class="cm">/* done with this client */</span>
+    conn_close(c);   <span class="cm">/* done with it */</span>
     <span class="kw">return</span>;
 }</pre>
             </div>
             <details class="ds-deck__answers">
               <summary>Cevabı göster</summary>
-<p><b>Kaybolan yanıt.</b> <code>conn_queue</code> "bye" iletisini yalnızca çıktı tamponuna kopyalar; ileti daha sonra, soket yazılabilir olduğunda gönderilir. Hemen kapatmak tamponu atar; son yanıt kaybolur.</p><p><b>Çökme.</b> <code>conn_close</code>, <code>c</code>'yi serbest bırakır, ama çağıranlar onu kullanmayı sürdürür: <code>conn_readable</code>, <code>conn_process_input</code> döndükten sonra <code>c-&gt;closing</code>'i sınar, ana döngü de ardından aynı işaretçiyle <code>conn_writable</code> ve <code>conn_update_interest</code>'i çağırır. Bu, serbest bırakıldıktan sonra kullanımdır.</p><p><b>Düzeltme</b> notlardakidir: bağlantıyı işaretleyin, çıktı boşaldıktan sonra döngü kapatsın.</p><pre>if (len == 4 &amp;&amp; memcmp(start, "quit", 4) == 0) {
+<p><b>Kaybolan yanıt.</b> <code>conn_queue</code> "bye" iletisini yalnızca çıktı tamponuna kopyalar; ileti daha sonra, soket yazılabilir olduğunda gönderilir. Hemen kapatmak tamponu atar; son yanıt kaybolur.</p><p><b>Çökme.</b> <code>conn_close</code>, <code>c</code>'yi serbest bırakır, ama çağıranlar onu kullanmayı sürdürür: <code>conn_readable</code>, <code>conn_process_input</code> döndükten sonra <code>c-&gt;closing</code>'i sınar, ana döngü de ardından aynı işaretçiyle <code>conn_writable</code> ve <code>conn_update_interest</code>'i çağırır. Bu, serbest bırakıldıktan sonra kullanımdır.</p><p><b>Düzeltme</b> ders notundakidir: bağlantıyı işaretleyin, çıktı boşaldıktan sonra döngü kapatsın.</p><pre>if (len == 4 &amp;&amp; memcmp(start, "quit", 4) == 0) {
     conn_queue(c, "bye\n", 4);
     c-&gt;closing = true;
     break;
 }
 /* in the loop: */
-if (c-&gt;closing &amp;&amp; c-&gt;out_sent &gt;= c-&gt;out_used) conn_close(c);</pre><p>Bağlantıları yalnızca tek bir yer kapatır; bu da o yinelemede <code>c</code>'nin son kullanımından sonradır. <code>conn_close</code> da tanımlayıcıyı serbest bırakmadan önce epoll'dan çıkarır.</p>
+if (c-&gt;closing &amp;&amp; c-&gt;out_sent &gt;= c-&gt;out_used)
+    conn_close(c);</pre><p>Bağlantıları yalnızca tek bir yer kapatır; bu da o yinelemede <code>c</code>'nin son kullanımından sonradır. <code>conn_close</code> da tanımlayıcıyı serbest bırakmadan önce epoll'dan çıkarır.</p>
             </details>
           </div>
         </section>

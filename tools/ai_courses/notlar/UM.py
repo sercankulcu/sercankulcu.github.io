@@ -26,12 +26,15 @@ NOT = dict(
         'Zorluk, görüntü ya da metin gibi verilerin çok boyutlu olmasıdır. 64×64 renkli bir görüntü 12 288 sayıdan '
         'oluşur ve bu sayıların ortak dağılımını tablo olarak yazmak imkânsızdır. Dersin dört ailesi bu zorluğu '
         'dört farklı yolla aşar: dağılımı koşullu parçalara ayırmak (özbağlanımlı modeller), düşük boyutlu bir '
-        'gizli değişkenden üretmek (VAE), olabilirliği hiç hesaplamadan ayırıcıyla yarıştırmak (GAN) ya da gürültüyü '
+        'gizil (gözlenmeyen) değişkenden üretmek (değişimsel otokodlayıcı, VAE), olabilirliği hiç hesaplamadan bir '
+        'üreticiyi bir ayırıcıyla yarıştırmak (çekişmeli ağ, GAN) ya da gürültüyü '
         'adım adım silmeyi öğrenmek (difüzyon).',
         ('h3', 'Eğitmek ve değerlendirmek'),
         'Çoğu üretken model, gerçek verinin modelde olabilirliğini büyütecek biçimde eğitilir. Bu, gerçek dağılımla '
-        'model dağılımı arasındaki KL ıraksamasını küçültmekle aynı şeydir. Olabilirlik her ailede doğrudan '
-        'hesaplanamadığı için örnek kalitesi ayrıca ölçülür: görüntülerde FID, metinde şaşkınlık ve her ikisinde insan '
+        'model dağılımı arasındaki KL ıraksamasını küçültmekle aynı şeydir. KL ıraksaması iki dağılımın farkını ölçer ve dağılımlar aynıysa '
+        'sıfırdır (bkz. <a href="Bolum_34_Bilgi_Kurami.html">Bilgi Kuramı</a>). Olabilirlik her ailede doğrudan '
+        'hesaplanamadığı için örnek kalitesi ayrıca ölçülür: görüntülerde FID (üretilen ve gerçek görüntülerden çıkarılan özelliklerin dağılımlarını '
+        'karşılaştırır; küçük olması iyidir), metinde şaşkınlık ve her ikisinde insan '
         'yargısı. "Güzel görünüyor" yetmez; çeşitlilik ve ezberleme de denetlenir.',
     ],
     cekirdek=[
@@ -40,16 +43,16 @@ NOT = dict(
             '<span class="m">p(x<sub>1</sub>, …, x<sub>n</sub>) = p(x<sub>1</sub>) · p(x<sub>2</sub> | x<sub>1</sub>) '
             '· … · p(x<sub>n</sub> | x<sub>1</sub>, …, x<sub>n−1</sub>)</span>. Özbağlanımlı modeller her koşullu '
             'çarpanı bir sinir ağına (ya da en basit durumda bir sayım tablosuna) öğretir. GPT ailesi bu fikrin '
-            'büyük ölçekli biçimidir: her belirteci öncekilere bakarak tahmin eder, üretirken seçilen belirteci girdiye '
+            'büyük ölçekli biçimidir: her belirteci (sözcük ya da sözcük parçası) öncekilere bakarak tahmin eder, üretirken seçilen belirteci girdiye '
             'ekleyip bir sonrakini çeker.',
             ('tanim', 'Olabilirlik ve şaşkınlık', '<p>Eğitim verisi için <strong>log-olabilirlik</strong> '
              '<span class="m">Σ ln p(x<sub>t</sub> | önceki belirteçler)</span> toplamıdır; eğitim onu büyütür. '
              '<strong>Şaşkınlık</strong> (perplexity) belirteç başına ortalama log-olabilirliğin eksilisinin '
-             'üssüdür: <span class="m">exp(−(1/N) Σ ln p)</span>. Modelin her adımda ortalama kaç eşit olasılıklı '
+             'üssüdür: <span class="m">exp(−(1/N) Σ ln p)</span>; N belirteç sayısıdır. Modelin her adımda ortalama kaç eşit olasılıklı '
              'seçenek arasında kaldığı olarak okunur.</p>'),
             ('ornek', 'Üç cümlelik bir metinden ikili model', '<p>Eğitim metni üç cümledir: '
              '"bir kedi uyudu", "bir köpek uyudu", "bir kedi koştu". Her cümlenin başına [B], sonuna [S] koyarız. '
-             'İkili modelde her kelime yalnızca bir önceki kelimeye bağlıdır: '
+             'İkili modelde her sözcük yalnızca bir önceki sözcüğe bağlıdır: '
              '<span class="m">p(w | önceki) = sayım(önceki, w) / sayım(önceki)</span>.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Sayımlar.</strong> [B]→bir 3 kez. bir→kedi 2, bir→köpek 1. kedi→uyudu 1, kedi→koştu 1. '
@@ -74,15 +77,16 @@ NOT = dict(
             'sinir ağıyla öğrenilir; ağ benzer bağlamlar arasında bilgi paylaştığı için görülmemiş cümleye de pay '
             'verebilir. Dönüştürücü tabanlı büyük dil modelleri bu yolun uç noktasıdır.',
             ('hata', '<p>Şaşkınlığı doğruluk gibi okumak. Şaşkınlık yalnızca aynı sözlük ve aynı belirteçleme '
-             'altında karşılaştırılabilir: tek tek harfleri tahmin eden bir modelle kelimeleri tahmin eden bir '
-             'modelin şaşkınlığı doğrudan kıyaslanmaz. Her adımda 6 kelimeye eşit olasılık veren bir modelin '
+             'altında karşılaştırılabilir: tek tek harfleri tahmin eden bir modelle sözcükleri tahmin eden bir '
+             'modelin şaşkınlığı doğrudan kıyaslanmaz. Her adımda 6 sözcüğe eşit olasılık veren bir modelin '
              'şaşkınlığı tam 6\'dır; rastgele tahminin tabanı budur.</p>'),
         ]),
         dict(baslik='Gizil değişkenler ve değişimsel otokodlayıcı', govde=[
             'Görüntülerin 12 288 boyutlu uzayın küçük bir bölgesinde yaşadığını varsayabiliriz: yüzler çeşitlidir '
             'ama birkaç yüz serbest özellikle (poz, ışık, yaş…) anlatılabilir. Bu özellikleri <em>gizil '
             'değişken</em> <span class="m">z</span> ile gösteririz. Üretim iki adımdır: '
-            '<span class="m">z ~ N(0, 1)</span> seç, sonra bir çözücü ağla <span class="m">x</span>\'i üret. '
+            '<span class="m">z ~ N(0, 1)</span> seç (z\'yi ortalaması 0, varyansı 1 olan normal dağılımdan çek), sonra bir '
+            '<em>çözücü</em> ağla <span class="m">x</span>\'i üret. '
             'Eğitimde ise bir <em>kodlayıcı</em> verilen <span class="m">x</span> için olası <span class="m">z</span>\'lerin '
             'dağılımını, <span class="m">N(μ, σ<sup>2</sup>)</span> biçiminde, önerir.',
             ('tanim', 'VAE kaybı', '<p>Bir örnek için kayıp iki terimdir: '
@@ -90,7 +94,8 @@ NOT = dict(
              'artı <strong>KL terimi</strong>, kodlayıcının önerdiği dağılımın standart normal dağılımdan uzaklığı. '
              'Tek boyutlu Gauss için '
              '<span class="m">KL(N(μ, σ<sup>2</sup>) ‖ N(0, 1)) = ½ (μ<sup>2</sup> + σ<sup>2</sup> − 1 − ln σ<sup>2</sup>)</span>. '
-             'Bu toplamın eksilisi ELBO\'dur (log-olabilirliğin bir alt sınırı).</p>'),
+             'Bu toplamın eksilisi, sabit bir terim dışında, ELBO\'dur (evidence lower bound): log-olabilirliğin bir alt '
+             'sınırı.</p>'),
             'KL terimi gizil uzayı düzenli tutar; böylece üretimde <span class="m">N(0, 1)</span>\'den çekilen her '
             '<span class="m">z</span> çözücünün tanıdığı bir bölgeye düşer. Eğitim sırasında <span class="m">z</span>\'yi '
             'çekmek gradyanı keser; bunu <strong>yeniden parametreleme</strong> çözer: '
@@ -122,10 +127,10 @@ NOT = dict(
             'Olabilirliği hesaplamanın zor olduğu durumlarda iki başka yol vardır. <strong>GAN</strong>\'da bir '
             '<em>üretici</em> <span class="m">G</span> gürültüden örnek üretir, bir <em>ayırıcı</em> '
             '<span class="m">D</span> örneğin gerçek mi sahte mi olduğunu tahmin eder; ikisi sıfır toplamlı bir oyun '
-            'oynar. <strong>Difüzyonda</strong> ise veriye adım adım gürültü eklenir ve bir ağ bu gürültüyü tahmin '
+            'oynar: birinin kazancı ötekinin kaybıdır. <strong>Difüzyonda</strong> ise veriye adım adım gürültü eklenir ve bir ağ bu gürültüyü tahmin '
             'etmeyi öğrenir; üretim bu sürecin tersidir.',
             ('h3', 'GAN: en iyi ayırıcı'),
-            'Üretici sabitken ayırıcının en iyi davranışı kapalı biçimde bilinir. Bir noktada gerçek veri '
+            'Üretici sabitken ayırıcının en iyi davranışı bir formülle bilinir. Bir noktada gerçek veri '
             'olasılığı <span class="m">p</span>, üretici olasılığı <span class="m">q</span> ise en iyi ayırıcı '
             '<span class="m">D*(x) = p / (p + q)</span> der. Üretici <span class="m">q = p</span> yapmayı başarırsa '
             'her yerde <span class="m">D* = ½</span> olur: ayırıcı yazı tura atmak zorundadır.',
@@ -136,15 +141,16 @@ NOT = dict(
              '<li><strong>En iyi ayırıcı.</strong> <span class="m">D*(A) = 0,8 / 1,2 ≈ 0,667</span>; '
              '<span class="m">D*(B) = 0,2 / 0,8 = 0,25</span>. A\'yı gerçek, B\'yi sahte sayar.</li>'
              '<li><strong>Oyunun değeri</strong> <span class="m">V = E<sub>p</sub>[ln D] + E<sub>q</sub>[ln(1 − D)]'
-             '</span> = <span class="m">0,8 ln(2/3) + 0,2 ln(1/4) + 0,4 ln(1/3) + 0,6 ln(3/4) ≈ −1,214</span>.</li>'
+             '</span> = <span class="m">0,8 ln(2/3) + 0,2 ln(1/4) + 0,4 ln(1/3) + 0,6 ln(3/4) ≈ −1,214</span>. <span class="m">E<sub>p</sub></span>, p dağılımına göre beklenen '
+             'değerdir.</li>'
              '<li><strong>Üretici mükemmelse</strong> (<span class="m">q = p</span>) <span class="m">D* = ½</span> ve '
              '<span class="m">V = ln ½ + ln ½ = −ln 4 ≈ −1,386</span>.</li></ol>'
-             '<p>Fark, <span class="m">−1,214 − (−1,386) = 0,173</span>, iki dağılım arasındaki uzaklığın '
+             '<p>Fark, <span class="m">−1,2137 − (−1,3863) ≈ 0,173</span>, iki dağılım arasındaki uzaklığın '
              'ölçüsüdür (Jensen-Shannon ıraksamasının iki katı: 2 · 0,0863). Üretici <span class="m">V</span>\'yi '
              'küçültmeye, yani en iyi ayırıcıya karşı bu farkı sıfırlamaya çalışır.</p>'),
             ('h3', 'Difüzyon: gürültüyü eklemek ve geri almak'),
             'İleri süreçte her adımda <span class="m">x<sub>t</sub> = √α<sub>t</sub> · x<sub>t−1</sub> + '
-            '√(1 − α<sub>t</sub>) · ε<sub>t</sub></span> uygulanır. Gaussların toplamı Gauss olduğundan '
+            '√(1 − α<sub>t</sub>) · ε<sub>t</sub></span> uygulanır. Bağımsız normal değişkenlerin toplamı da normal olduğundan '
             'bütün adımları tek hamlede yazabiliriz: <span class="m">ᾱ<sub>t</sub> = α<sub>1</sub> · … · '
             'α<sub>t</sub></span> olmak üzere <span class="m">x<sub>t</sub> = √ᾱ<sub>t</sub> · x<sub>0</sub> + '
             '√(1 − ᾱ<sub>t</sub>) · ε</span>. Ağ, verilen <span class="m">x<sub>t</sub></span> için '
@@ -177,7 +183,7 @@ NOT = dict(
         'Üretken model verinin dağılımını öğrenir; olabilirlik bir örneğin ne kadar olası olduğunu, örnekleme yeni '
         'örnek üretmeyi sağlar.',
         'Özbağlanımlı modeller dağılımı çarpma kuralıyla koşullu parçalara ayırır; değerlendirme ölçütü şaşkınlıktır '
-        've eşit olasılıklı <span class="m">V</span> seçenek için <span class="m">V</span>\'dir.',
+        've eşit olasılıklı <span class="m">k</span> seçenek için <span class="m">k</span>\'dir.',
         'VAE, gizil <span class="m">z</span> üzerinden üretir; kayıp yeniden kurma hatası artı KL terimidir, '
         '<span class="m">z</span> yeniden parametrelemeyle çekilir, üretimde <span class="m">N(0, 1)</span>\'den.',
         'GAN\'da en iyi ayırıcı <span class="m">p / (p + q)</span>\'dir; üretici dağılımı gerçeğe eşitlerse ayırıcı '
@@ -192,7 +198,7 @@ NOT = dict(
          '<span class="m">p(bir | [B]) · p(kedi | bir) · p(koştu | kedi) · p([S] | koştu) = 1 · 2/3 · 1/2 · 1 = 1/3</span>. '
          '"bir köpek koştu" için <span class="m">p(koştu | köpek) = 0</span> olduğundan çarpım sıfırdır: model '
          'görmediği cümleyi imkânsız sayar; düzleştirme bunu giderir.'),
-        ('Bir dil modeli her adımda 8 kelimeye eşit olasılık veriyor. Şaşkınlığı kaçtır? Hesabı ln ile gösterin.',
+        ('Bir dil modeli her adımda 8 sözcüğe eşit olasılık veriyor. Şaşkınlığı kaçtır? Hesabı ln ile gösterin.',
          'Her adımda <span class="m">ln p = ln(1/8) = −2,079</span>; ortalaması da aynıdır. Şaşkınlık '
          '<span class="m">exp(2,079) = 8</span>. Model her adımda 8 seçenek arasında kalmış gibidir.'),
         ('Bir kodlayıcı <span class="m">μ = 2, σ = 1</span> öneriyor. KL(N(μ, σ<sup>2</sup>) ‖ N(0, 1)) kaçtır? '
@@ -222,6 +228,6 @@ NOT = dict(
         'J. M. Tomczak, <em>Deep Generative Modeling</em> (2022): özbağlanımlı modelleri, akışları, VAE ve GAN\'ı '
         'olasılıksal bir çerçevede, matematiğiyle birlikte anlatır.',
         'I. Goodfellow, Y. Bengio ve A. Courville, <em>Deep Learning</em> (2016): üretken modellerin '
-        'kuramsal altyapısını (olabilirlik, gizli değişkenler, örnekleme) ders kitabı düzeyinde verir.',
+        'kuramsal altyapısını (olabilirlik, gizil değişkenler, örnekleme) ders kitabı düzeyinde verir.',
     ],
 )

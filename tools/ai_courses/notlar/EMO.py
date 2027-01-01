@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt='Bölüm 10 ders notu, Evrimsel ve Metasezgisel Optimizasyon: genetik algoritma, benzetilmiş tavlama, çok amaçlı arama ve Pareto cephesi, çözümlü örnekler.',
+    excerpt='Bölüm 10 ders notu, Evrimsel ve Metasezgisel Optimizasyon: genetik algoritma, benzetimli tavlama, çok amaçlı arama ve Pareto cephesi, çözümlü örnekler.',
     lead=('Bir kargo firması 50 durağı en kısa turla dolaştırmak istiyor. Olası tur sayısı 49!/2, yani yaklaşık '
           '3 × 10<sup>62</sup>\'dir; hepsini denemek imkânsız, türev almak ise anlamsız. Yine de rastgele birkaç yüz '
           'tur üretip kısa olanları seçerek ve birleştirerek kısa sürede iyi bir tura ulaşabiliriz. Evrimsel ve '
@@ -11,7 +11,7 @@ NOT = dict(
                            'çözümün neden her zaman mümkün olmadığını açıklamak.'),
         ('Genetik algoritma', 'Bir nesil boyunca rulet seçilimini, tek noktalı çaprazlamayı ve mutasyonu küçük bir '
                               'popülasyonda elle uygulamak.'),
-        ('Yerel arama', 'Tepe tırmanmanın yerel en iyide neden takıldığını göstermek; benzetilmiş tavlamada kabul '
+        ('Yerel arama', 'Tepe tırmanmanın yerel en iyide neden takıldığını göstermek; benzetimli tavlamada kabul '
                         'olasılığını hesaplamak.'),
         ('Çok amaçlı arama', 'Çözümler arasındaki üstünlük ilişkisini belirlemek; Pareto cephesini ve kalabalık mesafesini '
                              'hesaplamak.'),
@@ -21,7 +21,7 @@ NOT = dict(
     giris=[
         'Klasik optimizasyonda amaç fonksiyonunun türevi ya da konveks yapısı yol gösterir: gradyanın tersine yürürüz. Pek '
         'çok gerçek problemde bu yol kapalıdır. Çözüm bir tur, bir çizelge ya da bir devre yerleşimi olabilir; amaç değeri '
-        'kapalı bir formülle değil, bir benzetim çalıştırılarak elde edilir; arama uzayı çok büyük ve engebelidir. Bu '
+        'kapalı bir formülle değil, bir simülasyon çalıştırılarak elde edilir; arama uzayı çok büyük ve engebelidir. Bu '
         'durumda elimizde yalnızca bir şey vardır: bir çözümü verince ona bir puan veren kara kutu.',
         'Evrimsel ve metasezgisel yöntemler bu kara kutuyu şu döngüyle sorgular: bir ya da birkaç aday çözümü değerlendir, '
         'iyi olanları tut, onlardan küçük değişikliklerle yeni adaylar üret, tekrarla. Dersin sorusu, bu döngünün hangi '
@@ -69,15 +69,20 @@ NOT = dict(
             'Gerçek problemlerde gösterim işin kalbidir. Gezgin satıcıda çözüm bir <em>permütasyondur</em>; tek noktalı '
             'çaprazlama durakları tekrarlatır, bu yüzden sıra koruyan özel işleçler gerekir. Sürekli problemlerde çözüm '
             'gerçel vektördür ve mutasyon bir Gauss gürültüsü eklemektir. Aynı iskelet, gösterim ve işleçler '
-            'değişerek hepsinde çalışır.',
+            'değişerek hepsinde çalışır. Seçilim kuralı da değişebilir: yaygın bir seçenek olan <em>turnuvada</em> rastgele '
+            'birkaç aday çekilir ve en iyisi ebeveyn olur.',
             'Aynı iskelet bir sinir ağının ağırlıklarını da arayabilir. <a href="Bolum_10_Ogrenen_Arabalar_Simulatoru.html">Öğrenen Arabalar '
             'simülatöründe</a> her çözüm 56 ağırlıktır, uygunluk ise arabanın pistte gittiği tur sayısıdır.',
+            'Popülasyonla arayan başka yöntemler de vardır. <em>Sürü zekâsı</em> yöntemlerinde çözümler birbirinden bilgi '
+            'alır. Karınca kolonisinde iyi yollara daha çok iz bırakılır ve sonraki karıncalar bu izleri izler. Parçacık '
+            'sürüsünde (PSO) her çözüm uzayda bir hızla hareket eden bir parçacıktır; hem kendi bulduğu en iyi konuma hem '
+            'sürünün bulduğu en iyi konuma doğru çekilir.',
             ('hata', '<p>Mutasyon oranını "daha çok keşif, daha iyi" diye büyük seçmek. Dizi uzunluğu '
              '<span class="m">L</span> ise yaygın başlangıç oranı <span class="m">1/L</span>\'dir: dizi başına ortalama bir '
              'bit değişir. Oran 0,5\'e çıkarsa her bit yazı tura gibi çevrilir ve çözümler ebeveynleriyle ilgisini yitirir; '
              'GA rastgele aramaya döner. Çok küçük oran ise popülasyonu çeşitsiz bırakır ve erken yakınsamaya yol açar.</p>'),
         ]),
-        dict(baslik='Yerel arama ve benzetilmiş tavlama', govde=[
+        dict(baslik='Yerel arama ve benzetimli tavlama', govde=[
             'Yerel arama tek bir çözümle çalışır: çözümün "komşularına" bakar ve iyileşme varsa oraya geçer. '
             '<em>Tepe tırmanma</em> yalnızca iyileştiren komşuya geçer. Basit ve hızlıdır, ama bir <em>yerel en iyiye</em> '
             'ulaşınca, yani bütün komşuları daha kötü olan bir noktaya gelince durur; oysa daha iyi çözüm başka bir yerde '
@@ -92,7 +97,7 @@ NOT = dict(
              '<p><span class="m">x = 1</span>\'den başlayan tepe tırmanma komşulara bakar: maliyetler 5 ve 4, ikisi de 3\'ten '
              'kötü. Durur ve 3 maliyetli yerel en iyiyi bildirir; oysa en iyi çözüm <span class="m">x = 5</span> (maliyet 0). '
              'Oraya ulaşmak için önce maliyeti artıran adımlar atmak gerekir.</p>'),
-            'Benzetilmiş tavlama bu adımlara olasılıkla izin verir. Kötüleşen bir komşuya, maliyet artışı '
+            'Benzetimli tavlama bu adımlara olasılıkla izin verir; adını metalin ısıtılıp yavaş yavaş soğutulmasından alır. Kötüleşen bir komşuya, maliyet artışı '
             '<span class="m">Δ</span> ve sıcaklık <span class="m">T</span> olmak üzere şu kuralla geçilir:',
             ('tanim', 'Metropolis kabul kuralı', 'Komşu daha iyiyse her zaman kabul edilir. Daha kötüyse '
              '<span class="m">p = e<sup>−Δ/T</sup></span> olasılığıyla kabul edilir: bir <span class="m">u</span> sayısı '
@@ -151,7 +156,7 @@ NOT = dict(
             'kendi önceliklerine göre seçer. Portföy seçiminde bu, getiri-risk eğrisidir; hiperparametre aramada '
             'doğruluk-gecikme eğrisidir.',
             ('hata', '<p>Amaçları ağırlıklarla tek sayıya indirip sonucu "optimum" saymak. Ağırlık seçimi cevabı baştan '
-             'belirler ve ağırlıklı toplam, cephenin dışbükey olmayan bölgelerindeki çözümleri hiçbir ağırlıkla bulamaz. Önce cepheyi '
+             'belirler ve ağırlıklı toplam, cephenin konveks olmayan bölgelerindeki çözümleri hiçbir ağırlıkla bulamaz. Önce cepheyi '
              'çıkarıp sonra seçmek, tercihleri açık eder.</p>'),
         ]),
     ],
@@ -160,7 +165,7 @@ NOT = dict(
         'arama yapar; problem bir gösterim ve bir uygunluk fonksiyonuyla tanımlanır.',
         'Genetik algoritmada seçilim iyi çözümlere çoğalma şansı verir, çaprazlama ebeveynleri birleştirir, mutasyon çeşitlilik '
         'katar; gösterim probleme göre seçilir.',
-        'Tepe tırmanma yerel en iyide takılır; benzetilmiş tavlama kötüleşen adımı <span class="m">e<sup>−Δ/T</sup></span> '
+        'Tepe tırmanma yerel en iyide takılır; benzetimli tavlama kötüleşen adımı <span class="m">e<sup>−Δ/T</sup></span> '
         'olasılığıyla kabul ederek bunu aşar ve sıcaklıkla keşif-sömürü dengesini ayarlar.',
         'Çok amaçlı problemde tek en iyi yoktur; üstünlük ilişkisi Pareto cephesini verir, NSGA-II cepheye yaklaşırken '
         'çeşitliliği kalabalık mesafesiyle korur.',
@@ -177,25 +182,27 @@ NOT = dict(
          'Çocuk 1 = ilk ebeveynin ilk 2 biti + ikincinin kalanı = <span class="m">11|1100 = 111100</span> (uygunluk 4). '
          'Çocuk 2 = <span class="m">00|0011 = 000011</span> (uygunluk 2). Ebeveynlerin uygunluğu 4 ve 2 idi; toplam '
          'değişmedi, birler ebeveynler arasında yeniden dağıtıldı.'),
-        ('Benzetilmiş tavlamada maliyet artışı Δ = 3 olan kötü bir komşuya T = 1,5 ve T = 0,5 iken geçme olasılığı '
+        ('Benzetimli tavlamada maliyet artışı Δ = 3 olan kötü bir komşuya T = 1,5 ve T = 0,5 iken geçme olasılığı '
          'nedir? <span class="m">u = 0,2</span> çekilirse her iki durumda sonuç ne olur?',
          '<span class="m">T = 1,5</span>: <span class="m">e<sup>−3/1,5</sup> = e<sup>−2</sup> ≈ 0,135</span>. '
          '<span class="m">T = 0,5</span>: <span class="m">e<sup>−6</sup> ≈ 0,0025</span>. '
          '<span class="m">u = 0,2</span> her iki olasılıktan da büyüktür (0,2 &gt; 0,135 ve 0,2 &gt; 0,0025), bu yüzden '
          'iki durumda da komşu reddedilir.'),
         ('Maliyet ve süre küçültülürken şu adaylar var: (3, 5), (4, 4), (5, 6), (2, 8). Hangileri Pareto cephesindedir?',
-         '(4, 4), (5, 6)\'ya üstündür (4 &lt; 5 ve 4 &lt; 6). Diğer çiftlerde üstünlük yoktur: (3, 5) ile (4, 4) birinde '
+         '(5, 6) cephede değildir: hem (3, 5) hem (4, 4) ona üstündür (3 &lt; 5 ve 5 &lt; 6; 4 &lt; 5 ve 4 &lt; 6). Kalan '
+         'üç çözüm arasında üstünlük yoktur: (3, 5) ile (4, 4) birinde '
          'iyi, diğerinde kötüdür; (2, 8) maliyette en iyidir. Cephe: (3, 5), (4, 4) ve (2, 8).'),
         ('Parçacık sürüsü optimizasyonunda (PSO) bir parçacığın konumu <span class="m">x = 2</span>, hızı '
          '<span class="m">v = 1</span>, kendi en iyi konumu <span class="m">p = 3</span>, sürünün en iyisi '
-         '<span class="m">g = 5</span>. Atalet <span class="m">w = 0,5</span>, <span class="m">c<sub>1</sub> = c<sub>2</sub> '
+         '<span class="m">g = 5</span>. Atalet, yani eski hızın korunan payı, <span class="m">w = 0,5</span>; çekim '
+         'katsayıları <span class="m">c<sub>1</sub> = c<sub>2</sub> '
          '= 1</span>, rastgele sayılar <span class="m">r<sub>1</sub> = 0,4</span> ve <span class="m">r<sub>2</sub> = 0,5</span> '
          'ise yeni hız ve konum nedir? Güncelleme: <span class="m">v ← w·v + c<sub>1</sub>r<sub>1</sub>(p − x) + '
          'c<sub>2</sub>r<sub>2</sub>(g − x)</span>, <span class="m">x ← x + v</span>.',
          '<span class="m">v = 0,5·1 + 1·0,4·(3 − 2) + 1·0,5·(5 − 2) = 0,5 + 0,4 + 1,5 = 2,4</span>. '
          '<span class="m">x = 2 + 2,4 = 4,4</span>. Parçacık hem kendi hatırladığı iyi yere hem de sürünün en iyisine '
          'doğru çekiliyor.'),
-        ('Bir benzetim bir çözümü 0,2 saniyede değerlendiriyor. Popülasyon 40, nesil sayısı 250 ve başlangıç '
+        ('Bir simülasyon bir çözümü 0,2 saniyede değerlendiriyor. Popülasyon 40, nesil sayısı 250 ve başlangıç '
          'popülasyonunun değerlendirmesi göz ardı ediliyorsa koşu kaç değerlendirme ve ne kadar süre tutar? 8 çekirdekte '
          'paralel değerlendirme süreyi ne yapar? Yeni bir yöntemi bununla karşılaştırırken neye dikkat edilmeli?',
          'Değerlendirme sayısı <span class="m">40 × 250 = 10 000</span>; süre <span class="m">10 000 × 0,2 = 2000 s ≈ 33,3 '

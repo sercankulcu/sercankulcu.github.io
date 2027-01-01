@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 DEMO = {
     'baslik': 'MR Kesitinde Tümörü Ayır',
-    'problem': ('Kontrastlı beyin MR kesitinde tümör parlak görünüyor; radyolog hacmini ölçmek istiyor. '
+    'problem': ('Kontrastlı beyin MR kesitinde tümör parlak görünüyor; radyolog tümörün bu kesitteki alanını ölçmek istiyor. '
                 'Tümörün içine tıklayıp tohum koyun, toleransı değiştirin: bölge büyüyerek tümörü sarar mı, sağlıklı dokuya taşar mı?'),
     'html': '''
 <svg viewBox="0 0 262 262" width="262" height="262" role="img" aria-label="Sentetik beyin MR kesiti" style="cursor:crosshair"></svg>
@@ -106,8 +106,8 @@ DEMO = {
     var sx = O + seed[0] * C + 2, sy = O + seed[1] * C + 2;
     isaret.setAttribute("d", "M" + (sx - 6) + " " + sy + "H" + (sx + 6) + "M" + sx + " " + (sy - 6) + "V" + (sy + 6));
     var dice = 2 * kesisim / (b.n + uzmanSay);
-    out.innerHTML = "Bölge: " + b.n + " piksel = <b>" + (b.n * 9).toLocaleString("tr-TR") + " mm²</b><br>" +
-      "Uzman: " + uzmanSay + " piksel = " + (uzmanSay * 9).toLocaleString("tr-TR") + " mm²<br>" +
+    out.innerHTML = "Bölge: " + b.n + " piksel = <b>" + (b.n * 9).toLocaleString("tr-TR").replace(".", " ") + " mm²</b><br>" +
+      "Uzman: " + uzmanSay + " piksel = " + (uzmanSay * 9).toLocaleString("tr-TR").replace(".", " ") + " mm²<br>" +
       "Dice puanı: <b>" + dice.toFixed(2).replace(".", ",") + "</b>" +
       (b.n > 2.5 * uzmanSay ? "<br>Bölge sağlıklı dokuya <b>taştı</b>." : (dice < 0.75 && kesisim > 0 ? "<br>Bölge tümörü tam <b>saramadı</b>." : (kesisim === 0 ? "<br>Tohum tümörün dışında." : "")));
   }

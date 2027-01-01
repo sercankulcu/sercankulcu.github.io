@@ -11,11 +11,11 @@ ICERIK = dict(
         ('2006', 'Hinton et al. train deep belief networks with layer-wise pretraining; interest revives.'),
         ('2012', 'AlexNet, a convolutional network trained on GPUs, wins ImageNet by a wide margin.'),
         ('2015', 'He et al.\'s residual networks (ResNet) win ImageNet with 152 layers.'),
-        ('2017', 'Vaswani et al. introduce the transformer architecture: attention only.'),
+        ('2017', 'Vaswani et al. introduce the transformer architecture: no recurrence, attention only.'),
     ],
     kavramlar=[
         ('Representation learning', 'Layers learn ever more abstract features, from edges to objects.'),
-        ('Convolution', 'Small filters slide over the image; weights are shared.'),
+        ('Convolution', 'In a CNN, small filters slide over the image; weights are shared.'),
         ('Pooling', 'Shrinks spatial size, adds robustness to small shifts.'),
         ('Recurrent network', 'RNN and LSTM: process a sequence step by step, carrying a state.'),
         ('Attention', 'Each element weighs which other elements of the sequence to look at.'),
@@ -33,8 +33,8 @@ ICERIK = dict(
         ('Programming', 'comfort with Python, NumPy and a deep learning library', '/teaching/computer-and-introduction-to-programming/?lang=en'),
     ],
     ayrisma=[
-        ('YSA', 'ANN builds neurons, loss and backpropagation on small networks; this course covers deep architectures and the practice of training them.'),
-        ('MO', 'Classic ML works with hand-designed features; deep learning learns features from raw data by itself.'),
+        ('YSA', 'The neural networks course builds neurons, loss and backpropagation on small networks; this course covers deep architectures and the practice of training them.'),
+        ('MO', 'Classic machine learning works with hand-designed features; deep learning learns features from raw data by itself.'),
         ('BG', 'Computer vision is the problem of understanding images; deep learning is a toolkit shared by vision, language and speech.'),
         ('UM', 'Generative models aim to sample from the data distribution; this course mostly focuses on discriminative, predictive networks.'),
     ],
@@ -54,7 +54,7 @@ ICERIK = dict(
         ('Deep learning was invented in 2012.', 'The ideas are decades old; big data and GPUs brought the 2012 leap.'),
         ('More layers always mean better results.', 'Without residual connections and normalization, very deep networks may not train.'),
     ],
-    meslekler=['Deep learning engineer', 'Computer vision engineer', 'Researcher', 'ML infrastructure engineer', 'Applied scientist'],
+    meslekler=['Deep learning engineer', 'Computer vision engineer', 'Researcher', 'Machine learning infrastructure engineer', 'Applied scientist'],
     sonra=('Deep learning is the most widely used tool on the map today: computer vision, natural language processing, speech '
            'recognition, generative models and deep reinforcement learning are built on it. On the systems side, GPU '
            'programming, embedded AI and MLOps teach how to speed these models up and take them to production.'),

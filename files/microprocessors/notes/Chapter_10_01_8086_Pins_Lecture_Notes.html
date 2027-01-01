@@ -116,7 +116,7 @@ course:
         <li><a href="#s10-1-2-2">10.1.2.2 Demultiplexing: ALE and the address latch</a></li>
         <li><a href="#s10-1-2-3">10.1.2.3 A buffered and latched system</a></li>
         <li><a href="#s10-1-2-4">10.1.2.4 BHE' and A0: the memory banks</a></li>
-        <li><a href="#s10-1-2-5">10.1.2.5 Code trace: aligned and misaligned access</a></li>
+        <li><a href="#s10-1-2-5">10.1.2.5 Code trace: aligned and unaligned access</a></li>
       </ol>
     </li>
     <li><a href="#s10-1-3">10.1.3 Bus cycles</a>
@@ -479,7 +479,7 @@ course:
   <p>It is wrong to think that a byte at an odd address also takes two cycles. A byte access takes a single cycle at any address: a byte at an even address travels over D0–D7 and one at an odd address over D8–D15. Two cycles are needed only for a word access that starts at an odd address. The assembler's <code>EVEN</code> directive is used to align data on even addresses.</p>
 </div>
 
-<h3 id="s10-1-2-5"><span class="nt-num">10.1.2.5</span>Code trace: aligned and misaligned access</h3>
+<h3 id="s10-1-2-5"><span class="nt-num">10.1.2.5</span>Code trace: aligned and unaligned access</h3>
 
 <p>The program below writes the same word to an even address and then to an odd one, and then reads back a byte and a word. Tracing, for each data access, how many bus cycles it takes, what BHE' and A0 are and which lines carry the data makes the bank layout concrete. The contents of addresses 20100h–20102h are assumed to be unknown (??) at the start.</p>
 
@@ -498,11 +498,11 @@ course:
 
 <p><code>mov ax, 0ABCDh</code> sets AX to ABCDh; the leading 0 keeps the assembler from mistaking ABCDh for a label. <code>mov [0101h], ax</code> writes to the odd address 20101h, and the 8086 splits this access into two cycles. In the first cycle the address is 20101h, and with BHE' = 0, A0 = 1 only the high bank is selected, so the CDh in AL is written to 20101h over D15–D8. In the second cycle the address is 20102h, and with BHE' = 1, A0 = 0 only the low bank is selected, so the ABh in AH is written to 20102h over D7–D0. This write replaces the old 12h at 20101h with CDh.</p>
 
-<p><code>mov al, [0100h]</code> reads a byte from the even address with BHE' = 1, A0 = 0, and the data arrives over D7–D0. AL becomes 34h while AH is unchanged, so AX = AB34h. The last instruction, <code>mov bx, [0101h]</code>, is another misaligned word read. The first cycle fetches the CDh at 20101h over D15–D8, and the processor places this byte in the low half of the word, BL. The second cycle fetches the ABh at 20102h over D7–D0, which goes into BH. The result is BX = ABCDh.</p>
+<p><code>mov al, [0100h]</code> reads a byte from the even address with BHE' = 1, A0 = 0, and the data arrives over D7–D0. AL becomes 34h while AH is unchanged, so AX = AB34h. The last instruction, <code>mov bx, [0101h]</code>, is another unaligned word read. The first cycle fetches the CDh at 20101h over D15–D8, and the processor places this byte in the low half of the word, BL. The second cycle fetches the ABh at 20102h over D7–D0, which goes into BH. The result is BX = ABCDh.</p>
 
 <div class="nt-tablewrap" id="tab-hizali">
 <table class="nt-table">
-  <caption>Table 10.1.5: The data bus cycles of the aligned and misaligned access program.</caption>
+  <caption>Table 10.1.5: The data bus cycles of the aligned and unaligned access program.</caption>
   <thead><tr><th scope="col">Instruction</th><th scope="col">Cycle</th><th scope="col">PA</th><th scope="col">BHE'</th><th scope="col">A0</th><th scope="col">D15–D8</th><th scope="col">D7–D0</th><th scope="col">RD'/WR'</th><th scope="col">Result</th></tr></thead>
   <tbody>
     <tr><td><code>mov [0100h],ax</code></td><td>1/1 write</td><td>20100h</td><td>0</td><td>0</td><td>12h</td><td>34h</td><td>1/0</td><td>[20100h] = 34h, [20101h] = 12h</td></tr>
@@ -558,7 +558,7 @@ course:
     <li>8 MHz: T = 125 ns, cycle 500 ns, 2 × 10<sup>6</sup> cycles/s × 2 bytes = 4 MB/s.</li>
     <li>10 MHz: T = 100 ns, cycle 400 ns, 2.5 × 10<sup>6</sup> cycles/s × 2 bytes = 5 MB/s.</li>
   </ol>
-  <p>These figures are upper limits. In practice part of the bus time goes to instruction fetches, misaligned words take two cycles, and slow memories add wait states.</p>
+  <p>These figures are upper limits. In practice part of the bus time goes to instruction fetches, unaligned words take two cycles, and slow memories add wait states.</p>
 </div>
 
 <p>Idle states occur whenever the processor has no use for the bus. When the prefetch queue is full and the current instruction needs no memory access, for example, the BIU has nothing to do, and the bus sits in Ti cycles. The data sheet notes that these cycles are used for internal work. During Ti cycles the control signals stay inactive, so the bus can easily be handed to another master in response to a HOLD request.</p>

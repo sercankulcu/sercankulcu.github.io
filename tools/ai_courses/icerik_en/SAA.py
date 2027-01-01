@@ -9,13 +9,13 @@ ICERIK = dict(
         ('1736', 'Euler solves the Königsberg bridges problem; graph theory is born.'),
         ('1934', 'Moreno draws relationships in diagrams he calls sociograms.'),
         ('1967', 'Milgram\'s letter experiment popularizes the idea of "six degrees".'),
-        ('1973', 'Granovetter shows "the strength of weak ties": job leads come from distant acquaintances.'),
+        ('1973', 'Granovetter shows "the strength of weak ties": job leads mostly come from distant acquaintances.'),
         ('1998', 'Watts and Strogatz publish the small-world network model.'),
         ('2008', 'The Louvain method makes fast community detection possible on networks with millions of nodes.'),
     ],
     kavramlar=[
         ('Nodes and edges', 'Directed or undirected, weighted or unweighted.'),
-        ('Degree distribution', 'A few highly connected nodes, many with few links.'),
+        ('Degree distribution', 'How many nodes have how many links; often a few have very many.'),
         ('Centrality', 'Degree, betweenness, closeness and eigenvector measures.'),
         ('Clustering coefficient', 'How many of my friends know each other.'),
         ('Small world', 'High clustering but short average paths.'),
@@ -30,7 +30,7 @@ ICERIK = dict(
                 'with Louvain, and discusses the drawn result with the teachers.'),
     onkosul_ek=[
         ('Data Structures', 'adjacency lists and matrices: storing a graph in memory', '/teaching/data-structures/?lang=en'),
-        ('Algorithms', 'BFS, DFS and shortest paths: the basis of centrality computations', '/teaching/algorithms/?lang=en'),
+        ('Algorithms', 'graph search (BFS, DFS) and shortest paths: the basis of centrality computations', '/teaching/algorithms/?lang=en'),
         ('Discrete Mathematics', 'graph theory, sets and counting', None),
     ],
     ayrisma=[

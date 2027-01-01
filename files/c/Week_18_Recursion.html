@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Intermediate · Week 18</div>
   <h1>Recursion</h1>
-  <p class="c-wk-lead">A function that calls itself is not a trick. It is the natural shape for any problem whose structure contains a smaller copy of itself — and it is the construct that makes week 17's stack frames visible, because you can watch them pile up.</p>
+  <p class="c-wk-lead">A function that calls itself is called recursive. Recursion suits problems whose solution depends on a smaller version of the same problem. It also shows week 17's stack frames most clearly, because you can watch them pile up.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -63,7 +63,7 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>The two obligations</h2>
 
-  <p>Every correct recursive function satisfies two conditions. Miss either and it does not terminate.</p>
+  <p>Every correct recursive function satisfies two conditions. If either is missing, the function does not terminate.</p>
 
   <p><strong>A base case</strong> that returns without recursing. It answers the smallest version of the problem directly.</p>
 
@@ -123,7 +123,7 @@ course:
     <p class="c-wk-cap">The multiplications happen on the way <em>out</em>, as the stack unwinds.</p>
   </div>
 
-  <p>That last point is worth dwelling on. Nothing is multiplied on the way down; each frame is suspended holding its own <code>n</code>, waiting for the answer from below. The work happens during unwinding, which is why the memory cost is proportional to the depth.</p>
+  <p>That last point matters. Nothing is multiplied on the way down; each frame is suspended holding its own <code>n</code>, waiting for the answer from below. The work happens during unwinding, which is why the memory cost is proportional to the depth.</p>
 
 <div class="c-wk-step" role="group" aria-label="Four calls down, four multiplications back, step by step">
   <input type="radio" name="w18frames" id="w18frames-1" checked>
@@ -148,18 +148,18 @@ course:
 <section>
   <h2><span class="c-wk-num">3</span>Depth and stack overflow</h2>
 
-  <p>Each frame costs memory: the parameters, the locals, the saved return address, and alignment padding. Call it a few dozen bytes for a simple function, more if it has a large local array.</p>
+  <p>Each frame costs memory: the parameters, the locals, the saved return address, and alignment padding (unused bytes the compiler leaves so that variables fall on suitable addresses). Call it a few dozen bytes for a simple function, more if it has a large local array.</p>
 
 <pre><code>ulimit -s          # stack limit in kilobytes; typically 8192 on Linux</code></pre>
 
-  <p>With 8 MB of stack and roughly 48 bytes per frame, a simple recursion can reach somewhere near 150,000 levels. Add a 1 KB local array to the function and that collapses to about 8,000.</p>
+  <p>With 8 MB of stack and roughly 48 bytes per frame, a simple recursion can reach somewhere near 150,000 levels. Add a 1 KB local array to the function and the number falls to about 8,000.</p>
 
-  <p>There is no graceful failure. The stack grows into a guard page and the program receives a fatal signal — no <code>NULL</code> to check, no error to catch. Sanitizers report it clearly:</p>
+  <p>The program gets no chance to handle this. The stack grows into a guard page and the operating system ends the program with a signal; there is no <code>NULL</code> to check and no error to catch. Sanitizers report it clearly:</p>
 
 <pre><code>gcc -fsanitize=address …
 ==1234==ERROR: AddressSanitizer: stack-overflow on address 0x7ffc...</code></pre>
 
-  <p>Practical consequence: <strong>recursion depth must be bounded by something you control</strong>. Recursing over a balanced tree of a million nodes is fine — depth about 20. Recursing once per element of a million-element list is not.</p>
+  <p>Practical consequence: <strong>recursion depth must be bounded by something you control</strong>. A tree is a data structure in which each node is connected to the nodes below it (week 33). In a balanced binary tree every level has twice as many nodes as the one above, so a balanced tree of a million nodes is only about 20 levels deep and recursion over it is fine. Recursing once per element of a million-element list is not.</p>
 
   <h3>Tail calls</h3>
   <p>A <em>tail call</em> is a recursive call whose result is returned directly, with nothing left to do afterwards:</p>
@@ -190,6 +190,8 @@ return factorial_helper(n - 1, accumulator * n);</code></pre>
     </tbody>
   </table>
 
+  <p>In the table, log <em>n</em> is the number of times <em>n</em> can be halved before it reaches 1, about 20 for a million. Divide and conquer means splitting a problem into parts and solving each part in the same way. A grammar is the set of writing rules of a language: an expression inside parentheses is again an expression.</p>
+
   <p>The pattern: use recursion when the <em>data</em> or the <em>definition</em> is recursive, and the depth is logarithmic or otherwise bounded. Use iteration for linear sequences.</p>
 
   <h3>The Fibonacci trap</h3>
@@ -199,9 +201,9 @@ return factorial_helper(n - 1, accumulator * n);</code></pre>
     return fib(n - 1) + fib(n - 2);      /* two calls per level */
 }</code></pre>
 
-  <p>This is the textbook example of recursion and a genuinely terrible program. Each call spawns two more, so the work grows exponentially: <code>fib(40)</code> makes over 300 million calls and takes seconds. <code>fib(50)</code> would take minutes.</p>
+  <p>This is the textbook example of recursion and a very inefficient program; from here on it is called naive Fibonacci. Each call starts two more, so the work grows exponentially, that is, it is multiplied by a constant factor (here about 1.6) each time <code>n</code> increases by one: <code>fib(40)</code> makes over 300 million calls and takes seconds. <code>fib(50)</code> would take minutes.</p>
 
-  <p>The problem is not recursion but <em>repeated</em> recursion — <code>fib(10)</code> is computed over a million times. Two fixes:</p>
+  <p>The problem is not recursion itself but doing the same work <em>again and again</em>: while computing <code>fib(40)</code>, <code>fib(10)</code> is computed over a million times. There are two fixes:</p>
 
 <pre><code>/* memoize: remember what you already computed */
 long fib_memo(int n, long cache[])
@@ -224,7 +226,9 @@ long fib_iter(int n)
     return a;
 }</code></pre>
 
-  <p>Both are linear. The iterative version is the one to ship.</p>
+  <p>The first is called memoization: each result is computed once, stored in <code>cache</code>, and read from there on later calls. The caller must supply an array of at least <code>n + 1</code> elements, all set to 0; here 0 means "not computed yet".</p>
+
+  <p>Both take linear time, O(<em>n</em>). In real code, use the iterative version.</p>
 </section>
 
 <section>
@@ -389,7 +393,7 @@ int main(void)
 
   <h3>Watch the frames in GDB</h3>
 
-  <p>This is the exercise that makes week 17's diagram real. Break inside the base case and look at the stack.</p>
+  <p>Here you see week 17's diagram in a running program, using the debugger GDB (week 2). <code>break … if</code> stops the program when it enters that function and the condition is true, <code>run</code> starts it, and <code>backtrace</code> lists the frames on the stack from the newest to the oldest.</p>
 
 <pre><code>gdb ./recur
 (gdb) break factorial if n == 1
@@ -402,7 +406,7 @@ int main(void)
 #3  0x... in factorial (n=4, depth=0) at recur.c:16
 #4  0x... in main () at recur.c:101</code></pre>
 
-  <p>Four frames of the same function, each with its own <code>n</code>, all alive at once. Move between them and inspect their locals:</p>
+  <p>Four frames of the same function, each with its own <code>n</code>, all in memory at once. Move between them and inspect their locals:</p>
 
 <pre><code>(gdb) frame 2
 (gdb) print n
@@ -410,7 +414,7 @@ $1 = 3
 (gdb) info frame
 (gdb) finish</code></pre>
 
-  <p><code>info frame</code> prints the frame's address, so you can confirm each sits lower than the one below it — exactly the picture from week 17. <code>finish</code> runs until the current frame returns and shows the value it produced.</p>
+  <p><code>info frame</code> prints the frame's address, so you can confirm that each frame sits at a lower address than the frame that called it, as in week 17. <code>finish</code> runs until the selected frame returns and shows the value it produced.</p>
 
   <h3>Find your actual depth limit</h3>
 
@@ -421,7 +425,7 @@ $1 = 3
 </code></pre>
 <pre><code>Segmentation fault (core dumped)</code></pre>
 
-  <p>Now find where it died:</p>
+  <p>Because the program is terminated, it never prints the depth it reached. To see it, run the program in GDB and type <code>print max_depth</code> after the crash. AddressSanitizer shows where the program was when it ended:</p>
 <pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o recur_asan recur.c
 ./recur_asan</code></pre>
 <pre><code>==1234==ERROR: AddressSanitizer: stack-overflow on address 0x7ffd...
@@ -431,7 +435,7 @@ $1 = 3
 
   <h3>The numbers from the Fibonacci section</h3>
 
-  <p>On a typical machine, <code>fib_naive(30)</code> makes about 2.7 million calls; <code>fib_memo(30)</code> makes 59. Both return 832,040. Raise <code>fn</code> to 40 and the naive version takes seconds while the other two remain instant. The recursion was never the problem — recomputing the same subproblem was.</p>
+  <p>On a typical machine, <code>fib_naive(30)</code> makes about 2.7 million calls; <code>fib_memo(30)</code> makes 59. Both return 832,040. Raise <code>fn</code> to 40 and the naive version takes seconds while the other two remain instant. The problem is not recursion but recomputing the same subproblems.</p>
 </section>
 
 <section>
@@ -444,7 +448,7 @@ $1 = 3
       <tr><td>Recursive call does not shrink the input</td><td>Never reaches the base case</td><td>Name the decreasing quantity explicitly.</td></tr>
       <tr><td>Recursing once per element of a large list</td><td>Stack overflow</td><td>Iterate; reserve recursion for logarithmic depth.</td></tr>
       <tr><td>Naive Fibonacci in real code</td><td>Exponential time</td><td>Memoize, or iterate.</td></tr>
-      <tr><td>Large local arrays in a recursive function</td><td>Depth limit collapses</td><td>Allocate once outside and pass a pointer.</td></tr>
+      <tr><td>Large local arrays in a recursive function</td><td>Depth limit drops sharply</td><td>Allocate once outside and pass a pointer.</td></tr>
       <tr><td>Relying on tail-call optimization</td><td>Works at <code>-O2</code>, overflows at <code>-O0</code></td><td>C does not guarantee it; bound the depth yourself.</td></tr>
       <tr><td><code>mid = (lo + hi) / 2</code></td><td>Overflow for large indices</td><td><code>lo + (hi - lo) / 2</code>.</td></tr>
     </tbody>
@@ -471,7 +475,7 @@ $1 = 3
 
   <details>
     <summary>Naive Fibonacci is exponential. Is recursion the problem?</summary>
-    <p>No — repeated recomputation is. Each call spawns two more and the same subproblems are solved millions of times. Memoizing the results makes the same recursive function linear; so does rewriting it as a loop. The structure of the recursion was fine; the lack of memory was not.</p>
+    <p>No, repeated recomputation is. Each call starts two more and the same subproblems are solved millions of times. Memoizing the results makes the same recursive function linear; so does rewriting it as a loop. The recursive structure is not at fault; the results were simply not being stored.</p>
   </details>
 
   <details>
@@ -482,7 +486,7 @@ $1 = 3
 
 <section>
   <h2><span class="c-wk-num">8</span>Where this leads</h2>
-  <p>Week 19 moves to the other half of week 17's memory map. On the heap, lifetime is not managed for you: memory you take must be given back, at a moment you choose, exactly once. That responsibility is what makes weeks 19 and 20 the hardest pair in the course — and the recursion you just learned returns in week 33, where trees make it indispensable.</p>
+  <p>Week 19 moves to the other half of week 17's memory map. Objects on the heap do not disappear on their own: memory you take must be given back exactly once, at a moment you choose. That responsibility is what makes weeks 19 and 20 the hardest pair in the course. Recursion returns in week 33, where it is needed for trees.</p>
 </section>
 
 <div class="c-wk-next">

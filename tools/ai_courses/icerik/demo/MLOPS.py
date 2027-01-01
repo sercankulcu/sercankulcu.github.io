@@ -10,7 +10,7 @@ DEMO = {
   <input type="range" min="0" max="24" step="1" value="8" aria-label="Hafta">
   <div class="ai-ctl"><button type="button" data-e="1">Yeniden eğit</button><button type="button" data-s="1">Baştan al</button></div>
   <div class="ai-out"></div>
-  <div class="ai-out" style="font-size:13px">PSI, bu haftanın dağılımını eğitim verisiyle on dilimde karşılaştırır. <b>0,2</b> üstü alarm sayılır. Etiketler geç gelir; PSI ise hemen hesaplanır.</div>
+  <div class="ai-out" style="font-size:13px">PSI, bu haftanın dağılımını eğitim verisiyle on dilimde karşılaştırır. Burada <b>0,2</b> üstü alarm sayılır. Etiketler geç gelir; PSI ise hemen hesaplanır.</div>
 </div>''',
     'js': r'''
   var svg = root.querySelector("svg"), range = root.querySelector("input"), hEl = root.querySelector(".ai-h");

@@ -54,7 +54,8 @@ NOT = dict(
              'gerçek değerleri <span class="m">60</span> ve <span class="m">90</span> (yüksek gelirliler cevap vermemiş).</p>'
              '<ol class="nt-steps">'
              '<li><strong>Tam satırlı çözümleme.</strong> Eksik satırlar atılır: ortalama '
-             '<span class="m">160/6 ≈ 26,7</span>, standart sapma <span class="m">≈ 5,5</span>.</li>'
+             '<span class="m">160/6 ≈ 26,7</span>, standart sapma <span class="m">≈ 5,5</span> (örneklem standart sapması: '
+             'kare sapmaların toplamı n − 1\'e bölünür).</li>'
              '<li><strong>Gerçek durum.</strong> Sekiz değerin ortalaması <span class="m">310/8 = 38,75</span>, ortancası '
              '<span class="m">29</span>, standart sapması <span class="m">≈ 24,2</span>. Tam satırlı ortalama yaklaşık 12 '
              'bin TL düşük kaldı.</li>'
@@ -65,7 +66,7 @@ NOT = dict(
              'veri toplama aşamasında ele alınmalıdır.</li></ol>'),
             'Eksik değerle başa çıkmanın genel kuralı şudur: önce eksikliğin nedenini sormak, sonra yöntemi seçmek ve '
             'seçimin sonucu ne kadar değiştirdiğini göstermek. Ortanca ile doldurmak, gruba göre doldurmak ya da çoklu '
-            'atama gibi yöntemler vardır; hiçbiri veride olmayan bilgiyi geri getirmez.',
+            'atama (boşlukları bir modelle birkaç kez doldurup sonuçları birleştirmek) gibi yöntemler vardır; hiçbiri veride olmayan bilgiyi geri getirmez.',
             ('hata', '<p>Eksik değerleri "temizlemek" için sessizce silmek ya da ortalamayla doldurmak ve sonra '
              'standart sapmayı, güven aralığını normal veriymiş gibi hesaplamak. Doldurulan değerler gerçek '
              'gözlem değildir; örneklemin büyüklüğü olduğundan fazla, değişkenliği olduğundan az görünür.</p>'),
@@ -74,7 +75,7 @@ NOT = dict(
             'Keşifsel veri analizi, bir modele ya da teste geçmeden önce veriye özet sayılar ve grafiklerle bakmaktır. '
             'Tukey\'nin ilkesi: önce bak, sonra modelle. İlk araç <strong>beş sayı özetidir</strong>: en küçük değer, '
             'ilk çeyrek <span class="m">Q<sub>1</sub></span>, ortanca, üçüncü çeyrek <span class="m">Q<sub>3</sub></span> '
-            've en büyük değer. Ortalama ve standart sapma uç değerlerden çok etkilenir; ortanca ve çeyrekler etkilenmez.',
+            've en büyük değer. Ortalama ve standart sapma uç değerlerden çok etkilenir; ortanca ve çeyrekler çok az etkilenir.',
             ('tanim', 'Çeyrekler açıklığı kuralı', '<p>Çeyrekler açıklığı '
              '<span class="m">ÇA = Q<sub>3</sub> − Q<sub>1</sub></span>. Kutu çiziminde '
              '<span class="m">Q<sub>1</sub> − 1,5·ÇA</span> altındaki ve <span class="m">Q<sub>3</sub> + 1,5·ÇA</span> '
@@ -85,7 +86,8 @@ NOT = dict(
              '<li><strong>Ortanca.</strong> Sıralı dokuz değerin ortancası beşincisidir: <span class="m">16</span>.</li>'
              '<li><strong>Çeyrekler.</strong> Alt yarının (12, 14, 15, 15) ortancası '
              '<span class="m">Q<sub>1</sub> = 14,5</span>; üst yarının (18, 19, 21, 95) ortancası '
-             '<span class="m">Q<sub>3</sub> = 20</span>. <span class="m">ÇA = 5,5</span>.</li>'
+             '<span class="m">Q<sub>3</sub> = 20</span>. <span class="m">ÇA = 5,5</span>. (Yazılımlar çeyreği biraz farklı '
+             'bir kuralla hesaplayabilir; sonuç az değişir.)</li>'
              '<li><strong>Sınırlar.</strong> <span class="m">14,5 − 8,25 = 6,25</span> ve '
              '<span class="m">20 + 8,25 = 28,25</span>. 95 bu aralığın çok dışında: aykırı değer adayı.</li>'
              '<li><strong>Ortalama.</strong> <span class="m">225/9 = 25</span>; 95 atılırsa '
@@ -95,7 +97,8 @@ NOT = dict(
              'tanımaktan gelir.</p>'),
             'Özet sayılar yetmez; aynı sayılar çok farklı verilerden çıkabilir. Bunun klasik gösterimi 1973\'te '
             'F. Anscombe\'un yayımladığı dörtlüdür: dört küçük veri kümesinin (her biri 11 nokta) özet istatistikleri '
-            'neredeyse aynıdır.',
+            'neredeyse aynıdır. Tablodaki varyans standart sapmanın karesidir; korelasyon (ilinti) katsayısı r ise −1 ile 1 '
+            'arasında değişir ve iki değişkenin bir doğruya ne kadar yakın dizildiğini gösterir.',
             ('tablo', ['Küme', 'x ortalaması', 'y ortalaması', 'y varyansı', 'Korelasyon r', 'Doğru', 'Grafikte'],
              [['I', '9,0', '7,50', '4,13', '0,816', 'y = 3,0 + 0,5x', 'dağınık ama doğrusal'],
               ['II', '9,0', '7,50', '4,13', '0,816', 'y = 3,0 + 0,5x', 'kusursuz bir eğri'],
@@ -106,7 +109,7 @@ NOT = dict(
             'belirler. Grafik bu yüzden bir süs değil, çözümlemenin parçasıdır.',
             ('h3', 'Doğru grafiği seçmek'),
             'Seçim, sorulan soruya bağlıdır. Tek bir değişkenin dağılımı için histogram ya da kutu çizimi, iki sayısal '
-            'değişkenin ilişkisi için dağılım grafiği, zamanla değişim için çizgi grafiği, kategorileri kıyaslamak için '
+            'değişkenin ilişkisi için saçılım grafiği, zamanla değişim için çizgi grafiği, kategorileri kıyaslamak için '
             'çubuk grafiği kullanılır. Çubuk grafiğinin ekseni sıfırdan başlamalıdır; kesik eksen küçük bir farkı büyük '
             'gösterir.',
             ('hata', '<p>Yalnızca korelasyon katsayısına ve ortalamaya bakıp "veriyi inceledim" demek. Yukarıdaki dört '
@@ -116,16 +119,22 @@ NOT = dict(
         dict(baslik='A/B testi ve çıkarım', govde=[
             'İki seçeneği karşılaştırmanın en güvenilir yolu rastgele deneydir. <strong>A/B testinde</strong> kullanıcılar '
             'rastgele iki gruba ayrılır; birine eski (A), diğerine yeni (B) ekran gösterilir ve aynı ölçüt ölçülür. '
-            'Rastgele atama, gruplar arasındaki başka farkları ortalama olarak eşitlediği için ölçülen fark '
-            'seçenekten gelir; sadece "yeni ekranı görenler daha çok alıyor" gözlemi bunu söyleyemez. Geriye tek soru '
+            'Rastgele atama, gruplar arasındaki başka farkları ortalama olarak eşitlediği için gruplar arasında gerçek bir fark varsa '
+            'kaynağı seçenektir; sadece "yeni ekranı görenler daha çok alıyor" gözlemi bunu söyleyemez. Geriye tek soru '
             'kalır: gözlenen fark tesadüf olabilir mi? Bunu <em>hipotez testi</em> yanıtlar. Temeldeki olasılık ve '
             'örnekleme dağılımları <a href="Bolum_32_Olasilik_ve_Istatistik.html">Olasılık ve İstatistik</a> '
             'dersinde işlenir; burada yalnızca kullanılır.',
-            ('tanim', 'İki oran farkı için z testi', '<p>Boş varsayım: iki ekranın dönüşüm oranı aynı. Birleşik oran '
+            ('tanim', 'İki oran farkı için z testi', '<p>Her grupta <span class="m">n</span> kullanıcıdan <span class="m">x</span> tanesi '
+             'ödemeyi tamamlasın; gözlenen dönüşüm oranı <span class="m">p̂ = x/n</span>. Sıfır hipotezi: iki ekranın gerçek '
+             'dönüşüm oranı aynı. Birleşik oran '
              '<span class="m">p = (x<sub>A</sub> + x<sub>B</sub>)/(n<sub>A</sub> + n<sub>B</sub>)</span>; standart '
              'hata <span class="m">SH = √(p(1 − p)(1/n<sub>A</sub> + 1/n<sub>B</sub>))</span>; '
-             '<span class="m">z = (p̂<sub>B</sub> − p̂<sub>A</sub>) / SH</span>. İki yönlü p değeri, '
-             'standart normal dağılımda <span class="m">|z|</span>\'den daha uçta bir değerin olasılığıdır.</p>'),
+             '<span class="m">z = (p̂<sub>B</sub> − p̂<sub>A</sub>) / SH</span>. Standart hata, farkın örneklemden '
+             'örnekleme ne kadar oynadığını ölçer. İki yönlü p değeri, sıfır hipotezi doğruyken bu kadar ya da daha uç '
+             'bir farkın görülme olasılığıdır: standart normal dağılımda <span class="m">|z|</span>\'nin dışında kalan '
+             'iki kuyruğun alanı (tablodan ya da yazılımla bulunur). p, önceden seçilen eşiğin (çoğu zaman 0,05) altındaysa fark '
+             '<em>anlamlı</em> sayılır. <strong>%95 güven aralığı</strong> "fark ± 1,96·SH" biçimindedir; deney çok kez '
+             'yinelense bu yolla bulunan aralıkların yaklaşık %95\'i gerçek farkı içerir.</p>'),
             ('ornek', 'Aynı fark, iki farklı örneklem', '<p>Yeni ekranın dönüşüm oranı eskisinden yüksek görünüyor '
              '(değerler temsilidir). Önce her ekran 200 kullanıcıya gösteriliyor: A\'da 20, B\'de 32 kişi ödemeyi '
              'tamamlıyor.</p>'
@@ -151,7 +160,7 @@ NOT = dict(
             ('hata', '<p>Testi her gün yeniden çalıştırıp ilk kez p &lt; 0,05 çıktığında durdurmak. Bu "göz atma" '
              'yanlış pozitif oranını %5\'in çok üstüne çıkarır. Örneklem büyüklüğü ve bitiş zamanı deneyden önce '
              'belirlenir; aynı veriden çok sayıda ölçüt ve alt grup denenirse (p-hacking) bir şeyin "anlamlı" çıkması '
-             'kaçınılmazdır.</p>'),
+             'neredeyse kaçınılmazdır.</p>'),
         ]),
     ],
     ozet=[
@@ -198,7 +207,7 @@ NOT = dict(
          'çıkma olasılığı yaklaşık kaçtır?',
          'Her testin gerçek fark yokken yanlış pozitif verme olasılığı 0,05\'tir; 20 bağımsız testte en az birinin '
          'anlamlı çıkma olasılığı <span class="m">1 − 0,95<sup>20</sup> ≈ 0,64</span>. Bu yüzden tek bir '
-         'p = 0,04 kanıt sayılmaz; hipotez ve ölçüt deneyden önce belirlenmeli ya da çoklu test için düzeltme '
+         'p = 0,04 yeterli kanıt sayılmaz; hipotez ve ölçüt deneyden önce belirlenmeli ya da çoklu test için düzeltme '
          'yapılmalıdır.'),
     ],
     ileri=[

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
     excerpt='Bölüm 35 ders notu, Makine Öğrenmesi Sistemleri ve MLOps: model sunma, gecikme ve kapasite, veri kaymasını ölçmek, kanarya dağıtımı ve A/B testi, çözümlü örnekler.',
-    lead=('Bir bankanın kredi modeli not defterinde çok iyi sonuç vermiş olabilir; asıl sınav, o modelin her gün binlerce '
+    lead=('Bir bankanın kredi modeli, geliştirildiği not defterinde (notebook) çok iyi sonuç vermiş olabilir; asıl sınav, o modelin her gün binlerce '
           'başvuruya yanıt verdiği, başvuru kitlesinin zamanla değiştiği ve kimsenin ekrana bakmadığı aylarda başlar. '
           'MLOps bu ikinci dönemin dersidir: modeli bir hizmet olarak çalıştırmak, ne kadar hızlı ve ne kadar çok isteğe '
           'yetişebildiğini bilmek, verideki kaymayı sayıyla izlemek ve yeni sürümü kullanıcıları riske atmadan devreye '
@@ -38,13 +38,15 @@ NOT = dict(
     ],
     cekirdek=[
         dict(baslik='Modeli sunmak: gecikme, ölçek ve kapasite', govde=[
-            'Model bir API arkasına konduğunda başarı ölçütü yalnızca doğruluk olmaz; <strong>gecikme</strong> (bir isteğin '
+            'Model bir API\'nin (başka programların istek gönderip yanıt aldığı arayüz) arkasına konduğunda başarı ölçütü yalnızca doğruluk olmaz; <strong>gecikme</strong> (bir isteğin '
             'yanıtlanma süresi) ve <strong>verim</strong> (saniyede yanıtlanan istek sayısı) de başarının parçasıdır. '
-            'Gecikmeye ortalamayla bakmak yanıltıcıdır, çünkü ağır kuyruk ortalamayı gizler. Bu yüzden izleme panolarında '
+            'Gecikmeye ortalamayla bakmak yanıltıcıdır, çünkü ortalama, az sayıdaki çok yavaş isteği (ağır kuyruk) gizler. '
+            'Bu yüzden izleme panolarında '
             'ortanca ve yüzdelik değerler (p95, p99) kullanılır.',
             ('tanim', 'Yüzdelik değer', '<span class="m">p95</span>: isteklerin %95\'inin bu değerden hızlı ya da ona eşit '
              'sürede yanıtlandığı süre. En yakın sıra yöntemiyle <span class="m">n</span> sıralı ölçümün '
-             '<span class="m">p</span> yüzdeliği, <span class="m">⌈p · n⌉</span>. sıradaki ölçümdür.'),
+             '<span class="m">p</span> yüzdeliği, <span class="m">⌈p · n⌉</span>. sıradaki ölçümdür; '
+             '<span class="m">⌈ ⌉</span> işareti yukarı yuvarlamadır.'),
             ('ornek', 'Ortalama neden yetmez?', '<p>Bir model hizmetinden 20 isteğin gecikmesi milisaniye olarak ölçülüyor '
              '(değerler temsilidir): <span class="m">12, 13, 13, 14, 14, 15, 15, 15, 16, 16, 17, 17, 18, 18, 19, 20, 22, 25, '
              '60, 180</span>.</p>'
@@ -59,7 +61,7 @@ NOT = dict(
              '(<span class="m">%80</span>) tutturmuş, 4 istek kaçırmıştır.</li></ol>'
              '<p>Ortalama (yaklaşık 27 ms) ve ortanca (16,5 ms) sağlıklı görünür, ama her yirmi kullanıcıdan biri 60 ms, biri '
              '180 ms bekler. Hedefler ve sözleşmeler bu yüzden p95 ya da p99 üzerinden yazılır.</p>'),
-            'İkinci soru, kaç kopya çalıştıracağımızdır. Bir sistemde aynı anda işlenen istek sayısı '
+            'İkinci soru, modelin aynı anda kaç kopyasını çalıştıracağımızdır. Bir sistemde aynı anda işlenen istek sayısı '
             '<strong>Little yasası</strong> ile bulunur: <span class="m">L = λ · W</span>; burada '
             '<span class="m">λ</span> saniyedeki istek sayısı, <span class="m">W</span> bir isteğin sistemde geçirdiği '
             'ortalama süre, <span class="m">L</span> ise aynı anda sistemde bulunan ortalama istek sayısıdır.',
@@ -89,13 +91,13 @@ NOT = dict(
             'Bir model eğitildiği dağılıma göre ayarlanmıştır. Üretimde girdilerin dağılımı değişirse (müşteri kitlesi '
             'yaşlanır, yeni bir kampanya başlar, bir sensör kalibrasyonunu kaybeder) model hata vermeden kötüleşir. '
             'İki tür kayma ayırt edilir: <em>veri kayması</em>, girdi dağılımının değişmesidir; <em>kavram kayması</em>, '
-            'girdi ile çıktı arasındaki ilişkinin değişmesidir (aynı özelliklere sahip bir başvuru artık başka bir '
+            'girdi ile çıktı arasındaki ilişkinin değişmesidir (aynı özniteliklere sahip bir başvuru artık başka bir '
             'risk taşır). Gerçek etiketler çoğu zaman geç geldiğinden (bir kredinin geri ödenip ödenmediği aylar sonra '
             'bellidir) izleme önce girdi dağılımına bakar.',
             ('tanim', 'Nüfus kararlılık endeksi (PSI)', '<p>Bir özniteliğin değerleri <span class="m">k</span> aralığa '
              'bölünür. <span class="m">e<sub>i</sub></span> eğitimde, <span class="m">a<sub>i</sub></span> üretimde '
              '<span class="m">i</span>. aralığa düşen oran olmak üzere '
-             '<span class="m">PSI = Σ (a<sub>i</sub> − e<sub>i</sub>) · ln(a<sub>i</sub> / e<sub>i</sub>)</span>. '
+             '<span class="m">PSI = Σ (a<sub>i</sub> − e<sub>i</sub>) · ln(a<sub>i</sub> / e<sub>i</sub>)</span>; ln doğal logaritmadır. '
              'Her terim sıfır ya da pozitiftir; dağılımlar aynıysa PSI sıfırdır.</p>'),
             ('ornek', 'Bir özniteliğin kaymasını hesaplamak', '<p>Eğitim verisinde bir özniteliğin değerleri dört eşit '
              'kalabalıklı aralığa bölünüyor: her aralıkta <span class="m">%25</span> var. Bir ay sonra üretim '
@@ -121,28 +123,31 @@ NOT = dict(
             ('h3', 'Yeniden eğitim ne zaman?'),
             'Takvime göre (her ay), olaya göre (PSI eşiği aşılınca) ya da başarıma göre (etiketler geldikçe doğruluk '
             'düşünce) yeniden eğitim tetiklenebilir. Hangisi seçilirse seçilsin yeni model, eski modelle aynı doğrulama '
-            'sürecinden geçmeden devreye alınmaz; bu, bir sonraki bölümün konusudur.',
+            'sürecinden geçmeden devreye alınmaz; bu, bir sonraki kesimin konusudur.',
             ('hata', '<p>Kaymayı yalnızca doğrulukla izlemeyi düşünmek. Etiketler günler ya da aylar sonra geldiği için '
              'doğruluk geç haber verir; girdi dağılımındaki kayma ise anında ölçülebilir. Öte yandan kayma her zaman '
              'başarım kaybı demek değildir: bir öznitelik kaysa bile modelin kararı etkilenmeyebilir. İzleme ikisini '
              'birlikte kullanır.</p>'),
         ]),
         dict(baslik='Güvenle dağıtmak: kanarya ve A/B testi', govde=[
-            'Yeni bir model sürümü çevrimdışı testte eskisinden iyi çıksa bile canlı veride davranışı farklı olabilir. '
+            'Yeni bir model sürümü çevrimdışı testte, yani geçmiş veriyle yapılan denemede, eskisinden iyi çıksa bile canlı veride davranışı farklı olabilir. '
             'Bu yüzden yeni sürüm herkese birden açılmaz. <strong>Kanarya dağıtımında</strong> yeni sürüm önce trafiğin '
             'küçük bir payına (örneğin %1) açılır, hata oranı ve gecikme izlenir, sorun yoksa pay kademeli olarak artırılır. '
             '<strong>Gölge dağıtımda</strong> yeni model gerçek istekleri alır ama yanıtı kullanıcıya gitmez; çıktıları '
             'yalnızca eski modelle karşılaştırılır. <strong>A/B testinde</strong> ise kullanıcılar rastgele iki gruba '
-            'ayrılır ve bir iş ölçütü (dönüşüm oranı gibi) karşılaştırılır.',
-            ('ornek', 'A/B testi sonucu anlamlı mı?', '<p>Eski model (A) ve yeni model (B), rastgele ayrılmış 10.000\'er '
+            'ayrılır ve bir iş ölçütü karşılaştırılır; bu çoğu zaman dönüşüm oranıdır, yani beklenen işi (örneğin satın '
+            'almayı) yapan kullanıcıların oranı. Farkın şansla açıklanıp açıklanamayacağına <em>z değeri</em> ile bakılır: '
+            'fark, kendi standart hatasının kaç katıdır? Standart hata ve anlamlılık düzeyi '
+            '<a href="Bolum_32_Olasilik_ve_Istatistik.html">Olasılık ve İstatistik</a> bölümünde anlatılır.',
+            ('ornek', 'A/B testi sonucu anlamlı mı?', '<p>Eski model (A) ve yeni model (B), rastgele ayrılmış 10 000\'er '
              'kullanıcıya gösteriliyor. A grubunda 500 dönüşüm (<span class="m">%5,0</span>), B grubunda 560 dönüşüm '
              '(<span class="m">%5,6</span>) var (değerler temsilidir). Fark gerçek mi, şans mı?</p>'
              '<ol class="nt-steps">'
              '<li><strong>Fark.</strong> <span class="m">0,056 − 0,050 = 0,006</span>; göreli artış '
              '<span class="m">%12</span>.</li>'
              '<li><strong>Ortak oran.</strong> Fark yokmuş gibi iki grubu birleştirelim: '
-             '<span class="m">p = 1060 / 20000 = 0,053</span>.</li>'
-             '<li><strong>Standart hata.</strong> <span class="m">SH = √(p(1 − p) · (2 / 10000)) = '
+             '<span class="m">p = 1060 / 20 000 = 0,053</span>.</li>'
+             '<li><strong>Standart hata.</strong> <span class="m">SH = √(p(1 − p) · (2 / 10 000)) = '
              '√(0,053 · 0,947 · 0,0002) ≈ 0,00317</span>.</li>'
              '<li><strong>Test istatistiği.</strong> <span class="m">z = 0,006 / 0,00317 ≈ 1,89</span>.</li>'
              '<li><strong>Karar.</strong> İki yönlü %5 düzeyinde eşik <span class="m">1,96</span>\'dır; '
@@ -150,9 +155,10 @@ NOT = dict(
              '<p>%12\'lik göreli artış etkileyici görünür, ama bu örneklemde şansla da açıklanabilir. Karar vermek için ya '
              'daha çok veri gerekir ya da farkın küçük olabileceği kabul edilir.</p>'),
             'Peki kaç kullanıcı gerekirdi? Gerçek oranlar <span class="m">%5,0</span> ve <span class="m">%5,6</span> '
-            'ise, %5 anlamlılık düzeyinde ve %80 güçle her grupta gereken örneklem yaklaşık '
-            '<span class="m">n ≈ (1,96 + 0,84)<sup>2</sup> · (0,05·0,95 + 0,056·0,944) / 0,006<sup>2</sup> ≈ 21.900</span> '
-            'kullanıcıdır; elimizdeki 10.000, bu küçük farkı güvenle görmeye yetmez. Gereken örneklem, fark küçüldükçe '
+            'ise, %5 anlamlılık düzeyinde ve %80 güçle (var olan farkı yakalama olasılığı %80) her grupta gereken örneklem yaklaşık '
+            '<span class="m">n ≈ (1,96 + 0,84)<sup>2</sup> · (0,05·0,95 + 0,056·0,944) / 0,006<sup>2</sup> ≈ 21 900</span> '
+            'kullanıcıdır; elimizdeki 10 000, bu küçük farkı güvenle görmeye yetmez. Formüldeki 1,96 ve 0,84, bu düzeyin ve '
+            'bu gücün normal dağılımdaki karşılıklarıdır. Gereken örneklem, fark küçüldükçe '
             'farkın karesiyle ters orantılı büyür.',
             ('h3', 'Kanarya dağıtımında yeterli kanıt'),
             'Kanaryada soru "yeni sürüm bozuk mu?" sorusudur ve çoğu zaman az trafikle yanıtlanmak zorundadır. Pratik '
@@ -180,7 +186,7 @@ NOT = dict(
         'Eğitim-sunum çarpıklığı, sessiz bozulma ve izlenemeyen sürümler MLOps\'un önlemeye çalıştığı hatalardır.',
     ],
     sorular=[
-        ('Bir sahtekârlık modelinin eğitimde "son 7 günün işlem sayısı" özniteliği UTC ile, canlı sistemde yerel saatle '
+        ('Bir sahtekârlık modelinin eğitimde "son 7 günün işlem sayısı" özniteliği evrensel saatle (UTC), canlı sistemde yerel saatle '
          'hesaplanıyor. Bu hangi sorundur ve nasıl önlenir?',
          'Eğitim-sunum çarpıklığıdır: aynı öznitelik iki yerde farklı hesaplanıyor, model testte iyi, canlıda kötü '
          'çalışır ve hata iletisi çıkmaz. Öznitelik hesabını eğitim ve sunumda tek bir ortak koddan (öznitelik deposu) '
@@ -204,12 +210,12 @@ NOT = dict(
          'Fark anlamlı mı?',
          'Fark <span class="m">0,006</span>; ortak oran <span class="m">106/2000 = 0,053</span>; '
          '<span class="m">SH = √(0,053 · 0,947 · 2/1000) ≈ 0,0100</span>; <span class="m">z ≈ 0,60</span>. '
-         '1,96\'nın çok altında: fark anlamlı değil. Aynı oranlar 10.000\'er kullanıcıda z ≈ 1,89 verir; o da henüz '
+         '1,96\'nın çok altında: fark anlamlı değil. Aynı oranlar 10 000\'er kullanıcıda z ≈ 1,89 verir; o da henüz '
          'eşiğin altındadır. Örneklem büyüklüğü, görmek istediğimiz farkın küçüklüğüne göre seçilmelidir.'),
         ('Bir ekip modelini her gece yeniden eğitiyor ve her sabah ürüne alıyor; hangi sürümün hangi veriyle eğitildiğini '
          'kaydetmiyor. Bir müşteri bir ay önceki kararı sorgulayınca ne olur? Hangi MLOps öğeleri bunu çözer?',
          'Model ve veri sürümü bilinmediği için karar yeniden üretilemez, açıklanamaz ve gerekirse geri alınamaz. '
-         'Veriyi, kodu ve modeli birlikte sürümlemek (Git, DVC), her eğitimi parametre ve ölçütleriyle kaydetmek '
+         'Veriyi, kodu ve modeli birlikte sürümlemek (kod için Git, veri ve model için DVC gibi araçlar), her eğitimi parametre ve ölçütleriyle kaydetmek '
          '(MLflow gibi deney takibi) ve onaylı sürümleri bir model kaydında tutmak çözümdür.'),
     ],
     ileri=[

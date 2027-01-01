@@ -20,7 +20,7 @@ NOT = dict(
     ],
     giris=[
         'In an ordinary photograph each pixel holds three numbers: red, green and blue. In a satellite image a pixel may '
-        'hold thirteen bands, or even a hundred, and many of them fall in the infrared or thermal range that the eye '
+        'hold thirteen bands (narrow ranges of wavelength), or even a hundred, and many of them fall in the infrared or thermal range that the eye '
         'cannot see. Each band records how much energy the surface reflects or emits at that wavelength. The image is '
         'therefore read not as a picture but as <em>a vector of measurements for every point on Earth</em>.',
         'The course asks two questions. The first is physical: why does the same surface behave differently from one '
@@ -39,7 +39,8 @@ NOT = dict(
     ],
     cekirdek=[
         dict(baslik='Spectral signatures, reflectance and band indices', govde=[
-            'Surfaces reflect light differently at different wavelengths. A healthy leaf absorbs red light because of its '
+            'Surfaces reflect light differently at different wavelengths. <em>Reflectance</em> is the fraction of incoming '
+            'light that a surface sends back: 0 means none, 1 means all of it. A healthy leaf absorbs red light because of its '
             'chlorophyll and strongly reflects near-infrared because of its internal structure. Water absorbs almost all '
             'near-infrared, and bare soil reflects a moderate, similar amount in both bands. Plotting reflectance against '
             'band gives a surface\'s <em>spectral signature</em>, and these differences let us infer what lies beneath a '
@@ -81,7 +82,7 @@ NOT = dict(
              'bands of the vegetation pixel above, red becomes 0.10 and near-infrared 0.55, so '
              '<span class="m">NDVI = 0.45/0.65 ≈ 0.69</span> instead of the true 0.82. The surface has not changed at all, '
              'yet the index has dropped by 0.13. If two dates have different amounts of haze, the drop will be read as a '
-             'false "loss of vegetation". Atmospheric correction is therefore not a refinement but a prerequisite for any '
+             'false "loss of vegetation". Atmospheric correction therefore has to come before any '
              'comparison.</p>'),
         ]),
         dict(baslik='Classifying pixels and measuring map accuracy', govde=[
@@ -89,7 +90,8 @@ NOT = dict(
             'is set up the same way. <em>Training pixels</em> are collected in the field or from areas whose cover is '
             'known, the band means of each class are computed, and the remaining pixels are labeled using these means. '
             'The simplest approach is the <strong>minimum-distance</strong> (nearest mean) classifier, which measures the '
-            'Euclidean distance from the pixel\'s measurement vector to each class mean and picks the nearest class.',
+            'Euclidean distance from the pixel\'s measurement vector to each class mean (the square root of the sum of the '
+            'squared band differences) and picks the nearest class.',
             ('ornek', 'Labeling a pixel by the nearest mean', '<p>We use two bands, (red, near-infrared). The class means '
              'obtained from training areas are (the values are illustrative) water <span class="m">(0.04, 0.02)</span>, '
              'vegetation <span class="m">(0.05, 0.50)</span> and soil <span class="m">(0.25, 0.30)</span>. The pixel to '
@@ -102,7 +104,7 @@ NOT = dict(
              '<p>For another pixel, <span class="m">Q = (0.18, 0.33)</span>, the distances are 0.340 to water, 0.214 to '
              'vegetation and 0.076 to soil, so Q is soil. The method assumes that the classes form well-separated '
              'clusters in measurement space. When they overlap, other methods are used: maximum likelihood, which also '
-             'takes the spread of each class into account, or random forests and deep learning.</p>'),
+             'takes the spread of each class into account, or random forests (Chapter 3) and deep learning (Chapter 5).</p>'),
             'Once the map is finished, the real question begins: how accurate is it? The answer comes from '
             '<em>reference points</em> collected independently of the map and summarized in a confusion matrix. By '
             'convention in remote sensing, the rows give the class on the map and the columns the true class confirmed in '
@@ -173,13 +175,13 @@ NOT = dict(
              'same. The threshold is chosen to suit the region and the vegetation type, and it is validated in the '
              'field.</p>'),
             ('hata', '<p>Treating every large difference as real change. Suppose a wheat field has an NDVI of 0.75 in May '
-             'and 0.20 in July after the harvest. The difference of 0.55 (the values are illustrative) may well exceed a '
-             'fire threshold, yet the field has simply gone through its normal seasonal cycle. Clouds and shadows create '
-             'false change in the same way. That is why the dates are chosen from the same season, clouds and shadows are '
-             'masked out, and where possible the result is checked in the field or against a higher-resolution image.</p>'),
+             'and 0.20 in July after the harvest. The difference of 0.55 (the values are illustrative) exceeds a change '
+             'threshold of 0.5, yet the field has simply gone through its normal seasonal cycle. Clouds and shadows create '
+             'false change in the same way. That is why the dates are chosen from the same season, cloudy and shaded pixels are '
+             'left out of the calculation (masked), and where possible the result is checked in the field or against a higher-resolution image.</p>'),
             'Instead of a single difference, one can also build a yearly series of an index, which is where time series '
-            'analysis comes in. In cloudy regions, one solution is to use radar (SAR) instead of optical images, since '
-            'radar works regardless of clouds or daylight.',
+            'analysis comes in. In cloudy regions, one solution is to use radar (SAR, synthetic aperture radar) instead of optical images, since '
+            'radar sends its own signal and works at night and through clouds.',
         ]),
     ],
     ozet=[
@@ -222,8 +224,8 @@ NOT = dict(
         ('A tropical river basin is under cloud for much of the year, and deforestation there needs to be monitored every '
          'month. Is an optical satellite enough, and what else could be used?',
          'An optical sensor cannot see through clouds, so the monthly series would be full of gaps. Radar (SAR) works '
-         'through clouds and at night, and it can be combined with optical data. The optical images still need to be '
-         'cloud-masked and composited.'),
+         'through clouds and at night, and it can be combined with optical data. In the optical images, cloudy pixels are '
+         'masked and the clear pixels of nearby dates are merged into a single image (a composite).'),
     ],
     ileri=[
         'T. M. Lillesand, R. W. Kiefer and J. W. Chipman, <em>Remote Sensing and Image Interpretation</em> (7th ed., '

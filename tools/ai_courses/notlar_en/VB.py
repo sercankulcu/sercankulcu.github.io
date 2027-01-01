@@ -57,7 +57,8 @@ NOT = dict(
              '(it was the high earners who did not answer).</p>'
              '<ol class="nt-steps">'
              '<li><strong>Complete-case analysis.</strong> Dropping the incomplete rows gives a mean of '
-             '<span class="m">160/6 ≈ 26.7</span> and a standard deviation of <span class="m">≈ 5.5</span>.</li>'
+             '<span class="m">160/6 ≈ 26.7</span> and a standard deviation of <span class="m">≈ 5.5</span> (the sample '
+             'standard deviation, which divides the sum of squared deviations by n − 1).</li>'
              '<li><strong>The truth.</strong> Across all eight households the mean is <span class="m">310/8 = 38.75</span>, the median '
              '<span class="m">29</span> and the standard deviation <span class="m">≈ 24.2</span>. The complete-case mean '
              'was about 12 thousand TL too low.</li>'
@@ -67,7 +68,8 @@ NOT = dict(
              '<li><strong>Conclusion.</strong> Because the data are MNAR, neither dropping rows nor mean imputation fixes '
              'the problem; it has to be tackled when the data are collected.</li></ol>'),
             'The general rule for missing values is to ask first why they are missing, then choose a method, and then show how '
-            'much that choice changes the result. Median imputation, group-wise imputation and multiple imputation are all available, '
+            'much that choice changes the result. Median imputation, group-wise imputation and multiple imputation (filling the gaps several times with a model and '
+            'pooling the results) are all available, '
             'but none of them can bring back information that is not in the data.',
             ('hata', '<p>"Cleaning" missing values by quietly deleting them or filling them in with the mean, and then '
              'computing a standard deviation or a confidence interval as if every value were a real observation. Imputed '
@@ -78,7 +80,7 @@ NOT = dict(
             'test is fitted. Tukey\'s principle is to look first and model afterwards. The first tool is the <strong>five-number '
             'summary</strong>: the minimum, the first quartile <span class="m">Q<sub>1</sub></span>, the median, the third '
             'quartile <span class="m">Q<sub>3</sub></span> and the maximum. The mean and standard deviation are pulled around a lot '
-            'by extreme values; the median and the quartiles are not.',
+            'by extreme values; the median and the quartiles hardly move.',
             ('tanim', 'The interquartile-range rule', '<p>The interquartile range is '
              '<span class="m">IQR = Q<sub>3</sub> − Q<sub>1</sub></span>. In a box plot, values below '
              '<span class="m">Q<sub>1</sub> − 1.5·IQR</span> or above <span class="m">Q<sub>3</sub> + 1.5·IQR</span> are '
@@ -89,7 +91,8 @@ NOT = dict(
              '<li><strong>Median.</strong> With nine sorted values, the median is the fifth one: <span class="m">16</span>.</li>'
              '<li><strong>Quartiles.</strong> The median of the lower half (12, 14, 15, 15) gives '
              '<span class="m">Q<sub>1</sub> = 14.5</span>, and the median of the upper half (18, 19, 21, 95) gives '
-             '<span class="m">Q<sub>3</sub> = 20</span>, so <span class="m">IQR = 5.5</span>.</li>'
+             '<span class="m">Q<sub>3</sub> = 20</span>, so <span class="m">IQR = 5.5</span>. (Software may use a '
+             'slightly different quartile rule; the result changes little.)</li>'
              '<li><strong>Fences.</strong> The fences are <span class="m">14.5 − 8.25 = 6.25</span> and '
              '<span class="m">20 + 8.25 = 28.25</span>. At 95, the last value lies far outside them and is a candidate outlier.</li>'
              '<li><strong>Mean.</strong> The mean is <span class="m">225/9 = 25</span>; without 95 it falls to '
@@ -99,7 +102,8 @@ NOT = dict(
              'from knowing the data, not from the arithmetic.</p>'),
             'Summary numbers are not enough on their own, because very different data can produce the same numbers. The classic demonstration is '
             'the quartet F. Anscombe published in 1973: four small data sets (11 points each) whose summary '
-            'statistics are almost identical.',
+            'statistics are almost identical. In the table, the variance is the square of the standard deviation, and the '
+            'correlation coefficient r runs from −1 to 1 and measures how closely two variables follow a straight line.',
             ('tablo', ['Set', 'Mean of x', 'Mean of y', 'Variance of y', 'Correlation r', 'Line', 'In a plot'],
              [['I', '9.0', '7.50', '4.13', '0.816', 'y = 3.0 + 0.5x', 'scattered but linear'],
               ['II', '9.0', '7.50', '4.13', '0.816', 'y = 3.0 + 0.5x', 'a perfect curve'],
@@ -120,16 +124,23 @@ NOT = dict(
         dict(baslik='A/B testing and inference', govde=[
             'The most reliable way to compare two options is a randomized experiment. In an <strong>A/B test</strong>, users '
             'are split at random into two groups: one sees the old screen (A), the other the new one (B), and the same '
-            'metric is measured in both. Random assignment balances out the other differences between the groups on average, so the '
-            'measured difference can be attributed to the option itself; merely observing that "people who see the new screen buy more" '
+            'metric is measured in both. Random assignment balances out the other differences between the groups on average, so if '
+            'there is a real difference, it comes from the option itself; merely observing that "people who see the new screen buy more" '
             'does not allow that conclusion. One question remains: could the observed difference be chance? A <em>hypothesis test</em> '
             'answers it. The probability theory and sampling distributions behind it belong to '
             '<a href="Chapter_32_Probability_and_Statistics.html">Probability and Statistics</a>; here we simply use them.',
-            ('tanim', 'The z test for two proportions', '<p>The null hypothesis is that both screens have the same conversion rate. '
+            ('tanim', 'The z test for two proportions', '<p>In each group, <span class="m">x</span> of <span class="m">n</span> users complete a purchase, '
+             'so the observed conversion rate is <span class="m">p̂ = x/n</span>. The null hypothesis is that both screens have the same '
+             'true conversion rate. '
              'The pooled rate is <span class="m">p = (x<sub>A</sub> + x<sub>B</sub>)/(n<sub>A</sub> + n<sub>B</sub>)</span>, the '
              'standard error is <span class="m">SE = √(p(1 − p)(1/n<sub>A</sub> + 1/n<sub>B</sub>))</span>, and '
-             '<span class="m">z = (p̂<sub>B</sub> − p̂<sub>A</sub>) / SE</span>. The two-sided p-value is the probability, under the standard normal distribution, of a '
-             'value farther from zero than <span class="m">|z|</span>.</p>'),
+             '<span class="m">z = (p̂<sub>B</sub> − p̂<sub>A</sub>) / SE</span>. The standard error measures how much the '
+             'difference varies from sample to sample. The two-sided p-value is the probability of a difference at least this extreme '
+             'when the null hypothesis is true: the area of the two tails of the standard normal distribution beyond '
+             '<span class="m">|z|</span>, read from a table or computed by software. If p is below a threshold chosen in advance '
+             '(usually 0.05), the difference is called <em>significant</em>. A <strong>95% confidence interval</strong> has the form '
+             '"difference ± 1.96·SE"; if the experiment were repeated many times, about 95% of the intervals built this way '
+             'would contain the true difference.</p>'),
             ('ornek', 'The same difference with two sample sizes', '<p>The new screen appears to convert better than the old one '
              '(the values are illustrative). In the first run each screen is shown to 200 users; 20 complete a purchase with A and 32 with '
              'B.</p>'
@@ -155,7 +166,7 @@ NOT = dict(
             'a small but certain improvement may not justify the cost of replacing the screen.',
             ('hata', '<p>Rerunning the test every day and stopping the first time p &lt; 0.05. This kind of "peeking" pushes the '
              'false-positive rate far above 5%. The sample size and the stopping point must be fixed before the experiment starts. Likewise, if '
-             'enough metrics and subgroups are tried on the same data (p-hacking), something is bound to turn out '
+             'enough metrics and subgroups are tried on the same data (p-hacking), something is almost bound to turn out '
              '"significant".</p>'),
         ]),
     ],
@@ -205,7 +216,7 @@ NOT = dict(
          'probability that at least one p &lt; 0.05 turns up?',
          'When there is no real difference, each test has a 0.05 probability of a false positive. Across 20 independent tests, '
          'the probability that at least one comes out significant is <span class="m">1 − 0.95<sup>20</sup> ≈ 0.64</span>. A single '
-         'p = 0.04 is therefore not evidence. The hypothesis and metric must be fixed before the experiment, or a correction '
+         'p = 0.04 is therefore not enough evidence. The hypothesis and metric must be fixed before the experiment, or a correction '
          'for multiple testing must be applied.'),
     ],
     ileri=[

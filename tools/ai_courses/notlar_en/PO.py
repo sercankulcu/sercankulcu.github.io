@@ -32,7 +32,8 @@ NOT = dict(
         '(exploitation versus exploration).',
         ('h3', 'The framework of the course'),
         'The course begins by stating the problem as a formal model, the <em>Markov decision process</em> (MDP), made up '
-        'of states, actions, transition probabilities and rewards. If the model of the environment is known, the best '
+        'of states, actions, transition probabilities and rewards. "Markov" means that the next state depends only on the '
+        'current state and the chosen action, not on anything that happened earlier. If the model of the environment is known, the best '
         'behavior can be computed by dynamic programming. If it is not, the agent has to learn from experience; Monte '
         'Carlo and temporal-difference methods, Q-learning and SARSA are the classic examples. When there are too many '
         'states for a table, a function approximator takes its place, these days usually a neural network, and this is '
@@ -52,8 +53,8 @@ NOT = dict(
             'The world we will work with by hand is a corridor in which states <span class="m">1, 2, 3</span> and a goal '
             'state <span class="m">G</span> lie in a row (1 − 2 − 3 − G). There are two actions, "right" and "left": right '
             'moves to the next state and left to the previous one, except that left in state 1 leaves the agent where it is. '
-            'Every step costs −1 (wasted time has a price), entering the goal earns +10, and the episode ends when the goal '
-            'is reached. The discount factor is <span class="m">γ = 0.9</span>.',
+            'Every step earns −1 (wasted time has a price), except that the step into the goal earns +10 instead. Reaching '
+            'the goal ends the <em>episode</em>, which is one complete attempt from start to finish. The discount factor is <span class="m">γ = 0.9</span>.',
             ('ornek', 'The return of two policies', '<p>The agent starts in state 1, and we compare two policies.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Go straight.</strong> The actions are right, right, right, with rewards <span class="m">−1, −1, +10</span>, so '
@@ -72,7 +73,7 @@ NOT = dict(
              'straight path gives <span class="m">−2 + 10 = 8</span> and the detour <span class="m">−3 + 10 = 7</span>, so '
              'the ranking holds, but in tasks that never end the sum can grow without limit. This is why γ is usually set '
              'a little below 1.</p>'),
-            'A policy may be deterministic ("in state 1, go right") or stochastic ("go right 90% of the time and left 10%"). '
+            'A policy may be deterministic, always choosing the same action in a given state ("in state 1, go right"), or stochastic ("go right 90% of the time and left 10%"). '
             'The rest of the course is about ways to find the <em>best policy</em>, the one that maximizes the return.',
             ('hata', '<p>Confusing reward with return. The reward is the immediate number the environment hands out in a '
              'single step, whereas the return is the discounted sum of all rewards from that point on. In the corridor '
@@ -87,7 +88,9 @@ NOT = dict(
             'in 1957.',
             ('tanim', 'Bellman optimality equation (deterministic world)', '<span class="m">V*(s) = max<sub>a</sub> '
              '[ r(s, a) + γ · V*(s\') ]</span>, where <span class="m">s\'</span> is the state that action '
-             '<span class="m">a</span> leads to from <span class="m">s</span>. The goal state is given value 0.'),
+             '<span class="m">a</span> leads to from <span class="m">s</span>, and '
+             '<span class="m">max<sub>a</sub></span> is the largest value over all the actions. In a deterministic world an '
+             'action always leads to the same state. The goal state is given value 0.'),
             'Since the unknown <span class="m">V*</span> values appear on the right-hand side as well, we do not solve the '
             'equation in one go but use <strong>value iteration</strong>: start with every value at zero, evaluate the '
             'right-hand side for each state, update the values, and repeat until nothing changes. Each sweep brings the '
@@ -122,8 +125,8 @@ NOT = dict(
             'carried out at all. The third core section gets around both obstacles.',
             ('hata', '<p>Stopping the iteration too early. After sweep 1 the value of state 2 is −1, even though its optimal '
              'value is 8, because the reward at the goal propagates back only one state per sweep. An iteration that is '
-             'stopped before the values settle can produce the wrong policy: after sweep 2, for instance, right and left '
-             'look equally good in state 1 (−1.9).</p>'),
+             'stopped before the values settle can produce the wrong policy: with the values after sweep 1, for instance, '
+             'right and left look equally good in state 1 (both −1 + 0.9·(−1) = −1.9).</p>'),
         ]),
         dict(baslik='Q-learning and exploration', govde=[
             'When the model of the environment is unknown, the agent has to learn from experience. For this we store '
@@ -135,7 +138,8 @@ NOT = dict(
             ('tanim', 'Q-learning update', '<span class="m">Q(s, a) ← Q(s, a) + α · [ r + γ · max<sub>a\'</sub> '
              'Q(s\', a\') − Q(s, a) ]</span>. The quantity in brackets is the <em>temporal-difference (TD) error</em>, the '
              'gap between the "target" (<span class="m">r + γ max Q(s\', ·)</span>) and the old estimate, and '
-             '<span class="m">α</span> is the learning rate.'),
+             '<span class="m">α</span> is the learning rate. Here <span class="m">a\'</span> runs over the actions available '
+             'in the new state, and <span class="m">max Q(s\', ·)</span> is the largest of their Q values.'),
             'This is similar to gradient descent, in that the estimate is nudged a small step toward the target. The target, '
             'however, itself contains an estimate (the Q value of the next state), which is why the method is described as '
             'correcting one prediction with the next one; this is the temporal-difference idea Sutton introduced in 1988.',
@@ -157,7 +161,9 @@ NOT = dict(
             'and with probability <span class="m">ε</span> take a random one. Because the random choice is drawn from all '
             'the actions, the greedy action has a total probability of <span class="m">1 − ε + ε/k</span>, where '
             '<span class="m">k</span> is the number of actions.',
-            ('ornek', 'Estimates in a multi-armed bandit', '<p>Consider a machine with two arms. The agent pulls arm 1 three '
+            ('ornek', 'Estimates in a multi-armed bandit', '<p>A multi-armed bandit is a slot machine '
+             'whose arms pay different average rewards; there are no states, and the only question is which arm to pull. '
+             'Consider a machine with two arms. The agent pulls arm 1 three '
              'times and receives rewards <span class="m">1, 0, 1</span>. After each reward the value estimate is updated '
              'as an <em>incremental average</em>, <span class="m">Q<sub>n</sub> = Q<sub>n−1</sub> + '
              '(r<sub>n</sub> − Q<sub>n−1</sub>)/n</span>.</p>'
@@ -171,7 +177,8 @@ NOT = dict(
              'probability <span class="m">ε/2 = 5%</span> at every step.</li></ol>'),
             'Q-learning is an <em>off-policy</em> method: its update assumes the best action (the max) in the next state, '
             'whichever action the agent actually goes on to take. Its close relative <strong>SARSA</strong> (on-policy) '
-            'uses the action the agent really chose instead. When there are very many states, a neural network replaces the '
+            'uses the action the agent really chose instead; the name lists the five things it needs: state, action, reward, '
+            'state, action. When there are very many states, a neural network replaces the '
             'table, giving a deep Q-network (see <a href="Chapter_05_Deep_Learning.html">Deep Learning</a> for the shared '
             'ground).',
             ('hata', '<p>Expecting Q-learning to find the right value from a single transition, or turning exploration off '

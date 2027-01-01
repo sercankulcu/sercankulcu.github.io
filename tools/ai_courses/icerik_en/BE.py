@@ -82,7 +82,7 @@ ICERIK = dict(
                'training recommenders with Surprise', 'measuring rankings with NDCG and MAP'],
     hazirlik=[
         ('Can you compute and interpret the cosine similarity of two vectors?', '@DC'),
-        ('Can you explain why lookup in a hash table takes constant time?', 'A data structures course: hash tables and trees'),
+        ('Can you explain why lookup in a hash table takes constant time on average?', 'A data structures course: hash tables and trees'),
         ('Can you compute precision and recall from a confusion matrix?', '@MO'),
         ('Can you split a text into words and count word frequencies?', '@NLP'),
     ],

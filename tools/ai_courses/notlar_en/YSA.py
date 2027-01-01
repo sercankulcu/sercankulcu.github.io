@@ -49,7 +49,7 @@ NOT = dict(
             '</span> and <span class="m">b ← b + η(t − y)</span>, where <span class="m">η</span> is the learning rate.',
             ('ornek', 'Learning the OR function', '<p>There are four examples: <span class="m">(0,0)→0, (0,1)→1, (1,0)→1, (1,1)→1'
              '</span>. We start with <span class="m">w = (0, 0)</span>, <span class="m">b = 0</span> and '
-             '<span class="m">η = 1</span>, and present the examples repeatedly in this order.</p>'
+             '<span class="m">η = 1</span>, and present the examples repeatedly in this order. One pass through all four examples is called an <em>epoch</em>.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Epoch 1, (0,0):</strong> <span class="m">z = 0</span>, so <span class="m">y = 1</span>, but the target is 0. '
              'The error is <span class="m">−1</span>, giving <span class="m">b = −1</span>; the weights stay at <span class="m">(0, 0)</span>.</li>'
@@ -69,7 +69,7 @@ NOT = dict(
              '<span class="m">(1,1)→1→1</span>. Five corrections were enough to find the right rule.</p>'),
             'The perceptron comes with a guarantee: if the classes can be separated by a line (a hyperplane in higher '
             'dimensions), that is, if they are <em>linearly separable</em>, the rule finds correct weights in a finite '
-            'number of steps. OR is linearly separable, but that is where the guarantee ends.',
+            'number of steps. OR is linearly separable. For classes that are not, there is no such guarantee.',
             ('hata', '<p>Leaving out the bias. Without a bias, a neuron\'s decision boundary always passes through the origin. In '
              'the example above, without <span class="m">b</span> the value of <span class="m">z</span> for '
              '<span class="m">(0,0)</span> would always be 0, so that example, whose output must be 0, could never be '
@@ -77,7 +77,7 @@ NOT = dict(
         ]),
         dict(baslik='Multilayer networks and XOR', govde=[
             'The decision boundary of a single neuron is a straight line. In 1969 Minsky and Papert showed that a single-layer '
-            'perceptron cannot learn XOR (<span class="m">(0,0)→0, (0,1)→1, (1,0)→1, (1,1)→0</span>), and a short proof '
+            'perceptron cannot learn XOR, the function that gives 1 when exactly one of its two inputs is 1 (<span class="m">(0,0)→0, (0,1)→1, (1,0)→1, (1,1)→0</span>), and a short proof '
             'shows why. For <span class="m">(0,0)</span> to give 0 we need <span class="m">b &lt; 0</span>. For '
             '<span class="m">(0,1)</span> and <span class="m">(1,0)</span> we need <span class="m">w<sub>2</sub> + b ≥ 0'
             '</span> and <span class="m">w<sub>1</sub> + b ≥ 0</span>. Adding these gives '
@@ -91,7 +91,7 @@ NOT = dict(
              'a step function (output 1 if <span class="m">z ≥ 0</span>).</p>'
              '<ul><li>Hidden unit <span class="m">h<sub>1</sub></span> (acts like OR): '
              '<span class="m">z = x<sub>1</sub> + x<sub>2</sub> − 0.5</span>.</li>'
-             '<li>Hidden unit <span class="m">h<sub>2</sub></span> (acts like AND): '
+             '<li>Hidden unit <span class="m">h<sub>2</sub></span> (acts like AND: 1 only if both inputs are 1): '
              '<span class="m">z = x<sub>1</sub> + x<sub>2</sub> − 1.5</span>.</li>'
              '<li>Output: <span class="m">z = h<sub>1</sub> − h<sub>2</sub> − 0.5</span>.</li></ul>'
              '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>(x<sub>1</sub>, x<sub>2</sub>)</th>'
@@ -131,7 +131,7 @@ NOT = dict(
              'where σ is the sigmoid function. We start with <span class="m">w<sub>1</sub> = 0.5</span> and '
              '<span class="m">w<sub>2</sub> = −0.4</span>.</p>'
              '<ol class="nt-steps">'
-             '<li><strong>Forward pass.</strong> <span class="m">h = σ(0.5) ≈ 0.6225</span>, '
+             '<li><strong>Forward pass.</strong> <span class="m">z<sub>1</sub> = w<sub>1</sub>x = 0.5</span>, <span class="m">h = σ(0.5) ≈ 0.6225</span>, '
              '<span class="m">z<sub>2</sub> = −0.4 · 0.6225 ≈ −0.2490</span>, '
              '<span class="m">ŷ = σ(−0.2490) ≈ 0.4381</span> and <span class="m">L ≈ 0.1579</span>.</li>'
              '<li><strong>Error at the output.</strong> <span class="m">∂L/∂ŷ = ŷ − t ≈ −0.5619</span>. The derivative of the sigmoid '

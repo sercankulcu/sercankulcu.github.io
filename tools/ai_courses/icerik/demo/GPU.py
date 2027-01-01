@@ -6,7 +6,7 @@ DEMO = {
     'html': '''
 <svg viewBox="0 0 390 288" width="390" height="288" role="img" aria-label="Ağaç biçiminde paralel toplama ve Amdahl eğrisi"></svg>
 <div class="ai-side">
-  <label>İş parçacığı sayısı p = <b class="ai-p">4</b></label>
+  <label>İş parçacığı sayısı N = <b class="ai-p">4</b></label>
   <input type="range" class="ai-rp" min="0" max="4" step="1" value="2" aria-label="İş parçacığı sayısı">
   <label>Programın sıralı kısmı = <b class="ai-s">%10</b></label>
   <input type="range" class="ai-rs" min="1" max="50" step="1" value="10" aria-label="Sıralı kısım oranı">
@@ -112,6 +112,6 @@ DEMO = {
   });
   ciz();
 ''',
-    'not': ('Paralel programlama dersi, işi <b>bağımsız parçalara</b> bölmeyi öğretir: yeterli iş parçacığıyla n sayının toplamı log n adımda biter. '
+    'not': ('Paralel programlama dersi, işi <b>bağımsız parçalara</b> bölmeyi öğretir: yeterli iş parçacığıyla n sayının toplamı log₂ n adımda biter (16 sayı için 4). '
             'Ama sıralı kalan küçük bir kısım bile hızlanmanın tavanını belirler.'),
 }

@@ -106,7 +106,7 @@ DEMO = {
       outs[1].innerHTML = "Adım <b>" + adim + "</b>: " + b + " / " + n + " kişi haberi duydu" + (timer ? "…" : ". Yayılma durdu.") +
         (etiket ? " Ulaşılan topluluk: <b>" + Object.keys(gr).length + "</b> / " + etiket.k : "");
     } else if (etiket) {
-      outs[1].innerHTML = "Etiket yayma " + etiket.tur + " turda durdu: <b>" + etiket.k + "</b> topluluk, modülerlik Q = <b>" + f2(etiket.Q) + "</b>. Kesik çizgiler topluluklar arası köprüler.";
+      outs[1].innerHTML = "Etiket yayma (herkes, arkadaşlarında en sık görülen etiketi alır) " + etiket.tur + " turda durdu: <b>" + etiket.k + "</b> topluluk, modülerlik Q = <b>" + f2(etiket.Q) + "</b>. Kesik çizgiler topluluklar arası köprüler.";
     } else outs[1].textContent = "Arasındalık, en kısa yolların kaçının bu kişiden geçtiğini sayar; köprü kişiler küçük çevreyle de yüksek çıkar.";
   }
   function dur() { if (timer) { clearInterval(timer); timer = null; } }

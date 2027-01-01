@@ -24,8 +24,8 @@ NOT = dict(
         'kentteki aynı mesajdan daha çok bilgi taşır, çünkü daha az beklenir. Bu fikirden iki soru çıkar: bir '
         'kaynaktan gelen mesajlar en çok ne kadar kısaltılabilir ve gürültülü bir hattan ne hızla güvenle '
         'gönderilebilir?',
-        'İki sorunun cevabı da birer <em>sınırdır</em> ve ders bu sınırların nasıl kurulduğunu da pratikte nasıl '
-        'yaklaşıldığını da gösterir. Veri, entropisinin altına kayıpsız sıkıştırılamaz; kanalın kapasitesinin altındaki '
+        'İki sorunun cevabı da birer <em>sınırdır</em> ve ders hem bu sınırların nasıl kurulduğunu hem de '
+        'pratikte onlara nasıl yaklaşıldığını gösterir. Veri, entropisinin altına kayıpsız sıkıştırılamaz; kanalın kapasitesinin altındaki '
         'hızlarda ise hata olasılığı istenildiği kadar küçültülebilir. Bu iki sonuç hem sıkıştırma programlarının '
         'hem de mobil ağlardaki hata düzelten kodların kuramsal çerçevesidir.',
         ('h3', 'Bit nedir?'),
@@ -37,7 +37,8 @@ NOT = dict(
     ],
     cekirdek=[
         dict(baslik='Entropi, çapraz entropi ve KL ıraksaması', govde=[
-            'Bir kaynak sembolleri olasılıklarla üretiyorsa, sembol başına ortalama bilgiye <em>entropi</em> denir. '
+            'Mesaj üreten şeye <em>kaynak</em>, ürettiği harf, bit ya da piksel gibi birimlere <em>sembol</em> denir. Bir '
+            'kaynak sembolleri belirli olasılıklarla üretiyorsa, sembol başına ortalama bilgiye <em>entropi</em> denir. '
             'Her sembolün bilgisi <span class="m">log<sub>2</sub>(1/p)</span> bit olduğundan entropi bu değerlerin '
             'olasılıklarla ağırlıklı ortalamasıdır.',
             ('tanim', 'Entropi', '<span class="m">H(p) = −Σ p<sub>i</sub> log<sub>2</sub> p<sub>i</sub></span> bit. '
@@ -61,8 +62,8 @@ NOT = dict(
             'göre kurulmuş bir kodla yazarsak sembol başına ortalama <em>çapraz entropi</em> '
             '<span class="m">H(p, q) = −Σ p<sub>i</sub> log<sub>2</sub> q<sub>i</sub></span> bit öderiz. Fazladan '
             'ödenen miktar <em>KL ıraksamasıdır</em>: '
-            '<span class="m">D(p‖q) = H(p, q) − H(p) = Σ p<sub>i</sub> log<sub>2</sub>(p<sub>i</sub>/q<sub>i</sub>)</span>. '
-            'Her zaman sıfır ya da büyüktür ve yalnızca <span class="m">p = q</span> iken sıfırdır.',
+            '<span class="m">D(p‖q) = H(p, q) − H(p) = Σ p<sub>i</sub> log<sub>2</sub>(p<sub>i</sub>/q<sub>i</sub>)</span> '
+            '(KL(p‖q) diye de yazılır). Hiçbir zaman negatif olmaz ve yalnızca <span class="m">p = q</span> iken sıfırdır.',
             ('ornek', 'KL ıraksaması simetrik değildir', '<p>Hilesiz para <span class="m">p = (0,5; 0,5)</span> '
              've yanlış model <span class="m">q = (0,9; 0,1)</span> olsun.</p>'
              '<ol class="nt-steps">'
@@ -73,8 +74,8 @@ NOT = dict(
              '<li><strong>Ters yön.</strong> <span class="m">D(q‖p) = 0,9 log<sub>2</sub>(0,9/0,5) + 0,1 '
              'log<sub>2</sub>(0,1/0,5) ≈ 0,9·0,848 − 0,1·2,322 ≈ 0,531</span> bit.</li></ol>'
              '<p>İki yön farklı sonuç verir, bu yüzden KL ıraksaması bir uzaklık değildir. Sınıflandırmada gerçek '
-             'dağılım tek bir sınıfta 1 olan bir vektörse çapraz entropi, doğru sınıfa verilen olasılığın '
-             '<span class="m">−log p</span> değerine iner: makine öğrenmesindeki "çapraz entropi kaybı" budur.</p>'),
+             'dağılım tek bir sınıfta 1 olan bir vektörse çapraz entropi, modelin doğru sınıfa verdiği '
+             '<span class="m">q</span> olasılığı için <span class="m">−log q</span> değerine iner: makine öğrenmesindeki "çapraz entropi kaybı" budur.</p>'),
             ('hata', '<p>Entropiyi mesajın "anlamlı" olmasıyla karıştırmak. Entropi yalnızca olasılık dağılımına '
              'bağlıdır: rastgele karakterlerden oluşan bir metin, anlamlı bir metinden daha yüksek entropiye sahiptir '
              've bu yüzden daha az sıkışır.</p>'),
@@ -103,7 +104,8 @@ NOT = dict(
              'bit. Entropi <span class="m">H ≈ 1,846</span> bit; sabit uzunluklu kodda ise 2 bit gerekirdi.</li></ol>'
              '<p>Huffman kodu entropiye 0,054 bit kadar yaklaştı, ama ondan aşağı inemez.</p>'),
             'Huffman kodu bir sembolü en az 1 bitle yazar. Bu yüzden entropisi çok küçük kaynaklarda boşa harcama '
-            'oranı büyür. Çare, sembolleri gruplar hâlinde kodlamaktır; aritmetik kodlama bu fikri sınırına götürür.',
+            'oranı büyür. Çare, sembolleri gruplar hâlinde kodlamaktır; bütün mesajı tek bir sayıyla yazan '
+            'aritmetik kodlama bu fikri sınırına götürür.',
             ('ornek', 'Gruplamanın kazancı', '<p>İki sembollü bir kaynakta olasılıklar 0,9 ve 0,1; entropi 0,469 bit. '
              'Tek tek kodlayınca Huffman 1 bit verir. Şimdi sembolleri ikişer ikişer gruplayalım.</p>'
              '<ol class="nt-steps">'
@@ -115,17 +117,23 @@ NOT = dict(
              '<p>1 bitten 0,645 bite indik; üçerli ya da daha uzun gruplarla değer 0,469\'a yaklaşır.</p>'),
         ]),
         dict(baslik='Gürültülü kanal ve kanal kapasitesi', govde=[
-            'Sıkıştırma kaynağın fazlalığını atar; iletimde ise tersine, hatalara karşı bilerek fazlalık eklenir. '
+            'Sıkıştırma kaynağın artıklığını (tahmin edilebilen, yinelenen kısmını) atar; iletimde ise tersine, hatalara '
+            'karşı bilerek artıklık eklenir. '
             'En basit gürültülü kanal <em>ikili simetrik kanaldır</em> (BSC): gönderilen her bit, bağımsız olarak, '
             '<span class="m">p</span> olasılığıyla ters çevrilir. Alıcı hangi bitin bozulduğunu '
-            'bilmez; yalnızca ne kadarının bozulduğunu bilir.',
+            'bilmez; yalnızca ortalama ne kadarının bozulduğunu bilir.',
             ('tanim', 'Kanal kapasitesi', 'Kanal kullanımı başına güvenle iletilebilecek en yüksek bit sayısıdır: '
              '<span class="m">C = max I(X; Y)</span>, burada <span class="m">I(X; Y) = H(Y) − H(Y | X)</span> '
-             'girişin çıkış hakkında taşıdığı ortak bilgidir. BSC için <span class="m">C = 1 − H(p)</span>.'),
-            'Kanal kodlama teoremi iki yönlü bir söz verir: hızı <span class="m">R &lt; C</span> olan bir kod '
+             'girişin çıkış hakkında taşıdığı ortak bilgidir; en büyük değer, girişin bütün olasılık dağılımları arasında '
+             'aranır. <span class="m">H(Y | X)</span>, <span class="m">X</span> bilindiğinde <span class="m">Y</span>\'de '
+             'kalan ortalama belirsizliktir. Aynı ölçü ortak entropiyle de yazılır: '
+             '<span class="m">I(X; Y) = H(X) + H(Y) − H(X, Y)</span>. BSC için <span class="m">C = 1 − H(p)</span>; burada '
+             '<span class="m">H(p)</span>, yazı olasılığı <span class="m">p</span> olan paranın entropisidir.'),
+            'Bir kodun <em>hızı</em> <span class="m">R</span>, kanaldan geçen bit başına taşınan mesaj bitidir: her mesaj '
+            'bitini üç kez gönderen kodun hızı 1/3\'tür. Kanal kodlama teoremi iki yönlü bir söz verir: hızı <span class="m">R &lt; C</span> olan bir kod '
             'ailesinde hata olasılığı blok uzatılarak istenildiği kadar küçültülebilir; <span class="m">R &gt; C</span> '
-            'iken bu hiçbir kodla mümkün değildir. Teorem yöntemi söylemez, yalnızca sınırı çizer; Hamming, LDPC, '
-            'turbo ve polar kodlar bu sınıra yaklaşma çabasıdır.',
+            'iken bu hiçbir kodla mümkün değildir. Teorem yöntemi söylemez, yalnızca sınırı çizer; Hamming, LDPC '
+            '(düşük yoğunluklu eşlik denetimi), turbo ve polar kodlar bu sınıra yaklaşma çabasıdır.',
             ('ornek', 'BSC kapasitesi ve tekrar kodu', '<p>Kanal <span class="m">p = 0,1</span> olasılıkla bit '
              'çeviriyor.</p>'
              '<ol class="nt-steps">'
@@ -141,7 +149,7 @@ NOT = dict(
              '= 0,0081 + 0,00045 + 0,00001 ≈ 0,0086</span>; hız 1/5.</li></ol>'
              '<p>Tekrar kodu hatayı küçültür ama hızı da düşürür: hata sıfıra giderken hız da sıfıra gider. '
              'Shannon\'ın kanıtı, hızı 0,531\'in altında sabit tutarken de hatanın sıfıra götürülebileceğini söyler; '
-             'Hamming gibi akıllı kodlar bunun yolunu açar.</p>'),
+             'uzun bloklu LDPC ve polar kodlar buna yaklaşır.</p>'),
             ('hata', '<p>"Hız kapasiteden küçükse hata olmaz" sanmak. Teorem, hata olasılığının blok uzunluğu '
              'arttıkça istenildiği kadar küçüleceğini söyler; kısa bloklarda hata sıfır olmaz ve kodlama/çözme '
              'gecikmesi artar. Hız kapasiteden büyükse ise hata olasılığı sıfıra yaklaştırılamaz.</p>'),
@@ -150,13 +158,13 @@ NOT = dict(
     ozet=[
         'Olasılığı p olan olayın bilgisi log<sub>2</sub>(1/p) bittir; entropi bu bilginin ortalamasıdır ve dağılım '
         'eşit olduğunda en büyüktür.',
-        'Çapraz entropi, yanlış dağılımla kodlamanın maliyetidir; KL ıraksaması bunun fazlalığıdır, simetrik değildir ve '
+        'Çapraz entropi, yanlış dağılımla kodlamanın maliyetidir; KL ıraksaması entropinin üstünde ödenen fazladan bittir, simetrik değildir ve '
         'sınıflandırma kaybının temelidir.',
-        'Kayıpsız önek kodunun ortalama uzunluğu entropiden küçük olamaz; Huffman kodu en iyi önek kodudur ve entropinin '
-        '1 bit içindedir, gruplama farkı daha da kapatır.',
+        'Kayıpsız önek kodunun ortalama uzunluğu entropiden küçük olamaz; Huffman kodu en iyi önek kodudur ve entropiyi '
+        '1 bitten az aşar; gruplama farkı daha da kapatır.',
         'İkili simetrik kanalın kapasitesi 1 − H(p) bittir; hızı kapasiteden küçük kodlarla hata istenildiği kadar '
         'küçültülebilir.',
-        'Bilgi kuramı olasılığın, sıkıştırmanın ve makine öğrenmesi kayıplarının ortak diline dönüşür; sınırları '
+        'Bilgi kuramı olasılık, sıkıştırma ve makine öğrenmesi kayıpları için ortak bir dil verir; sınırları '
         'çizer, yöntemleri başka dersler geliştirir.',
     ],
     sorular=[
@@ -167,7 +175,8 @@ NOT = dict(
          '= 1,9375</span> bit; hile entropiyi düşürür.'),
         ('İki ikili değişken için ortak dağılım <span class="m">p(0,0) = p(1,1) = 0,4</span>, '
          '<span class="m">p(0,1) = p(1,0) = 0,1</span>. Ortak bilgi <span class="m">I(X; Y)</span> kaçtır?',
-         'Her iki kenar dağılımı (0,5; 0,5) olduğundan <span class="m">H(X) = H(Y) = 1</span>. Ortak entropi '
+         '<span class="m">X</span>\'in ve <span class="m">Y</span>\'nin tek başına dağılımı (kenar dağılımı) (0,5; 0,5) '
+         'olduğundan <span class="m">H(X) = H(Y) = 1</span>. Ortak entropi '
          '<span class="m">H(X, Y) = −2·0,4 log<sub>2</sub> 0,4 − 2·0,1 log<sub>2</sub> 0,1 ≈ 1,0575 + 0,6644 = 1,722</span>. '
          '<span class="m">I = 1 + 1 − 1,722 ≈ 0,278</span> bit (bu değer, hata olasılığı 0,2 olan BSC\'nin '
          'kapasitesiyle aynıdır).'),

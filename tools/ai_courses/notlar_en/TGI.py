@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
     excerpt='Chapter 20 lecture notes, Medical Image Processing: the Hounsfield unit and windowing, region growing and the Dice coefficient, image registration.',
-    lead=('A radiologist spots a nodule on a lung CT scan and wants to know whether it has grown on the follow-up scan '
+    lead=('A radiologist spots a nodule on a computed tomography (CT) scan of the lungs and wants to know whether it has grown on the follow-up scan '
           'taken three months later. To find out, she has to outline the nodule, measure its volume and line the two '
           'scans up with each other. Medical image processing is the course about exactly these three jobs: displaying '
           'an image correctly, separating out a structure, and comparing images. These notes introduce the course and '
@@ -13,7 +13,7 @@ NOT = dict(
                          'result.'),
         ('Measurement', 'Compute Dice and intersection over union, and find a volume from the voxel count and voxel '
                         'size.'),
-        ('Registration', 'Search for the shift that minimizes a similarity measure, apply a rigid transform to landmarks '
+        ('Registration', 'Search for the shift that minimizes the squared differences, apply a rigid transform to landmarks '
                          'and find the target registration error.'),
         ('Where the course fits', 'Explain how medical image processing differs from image processing, computer vision, '
                                   'explainable AI and bioinformatics.'),
@@ -21,10 +21,10 @@ NOT = dict(
     giris=[
         'In an ordinary photograph a pixel records brightness, and nudging the brightness a little does no harm to the '
         'picture. In a medical image the values have physical meaning: in CT a pixel says how strongly the tissue '
-        'absorbs X-rays, and in MRI it reflects the tissue\'s magnetic properties. Every operation therefore has to '
+        'absorbs X-rays, and in magnetic resonance imaging (MRI) it reflects the tissue\'s magnetic properties. Every operation therefore has to '
         'answer a further question: does it preserve the meaning of the measurement?',
         'The course\'s question can be summed up in three steps. First, the image has to be read and displayed '
-        'correctly (DICOM, windowing). Next, the structure of interest, such as an organ or a tumor, is separated out '
+        'correctly (DICOM, the standard file format for medical images, and windowing). Next, the structure of interest, such as an organ or a tumor, is separated out '
         'and measured (segmentation). Finally, images of the same patient taken at different times or on different '
         'scanners are brought into one coordinate system (registration). Success is also judged differently than in '
         'ordinary image processing: results are compared with a boundary drawn by a physician and with clinical '
@@ -81,7 +81,7 @@ NOT = dict(
             'is <strong>region growing</strong>. The user places a seed inside the tumor, and any neighbor whose value '
             'differs from the seed by at most <span class="m">T</span> joins the region. The neighbors of each new member '
             'are then tested by the same rule, and growing stops when no neighbor is left that can join.',
-            ('ornek', 'Region growing on a 5 by 5 slice', '<p>Below is a small part of a contrast-enhanced slice (the '
+            ('ornek', 'Region growing on a 5 by 5 slice', '<p>Below is a small part of a slice taken after a contrast agent was given (the '
              'values are illustrative). The tumor is bright and its surroundings are dark:</p>'
              '<div class="nt-tablewrap"><table class="nt-table"><tbody>'
              '<tr><td>40</td><td>42</td><td>45</td><td>41</td><td>38</td></tr>'
@@ -94,11 +94,13 @@ NOT = dict(
              '<ol class="nt-steps">'
              '<li>The seed\'s neighbors are 90 (up), 88 (left), 87 (right) and 86 (down). All four fall in the range, so '
              'all of them join.</li>'
-             '<li>The new neighbors are 42 (up) and 44 (right) for 90; 41 and 43 for 88; 44, 43 and 41 for 87; and 43, '
-             '41 and 41 for 86. All of these are below 45, nowhere near 82, so none of them joins. The one exception is '
+             '<li>The new neighbors are 45 (up) and 44 (right) for 90; 41 and 43 for 88; 44, 43 and 41 for 87; and 43, '
+             '41 and 41 for 86. None of these exceeds 45, which is nowhere near 82, so none of them joins. The one exception is '
              'the 85 in the upper left, which neighbors both 90 and 88: it is in range and joins.</li>'
              '<li>The neighbors of 85 are 42, 39, 88 and 90. Nothing new joins, so growing stops.</li>'
              '<li>The region contains 6 pixels: 85, 90, 88, 92, 87, 86.</li></ol>'
+             '<p>Some versions compare a neighbor with the current mean of the region instead of the seed; the Try It slide '
+             'in the presentation works that way.</p>'
              '<p>Suppose the expert\'s mask contains all six of these pixels plus the 44 to the right of the 90, making 7 '
              'pixels. The two masks then share 6 pixels.</p>'),
             ('tanim', 'Dice coefficient and IoU', '<p>Call the two masks <span class="m">A</span> (algorithm) and '
@@ -155,7 +157,7 @@ NOT = dict(
             'both images. The quality of the result is measured by the <strong>target registration error</strong> (TRE): '
             'the distance between where a point not used in the registration ends up after the transform and where it '
             'really is.',
-            ('hata', '<p>Assuming a registration is correct just because the similarity measure went down. If the two '
+            ('hata', '<p>Assuming a registration is correct just because the similarity measure improved. If the two '
              'images have little structure in common, or the measure has several good solutions, the optimizer can stop '
              'in the wrong place. The result should be checked visually and with TRE on landmarks that were not used in '
              'the registration.</p>'),
@@ -187,10 +189,10 @@ NOT = dict(
          'IoU?',
          '<span class="m">Dice = 2·40/(50 + 60) = 80/110 ≈ 0.73</span>. The union is <span class="m">50 + 60 − 40 = 70</span>, '
          'so <span class="m">IoU = 40/70 ≈ 0.57</span>.'),
-        ('In a CT scan with a voxel size of 0.8 × 0.8 × 2.5 mm, a segmented organ covers 12 500 voxels. What is its '
+        ('In a CT scan with a voxel size of 0.8 × 0.8 × 2.5 mm, a segmented organ covers 12,500 voxels. What is its '
          'volume in mL? (1 mL = 1000 mm³)',
          'One voxel is <span class="m">0.8 · 0.8 · 2.5 = 1.6 mm³</span>, so the volume is '
-         '<span class="m">12 500 · 1.6 = 20 000 mm³ = 20 mL</span>. Forgetting the slice thickness (2.5) and multiplying '
+         '<span class="m">12,500 · 1.6 = 20,000 mm³ = 20 mL</span>. Forgetting the slice thickness (2.5) and multiplying '
          'by 0.64 alone would give a result 2.5 times too small.'),
         ('Two landmarks lie at A′ = (1, 1) and B′ = (−1, 2) in the fixed image and at A = (2, 0) and B = (2, 2) in the '
          'moving image. The moving points are first rotated 90° counterclockwise, <span class="m">(x, y) → (−y, x)</span>, '
@@ -199,9 +201,9 @@ NOT = dict(
          'coincides with A′ (error 0). B: the rotation gives <span class="m">(−2, 2)</span> and the translation '
          '<span class="m">(−1, 1)</span>. Since B′ = (−1, 2), the difference is <span class="m">(0, −1)</span>, an error '
          'of 1 unit.'),
-        ('A CT volume has 1 000 000 voxels, 100 of which belong to a lesion. What are the accuracy and the Dice of an '
+        ('A CT volume has 1,000,000 voxels, 100 of which belong to a lesion. What are the accuracy and the Dice of an '
          'empty mask that detects nothing? What does this show?',
-         '999 900 voxels are classified correctly, so the accuracy is <span class="m">999 900/1 000 000 = 99.99%</span>. '
+         '999,900 voxels are classified correctly, so the accuracy is <span class="m">999,900/1,000,000 = 99.99%</span>. '
          'The intersection is 0, so <span class="m">Dice = 0</span>. Because the lesion is such a small part of the '
          'volume, accuracy says nothing about segmentation quality; measures that focus on the lesion, such as Dice, are '
          'used instead.'),

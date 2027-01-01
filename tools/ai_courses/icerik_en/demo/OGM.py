@@ -77,9 +77,10 @@ DEMO = {
       var k2 = KANIT.slice(); k2[1] = null;
       var o = sorgula(k2).p[2];
       outs[1].innerHTML = "Without the sprinkler evidence P(Rain) = " + f(100 * o, 1) + "%; with it " + f(100 * q.p[2], 1) + "%. " +
-        (KANIT[3] === 1 && KANIT[1] === 1 ? "The sprinkler already explains the wet grass: rain is <b>explained away</b>." : "One node changed belief in another through the network.");
+        (KANIT[3] === 1 && KANIT[1] === 1 ? "The sprinkler already explains the wet grass: rain is <b>explained away</b>." : 
+        Math.abs(o - q.p[2]) < 1e-9 ? "No change: once the cloud cover is known, the sprinkler says nothing new about rain." : "The sprinkler evidence changed the probability of rain through the network.");
     } else {
-      outs[1].innerHTML = "Arrows point along causes, but inference flows both ways: back from wet grass to rain and clouds. First make the grass wet, then turn the sprinkler on.";
+      outs[1].innerHTML = "Here the arrows run from cause to effect, but inference flows both ways: back from wet grass to rain and clouds. First make the grass wet, then turn the sprinkler on.";
     }
   }
   var ORN = [[null, null, null, null], [null, null, null, 1], [null, 1, null, 1]];
@@ -90,5 +91,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('The 16 joint states of the four variables are not stored as a table; the network keeps only <b>local conditional probabilities</b>. '
-            'When evidence arrives, enumeration computes the requested posterior from these small tables.'),
+            'When evidence arrives, the probabilities of the matching states are computed from these small tables and summed.'),
 }

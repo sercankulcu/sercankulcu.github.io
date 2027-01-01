@@ -165,7 +165,7 @@ else
     log_error();
     return -1;        /* always runs — not part of the if */</code></pre>
 
-  <p>C'de girinti sözdiziminin parçası değildir; bu nedenle <code>return</code> koşulsuz çalışır. Apple'ın "goto fail" hatası da bu biçimdeydi. Birçok üslup kılavuzu bu yüzden her zaman süslü parantez ister; MISRA C bunu zorunlu tutar, CERT C önerir.</p>
+  <p>C'de girinti sözdiziminin parçası değildir; bu nedenle <code>return</code> koşulsuz çalışır. Apple'ın "goto fail" hatası da bu biçimdeydi. (2014'te bulunan bu hatada fazladan bir <code>goto fail;</code> satırı, güvenli bağlantının bir denetimini atlatıyordu; <code>goto</code> 10. haftanın konusudur.) Birçok üslup kılavuzu bu yüzden her zaman süslü parantez ister. Güvenli C kodu için yazılmış iki kural kümesinden MISRA C bunu zorunlu tutar, CERT C önerir.</p>
 
   <div class="c-wk-note">
     <p><strong>Her zaman süslü parantez kullanın,</strong> tek bir deyim için bile. Bunun maliyeti yalnızca iki karakterdir. Sonradan ikinci bir deyim eklendiğinde kod doğru kalır ve yukarıdaki üç hatadan ikisi hiç ortaya çıkmaz. 3. haftadaki <code>clang-format</code> aracı bu kuralı uygulayacak biçimde ayarlanabilir.</p>
@@ -212,7 +212,7 @@ case 'B':
     break;
 }</code></pre>
 
-  <p><code>'A'</code> değeri iki satırı da yazdırır. <code>break</code> yazmayı unutmak C'de en sık yapılan hatalardandır ve <code>-Wimplicit-fallthrough</code> seçeneği tam da bu hatayı yakalamak için vardır.</p>
+  <p><code>'A'</code> değeri iki satırı da yazdırır. <code>break</code> yazmayı unutmak C'de en sık yapılan hatalardandır ve <code>-Wimplicit-fallthrough</code> seçeneği bu hatayı bildirir. GCC'de <code>-Wextra</code> bu seçeneği de açar; Clang'da seçeneğin ayrıca yazılması gerekir.</p>
 
   <p>Bilinçli düşüp geçme, etiketleri gruplamak için yararlıdır:</p>
 
@@ -225,7 +225,7 @@ default:
     break;
 }</code></pre>
 
-  <p>Deyimler arasında bilerek düşüp geçildiğinde bu durum belirtilmelidir. C23 bunun için bir nitelik sunar; eskiden beri kullanılan yol ise bir yorum yazmaktır ve GCC bu yorumu tanır:</p>
+  <p>Deyimler arasında bilerek düşüp geçildiğinde bu durum belirtilmelidir. C23 bunun için bir öznitelik (attribute) sunar; öznitelik, çift köşeli parantez içinde yazılan ve derleyiciye ek bilgi veren bir işarettir. Eskiden beri kullanılan yol ise bir yorum yazmaktır ve GCC bu yorumu tanır:</p>
 
 <pre><code>case 'A':
     bonus += 10;
@@ -240,7 +240,7 @@ case 1:
     int x = 5;        /* error before C23: a label cannot precede a declaration */
     break;
 }</code></pre>
-  <p>Case gövdesi süslü paranteze alındığında değişkenin kapsamı da doğru belirlenir:</p>
+  <p>C23'ten önce bir etiketi bir deyim izlemelidir ve bildirim bir deyim sayılmaz. Yeni derleyiciler C17 kipinde de bu kodu kabul edebilir ya da yalnızca uyarabilir; <code>-pedantic-errors</code> ile hata verirler. Case gövdesi süslü paranteze alındığında kod bütün sürümlerde geçerli olur ve değişken yalnızca o case içinde tanınır:</p>
 <pre><code>case 1: {
     int x = 5;
     …
@@ -263,13 +263,13 @@ case 1:
 
   <p>Tablodaki son satır <code>switch</code>'in gerçek bir avantajını gösterir. Numaralandırma üzerinde <code>default</code> olmayan bir <code>switch</code> kullanıldığında, numaralandırmaya yeni bir değer eklenip bu değer ele alınmazsa <code>-Wswitch</code> uyarı verir. Dilin ender sunduğu statik denetimlerden biridir. 22. hafta bu özelliğe dayanır.</p>
 
-  <p>Sık duyulan bir başarım savına göre <code>switch</code> bir atlama tablosuna derlenir ve bu yüzden daha hızlıdır. Bu doğrudur, ama seçimi hemen hiçbir zaman belirlemez. Derleyici atlama tablosunu yalnızca etiketler yoğun olduğunda kurar ve birkaç durum için fark ölçülemeyecek kadar küçüktür. Seçim okunaklılığa göre yapılmalıdır.</p>
+  <p>Sık duyulan bir başarım savına göre <code>switch</code> bir atlama tablosuna (jump table: her değer için gidilecek adresi tutan tablo) derlenir ve bu yüzden daha hızlıdır. Bu doğrudur, ama seçimi hemen hiçbir zaman belirlemez. Derleyici atlama tablosunu yalnızca etiketler yoğun olduğunda, yani değerleri birbirine yakın olduğunda kurar ve birkaç durum için fark ölçülemeyecek kadar küçüktür. Seçim okunaklılığa göre yapılmalıdır.</p>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">7</span>Çalışılmış örnek: aynı sınıflandırıcının iki biçimi</h2>
+  <h2><span class="c-wk-num">7</span>Çözümlü örnek: aynı programda if ve switch</h2>
 
-  <p>Program, bir harf notunu ve kısa bir açıklamayı bildirir. Program önce <code>if</code> ile, sonra <code>switch</code> ile yazılmıştır; böylece iki yapı arasındaki ödünleşim somut olarak görülür.</p>
+  <p>Program, her puan için bir harf notu ve kısa bir açıklama yazdırır. Puandan harfe <code>if</code> ile, harften açıklamaya <code>switch</code> ile geçilir; böylece her yapının hangi işe uyduğu aynı programda görülür. <code>main</code> içindeki <code>scores</code> yedi tam sayılık bir dizidir (12. hafta); <code>for</code> döngüsü (10. hafta), süslü parantez içindeki satırları her puan için bir kez çalıştırır.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -377,7 +377,7 @@ if (score &gt;= 60)      return 'D';
 else if (score &gt;= 90) return 'A';   /* unreachable */</code></pre>
 <pre><code>(no warning at all)</code></pre>
 
-  <p>Dört hatanın üçünü derleyici kendiliğinden yakalar. Dördüncüsü, yani yanlış sıralama, tümüyle geçerli C kodudur ve sessizce yanlış sonuç üretir. Testler bu tür hatalar için gereklidir. Derleyicinin her hatayı bulacağına güvenilemez; 35. haftada bir oturumun teste ayrılması da bu yüzdendir.</p>
+  <p>İletiler GCC'nindir. Dört hatanın üçünü GCC bu seçeneklerle yakalar; Clang'ın yakalaması için birincisinde <code>-Wimplicit-fallthrough</code> eklenmelidir. Dördüncüsü, yani yanlış sıralama, tümüyle geçerli C kodudur ve sessizce yanlış sonuç üretir. Testler bu tür hatalar için gereklidir. Derleyicinin her hatayı bulacağına güvenilemez; 35. haftada bir oturumun teste ayrılması da bu yüzdendir.</p>
 </section>
 
 <section>
@@ -428,7 +428,7 @@ else if (score &gt;= 90) return 'A';   /* unreachable */</code></pre>
 
 <section>
   <h2><span class="c-wk-num">10</span>Bundan sonrası</h2>
-  <p>Bir program artık seçim yapabilir. 10. haftada program işlemleri tekrarlamayı da öğrenir; döngü değişmezleri, bir eksik ya da bir fazla yineleme hataları ve modern C'de hâlâ kullanılan iki <code>goto</code> biçimi o haftanın konusudur. Koşullar ve döngüler birlikte C'deki bütün denetim akışını oluşturur. 10. haftadan sonraki konular yürütme sırasından çok verinin düzenlenmesiyle ilgilidir.</p>
+  <p>Bir program artık seçim yapabilir. 10. haftada program işlemleri tekrarlamayı da öğrenir; döngü değişmezleri, bir eksik ya da bir fazla yineleme hataları ve modern C'de hâlâ kullanılan iki <code>goto</code> biçimi o haftanın konusudur. 11. haftada fonksiyonlar gelir; sonraki haftaların çoğu, yürütme sırasından çok verinin düzenlenmesiyle ilgilidir.</p>
 </section>
 
 <div class="c-wk-next">

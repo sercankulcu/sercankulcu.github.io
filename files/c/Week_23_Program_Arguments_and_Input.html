@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Intermediate · Week 23</div>
   <h1>Program Arguments and Input</h1>
-  <p class="c-wk-lead">A program that only talks to a human at a prompt cannot be scripted, tested, or combined with anything else. This week connects your programs to the command line and to standard input — and takes validation seriously, because every one of those inputs comes from outside your control.</p>
+  <p class="c-wk-lead">A program that only talks to a human at a prompt cannot be scripted, tested, or combined with anything else. This week connects your programs to the command line and to standard input. Your program does not produce those inputs itself, so any of them may be wrong; for that reason the week also covers validation in detail.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -92,23 +92,25 @@ argv[3] = "two words"</code></pre>
 for (int i = 1; i &lt; argc; i++)        { use(argv[i]); }
 for (char **p = argv + 1; *p; p++)    { use(*p);      }</code></pre>
 
-  <p>Always check <code>argc</code> before indexing. Reading <code>argv[1]</code> when the user supplied no arguments reads the guaranteed <code>NULL</code> and then dereferences it.</p>
+  <p>Always check <code>argc</code> before indexing. If the user supplied no arguments, <code>argv[1]</code> is the guaranteed <code>NULL</code>, and using it as a string dereferences a null pointer, which can crash the program.</p>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">2</span>Text to number, done properly</h2>
+  <h2><span class="c-wk-num">2</span>Converting text to numbers</h2>
 
-  <p>Week 16 introduced <code>strtol</code>; here is the full argument for it.</p>
+  <p>Week 16 introduced <code>strtol</code>; this section shows why it is needed.</p>
 
   <table>
     <thead><tr><td></td><th><code>atoi</code></th><th><code>strtol</code></th></tr></thead>
     <tbody>
-      <tr><td>Reports "not a number"</td><td>No — returns 0</td><td>Yes, via <code>endptr</code></td></tr>
-      <tr><td>Reports trailing rubbish</td><td>No — <code>"12abc"</code> gives 12</td><td>Yes, via <code>endptr</code></td></tr>
+      <tr><td>Reports "not a number"</td><td>No — returns 0</td><td>Yes, via <code>end</code></td></tr>
+      <tr><td>Reports trailing characters</td><td>No — <code>"12abc"</code> gives 12</td><td>Yes, via <code>end</code></td></tr>
       <tr><td>Reports overflow</td><td>No — undefined behavior</td><td>Yes, via <code>errno</code></td></tr>
       <tr><td>Handles other bases</td><td>No</td><td>Yes</td></tr>
     </tbody>
   </table>
+
+  <p>In the table, <code>end</code> is the pointer that <code>strtol</code> fills in through its second argument: it points at the first character that was not converted.</p>
 
   <p><code>atoi("abc")</code> returns 0, indistinguishable from <code>atoi("0")</code>. There is no combination of checks that recovers the difference. Treat <code>atoi</code> as unusable for input you did not generate yourself.</p>
 
@@ -137,15 +139,15 @@ bool parse_int(const char *text, int *out)
     return true;
 }</code></pre>
 
-  <p>Every line earns its place. <code>errno = 0</code> before the call is necessary because <code>strtol</code> only ever <em>sets</em> <code>errno</code>; a stale <code>ERANGE</code> from an earlier call would otherwise be misread. And the final range check is separate because <code>strtol</code> returns <code>long</code>, which on Linux is wider than <code>int</code> — without it, <code>"3000000000"</code> parses successfully and then truncates.</p>
+  <p>Every line is needed. <code>errno = 0</code> before the call is necessary because <code>strtol</code> only ever <em>sets</em> <code>errno</code> and never clears it; an <code>ERANGE</code> left over from an earlier call would otherwise be misread. The final range check is separate because <code>strtol</code> returns <code>long</code>, which on Linux is wider than <code>int</code> — without it, <code>"3000000000"</code> parses successfully and then loses its extra bits when stored in an <code>int</code>, giving a different number.</p>
 
-  <p><code>strtod</code> follows the identical pattern for floating point, and <code>strtoul</code> for unsigned values — with one trap: <code>strtoul("-1", …)</code> succeeds and returns <code>ULONG_MAX</code>, because negation is applied after conversion. Reject a leading minus yourself.</p>
+  <p><code>strtod</code> follows the identical pattern for floating point, and <code>strtoul</code> for unsigned values. One case needs extra care: <code>strtoul("-1", …)</code> succeeds and returns <code>ULONG_MAX</code>, because negation is applied after conversion. Reject a leading minus yourself.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">3</span>Reading standard input</h2>
 
-  <p>Week 8 established that <code>scanf</code> is difficult to use safely. The professional pattern is to read a whole line and then parse it, which separates two concerns that <code>scanf</code> conflates.</p>
+  <p>Week 8 established that <code>scanf</code> is difficult to use safely. The usual approach is to read a whole line first and then parse it. This separates reading from parsing, which <code>scanf</code> does in one step.</p>
 
 <pre><code>char line[256];
 while (fgets(line, sizeof line, stdin) != NULL) {
@@ -153,7 +155,7 @@ while (fgets(line, sizeof line, stdin) != NULL) {
     process(line);
 }</code></pre>
 
-  <p><code>fgets</code> reads at most <code>size - 1</code> characters and always terminates, so it cannot overflow. It returns <code>NULL</code> at end of input, which makes the loop condition natural. And because it keeps the trailing newline when the line fits, the <code>strcspn</code> idiom removes it: <code>strcspn(line, "\n")</code> returns the index of the first newline, or the length if there is none, so the assignment is correct either way.</p>
+  <p><code>fgets</code> reads at most <code>size - 1</code> characters and always terminates, so it cannot overflow. It returns <code>NULL</code> at end of input, so the call itself can be the loop condition. When the line fits, <code>fgets</code> keeps the trailing newline, and the <code>strcspn</code> statement removes it. <code>strcspn(line, "\n")</code> returns the index of the first newline, or the length if there is none, so the assignment is correct either way.</p>
 
   <h3>Detecting an over-long line</h3>
   <p>If no newline is present, the line was longer than the buffer and the rest is still waiting:</p>
@@ -164,13 +166,15 @@ while (fgets(line, sizeof line, stdin) != NULL) {
     while ((c = getchar()) != '\n' &amp;&amp; c != EOF) { }
 }</code></pre>
 
-  <p>Silently processing a truncated line is a real defect — in a configuration parser it can turn a long entry into a different, valid one. Week 26 covers stream state in full.</p>
+  <p><code>feof(stdin)</code> tells you whether the end of standard input has been reached. The last line of a file may end without a newline, and the <code>!feof(stdin)</code> condition keeps such a line from being treated as truncated. Similarly, <code>ferror(stdin)</code> tells you whether a read error occurred; the worked example uses it.</p>
+
+  <p>Processing a truncated line without any warning is a serious defect: in a configuration parser it can turn a long entry into a different, valid one. Week 26 covers stream state in full.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Behaving well in a pipeline</h2>
 
-  <p>A Unix tool is expected to follow four conventions. Following them costs nothing and makes your program composable:</p>
+  <p>A Unix tool is expected to follow four conventions. They take no extra effort, and they let your program be combined with other tools:</p>
 
   <table>
     <thead><tr><th>Convention</th><th>Why</th></tr></thead>
@@ -182,12 +186,12 @@ while (fgets(line, sizeof line, stdin) != NULL) {
     </tbody>
   </table>
 
-  <p>The last is the one people find surprising. A program that prints "Processing complete!" to <code>stdout</code> has corrupted its own output for any consumer. If the message matters, send it to <code>stderr</code>.</p>
+  <p>The last one is broken most often. A program that prints "Processing complete!" to <code>stdout</code> corrupts the input of every program that reads its output. If the message matters, send it to <code>stderr</code>.</p>
 
 <pre><code>fprintf(stderr, "%s: cannot open '%s'\n", argv[0], path);
 return EXIT_FAILURE;</code></pre>
 
-  <p>Prefixing with <code>argv[0]</code> is the standard form: in a long pipeline, an unattributed error message is nearly useless.</p>
+  <p>Prefixing with <code>argv[0]</code> is the standard form: in a long pipeline, an error message is of little help if you cannot tell which program wrote it.</p>
 </section>
 
 <section>
@@ -313,7 +317,7 @@ int main(int argc, char *argv[])
 16
 ./scale: 3 accepted, 0 rejected</code></pre>
 
-  <p>Note that the summary went to <code>stderr</code>, so it appeared on the terminal but is not part of the output. Prove it:</p>
+  <p>Note that the summary went to <code>stderr</code>, so it appeared on the terminal but is not part of the output. To check this:</p>
 
 <pre><code>printf '1\n2\n3\n' | ./scale 2 10 &gt; results.txt
 cat results.txt</code></pre>
@@ -321,11 +325,15 @@ cat results.txt</code></pre>
 14
 16</code></pre>
 
-  <p>The results file contains only numbers — which is what lets the tool be chained:</p>
+  <p>The results file contains only numbers — which is what lets the tool be connected to others:</p>
 
 <pre><code>printf '1\n2\n3\n' | ./scale 2 0 | ./scale 10 0 | paste -sd+ | bc</code></pre>
 
-  <h3>Every failure mode, checked</h3>
+  <p><code>paste -sd+</code> joins the incoming lines into one, with <code>+</code> between them (<code>20+40+60</code>); <code>bc</code> is a command-line calculator that evaluates the expression it is given, and it prints 120.</p>
+
+  <h3>Checking the failure cases</h3>
+
+  <p>The shell's <code>printf</code> command writes text to standard output. In the last line, <code>python3 -c "…"</code> runs the Python code inside the quotes; it is used here only to produce 500 copies of <code>1</code>.</p>
 
 <pre><code>./scale                        ; echo "status $?"   # too few arguments
 ./scale 2                      ; echo "status $?"   # still too few
@@ -339,10 +347,10 @@ python3 -c "print('1' * 500)" | ./scale 1 0 ; echo "status $?"   # over-long lin
     <thead><tr><th>Input</th><th>Expected</th></tr></thead>
     <tbody>
       <tr><td>No arguments</td><td>Usage on <code>stderr</code>, status 1</td></tr>
-      <tr><td><code>two</code> as SCALE</td><td>Named error, status 1</td></tr>
+      <tr><td><code>two</code> as SCALE</td><td>A message naming the bad argument, status 1</td></tr>
       <tr><td>A non-numeric data line</td><td>Line number reported, other lines still processed</td></tr>
       <tr><td>Empty input</td><td>No output, status 0 — zero lines is not an error</td></tr>
-      <tr><td><code>1e400</code></td><td>Rejected via <code>ERANGE</code>, not silently turned into infinity</td></tr>
+      <tr><td><code>1e400</code></td><td>Rejected via <code>ERANGE</code>, not turned into infinity without an error</td></tr>
       <tr><td>A 500-character line</td><td>Reported as too long; the remainder is discarded, not misparsed</td></tr>
     </tbody>
   </table>
@@ -353,11 +361,11 @@ python3 -c "print('1' * 500)" | ./scale 1 0 ; echo "status $?"   # over-long lin
 
 <pre><code>python3 -c "print('1' * 300)" | ./scale 1 0</code></pre>
 
-  <p>Without the check, <code>fgets</code> returns the first 255 characters — a perfectly valid number — and the remaining 45 characters become a <em>second</em> line, also a valid number. One input line silently becomes two outputs. In a billing system or a sensor log that is a data-corruption bug, not a formatting one.</p>
+  <p>Without the check, <code>fgets</code> returns the first 255 characters — a perfectly valid number — and the remaining 45 characters become a <em>second</em> line, also a valid number. One input line becomes two outputs, and no error is reported. In a billing system or a sensor log, that means corrupted data.</p>
 
   <h3>The <code>atof</code> comparison</h3>
 
-  <p>Replace <code>parse_double</code> with <code>atof</code> and try the failure cases again. <code>atof("two")</code> returns 0.0 and <code>atof("1e400")</code> returns infinity, both silently. Every rejection in the table above becomes an accepted wrong answer.</p>
+  <p>Replace <code>parse_double</code> with <code>atof</code> and try the failure cases again. <code>atof("two")</code> returns 0.0 and <code>atof("1e400")</code> returns infinity in common libraries (the standard leaves <code>atof</code> undefined for values that do not fit); neither reports an error. Every rejection in the table above becomes an accepted wrong answer.</p>
 </section>
 
 <section>
@@ -366,13 +374,13 @@ python3 -c "print('1' * 500)" | ./scale 1 0 ; echo "status $?"   # over-long lin
     <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
     <tbody>
       <tr><td>Reading <code>argv[1]</code> without checking <code>argc</code></td><td>Dereferences <code>NULL</code></td><td>Check <code>argc</code> first, always.</td></tr>
-      <tr><td>Using <code>atoi</code> on user input</td><td>Failure indistinguishable from 0</td><td><code>strtol</code> with <code>endptr</code> and <code>errno</code>.</td></tr>
-      <tr><td>Forgetting <code>errno = 0</code> before <code>strtol</code></td><td>A stale <code>ERANGE</code> misreported</td><td>Clear it immediately before the call.</td></tr>
-      <tr><td>Not range-checking the <code>long</code> result</td><td>Silent truncation into <code>int</code></td><td>Compare against <code>INT_MIN</code>/<code>INT_MAX</code>.</td></tr>
-      <tr><td>Accepting <code>"12abc"</code></td><td>Trailing rubbish ignored</td><td>Require <code>*end == '\0'</code>.</td></tr>
+      <tr><td>Using <code>atoi</code> on user input</td><td>Failure indistinguishable from 0</td><td><code>strtol</code> with checks on <code>end</code> and <code>errno</code>.</td></tr>
+      <tr><td>Forgetting <code>errno = 0</code> before <code>strtol</code></td><td>An <code>ERANGE</code> from an earlier call is reported by mistake</td><td>Clear it immediately before the call.</td></tr>
+      <tr><td>Not range-checking the <code>long</code> result</td><td>Becomes a different value in the <code>int</code>, with no warning</td><td>Compare against <code>INT_MIN</code>/<code>INT_MAX</code>.</td></tr>
+      <tr><td>Accepting <code>"12abc"</code></td><td>Trailing characters ignored</td><td>Require <code>*end == '\0'</code>.</td></tr>
       <tr><td>Diagnostics on <code>stdout</code></td><td>Corrupts piped output</td><td>Everything but results goes to <code>stderr</code>.</td></tr>
       <tr><td>Always returning 0</td><td>Scripts cannot detect failure</td><td>Non-zero on any error.</td></tr>
-      <tr><td>Ignoring a truncated <code>fgets</code> line</td><td>One line silently becomes two records</td><td>Check for the newline and drain the rest.</td></tr>
+      <tr><td>Ignoring a truncated <code>fgets</code> line</td><td>One line becomes two records with no warning</td><td>Check for the newline and drain the rest.</td></tr>
     </tbody>
   </table>
 </section>
@@ -387,7 +395,7 @@ python3 -c "print('1' * 500)" | ./scale 1 0 ; echo "status $?"   # over-long lin
 
   <details>
     <summary>Why can't <code>atoi</code> be made safe with extra checks?</summary>
-    <p>Because it discards the information you would need. It returns 0 both for the string <code>"0"</code> and for anything unparseable, stops silently at the first non-digit, and has undefined behavior on overflow. No check applied afterwards can recover which case occurred. <code>strtol</code> reports all three through <code>endptr</code> and <code>errno</code>.</p>
+    <p>Because it discards the information you would need. It returns 0 both for the string <code>"0"</code> and for anything unparseable, stops at the first non-digit without saying so, and has undefined behavior on overflow. No check applied afterwards can recover which case occurred. <code>strtol</code> reports all three through <code>end</code> and <code>errno</code>.</p>
   </details>
 
   <details>

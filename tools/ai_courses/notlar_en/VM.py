@@ -39,9 +39,10 @@ NOT = dict(
             'many transactions and turn them into rules of the form "if X, then Y". Three numbers are all we need.',
             ('tanim', 'Support, confidence, lift', '<p><span class="m">support(X) = transactions containing X / all '
              'transactions</span>. For a rule <span class="m">X → Y</span>, <span class="m">confidence = support(X ∪ Y) / '
-             'support(X)</span>: of the customers who buy X, what fraction also buy Y. <span class="m">lift = confidence / '
+             'support(X)</span>: of the customers who buy X, what fraction also buy Y. Here <span class="m">X ∪ Y</span> '
+             'stands for the baskets that contain all the items of both sets. <span class="m">lift = confidence / '
              'support(Y)</span>: how many times more often the two occur together than they would if they were independent. A lift '
-             'near 1 means X and Y are unrelated; a lift below 1 means the items tend to exclude each other.</p>'),
+             'near 1 means X and Y are unrelated; a lift below 1 means the items occur together less often than expected.</p>'),
             'Counting every possible itemset by brute force is hopeless, since <span class="m">m</span> items give '
             '<span class="m">2<sup>m</sup> − 1</span> non-empty sets. <strong>Apriori</strong> prunes the search using a single '
             'observation: <em>every subset of a frequent itemset is frequent</em>. Hence if any subset of a set is infrequent, '
@@ -52,7 +53,7 @@ NOT = dict(
              'The minimum support count is 2 (that is, 2/8 = 0.25).</p>'
              '<ol class="nt-steps">'
              '<li><strong>Single items.</strong> The counts are pasta 5, sauce 5, bread 4, cheese 3 and milk 3. All are ≥ 2, so all are frequent.</li>'
-             '<li><strong>Candidate pairs.</strong> The 5 items give <span class="m">C(5,2) = 10</span> candidate pairs, '
+             '<li><strong>Candidate pairs.</strong> The 5 items give <span class="m">C(5,2) = 5·4/2 = 10</span> candidate pairs, '
              'with counts pasta-sauce 4; bread-pasta 2; bread-milk 2; cheese-sauce 2; bread-cheese 1; bread-sauce 1; '
              'pasta-cheese 1; pasta-milk 1; cheese-milk 1; sauce-milk 1. Four of the pairs are frequent.</li>'
              '<li><strong>Candidate triples.</strong> Consider {bread, pasta, milk}: its subset {pasta, milk} is infrequent '
@@ -78,7 +79,7 @@ NOT = dict(
         dict(baslik='Clustering with k-means', govde=[
             'Clustering works without labels; the goal is to put similar records in the same group. The most widely used method is '
             '<strong>k-means</strong>. The number of clusters <span class="m">k</span> is fixed in advance, and the following loop is '
-            'repeated until the clusters stop changing: (1) assign each point to its nearest centroid; (2) move each '
+            'repeated until the clusters stop changing: (1) assign each point to the nearest centroid by Euclidean distance; (2) move each '
             'centroid to the mean of the points in its cluster. Quality is measured by the <em>within-cluster sum of '
             'squares</em> (WCSS), the sum of the squared distances from each point to its own centroid. A small WCSS means compact '
             'clusters.',
@@ -131,16 +132,19 @@ NOT = dict(
              '<p>After scaling, P is (slightly) closer to R, so the ranking has reversed. Scaling gives both attributes an equal '
              'say; whether that is appropriate is a question for domain knowledge.</p>'),
             ('h3', 'Outliers'),
-            'An outlier is a record that does not fit the rest of the data. It may be a data entry error, or it may be fraud. A '
+            'An outlier is a record that does not fit the rest of the data. It may be a data entry error, or it may be fraud. In '
+            'sorted data, a quarter of the values lie below the first quartile (Q1) and three quarters below the third (Q3). A '
             'simple rule is based on the <strong>interquartile range</strong> (IQR), <span class="m">IQR = Q3 − Q1</span>: anything '
             'below <span class="m">Q1 − 1.5·IQR</span> or above <span class="m">Q3 + 1.5·IQR</span> is treated as an outlier.',
             ('ornek', 'Eight income values', '<p>The incomes (in thousand TL) are 30, 32, 33, 35, 36, 38, 40 and 95.</p>'
              '<ol class="nt-steps">'
-             '<li><strong>Quartiles.</strong> With 8 sorted values, Q1 = 32 + 0.75 · (33 − 32) = 32.75 and '
+             '<li><strong>Quartiles.</strong> Number the sorted values from 0 to 7. Q1 sits at position 0.25 · 7 = 1.75 and Q3 at '
+             '0.75 · 7 = 5.25, so we go that fraction of the way between the two neighboring values: Q1 = 32 + 0.75 · (33 − 32) = 32.75 and '
              'Q3 = 38 + 0.25 · (40 − 38) = 38.5, so <span class="m">IQR = 5.75</span>.</li>'
              '<li><strong>Fences.</strong> The lower fence is <span class="m">32.75 − 8.625 = 24.125</span> and the upper fence '
              '<span class="m">38.5 + 8.625 = 47.125</span>. At 95, the last value is far above the upper fence: an outlier.</li>'
-             '<li><strong>Comparison with the z-score.</strong> The mean is 42.375 and the (population) standard deviation is '
+             '<li><strong>Comparison with the z-score.</strong> The z-score says how many standard deviations a value lies from '
+             'the mean. The mean is 42.375 and the standard deviation (dividing the sum of squares by 8) is '
              '≈ 20.12. For 95, <span class="m">z = (95 − 42.375)/20.12 ≈ 2.62</span>, which is below the usual threshold of 3, so the '
              'z-score <em>misses</em> the outlier.</li></ol>'
              '<p>Why? The outlier drags both the mean and the standard deviation toward itself, which shrinks its own '
@@ -186,10 +190,10 @@ NOT = dict(
          'interesting?',
          '<span class="m">0.90 / 0.90 = 1</span>: the item is bought this often anyway, and X does not make it more likely. The '
          'confidence is high, but the rule is not interesting.'),
-        ('An analyst tests 1000 randomly generated "rules" at the 5% significance level, none of which reflects a real relationship. Roughly '
+        ('An analyst tests 1000 randomly generated "rules" at the 5% significance level, so each test has a 5% chance of reporting a relationship that is not there. None of the rules reflects a real one. Roughly '
          'how many will come out "significant"? What does this imply for data mining?',
          'About <span class="m">1000 × 0.05 = 50</span> rules will look significant by chance. When a large number of patterns is searched, false '
-         'findings are unavoidable; a multiple-comparison correction and testing each finding on fresh data are needed.'),
+         'findings are unavoidable; a stricter threshold as the number of tests grows (a multiple-comparison correction) and testing each finding on fresh data are needed.'),
     ],
     ileri=[
         'J. Han, M. Kamber, J. Pei, <em>Data Mining: Concepts and Techniques</em> (3rd ed., 2011): Apriori, FP-growth, '

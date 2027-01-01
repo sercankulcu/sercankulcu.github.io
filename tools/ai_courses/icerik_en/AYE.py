@@ -17,10 +17,10 @@ ICERIK = dict(
         ('Black-box model', 'A model whose inner workings people cannot follow.'),
         ('Interpretability', 'A model readable by design, such as a decision tree or a linear model.'),
         ('Local explanation', 'Explaining one prediction: LIME, SHAP values.'),
-        ('Global explanation', 'The model\'s overall behavior: feature importance, PDP.'),
+        ('Global explanation', 'The model\'s overall behavior: feature importance, partial dependence (PDP).'),
         ('Counterfactual', '"Had your income been this much, the loan would be approved."'),
         ('Data bias', 'Imbalance in training data carried into decisions.'),
-        ('Fairness metrics', 'Demographic parity, equal opportunity, calibration.'),
+        ('Fairness metrics', 'Demographic parity (approval rate), equal opportunity (recall), calibration.'),
         ('Accountability', 'Auditing, logging and ownership of a decision.'),
     ],
     akis=[('Set the\ncontext', 'who is hit,\nwhat risk?'), ('Audit\nthe data', 'coverage,\nbias'),
@@ -28,7 +28,7 @@ ICERIK = dict(
           ('Document,\nmonitor', 'model card,\naudit')],
     akis_ornek=('<b>Example:</b> A bank\'s credit model rejects an application. SHAP values show the rejection comes mostly '
                 'from the debt ratio; a comparison across groups reveals markedly higher rejection rates in some '
-                'neighborhoods. The team removes the feature that indirectly encodes neighborhood and documents the decision in the model card.'),
+                'neighborhoods. The team removes the feature that indirectly encodes neighborhood, measures the gap again and documents the decision in the model card.'),
     onkosul_ek=[
         ('Programming', 'training models in Python and analyzing results', '/teaching/computer-and-introduction-to-programming/?lang=en'),
         ('Algorithmic Game Theory', 'the Shapley value: the theoretical root of SHAP explanations', '/teaching/algorithmic-game-theory/?lang=en'),
@@ -46,7 +46,7 @@ ICERIK = dict(
         ('Hiring', 'Gender and age bias in résumé screening.'),
         ('Justice and public sector', 'Auditing whether risk scores are fair.'),
         ('Face recognition', 'Measuring error gaps between groups.'),
-        ('Regulatory compliance', 'Documentation for the EU AI Act and Türkiye\'s KVKK.'),
+        ('Regulatory compliance', 'Documentation for the EU AI Act and Türkiye\'s data protection law (KVKK).'),
     ],
     araclar=['SHAP', 'LIME', 'Captum', 'InterpretML', 'Fairlearn', 'AI Fairness 360', 'What-If Tool'],
     veriler=['COMPAS (ProPublica)', 'Adult (income)', 'German Credit', 'CelebA', 'Pilot Parliaments Benchmark'],

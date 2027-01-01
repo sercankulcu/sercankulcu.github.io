@@ -100,8 +100,8 @@ DEMO = {
     var ts = [];
     for (var d = 9; d < 14; d++) if (tur[d]) ts.push(d);
     outs[1].innerHTML = ts.length
-      ? ts.map(function (d) { return "Diagnosis: <b>" + AD[d] + "</b><br>Why? " + neden(d); }).join("<br>")
-      : "No diagnosis rule fired; add symptoms. (¬ = not observed)";
+      ? ts.map(function (d) { return "Diagnosis: <b>" + AD[d] + "</b><br>Why? " + neden(d); }).join("<br>") + (tur[13] ? "<br>(¬ = not observed)" : "")
+      : "No diagnosis rule fired; add symptoms.";
   }
   function calis() {
     if (timer) { clearInterval(timer); timer = null; }

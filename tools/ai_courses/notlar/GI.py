@@ -28,8 +28,8 @@ NOT = dict(
         '<em>komşuluk işlemleri</em> ise pikselin çevresindeki piksellere de bakar (süzgeçler, kenar bulma, morfoloji).',
         ('h3', 'Bellek hesabı'),
         'Görüntünün boyutu bilinince bellek gereksinimi de bilinir: genişlik × yükseklik × kanal sayısı × piksel başına '
-        'bayt. Örneğin 512×512 gri düzeyli, 8 bitlik bir görüntü 262.144 bayttır (256 KiB); renkli (3 kanal) olsaydı '
-        '786.432 bayt (768 KiB) tutardı. Sıkıştırma (JPEG, PNG) bu sayıyı küçültmek için vardır ve dersin son '
+        'bayt. Örneğin 512×512 gri düzeyli, 8 bitlik bir görüntü 262 144 bayttır (256 KiB; 1 KiB = 1024 bayt); renkli '
+        '(3 kanal) olsaydı 786 432 bayt (768 KiB) tutardı. Sıkıştırma (JPEG, PNG) bu sayıyı küçültmek için vardır ve dersin son '
         'konularındandır.',
     ],
     cekirdek=[
@@ -42,10 +42,13 @@ NOT = dict(
              'h(i, j) · f(x−i, y−j)</span>; burada <span class="m">f</span> girdi, <span class="m">h</span> çekirdek, '
              '<span class="m">g</span> çıktıdır. Gerçek evrişimde çekirdek önce 180° döndürülür; döndürmeden yapılan '
              'toplamaya <em>ilinti</em> (korelasyon) denir. Ortalama çekirdeği gibi simetrik çekirdeklerde ikisi aynı '
-             'sonucu verir.'),
+             'sonucu verir. Uygulamada çekirdek çoğu zaman döndürülmeden kullanılır ve işleme yine evrişim denir; '
+             'aşağıdaki hesaplar da böyledir.'),
             'İki örnek çekirdek dersin başında öğrenilir. <strong>Ortalama çekirdeği</strong> dokuz ağırlığı da '
             '<span class="m">1/9</span> olan çekirdektir; görüntüyü bulanıklaştırır ve gürültüyü azaltır. '
-            '<strong>Sobel çekirdekleri</strong> parlaklığın yatay ve düşey değişimini ölçer ve kenarı bulur.',
+            '<strong>Sobel çekirdekleri</strong> parlaklığın yatay ve düşey değişimini ölçer ve kenarı bulur. Her süzgeç '
+            'çekirdekle yazılamaz: <strong>ortanca (medyan) süzgeci</strong>, komşuluktaki dokuz değeri sıralayıp ortadakini '
+            'alır; bu yüzden tek tük aykırı pikselleri iz bırakmadan siler.',
             ('ornek', 'Aynı yama, iki çekirdek', '<p>5×5 bir görüntüde sol üç sütun karanlık (10), sağ iki sütun aydınlık '
              '(90) olsun; yalnızca üçüncü satırın ikinci pikseli 20\'dir (gürültü). Görüntünün ortasındaki '
              '3×3 yama şudur:</p>'
@@ -81,12 +84,12 @@ NOT = dict(
         ]),
         dict(baslik='Histogram eşitleme', govde=[
             'Bir görüntünün <strong>histogramı</strong>, her gri düzeyden kaç piksel bulunduğunu gösterir. Fotoğraf '
-            'loşsa histogram sol tarafta toplanır: kullanılabilir 256 düzeyin yalnızca birkaçı kullanılmıştır ve '
+            'loşsa histogram sol tarafta toplanır: kullanılabilir 256 düzeyin yalnızca bir bölümü kullanılmıştır ve '
             'görüntü soluk görünür. <em>Histogram eşitleme</em> (histogram equalization), düzeyleri öyle yeniden '
             'dağıtır ki histogram tüm aralığa yayılsın. Bu bir nokta işlemidir: her gri düzey, yalnızca kendi değerine '
             'bağlı bir tabloyla yenisine çevrilir.',
             ('tanim', 'Eşitleme dönüşümü', '<p><span class="m">L</span> düzey, <span class="m">N</span> piksel için '
-             '<span class="m">h(v) = yuvarla( (BD(v) − BD<sub>en küçük</sub>) / (N − BD<sub>en küçük</sub>) · (L − 1) )</span>. '
+             '<span class="m">T(v) = yuvarla( (BD(v) − BD<sub>en küçük</sub>) / (N − BD<sub>en küçük</sub>) · (L − 1) )</span>. '
              'Burada <span class="m">BD(v)</span>, değeri <span class="m">v</span> ya da daha küçük olan piksellerin sayısı '
              '(birikimli dağılım), <span class="m">BD<sub>en küçük</sub></span> sıfırdan büyük ilk BD değeridir.</p>'),
             ('ornek', 'Sekiz düzeyli loş bir görüntü', '<p>8×8 = 64 piksellik görüntüde gri düzeyler 0\'dan 7\'ye kadardır. '
@@ -95,14 +98,15 @@ NOT = dict(
              '<ol class="nt-steps">'
              '<li><strong>Birikimli dağılım.</strong> <span class="m">BD = 16, 30, 38, 45, 52, 58, 63, 64</span>. '
              'En küçük sıfırdan büyük değer 16\'dır.</li>'
-             '<li><strong>Dönüşüm.</strong> <span class="m">h(v) = (BD − 16)/48 · 7</span>: '
+             '<li><strong>Dönüşüm.</strong> <span class="m">T(v) = (BD − 16)/48 · 7</span>: '
              '<span class="m">0; 2,04; 3,21; 4,23; 5,25; 6,13; 6,85; 7</span>.</li>'
              '<li><strong>Yuvarlama.</strong> Yeni düzeyler <span class="m">0→0, 1→2, 2→3, 3→4, 4→5, 5→6, 6→7, 7→7</span>.</li>'
              '<li><strong>Yeni histogram.</strong> Düzey 0: 16, düzey 2: 14, düzey 3: 8, düzey 4: 7, düzey 5: 7, düzey 6: 6, '
              'düzey 7: <span class="m">5 + 1 = 6</span>; düzey 1 boş. Ortalama düzey '
              '<span class="m">193/64 ≈ 3,02</span>.</li></ol>'
-             '<p>Piksellerin çoğu artık üst düzeylere dağılmıştır; ideal eşit dağılımda her düzeyde 8 piksel olurdu ve '
-             'sonuç buna yaklaşmıştır. Dönüşüm hiç azalmaz: koyu bir piksel hiçbir zaman daha parlak bir pikselin '
+             '<p>Piksellerin çoğu daha yüksek bir düzeye taşınmış, ortalama yükselmiştir. Histogram yine de tam düz değildir: '
+             'kusursuz eşit dağılımda her düzeyde 8 piksel olurdu, ama aynı düzeydeki pikseller birbirinden ayrılamaz; düzey '
+             '0\'daki 16 piksel birlikte kalır. Eşitleme kalabalık düzeylerin arasını açar. Dönüşüm hiç azalmaz: koyu bir piksel hiçbir zaman daha parlak bir pikselin '
              'önüne geçmez.</p>'),
             ('hata', '<p>Eşitlemenin bilgi eklediğini sanmak. Yukarıdaki örnekte 6. ve 7. düzeyler aynı değere (7) '
              'eşlendi; iki düzey birleşti ve bu geri alınamaz. Düzey 1 ise artık hiç kullanılmıyor. Eşitleme var olan '
@@ -152,7 +156,8 @@ NOT = dict(
              '<span class="m">t = 3</span> ile arka plana atılır. Işık eşit değilse eşik görüntünün bölgelerine göre '
              '(yerel olarak) hesaplanır ya da görüntü önce aydınlatma düzeltmesinden geçirilir.</p>'),
             'Eşikleme sonucunda çoğu zaman tek tük gürültü pikselleri ve harflerde küçük boşluklar kalır. Bunları '
-            '<em>morfolojik işlemler</em> (aşındırma ve genişletme) düzeltir; bağlı bileşenler etiketlenerek nesneler '
+            '<em>morfolojik işlemler</em> düzeltir: <em>aşındırma</em> şekillerin kenarından ince bir katman siler, '
+            '<em>genişletme</em> ekler. Ardından bağlı bileşenler etiketlenerek nesneler '
             'sayılır ve ölçülür. Böylece ders, bir ön işlem hattı kurmakla biter: gürültüyü süz, karşıtlığı aç, eşikle, '
             'şekilleri temizle.',
         ]),
@@ -177,7 +182,7 @@ NOT = dict(
          'büyütüldü.'),
         ('Dört düzeyli (0–3) 16 piksellik bir görüntüde histogram <span class="m">4, 4, 0, 8</span>\'dir. Histogram '
          'eşitleme tablosunu çıkarın.',
-         'BD = 4, 8, 8, 16; en küçük 4. <span class="m">h(v) = (BD − 4)/12 · 3</span>: '
+         'BD = 4, 8, 8, 16; en küçük 4. <span class="m">T(v) = (BD − 4)/12 · 3</span>: '
          '<span class="m">0; 1; 1; 3</span>. Yani 0→0, 1→1, 2→1, 3→3. Düzey 2 hiç piksel içermediği için hangi değere '
          'gittiği yeni histogramı etkilemez.'),
         ('Histogramı düzey 0..7 için <span class="m">3, 1, 1, 0, 0, 1, 1, 3</span> olan görüntüde '
@@ -194,13 +199,13 @@ NOT = dict(
          'silinir. Aykırı tek tük piksellerde ortanca süzgeç uygundur.'),
         ('1024×768 piksellik, 8 bitlik gri düzeyli bir görüntü kaç bayt yer tutar? Aynı boyutta 24 bitlik renkli bir '
          'görüntü kaç bayt?',
-         'Gri: <span class="m">1024·768 = 786.432</span> bayt (768 KiB). Renkli: piksel başına 3 bayt, '
-         '<span class="m">786.432·3 = 2.359.296</span> bayt (2,25 MiB).'),
+         'Gri: <span class="m">1024·768 = 786 432</span> bayt (768 KiB). Renkli: piksel başına 3 bayt, '
+         '<span class="m">786 432·3 = 2 359 296</span> bayt (2,25 MiB; 1 MiB = 1024 KiB).'),
         ('Taranmış bir fatura önce lekelerden arındırılıyor, karşıtlığı artırılıyor, siyah-beyaza çevriliyor ve '
          'sonra harfleri okunup tutar alanı çıkarılıyor. Hangi adımlar görüntü işlemenin, hangisi bilgisayarlı '
          'görünün işidir?',
          'Leke giderme (medyan süzgeç), karşıtlık (histogram eşitleme) ve siyah-beyaza çevirme (Otsu) görüntü '
-         'işlemedir: girdi de çıktı da görüntüdür. Harfleri okumak ve tutarı çıkarmak görüntüden anlam çıkarmaktır; '
+         'işlemedir: girdi de çıktı da çoğunlukla görüntüdür. Harfleri okumak ve tutarı çıkarmak görüntüden anlam çıkarmaktır; '
          'bu bilgisayarlı görüdür.'),
     ],
     ileri=[

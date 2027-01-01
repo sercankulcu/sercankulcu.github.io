@@ -38,7 +38,8 @@ NOT = dict(
     ],
     cekirdek=[
         dict(baslik='Entropy, cross-entropy and KL divergence', govde=[
-            'When a source emits symbols with known probabilities, the average information per symbol is called its '
+            'Whatever produces messages is called a <em>source</em>, and the units it emits, such as letters, bits or pixels, '
+            'are its <em>symbols</em>. When a source emits symbols with known probabilities, the average information per symbol is called its '
             '<em>entropy</em>. Each symbol carries <span class="m">log<sub>2</sub>(1/p)</span> bits, so the entropy is '
             'the average of these values, weighted by probability.',
             ('tanim', 'Entropy', '<span class="m">H(p) = −Σ p<sub>i</sub> log<sub>2</sub> p<sub>i</sub></span> bits. '
@@ -64,7 +65,7 @@ NOT = dict(
             '<span class="m">H(p, q) = −Σ p<sub>i</sub> log<sub>2</sub> q<sub>i</sub></span> bits per symbol. The extra '
             'cost is the <em>KL divergence</em>, '
             '<span class="m">D(p‖q) = H(p, q) − H(p) = Σ p<sub>i</sub> log<sub>2</sub>(p<sub>i</sub>/q<sub>i</sub>)</span>, '
-            'which is never negative and equals zero only when <span class="m">p = q</span>.',
+            'which is also written KL(p‖q). It is never negative and equals zero only when <span class="m">p = q</span>.',
             ('ornek', 'KL divergence is not symmetric', '<p>Suppose the true coin is fair, '
              '<span class="m">p = (0.5, 0.5)</span>, while our mistaken model is <span class="m">q = (0.9, 0.1)</span>.</p>'
              '<ol class="nt-steps">'
@@ -76,7 +77,8 @@ NOT = dict(
              'log<sub>2</sub>(0.1/0.5) ≈ 0.9·0.848 − 0.1·2.322 ≈ 0.531</span> bits.</li></ol>'
              '<p>The two directions give different values, so KL divergence is not a distance. In classification the '
              'true distribution is a vector with a single 1, and the cross-entropy reduces to '
-             '<span class="m">−log p</span> of the probability assigned to the correct class. This is the familiar '
+             '<span class="m">−log q</span>, where <span class="m">q</span> is the probability the model gives to the correct '
+             'class. This is the familiar '
              '"cross-entropy loss" of machine learning.</p>'),
             ('hata', '<p>Confusing entropy with how "meaningful" a message is. Entropy depends only on the probability '
              'distribution: a string of random characters has higher entropy than meaningful text, and so it '
@@ -108,8 +110,8 @@ NOT = dict(
              'bits.</li></ol>'
              '<p>The Huffman code comes within 0.054 bits of the entropy, but it cannot go below it.</p>'),
             'Because a Huffman code spends at least 1 bit on every symbol, it wastes a relatively large amount on sources '
-            'with very low entropy. The cure is to encode symbols in groups, and arithmetic coding carries this idea to '
-            'its limit.',
+            'with very low entropy. The cure is to encode symbols in groups, and arithmetic coding, which writes the whole '
+            'message as a single number, carries this idea to its limit.',
             ('ornek', 'The gain from grouping', '<p>A two-symbol source has probabilities 0.9 and 0.1, and its entropy is '
              '0.469 bits. Coding one symbol at a time, Huffman needs 1 bit. Now group the symbols in pairs.</p>'
              '<ol class="nt-steps">'
@@ -121,17 +123,24 @@ NOT = dict(
              '<p>We have gone from 1 bit down to 0.645, and with triples or longer groups the figure approaches 0.469.</p>'),
         ]),
         dict(baslik='The noisy channel and channel capacity', govde=[
-            'Compression strips out the redundancy of a source; transmission does the opposite, adding redundancy on '
+            'Compression strips out the redundancy of a source (the part that is predictable or repeated); transmission does the opposite, adding redundancy on '
             'purpose to protect against errors. The simplest noisy channel is the <em>binary symmetric channel</em> '
             '(BSC), which flips each transmitted bit independently with probability <span class="m">p</span>. The '
             'receiver does not know which bits were corrupted, only how many are corrupted on average.',
             ('tanim', 'Channel capacity', 'The largest number of bits per channel use that can be sent reliably, '
              '<span class="m">C = max I(X; Y)</span>, where <span class="m">I(X; Y) = H(Y) − H(Y | X)</span> is the '
-             'mutual information between input and output. For the BSC, <span class="m">C = 1 − H(p)</span>.'),
-            'The channel coding theorem makes a promise in two parts. For codes of rate <span class="m">R &lt; C</span>, '
+             'mutual information between input and output, and the maximum is taken over all probability distributions of the '
+             'input. <span class="m">H(Y | X)</span> is the average uncertainty left in <span class="m">Y</span> once '
+             '<span class="m">X</span> is known. In terms of the joint entropy, '
+             '<span class="m">I(X; Y) = H(X) + H(Y) − H(X, Y)</span>. For the BSC, <span class="m">C = 1 − H(p)</span>, '
+             'where <span class="m">H(p)</span> is the entropy of a coin that lands heads with probability '
+             '<span class="m">p</span>.'),
+            'The <em>rate</em> <span class="m">R</span> of a code is the number of message bits it carries per bit sent: a code '
+            'that sends every message bit three times has rate 1/3. The channel coding theorem makes a promise in two parts. For codes of rate <span class="m">R &lt; C</span>, '
             'the error probability can be made as small as we like by making the blocks longer; for '
             '<span class="m">R &gt; C</span>, no code can achieve this. The theorem does not say how to build such codes; '
-            'it only marks the limit. Hamming, LDPC, turbo and polar codes are all attempts to approach it.',
+            'it only marks the limit. Hamming, LDPC (low-density parity-check), turbo and polar codes are all attempts to '
+            'approach it.',
             ('ornek', 'BSC capacity and a repetition code', '<p>Suppose the channel flips each bit with probability '
              '<span class="m">p = 0.1</span>.</p>'
              '<ol class="nt-steps">'
@@ -147,7 +156,7 @@ NOT = dict(
              '= 0.0081 + 0.00045 + 0.00001 ≈ 0.0086</span>, at rate 1/5.</li></ol>'
              '<p>Repetition lowers the error, but it lowers the rate as well: as the error approaches zero, so does the '
              'rate. Shannon\'s proof shows that the error can be driven to zero while the rate stays fixed at any value '
-             'below 0.531, and cleverer codes such as Hamming codes point the way.</p>'),
+             'below 0.531, and LDPC and polar codes with long blocks come close to doing so.</p>'),
             ('hata', '<p>Believing that "below capacity there are no errors". What the theorem says is that the error '
              'probability can be made arbitrarily small as the block length grows; short blocks still make errors, and '
              'the encoding and decoding delay increases. Above capacity, the error probability cannot be pushed toward '
@@ -174,7 +183,8 @@ NOT = dict(
          '= 1.9375</span> bits. Loading the die lowers its entropy.'),
         ('Two binary variables have the joint distribution <span class="m">p(0,0) = p(1,1) = 0.4</span>, '
          '<span class="m">p(0,1) = p(1,0) = 0.1</span>. What is their mutual information <span class="m">I(X; Y)</span>?',
-         'Both marginals are (0.5, 0.5), so <span class="m">H(X) = H(Y) = 1</span>. The joint entropy is '
+         'The distributions of <span class="m">X</span> and <span class="m">Y</span> on their own (the marginals) are both '
+         '(0.5, 0.5), so <span class="m">H(X) = H(Y) = 1</span>. The joint entropy is '
          '<span class="m">H(X, Y) = −2·0.4 log<sub>2</sub> 0.4 − 2·0.1 log<sub>2</sub> 0.1 ≈ 1.0575 + 0.6644 = 1.722</span>, '
          'so <span class="m">I = 1 + 1 − 1.722 ≈ 0.278</span> bits, which equals the capacity of a BSC with error '
          'probability 0.2.'),

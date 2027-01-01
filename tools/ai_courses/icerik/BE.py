@@ -82,7 +82,7 @@ ICERIK = dict(
                'Surprise ile öneri modeli eğitmek', 'NDCG ve MAP ile sıralama ölçmek'],
     hazirlik=[
         ('İki vektörün kosinüs benzerliğini hesaplayıp yorumlayabiliyor musun?', '@DC'),
-        ('Hash tablosunda aramanın neden sabit zaman aldığını açıklayabiliyor musun?', 'Veri Yapıları dersi: hash tabloları ve ağaçlar'),
+        ('Hash tablosunda aramanın neden ortalama sabit zaman aldığını açıklayabiliyor musun?', 'Veri Yapıları dersi: hash tabloları ve ağaçlar'),
         ('Kesinlik ve duyarlılığı bir karışıklık matrisinden hesaplayabiliyor musun?', '@MO'),
         ('Bir metni sözcüklere bölüp sözcük sıklıklarını sayabiliyor musun?', '@NLP'),
     ],

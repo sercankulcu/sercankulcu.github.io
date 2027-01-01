@@ -248,7 +248,7 @@ Standart kütüphane küçüktür ama her C programcısının bilmesi gereken ar
 
 ### Hafta 25: Bit Düzeyinde İşlemler
 
-Donanıma yakın programlarda veri çoğu zaman tek tek bitler düzeyinde işlenir. Bu hafta bit düzeyinde VE, VEYA, ÖZELVEYA ve DEĞİL işlemleri ile sola ve sağa kaydırmalar anlatılır; aritmetik ve mantıksal kaydırma arasındaki fark gösterilir. Bit maskeleriyle bayrakları kurmak, silmek, tersine çevirmek ve sınamak ele alınır. Bit alanları ve taşınabilirlik sınırlılıkları incelendikten sonra izinler, paketleme ve sağlama toplamları gibi uygulamadaki kullanımlara geçilir. Çözümlü örnekte bir izin bayrağı sistemi ve bir bit sayma (popcount) yordamı yazılır; yordamın birkaç gerçekleştirimi açıklık ve hız bakımından karşılaştırılır.
+Donanıma yakın programlarda veri çoğu zaman tek tek bitler düzeyinde işlenir. Bu hafta bit düzeyinde VE, VEYA, ÖZELVEYA ve DEĞİL işlemleri ile sola ve sağa kaydırmalar anlatılır; aritmetik ve mantıksal kaydırma arasındaki fark gösterilir. Bit maskeleriyle bayrakları kurmak, silmek, tersine çevirmek ve sınamak ele alınır. Bit alanları ve taşınabilirlik sınırlılıkları incelendikten sonra izinler, paketleme ve sağlama toplamları gibi uygulamadaki kullanımlara geçilir. Çözümlü örnekte bir izin bayrağı sistemi ve bir bit sayma (popcount) yordamı yazılır; yordamın birkaç gerçeklemesi açıklık ve hız bakımından karşılaştırılır.
 
 [🖼️ Sunum](/files/c/sunumlar/Hafta_25_Bit_Duzeyinde_Islemler.html) · [📖 Ders notu](/files/c/Hafta_25_Bit_Duzeyinde_Islemler.html) · [📝 Sorular](/files/c/sunumlar/Hafta_25_Bit_Duzeyinde_Islemler_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week25_bit_level_operations)
 
@@ -272,7 +272,7 @@ Sağlam bir program, işlerin ters gittiği durumlar için de önceden tasarlanm
 
 ### Hafta 28: Önişlemci ve Modüler Programlama
 
-Programlar büyüdükçe kaynağı derlemeden önce düzenleyen önişlemciye ve kodu ayrı dosyalara bölmeye ihtiyaç duyulur. Bu hafta nesne benzeri ve fonksiyon benzeri makrolar, parantezleme ve çift değerlendirme, `#` ile dizgiye çevirme, `##` ile belirteç yapıştırma, koşullu derleme ve önceden tanımlı makrolar anlatılır. Ardından bildirimler tanımlardan ayrılır; başlık ve kaynak dosyaları, include korumaları, `#pragma once`, `extern`, bağlantı türü ve çoklu tanım hataları ele alınır. `static` ve opak işaretçilerle bilgi gizleme, proje düzeni, genel ve özel başlıklar, API belgeleme ve sahiplik açıklamaları da işlenir. Çözümlü örnekte 19. haftanın büyüyebilen dizisi; genel bir başlığı, gizli bir gerçekleştirimi ve önişlemcinin tümüyle kapatabildiği hata ayıklama günlüğü olan yeniden kullanılabilir bir modüle dönüştürülür.
+Programlar büyüdükçe kaynağı derlemeden önce düzenleyen önişlemciye ve kodu ayrı dosyalara bölmeye ihtiyaç duyulur. Bu hafta nesne benzeri ve fonksiyon benzeri makrolar, parantezleme ve çift değerlendirme, `#` ile dizgiye çevirme, `##` ile belirteç yapıştırma, koşullu derleme ve önceden tanımlı makrolar anlatılır. Ardından bildirimler tanımlardan ayrılır; başlık ve kaynak dosyaları, include korumaları, `#pragma once`, `extern`, bağlantı türü ve çoklu tanım hataları ele alınır. `static` ve opak işaretçilerle bilgi gizleme, proje düzeni, genel ve özel başlıklar, API belgeleme ve sahiplik açıklamaları da işlenir. Çözümlü örnekte 19. haftanın büyüyebilen dizisi; genel bir başlığı, gizli bir gerçeklemesi ve önişlemcinin tümüyle kapatabildiği hata ayıklama günlüğü olan yeniden kullanılabilir bir modüle dönüştürülür.
 
 [🖼️ Sunum](/files/c/sunumlar/Hafta_28_Onislemci_ve_Moduler_Programlama.html) · [📖 Ders notu](/files/c/Hafta_28_Onislemci_ve_Moduler_Programlama.html) · [📝 Sorular](/files/c/sunumlar/Hafta_28_Onislemci_ve_Moduler_Programlama_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week28_the_preprocessor_and_modular_programming)
 
@@ -290,7 +290,7 @@ Birden çok dosyadan oluşan bir C programı, ancak derleme ve bağlama adımlar
 
 ### Hafta 30: Fonksiyon İşaretçileri, Geri Çağırma ve Genel Programlama
 
-C'de fonksiyonlar da bir adrese sahiptir ve bu adres bir değişkende saklanıp başka bir fonksiyona aktarılabilir. Bu hafta fonksiyon işaretçilerini bildirmek, atamak ve çağırmak, fonksiyonları argüman olarak aktarmak ve özel karşılaştırıcılarla `qsort` ile `bsearch` kullanmak ele alınır. Fonksiyon işaretçisi dizileri, dağıtım tabloları ve çok biçimli davranışı taklit etmek gösterilir; `void *` ile genel kapsayıcılar kurulur. `va_list`, `va_start`, `va_arg` ve `va_end` ile `printf` benzeri bir fonksiyon yazılır, `_Generic` ile türe dayalı seçim ve makro tabanlı genel veri yapıları işlenir. Çözümlü örnekte 19. haftanın dizisi `void *` ve bir karşılaştırma geri çağırmasıyla her eleman türünü tutacak biçimde genelleştirilir, sonra `qsort` ile sıralanır.
+C'de fonksiyonlar da bir adrese sahiptir ve bu adres bir değişkende saklanıp başka bir fonksiyona aktarılabilir. Bu hafta fonksiyon işaretçilerini bildirmek, atamak ve çağırmak, fonksiyonları argüman olarak aktarmak ve özel karşılaştırıcılarla `qsort` ile `bsearch` kullanmak ele alınır. Fonksiyon işaretçisi dizileri, dağıtım tabloları ve çok biçimli davranışı taklit etmek gösterilir; `void *` ile genel kapsayıcılar kurulur. `va_list`, `va_start`, `va_arg` ve `va_end` ile `printf` benzeri bir fonksiyon yazılır, `_Generic` ile türe dayalı seçim ve makro tabanlı genel veri yapıları işlenir. Çözümlü örnekte 19. haftanın dizisi `void *` ve bir karşılaştırma geri çağırmasıyla her öğe türünü tutacak biçimde genelleştirilir, sonra `qsort` ile sıralanır.
 
 [🖼️ Sunum](/files/c/sunumlar/Hafta_30_Fonksiyon_Isaretcileri.html) · [📖 Ders notu](/files/c/Hafta_30_Fonksiyon_Isaretcileri.html) · [📝 Sorular](/files/c/sunumlar/Hafta_30_Fonksiyon_Isaretcileri_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week30_function_pointers_callbacks_and_generic_programming)
 
@@ -306,7 +306,7 @@ Komut satırından çalışan bir program, kullanıcıyla ve başka programlarla
 
 ### Hafta 32: Bağlı Veri Yapıları
 
-Diziler bitişik bellek ister; bağlı yapılar ise her elemanı ayrı ayırıp işaretçilerle birbirine bağlar. Bu hafta kendine gönderme yapan yapılar ve düğüm ayırma ile başlanır, tek yönlü, çift yönlü ve dairesel bağlı listeler kurulur. Aynı düğümler üzerinde yığınlar ve kuyruklar gerçekleştirilir; ekleme, silme, dolaşma ve ters çevirme işlemleri yazılır. Liste işlemlerinin maliyeti tartışılır ve bir listenin diziyi hangi durumlarda geçtiği gösterilir. Çözümlü örnekte tek bir düğüm türü üzerine çift yönlü bir liste ve bir kuyruk kurulur, ortaya ekleme için 19. haftanın dizisiyle başarım karşılaştırması yapılır.
+Diziler bitişik bellek ister; bağlı yapılar ise her öğeyi ayrı ayırıp işaretçilerle birbirine bağlar. Bu hafta kendine gönderme yapan yapılar ve düğüm ayırma ile başlanır, tek yönlü, çift yönlü ve dairesel bağlı listeler kurulur. Aynı düğümler üzerinde yığınlar ve kuyruklar gerçekleştirilir; ekleme, silme, dolaşma ve ters çevirme işlemleri yazılır. Liste işlemlerinin maliyeti tartışılır ve bir listenin diziyi hangi durumlarda geçtiği gösterilir. Çözümlü örnekte tek bir düğüm türü üzerine çift yönlü bir liste ve bir kuyruk kurulur, ortaya ekleme için 19. haftanın dizisiyle başarım karşılaştırması yapılır.
 
 [🖼️ Sunum](/files/c/sunumlar/Hafta_32_Bagli_Veri_Yapilari.html) · [📖 Ders notu](/files/c/Hafta_32_Bagli_Veri_Yapilari.html) · [📝 Sorular](/files/c/sunumlar/Hafta_32_Bagli_Veri_Yapilari_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week32_linked_data_structures)
 
@@ -338,7 +338,7 @@ Hataları erken ve sistemli biçimde yakalamak, C'de doğru program yazmanın ay
 
 ### Hafta 36: Tanımsız Davranış ve Güvenli Kodlama
 
-C standardı bazı işlemlere hiçbir anlam vermez ve derleyiciler en iyileme yaparken bu boşluğu kullanır. Bu hafta tanımsız davranışın ne olduğu ve derleyicilerin onu nasıl kullandığı açıklanır; taşma, ilk değer verilmemiş okumalar ve geçersiz işaretçiler gibi yaygın kaynaklar incelenir. Sıkı takma ad kuralı, tür oyunları ve `restrict`'in rolü ile gerçekleştirime bağlı ve belirtilmemiş davranış ayrımı işlenir. Tampon taşmaları, biçim dizgisi açıkları ve tamsayı taşması zafiyetleri ele alınır, savunmacı uygulamalar ve güvenli kodlama kılavuzlarıyla tamamlanır. Çözümlü örnekte `-O0` ile doğru, `-O2` ile yanlış çalışan bir program bir sanitizerle tanılanır ve düzeltilir.
+C standardı bazı işlemlere hiçbir anlam vermez ve derleyiciler en iyileme yaparken bu boşluğu kullanır. Bu hafta tanımsız davranışın ne olduğu ve derleyicilerin onu nasıl kullandığı açıklanır; taşma, ilk değer verilmemiş okumalar ve geçersiz işaretçiler gibi yaygın kaynaklar incelenir. Sıkı takma ad kuralı, tür oyunları ve `restrict`'in rolü ile gerçeklemeye bağlı ve belirtilmemiş davranış ayrımı işlenir. Tampon taşmaları, biçim dizgisi açıkları ve tamsayı taşması zafiyetleri ele alınır, savunmacı uygulamalar ve güvenli kodlama kılavuzlarıyla tamamlanır. Çözümlü örnekte `-O0` ile doğru, `-O2` ile yanlış çalışan bir program bir sanitizerle tanılanır ve düzeltilir.
 
 [🖼️ Sunum](/files/c/sunumlar/Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html) · [📖 Ders notu](/files/c/Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama.html) · [📝 Sorular](/files/c/sunumlar/Hafta_36_Tanimsiz_Davranis_ve_Guvenli_Kodlama_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week36_undefined_behavior_and_secure_coding)
 
@@ -362,7 +362,7 @@ Tür niteleyicileri ve yeni dil olanakları, derleyiciye kod hakkında ek bilgi 
 
 ### Hafta 39: Süreçler, Sinyaller ve Alt Düzey G/Ç
 
-Standart kütüphanenin altında, işletim sisteminin dosyaları ve süreçleri yöneten sistem çağrıları bulunur. Bu hafta dosya tanımlayıcıları ve `open`, `read`, `write` ile `close` arayüzü işlenir, ardından `fork` ve `exec` ile süreç oluşturulur. Alt süreçleri beklemek, çıkış durumunu okumak ve `system` fonksiyonu açıklanır. Sinyaller, sinyal işleyicileri ve eşzamansız sinyal güvenliği ele alınır; borular ve yönlendirmeyle hafta tamamlanır. Çözümlü örnek, çatallanan, bir komutu çalıştıran, iki komutu bir boruyla bağlayan ve geride zombi süreç bırakmadan bir kesmeyi işleyen minik bir kabuktur.
+Standart kütüphanenin altında, işletim sisteminin dosyaları ve süreçleri yöneten sistem çağrıları bulunur. Bu hafta dosya tanımlayıcıları ve `open`, `read`, `write` ile `close` arayüzü işlenir, ardından `fork` ve `exec` ile süreç oluşturulur. Alt süreçleri beklemek, çıkış durumunu okumak ve `system` fonksiyonu açıklanır. Sinyaller, sinyal işleyicileri ve asenkron sinyal güvenliği ele alınır; borular ve yönlendirmeyle hafta tamamlanır. Çözümlü örnek, çatallanan, bir komutu çalıştıran, iki komutu bir boruyla bağlayan ve geride zombi süreç bırakmadan bir kesmeyi işleyen minik bir kabuktur.
 
 [🖼️ Sunum](/files/c/sunumlar/Hafta_39_Surecler_ve_Sinyaller.html) · [📖 Ders notu](/files/c/Hafta_39_Surecler_ve_Sinyaller.html) · [📝 Sorular](/files/c/sunumlar/Hafta_39_Surecler_ve_Sinyaller_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week39_processes_signals_and_low_level_i_o)
 
@@ -376,9 +376,9 @@ Ağ programları soketleri bir dosya gibi okuyup yazar. Bu hafta istemci-sunucu 
 
 ---
 
-### Hafta 41: Eşzamanlılık ve C Bellek Modeli
+### Hafta 41: Eş Zamanlılık ve C Bellek Modeli
 
-Birden çok iş parçacığı aynı belleği paylaştığında, erişimlerin sırası açıkça düzenlenmezse sonuç öngörülemez hale gelir. Bu hafta C11 `<threads.h>` ve POSIX iş parçacıklarıyla iş parçacıkları oluşturulur; yarış koşulları, muteksler ve koşul değişkenleri işlenir. `_Thread_local` ile iş parçacığına özgü depolama, atomikler, `<stdatomic.h>` ve C bellek modeli açıklanır. Standart kütüphanede yeniden girişlilik ve iş parçacığı güvenliği `errno`, `strtok_r` ve `localtime_r` üzerinden gösterilir; kilitlenme, açlık ve eşzamanlı programlarda hata ayıklama da ele alınır. Çözümlü örnekte bir muteks ve bir koşul değişkeniyle korunan üretici-tüketici boru hattında gerçek bir veri yarışı önce bir iş parçacığı sanitizersiyle ortaya çıkarılır, sonra giderilir.
+Birden çok iş parçacığı aynı belleği paylaştığında, erişimlerin sırası açıkça düzenlenmezse sonuç öngörülemez hale gelir. Bu hafta C11 `<threads.h>` ve POSIX iş parçacıklarıyla iş parçacıkları oluşturulur; yarış koşulları, muteksler ve koşul değişkenleri işlenir. `_Thread_local` ile iş parçacığına özgü depolama, atomikler, `<stdatomic.h>` ve C bellek modeli açıklanır. Standart kütüphanede yeniden girişlilik ve iş parçacığı güvenliği `errno`, `strtok_r` ve `localtime_r` üzerinden gösterilir; kilitlenme, açlık ve eş zamanlı programlarda hata ayıklama da ele alınır. Çözümlü örnekte bir muteks ve bir koşul değişkeniyle korunan üretici-tüketici boru hattında gerçek bir veri yarışı önce bir iş parçacığı sanitizersiyle ortaya çıkarılır, sonra giderilir.
 
 [🖼️ Sunum](/files/c/sunumlar/Hafta_41_Eszamanlilik.html) · [📖 Ders notu](/files/c/Hafta_41_Eszamanlilik.html) · [📝 Sorular](/files/c/sunumlar/Hafta_41_Eszamanlilik_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week41_concurrency_and_the_c_memory_model)
 
@@ -386,7 +386,7 @@ Birden çok iş parçacığı aynı belleği paylaştığında, erişimlerin sı
 
 ### Hafta 42: Usta İşi C Kodunu Okumak
 
-İyi C yazmayı öğrenmenin bir yolu, deneyimli programcıların yazdığı kodu dikkatle okumaktır. Bu hafta C'nin neden böyle göründüğü dizi dönüşümü, boş sonlandırıcılı dizgiler ve bildirimin kullanımı taklit etmesi üzerinden açıklanır; tanımsız davranışın neden var olduğu ve standardın neyi bilerek gerçekleştirime bıraktığı tartışılır. Ardından sqlite, musl, lua, redis ve git gibi gerçek kod tabanları okunur. Tanıdık olmayan kodda ev üslubunu, hata geleneklerini ve sahiplik geleneklerini tanımak, ödünç almaya değer kalıpları çıkarmak ve alınmaması gerekenleri ayırt etmek üzerinde durulur. Çözümlü örnekte saygın bir açık kaynak C projesinden kendi içinde bütün bir modül baştan sona okunur ve belleğin sahiplik kuralları yalnızca koddan yeniden kurulur.
+İyi C yazmayı öğrenmenin bir yolu, deneyimli programcıların yazdığı kodu dikkatle okumaktır. Bu hafta C'nin neden böyle göründüğü dizi dönüşümü, boş sonlandırıcılı dizgiler ve bildirimin kullanımı taklit etmesi üzerinden açıklanır; tanımsız davranışın neden var olduğu ve standardın neyi bilerek gerçeklemeye bıraktığı tartışılır. Ardından sqlite, musl, lua, redis ve git gibi gerçek kod tabanları okunur. Tanıdık olmayan kodda ev üslubunu, hata geleneklerini ve sahiplik geleneklerini tanımak, ödünç almaya değer kalıpları çıkarmak ve alınmaması gerekenleri ayırt etmek üzerinde durulur. Çözümlü örnekte saygın bir açık kaynak C projesinden kendi içinde bütün bir modül baştan sona okunur ve belleğin sahiplik kuralları yalnızca koddan yeniden kurulur.
 
 [🖼️ Sunum](/files/c/sunumlar/Hafta_42_Usta_Isi_C_Kodu.html) · [📖 Ders notu](/files/c/Hafta_42_Usta_Isi_C_Kodu.html) · [📝 Sorular](/files/c/sunumlar/Hafta_42_Usta_Isi_C_Kodu_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week42_reading_excellent_c)
 
@@ -436,7 +436,7 @@ Binlerce bağlantıya aynı anda hizmet veren bir sunucu, her bağlantı için a
 
 ### Hafta 48: Fuzzing ve Güvenlik Testi
 
-Elle yazılan testler programcının aklına gelen durumları sınar; fuzzing ise aklına gelmeyenleri bulur. Hafta libFuzzer ve AFL++ ile kapsama güdümlü fuzzing'i tanıtır, bir fuzz hedefi yazmayı ve tohum derlemi oluşturmayı gösterir. Fuzzing'in sanitizerler ve savlarla birleştirilmesi, çökmeleri ayıklamak, girdileri küçültmek ve zafiyetleri bildirmek işlenir. Son olarak tehdit modelleme ve C kodunun güvenlik incelemesinin nasıl yürütüleceği ele alınır. Çözümlü örnekte 23. haftanın girdi ayrıştırıcısı için yazılan bir fuzz hedefi bir çökme üretene dek çalıştırılır; başarısız girdi küçültülür ve hata giderilir.
+Elle yazılan testler programcının aklına gelen durumları sınar; fuzzing ise aklına gelmeyenleri bulur. Hafta libFuzzer ve AFL++ ile kapsama güdümlü fuzzing'i tanıtır, bir fuzz hedefi yazmayı ve başlangıç girdi kümesi oluşturmayı gösterir. Fuzzing'in sanitizerler ve savlarla birleştirilmesi, çökmeleri ayıklamak, girdileri küçültmek ve zafiyetleri bildirmek işlenir. Son olarak tehdit modelleme ve C kodunun güvenlik incelemesinin nasıl yürütüleceği ele alınır. Çözümlü örnekte 23. haftanın girdi ayrıştırıcısı için yazılan bir fuzz hedefi bir çökme üretene dek çalıştırılır; başarısız girdi küçültülür ve hata giderilir.
 
 [🖼️ Sunum](/files/c/sunumlar/Hafta_48_Fuzzing_ve_Guvenlik_Testi.html) · [📖 Ders notu](/files/c/Hafta_48_Fuzzing_ve_Guvenlik_Testi.html) · [📝 Sorular](/files/c/sunumlar/Hafta_48_Fuzzing_ve_Guvenlik_Testi_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week48_fuzzing_and_security_testing)
 
@@ -450,7 +450,7 @@ Gömülü sistemlerde program, işletim sistemi olmayan küçük bir mikrodenetl
 
 ---
 
-### Hafta 50: Belleğe Eşlemli G/Ç ve Donanım Yazmaçları
+### Hafta 50: Bellek Eşlemeli G/Ç ve Donanım Yazmaçları
 
 Bir mikrodenetleyicide donanımı yönetmek, belirli bellek adreslerine okuyup yazmak demektir. Hafta öykünülen makinenin bellek haritası ve çevre birimi yazmaç bloklarıyla başlar. Donanım yazmaçlarının neden `volatile` gerektirdiği ve bu niteleyici olmadan derleyicinin neler yapabileceği açıklanır. Bit maskeleri, bit alanları ve yazmaç tanım yapılarıyla yazmaç erişimi işlenir; basit GPIO, zamanlayıcı ve UART sürücüleri yazılır, bir veri sayfası ile bir başvuru kılavuzunun nasıl okunacağı gösterilir. Çözümlü örnekte öykünülen makinenin yazmaçlarına doğrudan yazılan bir UART sürücüsü geliştirilir ve `volatile` kaldırılır kaldırılmaz aynı sürücünün bozulduğu görülür.
 
@@ -476,7 +476,7 @@ Gömülü bir sistem dış olaylara zamanında yanıt vermek zorundadır ve bunu
 
 ### Hafta 53: Kısıtlı Kaynaklarla Programlama
 
-Birkaç kilobayt bellekle çalışan bir cihazda masaüstünde sıradan sayılan pek çok alışkanlık kullanılamaz. Bu hafta `malloc` olmadan programlamak için statik ayırma, bellek havuzları ve halka tamponlar işlenir. Sabit noktalı aritmetikle kayan noktadan kaçınmak, arama tabloları, kod boyutu ve `-Os` ile yer için en iyileme ele alınır. Güç yönetimi ve düşük güç kipleri ile bekçi zamanlayıcıları, voltaj düşüşü algılama ve hata işleyicileri de tanıtılır. Çözümlü örnekte hiç heap kullanmadan çalışan sabit boyutlu bir bellek havuzu ve sabit noktalı bir süzgeç yazılır; her tasarım seçiminin kod boyutu bedeli ölçülür.
+Birkaç kilobayt bellekle çalışan bir aygıtta masaüstünde sıradan sayılan pek çok alışkanlık kullanılamaz. Bu hafta `malloc` olmadan programlamak için statik ayırma, bellek havuzları ve halka tamponlar işlenir. Sabit noktalı aritmetikle kayan noktadan kaçınmak, arama tabloları, kod boyutu ve `-Os` ile yer için en iyileme ele alınır. Güç yönetimi ve düşük güç kipleri ile bekçi zamanlayıcıları, voltaj düşüşü algılama ve hata işleyicileri de tanıtılır. Çözümlü örnekte hiç heap kullanmadan çalışan sabit boyutlu bir bellek havuzu ve sabit noktalı bir süzgeç yazılır; her tasarım seçiminin kod boyutu bedeli ölçülür.
 
 [🖼️ Sunum](/files/c/sunumlar/Hafta_53_Kisitli_Kaynaklarla_Programlama.html) · [📖 Ders notu](/files/c/Hafta_53_Kisitli_Kaynaklarla_Programlama.html) · [📝 Sorular](/files/c/sunumlar/Hafta_53_Kisitli_Kaynaklarla_Programlama_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week53_constrained_resource_programming)
 
@@ -484,7 +484,7 @@ Birkaç kilobayt bellekle çalışan bir cihazda masaüstünde sıradan sayılan
 
 ### Hafta 54: Gerçek Zamanlı İşletim Sistemleri
 
-Bir cihazın aynı anda birkaç işi zamanında yürütmesi gerektiğinde programın yapısı önem kazanır. Hafta çıplak metal süper döngüyü bir gerçek zamanlı işletim sistemiyle (RTOS) karşılaştırarak başlar. Görevler, zamanlama ilkeleri ve öncelikler ile bir RTOS'ta kuyruklar, semaforlar ve muteksler işlenir. Öncelik terslenmesi ve ondan kaçınma yolları açıklanır; süper döngü, RTOS ve olay güdümlü tasarım arasında nasıl seçim yapılacağı tartışılır. Çözümlü örnekte aynı cihaz yazılımı önce süper döngü, sonra bir dizi FreeRTOS görevi olarak yazılır; ikisi de `qemu-system-arm` altında çalıştırılıp zamanlama davranışları karşılaştırılır. FreeRTOS çekirdeği depoya dahil değildir, notlarda anlatıldığı gibi ayrıca indirilir.
+Bir aygıtın aynı anda birkaç işi zamanında yürütmesi gerektiğinde programın yapısı önem kazanır. Hafta çıplak metal superloop'u bir gerçek zamanlı işletim sistemiyle (RTOS) karşılaştırarak başlar. Görevler, zamanlama ilkeleri ve öncelikler ile bir RTOS'ta kuyruklar, semaforlar ve muteksler işlenir. Öncelik terslenmesi ve ondan kaçınma yolları açıklanır; superloop, RTOS ve olay güdümlü tasarım arasında nasıl seçim yapılacağı tartışılır. Çözümlü örnekte aynı aygıt yazılımı önce superloop, sonra bir dizi FreeRTOS görevi olarak yazılır; ikisi de `qemu-system-arm` altında çalıştırılıp zamanlama davranışları karşılaştırılır. FreeRTOS çekirdeği depoya dahil değildir, notlarda anlatıldığı gibi ayrıca indirilir.
 
 [🖼️ Sunum](/files/c/sunumlar/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html) · [📖 Ders notu](/files/c/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri.html) · [📝 Sorular](/files/c/sunumlar/Hafta_54_Gercek_Zamanli_Isletim_Sistemleri_Calisma_Sorulari.html) · [💻 Kod (C)](https://github.com/sercankulcu/programming-with-c/tree/main/week54_real_time_operating_systems)
 

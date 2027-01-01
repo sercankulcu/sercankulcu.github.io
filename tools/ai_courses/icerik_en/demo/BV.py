@@ -2,7 +2,7 @@
 DEMO = {
     'baslik': 'Word Count over Search Logs',
     'problem': ('A site\'s search logs do not fit on one machine; worker machines must count together how often each word was searched. '
-                'Go step by step: Map → Shuffle → Reduce. Change the number of workers and the combiner, and watch the time.'),
+                'Go step by step: Map → Shuffle → Reduce. Change the number of workers and the combiner, and watch the (illustrative) times.'),
     'html': '''
 <svg viewBox="0 0 390 290" width="390" height="290" role="img" aria-label="Data flow between Map and Reduce workers"></svg>
 <div class="ai-side">
@@ -124,7 +124,7 @@ DEMO = {
     outs[0].innerHTML = "<b>Step " + (adim + 1) + "/4: " + ADLAR[adim] + "</b><br>" + sat.join(" · ") + "<br>Elapsed time: <b>" + top + " ms</b>";
     var r1 = calistir(1), tek = r1.sure[0] + r1.sure[1] + r1.sure[2] + r1.sure[3];
     var tum = R.sure[0] + R.sure[1] + R.sure[2] + R.sure[3];
-    var acik = ["The text was split into " + M + " parts; each worker reads its own part.",
+    var acik = [(M === 1 ? "The text stayed in 1 part" : "The text was split into " + M + " parts") + "; each worker reads its own part.",
       "Each worker emitted a (word, " + (comb ? "count" : "1") + ") pair per word. The slowest worker sets the step time.",
       R.ag + " pairs crossed the network; a given word always goes to the same Reduce worker (gray: network, green: local).",
       "Each Reduce worker summed its own words. Total " + tum + " ms; with one worker " + tek + " ms."];

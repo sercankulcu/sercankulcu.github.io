@@ -20,14 +20,14 @@ ICERIK = dict(
         ('Nicemleme', 'Genliği sınırlı sayıda düzeye yuvarlamak; bit derinliği.'),
         ('Evrişim', 'Doğrusal, zamanla değişmeyen sistemin girdiye yanıtı.'),
         ('Fourier ve FFT', 'Sinyali frekans bileşenlerine ayırmanın hızlı yolu.'),
-        ('FIR ve IIR süzgeç', 'Alçak, yüksek ve bant geçiren sayısal süzgeçler.'),
-        ('z-dönüşümü', 'Süzgecin kutup ve sıfırları; kararlılık çözümlemesi.'),
+        ('FIR ve IIR süzgeç', 'Darbe yanıtı sonlu (FIR) ya da sonsuz (IIR) olan sayısal süzgeçler.'),
+        ('z-dönüşümü', 'Süzgeci kutup ve sıfırlarıyla anlatan dönüşüm; kararlılık bundan okunur.'),
     ],
-    akis=[('Örnekle', 'ADC, örnekleme\nhızı'), ('Dönüştür', 'FFT,\nspektrum'), ('Süz', 'FIR / IIR\nsüzgeç'),
-          ('Çözümle', 'tepe, enerji,\nöznitelik'), ('Geri\ndönüştür', 'DAC ya da\nsonraki adım')],
+    akis=[('Örnekle', 'analog → sayı\n(ADC)'), ('Dönüştür', 'FFT,\nspektrum'), ('Süz', 'FIR / IIR\nsüzgeç'),
+          ('Çözümle', 'tepe, enerji,\nöznitelik'), ('Geri\ndönüştür', 'sayı → analog\n(DAC)')],
     akis_ornek=('<b>Örnek:</b> Bir EKG cihazı kalp sinyalini saniyede 360 kez örnekler. Spektrumda 50 Hz şebeke gürültüsü '
-                'görülür; bir çentik süzgeci yalnız bu frekansı bastırır. Temizlenen sinyalde R tepeleri bulunur ve '
-                'aralarındaki süreden kalp hızı hesaplanır. Hiçbir adımda öğrenme yoktur.'),
+                'görülür; bir çentik süzgeci yalnız bu frekansı bastırır. Temizlenen sinyalde her vuruşun sivri R tepesi bulunur ve '
+                'tepeler arasındaki süreden kalp hızı hesaplanır. Hiçbir adımda öğrenme yoktur.'),
     onkosul_ek=[
         ('Analiz (Kalkülüs)', 'integral, seriler ve karmaşık sayılar: Fourier dönüşümünün dili', None),
         ('Diferansiyel Denklemler', 'doğrusal sistemlerin davranışı ve kararlılığı', None),

@@ -6,7 +6,7 @@ ICERIK = dict(
            've bir çıkarım motoruyla bu bilgiden sonuç çıkarır. Bilgi temsili ise bilginin bilgisayarın akıl '
            'yürütebileceği biçimde nasıl kodlanacağını inceler: mantık, çerçeveler, anlamsal ağlar ve ontolojiler.'),
     tarihce=[
-        ('1965', 'Stanford\'da DENDRAL başlar: kütle spektrumundan molekül yapısı çıkaran ilk uzman sistem.'),
+        ('1965', 'Stanford\'da DENDRAL başlar: kütle spektrumundan molekül yapısı çıkarır ve ilk uzman sistem sayılır.'),
         ('1972', 'Colmerauer ve Roussel Prolog dilini geliştirir: mantık programlama doğar.'),
         ('1970\'ler', 'MYCIN kan enfeksiyonlarında antibiyotik önerir; kurallarına güven çarpanları ekler.'),
         ('1980', 'DEC\'te R1 (XCON) bilgisayar siparişlerini yapılandırmaya başlar; ilk büyük ticari başarı.'),
@@ -31,7 +31,7 @@ ICERIK = dict(
     onkosul_ek=[
         ('Ayrık Matematik', 'önerme ve yüklem mantığı, çıkarım kuralları', None),
         ('Veri Yapıları', 'ağaç, çizge ve hash tabloları: kural ve olgu deposu', '/teaching/data-structures/'),
-        ('Java ile NYP', 'sınıf ve kalıtım: çerçeve temsiline ve Drools\'a köprü', '/teaching/object-oriented-programming-with-java/'),
+        ('Java ile Nesne Yönelimli Programlama', 'sınıf ve kalıtım: çerçeve temsiline ve Drools\'a köprü', '/teaching/object-oriented-programming-with-java/'),
     ],
     ayrisma=[
         ('MO', 'MÖ bilgiyi örneklerden öğrenir ve çoğu zaman gerekçe vermez; uzman sistem bilgiyi uzmandan alır ve sonucunu kurallarla açıklar.'),

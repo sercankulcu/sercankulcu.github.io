@@ -104,7 +104,7 @@ DEMO = {
     kurallar = kurallariBul(ap.sik, minG);
     secili = 0;
     say.innerHTML = "Apriori: " + ap.seviye.filter(function (v) { return v[1]; }).map(function (v) { return "size " + v[0] + ": " + v[1] + " candidates → <b>" + v[2] + "</b> frequent"; }).join("; ") +
-      ". <b>" + kurallar.length + "</b> rules pass the confidence threshold" + (kurallar.length > 4 ? "; 4 of them:" : ":");
+      ". <b>" + kurallar.length + "</b> rule" + (kurallar.length === 1 ? " passes" : "s pass") + " the confidence threshold" + (kurallar.length > 4 ? "; 4 of them:" : kurallar.length ? ":" : ".");
     while (kurElSil()) {}
     var goster = kurallar.slice(0, 3), bos = kurallar.filter(function (k) { return k.l < 1.1; })[0];
     if (bos && goster.indexOf(bos) < 0) goster.push(bos); else if (kurallar[3]) goster.push(kurallar[3]);
@@ -125,5 +125,5 @@ DEMO = {
   hesapla();
 ''',
     'not': ('Data mining is <b>discovery</b>: frequent patterns are sought without asking a question first. A rule with lift near 1 '
-            'is empty (Bread is in 11 of the 14 baskets anyway); a useful rule has lift clearly above 1.'),
+            'tells us nothing (Bread is in 11 of the 14 baskets anyway); a useful rule has lift clearly above 1.'),
 }

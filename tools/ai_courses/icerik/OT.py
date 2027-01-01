@@ -6,7 +6,7 @@ ICERIK = dict(
            'olduğuna karar vermeyi inceler. Ders algılayıcıdan karara uzanan zinciri bütün olarak ele alır: ön işleme, '
            'öznitelik seçimi, sınıflandırıcı tasarımı ve hata çözümlemesi.'),
     tarihce=[
-        ('1936', 'Fisher doğrusal ayırtaç analizini yayımlar; makalede kullandığı Iris verisi bugün de ilk örnektir.'),
+        ('1936', 'Fisher doğrusal ayırtaç analizini yayımlar; makalede kullandığı Iris verisi bugün de en bilinen ilk örneklerdendir.'),
         ('1962', 'Hu, öteleme, ölçek ve dönmeye karşı değişmeyen moment özniteliklerini tanıtır.'),
         ('1967', 'Cover ve Hart, sınırsız örnekle en yakın komşu hatasının Bayes hatasının iki katını aşmadığını gösterir.'),
         ('1973', 'Duda ve Hart, alanın temel ders kitabı "Pattern Classification and Scene Analysis"i yayımlar.'),
@@ -18,22 +18,22 @@ ICERIK = dict(
         ('Öznitelik uzayı', 'Her örnek bir nokta; sınıflar bu uzayda bölgeler.'),
         ('Bayes karar kuramı', 'Sonsal olasılığı en büyük sınıfı seçmek; en az hata.'),
         ('Karar sınırı', 'Öznitelik uzayını sınıf bölgelerine ayıran yüzey.'),
-        ('Yoğunluk kestirimi', 'Parametrik (Gauss) ya da parametresiz (Parzen).'),
+        ('Yoğunluk kestirimi', 'Sınıfın dağılımını örneklerden bulmak (Gauss, Parzen).'),
         ('En yakın komşu', 'Yeni örneği en yakın etiketli örneklerin sınıfına ata.'),
-        ('Boyut indirgeme', 'Daha az öznitelik: PCA varyansı korur, LDA sınıfları ayırır.'),
+        ('Boyut indirgeme', 'Öznitelikleri azaltmak: temel bileşenler (PCA) varyansı, LDA sınıf ayrımını korur.'),
         ('Karışıklık matrisi', 'Hangi sınıfın hangisiyle karıştığını gösterir.'),
     ],
     akis=[('Algıla', 'kamera,\nmikrofon'), ('Ön işle', 'gürültü,\nnormalleştirme'),
           ('Öznitelik\nçıkar', 'ayırt edici\nölçümler'), ('Sınıflandır', 'karar kuralı'), ('Değerlendir', 'hata oranı,\nkarışıklık')],
     akis_ornek=('<b>Örnek:</b> Bir posta ayırma makinesi zarftaki posta kodunu tarar, görüntüyü ikili hâle getirip '
-                'rakamlara böler, her rakamdan biçim öznitelikleri çıkarır, en yakın komşu ya da SVM ile hangi rakam '
+                'rakamlara böler, her rakamdan biçim öznitelikleri çıkarır, en yakın komşu ya da destek vektör makinesiyle (SVM) hangi rakam '
                 'olduğuna karar verir ve okuyamadığı zarfları elle ayırmaya gönderir.'),
     onkosul_ek=[
         ('Programlama', 'Python ya da Java ile dizi, döngü ve fonksiyonlar', '/teaching/computer-and-introduction-to-programming/'),
         ('Doğrusal Cebir', 'vektör, uzaklık, özdeğer: PCA ve LDA\'nın dili', None),
     ],
     ayrisma=[
-        ('MO', 'MÖ öğrenme algoritmalarını genel olarak inceler; bu ders ölçümden sınıf kararına giden tasarımı ve Bayes hatasını odağa alır.'),
+        ('MO', 'Makine öğrenmesi, öğrenme algoritmalarını genel olarak inceler; bu ders ölçümden sınıf kararına giden tasarımı ve Bayes hatasını odağa alır.'),
         ('BG', 'Bilgisayarlı görü görüntüde sahneyi anlamaya çalışır; bu ders herhangi bir ölçüm türünden sınıf kararı vermeyi genel olarak ele alır.'),
         ('GI', 'Görüntü işleme görüntüyü iyileştirip dönüştürür, sonuç yine görüntüdür; bu dersin çıktısı bir sınıf etiketidir.'),
         ('BIO', 'Biyometri örüntü tanımanın bir uygulamasıdır; bu ders kişiye özgü değil, genel karar yöntemlerini öğretir.'),

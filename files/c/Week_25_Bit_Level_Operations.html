@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Intermediate · Week 25</div>
   <h1>Bit-Level Operations</h1>
-  <p class="c-wk-lead">Week 4 showed what a byte contains. This week you operate on it directly — which is how permissions, hardware registers, compression, hashing, and network protocols are all expressed, and why C remains the language they are written in.</p>
+  <p class="c-wk-lead">Week 4 showed what a byte contains. This week you operate on it directly — which is how permissions, hardware registers, compression, hashing, and network protocols are all expressed, and one reason C is still used to write them.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -77,6 +77,8 @@ course:
 
   <p>These are not the logical operators. <code>&amp;</code> works on every bit independently and yields a number; <code>&amp;&amp;</code> treats its operands as true or false and yields 0 or 1. <code>1 &amp; 2</code> is 0; <code>1 &amp;&amp; 2</code> is 1. Confusing them compiles cleanly and produces wrong answers.</p>
 
+  <p>The examples in the table are four bits wide. In a real expression the operator works on every bit of its operand: for a 32-bit <code>unsigned</code>, <code>~0xCu</code> is <code>0xFFFFFFF3</code>, not <code>0x3</code>, because the 28 zeros above flip too.</p>
+
   <h3>Shifting is multiplication and division by powers of two</h3>
 <pre><code>x &lt;&lt; n      /* x * 2^n */
 x &gt;&gt; n      /* x / 2^n, for non-negative x */</code></pre>
@@ -90,7 +92,7 @@ x &gt;&gt; n      /* x / 2^n, for non-negative x */</code></pre>
     <li>Right-shifting a <em>negative</em> value is implementation-defined: it may fill with zeros (logical) or with the sign bit (arithmetic). Every mainstream compiler does the arithmetic shift, which preserves the sign — but it is not guaranteed.</li>
   </ul>
 
-  <p>The rule that follows: <strong>do bit manipulation on unsigned types</strong>. <code>unsigned</code>, or better the fixed-width <code>uint32_t</code> from week 37. Signedness has no meaning when you are treating a value as a row of bits, and it introduces three ways to go wrong.</p>
+  <p>The rule that follows: <strong>do bit manipulation on unsigned types</strong>. <code>unsigned</code>, or better the fixed-width <code>uint32_t</code> you used in week 22, covered in detail in week 37. Signedness has no meaning when you are treating a value as a row of bits, and it introduces three ways to go wrong.</p>
 </section>
 
 <section>
@@ -197,7 +199,7 @@ if (flags &amp; (FLAG_READ | FLAG_WRITE)) {
 <section>
   <h2><span class="c-wk-num">3</span>Packing values into one integer</h2>
 
-  <p>When several small quantities travel together — a color, a date, a hardware register — they can share one word. Two operations: pack with shift-and-OR, unpack with shift-and-mask.</p>
+  <p>When several small quantities travel together — a color, a date, a hardware register — they can share one word. Two operations: pack with shift-and-OR, unpack with shift-and-mask. The <code>uint8_t</code> in the example comes from <code>&lt;stdint.h&gt;</code>, like <code>uint32_t</code>; it is an unsigned eight-bit type holding 0–255.</p>
 
 <pre><code>/* Pack an RGB color into 24 bits. */
 uint32_t rgb = ((uint32_t)r &lt;&lt; 16) | ((uint32_t)g &lt;&lt; 8) | b;
@@ -241,7 +243,7 @@ if (f.read) { … }</code></pre>
 
   <p>So a bit-field struct cannot be used to describe an external binary format — a file header, a network packet, a hardware register — because the layout is not guaranteed to match. Use explicit masks and shifts for anything that crosses a boundary, and reserve bit-fields for internal storage where only your own code sees them.</p>
 
-  <p>Note also the last item: always write <code>unsigned</code> or <code>signed</code> explicitly on a bit-field. Plain <code>int</code> has implementation-defined signedness here, and a one-bit signed field can hold only 0 and −1, which surprises everyone once.</p>
+  <p>Note also the last item: always write <code>unsigned</code> or <code>signed</code> explicitly on a bit-field. Plain <code>int</code> has implementation-defined signedness here, and a one-bit signed field can hold only 0 and −1.</p>
 </section>
 
 <section>
@@ -428,12 +430,12 @@ int main(void)
 <pre><code>gcc -std=c17 -Wall -Wextra -g -o bits bits.c
 ./bits</code></pre>
 
-  <h3>The warning that proves the trap</h3>
+  <h3>The precedence warning</h3>
 
 <pre><code>bits.c:116:26: warning: suggest parentheses around comparison
               in operand of '&amp;' [-Wparentheses]</code></pre>
 
-  <p>The output shows <code>f &amp; PERM_EXEC == 0</code> evaluating to 0 while <code>(f &amp; PERM_EXEC) == 0</code> gives 1. Same tokens, opposite meanings, one warning between you and a silent bug.</p>
+  <p>When you run the program it prints 0 for <code>f &amp; PERM_EXEC == 0</code> and 1 for <code>(f &amp; PERM_EXEC) == 0</code>. The symbols are the same and only the parentheses differ, yet the results are opposite. The program runs without any error, so the compiler warning is the only sign of the mistake.</p>
 
   <h3>Provoke the undefined shift</h3>
 
@@ -448,7 +450,11 @@ printf("%u\n", x &lt;&lt; 32);     /* undefined behavior */</code></pre>
 
   <h3>Why Kernighan's method is faster</h3>
 
-  <p><code>v &amp; (v - 1)</code> clears the lowest set bit: subtracting 1 flips that bit to 0 and every bit below it to 1, so the AND keeps only the bits above. The loop therefore runs once per set bit rather than once per bit position. For sparse values the difference is large; for <code>0xFFFFFFFF</code> the two are identical. The timing in the output shows it on a realistic mix.</p>
+  <p>The popcount (population count) of a value is the number of 1 bits in it. <code>v &amp; (v - 1)</code> clears the lowest set bit: subtracting 1 flips that bit to 0 and every bit below it to 1, so the AND keeps only the bits above. The loop therefore runs once per set bit rather than once per bit position. For sparse values the difference is large; for <code>0xFFFFFFFF</code> the two loops run the same number of times. The two times the program prints show the difference over three million consecutive values starting at 0.</p>
+
+  <h3>What a checksum is for</h3>
+
+  <p>A checksum is a small number computed from a block of data and stored or sent along with it. The receiver repeats the calculation; if the result differs, the data was damaged on the way. The example <code>checksum</code> mixes each byte into <code>sum</code> with XOR and then <em>rotates</em> <code>sum</code> left by one bit: <code>sum &lt;&lt; 1</code> shifts the bits left, and <code>sum &gt;&gt; 31</code> brings the bit that fell off back in on the right. The rotation makes the order of the bytes matter; with XOR alone, two swapped bytes would go unnoticed.</p>
 </section>
 
 <section>
@@ -461,7 +467,7 @@ printf("%u\n", x &lt;&lt; 32);     /* undefined behavior */</code></pre>
       <tr><td>Shifting by the type's width or more</td><td>Undefined; often a no-op on x86</td><td>Guard the shift count.</td></tr>
       <tr><td>Bit manipulation on signed types</td><td>Implementation-defined right shift; undefined left shift of negatives</td><td>Use <code>unsigned</code> or <code>uint32_t</code>.</td></tr>
       <tr><td>Forgetting the mask after a shift</td><td>Neighboring fields leak into the result</td><td><code>(v &gt;&gt; n) &amp; mask</code>.</td></tr>
-      <tr><td><code>x &amp;= ~MASK</code> with <code>MASK</code> narrower than <code>x</code></td><td>Zero extension clears <code>x</code>'s high bits</td><td>Write the mask in <code>x</code>'s type: <code>~(uint64_t)MASK</code>.</td></tr>
+      <tr><td><code>x &amp;= ~MASK</code> with <code>MASK</code> narrower than <code>x</code></td><td><code>~MASK</code> is widened with zeros on top, so <code>x</code>'s high bits are cleared too</td><td>Write the mask in <code>x</code>'s type: <code>~(uint64_t)MASK</code>.</td></tr>
       <tr><td>Bit-fields for a file or packet layout</td><td>Different layout on another compiler</td><td>Explicit shifts and masks.</td></tr>
       <tr><td>Plain <code>int</code> bit-fields</td><td>Signedness is implementation-defined</td><td>Always write <code>unsigned</code>.</td></tr>
     </tbody>
@@ -473,7 +479,7 @@ printf("%u\n", x &lt;&lt; 32);     /* undefined behavior */</code></pre>
 
   <details>
     <summary>Why is <code>x &amp;= ~mask</code> the way to clear bits?</summary>
-    <p><code>~mask</code> has 0 exactly where <code>mask</code> had 1, and 1 everywhere else. ANDing with 0 forces a bit to 0; ANDing with 1 leaves it unchanged. So the operation clears precisely the selected bits and preserves all the others — which is the requirement.</p>
+    <p><code>~mask</code> has 0 exactly where <code>mask</code> had 1, and 1 everywhere else. ANDing with 0 forces a bit to 0; ANDing with 1 leaves it unchanged. So the operation clears precisely the selected bits and preserves all the others.</p>
   </details>
 
   <details>

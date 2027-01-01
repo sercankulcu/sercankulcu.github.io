@@ -33,7 +33,7 @@ DEMO = {
   }
   veri.push([19, 7.5, 2, 96, 31]);
   var AYK = veri.length - 1, cik = {};
-  function f(v, d) { return v.toFixed(d).replace(".", ","); }
+  function f(v, d) { return v.toFixed(d).replace(".", ",").replace("-", "−"); }
   function mk(tag, at, txt) { var e = document.createElementNS(SVGNS, tag); for (var a in at) e.setAttribute(a, at[a]); if (txt) e.textContent = txt; return e; }
   function istat(xi, yi, haric) {
     var p = veri.filter(function (v, i) { return !haric[i]; }), n = p.length, mx = 0, my = 0;
@@ -84,7 +84,7 @@ DEMO = {
     var tam = istat(xi, yi, {}), kok = {}; kok[AYK] = 1;
     var aykSiz = istat(xi, yi, kok);
     var guc = Math.abs(s.r) > 0.7 ? "güçlü" : Math.abs(s.r) > 0.4 ? "orta" : "zayıf";
-    outs[0].innerHTML = "n = " + s.n + " öğrenci<br>Pearson r = <b>" + f(s.r, 2) + "</b> (" + guc + ", " + (s.r >= 0 ? "artı" : "eksi") + ")<br>" +
+    outs[0].innerHTML = xi === yi ? "İki eksende aynı değişken var; ilişkiye bakmak için farklı iki değişken seçin." : "n = " + s.n + " öğrenci<br>Pearson r = <b>" + f(s.r, 2) + "</b> (" + guc + ", " + (s.r >= 0 ? "artı" : "eksi") + ")<br>" +
       "Doğru: " + KISA[yi] + " ≈ " + f(s.a, 1) + (s.b >= 0 ? " + " : " − ") + f(Math.abs(s.b), 2) + " × " + KISA[xi];
     outs[1].innerHTML = "Turuncu nokta sınavda hastalanan öğrenci. Onunla r = " + f(tam.r, 2) + ", onsuz r = " + f(aykSiz.r, 2) +
       ": tek bir kayıt sonucu değiştirebilir, önce veriyi tanıyın.";
@@ -94,6 +94,6 @@ DEMO = {
   ob.addEventListener("click", function () { if (cik[AYK]) delete cik[AYK]; else cik[AYK] = 1; ciz(); });
   ciz();
 ''',
-    'not': ('Veri bilimi bir <b>soruyla</b> başlar ve karara varır: keşifsel analiz, temizleme, ilişki ölçme ve sonucu anlatma. '
+    'not': ('Veri bilimi bir <b>soruyla</b> başlar ve karara varır. Pearson r −1 ile 1 arasındadır; 0\'a yakınsa doğrusal ilişki zayıftır. '
             'Korelasyon neden değildir: çok çalışan öğrenci derse de çok gelir; öneri vermeden önce bunu ayırmak gerekir.'),
 }

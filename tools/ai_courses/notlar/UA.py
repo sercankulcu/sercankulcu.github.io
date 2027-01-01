@@ -17,12 +17,12 @@ NOT = dict(
     ],
     giris=[
         'Sıradan bir fotoğrafta her piksel üç sayı taşır: kırmızı, yeşil ve mavi. Bir uydu görüntüsünde ise piksel on '
-        'üç, yüz kadar bant taşıyabilir ve bunların çoğu gözün görmediği kızılötesi ya da termal bölgelerdedir. Her '
+        'üç, yüz kadar bant (dar bir dalga boyu aralığı) taşıyabilir ve bunların çoğu gözün görmediği kızılötesi ya da termal bölgelerdedir. Her '
         'bant, yüzeyin o dalga boyunda ne kadar enerji yansıttığının ya da yaydığının ölçümüdür. Bu yüzden görüntü '
         'bir resim olarak değil, <em>yeryüzünün her noktası için bir ölçüm vektörü</em> olarak okunur.',
         'Dersin sorusu iki parçalıdır. Birincisi fizikseldir: aynı yüzey farklı bantlarda neden farklı davranır ve '
         'algılayıcının ölçtüğü sayı gerçek yüzeyi ne kadar yansıtır? İkincisi yöntemseldir: bu sayılardan haritayı '
-        '(hangi piksel orman, hangisi su) nasıl çıkarırız ve haritaya ne kadar güveneceğimizi nasıl söyleriz? Dersin '
+        '(hangi piksel orman, hangisi su) nasıl çıkarırız ve haritaya ne kadar güveneceğimizi nasıl söyleriz? Ders '
         'boyunca hep aynı zincir izlenir: ölç, düzelt, hesapla, sınıflandır, doğrula.',
         ('h3', 'Dört çözünürlük'),
         'Bir algılayıcıyı tanımlayan dört çözünürlük vardır ve hepsi birbirinden ödün verilerek elde edilir. '
@@ -35,11 +35,12 @@ NOT = dict(
     ],
     cekirdek=[
         dict(baslik='Spektral imza, yansıma ve bant indeksleri', govde=[
-            'Yüzeyler ışığı dalga boyuna göre farklı yansıtır. Sağlıklı bitki yaprağı klorofil nedeniyle kırmızıyı '
+            'Yüzeyler ışığı dalga boyuna göre farklı yansıtır. <em>Yansıma</em>, gelen ışığın yüzeyden geri dönen oranıdır: '
+            '0 hiç, 1 tam yansıma demektir. Sağlıklı bitki yaprağı klorofil nedeniyle kırmızıyı '
             'soğurur, yakın kızılötesini ise yaprak içi yapısından dolayı güçlü yansıtır. Su yakın kızılötesini '
             'neredeyse tamamen soğurur. Çıplak toprak iki bantta da orta düzeyde, birbirine yakın yansıtır. Bir '
-            'yüzeyin bantlara göre yansıma eğrisine <em>spektral imza</em> denir. Bu fark, bir piksele bakarak '
-            'neyin üzerinde olduğunu tahmin etmemizi sağlar.',
+            'yüzeyin bantlara göre yansıma eğrisine <em>spektral imza</em> denir. Bu fark, pikselin sayılarına bakarak '
+            'yüzeyin ne olduğunu tahmin etmemizi sağlar.',
             ('tanim', 'NDVI ve NDWI', '<p><strong>NDVI</strong> (normalleştirilmiş fark bitki örtüsü indeksi) = '
              '<span class="m">(YKI − K) / (YKI + K)</span>; burada YKI yakın kızılötesi, K kırmızı yansımadır. '
              '<strong>NDWI</strong> (McFeeters biçimi) = <span class="m">(Y − YKI) / (Y + YKI)</span>; burada Y yeşil '
@@ -48,7 +49,7 @@ NOT = dict(
             'çevirir; birçok ürün yansımayı ölçekleyip tamsayı saklar (örneğin 10 000 ile çarpılmış). Aşağıdaki örnekte bu '
             'ölçek kullanılıyor. Yansıma değerleri temsilidir; gerçek yüzeylerde değişir.',
             ('ornek', 'Üç pikselin NDVI ve NDWI değeri', '<p>Üç pikselin düzeltilmiş yansımaları şöyle olsun '
-             '(değerler temsilidir). Ölçek 10 000 olduğu için kırmızı bandın SD değeri 500 ise yansıması '
+             '(değerler temsilidir). Ölçek 10 000 olduğu için kırmızı bandın SD\'si 500 ise yansıması '
              '<span class="m">500/10 000 = 0,05</span>\'tir.</p>'
              '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Piksel</th><th>Yeşil</th><th>Kırmızı</th>'
              '<th>Yakın kızılötesi</th></tr></thead><tbody>'
@@ -73,14 +74,15 @@ NOT = dict(
              'iki bandına da 0,05 pus katkısı eklenirse kırmızı 0,10, yakın kızılötesi 0,55 olur ve '
              '<span class="m">NDVI = 0,45/0,65 ≈ 0,69</span> çıkar; gerçek değer 0,82 idi. Yüzey hiç değişmedi ama '
              'indeks 0,13 düştü. Farklı tarihlerin pus miktarı farklıysa bu sahte "bitki azalması" olarak okunur. '
-             'Atmosfer düzeltmesi bu yüzden yalnızca incelik değil, karşılaştırmanın ön koşuludur.</p>'),
+             'Bu yüzden tarihler karşılaştırılmadan önce atmosfer düzeltmesi yapılmalıdır.</p>'),
         ]),
         dict(baslik='Pikselleri sınıflandırmak ve haritanın doğruluğunu ölçmek', govde=[
             'Ölçüm vektörünü bir sınıfa çevirmek, makine öğrenmesindeki sınıflandırma problemidir ve aynı kalıpla '
             'kurulur: sahadan ya da bilinen alanlardan <em>eğitim pikselleri</em> toplanır, her sınıf için bant '
             'ortalamaları çıkarılır, geri kalan pikseller bu ortalamalara göre etiketlenir. En yalın yöntem '
             '<strong>en küçük uzaklık</strong> (en yakın ortalama) sınıflandırıcısıdır: pikselin ölçüm vektörü '
-            'her sınıf ortalamasına Öklid uzaklığıyla karşılaştırılır ve en yakın sınıf seçilir.',
+            'ile her sınıf ortalaması arasındaki Öklid uzaklığı (bant farklarının kareleri toplamının karekökü) hesaplanır ve '
+            'en yakın sınıf seçilir.',
             ('ornek', 'Bir pikseli en yakın ortalamayla etiketlemek', '<p>İki bant kullanıyoruz: '
              '(kırmızı, yakın kızılötesi). Eğitim alanlarından çıkan sınıf ortalamaları (değerler temsilidir): '
              'su <span class="m">(0,04; 0,02)</span>, bitki <span class="m">(0,05; 0,50)</span>, toprak '
@@ -93,7 +95,7 @@ NOT = dict(
              '<p>Başka bir piksel <span class="m">Q = (0,18; 0,33)</span> için uzaklıklar su 0,340, bitki 0,214, toprak '
              '0,076 çıkar; Q toprak olur. Bu yöntem sınıfların ölçüm uzayında birbirinden ayrık kümeler oluşturduğunu '
              'varsayar. Sınıflar iç içeyse en büyük olabilirlik gibi, sınıf dağılımının yayılımını da hesaba katan '
-             'yöntemler ya da rastgele orman ve derin öğrenme kullanılır.</p>'),
+             'yöntemler ya da rastgele orman (Bölüm 3) ve derin öğrenme (Bölüm 5) kullanılır.</p>'),
             'Harita bitince asıl soru başlar: bu harita ne kadar doğru? Cevap, haritadan bağımsız toplanmış '
             '<em>referans noktalarla</em> verilir ve bir karışıklık matrisinde özetlenir. Uzaktan algılama '
             'geleneğinde satırlar haritadaki sınıfı, sütunlar sahada doğrulanan gerçek sınıfı gösterir.',
@@ -131,7 +133,7 @@ NOT = dict(
         dict(baslik='Değişim tespiti', govde=[
             'Aynı yerin iki tarihteki görüntüsünü karşılaştırmak, uzaktan algılamanın en güçlü kullanımıdır: yanan '
             'orman, taşan nehir, büyüyen kent. Basit yol, iki tarihin indeksini çıkarıp farkına eşik koymaktır. '
-            'Orman yangını için yaygın indeks, yakın kızılötesi ile kısa dalga kızılötesi arasındaki fark olan '
+            'Orman yangını için yaygın indeks, yakın kızılötesi ile kısa dalga kızılötesinin normalleştirilmiş farkı olan '
             '<strong>NBR</strong> (normalleştirilmiş yanma oranı) indeksidir. Sağlıklı bitki yakın kızılötesini güçlü '
             'yansıtır, kısa dalga kızılötesini az; yanmış alanda bu ters döner.',
             ('tanim', 'NBR ve dNBR', '<p><span class="m">NBR = (YKI − KDKI) / (YKI + KDKI)</span>; KDKI kısa dalga '
@@ -159,13 +161,13 @@ NOT = dict(
              '<p>Gerçek bir yangında aynı hesap yüz binlerce pikselle yapılır; mantık değişmez. Eşik, bölgeye ve '
              'bitki türüne göre sahada doğrulanarak seçilir.</p>'),
             ('hata', '<p>Her büyük farkı gerçek değişim sanmak. Bir buğday tarlasının mayısta NDVI\'si 0,75, hasattan sonra '
-             'temmuzda 0,20 ise fark 0,55\'tir (değerler temsilidir) ve bir yangın eşiğini aşabilir; oysa tarlada olağan '
+             'temmuzda 0,20 ise fark 0,55\'tir (değerler temsilidir) ve 0,5\'lik bir değişim eşiğini aşar; oysa tarlada olağan '
              'bir mevsim döngüsü yaşanmıştır. Bulut ve gölge de aynı biçimde sahte değişim üretir. Bu yüzden tarihler '
-             'aynı mevsimden seçilir, bulut ve gölge maskelenir ve sonuç mümkünse sahada ya da yüksek çözünürlüklü '
+             'aynı mevsimden seçilir, bulutlu ve gölgeli pikseller hesaptan çıkarılır (maskelenir) ve sonuç mümkünse sahada ya da yüksek çözünürlüklü '
              'bir görüntüyle denetlenir.</p>'),
             'Tek bir fark yerine yıllık bir indeks serisi de çıkarılabilir; zaman serisi analizi bu noktada devreye girer. '
-            'Bulutlu bölgelerde optik görüntü yerine radar (SAR) kullanmak da çözümlerden biridir, çünkü radar '
-            'buluta ve geceye bağlı değildir.',
+            'Bulutlu bölgelerde optik görüntü yerine radar (SAR, sentetik açıklıklı radar) kullanmak da çözümlerden biridir, çünkü radar '
+            'kendi sinyalini gönderir: gece de bulut altında da ölçüm yapar.',
         ]),
     ],
     ozet=[
@@ -203,8 +205,8 @@ NOT = dict(
         ('Bir tropik havzada yıl boyunca sık bulut var ve ormansızlaşma aylık izlenmek isteniyor. Optik uydu yeterli '
          'olur mu, başka ne kullanılabilir?',
          'Optik algılayıcı bulutun altını göremediği için aylık seri boşluklarla dolar. Radar (SAR) bulut ve gece '
-         'engelini aşar; optik veriyle birleştirilebilir. Optikte kullanılan görüntüler ise bulut maskesinden geçirilip '
-         'kompozit yapılmalıdır.'),
+         'engelini aşar; optik veriyle birleştirilebilir. Optik görüntülerde ise bulutlu pikseller maskelenir ve '
+         'yakın günlerin bulutsuz pikselleri tek bir görüntüde birleştirilir (kompozit).'),
     ],
     ileri=[
         'T. M. Lillesand, R. W. Kiefer ve J. W. Chipman, <em>Remote Sensing and Image Interpretation</em> (7. baskı, 2015): '

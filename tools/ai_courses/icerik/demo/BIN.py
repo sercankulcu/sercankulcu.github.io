@@ -94,5 +94,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('Biyoenformatik, evrimi bir <b>puanlama modeline</b> çevirir: tabloyu doldurmak m×n adım sürer, her hizalamayı denemekse '
-            'üstel. Aynı fikir BLAST gibi araçların temelidir.'),
+            'üstel. En iyi puanı veren birden çok hizalama olabilir; burada biri gösterilir. BLAST gibi araçlar bu puanlamayı hızlandırır.'),
 }

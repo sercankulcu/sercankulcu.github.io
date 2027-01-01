@@ -4,7 +4,7 @@ NOT = dict(
     lead=('Bir film öneri sistemi milyonlarca kullanıcının milyonlarca filme verdiği puanı tek bir tabloda tutar. Bu '
           'tablo aslında bir matristir ve iki kullanıcının zevkinin ne kadar benzediği, iki vektör arasındaki açıyla '
           'ölçülür. Doğrusal cebir, bu tür tabloları ve içlerindeki yönleri anlamayı öğreten derstir: veriyi vektöre '
-          'çevirmek, matrislerle dönüştürmek ve bir matrisi, anlamlı parçalara ayırmak. Bu not dersi tanıtır ve dersin '
+          'çevirmek, matrislerle dönüştürmek ve bir matrisi anlamlı parçalara ayırmak. Bu not dersi tanıtır ve dersin '
           'üç çekirdek fikrini küçük, elle hesaplanabilen örneklerle gösterir.'),
     ciktilar=[
         ('Vektör ve iç çarpım', 'İki vektörün iç çarpımını, normunu ve aralarındaki kosinüsü hesaplamak; dik vektörleri '
@@ -22,18 +22,21 @@ NOT = dict(
         'Doğrusal cebirin sorusu şudur: veri bir dizi sayıdan oluşuyorsa, bu sayılarla ne yapabilir ve yaptığımızı nasıl '
         'anlayabiliriz? Bir gri tonlu görüntü piksel değerlerinin listesidir, bir sözcük gömmesi birkaç yüz sayıdır, bir '
         'kullanıcı verdiği puanların listesidir. Bunların hepsi vektördür; vektörleri alt alta ya da yan yana dizince '
-        'matris elde edilir. Ders, bu nesnelerle toplama ve ölçekleme dışında hangi işlemlerin anlamlı olduğunu, '
+        'matris elde edilir. Bu notta matrisler satır satır yazılır: <span class="m">[[1, 2], [3, 4]]</span>, ilk satırı '
+        '(1, 2), ikinci satırı (3, 4) olan matristir. Ders, bu nesnelerle toplama ve ölçekleme dışında hangi işlemlerin anlamlı olduğunu, '
         'bunların geometrik anlamını ve hesaplanma yolunu öğretir.',
         'Dersin iki ana fikri vardır. Birincisi, matris bir sayı tablosundan çok bir <em>dönüşümdür</em>: bir vektörü '
-        'alır, başka bir vektöre çevirir ve doğrusal olduğu için bütün davranışı birkaç sayıda saklıdır. İkincisi, '
+        'alır, başka bir vektöre çevirir. Dönüşüm doğrusaldır, yani toplamayı ve ölçeklemeyi korur; bu yüzden eksen '
+        'yönlerindeki birim vektörlere ne yaptığını bilmek bütün davranışını bilmeye yeter. İkincisi, '
         'karmaşık görünen bir matris çoğu zaman basit parçaların birleşimidir: özdeğer ayrışımı ve tekil değer ayrışımı '
         '(SVD) bir matrisi, her biri tek yönde çalışan parçalara böler. Dersin sonunda bir matrise bakıp ne yaptığını '
         'söyleyebilmek hedeflenir.',
         ('h3', 'Neden yalnızca hesap makinesi yetmez?'),
         'Kütüphaneler çarpmayı, çözmeyi ve ayrıştırmayı zaten yapar. Ama sonucu yorumlamak, hangi işlemin hangi '
-        'durumda kararlı olduğunu bilmek ve boyut ya da rank hatalarını fark etmek kuram ister. Örneğin iki özniteliği '
+        'durumda kararlı olduğunu bilmek ve boyut ya da rank hatalarını fark etmek kuram ister. Bir matrisin '
+        '<em>rankı</em>, birbirinden bağımsız sütunlarının sayısıdır. Örneğin iki özniteliği '
         'neredeyse aynı olan bir veri matrisi düşük ranklı olmaya çok yakındır ve bu matrisle kurulan en küçük kareler problemi kötü '
-        'koşulludur; bunu yalnızca sonuçtaki tuhaf büyük katsayılara bakarak anlamak zordur. Ders bu tür uyarıları '
+        'koşulludur: verideki küçük bir değişiklik sonucu çok değiştirir. Bunu yalnızca sonuçtaki tuhaf büyük katsayılara bakarak anlamak zordur. Ders bu tür uyarıları '
         'önceden görmeyi öğretir.',
     ],
     cekirdek=[
@@ -63,7 +66,10 @@ NOT = dict(
             '<span class="m">A</span>\'nın bir satırının <span class="m">x</span> ile iç çarpımıdır. Aynı sonuç, '
             '<span class="m">A</span>\'nın sütunlarının <span class="m">x</span>\'in elemanlarıyla ağırlıklı toplamı '
             'olarak da görülebilir. Bu ikinci bakış, "bir matris çarpımı sütunların doğrusal birleşimidir" cümlesinin '
-            'kaynağıdır ve rank, taban gibi kavramların başlangıcıdır.',
+            'kaynağıdır ve rank, taban gibi kavramların başlangıcıdır. İki matrisi çarpmak da aynı işlemin tekrarıdır: '
+            '<span class="m">AB</span>\'nin her sütunu, <span class="m">A</span>\'nın <span class="m">B</span>\'deki '
+            'karşılık gelen sütunla çarpımıdır; yani i. satır ve j. sütundaki eleman, <span class="m">A</span>\'nın i. '
+            'satırı ile <span class="m">B</span>\'nin j. sütununun iç çarpımıdır.',
             ('ornek', 'Bir sinir ağı katmanı', '<p>Bir katman girdiyi <span class="m">W</span> ağırlık matrisiyle '
              'çarpar, <span class="m">b</span> ek terimini toplar ve ReLU uygular (negatifleri sıfırlar). '
              '<span class="m">W = [[1, 0, 2], [−1, 1, 0]]</span>, <span class="m">b = (−8, 0)</span> ve girdi '
@@ -79,7 +85,10 @@ NOT = dict(
             '<span class="m">b</span>\'yi verir?" sorusudur. Denklem (veri) sayısı hemen her zaman bilinmeyen sayısından fazladır ve '
             'sistemin tam çözümü yoktur; bu durumda hatanın karesini en küçük yapan <span class="m">x</span> aranır. '
             'Hata vektörü <span class="m">A</span>\'nın bütün sütunlarına dik olduğunda en küçük hataya ulaşılır; bu '
-            'koşul <strong>normal denklemleri</strong> verir: <span class="m">AᵀA x = Aᵀb</span>.',
+            'koşul <strong>normal denklemleri</strong> verir: <span class="m">AᵀA x = Aᵀb</span>. Burada '
+            '<span class="m">Aᵀ</span>, <span class="m">A</span>\'nın <em>devriğidir</em>: satırları sütun, sütunları '
+            'satır yapılmış hâli. Aşağıdaki çözümde geçen <em>determinant</em>, 2×2 bir '
+            '<span class="m">[[a, b], [c, d]]</span> matrisi için <span class="m">ad − bc</span> sayısıdır.',
             ('ornek', 'Üç noktaya doğru uydurmak', '<p><span class="m">(1, 1), (2, 2), (3, 2)</span> noktalarına '
              '<span class="m">y = c + d·x</span> doğrusunu uyduralım. <span class="m">A</span>\'nın satırları '
              '<span class="m">(1, 1), (1, 2), (1, 3)</span>, <span class="m">b = (1, 2, 2)</span>.</p>'
@@ -95,18 +104,21 @@ NOT = dict(
              'x ile ağırlıklı toplamı <span class="m">−1/6 + 2/3 − 1/2 = 0</span>: hata iki sütuna da diktir.</li></ol>'),
             ('hata', '<p>En küçük kareler problemini her zaman <span class="m">AᵀA</span>\'yı kurup tersini alarak '
              'çözmek. Normal denklemler küçük örneklerde sorunsuzdur, ama <span class="m">AᵀA</span> koşul sayısını '
-             'karesine çıkarır; öznitelikler birbirine yakınsa sonuç ciddi biçimde bozulabilir. Pratikte QR ya da SVD '
-             'ile çözülür (<code>numpy.linalg.lstsq</code> da böyle çalışır).</p>'),
+             'karesine çıkarır. Koşul sayısı, girdideki hatanın sonuçta en çok kaç kat büyüyebileceğini söyler; '
+             'öznitelikler birbirine yakınsa bu sayı büyüktür ve sonuç ciddi biçimde bozulabilir. Pratikte problem, '
+             'matrisi önce parçalarına ayıran QR ya da SVD yöntemiyle çözülür (<code>numpy.linalg.lstsq</code> SVD '
+             'kullanır; SVD 31.6\'da anlatılır).</p>'),
         ]),
         dict(baslik='Özdeğer ve özvektör', govde=[
-            'Çoğu vektör bir matrisle çarpılınca hem yön hem uzunluk değiştirir. Bazı özel vektörler ise yönünü '
-            'korur, yalnızca uzar ya da kısalır. <span class="m">Av = λv</span> eşitliğini sağlayan sıfırdan farklı '
+            'Çoğu vektör bir matrisle çarpılınca hem yön hem uzunluk değiştirir. Bazı özel vektörler ise '
+            'aynı doğru üzerinde kalır: yalnızca uzar, kısalır ya da ters döner. <span class="m">Av = λv</span> eşitliğini sağlayan sıfırdan farklı '
             '<span class="m">v</span> vektörüne <strong>özvektör</strong>, <span class="m">λ</span> sayısına '
             '<strong>özdeğer</strong> denir. Özvektörler matrisin "doğal eksenlerini", özdeğerler bu eksenlerdeki '
             'ölçek çarpanlarını verir.',
             ('tanim', 'Özdeğer denklemi', '<span class="m">det(A − λI) = 0</span> karakteristik denklemini sağlayan '
              '<span class="m">λ</span> değerleri özdeğerlerdir. İz (köşegen toplamı) özdeğerlerin toplamına, '
-             'determinant çarpımına eşittir.'),
+             'determinant çarpımına eşittir. <span class="m">I</span> birim matristir: köşegeni 1, öteki elemanları 0 '
+             'olan ve çarptığı vektörü değiştirmeyen matris.'),
             ('ornek', '2×2 bir matrisin özdeğerleri', '<p><span class="m">A = [[2, 1], [1, 2]]</span> olsun.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Karakteristik denklem.</strong> <span class="m">det(A − λI) = (2 − λ)<sup>2</sup> − 1 = '
@@ -119,14 +131,15 @@ NOT = dict(
              '<li><strong>Sınama.</strong> <span class="m">A(1, 1) = (3, 3) = 3·(1, 1)</span> ve '
              '<span class="m">A(1, −1) = (1, −1) = 1·(1, −1)</span>.</li></ol>'
              '<p>Matris, <span class="m">(1, 1)</span> yönünde 3 katına uzatıp <span class="m">(1, −1)</span> yönünü '
-             'olduğu gibi bırakıyor. İki özvektör diktir; bunun nedeni matrisin simetrik olmasıdır.</p>'),
+             'olduğu gibi bırakıyor. İki özvektör diktir; bunun nedeni matrisin simetrik (devriğine eşit) olmasıdır.</p>'),
             'Özvektörler, bir matrisin tekrar tekrar uygulandığında ne olacağını da söyler. Bir vektör özvektörlerin '
             'birleşimi olarak yazılırsa, <span class="m">A</span>\'yı <span class="m">k</span> kez uygulamak her '
             'bileşeni <span class="m">λ<sup>k</sup></span> ile çarpmaktır. Mutlak değerce en büyük özdeğere ait bileşen zamanla baskın '
-            'çıkar. PageRank, Markov zincirlerinin kararlı durumu ve titreşim modları bu gözlemin ürünüdür.',
-            ('ornek', 'Hava durumu zinciri ve kararlı durum', '<p>Güneşli bir günü güneşli izleme olasılığı 0,9, '
-             'yağmurlu bir günü güneşli izleme olasılığı 0,5 olsun. Günün durumu (güneşli, yağmurlu) olasılık '
-             'vektörüyle gösterilir ve her gün <span class="m">P = [[0,9, 0,5], [0,1, 0,5]]</span> ile çarpılır '
+            'çıkar. Sayfaları bağlantılarına göre sıralayan PageRank ve aşağıdaki örnekte görülen Markov zinciri (yarının '
+            'yalnızca bugüne bağlı olduğu olasılık modeli) bu gözleme dayanır.',
+            ('ornek', 'Hava durumu zinciri ve kararlı durum', '<p>Güneşli bir günün ertesinin de güneşli olma '
+             'olasılığı 0,9, yağmurlu bir günün ertesinin güneşli olma olasılığı 0,5 olsun. Günün durumu (güneşli, yağmurlu) olasılık '
+             'vektörüyle gösterilir ve her gün <span class="m">P = [[0,9; 0,5], [0,1; 0,5]]</span> ile çarpılır '
              '(değerler temsilidir). Başlangıç yağmurlu: <span class="m">(0, 1)</span>.</p>'
              '<ol class="nt-steps">'
              '<li><strong>İlk günler.</strong> <span class="m">(0,5; 0,5)</span> → <span class="m">(0,7; 0,3)</span> → '
@@ -134,12 +147,14 @@ NOT = dict(
              '<li><strong>Kararlı durum.</strong> <span class="m">Pπ = π</span>, yani özdeğeri 1 olan özvektör: '
              '<span class="m">0,9a + 0,5b = a</span> ve <span class="m">a + b = 1</span> için '
              '<span class="m">a = 5/6 ≈ 0,833</span>, <span class="m">b = 1/6</span>.</li>'
-             '<li><strong>Yakınsama hızı.</strong> İkinci özdeğer iz farkından <span class="m">1,4 − 1 = 0,4</span>; '
+             '<li><strong>Yakınsama hızı.</strong> İz <span class="m">0,9 + 0,5 = 1,4</span> ve özdeğerlerden biri 1 '
+             'olduğundan ikinci özdeğer <span class="m">0,4</span>\'tür; '
              'kararlı değerle fark her gün 0,4 katına iner: <span class="m">0,333 → 0,133 → 0,053</span>.</li></ol>'
              '<p>Uzun vadede başlangıç koşulu önemini yitirir ve zincir, baskın özvektöre yakınsar.</p>'),
             ('hata', '<p>Her kare matrisin, birbirinden bağımsız yeterince özvektörü olduğunu sanmak. '
              '<span class="m">[[1, 1], [0, 1]]</span> matrisinin tek özdeğeri 1\'dir ve özvektörleri yalnızca '
-             '<span class="m">(1, 0)</span> yönündedir; bu matris köşegenleştirilemez. Simetrik matrislerde bu sorun '
+             '<span class="m">(1, 0)</span> yönündedir; bu matris köşegenleştirilemez, yani yalnızca kendi özvektörleri '
+             'boyunca ölçekleyen bir dönüşüm olarak yazılamaz. Simetrik matrislerde bu sorun '
              'yoktur, bu yüzden ders simetrik matrislere ayrı bir hafta ayırır.</p>'),
         ]),
         dict(baslik='Tekil değer ayrışımı (SVD)', govde=[
@@ -152,21 +167,22 @@ NOT = dict(
             ('tanim', 'Tekil değer ve düşük ranklı yaklaşım', 'Tekil değerler <span class="m">σ<sub>i</sub> = '
              '√(AᵀA\'nın özdeğerleri)</span>dir. <span class="m">A</span>\'yı en büyük <span class="m">k</span> tekil '
              'değerle yeniden kurmak, <span class="m">A</span>\'ya en yakın rank-<span class="m">k</span> matrisi verir '
-             '(Eckart-Young).'),
+             '(Eckart-Young teoremi). Yakınlık, fark matrisinin elemanlarının kareleri toplamıyla ölçülür.'),
             ('ornek', 'Bir matrisin SVD\'si ve rank-1 yaklaşımı', '<p><span class="m">A = [[3, 0], [4, 5]]</span> '
              'olsun.</p>'
              '<ol class="nt-steps">'
              '<li><strong>AᵀA.</strong> <span class="m">AᵀA = [[25, 20], [20, 25]]</span>. Özdeğerleri '
              '<span class="m">45</span> ve <span class="m">5</span>, özvektörleri <span class="m">(1, 1)/√2</span> ve '
-             '<span class="m">(1, −1)/√2</span> (matris simetrik, özvektörleri bir önceki bölümdeki gibi bulunur).</li>'
+             '<span class="m">(1, −1)/√2</span> (matris simetrik, özvektörleri bir önceki kesimdeki gibi bulunur).</li>'
              '<li><strong>Tekil değerler.</strong> <span class="m">σ<sub>1</sub> = √45 ≈ 6,71</span>, '
              '<span class="m">σ<sub>2</sub> = √5 ≈ 2,24</span>. (Dikkat: <span class="m">A</span>\'nın kendi özdeğerleri '
              '3 ve 5\'tir; tekil değerlerle aynı değildir.)</li>'
              '<li><strong>Sol vektörler.</strong> <span class="m">u<sub>1</sub> = Av<sub>1</sub>/σ<sub>1</sub> = '
              '(1, 3)/√10</span>, <span class="m">u<sub>2</sub> = Av<sub>2</sub>/σ<sub>2</sub> = (3, −1)/√10</span>.</li>'
              '<li><strong>Rank-1 yaklaşım.</strong> <span class="m">A<sub>1</sub> = σ<sub>1</sub> u<sub>1</sub> '
-             'v<sub>1</sub>ᵀ = 1,5 · [[1, 1], [3, 3]] = [[1,5, 1,5], [4,5, 4,5]]</span>.</li>'
-             '<li><strong>Hata.</strong> <span class="m">A − A<sub>1</sub> = [[1,5, −1,5], [−0,5, 0,5]]</span>; '
+             'v<sub>1</sub>ᵀ = 1,5 · [[1, 1], [3, 3]] = [[1,5; 1,5], [4,5; 4,5]]</span> (sütun çarpı satır, bir matris '
+             'verir).</li>'
+             '<li><strong>Hata.</strong> <span class="m">A − A<sub>1</sub> = [[1,5; −1,5], [−0,5; 0,5]]</span>; '
              'elemanların kareleri toplamı <span class="m">2,25 + 2,25 + 0,25 + 0,25 = 5 = σ<sub>2</sub><sup>2</sup></span>. '
              'Toplam "enerjinin" (<span class="m">45 + 5 = 50</span>) %90\'ı tek bir yönde toplanmıştır.</li></ol>'),
             'Aynı fikir büyük ölçekte iki şekilde kullanılır. Birincisi <strong>sıkıştırma</strong>: bir görüntüyü ya da '
@@ -183,7 +199,7 @@ NOT = dict(
     ozet=[
         'Veri vektörlere, tablolar matrislere dönüşür; iç çarpım ve kosinüs benzerliği ölçer, matris çarpımı ise bir '
         'dönüşümü ya da bir sinir ağı katmanını uygular.',
-        'Ax = b sisteminin tam çözümü yoksa en küçük kareler hatayı en aza indirir; hata, sütun uzayına diktir ve '
+        'Ax = b sisteminin tam çözümü yoksa en küçük kareler hatayı en aza indirir; hata, A\'nın sütunlarına diktir ve '
         'normal denklemler AᵀAx = Aᵀb bu dikliği ifade eder.',
         'Özvektör, matrisin yönünü değiştirmediği vektördür; özdeğer onun ölçek çarpanıdır. İz özdeğerlerin toplamı, '
         'determinant çarpımıdır.',
@@ -216,13 +232,14 @@ NOT = dict(
         ('Bir öğrenci <span class="m">Ax = b</span> sistemini <span class="m">x = A<sup>−1</sup>b</span> ile '
          'çözüyor. Neden bu pratikte tercih edilmez?',
          'Ters hesaplamak, sistemi doğrudan çözmekten daha pahalıdır ve sayısal olarak daha kararsızdır. LU, QR ya '
-         'da Cholesky ile doğrudan çözmek hem hızlıdır hem de yuvarlama hatasını daha az büyütür. Ayrıca '
+         'da Cholesky ayrışımıyla (matrisi kolay çözülen parçalara bölen yöntemler) doğrudan çözmek hem hızlıdır hem de yuvarlama hatasını daha az büyütür. Ayrıca '
          '<span class="m">A</span> dikdörtgense ya da tekilse ters zaten yoktur; bu durumda en küçük kareler ya da SVD '
          'gerekir.'),
         ('Bir ekip, bir sinir ağının ağırlıkları için en iyi değerleri aradığını söylüyor. Doğrusal cebir mi, '
          'optimizasyon mu bu işin ana dersi? Doğrusal cebir bu işe ne katar?',
          'Ağırlıkları aramak optimizasyondur (gradyan inişi). Doğrusal cebir bu arama içinde hesaplanan şeyin dilidir: '
-         'ağırlıklar matristir, katman çıktısı matris çarpımıdır, gradyan ve Hessian matris ya da vektördür. İki ders '
+         'ağırlıklar matristir, katman çıktısı matris çarpımıdır; birinci türevler gradyan vektöründe, ikinci türevler '
+         'Hessian matrisinde toplanır. İki ders '
          'birbirini tamamlar; ayrım amaçtadır.'),
     ],
     ileri=[

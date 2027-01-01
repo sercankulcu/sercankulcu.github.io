@@ -2,7 +2,7 @@
 ICERIK = dict(
     excerpt='Chapter 6 slides, Natural Language Processing and Text Mining: preprocessing, text representation, language models, transformers and neighboring courses.',
     gundem=['Text preprocessing', 'Text representation', 'Language models', 'Transformers', 'Text mining', 'Neighboring courses'],
-    tanim=('Natural language processing studies how computers analyze, understand and generate human language; text mining '
+    tanim=('Natural language processing (NLP) studies how computers analyze, understand and generate human language; text mining '
            'extracts information and patterns from large collections of text. At the heart of the course are '
            '<b>text representation</b>, which turns text into numbers, and language models that predict the next word.'),
     tarihce=[
@@ -14,20 +14,21 @@ ICERIK = dict(
         ('2022', 'Large language models reach a mass audience through chat interfaces.'),
     ],
     kavramlar=[
-        ('Tokenization', 'Splitting text into word or subword units.'),
+        ('Tokenization', 'Splitting text into words or pieces of words.'),
         ('Morphology', 'Root and suffix analysis; critical in agglutinative languages like Turkish.'),
         ('Bag of words', 'Representing text by word counts, ignoring order.'),
         ('TF-IDF', 'High weight for words frequent in a document but rare in the corpus.'),
         ('Word embeddings', 'Words with similar meanings lie close in vector space.'),
         ('Language model', 'A model that predicts the probability of the next word.'),
         ('Named entity recognition', 'Finding names of people, places and organizations in text.'),
-        ('Topic modeling', 'Finding hidden topics in documents with methods such as LDA.'),
+        ('Topic modeling', 'Finding hidden topics in documents from words that occur together (LDA).'),
     ],
     akis=[('Collect\ntext', 'corpus'), ('Preprocess', 'tokenizing,\nstemming'), ('Represent', 'TF-IDF,\nembeddings'),
           ('Model', 'classifier,\ntransformer'), ('Evaluate', 'F1, BLEU')],
     akis_ornek=('<b>Example:</b> An online store collects product reviews, tokenizes the text and analyzes suffixes, turns '
                 'the reviews into vectors with a pretrained transformer, trains a positive/negative sentiment classifier and '
-                'measures it with the F1 score. The result shows which topics the complaints cluster around.'),
+                'measures it with the F1 score, which combines precision and recall. Sorting the negative reviews by '
+                'topic then shows what customers complain about most.'),
     onkosul_ek=[
         ('Programming', 'string handling, file reading and regular expressions in Python', '/teaching/computer-and-introduction-to-programming/?lang=en'),
         ('Data Structures', 'dictionaries, hash tables and tries: for storing a vocabulary', '/teaching/data-structures/?lang=en'),
@@ -51,7 +52,7 @@ ICERIK = dict(
     yanilgilar=[
         ('The model understands text like a human.', 'Language models learn statistical patterns; fluent text is not always correct or consistent.'),
         ('Any method built for English works for Turkish.', 'In agglutinative Turkish one root takes hundreds of forms; tokenization and morphology need separate care.'),
-        ('Large language models ended classic NLP.', 'TF-IDF, regular expressions and small models are still fast, cheap and enough for most jobs.'),
+        ('Large language models ended classic NLP.', 'TF-IDF, regular expressions and small models are still fast, cheap and good enough for many jobs.'),
         ('Text mining is just counting words.', 'Counting is the start; extracting entities, relations and topics requires language structure.'),
     ],
     meslekler=['NLP engineer', 'Computational linguist', 'Data scientist', 'Search and recommendation engineer', 'Researcher'],
@@ -72,7 +73,7 @@ ICERIK = dict(
         'Text classification: naive Bayes, logistic regression',
         'Vector semantics: TF-IDF and word2vec',
         'Part-of-speech tagging and hidden Markov models',
-        'Named entity recognition and sequence labeling (CRF)',
+        'Named entity recognition, conditional random fields (CRF)',
         'Syntactic parsing: dependency trees',
         'Language modeling with recurrent networks',
         'Transformers, BERT and pretraining',
@@ -89,7 +90,7 @@ ICERIK = dict(
     ],
     riskler=[
         ('Hallucination', 'Language models fluently invent sources that do not exist; in the US, lawyers have filed briefs citing case law a chatbot made up.'),
-        ('Stereotypes in embeddings', 'Embeddings produce analogies like "man is to programmer as woman is to homemaker"; translation renders neutral pronouns by stereotype.'),
+        ('Stereotypes in embeddings', 'Embeddings can produce analogies like "man is to programmer as woman is to homemaker"; translation may render neutral pronouns by stereotype.'),
         ('Low-resource languages', 'Models work best in English; on Turkish and languages with little data the same system makes noticeably more errors.'),
         ('Surveillance through text', 'Emails, messages and posts are personal data under GDPR and similar laws; text mining can also be used to monitor and profile people.'),
     ],

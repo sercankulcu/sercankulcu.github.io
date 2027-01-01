@@ -63,6 +63,8 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>Dosya tanımlayıcıları</h2>
 
+  <p>Çalışmakta olan programa <em>süreç</em> (process) denir; her sürecin bir kimlik numarası, yani <em>pid</em> değeri vardır. Süreçleri, belleği ve aygıtları işletim sisteminin <em>çekirdek</em> (kernel) denen bölümü yönetir. Programın çekirdekten bir iş istemesine <em>sistem çağrısı</em> denir; aşağıdaki <code>open</code>, <code>read</code> ve <code>write</code> birer sistem çağrısıdır.</p>
+
   <p>Dosya tanımlayıcısı (file descriptor), negatif olmayan küçük bir tam sayıdır ve sürecin açık dosyalar tablosunda bir indis olarak kullanılır. Program başladığında bunlardan üçü açıktır:</p>
 
   <table>
@@ -90,7 +92,7 @@ close(fd);</code></pre>
     <thead><tr><th><code>FILE *</code> (C standardı)</th><th>Dosya tanımlayıcısı (POSIX)</th></tr></thead>
     <tbody>
       <tr><td>Tamponlu</td><td>Tamponsuz: her çağrı bir sistem çağrısı yapar</td></tr>
-      <tr><td>Herhangi bir C gerçekleştirimine taşınabilir</td><td>Yalnızca POSIX</td></tr>
+      <tr><td>Herhangi bir C gerçeklemesine taşınabilir</td><td>Yalnızca POSIX</td></tr>
       <tr><td>Biçimli G/Ç</td><td>Yalnızca bayt</td></tr>
       <tr><td><code>exec</code> sonrasında yaşamaz</td><td><code>fork</code> ile, <code>FD_CLOEXEC</code> ayarlı değilse <code>exec</code> ile de miras alınır</td></tr>
     </tbody>
@@ -99,7 +101,7 @@ close(fd);</code></pre>
   <p>İkisi arasında <code>fileno(FILE *)</code> ve <code>fdopen(int, mode)</code> ile geçiş yapılır. Aynı dosyaya tamponlu ve tamponsuz erişim, araya tampon boşaltma konmadan karıştırılmamalıdır; çünkü iki katman dosya konumunu ayrı ayrı izler.</p>
 
   <div class="c-wk-trap">
-    <p><strong><code>read</code> ve <code>write</code> istenenden daha azını aktarabilir.</strong> Dosya sonunda, bir boruda ya da bir sokette kısa okuma olağandır; engellemesiz bir boruda ya da bir sinyal çağrıyı kestiğinde kısa yazma da görülebilir. Tam miktarın aktarıldığını varsayan kod sessizce veri kaybeder. Bu yüzden toplam miktar tamamlanana ya da bir hata oluşana kadar döngüde kalınmalıdır. <code>EINTR</code> (bir sinyalle kesilme) hata sayılmamalı; bu durumda işlem yeniden denenmelidir.</p>
+    <p><strong><code>read</code> ve <code>write</code> istenenden daha azını aktarabilir.</strong> Dosya sonunda, bir boruda ya da bir sokette kısa okuma olağandır; bir sinyal çağrıyı kestiğinde ya da engellemesiz bir boruda (yer açılmasını beklemeyip hemen dönen bir boruda) kısa yazma da görülebilir. Tam miktarın aktarıldığını varsayan kod, verinin bir bölümünü hiçbir hata iletisi vermeden kaybeder. Bu yüzden toplam miktar tamamlanana ya da bir hata oluşana kadar döngüde kalınmalıdır. <code>EINTR</code> (bir sinyalle kesilme) hata sayılmamalı; bu durumda işlem yeniden denenmelidir.</p>
   </div>
 </section>
 
@@ -120,7 +122,7 @@ if (pid &lt; 0) {
 
   <p><code>fork</code> çağıran sürecin bir kopyasını çıkarır. İki süreç de aynı noktadan, aynı bellek içeriği, aynı açık tanımlayıcılar ve aynı değişken değerleriyle devam eder. Program onları dönüş değerinden ayırt eder.</p>
 
-  <p>Bellek tembel olarak kopyalanır: süreçlerden biri yazana kadar sayfalar ortak kullanılır, yazıldığı anda o sayfanın kopyası çıkarılır. Bu yüzden <code>fork</code> ucuzdur, ama iki süreç yine de birbirinden tamamen bağımsızdır: çocukta değiştirilen bir değişken ebeveynde değişmez.</p>
+  <p>Bellek <code>fork</code> anında kopyalanmaz. İşletim sistemi belleği <em>sayfa</em> denen, genellikle 4 KB'lık parçalarla yönetir; süreçlerden biri yazana kadar sayfalar ortak kullanılır, yazıldığı anda yalnızca o sayfanın kopyası çıkarılır. Bu yüzden <code>fork</code> ucuzdur, iki sürecin belleği de yine birbirinden bağımsızdır: çocukta değiştirilen bir değişken ebeveynde değişmez.</p>
 
 <div class="c-wk-step" role="group" aria-label="Tek çağrı, iki süreç, adım adım">
   <input type="radio" name="w39fork" id="w39fork-1" checked>
@@ -138,19 +140,19 @@ if (pid &lt; 0) {
   </div>
 </div>
 
-  <p>Tanımlayıcılar ise gerçekten ortaktır: iki süreç de dosya konumu dahil aynı açık dosya tanımını gösterir. Borular bu ortaklık sayesinde çalışır.</p>
+  <p>Tanımlayıcılar ise ortak bir kaydı gösterir. Çekirdek her açık dosya için dosya konumunu da içeren bir kayıt tutar; buna <em>açık dosya tanımı</em> (open file description) denir ve <code>fork</code> sonrasında iki sürecin tanımlayıcıları aynı kayda bağlıdır. Borular bu ortaklık sayesinde çalışır.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">3</span><code>exec</code> ve bekleme</h2>
 
-  <p><code>exec</code>, sürecin o anki görüntüsünün yerine başka bir program koyar. Başarılı olursa geri dönmez, çünkü dönülecek program artık yoktur.</p>
+  <p><code>exec</code>, sürecin o anki görüntüsünün yerine başka bir program koyar. Başarılı olursa geri dönmez, çünkü dönülecek program artık yoktur. <code>exec</code> tek bir fonksiyonun değil, bir ailenin adıdır; sondaki harfler farkı gösterir. <code>execlp</code> argümanları tek tek (<code>l</code>, list), <code>execvp</code> ise bir dizi içinde (<code>v</code>, vector) alır; <code>p</code>, programın <code>PATH</code> içindeki dizinlerde aranacağını belirtir. Argüman listesi her ikisinde de boş işaretçiyle biter.</p>
 
 <pre><code>execlp("ls", "ls", "-l", (char *)NULL);      /* searches PATH */
 perror("execlp");                             /* only reached on failure */
 _exit(127);                                   /* note _exit, not exit */</code></pre>
 
-  <p>Burada <code>_exit</code> kullanmak önemlidir. Çocukta <code>exec</code> başarısız olduktan sonra <code>exit</code> çağrılırsa ebeveynin <code>atexit</code> işleyicileri çalışır ve ebeveynin tamponlu çıktısı ikinci kez boşaltılır; metin iki kez görünür. Bu yüzden çağrı başarısız olursa çocuktan <code>_exit</code> ile çıkılmalıdır.</p>
+  <p>Burada <code>_exit</code> kullanmak önemlidir. Çocukta <code>exec</code> başarısız olduktan sonra <code>exit</code> çağrılırsa <code>fork</code> ile ebeveynden kopyalanmış <code>atexit</code> işleyicileri (31. hafta) çocukta da çalışır ve kopyalanmış tamponlardaki metin bir kez de çocuk tarafından yazılır; metin iki kez görünür. <code>_exit</code> bunların hiçbirini yapmadan süreci hemen sonlandırır. Bu yüzden çağrı başarısız olursa çocuktan <code>_exit</code> ile çıkılmalıdır.</p>
 
 <pre><code>#include &lt;sys/wait.h&gt;
 
@@ -165,7 +167,7 @@ if (WIFEXITED(status)) {
 
   <h3>Zombiler</h3>
 
-  <p>Bir çocuk çıktığında çekirdek, ebeveyn onu toplayana kadar çıkış durumunu saklar. O zamana kadar çocuk bir <em>zombidir</em>: belleği de kodu da yoktur, yalnızca süreç tablosunda bir girdiden ibarettir. Hiç beklemeyen bir ebeveyn, süreç tablosu dolana kadar zombi biriktirir.</p>
+  <p>Bir çocuk çıktığında çekirdek, ebeveyn onu toplayana kadar çıkış durumunu saklar. O zamana kadar çocuk bir <em>zombidir</em>: belleği de kodu da yoktur, yalnızca çekirdeğin süreç tablosunda bir kaydı kalmıştır. Hiç beklemeyen bir ebeveyn, süreç tablosu dolana kadar zombi biriktirir.</p>
 
   <p>Üç çözüm vardır: her çocuk için <code>waitpid</code> çağırmak, çocukları bir <code>SIGCHLD</code> işleyicisinde toplamak ya da <code>SIGCHLD</code>'yi <code>SIG_IGN</code> olarak ayarlamak. Sonuncusu çekirdeğe çocukların durumunun hiç sorulmayacağını bildirir.</p>
 </section>
@@ -173,7 +175,7 @@ if (WIFEXITED(status)) {
 <section>
   <h2><span class="c-wk-num">4</span>Sinyaller</h2>
 
-  <p>Sinyal eşzamansız bir bildirimdir. İşleyici, program çalışırken herhangi bir anda devreye girebilir.</p>
+  <p>Sinyal, çekirdeğin bir sürece gönderdiği asenkron bir bildirimdir. Program, belirli bir sinyal geldiğinde çağrılacak bir fonksiyon belirleyebilir; bu fonksiyona <em>sinyal işleyicisi</em> (signal handler) denir. İşleyici, program çalışırken herhangi bir anda devreye girebilir.</p>
 
   <table>
     <thead><tr><th>Sinyal</th><th>Neden</th><th>Varsayılan</th></tr></thead>
@@ -203,7 +205,7 @@ sigemptyset(&amp;sa.sa_mask);
 sa.sa_flags = SA_RESTART;          /* restart interrupted system calls */
 sigaction(SIGINT, &amp;sa, NULL);</code></pre>
 
-  <p><code>signal</code> yerine <code>sigaction</code> kullanılmalıdır. Eski arayüzün davranışı sistemden sisteme değişir; <code>sigaction</code> ise maskenin ve yeniden başlatma bayrağının açıkça belirlenmesine izin verir.</p>
+  <p><code>signal</code> yerine <code>sigaction</code> kullanılmalıdır. Eski arayüzün davranışı sistemden sisteme değişir; <code>sigaction</code> ise iki şeyi açıkça belirlemeye izin verir. <code>sa_mask</code>, işleyici çalışırken bekletilecek öteki sinyallerin kümesidir; <code>sigemptyset</code> bu kümeyi boşaltır. <code>SA_RESTART</code> bayrağı, sinyalin kestiği sistem çağrılarının çoğunu yeniden başlatır; <code>nanosleep</code> gibi bekleme çağrıları bunun dışındadır.</p>
 
   <h3>Sinyal-güvenli fonksiyonlar (async-signal safety)</h3>
 
@@ -220,7 +222,7 @@ while (!should_stop) {
 }
 puts("shutting down cleanly");    /* printf is safe out here */</code></pre>
 
-  <p>Bayrak <code>volatile</code> olduğu için döngü onu her seferinde gerçekten yeniden okur; bu, 38. haftada sayılan yerinde kullanımlardan ilkidir. <code>sig_atomic_t</code>'nin seçilme nedeni, bir sinyale karşı atomik olarak okunup yazılması garanti edilen bir tamsayı türü olmasıdır.</p>
+  <p>Bayrak <code>volatile</code> olduğu için döngü onu her seferinde gerçekten yeniden okur; bu, 38. haftada sayılan yerinde kullanımlardan biridir. <code>sig_atomic_t</code>'nin seçilme nedeni, bir sinyale karşı atomik olarak okunup yazılması garanti edilen bir tamsayı türü olmasıdır.</p>
 </section>
 
 <section>
@@ -236,11 +238,19 @@ pipe(fds);            /* fds[0] to read, fds[1] to write */</code></pre>
 <pre><code>dup2(fds[1], STDOUT_FILENO);      /* the child's stdout becomes the pipe */
 close(fds[1]);</code></pre>
 
-  <p>Bundan sonra çocuğun <code>printf</code> çağrısı hiçbir şeyin değiştiğinden haberi olmadan boruya yazar. Kabuk <code>ls | grep foo</code> komutunu bu şekilde çalıştırır. İşletim sisteminin <code>FILE *</code> ile değil, tanımlayıcı numaralarıyla çalışmasının nedeni de budur.</p>
+  <p>Bundan sonra çocuğun <code>printf</code> çağrısı, kodunda hiçbir değişiklik gerekmeden boruya yazar. Kabuk <code>ls | grep foo</code> komutunu bu şekilde çalıştırır. İşletim sistemi <code>FILE *</code> nesnelerini bilmez; yalnızca tanımlayıcı numaralarıyla çalışır.</p>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">6</span>Çalışılmış örnek: minyatür bir kabuk</h2>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: minyatür bir kabuk</h2>
+
+  <p>Program, bu haftanın parçalarını dokuz bölümde sırayla çalıştırır. Kodu okurken şu dört nokta yardımcı olur:</p>
+  <ul>
+    <li><code>open</code> çağrısındaki <code>O_WRONLY</code> yalnızca yazmak için açar, <code>O_CREAT</code> dosya yoksa oluşturur, <code>O_TRUNC</code> varsa içini boşaltır. <code>0644</code>, yeni dosyanın sekizlik tabanda yazılmış izinleridir: sahibi okuyup yazabilir, ötekiler yalnızca okuyabilir.</li>
+    <li><code>_exit(127)</code> komutun bulunamadığını, <code>_exit(126)</code> bu programda çıktının dosyaya yönlendirilemediğini bildirir.</li>
+    <li><code>setvbuf(…, _IOLBF, 0)</code> çıktı tamponunu her satır sonunda boşalttırır (26. hafta). Böylece <code>fork</code> çağrıldığında tamponda çocuğa kopyalanacak yazılmamış metin bulunmaz.</li>
+    <li><code>getpid</code> sürecin kendi numarasını, <code>getppid</code> ebeveyninin numarasını verir. <code>nanosleep</code> saniyenin onda biri kadar bekler.</li>
+  </ul>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -472,15 +482,15 @@ int main(void)
 <pre><code>gcc -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -g -o minishell minishell.c
 ./minishell</code></pre>
 
-  <p><code>-D_POSIX_C_SOURCE=200809L</code> gereklidir, çünkü <code>-std=c17</code> katı standart C ister ve POSIX bildirimlerini gizler. Bu bayrak verilmezse <code>sigemptyset</code>, <code>nanosleep</code> ve benzerleri için örtük bildirim hataları (ve eksik bir <code>struct sigaction</code>) alınır. 11. haftada ele alınan tanı burada başka bir bağlamda ortaya çıkıyor.</p>
+  <p><code>-D_POSIX_C_SOURCE=200809L</code> gereklidir, çünkü <code>-std=c17</code> katı standart C ister ve POSIX bildirimlerini gizler. Bu bayrak verilmezse <code>sigemptyset</code>, <code>nanosleep</code> ve benzerleri için örtük bildirim hataları (ve eksik bir <code>struct sigaction</code>) alınır. Bu tanı 11. haftada ele alınmıştı.</p>
 
   <h3>Çıktının gösterdiği dört nokta</h3>
 
-  <p><strong>Bellek kopyalanır, tanımlayıcılar paylaşılır.</strong> Çocuk <code>shared</code> değişkenini 999 yapar, ama ebeveyn hâlâ 100 görür, çünkü adres uzayları ayrıdır. Öte yandan ikisi de aynı terminale yazar, çünkü 1 numaralı tanımlayıcı iki süreçte de aynı açık dosya tanımını gösterir.</p>
+  <p><strong>Bellek kopyalanır, tanımlayıcılar paylaşılır.</strong> Çocuk <code>shared</code> değişkenini 999 yapar, ama ebeveyn hâlâ 100 görür, çünkü adres uzayları, yani kullandıkları bellekler ayrıdır. Öte yandan ikisi de aynı terminale yazar, çünkü 1 numaralı tanımlayıcı iki süreçte de aynı açık dosya tanımını gösterir.</p>
 
-  <p><strong>Ebeveyn boru uçlarının ikisini de kapatmalıdır.</strong> Ebeveyndeki <code>close(fds[1])</code> satırı yoruma alınıp boru hattı yeniden çalıştırılırsa <code>grep</code> hiç bitmez. Ebeveynde bir yazma ucu hâlâ açık olduğu için boru hiçbir zaman dosya sonuna ulaşmaz. Borularla ilgili en sık yapılan hata budur.</p>
+  <p><strong>Ebeveyn boru uçlarının ikisini de kapatmalıdır.</strong> Ebeveyndeki <code>close(fds[1])</code> satırı yoruma alınıp boru hattı yeniden çalıştırılırsa <code>grep</code> hiç bitmez. Ebeveynde bir yazma ucu hâlâ açık olduğu için boru hiçbir zaman dosya sonuna ulaşmaz. Borularda çok sık yapılan bir hatadır.</p>
 
-  <p><strong>127 çıkış kodu.</strong> <code>execvp</code> çağrısı başarısız olan çocuk <code>_exit(127)</code> çağırır. Bu, kabukların geleneksel olarak "komut bulunamadı" anlamında kullandığı koddur. 31. haftadaki çıkış kodu gelenekleri burada kodu üreten taraftan uygulanıyor.</p>
+  <p><strong>127 çıkış kodu.</strong> <code>execvp</code> çağrısı başarısız olan çocuk <code>_exit(127)</code> çağırır. Bu, kabukların geleneksel olarak "komut bulunamadı" anlamında kullandığı koddur. Çıkış kodu gelenekleri 31. haftada anlatılmıştı.</p>
 
   <p><strong>Sinyal işleyicisi çok az iş yapar.</strong> <code>volatile sig_atomic_t</code> türünde tek bir bayrak koyar ve döner. Bütün raporlama, standart kütüphanenin çağrılabildiği ana döngüde yapılır.</p>
 
@@ -495,18 +505,18 @@ int main(void)
     interrupted = 1;
 }</code></pre>
 
-  <p>Bu kod çoğu zaman çalışıyor gibi görünür; kuralın bu kadar sık çiğnenmesinin nedeni de budur. Program <code>malloc</code> içindeyken Ctrl-C'ye arka arkaya basılırsa heap bozulabilir ve program daha sonra ilgisiz bir yerde çöker. Program <code>-fsanitize=address</code> ile çalıştırılıp tuşa durmadan basıldığında ortaya çıkan hata, 20. haftadaki uzaktan etkiye bir örnektir.</p>
+  <p>Bu kod çoğu zaman çalışıyor gibi görünür; kuralın bu kadar sık çiğnenmesinin nedeni de budur. Program <code>malloc</code> içindeyken Ctrl-C'ye arka arkaya basılırsa heap bozulabilir ve program daha sonra ilgisiz bir yerde çöker. Bozulmanın başka bir yerde ortaya çıkması 20. haftada görülen heap taşmalarına benzer. Program <code>-fsanitize=address</code> ile derlenip tuşa art arda basılarak denenebilir; hata her denemede çıkmaz.</p>
 
   <h3>Zombiyi izleme</h3>
 
 <pre><code># in another terminal, while the program is in its sleep(1)
 ps -el | grep defunct</code></pre>
 
-  <p>Girdide <code>Z</code> durumu görünür. <code>waitpid</code> satırı kaldırılıp <code>fork</code> çağrısı bin kez döngüde çalıştırılırsa geride bin zombi kalır; süreç sınırına ulaşılınca <code>fork</code> çağrısı da başarısız olur. Uzun süre çalışan bir sunucunun çocuklarını toplaması bu yüzden gerekir.</p>
+  <p>Çıktıda çocuğun durumu <code>Z</code> olarak görünür. <code>waitpid</code> satırı kaldırılıp <code>fork</code> çağrısı bin kez döngüde çalıştırılırsa geride bin zombi kalır; süreç sınırına ulaşılınca <code>fork</code> çağrısı da başarısız olur. Uzun süre çalışan bir sunucunun çocuklarını toplaması bu yüzden gerekir.</p>
 
   <h3>Kısa yazmayı ele alma</h3>
 
-  <p><code>write_all</code> bir döngü içinde çalışır, çünkü tek bir <code>write</code> istenenden az bayt aktarabilir. Bunu görmek için boru engellemesiz (<code>O_NONBLOCK</code>) yapılır ve okuyucu yavaşken birkaç megabayt yazılır. Boru tamponu dolduğunda, genellikle 64 KB'den sonra, ilk <code>write</code> çağrısı kısmi bir değerle döner. Dönüş değerine bakmayan kod kalan baytları sessizce kaybeder.</p>
+  <p><code>write_all</code> bir döngü içinde çalışır, çünkü tek bir <code>write</code> istenenden az bayt aktarabilir. Bunu görmek için boru engellemesiz (<code>O_NONBLOCK</code>) yapılır ve okuyucu yavaşken birkaç megabayt yazılır. Boru tamponu dolduğunda, genellikle 64 KB'den sonra, ilk <code>write</code> çağrısı kısmi bir değerle döner. Dönüş değerine bakmayan kod kalan baytları kaybeder ve bunu fark etmez.</p>
 </section>
 
 <section>
@@ -517,8 +527,8 @@ ps -el | grep defunct</code></pre>
       <tr><td>Kullanılmayan boru uçlarını kapatmamak</td><td>Okuyucu hiçbir zaman dosya sonunu görmez</td><td>Her süreçte kullanılmayan uçları kapatın.</td></tr>
       <tr><td><code>waitpid</code> hiç çağrılmaması</td><td>Zombiler birikir</td><td>Her çocuğu toplayın ya da <code>SIGCHLD</code> sinyalini yok sayın.</td></tr>
       <tr><td>Bir sinyal işleyicisinde <code>printf</code> ya da <code>malloc</code></td><td>Heap bozulur; kilitlenme olabilir</td><td>Bir <code>volatile sig_atomic_t</code> bayrağı koyup dönün.</td></tr>
-      <tr><td>Bir çocukta <code>_exit</code> yerine <code>exit</code></td><td>Ebeveynin tamponları iki kez boşaltılır</td><td>Başarısız <code>exec</code> sonrasında <code>_exit</code> kullanın.</td></tr>
-      <tr><td><code>read</code>/<code>write</code> çağrılarının her şeyi aktardığını varsaymak</td><td>Sessiz veri kaybı</td><td>Tamamlanana kadar döngüye girin; <code>EINTR</code> durumunda yeniden deneyin.</td></tr>
+      <tr><td>Bir çocukta <code>_exit</code> yerine <code>exit</code></td><td>Ebeveynden kopyalanan tampon bir kez daha yazılır; metin yinelenir</td><td>Başarısız <code>exec</code> sonrasında <code>_exit</code> kullanın.</td></tr>
+      <tr><td><code>read</code>/<code>write</code> çağrılarının her şeyi aktardığını varsaymak</td><td>Verinin bir bölümü hata iletisi olmadan kaybolur</td><td>Tamamlanana kadar döngüye girin; <code>EINTR</code> durumunda yeniden deneyin.</td></tr>
       <tr><td><code>EINTR</code> durumunu yok saymak</td><td>Sinyaller devreye girince aslında olmayan başarısızlıklar görülür</td><td>İşlemi yeniden deneyin ya da <code>SA_RESTART</code> ayarlayın.</td></tr>
       <tr><td><code>sigaction</code> yerine <code>signal</code> kullanmak</td><td>Davranış sistemler arasında değişir</td><td><code>sigaction</code> kullanın.</td></tr>
       <tr><td><code>FILE *</code> ile ham tanımlayıcıları karıştırmak</td><td>Çıktı karışır ya da kaybolur</td><td>Katman değiştirmeden önce tamponu boşaltın.</td></tr>
@@ -546,7 +556,7 @@ ps -el | grep defunct</code></pre>
 
   <details>
     <summary>Bir sinyal işleyicisi neden <code>printf</code> çağıramaz?</summary>
-    <p>İşleyici programı herhangi bir komutta kesebilir. <code>printf</code> ya da <code>malloc</code> çalışırken, iç durumları tutarsızken bile araya girebilir. Bu fonksiyonlara o anda yeniden girmek iç durumu bozar. İşleyicide yalnızca standardın sinyal-güvenli saydığı fonksiyonlar çağrılabilir. Güvenli yol, bir <code>volatile sig_atomic_t</code> bayrağı koyup asıl işi ana döngüde yapmaktır.</p>
+    <p>İşleyici programı herhangi bir komutta kesebilir. <code>printf</code> ya da <code>malloc</code> çalışırken, iç durumları tutarsızken bile araya girebilir. Bu fonksiyonları o anda yeniden çağırmak iç durumu bozar. İşleyicide yalnızca POSIX standardının sinyal-güvenli saydığı fonksiyonlar çağrılabilir. Güvenli yol, bir <code>volatile sig_atomic_t</code> bayrağı koyup asıl işi ana döngüde yapmaktır.</p>
   </details>
 
   <details>
@@ -557,7 +567,7 @@ ps -el | grep defunct</code></pre>
 
 <section>
   <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
-  <p>40. hafta tanımlayıcı modelini ağa taşır. Soket de bir dosya tanımlayıcısıdır; üzerinde <code>read</code> ve <code>write</code> çalışır, kısa aktarım ve <code>EINTR</code> kuralları da aynen geçerlidir. Orada her bağlantı için bir çocuk süreç açan bir sunucu kurulur; bu sunucu bu haftaki boru hattı yapısının doğrudan devamıdır. 47. haftada ise onun yerine bir olay döngüsü kullanılır.</p>
+  <p>40. hafta tanımlayıcı modelini ağa taşır. Soket de bir dosya tanımlayıcısıdır; üzerinde <code>read</code> ve <code>write</code> çalışır, kısa aktarım ve <code>EINTR</code> kuralları da aynen geçerlidir. Orada her bağlantı için bir çocuk süreç açan bir sunucu kurulur; sunucu bu haftaki <code>fork</code> ve <code>waitpid</code> çağrılarını kullanır. 47. haftada ise onun yerine bir olay döngüsü kullanılır.</p>
 </section>
 
 <div class="c-wk-next">

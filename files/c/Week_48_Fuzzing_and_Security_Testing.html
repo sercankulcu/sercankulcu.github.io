@@ -45,15 +45,15 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Professional · Week 48</div>
   <h1>Fuzzing and Security Testing</h1>
-  <p class="c-wk-lead">Your tests check the inputs you thought of. A fuzzer generates millions you did not, guided by which ones reach new code — and in C, where a malformed input can be a remote code execution, it is the single most effective testing technique available.</p>
+  <p class="c-wk-lead">Your tests check the inputs you thought of. A <em>fuzzer</em> generates millions you did not think of, and it chooses new ones by looking at which inputs reached new code. In C a malformed input can go as far as letting an attacker run code from another computer (remote code execution), so this technique, called <em>fuzzing</em>, is very useful for any C program that reads data from outside.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
       <li>Write a libFuzzer target and run it against your own parser.</li>
-      <li>Explain why coverage guidance makes fuzzing effective rather than random.</li>
-      <li>Combine a fuzzer with sanitizers so failures are detected, not merely survived.</li>
+      <li>Explain why coverage guidance makes fuzzing more effective than random input.</li>
+      <li>Combine a fuzzer with sanitizers so that errors are not missed.</li>
       <li>Triage a crash and minimize the input that causes it.</li>
-      <li>Threat-model a C program and review it against the resulting list.</li>
+      <li>Write a threat model for a C program and review the program against it.</li>
     </ul>
   </div>
 </header>
@@ -63,9 +63,9 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>Why fuzzing works</h2>
 
-  <p>Random input alone is nearly useless: the chance of generating a valid file header by accident is negligible, so a naive fuzzer spends its life being rejected at the first check.</p>
+  <p>Random input alone is nearly useless: the chance of generating a valid file header by accident is negligible, so almost every input of a naive fuzzer is rejected at the first check.</p>
 
-  <p><strong>Coverage-guided</strong> fuzzing changes the game. The program is instrumented so the fuzzer can see which branches an input reached. An input that reaches new code is kept and mutated further; one that does not is discarded. The result is a search that learns the input format without being told it.</p>
+  <p><strong>Coverage-guided</strong> fuzzing works differently. The compiler adds code to the program that counts which branches run. This is called <em>instrumentation</em>, and sanitizers add their checks in the same way. The fuzzer can then see which branches an input reached. An input that reaches new code is kept and changed further; one that does not is discarded. A small random change to an input is a <em>mutation</em>, and the set of kept inputs is the <em>corpus</em>. The result is a search that learns the input format without being told it.</p>
 
 <div class="c-wk-step" role="group" aria-label="How coverage turns random bytes into a search, step by step">
   <input type="radio" name="w48cov" id="w48cov-1" checked>
@@ -74,8 +74,8 @@ course:
   <input type="radio" name="w48cov" id="w48cov-4">
   <div class="c-wk-step-tabs"><b>Step</b><label for="w48cov-1">1</label><label for="w48cov-2">2</label><label for="w48cov-3">3</label><label for="w48cov-4">4</label></div>
   <div class="c-wk-step-panes">
-    <figure><svg viewBox="0 0 660 218" role="img" aria-label="a random input is rejected at the first check and discarded" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w48cov1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="96" y="71" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">input</text><rect x="46" y="48" width="100" height="34" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="96" y="102" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".8">"AAAA"</text><line x1="146" y1="65" x2="150" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov1)" opacity=".75"/><rect x="150" y="48" width="62" height="34" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="181" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">magic?</text><line x1="212" y1="65" x2="290" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov1)" opacity=".2" stroke-dasharray="4 3"/><rect x="290" y="48" width="62" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="321" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".4">header?</text><line x1="352" y1="65" x2="430" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov1)" opacity=".2" stroke-dasharray="4 3"/><rect x="430" y="48" width="62" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="461" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".4">body?</text><line x1="492" y1="65" x2="570" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov1)" opacity=".2" stroke-dasharray="4 3"/><rect x="570" y="48" width="62" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="601" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".4">bug</text><text x="330" y="118" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">rejected at the first check &mdash; discarded</text><text x="46" y="142" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".7" font-weight="700">corpus</text><text x="120" y="142" fill="currentColor" font-size="11" text-anchor="start" font-family="inherit" opacity=".45">empty</text></svg><figcaption>Random bytes die at the first check. A fuzzer that only generated random input would spend its life here, which is why naive fuzzing finds nothing.</figcaption></figure>
-    <figure><svg viewBox="0 0 660 218" role="img" aria-label="an input that passes the magic check is kept in the corpus" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w48cov2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="96" y="71" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">input</text><rect x="46" y="48" width="100" height="34" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="96" y="102" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".8">"CREC"</text><line x1="146" y1="65" x2="150" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov2)" opacity=".75"/><rect x="150" y="48" width="62" height="34" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="181" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">magic?</text><line x1="212" y1="65" x2="290" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov2)" opacity=".75"/><rect x="290" y="48" width="62" height="34" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="321" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">header?</text><line x1="352" y1="65" x2="430" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov2)" opacity=".2" stroke-dasharray="4 3"/><rect x="430" y="48" width="62" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="461" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".4">body?</text><line x1="492" y1="65" x2="570" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov2)" opacity=".2" stroke-dasharray="4 3"/><rect x="570" y="48" width="62" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="601" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".4">bug</text><text x="330" y="118" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">reached new code &mdash; kept and mutated further</text><text x="46" y="142" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".7" font-weight="700">corpus</text><rect x="120" y="126" width="124" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="182" y="143" fill="currentColor" font-size="10" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">CREC</text></svg><figcaption>Coverage instrumentation changes it. This input reached a branch no earlier input reached, so it is <em>kept</em> &mdash; not because anyone told the fuzzer what a valid header is, but because the coverage counter moved.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 218" role="img" aria-label="a random input is rejected at the first check and discarded" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w48cov1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="96" y="71" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">input</text><rect x="46" y="48" width="100" height="34" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="96" y="102" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".8">"AAAA"</text><line x1="146" y1="65" x2="150" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov1)" opacity=".75"/><rect x="150" y="48" width="62" height="34" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="181" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">magic?</text><line x1="212" y1="65" x2="290" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov1)" opacity=".2" stroke-dasharray="4 3"/><rect x="290" y="48" width="62" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="321" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".4">header?</text><line x1="352" y1="65" x2="430" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov1)" opacity=".2" stroke-dasharray="4 3"/><rect x="430" y="48" width="62" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="461" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".4">body?</text><line x1="492" y1="65" x2="570" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov1)" opacity=".2" stroke-dasharray="4 3"/><rect x="570" y="48" width="62" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="601" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".4">bug</text><text x="330" y="118" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">rejected at the first check &mdash; discarded</text><text x="46" y="142" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".7" font-weight="700">corpus</text><text x="120" y="142" fill="currentColor" font-size="11" text-anchor="start" font-family="inherit" opacity=".45">empty</text></svg><figcaption>Random bytes are rejected at the first check. The inputs of a fuzzer that only generated random bytes would stop here, which is why naive fuzzing finds almost nothing.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 218" role="img" aria-label="an input that passes the magic check is kept in the corpus" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w48cov2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="96" y="71" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">input</text><rect x="46" y="48" width="100" height="34" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="96" y="102" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".8">"CREC"</text><line x1="146" y1="65" x2="150" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov2)" opacity=".75"/><rect x="150" y="48" width="62" height="34" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="181" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">magic?</text><line x1="212" y1="65" x2="290" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov2)" opacity=".75"/><rect x="290" y="48" width="62" height="34" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="321" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">header?</text><line x1="352" y1="65" x2="430" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov2)" opacity=".2" stroke-dasharray="4 3"/><rect x="430" y="48" width="62" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="461" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".4">body?</text><line x1="492" y1="65" x2="570" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov2)" opacity=".2" stroke-dasharray="4 3"/><rect x="570" y="48" width="62" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="601" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".4">bug</text><text x="330" y="118" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">reached new code &mdash; kept and mutated further</text><text x="46" y="142" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".7" font-weight="700">corpus</text><rect x="120" y="126" width="124" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="182" y="143" fill="currentColor" font-size="10" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">CREC</text></svg><figcaption>With coverage instrumentation this input reached a branch no earlier input reached, so it is <em>kept</em>. Nobody told the fuzzer what a valid header is; the coverage counter changed, and that is enough.</figcaption></figure>
     <figure><svg viewBox="0 0 660 218" role="img" aria-label="a mutation of the kept input reaches deeper" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w48cov3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="96" y="71" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">input</text><rect x="46" y="48" width="100" height="34" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="96" y="102" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".8">"CREC\x01"</text><line x1="146" y1="65" x2="150" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov3)" opacity=".75"/><rect x="150" y="48" width="62" height="34" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="181" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">magic?</text><line x1="212" y1="65" x2="290" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov3)" opacity=".75"/><rect x="290" y="48" width="62" height="34" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="321" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">header?</text><line x1="352" y1="65" x2="430" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov3)" opacity=".75"/><rect x="430" y="48" width="62" height="34" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="461" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">body?</text><line x1="492" y1="65" x2="570" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov3)" opacity=".2" stroke-dasharray="4 3"/><rect x="570" y="48" width="62" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="601" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".4">bug</text><text x="330" y="118" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">reached new code &mdash; kept and mutated further</text><text x="46" y="142" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".7" font-weight="700">corpus</text><rect x="120" y="126" width="124" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="182" y="143" fill="currentColor" font-size="10" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">CREC</text><rect x="252" y="126" width="124" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="314" y="143" fill="currentColor" font-size="10" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">CREC\x01</text></svg><figcaption>Mutations of a kept input are tried next. One gets past the header check, reaches new code again, and is kept in turn.</figcaption></figure>
     <figure><svg viewBox="0 0 660 218" role="img" aria-label="the corpus now contains inputs that reach the bug" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w48cov4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="96" y="71" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">input</text><rect x="46" y="48" width="100" height="34" rx="6" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="96" y="102" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".8">"CREC\x01\xff"</text><line x1="146" y1="65" x2="150" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov4)" opacity=".75"/><rect x="150" y="48" width="62" height="34" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="181" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">magic?</text><line x1="212" y1="65" x2="290" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov4)" opacity=".75"/><rect x="290" y="48" width="62" height="34" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="321" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">header?</text><line x1="352" y1="65" x2="430" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov4)" opacity=".75"/><rect x="430" y="48" width="62" height="34" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="461" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">body?</text><line x1="492" y1="65" x2="570" y2="65" stroke="currentColor" stroke-width="1.5" marker-end="url(#w48cov4)" opacity=".75"/><rect x="570" y="48" width="62" height="34" rx="6" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="601" y="71" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">bug</text><text x="330" y="118" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75">reached new code &mdash; kept and mutated further</text><text x="46" y="142" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".7" font-weight="700">corpus</text><rect x="120" y="126" width="124" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="182" y="143" fill="currentColor" font-size="10" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">CREC</text><rect x="252" y="126" width="124" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="314" y="143" fill="currentColor" font-size="10" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">CREC\x01</text><rect x="384" y="126" width="124" height="26" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="446" y="143" fill="currentColor" font-size="10" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">CREC\x01\xff</text><text x="330" y="194" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" font-weight="700">the fuzzer learned the format without being told it</text></svg><figcaption>A few million iterations of that and the corpus contains inputs that reach deep into the parser. The fuzzer derived the input format from nothing but which branches ran.</figcaption></figure>
   </div>
@@ -86,7 +86,7 @@ input "CREC"      → reached the version check (new!)     → KEEP, mutate
 input "CREC\x01"  → reached the length field (new!)      → KEEP, mutate
 input "CREC\x01\xff\xff\xff\xff" → allocation overflow   → CRASH</code></pre>
 
-  <p>Each step is a small mutation of something that worked. Within minutes a fuzzer can discover a file format that took a person an afternoon to specify — and then explore its edges far more patiently than any person would.</p>
+  <p>Each step is a small mutation of something that worked. <code>CREC</code> in the example is a magic number at the start of the file, as in week 37; the version and length fields are simplified to show the idea. A fuzzer can discover a simple file format within minutes, and then test its edge cases for hours.</p>
 
   <p>This is why fuzzing found thousands of bugs in OpenSSL, SQLite, and the Linux kernel, all of which had extensive test suites. Tests encode what the author expected; a fuzzer explores what the author did not.</p>
 </section>
@@ -110,20 +110,20 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
       -o fuzz_parser fuzz_parser.c parser.c
 ./fuzz_parser corpus/ -max_len=4096</code></pre>
 
-  <p>That single command compiles with instrumentation, links the fuzzing engine, and runs. There is no main.</p>
+  <p>The first command compiles with instrumentation and links the fuzzing engine; the second runs it. The function you write is called the <em>fuzz target</em>. It has no <code>main</code>: <code>main</code> is inside libFuzzer and calls the target once for each input. <code>data</code> is not a C string and has no <code>'\0'</code> at the end; <code>size</code> is the number of bytes you may read.</p>
 
   <table>
     <thead><tr><th>A good target</th><th>Why</th></tr></thead>
     <tbody>
-      <tr><td>Is deterministic</td><td>The same input must produce the same result, or crashes cannot be reproduced</td></tr>
-      <tr><td>Is fast</td><td>Throughput is everything; aim for thousands of executions per second</td></tr>
+      <tr><td>Is deterministic (always gives the same result)</td><td>The same input must produce the same result, or crashes cannot be reproduced</td></tr>
+      <tr><td>Is fast</td><td>More runs explore more inputs; aim for thousands of executions per second</td></tr>
       <tr><td>Touches no global state</td><td>One iteration must not affect the next</td></tr>
       <tr><td>Frees what it allocates</td><td>Otherwise the leak detector fires on every input</td></tr>
       <tr><td>Exercises one entry point</td><td>Several targets beat one that branches</td></tr>
     </tbody>
   </table>
 
-  <p>Avoid anything involving time, randomness, the network, or the filesystem inside the target. If the code under test needs them, stub them out for the fuzz build.</p>
+  <p>Avoid anything involving time, randomness, the network, or the filesystem inside the target. If the code under test needs them, replace them in the fuzz build with simple functions that always return the same value (stubs).</p>
 
   <h3>The seed corpus</h3>
 
@@ -144,61 +144,62 @@ kw3="="
 </section>
 
 <section>
-  <h2><span class="c-wk-num">3</span>Fuzzing finds nothing without sanitizers</h2>
+  <h2><span class="c-wk-num">3</span>Fuzzing with sanitizers</h2>
 
-  <p>This is the point people miss. A fuzzer detects crashes, hangs, and assertion failures. Most C memory bugs produce none of those — week 20's silent corruption runs to completion with a wrong answer.</p>
+  <p>A fuzzer detects only crashes, hangs, and calls to <code>abort</code>, such as a failed <code>assert</code>. Most C memory bugs produce none of those — in week 20 a program with corrupted memory ran to the end with no message and gave a wrong answer.</p>
 
-  <p>Sanitizers convert those silent defects into immediate, loud failures:</p>
+  <p>Sanitizers stop the program with a report at the moment such a defect occurs:</p>
 
   <table>
     <thead><tr><th>Flag</th><th>Turns into a crash</th></tr></thead>
     <tbody>
       <tr><td><code>-fsanitize=address</code></td><td>Overruns, use-after-free, double free, leaks</td></tr>
       <tr><td><code>-fsanitize=undefined</code></td><td>Signed overflow, bad shifts, misaligned access</td></tr>
-      <tr><td><code>-fsanitize=memory</code></td><td>Uninitialized reads (separate build)</td></tr>
+      <tr><td><code>-fsanitize=memory</code></td><td>Reads of uninitialized memory (separate build, because it cannot be combined with ASan)</td></tr>
     </tbody>
   </table>
 
-  <p>By default UBSan prints its report and lets the program continue; <code>-fno-sanitize-recover=undefined</code> makes it stop, so that the fuzzer records a crash. <strong>Fuzzing without sanitizers finds a fraction of what is there.</strong> The fuzzer supplies the inputs; the sanitizers supply the detection. Neither is useful alone.</p>
+  <p>By default UBSan prints its report and lets the program continue; <code>-fno-sanitize-recover=undefined</code> makes it stop, so that the fuzzer records a crash. <strong>Fuzzing without sanitizers finds a fraction of what is there.</strong> The fuzzer supplies the inputs; the sanitizers detect the errors.</p>
 
-  <p>Assertions help too, because a fuzzer treats an abort as a finding. An <code>assert</code> stating an invariant turns a logic error into something the fuzzer can discover — which is an argument for building the fuzz target <em>without</em> <code>NDEBUG</code>.</p>
+  <p>Assertions help too, because a fuzzer treats an abort as a finding. An <em>invariant</em> is a condition that is always true when the program is correct. An <code>assert</code> that checks one turns a logic error into something the fuzzer can discover. This is why the fuzz target is built <em>without</em> <code>NDEBUG</code>.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Triage and minimization</h2>
+<p><em>Triage</em> means reproducing the crashes one by one and grouping them by cause.</p>
 
   <p>When a crash is found, libFuzzer writes the input to <code>crash-&lt;hash&gt;</code>. Reproduce it directly:</p>
 
 <pre><code>./fuzz_parser crash-a1b2c3d4              # replays that one input
 xxd crash-a1b2c3d4 | head</code></pre>
 
-  <p>Then shrink it, because a 4000-byte input tells you nothing:</p>
+  <p>Then shrink it, because in a 4000-byte input you cannot see which bytes matter:</p>
 
 <pre><code>./fuzz_parser -minimize_crash=1 -runs=100000 crash-a1b2c3d4</code></pre>
 
-  <p>The minimizer repeatedly removes bytes while checking the crash still occurs — week 43's bisection applied to data rather than history. Four thousand bytes typically reduce to a few dozen, and the defect is usually obvious once they do.</p>
+  <p>The minimizer repeatedly removes bytes and checks that the crash still occurs. In week 43 <code>git bisect</code> found a bad commit by narrowing the history; here the input is narrowed. Four thousand bytes typically reduce to a few dozen, and the defect is then much easier to see.</p>
 
   <p>Then make it a permanent test:</p>
 
 <pre><code>cp crash-a1b2c3d4 tests/regressions/overflow-in-length-field
 # the test suite replays every file in that directory</code></pre>
 
-  <p>A fuzzer finding the same bug twice is wasted machine time. The corpus of past crashes is as valuable as the code that fixed them.</p>
+  <p>If the same bug comes back, you do not have to wait for the fuzzer to find it again; the test fails at once.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Threat modeling</h2>
 
-  <p>Fuzzing finds memory-safety bugs. It does not tell you what an attacker wants. Four questions, answered before writing the code:</p>
+  <p>Fuzzing finds memory-safety bugs. It does not tell you what an attacker may want. A <em>threat model</em> is a short list of what a program protects, where an attack can come from, and what is done about it. It is prepared before the code is written, with four questions:</p>
 
   <ol>
     <li><strong>What is worth protecting?</strong> Credentials, user data, the ability to execute code, availability.</li>
     <li><strong>Where does untrusted input enter?</strong> Command-line arguments, files, the network, and — as week 31 noted — the environment.</li>
-    <li><strong>What can go wrong?</strong> For C specifically: memory corruption, integer overflow, injection, resource exhaustion.</li>
+    <li><strong>What can go wrong?</strong> For C specifically: memory corruption, integer overflow, injection (input interpreted as a command or a format string), and running out of memory or CPU time.</li>
     <li><strong>What stops it?</strong> Validation at the boundary, bounded copies, checked arithmetic, limits on allocation.</li>
   </ol>
 
-  <p>The <em>trust boundary</em> is the central idea. Data crossing it must be validated exactly once, at the crossing, and everything inside may then assume it is well-formed. Validating repeatedly everywhere produces code where nobody is sure whether the check already happened.</p>
+  <p>The central idea is the <em>trust boundary</em>, the place where data from outside enters the program. Data crossing it must be validated exactly once, at the crossing, and everything inside may then assume it is well-formed. Validating repeatedly everywhere produces code where nobody is sure whether the check already happened.</p>
 
   <table>
     <thead><tr><th>C-specific threat</th><th>Defense</th><th>Week</th></tr></thead>
@@ -208,20 +209,19 @@ xxd crash-a1b2c3d4 | head</code></pre>
       <tr><td>Format string</td><td><code>printf("%s", user)</code>, <code>-Wformat-security</code></td><td>36</td></tr>
       <tr><td>Use after free</td><td><code>NULL</code> after <code>free</code>, clear ownership</td><td>19, 20</td></tr>
       <tr><td>Unbounded allocation</td><td>Cap sizes from untrusted sources</td><td>40</td></tr>
-      <tr><td>Path traversal</td><td>Canonicalize, then verify the prefix</td><td>—</td></tr>
+      <tr><td>Path traversal: leaving the allowed directory with <code>../</code></td><td>Make the path absolute with <code>realpath</code>, then check that it starts with the allowed directory</td><td>—</td></tr>
       <tr><td>Hash collision denial of service</td><td>Randomized hash seed</td><td>33</td></tr>
     </tbody>
   </table>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">6</span>Worked example: fuzzing the week 23 parser</h2>
+  <h2><span class="c-wk-num">6</span>Worked example: fuzzing a configuration parser</h2>
 
-  <p>Take the configuration parser and attack it. The version below contains three defects deliberately — each one plausible, each one a real pattern.</p>
+  <p>This section fuzzes a parser that reads <code>key = value</code> lines, much like the code reviewed in week 44. The version below contains three defects on purpose; each is a pattern seen in real programs.</p>
 
   <p>The interface first. <code>Config</code> is opaque, so the fuzzer can only
-  reach this code through the same door a real caller would use — week 28's
-  technique, here for a different reason: it keeps the fuzzer honest.</p>
+  reach this code through the functions a real caller would use. This is week 28's technique; here it means that every crash found could also happen in a real program.</p>
 
 <pre><code>/* parser.h */
 #ifndef PARSER_H
@@ -356,16 +356,16 @@ allocated by thread T0 here:
     #1 0x… in config_parse parser.c:31
 artifact_written: crash-3f2a1b…</code></pre>
 
-  <p><code>strcpy</code> into <code>char name[32]</code> with no bound — week 14's defect, found in the time it takes to generate a long line. It is a classic heap overflow: the next thing overwritten is the <code>values</code> pointer, which <code>config_free</code> then passes to <code>free</code>.</p>
+  <p><code>strcpy</code> into <code>char name[32]</code> with no bound. This is week 14's defect, and it is found as soon as the fuzzer generates a long line. It is a heap overflow: the next thing overwritten is the <code>values</code> pointer, which <code>config_free</code> then passes to <code>free</code>.</p>
 
   <p><strong>Within a minute — the allocation overflow.</strong></p>
 
 <pre><code>==12346==ERROR: AddressSanitizer: requested allocation size 0x…
 exceeds maximum supported size</code></pre>
 
-  <p>Or, worse on some platforms, no error at all: <code>atoi</code> returns a negative number, the conversion to <code>size_t</code> makes it enormous, the multiplication wraps, <code>malloc</code> succeeds with a tiny block, and the loop writes past it. Week 36's integer-overflow-to-heap-overflow chain, discovered automatically.</p>
+  <p>On platforms where <code>size_t</code> is 32 bits there may be no error at all: <code>atoi</code> returns a negative number, the conversion to <code>size_t</code> makes it enormous, the product does not fit in 32 bits and wraps, <code>malloc</code> succeeds with a tiny block, and the loop writes past it. Week 36 showed how an integer overflow leads to a heap overflow; the fuzzer finds that chain by itself.</p>
 
-  <p><strong>The silent one.</strong> <code>atoi</code> cannot report failure, so <code>timeout = abc</code> becomes 0. No crash, so the fuzzer is blind to it — which is the limitation worth naming. Add an assertion and out-of-range values become findable (though <code>abc</code> → 0 still passes it):</p>
+  <p><strong>The one it cannot find.</strong> <code>atoi</code> cannot report failure, so <code>timeout = abc</code> becomes 0. There is no crash, so the fuzzer cannot see it: fuzzing does not detect wrong results. If you add an <code>assert</code> for the fuzz build at the end of <code>config_parse</code>, out-of-range values become findable (though <code>abc</code> → 0 still passes it). Checking outside input with <code>assert</code> in a release build is a mistake (week 27); the real solution is in the fixed parser below:</p>
 
 <pre><code>assert(c-&gt;timeout &gt;= 0 &amp;&amp; c-&gt;timeout &lt;= 3600);</code></pre>
 
@@ -379,7 +379,7 @@ xxd minimized-from-3f2a1b…</code></pre>
 00000020: 4141 4141 4141 4141 4141 4141 4141 4141  AAAAAAAAAAAAAAAA
 00000030: 4141 4141 41                             AAAAA</code></pre>
 
-  <p>Fifty-three bytes, and the defect is unmistakable from the input alone.</p>
+  <p>The input is down to 53 bytes: <code>name=</code> and 48 <code>A</code>s. It shows that the defect is caused by a long name.</p>
 
   <h3>The fixed parser</h3>
 
@@ -407,7 +407,7 @@ xxd minimized-from-3f2a1b…</code></pre>
     c-&gt;value_count = (size_t)n;
 }</code></pre>
 
-  <p>Three changes, each from an earlier week: <code>strtol</code> with a range check (23), <code>snprintf</code> with truncation detected (14), and a bound before <code>calloc</code> (36). Rebuild and run the fuzzer again for ten minutes — it should find nothing.</p>
+  <p>The three fixes come from earlier weeks: <code>strtol</code> with a range check (23; <code>parse_long</code> is the function from week 31), <code>snprintf</code> with truncation detected (14), and a bound before <code>calloc</code> (36; <code>MAX_VALUES</code> is a constant you choose). The line <code>free(c-&gt;values)</code> is needed too: if the key <code>values</code> appears twice, the first block leaks, and the fuzzer reports that as well. At the label <code>invalid</code>, <code>text</code> and <code>c</code> are freed and <code>NULL</code> is returned. Rebuild and run the fuzzer again for ten minutes — it should find nothing.</p>
 
   <h3>Keep the crashes as tests</h3>
 
@@ -416,7 +416,7 @@ cp minimized-* tests/regressions/
 # and in CI:
 for f in tests/regressions/*; do ./fuzz_parser "$f" || exit 1; done</code></pre>
 
-  <p>Every past crash replays on every build, in milliseconds. This is the highest-value output of a fuzzing session — higher than the fix, because the fix can be undone and the test cannot be undone quietly.</p>
+  <p>In CI (week 29) every past crash is replayed after every build, in milliseconds. If someone undoes the fix by mistake one day, these tests fail and the problem is noticed.</p>
 
   <h3>Run it continuously</h3>
 
@@ -427,7 +427,7 @@ for f in tests/regressions/*; do ./fuzz_parser "$f" || exit 1; done</code></pre>
 afl-clang-fast -fsanitize=address -o parser_afl parser_afl.c parser.c
 afl-fuzz -i corpus -o findings -- ./parser_afl</code></pre>
 
-  <p>Fuzzing is not a one-off. Projects that take it seriously run it continuously — OSS-Fuzz does exactly this for hundreds of open-source C projects — because new code introduces new paths, and a corpus grown over months explores far deeper than one grown over minutes.</p>
+  <p>AFL++ is another fuzzer that does the same job. <code>parser_afl.c</code> is a short <code>main</code> program that you write yourself; it reads the input from standard input and passes it to <code>config_parse</code>. Fuzzing should not be done once and forgotten; Google's OSS-Fuzz service tests hundreds of open-source projects continuously. New code introduces new paths, and a corpus grown over months explores far deeper than one grown over minutes.</p>
 </section>
 
 <section>
@@ -435,15 +435,15 @@ afl-fuzz -i corpus -o findings -- ./parser_afl</code></pre>
   <table>
     <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
     <tbody>
-      <tr><td>Fuzzing without sanitizers</td><td>Silent corruption goes undetected</td><td>Always <code>-fsanitize=address,undefined</code>.</td></tr>
+      <tr><td>Fuzzing without sanitizers</td><td>Corruption that causes no crash goes undetected</td><td>Always <code>-fsanitize=address,undefined</code>.</td></tr>
       <tr><td>A slow target</td><td>Hundreds of executions per second instead of thousands</td><td>Remove I/O, cap the input size.</td></tr>
       <tr><td>Non-deterministic target</td><td>Crashes cannot be reproduced</td><td>No time, randomness, or network.</td></tr>
       <tr><td>Leaking in the target</td><td>Every input reports a leak</td><td>Free everything each iteration.</td></tr>
       <tr><td>No seed corpus</td><td>Never gets past the first check</td><td>Provide valid examples and a dictionary.</td></tr>
-      <tr><td>Not minimizing a crash</td><td>4000 bytes of noise to read</td><td><code>-minimize_crash=1</code>.</td></tr>
+      <tr><td>Not minimizing a crash</td><td>4000 mostly irrelevant bytes to read</td><td><code>-minimize_crash=1</code>.</td></tr>
       <tr><td>Discarding crash inputs after fixing</td><td>The bug returns unnoticed</td><td>Keep them as regression tests.</td></tr>
       <tr><td>Fuzzing once before release</td><td>New code is never explored</td><td>Run continuously.</td></tr>
-      <tr><td>Expecting logic errors to be found</td><td>A wrong answer is not a crash</td><td>Add assertions on invariants.</td></tr>
+      <tr><td>Expecting logic errors to be found</td><td>A wrong answer is not a crash</td><td>Check invariants with <code>assert</code>.</td></tr>
     </tbody>
   </table>
 </section>
@@ -453,12 +453,12 @@ afl-fuzz -i corpus -o findings -- ./parser_afl</code></pre>
 
   <details>
     <summary>What makes coverage-guided fuzzing more effective than random input?</summary>
-    <p>Feedback. The program is instrumented so the fuzzer sees which branches each input reached; inputs that reach new code are kept and mutated further, and the rest are discarded. That turns an astronomically unlikely search into an incremental one, and lets the fuzzer discover an input format it was never told about.</p>
+    <p>Feedback. The program is instrumented so the fuzzer sees which branches each input reached; inputs that reach new code are kept and mutated further, and the rest are discarded. That turns a search with almost no chance of success into one that advances step by step, and lets the fuzzer discover an input format it was never told about.</p>
   </details>
 
   <details>
-    <summary>Why is fuzzing without sanitizers close to useless in C?</summary>
-    <p>Because a fuzzer can only observe crashes, hangs, and aborts, and most C memory bugs produce none of those — an overrun quietly corrupts a neighbor and the program finishes normally. Sanitizers turn those silent defects into immediate failures, so the fuzzer supplies the inputs and the sanitizer supplies the detection.</p>
+    <summary>Why does fuzzing without sanitizers miss most bugs in C?</summary>
+    <p>Because a fuzzer can only observe crashes, hangs, and aborts, and most C memory bugs produce none of those — an overrun corrupts neighboring memory and the program still finishes normally. Sanitizers stop the program when the defect occurs, so the fuzzer supplies the inputs and the sanitizer detects the errors.</p>
   </details>
 
   <details>
@@ -468,18 +468,18 @@ afl-fuzz -i corpus -o findings -- ./parser_afl</code></pre>
 
   <details>
     <summary>Why minimize a crashing input before debugging it?</summary>
-    <p>Because a four-thousand-byte input contains mostly irrelevant bytes, and reasoning about it is slow. The minimizer removes bytes while checking the crash persists, typically reducing it to a few dozen — at which point the defect is usually visible from the input alone. It is week 43's bisection applied to data.</p>
+    <p>Because a four-thousand-byte input contains mostly irrelevant bytes, and reasoning about it is slow. The minimizer removes bytes while checking the crash persists, typically reducing it to a few dozen — at which point the defect is usually visible from the input alone.</p>
   </details>
 
   <details>
     <summary>Why keep the crashing inputs after fixing the bug?</summary>
-    <p>Because they are ready-made regression tests that replay in milliseconds and prove the fix stays. Without them a later refactor can silently reintroduce the defect, and the fuzzer will spend hours rediscovering something you already knew. The saved corpus is often more durable value than the fix itself.</p>
+    <p>Because they are ready-made regression tests that replay in milliseconds and prove the fix stays. Without them a later refactor can bring the defect back without anyone noticing, and the fuzzer will spend hours rediscovering something you already knew.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Where this leads</h2>
-  <p>Week 49 begins the embedded block. Everything changes: no operating system, no <code>malloc</code>, a few kilobytes of RAM, and a compiler producing code for a different processor than the one it runs on. The discipline built over the last forty-eight weeks is exactly what makes that environment tractable.</p>
+  <p>Week 49 begins the embedded block. Everything changes: no operating system, no <code>malloc</code>, a few kilobytes of RAM, and a compiler producing code for a different processor than the one it runs on. What you have learned about memory, types, and bit operations is used there in the same way.</p>
 </section>
 
 <div class="c-wk-next">

@@ -265,7 +265,7 @@ CONCAT(my_, var)     <span class="cm">/* becomes my_var  */</span></pre>
               <tr><td>Documentation of the contract</td><td><code>static</code> helper functions</td></tr>
             </tbody>
           </table>
-          <p class="ds-deck__foot">A header includes only what its own declarations require; a source file includes what it uses. Headers that include others “just in case” create build-time coupling that is painful to unpick.</p>
+          <p class="ds-deck__foot">A header includes only what its own declarations require; a source file includes what it uses. Headers that include others without needing them create build dependencies that are hard to remove later.</p>
         </section>
 
         <!-- ============ LINKAGE ============ -->
@@ -347,7 +347,7 @@ Buffer *buffer_create(<span class="kw">size_t</span> capacity);
 };</pre>
           </div>
           <ul class="ds-deck__small c28-gap">
-            <li>A header that exposes a struct lets callers reach inside, and once they do, the layout can never change.</li>
+            <li>A header that exposes a struct lets callers use its members directly, and once they do, the layout can no longer change freely.</li>
             <li>With an <strong>incomplete type</strong>, callers can hold a <code>Buffer *</code> and pass it around, but cannot declare a <code>Buffer</code>, see the members, or depend on the size.</li>
           </ul>
         </section>
@@ -476,7 +476,7 @@ IntArray *intarray_create(<span class="kw">size_t</span> initial_capacity);
             <ul class="ds-deck__small c28-gap">
               <li>Two acquisitions: the struct, then its data.</li>
               <li>If the second fails, the first is released before returning: last week's rule, <strong>release exactly what you got</strong>.</li>
-              <li>The caller receives either a fully built array or <code>NULL</code>, never something half-made.</li>
+              <li>The caller receives either a fully built array or <code>NULL</code>, never an incomplete object.</li>
             </ul>
           
         </section>
@@ -635,16 +635,16 @@ gcc -std=c17 -Wall -Wextra -g -fsanitize=address -c main.c     -o main.o
 gcc -fsanitize=address intarray.o main.o -o app
 ./app</pre>
           <ul class="c28-gap">
-            <li>Week 2's model, now with something to link.</li>
+            <li>This is the model from week 2, now with more than one file to link.</li>
             <li>Change only <code>main.c</code> and you recompile <strong>one file</strong> instead of the whole program. That is the practical reason projects are split at all.</li>
             <li>Change the implementation (a linked structure, a new field) and rebuild <code>intarray.c</code> only: <code>main.o</code> does not even need recompiling.</li>
             <li>Week 29 automates this with a Makefile.</li>
           </ul>
         </section>
 
-        <section class="ds-deck__slide" data-title="Proving the Encapsulation" data-section="Worked Example">
+        <section class="ds-deck__slide" data-id="proving-the-encapsulation" data-title="Checking the Encapsulation" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example · Experiment</p>
-          <h2>Proving the Encapsulation</h2>
+          <h2>Checking the Encapsulation</h2>
           <p class="ds-deck__small">Add either commented-out line to <code>main.c</code>, after the <code>TRACE</code> call:</p>
           <div class="ds-deck__two">
             <div>
@@ -660,13 +660,13 @@ gcc -fsanitize=address intarray.o main.o -o app
       |                   ~^</pre>
             </div>
           </div>
-          <p class="ds-deck__small c28-gap">Both are followed by <code><span class="c28-n">note</span>: forward declaration of 'struct IntArray'</code>, pointing into <code>intarray.h</code>. The caller genuinely cannot reach inside.</p>
+          <p class="ds-deck__small c28-gap">Both are followed by <code><span class="c28-n">note</span>: forward declaration of 'struct IntArray'</code>, pointing into <code>intarray.h</code>. The caller really cannot reach inside.</p>
           <p class="ds-deck__foot">GCC: <code>error: storage size of 'local' isn't known</code> and <code>error: invalid use of incomplete typedef 'IntArray'</code>.</p>
         </section>
 
-        <section class="ds-deck__slide" data-title="Provoking a Multiple Definition" data-section="Worked Example">
+        <section class="ds-deck__slide" data-id="provoking-a-multiple-definition" data-title="Causing a Multiple Definition" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example · Experiment</p>
-          <h2>Provoking the Multiple-Definition Error</h2>
+          <h2>Causing the Multiple-Definition Error</h2>
           <p>Add <code>int shared_counter = 0;</code> to <code>intarray.h</code>, then compile both files and link:</p>
 <pre class="c28-con">lld-link: <span class="c28-e">error</span>: duplicate symbol: shared_counter
 &gt;&gt;&gt; defined at intarray.o
@@ -801,7 +801,7 @@ i is now 5</pre>
             <li>Why is <code>#define SQUARE(x) ((x) * (x))</code> still not equivalent to a function?</li>
             <li>Why does <code>int verbose = 0;</code> in a header cause a link error?</li>
             <li>What does <code>static</code> do to a file-scope function, and why use it?</li>
-            <li>What does an opaque pointer buy you, and what does it cost?</li>
+            <li>What do you gain with an opaque pointer, and what does it cost?</li>
           </ol>
           <details class="ds-deck__answers">
             <summary>Show answers</summary>

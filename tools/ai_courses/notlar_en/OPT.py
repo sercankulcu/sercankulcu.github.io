@@ -27,14 +27,17 @@ NOT = dict(
         'and which limits apply?',
         'The same problem can often be written in several ways, and the formulation determines whether it is easy or hard '
         'to solve. If the objective and constraints are linear, the problem is a linear program, which can be solved '
-        'reliably even at very large scale. If we minimize a convex objective over a convex region, every local optimum is also the global optimum, '
-        'so a method cannot "get stuck". Outside these easy classes (neural network losses, integer decisions) the '
+        'reliably even at very large scale. If we minimize a convex objective over a convex region, every local optimum (the best '
+        'point in its neighborhood) is also a global optimum (the best point anywhere), so a method cannot "get stuck"; '
+        'convexity is defined in 33.5. Outside these easy classes (neural network losses, integer decisions) the '
         'guarantees weaken, and intuition, experimentation and a good choice of method become important.',
         ('h3', 'Two sides of the course'),
         'The course brings two traditions together in a single theory: operations research (production, transport, '
         'scheduling) and machine learning (loss functions, stochastic gradient). The first is concerned with constrained '
         'problems that are usually linear or convex; the second with problems that have a huge number of variables and no '
-        'constraints but are not convex. What they share are the gradient, the Hessian and convexity. The '
+        'constraints but are not convex. They share three tools: the <em>gradient</em> (the vector of first derivatives, which points in the '
+        'direction of fastest increase), the <em>Hessian</em> (the matrix of second derivatives, which describes curvature) '
+        'and convexity. The '
         '<a href="Chapter_03_Machine_Learning.html">Machine Learning</a> course takes training for granted; this course '
         'explains the mathematics behind it.',
     ],
@@ -50,7 +53,7 @@ NOT = dict(
              'simplex method does this systematically, moving from vertex to vertex along the edges.'),
             ('ornek', 'A production plan', '<p>A workshop makes two products in quantities <span class="m">x</span> and '
              '<span class="m">y</span>, with a profit of <span class="m">2x + 3y</span> (the values are '
-             'illustrative). Machine time requires <span class="m">x + y ≤ 4</span>, labor requires <span class="m">x + 3y ≤ 6</span>, '
+             'illustrative, and fractional quantities are allowed). Machine time requires <span class="m">x + y ≤ 4</span>, labor requires <span class="m">x + 3y ≤ 6</span>, '
              'and <span class="m">x, y ≥ 0</span>. We want to maximize the profit.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Find the vertices.</strong> The axes and the two lines give four vertices: '
@@ -70,14 +73,17 @@ NOT = dict(
             'increases from 4 hours to 5, the feasible region grows. The new optimal vertex is where <span class="m">x + y = 5</span> '
             'meets <span class="m">x + 3y = 6</span>, at <span class="m">y = 0.5</span>, <span class="m">x = 4.5</span>, '
             'with profit <span class="m">2·4.5 + 3·0.5 = 10.5</span>. One extra hour of machine time has raised the profit by '
-            '<span class="m">1.5</span>. This number is the <em>shadow price</em> of the machine constraint, and it equals the '
-            'corresponding variable of the dual problem: from <span class="m">y<sub>1</sub> + y<sub>2</sub> = 2</span> and '
+            '<span class="m">1.5</span>. This number is the <em>shadow price</em> of the machine constraint. It can also be '
+            'found another way. Every linear program has a partner, the <em>dual problem</em>, which puts prices on the '
+            'resources. Let <span class="m">y<sub>1</sub></span> be the price of a machine hour and '
+            '<span class="m">y<sub>2</sub></span> that of a labor hour. In the optimal plan, the resources used by each '
+            'product we make are worth exactly its profit: from <span class="m">y<sub>1</sub> + y<sub>2</sub> = 2</span> and '
             '<span class="m">y<sub>1</sub> + 3y<sub>2</sub> = 3</span> we get <span class="m">y<sub>1</sub> = 1.5</span> and '
             '<span class="m">y<sub>2</sub> = 0.5</span>. A shadow price is valid for small changes and answers the question '
             '"what is the most we should pay for one more unit of this resource?"',
             ('hata', '<p>Solving an integer problem as if it were linear and rounding the result. Take the classic knapsack '
              'example with values 60, 100, 120, weights 10, 20, 30 and capacity 50, where each item can be taken at most '
-             'once. The linear relaxation takes the first two items whole and two thirds of the third, for a value of '
+             'once. The linear relaxation, which pretends items can be split, goes by value per unit of weight (6, 5 and 4): it takes the first two items whole and two thirds of the third, for a value of '
              '<span class="m">60 + 100 + 80 = 240</span>. If items cannot be split, however, the first two give '
              '<span class="m">160</span> and the last two give <span class="m">220</span>, so the best is '
              '<span class="m">220</span>. Rounding the fractional solution (dropping the third item) gives '
@@ -89,10 +95,12 @@ NOT = dict(
             'points on its graph lies on or above the graph.',
             ('tanim', 'Convex function', '<p>For all <span class="m">a, b</span> and <span class="m">0 ≤ t ≤ 1</span>, '
              '<span class="m">f(ta + (1−t)b) ≤ t·f(a) + (1−t)·f(b)</span>. For a twice-differentiable function, this means '
-             'that the second derivative is never negative (in several variables, that the Hessian is positive semidefinite). In a convex problem, every '
+             'that the second derivative is never negative (in several variables, that the Hessian is positive semidefinite, so the curvature is '
+             'not negative in any direction). In a convex problem, every '
              'local minimum is also a global minimum.</p>'),
             ('ornek', 'Checking convexity', '<p>We test two functions with the midpoint criterion '
-             '(<span class="m">t = 1/2</span>).</p>'
+             '(<span class="m">t = 1/2</span>). One pair that breaks the criterion proves that a function is not convex, but '
+             'one pair that satisfies it proves nothing, so we also look at the second derivative.</p>'
              '<ol class="nt-steps">'
              '<li><strong><span class="m">f(x) = x<sup>2</sup></span>.</strong> Take <span class="m">a = 1</span> and '
              '<span class="m">b = 3</span>. The midpoint is 2, with <span class="m">f(2) = 4</span>, and the midpoint of the '
@@ -109,9 +117,9 @@ NOT = dict(
             ('h3', 'A constrained problem: the Lagrange multiplier'),
             'When the constraint is an equality, the gradient of the objective at the optimum is parallel to the gradient of '
             'the constraint, meaning the objective cannot be improved any further by moving along the constraint surface. '
-            'We express this by setting the gradient of <span class="m">L(x, λ) = f(x) − λ·g(x)</span> to zero, where '
+            'We write the constraint as <span class="m">g(x) = 0</span> and express this by setting the gradient of <span class="m">L(x, λ) = f(x) − λ·g(x)</span> to zero, where '
             '<span class="m">λ</span> is called the Lagrange multiplier. The same idea, extended to inequality constraints, '
-            'gives the KKT conditions.',
+            'gives the KKT (Karush-Kuhn-Tucker) conditions.',
             ('ornek', 'Solving with a Lagrange multiplier', '<p>Minimize <span class="m">x<sup>2</sup> + y<sup>2</sup></span> '
              'subject to <span class="m">x + y = 2</span>; in other words, find the point on the line closest to the '
              'origin.</p>'
@@ -135,7 +143,7 @@ NOT = dict(
         dict(baslik='Gradient descent, step size and Newton\'s method', govde=[
             'When no formula gives the solution, we proceed iteratively: pick a point, choose a direction and a step size, '
             'and move to a new point. <strong>Gradient descent</strong> uses the negative gradient as its direction: '
-            '<span class="m">x ← x − η·f′(x)</span>. The step size <span class="m">η</span> (called the learning rate '
+            '<span class="m">x ← x − η·f′(x)</span>, where the arrow means that x is replaced by the value on the right. The step size <span class="m">η</span> (called the learning rate '
             'in machine learning) determines whether the method succeeds. If it is too small, progress is slow; if it is too '
             'large, the method overshoots the minimum.',
             ('ornek', 'The effect of step size', '<p>For <span class="m">f(x) = x<sup>2</sup></span> we have '
@@ -153,8 +161,8 @@ NOT = dict(
              'tolerates: for <span class="m">f(x) = 5x<sup>2</sup></span> the condition becomes <span class="m">η &lt; 0.2</span>.</p>'),
             'A method that takes curvature into account is <strong>Newton\'s method</strong>. It approximates the function '
             'near the current point by a parabola and jumps straight to the bottom of that parabola: '
-            '<span class="m">x ← x − f′(x)/f″(x)</span>. In several variables the Hessian matrix takes the place of '
-            '<span class="m">f″</span>, and quasi-Newton methods such as BFGS approximate the Hessian without computing it '
+            '<span class="m">x ← x − f′(x)/f″(x)</span>, provided <span class="m">f″(x) &gt; 0</span>. In several variables the Hessian matrix takes the place of '
+            '<span class="m">f″</span>, and quasi-Newton methods such as BFGS (Broyden, Fletcher, Goldfarb, Shanno) approximate the Hessian without computing it '
             'directly.',
             ('ornek', 'Newton versus gradient descent', '<p>The function <span class="m">f(x) = e<sup>x</sup> − 2x</span> is '
              'convex, with <span class="m">f′(x) = e<sup>x</sup> − 2</span> and <span class="m">f″(x) = e<sup>x</sup></span>. Its '
@@ -171,9 +179,10 @@ NOT = dict(
              '<span class="m">f″(ln 2) = 2</span>, so <span class="m">1/f″ = 0.5</span> and each gradient step behaves much '
              'like a Newton step. Newton\'s method adapts its step size to the curvature automatically, whereas in gradient '
              'descent a person has to tune it.</li></ol>'
-             '<p>Newton\'s method must compute and invert the Hessian at every step, which becomes expensive with millions of '
-             'variables. This is why deep learning favors methods that use only the gradient, such as stochastic gradient '
-             'descent, momentum and Adam.</p>'),
+             '<p>Newton\'s method must compute the Hessian and solve a linear system with it at every step, which becomes '
+             'expensive with millions of variables. This is why deep learning favors methods that use only the gradient: '
+             'stochastic gradient descent, which estimates the gradient from a small part of the data at each step, and its '
+             'refinements momentum and Adam (see <a href="Chapter_05_Deep_Learning.html">Deep Learning</a>).</p>'),
             ('hata', '<p>Assuming that a single fixed learning rate will work for every problem. In the example above, '
              '<span class="m">η = 1.1</span> diverges on one function and <span class="m">η = 0.1</span> converges '
              'slowly, and on a function with different curvature the same values behave quite differently. The step size '
@@ -185,8 +194,8 @@ NOT = dict(
         'respecting the constraints; every problem is written in terms of variables, an objective and constraints.',
         'The optimum of a linear program lies at a vertex of the feasible region, and the shadow price of a constraint '
         'gives the value of the corresponding resource. Integer problems cannot be solved by rounding.',
-        'In a convex problem every local minimum is global; convexity can be checked with the midpoint criterion or the '
-        'second derivative.',
+        'In a convex problem every local minimum is global; convexity is checked with the second derivative, and a single '
+        'pair that breaks the midpoint criterion shows that a function is not convex.',
         'In an equality-constrained problem, the Lagrange multiplier is an extra unknown solved for together with the '
         'constraint, and its value is the effect on the objective of relaxing the constraint. A zero gradient only '
         'identifies a candidate.',

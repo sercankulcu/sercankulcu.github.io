@@ -25,10 +25,10 @@ NOT = dict(
         'her pikselin rengini hem doğru hem de yeterince hızlı nasıl hesaplayacağımızdır.',
         '"Yeterince hızlı" ifadesi dersin ikinci yarısını belirler. Bir oyun her kareyi saniyenin altmışta birinde '
         'üretmek zorundadır; bu yüzden gerçek zamanlı grafik, ışığı kaba ama çok hızlı bir yaklaşımla hesaplar ve işi '
-        'GPU\'nun binlerce çekirdeğine dağıtır. Bir sinema filmi ise kare başına dakikalar harcayabilir; orada ışığın '
+        'grafik işlemcisinin (GPU) binlerce çekirdeğine dağıtır. Bir sinema filmi ise kare başına dakikalar harcayabilir; orada ışığın '
         'fiziği çok daha sadık hesaplanır. Aynı sahne için iki yaklaşım vardır ve ders ikisini de tanıtır.',
         ('h3', 'İki temel yaklaşım'),
-        '<strong>Rasterleştirme</strong> nesne merkezlidir: her üçgen için ekranda hangi piksellerin onu gördüğü bulunur. '
+        '<strong>Rasterleştirme</strong> nesne merkezlidir: her üçgenin ekranda hangi pikselleri kapladığı bulunur. '
         '<strong>Işın izleme</strong> piksel merkezlidir: her piksel için kameradan bir ışın gönderilir ve ışının ilk '
         'çarptığı yüzey aranır. Rasterleştirme hızlıdır ve grafik kartlarının temelidir; ışın izleme gölge, yansıma ve '
         'kırılmayı doğal biçimde verir ama daha pahalıdır. Aşağıdaki üç çekirdek bölüm bu iki yolun ortak matematiğini '
@@ -45,17 +45,19 @@ NOT = dict(
              '<span class="m">(x, y, 1)</span> sütun vektörü olarak yazılır. Öteleme '
              '<span class="m">T(t<sub>x</sub>, t<sub>y</sub>)</span> matrisinin son sütunu '
              '<span class="m">(t<sub>x</sub>, t<sub>y</sub>, 1)</span> olur; <span class="m">θ</span> açılı döndürme '
-             '<span class="m">R(θ)</span> üst sol 2×2 bloğunda cos ve sin taşır. 3B\'de aynı fikir 4×4 matrislerle '
+             '<span class="m">R(θ) = [[cos θ, −sin θ, 0], [sin θ, cos θ, 0], [0, 0, 1]]</span> olur (her iç köşeli parantez '
+             'matrisin bir satırıdır). Ölçekleme <span class="m">S</span>, köşegeninde büyütme katsayılarını taşır. 3B\'de aynı fikir 4×4 matrislerle '
              'kullanılır.'),
             ('ornek', 'Döndür, sonra ötele', '<p><span class="m">P = (2, 1)</span> noktasını önce orijin etrafında '
              '90° döndürüp sonra <span class="m">(4, 1)</span> kadar öteleyelim.</p>'
              '<ol class="nt-steps">'
-             '<li><strong>Döndürme matrisi.</strong> <span class="m">R(90°) = [[0, −1, 0], [1, 0, 0], [0, 0, 1]]</span>.</li>'
+             '<li><strong>Döndürme matrisi.</strong> <span class="m">R(90°) = [[0, −1, 0], [1, 0, 0], [0, 0, 1]]</span>, '
+             'çünkü <span class="m">cos 90° = 0</span>, <span class="m">sin 90° = 1</span>.</li>'
              '<li><strong>Öteleme matrisi.</strong> <span class="m">T = [[1, 0, 4], [0, 1, 1], [0, 0, 1]]</span>.</li>'
              '<li><strong>Birleştirme.</strong> Önce <span class="m">R</span>, sonra <span class="m">T</span> '
              'uygulanacağı için <span class="m">M = T · R = [[0, −1, 4], [1, 0, 1], [0, 0, 1]]</span>; matris çarpımında '
              'ilk uygulanan en sağda yazılır.</li>'
-             '<li><strong>Noktaya uygulama.</strong> <span class="m">M · (2, 1, 1) = (0·2 − 1·1 + 4, 1·2 + 0·1 + 1, 1) '
+             '<li><strong>Noktaya uygulama.</strong> Her satır noktayla karşılıklı çarpılıp toplanır: <span class="m">M · (2, 1, 1) = (0·2 − 1·1 + 4, 1·2 + 0·1 + 1, 1) '
              '= (3, 3, 1)</span>.</li>'
              '<li><strong>Kontrol.</strong> Adım adım: <span class="m">R · P = (−1, 2)</span>, sonra '
              '<span class="m">(−1 + 4, 2 + 1) = (3, 3)</span>. Sonuç aynıdır.</li></ol>'
@@ -86,8 +88,8 @@ NOT = dict(
             '<span class="m">A, B, C</span> olan üçgende bir nokta '
             '<span class="m">P = λ<sub>A</sub>A + λ<sub>B</sub>B + λ<sub>C</sub>C</span> biçiminde yazılır ve '
             '<span class="m">λ<sub>A</sub> + λ<sub>B</sub> + λ<sub>C</sub> = 1</span> olur. Üç ağırlığın hepsi '
-            'negatif değilse nokta üçgenin içindedir. Aynı ağırlıklar köşelerdeki renk, doku koordinatı ve derinlik '
-            'değerlerini piksele yaymak için de kullanılır.',
+            'negatif değilse nokta üçgenin içindedir. Aynı ağırlıklar köşelerdeki renk, doku koordinatı (yüzeye giydirilen '
+            'resimdeki yer) ve derinlik değerlerini piksele yaymak için de kullanılır.',
             ('ornek', 'Bir piksel, iki üçgen', '<p>Ekran köşeleri <span class="m">A = (0, 0), B = (4, 0), C = (0, 4)</span> '
              'olan üçgeni ve <span class="m">(1, 1)</span> piksel merkezini alalım. Köşelerin kamera uzaklıkları '
              '<span class="m">z<sub>A</sub> = 2, z<sub>B</sub> = 6, z<sub>C</sub> = 10</span>.</p>'
@@ -99,12 +101,12 @@ NOT = dict(
              'değil <span class="m">1/z</span>\'dir: <span class="m">1/z = 0,5/2 + 0,25/6 + 0,25/10 ≈ 0,3167</span>, '
              'yani <span class="m">z ≈ 3,16</span>.</li>'
              '<li><strong>Z-tampon.</strong> Tampon başta sonsuzdur; piksele 3,16 yazılır ve üçgenin rengi çerçeve '
-             'tamponuna konur. Sonra başka bir üçgen aynı piksele <span class="m">z = 4</span> ile gelir. '
+             'tamponuna (ekrana gidecek renkleri tutan belleğe) konur. Sonra başka bir üçgen aynı piksele <span class="m">z = 4</span> ile gelir. '
              '<span class="m">4 &gt; 3,16</span> olduğu için arkada kalır ve atılır. Gelen üçgen '
              '<span class="m">z = 2,5</span> ile gelseydi tamponu ve rengi o güncellerdi.</li></ol>'
              '<p>Z-tampon, üçgenleri sıraya dizmeden görünürlüğü çözer: her piksel yalnızca o ana kadarki en yakın '
              'derinliği ve rengi saklar.</p>'),
-            ('hata', '<p>Derinliği ekranda doğrusal enterpole etmek. Yukarıdaki üçgende köşe derinliklerini doğrudan '
+            ('hata', '<p>Köşelerin arasındaki derinliği ekranda doğrusal değişiyormuş gibi hesaplamak (doğrusal enterpolasyon). Yukarıdaki üçgende köşe derinliklerini doğrudan '
              'ağırlıklarla toplarsak <span class="m">0,5·2 + 0,25·6 + 0,25·10 = 5</span> bulunur; doğru değer ise '
              'yaklaşık 3,16\'dır. Perspektifte ekran koordinatları ile derinlik arasındaki ilişki doğrusal değildir, '
              '<span class="m">1/z</span> doğrusaldır. Aynı hata doku koordinatlarında da dokunun eğrilmesine yol açar; '
@@ -117,10 +119,14 @@ NOT = dict(
             'saçmasıdır; ışık yüzeye ne kadar dik gelirse o kadar parlaktır (Lambert yasası). <em>Parlak yansıma</em> '
             '(specular) bileşeni, ışığın aynadaki gibi yansıdığı yöne bakan göz için parlak lekeyi verir.',
             ('tanim', 'Phong modeli', '<p><span class="m">I = k<sub>a</sub> + k<sub>d</sub> · max(0, n·L) + '
-             'k<sub>s</sub> · max(0, R·V)<sup>p</sup></span>. Burada <span class="m">n</span> yüzey normali, '
+             'k<sub>s</sub> · max(0, R·V)<sup>p</sup></span> (ışık şiddeti 1 iken). Burada <span class="m">k<sub>a</sub>, '
+             'k<sub>d</sub>, k<sub>s</sub></span> yüzeyin ortam, yayınık ve parlak katsayıları, <span class="m">n</span> '
+             'yüzey normali, yani yüzeye dik birim vektör, '
              '<span class="m">L</span> ışığa, <span class="m">V</span> kameraya giden birim vektör, '
              '<span class="m">R = 2(n·L)n − L</span> ışığın yansıma yönü, <span class="m">p</span> parlaklık '
-             'üssüdür; büyük <span class="m">p</span> daha küçük ve keskin leke verir.</p>'),
+             'üssüdür; büyük <span class="m">p</span> daha küçük ve keskin leke verir. <span class="m">n·L</span> iç '
+             'çarpımdır: karşılıklı bileşenler çarpılıp toplanır. Birim vektörlerde bu sayı aradaki açının '
+             'kosinüsüdür.</p>'),
             ('ornek', 'Bir pikselin parlaklığı', '<p>Normal <span class="m">n = (0, 0, 1)</span>, kamera '
              '<span class="m">V = (0, 0, 1)</span> yönünde, ışık yüzeye 45° geliyor: '
              '<span class="m">L = (1, 0, 1)/√2 ≈ (0,707; 0; 0,707)</span>. Katsayılar '
@@ -136,13 +142,15 @@ NOT = dict(
              'bir yüzeyde <span class="m">R·V</span> 1\'e yaklaşır ve parlak leke belirir.</p>'),
             ('h3', 'Işın izleme: ışın ile küre'),
             'Işın izlemede kameradan her piksele bir ışın gönderilir: '
-            '<span class="m">r(t) = o + t·d</span>, <span class="m">o</span> başlangıç, <span class="m">d</span> birim '
+            '<span class="m">p(t) = o + t·d</span>, <span class="m">o</span> başlangıç, <span class="m">d</span> birim '
             'yön, <span class="m">t ≥ 0</span> uzaklıktır. Merkezi <span class="m">c</span>, yarıçapı '
             '<span class="m">r</span> olan kürenin yüzeyi <span class="m">|p − c|<sup>2</sup> = r<sup>2</sup></span> '
             'denklemini sağlar. Işının noktasını buraya koyarsak <span class="m">t</span> için ikinci derece denklem '
             'çıkar: <span class="m">t<sup>2</sup> + 2(d·(o−c))t + |o−c|<sup>2</sup> − r<sup>2</sup> = 0</span>. '
-            'Diskriminant negatifse ışın küreyi ıskalar; değilse küçük pozitif kök ilk çarpma noktasıdır.',
-            ('ornek', 'Işın küreyi keser mi?', '<p>Kamera orijinde, küre merkezi <span class="m">c = (0, 0, −5)</span> ve '
+            '<span class="m">B = d·(o−c)</span> ve <span class="m">C = |o−c|<sup>2</sup> − r<sup>2</sup></span> dersek '
+            'denklem <span class="m">t<sup>2</sup> + 2Bt + C = 0</span>, diskriminant <span class="m">4B<sup>2</sup> − 4C</span> '
+            'olur. Diskriminant negatifse ışın küreyi ıskalar; değilse küçük pozitif kök ilk çarpma noktasıdır.',
+            ('ornek', 'Işın küreyi keser mi?', '<p>Bu kez kamera orijinde durup −z yönüne baksın; küre merkezi <span class="m">c = (0, 0, −5)</span> ve '
              'yarıçap 1. Işın yönü <span class="m">d = (0, 0, −1)</span>.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Katsayılar.</strong> <span class="m">o − c = (0, 0, 5)</span>; '
@@ -185,7 +193,7 @@ NOT = dict(
          '<span class="m">T · S</span>. Sıra ters olursa önce öteleme <span class="m">(3, 4)</span>, sonra ölçekleme '
          '<span class="m">(6, 8)</span>; sonuç farklıdır.'),
         ('<span class="m">d = 1</span> iken <span class="m">(3, 6, 3)</span> noktasının ekran konumu nedir? '
-         'Nokta aynı yerde kalıp <span class="m">z = 6</span> olursa ne olur?',
+         'x ve y aynı kalıp <span class="m">z = 6</span> olursa ne olur?',
          '<span class="m">(3/3, 6/3) = (1, 2)</span>. <span class="m">z = 6</span> olursa '
          '<span class="m">(3/6, 6/6) = (0,5; 1)</span>: konum yarıya iner, nokta merkeze yaklaşır.'),
         ('Ekran köşeleri <span class="m">(0, 0), (6, 0), (0, 6)</span> olan üçgende <span class="m">(3; 1,5)</span> ve '
@@ -212,8 +220,8 @@ NOT = dict(
     ileri=[
         'S. Marschner ve P. Shirley, <em>Fundamentals of Computer Graphics</em> (4. baskı, 2016): dönüşümleri, '
         'rasterleştirmeyi, ışın izlemeyi ve gölgelendirmeyi ders kitabı düzeyinde anlatır.',
-        'T. Akenine-Möller ve ark., <em>Real-Time Rendering</em> (4. baskı, 2018): bu notun ikinci ve üçüncü '
-        'bölümlerindeki fikirlerin gerçek zamanlı uygulamasını, GPU boru hattıyla birlikte ayrıntılı işler.',
+        'T. Akenine-Möller ve ark., <em>Real-Time Rendering</em> (4. baskı, 2018): bu notun rasterleştirme ve '
+        'aydınlatma kesimlerindeki fikirlerin gerçek zamanlı uygulamasını, GPU boru hattıyla birlikte ayrıntılı işler.',
         'M. Pharr, W. Jakob ve G. Humphreys, <em>Physically Based Rendering</em> (4. baskı, 2023): ışın izlemeden '
         'fiziğe dayalı görüntülemeye geçişi, çalışan bir görüntüleyicinin kaynak koduyla birlikte gösterir.',
     ],

@@ -8,16 +8,16 @@ ICERIK = dict(
     tarihce=[
         ('1844', 'Grassmann, çok boyutlu vektör uzayı düşüncesini ilk kez sistemli biçimde ortaya koyar.'),
         ('1858', 'Cayley matrisleri kendi başına cebirsel nesneler olarak ele alır; matris çarpımı tanımlanır.'),
-        ('1901', 'Pearson, verideki en iyi uyan doğru ve düzlemleri bulur: temel bileşenler analizi (PCA).'),
+        ('1901', 'Pearson, veriye en iyi uyan doğru ve düzlemleri bulur: temel bileşenler analizi (PCA).'),
         ('1936', 'Eckart ve Young, SVD ile bir matrisin en iyi düşük ranklı yaklaşımını gösterir.'),
         ('1965', 'Golub ve Kahan, SVD\'yi bilgisayarda kararlı biçimde hesaplayan yöntemi verir.'),
         ('1979', 'BLAS yayımlanır: bugünkü bilimsel ve YZ kütüphanelerinin altındaki temel matris işlemleri.'),
     ],
     kavramlar=[
-        ('Vektör ve uzay', 'Veriyi çok boyutlu bir noktaya çevirmek.'),
+        ('Vektör ve uzay', 'Veriyi sıralı sayılarla, çok boyutlu bir nokta olarak yazmak.'),
         ('Matris çarpımı', 'Bir dönüşümü ya da bir ağ katmanını uygulamak.'),
         ('İç çarpım ve norm', 'Benzerlik (kosinüs) ve uzaklık ölçmek.'),
-        ('Rank ve taban', 'Verinin gerçekte kaç bağımsız yöne yayıldığı.'),
+        ('Rank ve taban', 'Verinin yayıldığı bağımsız yönlerin sayısı ve bu yönlerin kendisi.'),
         ('Doğrusal sistemler', 'Ax = b; en küçük kareler çözümü.'),
         ('Özdeğer, özvektör', 'Dönüşümün yönünü değiştirmediği vektörler.'),
         ('SVD', 'Her matrisi döndürme, ölçekleme, döndürmeye ayırmak.'),
@@ -33,7 +33,7 @@ ICERIK = dict(
         ('Programlama', 'diziler ve döngüler: matris işlemlerini kodla denemek', '/teaching/computer-and-introduction-to-programming/'),
     ],
     ayrisma=[
-        ('OPT', 'Optimizasyon en iyi değerleri arar; doğrusal cebir bu aramada kullanılan gradyan, Hessian ve sistem çözümünü sağlar.'),
+        ('OPT', 'Optimizasyon en iyi değerleri arar; doğrusal cebir bu aramadaki gradyanı (birinci türevler), Hessian\'ı (ikinci türevler) ve sistem çözümünü sağlar.'),
         ('OI', 'Olasılık belirsizliği ölçer; doğrusal cebir veriyi ve kovaryans matrisini temsil edip ayrıştırır.'),
         ('MO', 'MÖ veriden model öğrenir; doğrusal cebir o modelin içinde dönen hesabın dilidir, kendisi öğrenmez.'),
         ('BGR', 'Bilgisayar grafiği 3B dönüşüm matrislerini uygular; bu ders bu matrislerin genel kuramını verir.'),
@@ -50,7 +50,7 @@ ICERIK = dict(
     veri_baslik='Klasik örnek problemler',
     veriler=['En küçük kareler ile doğru uydurma', 'Özyüzler (eigenfaces)', 'PageRank özvektörü', 'SVD ile görüntü sıkıştırma',
              'Netflix Prize matris ayrıştırma', 'Markov zinciri kararlı durumu'],
-    araclar_not='Matris işlemleri elle değil, yılların emeği olan <b>LAPACK ve BLAS</b> üzerinden yapılır; NumPy ve PyTorch da bunları çağırır.',
+    araclar_not='Matris işlemleri elle kodlanmaz; onlarca yıldır geliştirilen <b>LAPACK ve BLAS</b> kütüphaneleriyle yapılır. NumPy ve PyTorch da bunları çağırır.',
     yanilgilar=[
         ('Doğrusal cebir yalnızca denklem çözmektir.', 'Asıl güç dönüşümleri ve ayrıştırmaları anlamaktadır: PCA, SVD ve gömmeler bunun üstüne kurulur.'),
         ('Ters matrisi hesaplayıp çarpmak doğru yoldur.', 'Pratikte ters alınmaz; LU, QR ya da Cholesky ile sistem çözülür, daha hızlı ve kararlıdır.'),

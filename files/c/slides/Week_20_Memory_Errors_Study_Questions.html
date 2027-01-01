@@ -145,18 +145,18 @@ course:
 <span class="kw">if</span> (p == <span class="kw">NULL</span>) <span class="kw">return</span>;
 strcpy(p, <span class="st">"header:body"</span>);
 free(p + 7);</pre></div>
-            <div><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Invalid free: the pointer is not the start of a block</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Overrun: the copy writes past the end of the block</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Double free: the same block is released two times</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Leak: the block is allocated but never released</span></button></div><p class="dsq-why">A: only the exact pointer returned by <code>malloc</code>, <code>calloc</code> or <code>realloc</code> may be freed; <code>p + 7</code> points inside the block, and the allocator typically aborts at once. The 12-byte string fits easily in 100 bytes (not B), there is only one <code>free</code> (not C), and while the block is in fact never released correctly, the defect on this line is the invalid free. Keep the original pointer and walk a copy.</p></div>
+            <div><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Invalid free: the pointer is not the start of a block</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Overrun: the copy writes past the end of the block</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Double free: the same block is released two times</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Leak: the block is allocated but never released</span></button></div><p class="dsq-why">A: only the exact pointer returned by <code>malloc</code>, <code>calloc</code> or <code>realloc</code> may be freed; <code>p + 7</code> points inside the block, and the allocator typically aborts at once. The 12-byte string fits easily in 100 bytes (not B), there is only one <code>free</code> (not C), and while the block is in fact never released correctly, the defect on this line is the invalid free. Keep the original pointer and move through the block with a copy.</p></div>
           </div>
         </section>
         <section class="ds-deck__slide" data-title="Question 3: What Valgrind Adds" data-section="Week 20">
           <p class="ds-deck__kicker">Multiple Choice · Week 20: Memory Errors and Their Diagnosis</p>
           <h2>Question 3: What Valgrind Adds</h2>
-          <div class="dsq-mc"><p class="dsq-q">Which kind of defect does Valgrind detect that AddressSanitizer does not?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Reads of uninitialized memory inside a block that is owned</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Writes one element past the end of a block from malloc</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Reads through a pointer after its block has been freed</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Calling free a second time on a block already released</span></button></div><p class="dsq-why">A: reading <code>malloc</code>'d memory before writing it is undefined, but the memory is legitimately owned, so AddressSanitizer has nothing to flag (MemorySanitizer is the compiler tool for that). Valgrind tracks definedness and, with <code>--track-origins=yes</code>, reports where the uninitialized value came from. Both tools catch overruns, use after free and double free.</p></div>
+          <div class="dsq-mc"><p class="dsq-q">Which kind of defect does Valgrind detect that AddressSanitizer does not?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Reads of uninitialized memory inside an allocated block</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Writes one element past the end of a block from malloc</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Reads through a pointer after its block has been freed</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Calling free a second time on a block already released</span></button></div><p class="dsq-why">A: reading <code>malloc</code>'d memory before writing it is undefined, but the memory lies inside an allocated block, so AddressSanitizer has nothing to flag (Clang has MemorySanitizer for that). Valgrind tracks definedness and, with <code>--track-origins=yes</code>, reports where the uninitialized value came from. Both tools catch overruns, use after free and double free.</p></div>
         </section>
         <section class="ds-deck__slide" data-title="Question 4: NULL After free" data-section="Week 20">
           <p class="ds-deck__kicker">Multiple Choice · Week 20: Memory Errors and Their Diagnosis</p>
           <h2>Question 4: NULL After free</h2>
-          <div class="dsq-mc"><p class="dsq-q">What does the habit <code>free(p); p = NULL;</code> buy you?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>A later use crashes at once, and a later free(p) is harmless</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The block is returned to the operating system immediately</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Every other pointer to the same block becomes NULL as well</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The allocator can reuse the block sooner than it could before</span></button></div><p class="dsq-why">A: a later dereference through <code>p</code> now fails at the guilty line instead of silently reading a reused block, and a second <code>free(p)</code> becomes <code>free(NULL)</code>, which does nothing. It does not reach other copies of the pointer (C): those are still dangling, which is why ownership must be clear. It has no effect on the allocator.</p></div>
+          <div class="dsq-mc"><p class="dsq-q">What does the habit <code>free(p); p = NULL;</code> do for you?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>A later use crashes at once, and a later free(p) is harmless</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The block is returned to the operating system immediately</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Every other pointer to the same block becomes NULL as well</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The allocator can reuse the block sooner than it could before</span></button></div><p class="dsq-why">A: a later dereference through <code>p</code> now fails at the faulty line instead of reading a reused block without any error, and a second <code>free(p)</code> becomes <code>free(NULL)</code>, which does nothing. It does not reach other copies of the pointer (C): those are still dangling, which is why ownership must be clear. It has no effect on the allocator.</p></div>
         </section>
         <section class="ds-deck__slide" data-title="Question 5: Release Through A Double Pointer" data-section="Week 20">
           <p class="ds-deck__kicker">Output Question · Week 20: Memory Errors and Their Diagnosis</p>
@@ -221,7 +221,7 @@ second release is harmless
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
 <pre>20 999 12
-</pre><p><code>realloc</code> preserves the old contents but may move the block, so a saved <code>int *</code> to <code>v[1]</code> could dangle after the call. An index stays valid because it is applied to the new base address. The two old values survive the move, and the new elements are filled in by the loop: 10 + 2 is 12.</p>
+</pre><p><code>realloc</code> preserves the old contents but may move the block, so a saved <code>int *</code> to <code>v[1]</code> could dangle after the call. An index stays valid because it is applied to the new base address. The two old values are kept in the move, and the new elements are filled in by the loop: 10 + 2 is 12.</p>
             </details>
           </div>
         </section>
@@ -246,7 +246,7 @@ second release is harmless
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>Both early returns after the allocation skip the <code>free</code>, and the <code>n == 0</code> return also leaves the file open. Leaks on error paths are the most common kind, because the happy path is the one that gets tested.</p><pre>bool load(const char *path)
+<p>Both early returns after the allocation skip the <code>free</code>, and the <code>n == 0</code> return also leaves the file open. Leaks on error paths are the most common kind, because tests usually run only the path where nothing fails.</p><pre>bool load(const char *path)
 {
     bool ok = false;
     FILE *f = NULL;
@@ -284,7 +284,7 @@ free(name);</pre>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>Two pieces of code both believe they own the block: <code>logger_destroy</code> frees <code>lg.name</code>, and the caller frees <code>name</code>, which holds the same address. The second <code>free</code> corrupts the allocator's bookkeeping; modern allocators detect this simple case and abort, subtler cases silently corrupt the heap.</p><p>Fix 1: decide that the logger takes ownership. Document it ("the logger frees name"), and after handing the pointer over the caller sets <code>name = NULL</code> and never frees it.</p><p>Fix 2: the logger makes its own copy (<code>lg.name = malloc(strlen(name) + 1)</code> plus a copy), so each side owns and frees its own block.</p><p>Either way, the rule must be decided once and written in the interface. That is the week 19 ownership question, which a double free reveals when it was left unanswered.</p>
+<p>Two pieces of code both believe they own the block: <code>logger_destroy</code> frees <code>lg.name</code>, and the caller frees <code>name</code>, which holds the same address. The second <code>free</code> corrupts the allocator's bookkeeping; modern allocators detect this simple case and abort, in less simple cases the heap is corrupted without any message.</p><p>Fix 1: decide that the logger takes ownership. Document it ("the logger frees name"), and after handing the pointer over the caller sets <code>name = NULL</code> and never frees it.</p><p>Fix 2: the logger makes its own copy (<code>lg.name = malloc(strlen(name) + 1)</code> plus a copy), so each side owns and frees its own block.</p><p>Either way, the rule must be decided once and written in the interface. That is the week 19 ownership question, which a double free reveals when it was left unanswered.</p>
             </details>
           </div>
         </section>
@@ -297,7 +297,7 @@ free(name);</pre>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>The overrun is legal at the machine level, so nothing fails when it happens. On the heap the bytes just past a block are usually the allocator's metadata for the next block (its size and links). The write corrupts that metadata silently, and the damage only shows when a later <code>malloc</code> or <code>free</code> walks those links. The backtrace then points at innocent code.</p><p>Reading the code and adding <code>printf</code> calls rarely finds this. Rebuild with <code>-fsanitize=address -g</code> and run the same input: AddressSanitizer checks every access and stops at the faulty write itself, reporting heap-buffer-overflow, "0 bytes to the right of" the block, the line of the write and the line where the block was allocated. If rebuilding is not possible, run the binary under Valgrind.</p>
+<p>The overrun is legal at the machine level, so nothing fails when it happens. On the heap the bytes just past a block are usually the allocator's metadata for the next block (its size and links). The write corrupts that metadata unnoticed, and the damage only shows when a later <code>malloc</code> or <code>free</code> walks those links. The backtrace then points at correct code.</p><p>Reading the code and adding <code>printf</code> calls rarely finds this. Rebuild with <code>-fsanitize=address -g</code> and run the same input: AddressSanitizer checks every access and stops at the faulty write itself, reporting heap-buffer-overflow, "0 bytes to the right of" the block, the line of the write and the line where the block was allocated. If rebuilding is not possible, run the binary under Valgrind.</p>
             </details>
           </div>
         </section>
@@ -319,7 +319,89 @@ previously allocated by thread T0 here:
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>Read it in four parts. The error type, heap-use-after-free, names the class. The access, READ of size 4, says an <code>int</code> was read. The offset, 0 bytes inside a 16-byte region, says it was the first member of a small block, such as a list node's value. And there are three stack traces: used at line 58, freed at line 41, allocated at line 22.</p><p>So <code>remove_node</code> freed a node at line 41 while a pointer to it remained reachable (probably the previous node's <code>next</code> was not updated, or <code>print_all</code> kept a stale pointer), and <code>print_all</code> read through that pointer at line 58. Look at line 41 first and check that every link to the node is removed before it is freed; setting the freed pointer to NULL turns such a bug into an immediate crash at the guilty line.</p>
+<p>Read it in four parts. The error type, heap-use-after-free, names the class. The access, READ of size 4, says an <code>int</code> was read. The offset, 0 bytes inside a 16-byte region, says it was the first member of a small block, such as a list node's value. And there are three stack traces: used at line 58, freed at line 41, allocated at line 22.</p><p>So <code>remove_node</code> freed a node at line 41 while a pointer to it remained reachable (probably the previous node's <code>next</code> was not updated, or <code>print_all</code> kept a stale pointer), and <code>print_all</code> read through that pointer at line 58. Look at line 41 first and check that every link to the node is removed before it is freed; setting the freed pointer to NULL turns such a bug into an immediate crash at the faulty line.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-title="Question 11: A Write That Cannot Overrun" data-section="Week 20">
+          <p class="ds-deck__kicker">Coding Question · Week 20: Memory Errors and Their Diagnosis</p>
+          <h2>Question 11: A Write That Cannot Overrun</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Write a function <code>set_at</code> that stores <code>value</code> in element <code>i</code> of a block of <code>n</code> elements. If the index is outside the block, the function writes nothing and returns <code>false</code>. Try both cases.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdlib.h&gt;
+<span class="kw">#include</span> &lt;stdbool.h&gt;
+
+<span class="cm">/* a points to n elements */</span>
+<span class="kw">static</span> <span class="kw">bool</span> set_at(<span class="kw">int</span> *a, <span class="kw">size_t</span> n,
+                   <span class="kw">size_t</span> i, <span class="kw">int</span> value)
+{
+    <span class="kw">if</span> (i &gt;= n) <span class="kw">return</span> false;
+    a[i] = value;
+    <span class="kw">return</span> true;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">size_t</span> n = 4;
+    <span class="kw">int</span> *a = calloc(n, <span class="kw">sizeof</span> *a);
+    <span class="kw">if</span> (a == NULL) <span class="kw">return</span> EXIT_FAILURE;
+    printf(<span class="st">"%d\n"</span>, set_at(a, n, 3, 7));
+    printf(<span class="st">"%d\n"</span>, set_at(a, n, 4, 9));
+    printf(<span class="st">"%d\n"</span>, a[3]);
+    free(a);
+    <span class="kw">return</span> 0;
+}</pre><pre>1
+0
+7</pre><p>A pointer does not know how many elements its block has, so <code>n</code> is passed separately. The valid indices are 0 to <code>n - 1</code>. With the test <code>i &gt; n</code>, the case <code>i == n</code> would be accepted and the write would land one past the end.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-title="Question 12: When The Second Allocation Fails" data-section="Week 20">
+          <p class="ds-deck__kicker">Coding Question · Week 20: Memory Errors and Their Diagnosis</p>
+          <h2>Question 12: When The Second Allocation Fails</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Write a function <code>make_two</code> that allocates two blocks of <code>n</code> <code>int</code> elements each and gives their addresses to the caller. If either block cannot be allocated, it returns <code>false</code> and leaks nothing.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdlib.h&gt;
+<span class="kw">#include</span> &lt;stdbool.h&gt;
+
+<span class="cm">/* on success the caller frees both */</span>
+<span class="kw">static</span> <span class="kw">bool</span> make_two(<span class="kw">size_t</span> n, <span class="kw">int</span> **a,
+                     <span class="kw">int</span> **b)
+{
+    <span class="kw">int</span> *x = malloc(n * <span class="kw">sizeof</span> *x);
+    <span class="kw">if</span> (x == NULL) <span class="kw">return</span> false;
+    <span class="kw">int</span> *y = malloc(n * <span class="kw">sizeof</span> *y);
+    <span class="kw">if</span> (y == NULL) {
+        free(x);
+        <span class="kw">return</span> false;
+    }
+    *a = x;
+    *b = y;
+    <span class="kw">return</span> true;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> *a, *b;
+    <span class="kw">if</span> (!make_two(3, &amp;a, &amp;b))
+        <span class="kw">return</span> EXIT_FAILURE;
+    a[2] = 5;
+    b[2] = 6;
+    printf(<span class="st">"%d\n"</span>, a[2] + b[2]);
+    free(a);
+    free(b);
+    <span class="kw">return</span> 0;
+}</pre><pre>11</pre><p>When the second <code>malloc</code> fails, the first block is already allocated. If the function returned without freeing it, nobody would know its address and the block would leak. The addresses are given to the caller only after both allocations have succeeded, so when the function returns <code>false</code> the caller has nothing to free.</p>
             </details>
           </div>
         </section>

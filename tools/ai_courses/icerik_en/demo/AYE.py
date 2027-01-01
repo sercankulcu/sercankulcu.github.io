@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 DEMO = {
     'baslik': 'Is the Credit Model Fair to Both Groups?',
-    'problem': ('The model scores each application from 0 to 100; scores above the threshold are approved. Group B scores lower because of historical data. '
-                'Move the thresholds and watch how two fairness metrics change.'),
+    'problem': ('The model scores each application from 0 to 100; scores above the threshold are approved (green: repaid, red: did not). '
+                'Group B scores lower because of historical data. Move the thresholds and watch two fairness metrics.'),
     'html': '''
 <svg viewBox="0 0 390 282" width="390" height="282" role="img" aria-label="Score distributions of two groups and approval thresholds"></svg>
 <div class="ai-side">
@@ -90,7 +90,7 @@ DEMO = {
     var a = olc(gruplar[0], t[0]), b = olc(gruplar[1], t[1]);
     var dp = Math.round(Math.abs(a.onay - b.onay) * 100), eo = Math.round(Math.abs(a.gpo - b.gpo) * 100);
     var acc = Math.round((a.dogru + b.dogru) / 80 * 100);
-    out.innerHTML = "<table><tr><td></td><th>approved</th><th>repayers approved (TPR)</th></tr>" +
+    out.innerHTML = "<table><tr><td></td><th>approved</th><th>recall (repayers approved)</th></tr>" +
       "<tr><td>Group A</td><td>" + yuzde(a.onay) + "</td><td>" + yuzde(a.gpo) + "</td></tr>" +
       "<tr><td>Group B</td><td>" + yuzde(b.onay) + "</td><td>" + yuzde(b.gpo) + "</td></tr></table>" +
       "<div class=\"ai-fark\">Demographic parity gap: <b>" + dp + " pts</b><br>Equal opportunity gap: <b>" + eo + " pts</b><br>Accuracy: " + acc + "%</div>";
@@ -118,6 +118,6 @@ DEMO = {
   });
   ciz();
 ''',
-    'not': ('The same threshold treats the two groups differently; closing one gap leaves the other open. The course teaches making these measurements, '
+    'not': ('The same threshold treats the two groups differently; closing one gap usually leaves the other open. The course teaches making these measurements, '
             'stating openly which fairness definition was chosen, and making the model auditable.'),
 }

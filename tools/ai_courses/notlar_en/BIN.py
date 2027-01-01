@@ -31,7 +31,8 @@ NOT = dict(
         'interpretation.',
         ('h3', 'Biology first, computing second'),
         'Information flows from DNA to RNA to protein: a gene\'s DNA sequence is transcribed into RNA, and each group of '
-        'three RNA letters codes for one amino acid. That summary is all the biology the course needs; the real work '
+        'three RNA letters codes for one amino acid. The amount of RNA made from a gene is called its <em>expression</em>; it '
+        'shows how active the gene is in that cell. That summary is all the biology the course needs; the real work '
         'lies in comparing and counting these sequences on a computer. Biology is a prerequisite, but the emphasis is '
         'on algorithms and statistics.',
     ],
@@ -72,7 +73,7 @@ NOT = dict(
              '<span class="m">GACTA<br>GA-TA</span><br>'
              'Four matches give <span class="m">+4</span> and one gap costs <span class="m">−2</span>, for a total of 2.</li></ol>'
              '<p>The C has no partner in the second sequence; biologically, this can be read as a letter deleted '
-             'during evolution.</p>'),
+             'from one sequence, or inserted into the other, during evolution.</p>'),
             'For sequences of lengths <span class="m">n</span> and <span class="m">m</span>, the table has '
             '<span class="m">n · m</span> cells to fill. Filling in a small table like this by hand is the course\'s '
             'first exercise; tools such as Biopython do the same job on far longer sequences.',
@@ -130,21 +131,23 @@ NOT = dict(
              'only rarely are often treated as errors and discarded.</p>'),
         ]),
         dict(baslik='When thousands of genes are tested: multiple testing', govde=[
-            'An RNA-seq experiment tests every gene for a difference in expression between two groups (patients and '
-            'healthy controls, say), producing one p-value per gene. For a single test the usual threshold is '
+            'RNA-seq measures the expression of all genes at once by sequencing and counting the RNA in cells. Such an experiment tests every gene for a difference in expression between two groups (patients and '
+            'healthy controls, say), producing one p-value per gene: the probability of seeing a difference at least this '
+            'large when there is really none (<a href="Chapter_32_Probability_and_Statistics.html">Probability and '
+            'Statistics</a>). For a single test the usual threshold is '
             '<span class="m">p &lt; 0.05</span>, which means accepting a 5% chance of a false alarm when there is no real '
             'difference. A typical experiment, however, tests about 20,000 genes. Even if not a single gene had really '
             'changed, about <span class="m">20,000 × 0.05 = 1000</span> of them would turn out "significant". This is '
             'the multiple testing problem.',
             'The effect is visible even with small numbers. With 20 independent tests and no true difference in any of '
             'them, the probability of at least one false alarm is <span class="m">1 − 0.95<sup>20</sup> ≈ 0.64</span>.',
-            ('tanim', 'Two corrections', '<p><strong>Bonferroni</strong>: with <span class="m">m</span> tests, use the '
-             'threshold <span class="m">α / m</span>. This keeps down the probability of making <em>any</em> false '
-             'discovery at all. <strong>Benjamini-Hochberg (BH)</strong>: sort the p-values in increasing order '
+            ('tanim', 'Two corrections', '<p><strong>Bonferroni</strong>: with <span class="m">m</span> tests, only results '
+             'with <span class="m">p ≤ α / m</span> count as significant. The probability of making <em>any</em> false '
+             'discovery at all is then at most <span class="m">α</span>. <strong>Benjamini-Hochberg (BH)</strong>: sort the p-values in increasing order '
              '(<span class="m">p<sub>(1)</sub> ≤ … ≤ p<sub>(m)</sub></span>), find the largest '
              '<span class="m">i</span> for which <span class="m">p<sub>(i)</sub> ≤ (i / m) · q</span>, and declare the '
-             'first <span class="m">i</span> genes significant. For independent tests, this holds the <em>false discovery rate</em> (FDR) at '
-             '<span class="m">q</span>.</p>'),
+             'first <span class="m">i</span> genes significant. For independent tests, this keeps the <em>false discovery rate</em> (FDR, '
+             'the expected share of false ones among the genes declared significant) at or below <span class="m">q</span>.</p>'),
             ('ornek', 'Ten genes, two corrections', '<p>Take <span class="m">m = 10</span> genes with these sorted p-values '
              '(made up for illustration): <span class="m">0.001, 0.008, 0.012, 0.021, 0.034, 0.041, 0.20, 0.35, 0.62, '
              '0.90</span>, and let <span class="m">α = q = 0.05</span>.</p>'

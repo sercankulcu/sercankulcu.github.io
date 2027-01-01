@@ -71,7 +71,7 @@ int sized[]   = { 4, 8, 15, 16 };    /* length 4, deduced        */</code></pre>
 
   <p>Two rules in that list are worth stating explicitly. If you supply <em>any</em> initializer, every element you did not mention is set to zero — so <code>{ 0 }</code> is the idiomatic way to zero an entire array. And if you supply no initializer at all, the elements contain garbage, exactly as an uninitialized scalar does in week 5.</p>
 
-  <p>The size must be a constant expression in standard C89. C99 added variable-length arrays, where the size can be a run-time value; they are convenient and carry real hazards, which is why they are deferred to week 38.</p>
+  <p>The size must be a constant expression in standard C89, that is, one whose value is known at compile time. C99 added variable-length arrays, where the size can be a run-time value; they are convenient and carry real hazards, which is why they are deferred to week 38.</p>
 
   <h3>Computing the length</h3>
 <pre><code>size_t n = sizeof primes / sizeof primes[0];</code></pre>
@@ -90,7 +90,7 @@ int sized[]   = { 4, 8, 15, 16 };    /* length 4, deduced        */</code></pre>
 <section>
   <h2><span class="c-wk-num">2</span>Indexing, and why <code>size_t</code></h2>
 
-  <p>Elements are numbered from 0. An array of <code>n</code> elements has valid indices 0 through <code>n-1</code> — the half-open range [0, n) from week 10, which is exactly why the canonical loop is written the way it is.</p>
+  <p>Elements are numbered from 0. An array of <code>n</code> elements has valid indices 0 through <code>n-1</code> — the half-open range [0, n) from week 10, which is exactly why the canonical loop is written the way it is. <code>values[i]</code> is used like an ordinary variable: <code>values[0] = 10;</code> writes to the first element, and <code>scanf("%d", &amp;values[i])</code> puts the number it reads into the element with index <code>i</code>. This loop prints all the elements in order:</p>
 
 <pre><code>for (size_t i = 0; i &lt; n; i++) {
     printf("%d ", values[i]);
@@ -112,7 +112,7 @@ int sized[]   = { 4, 8, 15, 16 };    /* length 4, deduced        */</code></pre>
 
   <p>C performs no bounds checking. None. <code>values[10]</code> on a five-element array computes an address and reads or writes it, exactly as if you had asked for something legitimate.</p>
 
-  <p>Indexing is defined as address arithmetic: <code>values[i]</code> means the object at address <code>values + i × sizeof(element)</code>. If <code>i</code> is out of range, that address belongs to something else — another variable, saved register state, or the function's return address.</p>
+  <p>Indexing is defined as address arithmetic: <code>values[i]</code> means the object at address <code>values + i × sizeof(element)</code>. The calculation here is in bytes; <code>element</code> stands for the element type and <code>values</code> for the address where the array starts. If <code>i</code> is out of range, that address belongs to something else — another variable, saved register state, or the function's return address.</p>
 
   <table>
     <thead><tr><th>What you hit</th><th>Symptom</th></tr></thead>
@@ -120,7 +120,7 @@ int sized[]   = { 4, 8, 15, 16 };    /* length 4, deduced        */</code></pre>
       <tr><td>Padding between variables</td><td>Nothing. The bug hides, possibly for years.</td></tr>
       <tr><td>Another local variable</td><td>That variable changes for no visible reason.</td></tr>
       <tr><td>The saved return address</td><td>The program crashes on <code>return</code>, far from the real bug.</td></tr>
-      <tr><td>An unmapped page</td><td>Immediate segmentation fault — the lucky case.</td></tr>
+      <tr><td>An unmapped page (memory not given to the program)</td><td>Immediate segmentation fault — the lucky case.</td></tr>
     </tbody>
   </table>
 
@@ -131,7 +131,7 @@ int sized[]   = { 4, 8, 15, 16 };    /* length 4, deduced        */</code></pre>
 <pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o prog prog.c
 ./prog</code></pre>
 
-  <p>AddressSanitizer instruments every access and reports the exact line, the array, and the offset. It costs roughly a factor of two in speed, which is irrelevant during development. Use it from now on.</p>
+  <p>AddressSanitizer adds a check next to every memory access; at a bad access it stops the program and reports the exact line, the array, and the offset. It costs roughly a factor of two in speed, which is irrelevant during development. Use it from now on.</p>
 </section>
 
 <section>
@@ -175,7 +175,7 @@ grid[1][2] = 7;              /* row 1, column 2 */</code></pre>
     <p class="c-wk-cap"><code>table[r][c]</code> sits at offset <code>r * 3 + c</code> from the start.</p>
   </div>
 
-  <p>Row-major layout has a practical consequence that week 34 measures: <strong>iterate rows outermost, columns innermost</strong>. That walks memory in order, and the cache supplies the next elements for free. Reverse the loops and each step jumps a row's width, defeating the cache. On a large matrix the difference can be several times the runtime — same result, same operation count.</p>
+  <p>Row-major layout has a practical consequence that week 34 measures: <strong>iterate rows outermost, columns innermost</strong>. That walks memory in order, and the cache supplies the next elements for free. The cache is a small, fast memory where the processor keeps recently used parts of main memory; when one element is read, its neighbors are brought in as well. Reverse the loops and each step jumps a row's width, defeating the cache. On a large matrix the difference can be several times the runtime — same result, same operation count.</p>
 
 <pre><code>/* fast: sequential in memory */
 for (size_t r = 0; r &lt; ROWS; r++)
@@ -193,11 +193,13 @@ for (size_t c = 0; c &lt; COLS; c++)
 <pre><code>void print_grid(int g[][4], size_t rows);    /* column count required */
 void print_grid(int (*g)[4], size_t rows);   /* the same declaration  */</code></pre>
 
-  <p>This rigidity is one reason real code often uses a one-dimensional array with manual indexing, <code>m[r * cols + c]</code>, which accepts any shape at run time. Week 19 builds the dynamically allocated version.</p>
+  <p>Having to fix the column count in advance is one reason real code often uses a one-dimensional array with manual indexing, <code>m[r * cols + c]</code>, which accepts any shape at run time. Week 19 builds the dynamically allocated version.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Worked example: transpose, and a demonstration of corruption</h2>
+
+  <p>The transpose of a matrix is the matrix with its rows and columns exchanged. The parameter <code>const int m[rows][cols]</code> takes its dimensions from the parameters before it (C99), so the function accepts a matrix of any size. <code>at</code> gives its result through an output parameter, as in week 11. <code>find</code> does a linear search: it looks at the elements one after another from the start.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -316,7 +318,7 @@ int main(void)
 
   <h3>Now corrupt something on purpose</h3>
 
-  <p>Add this function and call it. It demonstrates the table in section 3 rather than describing it.</p>
+  <p>Add this function and call it from <code>main</code>. It shows the situation in section 3's table in a running program.</p>
 
 <pre><code>static void demonstrate_corruption(void)
 {
@@ -380,7 +382,7 @@ show_sizeof(values);</code></pre>
       <tr><td>Indexing with a signed <code>int</code></td><td>Sign-comparison warnings; negative index possible</td><td>Use <code>size_t</code>.</td></tr>
       <tr><td><code>for (size_t i = n - 1; i &gt;= 0; i--)</code></td><td>Infinite loop</td><td><code>for (size_t i = n; i-- &gt; 0; )</code>.</td></tr>
       <tr><td><code>int a[5]; a = b;</code></td><td>Compile error — arrays are not assignable</td><td>Copy elementwise, or use <code>memcpy</code> — week 14.</td></tr>
-      <tr><td>Comparing arrays with <code>==</code></td><td>Compares addresses, not contents</td><td><code>memcmp</code>, or an elementwise loop.</td></tr>
+      <tr><td>Comparing arrays with <code>==</code></td><td>Compares addresses, not contents</td><td>An elementwise loop, or <code>memcmp</code> (a library function that compares memory).</td></tr>
       <tr><td>Iterating a matrix column-first</td><td>Correct but several times slower</td><td>Rows outermost — week 34 measures it.</td></tr>
       <tr><td>Omitting the column count when passing a 2D array</td><td>Compile error</td><td><code>void f(int m[][COLS], size_t rows)</code>.</td></tr>
     </tbody>

@@ -40,7 +40,7 @@ ICERIK = dict(
     ],
     uygulamalar=[
         ('Model training', 'Finding the weights that minimize the loss.'),
-        ('SVM', 'The maximum-margin separator: a convex problem.'),
+        ('SVM', 'Support vector machine: the maximum-margin separator, a convex problem.'),
         ('Hyperparameter search', 'Choosing learning rate and regularization.'),
         ('Logistics', 'Routing, transport and warehouse location.'),
         ('Scheduling', 'Shifts, production and timetables.'),
@@ -71,7 +71,7 @@ ICERIK = dict(
         'Linear programming and the simplex method',
         'Duality and sensitivity analysis',
         'Convex sets and convex functions',
-        'Convex problems: QP, SOCP, SDP',
+        'Convex problems: quadratic, conic, semidefinite',
         'Optimality conditions: Lagrange and KKT',
         'Gradient descent and step size selection',
         'Newton and quasi-Newton methods (BFGS)',

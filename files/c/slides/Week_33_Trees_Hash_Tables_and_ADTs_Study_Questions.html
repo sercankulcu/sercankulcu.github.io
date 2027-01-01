@@ -132,21 +132,83 @@ course:
           <div class="ds-deck__subtitle">Programming with C · Trees, Hash Tables, and Abstract Data Types</div>
           <small>Sercan KÜLCÜ · Giresun University · Computer Engineering</small>
         </section>
-        <section class="ds-deck__slide" data-title="Question 1: Sorted Input and Trees" data-section="Week 33">
-          <p class="ds-deck__kicker">Multiple Choice · Week 33: Trees, Hash Tables, and Abstract Data Types</p>
-          <h2>Question 1: Sorted Input and Trees</h2>
-          <div class="dsq-mc"><p class="dsq-q">A plain binary search tree receives the keys 1, 2, 3, ..., 1000 in that order. What is the shape of the result, and what does a lookup cost?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>A balanced tree of height about 10, so a lookup takes O(log n) steps.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>A chain of height 1000, because each key becomes the right child of the previous one.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>A tree whose shape depends on the hash function chosen for the keys.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>A chain of height 1000, but lookup stays O(log n) because comparisons halve the range.</span></button></div><p class="dsq-why">B: every new key is larger than all earlier ones, so it goes to the right of the last node and the tree degenerates into a linked list. Lookup becomes O(n). A plain tree has no worst-case guarantee; self-balancing variants such as AVL and red-black trees restore it by rotating.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 2: Growing a Hash Table" data-section="Week 33">
-          <p class="ds-deck__kicker">Classic Question · Week 33: Trees, Hash Tables, and Abstract Data Types</p>
-          <h2>Question 2: Growing a Hash Table</h2>
+        <section class="ds-deck__slide" data-title="Question 1: The Smallest Key" data-section="Week 33">
+          <p class="ds-deck__kicker">Coding Question · Week 33: Trees, Hash Tables, and Abstract Data Types</p>
+          <h2>Question 1: The Smallest Key</h2>
           <div class="ds-deck__two dsq-two">
             <div>
-<p class="dsq-q">A chained hash table doubles its number of buckets when the load factor passes about 0.75. Why must every existing entry be rehashed, and why is insertion still O(1) amortized?</p>
+<p class="dsq-q">Write <code>bool tree_min(const TreeNode *n, int *out)</code> with a loop. Given the root of a binary search tree, it stores the smallest key in <code>*out</code> and returns <code>true</code>, or returns <code>false</code> if the tree is empty. What does the fragment below print when <code>root</code> is the tree 50, 30, 70, 20, 40, 60, 80 from the notes?</p><pre><span class="kw">int</span> min = 0;
+<span class="kw">if</span> (tree_min(root, &amp;min))
+    printf(<span class="st">"min = %d\n"</span>, min);
+<span class="kw">if</span> (!tree_min(<span class="kw">NULL</span>, &amp;min))
+    puts(<span class="st">"empty tree"</span>);</pre>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>An entry's bucket is <code>hash(key) % bucket_count</code>. When the bucket count changes, the result changes for many keys (about half of them when the count doubles), so an entry left in its old bucket would be unreachable at the index the lookup now computes. Growing therefore costs O(n).</p><p>Because the count doubles each time, that expensive step happens rarely: the total work of all resizes over n insertions is proportional to n. Spread over the insertions, each one costs O(1) on average, as with the growable array.</p>
+<pre><span class="cm">/* false if the tree is empty */</span>
+<span class="kw">bool</span> tree_min(<span class="kw">const</span> TreeNode *n,
+              <span class="kw">int</span> *out)
+{
+    <span class="kw">if</span> (n == <span class="kw">NULL</span>) <span class="kw">return</span> false;
+    <span class="kw">while</span> (n-&gt;left != <span class="kw">NULL</span>)
+        n = n-&gt;left;
+    *out = n-&gt;key;
+    <span class="kw">return</span> true;
+}</pre><pre>min = 20
+empty tree</pre><p>Every key smaller than a node is in its left subtree. To find the smallest key, go left until there is no left child; no keys are compared at all. The number of steps is at most the height of the tree. The largest key is found the same way by going right.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-6-pre-order-and-post-order" data-title="Question 2: Pre-Order and Post-Order" data-section="Week 33">
+          <p class="ds-deck__kicker">Output Question · Week 33: Trees, Hash Tables, and Abstract Data Types</p>
+          <h2>Question 2: Pre-Order and Post-Order</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q">What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">typedef</span> <span class="kw">struct</span> Tree {
+    <span class="kw">int</span> key;
+    <span class="kw">struct</span> Tree *left, *right;
+} Tree;
+<span class="kw">static</span> Tree pool[8];  <span class="cm">/* used instead of malloc */</span>
+<span class="kw">static</span> <span class="kw">int</span> used = 0;
+
+<span class="kw">static</span> <span class="kw">void</span> insert(Tree **link, <span class="kw">int</span> key)
+{
+    <span class="kw">while</span> (*link != <span class="kw">NULL</span>)
+        link = key &lt; (*link)-&gt;key
+             ? &amp;(*link)-&gt;left
+             : &amp;(*link)-&gt;right;
+    pool[used].key = key;   <span class="cm">/* children are NULL */</span>
+    *link = &amp;pool[used++];
+}
+<span class="kw">static</span> <span class="kw">void</span> pre(<span class="kw">const</span> Tree *n)
+{
+    <span class="kw">if</span> (n == <span class="kw">NULL</span>) <span class="kw">return</span>;
+    printf(<span class="st">"%d "</span>, n-&gt;key);
+    pre(n-&gt;left); pre(n-&gt;right);
+}
+<span class="kw">static</span> <span class="kw">void</span> post(<span class="kw">const</span> Tree *n)
+{
+    <span class="kw">if</span> (n == <span class="kw">NULL</span>) <span class="kw">return</span>;
+    post(n-&gt;left); post(n-&gt;right);
+    printf(<span class="st">"%d "</span>, n-&gt;key);
+}
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    Tree *root = <span class="kw">NULL</span>;
+    <span class="kw">int</span> keys[] = { 50, 30, 70, 20, 40, 60, 45 };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 7; i++)
+        insert(&amp;root, keys[i]);
+    pre(root);  putchar('\n');
+    post(root); putchar('\n');
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>50 30 20 40 45 70 60 
+20 45 40 30 60 70 50 </pre><p>The tree has 50 at the root, 30 and 70 below it, 20 and 40 under 30, 60 under 70 on the left, and 45 as the right child of 40. Pre-order visits a node before its subtrees, so the root comes first. Post-order visits it after both subtrees, so every child is printed before its parent and the root comes last: that is the order in which a tree can be freed safely. The insertion uses the <code>Tree **link</code> pattern, so the empty tree needs no special case.</p>
             </details>
           </div>
         </section>
@@ -155,51 +217,80 @@ course:
           <h2>Question 3: Freeing a Tree</h2>
           <div class="dsq-mc"><p class="dsq-q">A function frees every node of a binary search tree recursively. In which order must it visit the nodes?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>In-order: left subtree, node, right subtree, so nodes are freed in sorted order.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Pre-order: node, left subtree, right subtree, so the root is released first.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>Post-order: left subtree, right subtree, node, so the children go first.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Any order works, because <code>free</code> releases the subtrees as well.</span></button></div><p class="dsq-why">C: a node holds the only pointers to its children. Freeing it first (pre-order, or in-order for the right child) means reading <code>n-&gt;left</code> or <code>n-&gt;right</code> from freed memory afterwards, a use-after-free, or losing the subtrees as a leak. <code>free</code> releases only the one block it is given, so D is wrong.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 4: The Borrowed Key" data-section="Week 33">
+        <section class="ds-deck__slide" data-id="question-1-sorted-input-and-trees" data-title="Question 4: Sorted Input and Trees" data-section="Week 33">
           <p class="ds-deck__kicker">Multiple Choice · Week 33: Trees, Hash Tables, and Abstract Data Types</p>
-          <h2>Question 4: The Borrowed Key</h2>
-          <div class="dsq-mc"><p class="dsq-q">A hash map's <code>map_put</code> stores <code>e-&gt;key = key;</code> without copying the string. A caller fills the map in a loop with <code>snprintf(buf, sizeof buf, "key%03d", i); map_put(m, buf, i);</code>. What happens?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Nothing goes wrong, because each call passes the string <code>buf</code> by value.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>Every entry points at the same buffer, so all stored keys change to the last one.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The compiler rejects the call, because <code>buf</code> is not a <code>const char *</code>.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Only the first entry is stored, because the later keys are equal by pointer.</span></button></div><p class="dsq-why">B: C passes the address of the array, not a copy of its characters, so every entry stores the same pointer and sees whatever <code>buf</code> holds now; when <code>buf</code> goes out of scope the pointers dangle. The map must copy the key (allocate <code>strlen(key) + 1</code> bytes and <code>memcpy</code>) and free the copy in <code>map_remove</code> and <code>map_destroy</code>. A <code>char *</code> converts to <code>const char *</code> without complaint.</p></div>
+          <h2>Question 4: Sorted Input and Trees</h2>
+          <div class="dsq-mc"><p class="dsq-q">A plain binary search tree receives the keys 1, 2, 3, ..., 1000 in that order. What is the shape of the result, and what does a lookup cost?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>A balanced tree of height about 10, so a lookup takes O(log n) steps.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>A chain of height 1000, because each key becomes the right child of the previous one.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>A tree whose shape depends on the hash function chosen for the keys.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>A chain of height 1000, but lookup is still O(log n).</span></button></div><p class="dsq-why">B: every new key is larger than all earlier ones, so it goes to the right of the last node and the tree degenerates into a linked list. Lookup becomes O(n). A plain tree has no worst-case guarantee; self-balancing variants such as AVL and red-black trees restore it by rotating.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 5: When O(1) Becomes O(n)" data-section="Week 33">
-          <p class="ds-deck__kicker">Multiple Choice · Week 33: Trees, Hash Tables, and Abstract Data Types</p>
-          <h2>Question 5: When O(1) Becomes O(n)</h2>
-          <div class="dsq-mc"><p class="dsq-q">A web service stores request parameters in a hash table with a simple, publicly known hash function. An attacker sends thousands of parameter names chosen to have the same hash. What happens, and what is the usual defence?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Every lookup walks one long chain, so it costs O(n); a randomly seeded hash stops it.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The table grows until the chains are short again, so lookups stay at O(1) on average.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The table detects the duplicate hashes and rejects them; nothing has to be done.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Lookups become O(log n), because a chain is kept sorted; a larger table fixes it.</span></button></div><p class="dsq-why">A: if all keys land in one bucket, each lookup and each insertion walks a chain of length n, so n insertions cost O(n squared): a denial of service. Growing does not help (B), because equal hashes stay together whatever the bucket count. The defence is a hash the attacker cannot predict, such as SipHash with a random seed chosen at start-up.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 6: Pre-Order and Post-Order" data-section="Week 33">
+        <section class="ds-deck__slide" data-id="question-8-insertion-order-and-depth" data-title="Question 5: Insertion Order and Depth" data-section="Week 33">
           <p class="ds-deck__kicker">Output Question · Week 33: Trees, Hash Tables, and Abstract Data Types</p>
-          <h2>Question 6: Pre-Order and Post-Order</h2>
+          <h2>Question 5: Insertion Order and Depth</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
-<p class="dsq-q">What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+<p class="dsq-q"><code>insert</code> returns the depth at which the new node was placed (the root has depth 1). Two trees receive the same seven keys in different orders. What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
 
-<span class="kw">typedef</span> <span class="kw">struct</span> Tree { <span class="kw">int</span> key; <span class="kw">struct</span> Tree *left, *right; } Tree;
-<span class="kw">static</span> Tree pool[8];                  <span class="cm">/* nodes without malloc */</span>
-<span class="kw">static</span> <span class="kw">int</span> used = 0;
+<span class="kw">typedef</span> <span class="kw">struct</span> Tree {
+    <span class="kw">int</span> key;
+    <span class="kw">struct</span> Tree *left, *right;
+} Tree;
 
-<span class="kw">static</span> <span class="kw">void</span> insert(Tree **link, <span class="kw">int</span> key)
+<span class="cm">/* returns the depth */</span>
+<span class="kw">static</span> <span class="kw">int</span> insert(Tree **link, Tree *n)
 {
-    <span class="kw">while</span> (*link != <span class="kw">NULL</span>)
-        link = key &lt; (*link)-&gt;key ? &amp;(*link)-&gt;left : &amp;(*link)-&gt;right;
-    pool[used].key = key;         <span class="cm">/* children are already NULL */</span>
-    *link = &amp;pool[used++];
+    <span class="kw">int</span> key = n-&gt;key, depth = 1;
+    <span class="kw">for</span> (; *link != <span class="kw">NULL</span>; depth++)
+        link = key &lt; (*link)-&gt;key
+             ? &amp;(*link)-&gt;left
+             : &amp;(*link)-&gt;right;
+    *link = n;
+    <span class="kw">return</span> depth;
 }
-<span class="kw">static</span> <span class="kw">void</span> pre(<span class="kw">const</span> Tree *n)
-{ <span class="kw">if</span> (n) { printf(<span class="st">"%d "</span>, n-&gt;key); pre(n-&gt;left); pre(n-&gt;right); } }
-<span class="kw">static</span> <span class="kw">void</span> post(<span class="kw">const</span> Tree *n)
-{ <span class="kw">if</span> (n) { post(n-&gt;left); post(n-&gt;right); printf(<span class="st">"%d "</span>, n-&gt;key); } }
+
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    Tree *root = <span class="kw">NULL</span>;
-    <span class="kw">int</span> keys[] = { 50, 30, 70, 20, 40, 60, 45 };
-    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 7; i++) insert(&amp;root, keys[i]);
-    pre(root);  putchar(<span class="st">'\n'</span>);  post(root);  putchar(<span class="st">'\n'</span>);
+    <span class="kw">int</span> sorted[] = { 1, 2, 3, 4, 5, 6, 7 };
+    <span class="kw">int</span> mixed[] = { 4, 2, 6, 1, 3, 5, 7 };
+    Tree a[7] = { 0 }, b[7] = { 0 };
+    Tree *ra = <span class="kw">NULL</span>, *rb = <span class="kw">NULL</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 7; i++) {
+        a[i].key = sorted[i];
+        b[i].key = mixed[i];
+        printf(<span class="st">"%d/%d "</span>, insert(&amp;ra, &amp;a[i]),
+                         insert(&amp;rb, &amp;b[i]));
+    }
+    putchar('\n');
     <span class="kw">return</span> 0;
 }</pre>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<pre>50 30 20 40 45 70 60 
-20 45 40 30 60 70 50 </pre><p>The tree has 50 at the root, 30 and 70 below it, 20 and 40 under 30, 60 under 70 on the left, and 45 as the right child of 40. Pre-order visits a node before its subtrees, so the root comes first. Post-order visits it after both subtrees, so every child is printed before its parent and the root comes last: that is the order in which a tree can be freed safely. The insertion uses the <code>Tree **link</code> idiom, so the empty tree needs no special case.</p>
+<pre>1/1 2/2 3/2 4/3 5/3 6/3 7/3 </pre><p>In sorted order every key is larger than all earlier ones, so it goes to the right of the deepest node: the depths grow 1, 2, 3, ..., 7 and the tree is a chain, as slow to search as a linked list. Inserting the middle key first gives a perfectly balanced tree of height 3 for the same keys. The two calls in one <code>printf</code> may run in either order, but they work on different trees, so the output does not depend on it.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-9-counting-a-range" data-title="Question 6: Counting a Range" data-section="Week 33">
+          <p class="ds-deck__kicker">Classic Question · Week 33: Trees, Hash Tables, and Abstract Data Types</p>
+          <h2>Question 6: Counting a Range</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Write a recursive function <code>int count_range(const TreeNode *n, int lo, int hi)</code> that returns how many keys of a binary search tree lie between <code>lo</code> and <code>hi</code> inclusive. It should not visit subtrees that cannot contain such keys.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>int count_range(const TreeNode *n,
+                int lo, int hi)
+{
+    if (n == NULL) return 0;
+    if (n-&gt;key &lt; lo)
+        return count_range(n-&gt;right,
+                           lo, hi);
+    if (n-&gt;key &gt; hi)
+        return count_range(n-&gt;left,
+                           lo, hi);
+    return 1
+        + count_range(n-&gt;left, lo, hi)
+        + count_range(n-&gt;right, lo, hi);
+}</pre><p>The search-tree invariant does the pruning: if a node's key is below <code>lo</code>, everything in its left subtree is smaller still, so only the right subtree can contribute, and symmetrically above <code>hi</code>. Only nodes inside the range explore both sides. Range queries like this are a reason to choose a tree over a hash table, which keeps no order at all.</p>
             </details>
           </div>
         </section>
@@ -220,7 +311,8 @@ course:
         <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 5; i++) {
             <span class="kw">unsigned</span> b = keys[i] % sizes[s];
             printf(<span class="st">" %u-&gt;%u"</span>, keys[i], b);
-            <span class="kw">if</span> (++chain[b] &gt; longest) longest = chain[b];
+            <span class="kw">if</span> (++chain[b] &gt; longest)
+                longest = chain[b];
         }
         printf(<span class="st">", longest chain %u\n"</span>, longest);
     }
@@ -234,73 +326,67 @@ course:
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 8: Insertion Order and Depth" data-section="Week 33">
-          <p class="ds-deck__kicker">Output Question · Week 33: Trees, Hash Tables, and Abstract Data Types</p>
-          <h2>Question 8: Insertion Order and Depth</h2>
-          <div class="ds-deck__two dsq-two dsq-two--code">
-            <div>
-<p class="dsq-q"><code>insert</code> returns the depth at which the new node was placed (the root has depth 1). Two trees receive the same seven keys in different orders. What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
-
-<span class="kw">typedef</span> <span class="kw">struct</span> Tree { <span class="kw">int</span> key; <span class="kw">struct</span> Tree *left, *right; } Tree;
-<span class="kw">static</span> <span class="kw">int</span> insert(Tree **link, Tree *n)      <span class="cm">/* returns the depth */</span>
-{
-    <span class="kw">int</span> key = n-&gt;key, depth = 1;
-    <span class="kw">for</span> (; *link != <span class="kw">NULL</span>; depth++)
-        link = key &lt; (*link)-&gt;key ? &amp;(*link)-&gt;left : &amp;(*link)-&gt;right;
-    *link = n;
-    <span class="kw">return</span> depth;
-}
-
-<span class="kw">int</span> main(<span class="kw">void</span>)
-{
-    <span class="kw">int</span> sorted[] = { 1, 2, 3, 4, 5, 6, 7 };
-    <span class="kw">int</span> mixed[] = { 4, 2, 6, 1, 3, 5, 7 };
-    Tree a[7] = { 0 }, b[7] = { 0 }, *ra = <span class="kw">NULL</span>, *rb = <span class="kw">NULL</span>;
-    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 7; i++) {
-        a[i].key = sorted[i];
-        b[i].key = mixed[i];
-        printf(<span class="st">"%d/%d "</span>, insert(&amp;ra, &amp;a[i]), insert(&amp;rb, &amp;b[i]));
-    }
-    putchar(<span class="st">'\n'</span>);
-    <span class="kw">return</span> 0;
-}</pre>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<pre>1/1 2/2 3/2 4/3 5/3 6/3 7/3 </pre><p>In sorted order every key is larger than all earlier ones, so it goes to the right of the deepest node: the depths grow 1, 2, 3, ..., 7 and the tree is a chain, as slow to search as a linked list. Inserting the middle key first gives a perfectly balanced tree of height 3 for the same keys. The two calls in one <code>printf</code> may run in either order, but they work on different trees, so the output does not depend on it.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 9: Counting a Range" data-section="Week 33">
+        <section class="ds-deck__slide" data-id="question-2-growing-a-hash-table" data-title="Question 8: Growing a Hash Table" data-section="Week 33">
           <p class="ds-deck__kicker">Classic Question · Week 33: Trees, Hash Tables, and Abstract Data Types</p>
-          <h2>Question 9: Counting a Range</h2>
+          <h2>Question 8: Growing a Hash Table</h2>
           <div class="ds-deck__two dsq-two">
             <div>
-<p class="dsq-q">Write a recursive function <code>int count_range(const TreeNode *n, int lo, int hi)</code> that returns how many keys of a binary search tree lie between <code>lo</code> and <code>hi</code> inclusive. It should not visit subtrees that cannot contain such keys.</p>
+<p class="dsq-q">A chained hash table doubles its number of buckets when the load factor passes about 0.75. Why must every existing entry be rehashed, and why is insertion still O(1) amortized?</p>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<pre>int count_range(const TreeNode *n, int lo, int hi)
-{
-    if (n == NULL) return 0;
-    if (n-&gt;key &lt; lo) return count_range(n-&gt;right, lo, hi);
-    if (n-&gt;key &gt; hi) return count_range(n-&gt;left, lo, hi);
-    return 1 + count_range(n-&gt;left, lo, hi)
-             + count_range(n-&gt;right, lo, hi);
-}</pre><p>The search-tree invariant does the pruning: if a node's key is below <code>lo</code>, everything in its left subtree is smaller still, so only the right subtree can contribute, and symmetrically above <code>hi</code>. Only nodes inside the range explore both sides. Range queries like this are a reason to choose a tree over a hash table, which keeps no order at all.</p>
+<p>An entry's bucket is <code>hash(key) % bucket_count</code>. When the bucket count changes, the result changes for many keys (about half of them when the count doubles), so an entry left in its old bucket would be unreachable at the index the lookup now computes. Growing therefore costs O(n).</p><p>Because the count doubles each time, that expensive step happens rarely: the total work of all resizes over n insertions is proportional to n. Spread over the insertions, each one costs O(1) on average, as with the growable array.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 10: Choosing the Structure" data-section="Week 33">
+        <section class="ds-deck__slide" data-title="Question 9: Searching a Chain" data-section="Week 33">
+          <p class="ds-deck__kicker">Coding Question · Week 33: Trees, Hash Tables, and Abstract Data Types</p>
+          <h2>Question 9: Searching a Chain</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">With the <code>HashMap</code> and <code>hash_string</code> of the notes, write <code>Entry *map_find(const HashMap *m, const char *key)</code>, which returns the entry with that key, or <code>NULL</code> if there is none. If the table holds <code>"pug"</code> with the value 7 and has no <code>"cat"</code>, what does this fragment print?</p><pre>Entry *e = map_find(&amp;m, <span class="st">"pug"</span>);
+<span class="kw">if</span> (e != <span class="kw">NULL</span>)
+    printf(<span class="st">"pug = %d\n"</span>, e-&gt;value);
+<span class="kw">if</span> (map_find(&amp;m, <span class="st">"cat"</span>) == <span class="kw">NULL</span>)
+    puts(<span class="st">"no cat"</span>);</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>Entry *map_find(<span class="kw">const</span> HashMap *m,
+                <span class="kw">const</span> <span class="kw">char</span> *key)
+{
+    <span class="kw">size_t</span> i = hash_string(key)
+             % m-&gt;bucket_count;
+    Entry *e = m-&gt;buckets[i];
+    <span class="kw">while</span> (e != <span class="kw">NULL</span> &amp;&amp;
+           strcmp(e-&gt;key, key) != 0)
+        e = e-&gt;next;
+    <span class="kw">return</span> e;
+}</pre><pre>pug = 7
+no cat</pre><p>First compute the bucket of the key, then walk only the chain of that bucket. Other keys may share the bucket, so each entry's key is compared with <code>strcmp</code>; <code>==</code> would compare only the addresses. Because <code>&amp;&amp;</code> is evaluated left to right, <code>e-&gt;key</code> is not read once the chain has ended.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-4-the-borrowed-key" data-title="Question 10: The Borrowed Key" data-section="Week 33">
+          <p class="ds-deck__kicker">Multiple Choice · Week 33: Trees, Hash Tables, and Abstract Data Types</p>
+          <h2>Question 10: The Borrowed Key</h2>
+          <div class="dsq-mc"><p class="dsq-q">A hash map's <code>map_put</code> stores <code>e-&gt;key = key;</code> without copying the string. A caller fills the map in a loop with <code>snprintf(buf, sizeof buf, "key%03d", i); map_put(m, buf, i);</code>. What happens?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Nothing goes wrong, because each call passes the string <code>buf</code> by value.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>Every entry points at the same buffer, so all stored keys change to the last one.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The compiler rejects the call, because <code>buf</code> is not a <code>const char *</code>.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Only the first entry is stored, because the later keys are equal by pointer.</span></button></div><p class="dsq-why">B: C passes the address of the array, not a copy of its characters, so every entry stores the same pointer and sees whatever <code>buf</code> holds now; when <code>buf</code> goes out of scope the pointers dangle. The map must copy the key (allocate <code>strlen(key) + 1</code> bytes and <code>memcpy</code>) and free the copy in <code>map_remove</code> and <code>map_destroy</code>. A <code>char *</code> converts to <code>const char *</code> implicitly, so C is wrong.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-5-when-o-1-becomes-o-n" data-title="Question 11: When O(1) Becomes O(n)" data-section="Week 33">
+          <p class="ds-deck__kicker">Multiple Choice · Week 33: Trees, Hash Tables, and Abstract Data Types</p>
+          <h2>Question 11: When O(1) Becomes O(n)</h2>
+          <div class="dsq-mc"><p class="dsq-q">A web service stores request parameters in a hash table with a simple, publicly known hash function. An attacker sends thousands of parameter names chosen to have the same hash. What happens, and what is the usual defence?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Every lookup walks one long chain, so it costs O(n); a randomly seeded hash stops it.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The table grows until the chains are short again, so lookups stay at O(1) on average.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The table detects the duplicate hashes and rejects them; nothing has to be done.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Lookups become O(log n), because a chain is kept sorted; a larger table fixes it.</span></button></div><p class="dsq-why">A: if all keys land in one bucket, each lookup and each insertion walks a chain of length n, so n insertions cost O(n²) in total and the service can no longer respond: a denial of service. Growing does not help (B), because equal hashes stay together whatever the bucket count. The defence is a hash the attacker cannot predict, such as SipHash with a random seed chosen at start-up.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-10-choosing-the-structure" data-title="Question 12: Choosing the Structure" data-section="Week 33">
           <p class="ds-deck__kicker">Classic Question · Week 33: Trees, Hash Tables, and Abstract Data Types</p>
-          <h2>Question 10: Choosing the Structure</h2>
+          <h2>Question 12: Choosing the Structure</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">Choose an array, a binary search tree or a hash table for each case and justify the choice: (a) a spell checker that only asks whether a word is in a 100 000-word dictionary; (b) a calendar that must list all appointments between two dates; (c) the twelve month names, looked up by number or name a few times.</p>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>(a) A hash table. The only question is exact-key membership, which a hash table answers in O(1) on average; order is never needed.</p><p>(b) A balanced search tree (or a sorted array if the data rarely change). The query is a range, and a tree finds the start in O(log n) and then walks the appointments in order; a hash table scatters the dates and would have to examine every entry.</p><p>(c) A plain array. With twelve elements, a linear scan over contiguous memory beats both structures: big-O hides constants, and the hash computation or the pointer chasing costs more than twelve comparisons.</p>
+<p>(a) A hash table. The only question is exact-key membership, which a hash table answers in O(1) on average; order is never needed.</p><p>(b) A balanced search tree (or a sorted array if the data rarely change). The query is a range, and a tree finds the start in O(log n) and then walks the appointments in order; a hash table scatters the dates and would have to examine every entry.</p><p>(c) A plain array. With twelve elements, a linear scan over contiguous memory is faster than both structures: big-O hides constants, and the hash computation or the pointer chasing can cost more than twelve comparisons.</p>
             </details>
           </div>
         </section>

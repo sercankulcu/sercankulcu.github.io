@@ -45,28 +45,28 @@ NOT = dict(
              '<a href="Chapter_03_Machine_Learning.html">Machine Learning</a>.</li>'
              '<li><strong>The image itself.</strong> Operations such as denoising and segmentation come from '
              '<a href="Chapter_17_Image_Processing.html">Image Processing</a>.</li>'
-             '<li><strong>The rules of the domain.</strong> Medical image formats, labeling and accountability in diagnosis '
+             '<li><strong>What the image shows.</strong> Finding the region with pneumonia and naming it is the job of <a href="Chapter_18_Computer_Vision.html">Computer Vision</a>.</li><li><strong>The rules of the domain.</strong> Medical image formats, labeling and accountability in diagnosis '
              'are covered by <a href="Chapter_20_Medical_Image_Processing.html">Medical Image Processing</a>.</li>'
-             '<li><strong>Decision.</strong> The guide\'s relation table lists Medical Image Processing as an application '
-             'area of both Image Processing and Computer Vision, so those two should come first.</li></ol>'
+             '</ol><p>The guide\'s relation table lists Medical Image Processing as an application '
+             'area of both Image Processing and Computer Vision, so those two should come first.</p>'
              '<p>The map replaces the question "which course should I take?" with "which part of this problem belongs to '
              'which course?"</p>'),
         ]),
         dict(baslik='Nested terms: AI ⊃ ML ⊃ ANN ⊃ DL', govde=[
             'In everyday speech, "artificial intelligence", "machine learning" and "deep learning" are often used '
-            'interchangeably. In fact they form four nested rings, each one a subfield of the ring that surrounds it.',
+            'interchangeably. In fact they form four nested rings, each one a subfield of the ring that surrounds it. Read the ⊃ sign in the heading as "contains": AI ⊃ ML says that artificial intelligence contains machine learning.',
             ('tablo', ['Ring', 'Examples of methods it contains', 'Course in the guide'],
              [['Artificial Intelligence (AI)', 'search, planning, logic, expert systems', 'Chapter 2'],
               ['Machine Learning (ML)', 'decision trees, support vector machines, k-means', 'Chapter 3'],
               ['Artificial Neural Networks (ANN)', 'perceptron, multilayer network', 'Chapter 4'],
               ['Deep Learning (DL)', 'convolutional networks, transformers', 'Chapter 5']]),
-            'The guide\'s relation table records the same nesting: Machine Learning is a subfield of Artificial Intelligence, '
+            'There is no need to know the methods named in the table yet; each is explained in its own chapter. The guide\'s relation table records the same nesting: Machine Learning is a subfield of Artificial Intelligence, '
             'Neural Networks is a subfield of Machine Learning, and Deep Learning is a subfield of Neural Networks. Every deep '
             'learning model is therefore a neural network, every neural network is a learning method, and every learning '
             'method is part of AI. The reverse does not hold, because not every AI system learns.',
             ('ornek', 'Placing four systems in the rings', '<p>To find the innermost ring a system reaches, ask three '
              'questions in turn: (1) Does it rely on rules or search, or does it learn from examples? (2) If it learns, is '
-             'the model a neural network? (3) Is the network deep, learning its own representations from raw data?</p>'
+             'the model a neural network? (3) Does the network have many layers, and does it find the useful features of raw data (its representation) by itself?</p>'
              '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>System</th><th>Question 1</th>'
              '<th>Question 2</th><th>Question 3</th><th>Innermost ring</th></tr></thead><tbody>'
              '<tr><td>A chess program that searches through moves and picks the best one</td><td>search</td><td>—</td>'
@@ -99,12 +99,12 @@ NOT = dict(
                'recommenders (28), time series (29), social network analysis (30)'],
               ['V. Mathematical Foundations', '4', 'Linear algebra (31), probability and statistics (32), optimization '
                '(33), information theory (34)'],
-              ['VI. Systems and Applications', '5', 'MLOps (35), embedded AI (36), GPU programming and parallel computing '
+              ['VI. Systems and Applications', '5', 'MLOps, that is, putting machine learning models into service and running them (35), embedded AI (36), GPU programming and parallel computing '
                '(37), AI in cybersecurity (38), bioinformatics (39)'],
               ['<strong>Total</strong>', '<strong>38</strong>', '']]),
             'The counts add up to 4 + 10 + 9 + 6 + 4 + 5 = 38. Branches of AI is the largest part, because artificial '
             'intelligence divides into many subfields that ask very different questions. Core and Mathematical Foundations '
-            'tie for smallest, yet despite their size they are the most densely connected (see below).',
+            'tie for smallest, yet they have the most relations per course (see below).',
             ('ornek', 'Assigning a problem to a part', '<p>The six parts can also be used to place a problem. Consider three '
              'examples.</p>'
              '<ul><li><strong>"Recommend a film to a viewer."</strong> The input is past user behavior and the output is a '
@@ -114,7 +114,7 @@ NOT = dict(
              'part III, Speech and Audio, with Digital Signal Processing as a prerequisite.</li>'
              '<li><strong>"Fit a trained model onto the chip inside a watch."</strong> The difficulty lies not in the model '
              'but in running it, which makes this part VI, Embedded AI. The guide treats this course as an application area '
-             'of Deep Learning (quantization, pruning, small models).</li></ul>'
+             'of Deep Learning (storing numbers in fewer bits, dropping unimportant weights, building small models).</li></ul>'
              '<p>The deciding questions are "what is the input?" and "is the course about methods, data or systems?" A '
              'problem often touches several parts. The map does not hide this; the relation table makes it visible.</p>'),
         ]),
@@ -145,11 +145,8 @@ NOT = dict(
              'relation about A. Here are two relations read from both sides.</p>'
              '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Record</th><th>In the first course\'s '
              'presentation</th><th>In the second course\'s presentation</th></tr></thead><tbody>'
-             '<tr><td>Deep Learning — subfield — Neural Networks</td><td>Deep Learning is a subfield of Neural '
-             'Networks</td><td>Deep Learning is a subfield of this course</td></tr>'
-             '<tr><td>Medical Image Processing — application — Image Processing</td><td>Medical Image Processing is an '
-             'application area of Image Processing</td><td>Medical Image Processing applies this course\'s '
-             'methods</td></tr></tbody></table></div>'
+             '<tr><td>Deep Learning — subfield — Neural Networks</td><td>This course is a subfield of Artificial Neural Networks</td><td>Deep Learning is a subfield of this course</td></tr>'
+             '<tr><td>Medical Image Processing — application — Image Processing</td><td>This course applies the methods of Image Processing</td><td>Medical Image Processing applies the methods of this course</td></tr></tbody></table></div>'
              '<p>Each sentence is phrased from the reader\'s own course, but the content is the same. Direction matters: '
              '"subfield", "builds on" and "application" are asymmetric (Neural Networks is not a subfield of Deep '
              'Learning), whereas "shares methods" reads the same from either side.</p>'),
@@ -159,7 +156,7 @@ NOT = dict(
         ]),
         dict(baslik='Comparison criteria', govde=[
             'To separate two courses that look similar, the guide puts the same six questions to every course and shows the '
-            'answers in a "profile" box in each chapter. The box opens with the course\'s core question in one sentence, '
+            'answers in the "At a glance" table of each chapter. The chapter opens with the course\'s core question in one sentence, '
             'followed by these six criteria.',
             ('tablo', ['Criterion', 'What it asks'],
              [['Approach', 'The way of thinking the course brings to a problem: search, statistics, logic, transforms…'],
@@ -179,13 +176,13 @@ NOT = dict(
              '<tr><td>Success measure</td><td>error on unseen data</td><td>interestingness, support, confidence</td></tr>'
              '<tr><td>Math load</td><td>high: linear algebra, probability, optimization</td><td>medium</td></tr>'
              '<tr><td>Data needs</td><td>moderate to large</td><td>large</td></tr></tbody></table></div>'
-             '<p>The answers differ on all six rows, but most of the difference lies in the approach, the output and the '
+             '<p>Support and confidence measure how often a discovered rule occurs in the data and how often it turns out to be true (Chapter 25). The answers differ on all six rows, but most of the difference lies in the approach, the output and the '
              'success measure. The two courses may run the same algorithms, yet one uses them to make predictions on new '
              'examples and the other to discover patterns in the data. The same clustering algorithm might appear both in '
              'a data mining study that segments customers and in the unsupervised learning part of a machine learning '
              'course. What separates the two is how success is measured.</p>'),
             'The same six criteria underlie the comparison tables in the guide\'s final chapter. Whenever two courses get '
-            'confused, the quickest fix is to put their profile boxes side by side and see which criteria they differ on.',
+            'confused, the quickest fix is to put their "At a glance" tables side by side and see which criteria they differ on.',
         ]),
         dict(baslik='Links, hubs and how to read the guide', govde=[
             'Summarizing the map in numbers shows which courses touch many others. The table below counts the relations '
@@ -230,13 +227,13 @@ NOT = dict(
              '<li><strong>Application (3).</strong> MLOps, AI in Cybersecurity and Bioinformatics apply machine '
              'learning methods.</li></ul>'
              '<p>This is why machine learning is both a region of the map and one of its hubs: some courses are built on '
-             'top of it (ANN, RL), its foundations lie beneath it, courses that share its methods sit beside it, and its '
+             'top of it (Neural Networks, Reinforcement Learning), its foundations lie beneath it, courses that share its methods sit beside it, and its '
              'applications lie beyond it.</p>'),
             ('h3', 'How to read the guide'),
             'There are four ways to read the guide. <strong>Front to back:</strong> the core courses (Chapters 2–5) provide '
             'the shared vocabulary for the whole map, so start with them. <strong>By interest</strong> (images, language, '
             'data, robotics): begin with the part that interests you and work backwards through the prerequisite tables. '
-            '<strong>By comparison:</strong> open the "Where It Differs" boxes of two courses you tend to confuse and read '
+            '<strong>By comparison:</strong> open the "Where It Differs" slides of two courses you tend to confuse and read '
             'them side by side. <strong>Choosing electives:</strong> consult the '
             '<a href="Chapter_40_Comparisons_and_Roadmaps.html">roadmaps</a> in the last chapter, which suggest groups of '
             'courses that fit well together. The relation badges in each chapter and the interactive map (click a course '
@@ -257,7 +254,7 @@ NOT = dict(
     ],
     sorular=[
         ('How far into the rings AI ⊃ ML ⊃ ANN ⊃ DL does each system reach? (a) A navigation app that finds the shortest '
-         'route on a map with A*. (b) A decision tree trained on labeled data that presents its decision as a set of '
+         'route on a map with the A* search algorithm. (b) A decision tree trained on labeled data that presents its decision as a set of '
          '"if–then" rules. (c) A convolutional network with dozens of layers for face recognition.',
          '(a) AI only, because it searches and does not learn. (b) ML, because it learns but is not a neural network. '
          '(c) DL, because it is a neural network with many layers, which also makes it an example of ANN, ML and AI.'),
@@ -272,8 +269,8 @@ NOT = dict(
          'relation counts for two courses, the average number of neighbors is 2 · 96 / 38 = 192/38 ≈ 5.05.'),
         ('One record reads "Bioinformatics — application — Data Mining". Write this relation as a sentence from the point '
          'of view of Data Mining. Which kinds of relation are directional, that is, read differently from the two sides?',
-         'In the Data Mining presentation: "Bioinformatics applies this course\'s methods." In the Bioinformatics '
-         'presentation: "Bioinformatics is an application area of Data Mining." Subfield, builds on and application are '
+         'In the Data Mining presentation: "Bioinformatics applies the methods of this course." In the Bioinformatics '
+         'presentation: "This course applies the methods of Data Mining." Subfield, builds on and application are '
          'directional; shares methods reads the same from both sides.'),
         ('Row I of the part-to-part table reads 3, 13, 2, 3, 8, 5. How many relations does the Core part have with other '
          'parts, and what percentage of the 67 cross-part relations is that?',

@@ -17,7 +17,7 @@ ICERIK = dict(
         ('Yapay nöron', 'Girdilerin ağırlıklı toplamı, eşik (bias) ve çıkış.'),
         ('Etkinleştirme', 'Sigmoid, tanh, ReLU: ağa doğrusal olmama katar.'),
         ('Algılayıcı', 'Doğrusal ayrılabilen sınıfları ayıran tek katmanlı ağ.'),
-        ('Çok katmanlı ağ', 'Gizli katmanlarla doğrusal olmayan sınırlar öğrenilir.'),
+        ('Çok katmanlı ağ', 'Girdi ile çıkış arasındaki gizli katmanlar doğrusal olmayan sınırlar öğrenir.'),
         ('İleri yayılım', 'Girdiden çıkışa katman katman tahmin hesaplamak.'),
         ('Geri yayılım', 'Zincir kuralıyla her ağırlığın gradyanını bulmak.'),
         ('Gradyan inişi', 'Ağırlıkları kaybın azaldığı yöne küçük adımlarla taşır.'),
@@ -26,14 +26,14 @@ ICERIK = dict(
     akis=[('Ağırlıkları\nbaşlat', 'küçük rastgele\ndeğerler'), ('İleri\nyayılım', 'tahmin\nhesapla'), ('Kaybı\nölç', 'hata,\nçapraz entropi'),
           ('Geri\nyayılım', 'gradyanlar'), ('Güncelle', 'öğrenme hızı,\ndönem dönem')],
     akis_ornek=('<b>Örnek:</b> El yazısı rakam tanıyan küçük bir ağ, 28×28 piksellik görüntüyü 784 girdi olarak alır, '
-                'gizli katmandan geçirip 10 sınıfa olasılık verir. Yanlış tahminde kayıp büyür; geri yayılım her ağırlığın '
+                'gizli katmandan geçirip 10 sınıfa olasılık verir. Doğru sınıfa verdiği olasılık düşükse kayıp (çapraz entropi) büyür; geri yayılım her ağırlığın '
                 'payını hesaplar ve gradyan inişi ağırlıkları biraz düzeltir.'),
     onkosul_ek=[
         ('Analiz (Kalkülüs)', 'türev, kısmi türev ve zincir kuralı: geri yayılımın matematiği', None),
         ('Programlama', 'Python ile diziler, döngüler ve fonksiyonlar', '/teaching/computer-and-introduction-to-programming/'),
     ],
     ayrisma=[
-        ('MO', 'MÖ karar ağacından SVM\'ye birçok model ailesini kapsar; bu ders yalnız nöronlardan kurulan ağlara odaklanır.'),
+        ('MO', 'Makine öğrenmesi karar ağacından destek vektör makinesine birçok model ailesini kapsar; bu ders yalnız nöronlardan kurulan ağlara odaklanır.'),
         ('DO', 'Derin öğrenme evrişimli, yinelemeli ve dönüştürücü mimarilere geçer; bu ders bunların dayandığı temel ağı ve eğitimini kurar.'),
         ('OPT', 'Optimizasyon gradyan yöntemlerini genel olarak inceler; bu ders onları ağırlıkları öğrenmek için kullanır.'),
         ('EMO', 'Nöroevrim ağırlıkları ya da mimariyi evrimle arar; bu ders ağırlıkları gradyanla, geri yayılımla öğrenir.'),

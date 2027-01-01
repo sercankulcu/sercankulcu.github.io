@@ -27,7 +27,7 @@ NOT = dict(
         'correctly and fast enough.',
         'The words "fast enough" shape the second half of the course. A game has to produce each frame in a sixtieth of a '
         'second, so real-time graphics computes light with a rough but very fast approximation and spreads the work across '
-        'the thousands of cores of a GPU. A film can afford minutes per frame, and there the physics of light is simulated '
+        'the thousands of cores of a graphics processing unit (GPU). A film can afford minutes per frame, and there the physics of light is simulated '
         'far more faithfully. The same scene can be rendered either way, and the course introduces both.',
         ('h3', 'Two basic approaches'),
         '<strong>Rasterization</strong> is object-centered: for each triangle, it finds which pixels on the screen it '
@@ -47,17 +47,19 @@ NOT = dict(
             ('tanim', 'Homogeneous coordinates', 'The 2D point <span class="m">(x, y)</span> is written as the column vector '
              '<span class="m">(x, y, 1)</span>. The last column of the translation matrix '
              '<span class="m">T(t<sub>x</sub>, t<sub>y</sub>)</span> is <span class="m">(t<sub>x</sub>, t<sub>y</sub>, 1)</span>, '
-             'and the rotation <span class="m">R(θ)</span> by an angle <span class="m">θ</span> holds the cosines and sines '
-             'in its upper left 2×2 block. In 3D the same idea uses 4×4 matrices.'),
+             'and the rotation by an angle <span class="m">θ</span> is '
+             '<span class="m">R(θ) = [[cos θ, −sin θ, 0], [sin θ, cos θ, 0], [0, 0, 1]]</span>, where each inner bracket is '
+             'one row of the matrix. A scaling <span class="m">S</span> has the scale factors on its diagonal. In 3D the same idea uses 4×4 matrices.'),
             ('ornek', 'Rotate, then translate', '<p>Rotate the point <span class="m">P = (2, 1)</span> by 90° about the '
              'origin, then translate it by <span class="m">(4, 1)</span>.</p>'
              '<ol class="nt-steps">'
-             '<li><strong>Rotation matrix.</strong> <span class="m">R(90°) = [[0, −1, 0], [1, 0, 0], [0, 0, 1]]</span>.</li>'
+             '<li><strong>Rotation matrix.</strong> <span class="m">R(90°) = [[0, −1, 0], [1, 0, 0], [0, 0, 1]]</span>, '
+             'because <span class="m">cos 90° = 0</span> and <span class="m">sin 90° = 1</span>.</li>'
              '<li><strong>Translation matrix.</strong> <span class="m">T = [[1, 0, 4], [0, 1, 1], [0, 0, 1]]</span>.</li>'
              '<li><strong>Combining.</strong> <span class="m">R</span> is applied first and <span class="m">T</span> second, '
              'so <span class="m">M = T · R = [[0, −1, 4], [1, 0, 1], [0, 0, 1]]</span>. In a matrix product, the '
              'transformation applied first is written on the right.</li>'
-             '<li><strong>Applying it.</strong> <span class="m">M · (2, 1, 1) = (0·2 − 1·1 + 4, 1·2 + 0·1 + 1, 1) '
+             '<li><strong>Applying it.</strong> Multiply each row by the point entry by entry and add up: <span class="m">M · (2, 1, 1) = (0·2 − 1·1 + 4, 1·2 + 0·1 + 1, 1) '
              '= (3, 3, 1)</span>.</li>'
              '<li><strong>Check.</strong> Doing it step by step, <span class="m">R · P = (−1, 2)</span>, and then '
              '<span class="m">(−1 + 4, 2 + 1) = (3, 3)</span>, the same result.</li></ol>'
@@ -89,7 +91,7 @@ NOT = dict(
             '<span class="m">P = λ<sub>A</sub>A + λ<sub>B</sub>B + λ<sub>C</sub>C</span>, where '
             '<span class="m">λ<sub>A</sub> + λ<sub>B</sub> + λ<sub>C</sub> = 1</span>. If none of the three weights is '
             'negative, the point is inside the triangle. The same weights are used to blend the colors, texture '
-            'coordinates and depths of the vertices across the pixel.',
+            'coordinates (positions in the image wrapped onto the surface) and depths of the vertices across the pixel.',
             ('ornek', 'One pixel, two triangles', '<p>Take the triangle with screen vertices '
              '<span class="m">A = (0, 0), B = (4, 0), C = (0, 4)</span> and the pixel center <span class="m">(1, 1)</span>. '
              'The vertices are at camera distances <span class="m">z<sub>A</sub> = 2, z<sub>B</sub> = 6, '
@@ -102,12 +104,12 @@ NOT = dict(
              '<span class="m">1/z</span>, not <span class="m">z</span>: '
              '<span class="m">1/z = 0.5/2 + 0.25/6 + 0.25/10 ≈ 0.3167</span>, so <span class="m">z ≈ 3.16</span>.</li>'
              '<li><strong>Z-buffer.</strong> The buffer starts out at infinity. The value 3.16 is written for this pixel and '
-             'the triangle\'s color goes into the frame buffer. Later another triangle reaches the same pixel with '
+             'the triangle\'s color goes into the frame buffer, the memory that holds the colors to be shown on the screen. Later another triangle reaches the same pixel with '
              '<span class="m">z = 4</span>; since <span class="m">4 &gt; 3.16</span>, it lies behind and is discarded. Had it '
              'arrived with <span class="m">z = 2.5</span>, it would have replaced both the depth and the color.</li></ol>'
              '<p>The z-buffer solves visibility without sorting the triangles, because each pixel simply keeps the nearest '
              'depth and color it has seen so far.</p>'),
-            ('hata', '<p>Interpolating depth linearly across the screen. In the triangle above, combining the vertex depths '
+            ('hata', '<p>Interpolating depth linearly across the screen, that is, treating it as if it changed at a steady rate between the vertices. In the triangle above, combining the vertex depths '
              'directly with the weights gives <span class="m">0.5·2 + 0.25·6 + 0.25·10 = 5</span>, whereas the correct value '
              'is about 3.16. Under perspective, depth is not a linear function of screen coordinates, but '
              '<span class="m">1/z</span> is. Making the same mistake with texture coordinates makes textures look warped, '
@@ -121,11 +123,14 @@ NOT = dict(
             'looks (Lambert\'s law). The <em>specular</em> term produces the bright highlight seen by an eye looking along '
             'the direction in which the light is reflected, as in a mirror.',
             ('tanim', 'The Phong model', '<p><span class="m">I = k<sub>a</sub> + k<sub>d</sub> · max(0, n·L) + '
-             'k<sub>s</sub> · max(0, R·V)<sup>p</sup></span>. Here <span class="m">n</span> is the surface normal, '
+             'k<sub>s</sub> · max(0, R·V)<sup>p</sup></span> (for a light of intensity 1). Here <span class="m">k<sub>a</sub>, '
+             'k<sub>d</sub>, k<sub>s</sub></span> are the ambient, diffuse and specular coefficients of the surface, '
+             '<span class="m">n</span> is the surface normal, the unit vector perpendicular to the surface, '
              '<span class="m">L</span> is the unit vector toward the light, <span class="m">V</span> is the unit vector '
              'toward the camera, <span class="m">R = 2(n·L)n − L</span> is the direction of reflection, and '
              '<span class="m">p</span> is the shininess exponent; the larger <span class="m">p</span> is, the smaller and '
-             'sharper the highlight.</p>'),
+             'sharper the highlight. <span class="m">n·L</span> is a dot product: multiply matching components and add. For '
+             'unit vectors it equals the cosine of the angle between them.</p>'),
             ('ornek', 'The brightness of one pixel', '<p>The normal is <span class="m">n = (0, 0, 1)</span>, the camera lies '
              'in the direction <span class="m">V = (0, 0, 1)</span>, and the light strikes the surface at 45°: '
              '<span class="m">L = (1, 0, 1)/√2 ≈ (0.707, 0, 0.707)</span>. The coefficients are '
@@ -143,14 +148,16 @@ NOT = dict(
              'appears.</p>'),
             ('h3', 'Ray tracing: a ray and a sphere'),
             'In ray tracing, a ray is sent from the camera through each pixel: '
-            '<span class="m">r(t) = o + t·d</span>, with origin <span class="m">o</span>, unit direction '
+            '<span class="m">p(t) = o + t·d</span>, with origin <span class="m">o</span>, unit direction '
             '<span class="m">d</span> and distance <span class="m">t ≥ 0</span>. The surface of a sphere with center '
             '<span class="m">c</span> and radius <span class="m">r</span> is given by '
             '<span class="m">|p − c|<sup>2</sup> = r<sup>2</sup></span>. Substituting the point on the ray yields a quadratic '
             'equation in <span class="m">t</span>: '
-            '<span class="m">t<sup>2</sup> + 2(d·(o−c))t + |o−c|<sup>2</sup> − r<sup>2</sup> = 0</span>. If the '
-            'discriminant is negative the ray misses the sphere; otherwise the smaller positive root gives the first hit.',
-            ('ornek', 'Does the ray hit the sphere?', '<p>The camera is at the origin, and the sphere has center '
+            '<span class="m">t<sup>2</sup> + 2(d·(o−c))t + |o−c|<sup>2</sup> − r<sup>2</sup> = 0</span>. With '
+            '<span class="m">B = d·(o−c)</span> and <span class="m">C = |o−c|<sup>2</sup> − r<sup>2</sup></span> it reads '
+            '<span class="m">t<sup>2</sup> + 2Bt + C = 0</span>, and its discriminant is '
+            '<span class="m">4B<sup>2</sup> − 4C</span>. If the discriminant is negative the ray misses the sphere; otherwise the smaller positive root gives the first hit.',
+            ('ornek', 'Does the ray hit the sphere?', '<p>This time the camera sits at the origin and looks along −z; the sphere has center '
              '<span class="m">c = (0, 0, −5)</span> and radius 1. The ray direction is '
              '<span class="m">d = (0, 0, −1)</span>.</p>'
              '<ol class="nt-steps">'
@@ -229,7 +236,7 @@ NOT = dict(
         'S. Marschner and P. Shirley, <em>Fundamentals of Computer Graphics</em> (4th ed., 2016): a textbook treatment of '
         'transformations, rasterization, ray tracing and shading.',
         'T. Akenine-Möller et al., <em>Real-Time Rendering</em> (4th ed., 2018): covers in detail how the ideas in the '
-        'second and third sections of these notes are implemented in real time, together with the GPU pipeline.',
+        'rasterization and lighting sections of these notes are implemented in real time, together with the GPU pipeline.',
         'M. Pharr, W. Jakob and G. Humphreys, <em>Physically Based Rendering</em> (4th ed., 2023): takes the step from ray '
         'tracing to physically based rendering, with the full source code of a working renderer.',
     ],

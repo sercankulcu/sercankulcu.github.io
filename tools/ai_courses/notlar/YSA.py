@@ -46,9 +46,9 @@ NOT = dict(
             '<span class="m">t</span> karşılaştırılır; ikisi aynıysa hiçbir şey yapılmaz, farklıysa ağırlıklar hataya göre '
             'düzeltilir: <span class="m">w<sub>i</sub> ← w<sub>i</sub> + η(t − y)x<sub>i</sub></span>, '
             '<span class="m">b ← b + η(t − y)</span>. Burada <span class="m">η</span> öğrenme hızıdır.',
-            ('ornek', 'OR işlevini öğrenmek', '<p>Dört örnek: <span class="m">(0,0)→0, (0,1)→1, (1,0)→1, (1,1)→1</span>. '
+            ('ornek', 'OR fonksiyonunu öğrenmek', '<p>Dört örnek: <span class="m">(0,0)→0, (0,1)→1, (1,0)→1, (1,1)→1</span>. '
              'Başlangıç <span class="m">w = (0, 0)</span>, <span class="m">b = 0</span>, <span class="m">η = 1</span>; '
-             'örnekler bu sırayla ve tekrar tekrar sunuluyor.</p>'
+             'örnekler bu sırayla ve tekrar tekrar sunuluyor. Dört örneğin birer kez görülmesine bir <em>dönem</em> (epoch) denir.</p>'
              '<ol class="nt-steps">'
              '<li><strong>1. dönem, (0,0):</strong> <span class="m">z = 0</span>, <span class="m">y = 1</span>, hedef 0. '
              'Hata <span class="m">−1</span>: <span class="m">b = −1</span>. Ağırlıklar <span class="m">(0, 0)</span>.</li>'
@@ -67,15 +67,13 @@ NOT = dict(
              '<span class="m">(0,0)→−1→0</span>, <span class="m">(0,1)→0→1</span>, <span class="m">(1,0)→0→1</span>, '
              '<span class="m">(1,1)→1→1</span>. Beş düzeltmede doğru kuralı bulduk.</p>'),
             'Algılayıcının bir garantisi vardır: sınıflar bir doğruyla (çok boyutta bir düzlemle) ayrılabiliyorsa, yani '
-            '<em>doğrusal ayrılabilirse</em>, kural sonlu adımda doğru ağırlıkları bulur. OR doğrusal ayrılabilir bir '
-            'işlevdir; ama garanti bununla sınırlıdır.',
+            '<em>doğrusal ayrılabilirse</em>, kural sonlu adımda doğru ağırlıkları bulur. OR doğrusal ayrılabilir; doğrusal ayrılamayan sınıflarda ise böyle bir garanti yoktur.',
             ('hata', '<p>Eşiği (bias) unutmak. Eşiksiz nöronun karar sınırı hep orijinden geçer. Yukarıdaki '
              'örnekte <span class="m">b</span> olmasaydı <span class="m">(0,0)</span> örneği için '
              '<span class="m">z</span> her zaman 0 olurdu ve çıkışı 0 olması gereken bu örnek doğru sınıflandırılamazdı.</p>'),
         ]),
         dict(baslik='Çok katmanlı ağ ve XOR', govde=[
-            'Tek bir nöronun karar sınırı bir doğrudur. 1969\'da Minsky ve Papert, XOR işlevinin '
-            '(<span class="m">(0,0)→0, (0,1)→1, (1,0)→1, (1,1)→0</span>) tek katmanlı algılayıcıyla öğrenilemeyeceğini '
+            'Tek bir nöronun karar sınırı bir doğrudur. 1969\'da Minsky ve Papert, XOR\'un, yani girdilerden yalnız biri 1 olduğunda 1 veren fonksiyonun (<span class="m">(0,0)→0, (0,1)→1, (1,0)→1, (1,1)→0</span>) tek katmanlı algılayıcıyla öğrenilemeyeceğini '
             'gösterdi. Nedeni kısa bir kanıtla görülür: <span class="m">(0,0)</span> için çıkış 0 olacaksa '
             '<span class="m">b &lt; 0</span> gerekir. <span class="m">(0,1)</span> ve <span class="m">(1,0)</span> için '
             '<span class="m">w<sub>2</sub> + b ≥ 0</span> ve <span class="m">w<sub>1</sub> + b ≥ 0</span> gerekir. '
@@ -89,7 +87,7 @@ NOT = dict(
              'fonksiyonu kullanır (<span class="m">z ≥ 0</span> ise 1).</p>'
              '<ul><li>Gizli birim <span class="m">h<sub>1</sub></span> (OR gibi): '
              '<span class="m">z = x<sub>1</sub> + x<sub>2</sub> − 0,5</span>.</li>'
-             '<li>Gizli birim <span class="m">h<sub>2</sub></span> (VE gibi): '
+             '<li>Gizli birim <span class="m">h<sub>2</sub></span> (AND gibi: iki girdi de 1 ise 1): '
              '<span class="m">z = x<sub>1</sub> + x<sub>2</sub> − 1,5</span>.</li>'
              '<li>Çıkış: <span class="m">z = h<sub>1</sub> − h<sub>2</sub> − 0,5</span>.</li></ul>'
              '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>(x<sub>1</sub>, x<sub>2</sub>)</th>'
@@ -129,7 +127,7 @@ NOT = dict(
              'σ sigmoid fonksiyonudur. Başlangıç <span class="m">w<sub>1</sub> = 0,5</span>, '
              '<span class="m">w<sub>2</sub> = −0,4</span>.</p>'
              '<ol class="nt-steps">'
-             '<li><strong>İleri yayılım.</strong> <span class="m">h = σ(0,5) ≈ 0,6225</span>; '
+             '<li><strong>İleri yayılım.</strong> <span class="m">z<sub>1</sub> = w<sub>1</sub>x = 0,5</span>; <span class="m">h = σ(0,5) ≈ 0,6225</span>; '
              '<span class="m">z<sub>2</sub> = −0,4 · 0,6225 ≈ −0,2490</span>; '
              '<span class="m">ŷ = σ(−0,2490) ≈ 0,4381</span>; <span class="m">L ≈ 0,1579</span>.</li>'
              '<li><strong>Çıkıştaki hata.</strong> <span class="m">∂L/∂ŷ = ŷ − t ≈ −0,5619</span>. Sigmoidin türevi '

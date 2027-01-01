@@ -29,7 +29,8 @@ NOT = dict(
         'kullanmakla yeniyi denemek arasında bir denge gerekir (keşif ve sömürü).',
         ('h3', 'Dersin kurduğu çerçeve'),
         'Ders bu problemi önce biçimsel bir modelle, <em>Markov karar süreciyle</em> (MKS) kurar: durumlar, eylemler, '
-        'geçiş olasılıkları ve ödüller. Çevrenin modeli biliniyorsa dinamik programlama ile en iyi davranış hesaplanır. '
+        'geçiş olasılıkları ve ödüller. "Markov" sözü, bir sonraki durumun yalnız şimdiki duruma ve seçilen eyleme '
+        'bağlı olduğunu, daha eski geçmişe bakmak gerekmediğini anlatır. Çevrenin modeli biliniyorsa dinamik programlama ile en iyi davranış hesaplanır. '
         'Model bilinmiyorsa etmen deneyimden öğrenir: Monte Carlo ve zamansal fark yöntemleri, Q-öğrenme ve SARSA bunun '
         'klasik örnekleridir. Durum sayısı büyüyünce tablo yerine bir fonksiyon yaklaşıklayıcı, günümüzde çoğunlukla bir '
         'sinir ağı, kullanılır; buna derin pekiştirmeli öğrenme denir. Aşağıdaki üç çekirdek bölüm bu zincirin '
@@ -48,7 +49,8 @@ NOT = dict(
             'Elle hesaplayacağımız dünya bir koridordur: durumlar <span class="m">1, 2, 3</span> ve hedef durum '
             '<span class="m">H</span> yan yana dizilmiştir (1 − 2 − 3 − H). Eylemler "sağ" ve "sol"dur. Sağ eylemi bir '
             'sonraki duruma götürür, sol eylemi bir önceki duruma; 1. durumda sol eylem yerinde bırakır. Her adım '
-            '−1 ödül verir (zaman kaybı bir maliyettir), hedefe girmek +10 verir ve hedefe ulaşınca bölüm biter. '
+            '−1 ödül verir (zaman kaybı bir maliyettir); yalnız hedefe giren adımın ödülü −1 yerine +10\'dur. Hedefe '
+            'ulaşınca <em>bölüm</em> (episode), yani baştan sona bir deneme, biter. '
             'İndirim çarpanı <span class="m">γ = 0,9</span> alınır.',
             ('ornek', 'İki politikanın getirisi', '<p>Etmen 1. durumdan başlıyor. İki politikayı karşılaştıralım.</p>'
              '<ol class="nt-steps">'
@@ -68,7 +70,7 @@ NOT = dict(
              'yolun getirisi <span class="m">−2 + 10 = 8</span>, dolambaçlı yolunki <span class="m">−3 + 10 = 7</span> '
              'olur; sıralama korunur ama hiç bitmeyen görevlerde toplam sonsuza gidebilir. Bu yüzden γ genellikle '
              '1\'den biraz küçük seçilir.</p>'),
-            'Politika deterministik olabilir ("1. durumda sağ") ya da olasılıksal ("%90 sağ, %10 sol"). Dersin geri '
+            'Politika deterministik olabilir, yani aynı durumda hep aynı eylemi seçer ("1. durumda sağ"), ya da olasılıksal ("%90 sağ, %10 sol"). Dersin geri '
             'kalanı, getiriyi en büyük yapan <em>en iyi politikayı</em> bulmanın yollarını anlatır.',
             ('hata', '<p>Ödül ile getiriyi karıştırmak. Ödül bir adımda çevreden gelen anlık sayıdır; getiri, o andan '
              'sonraki bütün ödüllerin indirimli toplamıdır. Yukarıdaki koridorda 1. durumda atılan ilk sağ adımın ödülü '
@@ -81,12 +83,14 @@ NOT = dict(
             'aşağıdaki denkleme varır; Bellman bu fikri 1957\'de ortaya koymuştur.',
             ('tanim', 'Bellman en iyilik denklemi (deterministik dünya)', '<span class="m">V*(s) = max<sub>a</sub> '
              '[ r(s, a) + γ · V*(s\') ]</span>; burada <span class="m">s\'</span>, <span class="m">s</span> durumunda '
-             '<span class="m">a</span> eyleminden sonra gelinen durumdur. Hedef durumun değeri 0 sayılır.'),
+             '<span class="m">a</span> eyleminden sonra gelinen durumdur; <span class="m">max<sub>a</sub></span>, bütün eylemler '
+             'denenince çıkan en büyük değerdir. Dünyanın deterministik olması, bir eylemin hep aynı duruma götürmesi '
+             'demektir. Hedef durumun değeri 0 sayılır.'),
             'Denklemin sağ yanı bilinmeyen <span class="m">V*</span> değerlerini içerir; bu yüzden tek seferde çözmek '
             'yerine <strong>değer yinelemesi</strong> uygulanır: bütün değerlerle sıfırdan başla, denklemin sağ yanını '
             'her durum için hesaplayıp değerleri yenile, değerler değişmeyince dur. Her turda değerler gerçeğe biraz '
             'daha yaklaşır.',
-            ('ornek', 'Koridorda değer yinelemesi', '<p>Bir önceki bölümdeki koridor: <span class="m">γ = 0,9</span>, '
+            ('ornek', 'Koridorda değer yinelemesi', '<p>Bir önceki kesimdeki koridor: <span class="m">γ = 0,9</span>, '
              'hedefe girişte +10, diğer adımlarda −1. Başlangıçta <span class="m">V = (0, 0, 0)</span> '
              '(1., 2., 3. durum). Her turda değerleri bir önceki turun değerlerinden hesaplıyoruz.</p>'
              '<ol class="nt-steps">'
@@ -104,7 +108,7 @@ NOT = dict(
              'sağ (6,2) kazanır. Hiçbir değer değişmedi: yineleme bitti. '
              '<span class="m">V* = (6,2, 8, 10)</span>.</li>'
              '<li><strong>Politikayı okumak.</strong> Her durumda en büyük değeri veren eylem sağdır: '
-             'en iyi politika "hep sağa git". 1. durumun değeri olan 6,2, önceki bölümde elle bulduğumuz '
+             'en iyi politika "hep sağa git". 1. durumun değeri olan 6,2, önceki kesimde elle bulduğumuz '
              'doğrudan yolun getirisidir.</li></ol>'
              '<p>Bilgi hedeften geriye doğru yayıldı: 3. durum ilk turda, 2. durum ikinci turda, 1. durum üçüncü turda '
              'doğru değerini aldı. Hedef kaç adım uzaktaysa o kadar tur gerekir.</p>'),
@@ -115,8 +119,8 @@ NOT = dict(
             'engeli aşar.',
             ('hata', '<p>Yinelemeyi erken bırakmak. Tur 1\'in sonunda 2. durumun değeri −1\'dir, oysa en iyi değeri '
              '8\'dir; hedefteki ödül bilgisi her turda yalnız bir durum daha geriye ulaşır. Değerler artık '
-             'değişmeyene kadar sürmeyen bir yineleme yanlış bir politika verebilir: Tur 2\'nin sonunda 1. durumda '
-             'sağ ve sol eylemler eşit görünür (−1,9).</p>'),
+             'değişmeyene kadar sürmeyen bir yineleme yanlış bir politika verebilir: Tur 1\'in sonundaki '
+             'değerlerle 1. durumda sağ ve sol eylemler eşit görünür (ikisi de −1 + 0,9·(−1) = −1,9).</p>'),
         ]),
         dict(baslik='Q-öğrenme ve keşif', govde=[
             'Çevrenin modeli bilinmiyorsa etmen deneyimden öğrenir. Bunun için durum yerine <em>durum-eylem çiftinin</em> '
@@ -127,7 +131,8 @@ NOT = dict(
             ('tanim', 'Q-öğrenme güncellemesi', '<span class="m">Q(s, a) ← Q(s, a) + α · [ r + γ · max<sub>a\'</sub> '
              'Q(s\', a\') − Q(s, a) ]</span>. Köşeli parantezin içi <em>zamansal fark (TD) hatasıdır</em>: '
              '"hedef" (<span class="m">r + γ max Q(s\', ·)</span>) ile eski tahmin arasındaki fark. '
-             '<span class="m">α</span> öğrenme hızıdır.'),
+             '<span class="m">a\'</span>, yeni durumda seçilebilecek eylemleri; <span class="m">max Q(s\', ·)</span>, bu '
+             'eylemlerin Q değerlerinden en büyüğünü gösterir. <span class="m">α</span> öğrenme hızıdır.'),
             'Bu, gradyan inişine benzer: tahmin, hedefe doğru küçük bir adımla çekilir. Hedefin kendisi de '
             'bir tahmin içerir (bir sonraki durumun Q değeri); bu yüzden yönteme "tahmini tahminle düzeltme" '
             'denir (Sutton\'ın 1988\'deki zamansal fark fikri).',
@@ -144,11 +149,13 @@ NOT = dict(
              'değer yinelemesindeki gibi, yayılır.</li></ol>'),
             ('h3', 'Keşif ve sömürü'),
             'Etmen hep Q\'su en büyük eylemi seçerse (açgözlü politika), erken tahminler yanlışsa daha iyi bir eylemi '
-            'hiç deneyemeyebilir. Bu yüzden bazen rastgele eylem seçilir. En yaygın kural <strong>ε-açgözlüdür</strong>: '
+            'hiç denemeyebilir. Bu yüzden bazen rastgele eylem seçilir. En yaygın kural <strong>ε-açgözlüdür</strong>: '
             '<span class="m">1 − ε</span> olasılıkla en iyi bilinen eylem, <span class="m">ε</span> olasılıkla '
             'rastgele bir eylem seçilir. Rastgele seçim bütün eylemler arasından yapıldığı için açgözlü eylemin toplam '
             'olasılığı <span class="m">1 − ε + ε/k</span>\'dır (<span class="m">k</span> eylem sayısı).',
-            ('ornek', 'Çok kollu haydutta tahmin', '<p>İki kollu bir makine. Etmen 1. kolu üç kez çekiyor ve '
+            ('ornek', 'Çok kollu haydutta tahmin', '<p>"Çok kollu haydut", her kolu farklı '
+             'ortalama ödül veren bir kumar makinesidir; durum yoktur, tek soru hangi kolun çekileceğidir. Makinemiz iki '
+             'kollu olsun. Etmen 1. kolu üç kez çekiyor ve '
              '<span class="m">1, 0, 1</span> ödüllerini alıyor. Değer tahmini her ödülle <em>artımlı ortalamayla</em> '
              'güncellenir: <span class="m">Q<sub>n</sub> = Q<sub>n−1</sub> + (r<sub>n</sub> − Q<sub>n−1</sub>)/n</span>.</p>'
              '<ol class="nt-steps">'
@@ -160,7 +167,8 @@ NOT = dict(
              '<span class="m">ε/2 = %5</span> olasılıkla denenir.</li></ol>'),
             'Q-öğrenme <em>politika dışı</em> (off-policy) bir yöntemdir: güncellemede bir sonraki durumda en iyi eylemi '
             '(max) varsayar, etmenin gerçekte hangi eylemi seçtiğine bakmaz. Etmenin gerçekten seçtiği eylemi '
-            'kullanan benzeri <strong>SARSA</strong>\'dır (politika içi). Durum sayısı çok büyükse tablo yerine bir '
+            'kullanan benzeri <strong>SARSA</strong>\'dır (politika içi; adı kullandığı beşliden gelir: durum, eylem, '
+            'ödül, durum, eylem). Durum sayısı çok büyükse tablo yerine bir '
             'sinir ağı kullanılır (derin Q-ağı; ortak zemin için '
             '<a href="Bolum_05_Derin_Ogrenme.html">Derin Öğrenme</a>).',
             ('hata', '<p>Q-öğrenmenin tek bir geçişten sonra doğru değeri bulacağını sanmak, ya da keşfi tümüyle '

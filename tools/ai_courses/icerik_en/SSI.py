@@ -20,13 +20,13 @@ ICERIK = dict(
         ('Quantization', 'Rounding amplitude to a finite number of levels; bit depth.'),
         ('Convolution', 'The response of a linear time-invariant system to its input.'),
         ('Fourier and FFT', 'A fast way to split a signal into frequency components.'),
-        ('FIR and IIR filters', 'Low-pass, high-pass and band-pass digital filters.'),
-        ('z-transform', 'Poles and zeros of a filter; stability analysis.'),
+        ('FIR and IIR filters', 'Digital filters with a finite (FIR) or infinite (IIR) impulse response.'),
+        ('z-transform', 'Describes a filter by its poles and zeros, which show whether it is stable.'),
     ],
-    akis=[('Sample', 'ADC, sampling\nrate'), ('Transform', 'FFT,\nspectrum'), ('Filter', 'FIR / IIR\nfilter'),
-          ('Analyze', 'peaks, energy,\nfeatures'), ('Convert\nback', 'DAC or\nnext step')],
+    akis=[('Sample', 'analog → numbers\n(ADC)'), ('Transform', 'FFT,\nspectrum'), ('Filter', 'FIR / IIR\nfilter'),
+          ('Analyze', 'peaks, energy,\nfeatures'), ('Convert\nback', 'numbers → analog\n(DAC)')],
     akis_ornek=('<b>Example:</b> An ECG device samples the heart signal 360 times per second. The spectrum shows 50 Hz '
-                'mains noise; a notch filter suppresses only that frequency. R peaks are found in the cleaned signal and '
+                'mains noise; a notch filter suppresses only that frequency. The sharp R peak of each beat is found in the cleaned signal and '
                 'heart rate is computed from the time between them. No step involves learning.'),
     onkosul_ek=[
         ('Calculus', 'integrals, series and complex numbers: the language of the Fourier transform', None),

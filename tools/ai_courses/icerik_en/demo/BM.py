@@ -76,7 +76,7 @@ DEMO = {
     eksen(NEM, TOPS[1], ["var(--ds-link)", "var(--ds-good)"], H);
     var px = eksen(FAN, TOPS[2], C3, r.hiz, r.cik);
     svg.appendChild(mk("text", { x: px(r.hiz) + (r.hiz > 70 ? -4 : 4), y: TOPS[2] - 6, "text-anchor": r.hiz > 70 ? "end" : "start", "class": "lbl" }, "centroid " + f(r.hiz, 0)));
-    var ad = ["cold → low", "warm ∧ dry → low", "warm ∧ humid → medium", "hot ∧ dry → medium", "hot ∧ humid → high"];
+    var ad = ["cold → low", "warm and dry → low", "warm and humid → medium", "hot and dry → medium", "hot and humid → high"];
     outs[0].innerHTML = ad.map(function (a, i) {
       var w = Math.round(r.g[i] * 60);
       return '<span style="display:inline-block;width:62px;height:9px;margin-right:6px;border:1px solid var(--ds-border);border-radius:3px;vertical-align:middle;background:linear-gradient(90deg, var(--ds-accent) ' +

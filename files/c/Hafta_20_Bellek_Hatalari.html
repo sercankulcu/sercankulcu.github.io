@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · Orta · Hafta 20</div>
   <h1>Bellek Hataları ve Tanılanması</h1>
-  <p class="c-wk-lead">C bu hataların hiçbirini engellemez ve hiçbiri, hatanın yapıldığı yerde güvenilir biçimde çökmeye yol açmaz. Heap kullanan programları yönetilebilir kılan, dikkatli yazımın yanında araçlardır. Bu araçlar o kadar etkilidir ki onları kullanmamak başlı başına bir hata sayılır.</p>
+  <p class="c-wk-lead">C bu hataların hiçbirini engellemez ve hiçbiri, hatanın yapıldığı yerde güvenilir biçimde çökmeye yol açmaz. Bu yüzden dikkatli kod yazmak tek başına yetmez. Bu hafta, hatayı yapıldığı satırda gösteren iki araç kullanılır: AddressSanitizer ve Valgrind.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
@@ -71,14 +71,14 @@ course:
       <tr><td>Sızıntı (leak)</td><td>Ayrılmış ama hiç serbest bırakılmamış</td><td>Bellek saatler içinde büyür; sonunda ayırma başarısız olur</td></tr>
       <tr><td>Serbest bıraktıktan sonra kullanma (use after free)</td><td><code>free</code>'den sonra bir işaretçi üzerinden erişim</td><td>Bozuk veri ya da çok sonra gelen bir çökme</td></tr>
       <tr><td>Çifte free (double free)</td><td>Aynı blok için <code>free</code>'yi iki kez çağırmak</td><td>Bellek ayırıcı programı sonlandırır ya da heap bozulur</td></tr>
-      <tr><td>Taşma (overrun)</td><td>Bloğun sonunun ötesinde okumak ya da yazmak</td><td>Komşu bir değer sessizce değişir</td></tr>
+      <tr><td>Taşma (overrun)</td><td>Bloğun sonunun ötesinde okumak ya da yazmak</td><td>Komşu bir değer fark edilmeden değişir</td></tr>
       <tr><td>Geçersiz free (invalid free)</td><td>Yığındaki bir adresi ya da bloğun ortasını gösteren bir işaretçiyi <code>free</code> etmek</td><td>Anında sonlanma</td></tr>
     </tbody>
   </table>
 
   <p>Bu hataların ortak özelliği <strong>uzaktan etkidir</strong>. Zarara yol açan satır ile başarısızlığın görüldüğü satır çoğunlukla birbirinden uzaktır, çoğu kez de ilgisiz kodlardadır. Bir program, ayırma düzeni biraz değişip bozulma önemli bir yere denk gelene kadar aylarca bir tamponun ötesine yazabilir.</p>
 
-  <p>Bu yüzden bellek hatalarını kodu okuyarak ve <code>printf</code> ekleyerek ayıklamak verimsizdir; 3. bölümdeki araçların isteğe bağlı sayılmamasının nedeni de budur.</p>
+  <p>Bu yüzden bellek hatalarını kodu okuyarak ve <code>printf</code> ekleyerek aramak çok zaman alır; 3. bölümdeki araçlar bu nedenle her zaman kullanılmalıdır.</p>
 </section>
 
 <section>
@@ -94,13 +94,13 @@ course:
     free(buffer);
 }</code></pre>
 
-  <p>En yaygın sızıntılar hata yolundadır, çünkü sorunsuz yol sınanır, hata yolu sınanmaz. Kısa ömürlü bir program sızıntıyla yaşayabilir, çünkü işletim sistemi çıkışta her şeyi geri alır; bir sunucu ya da uzun süre çalışan bir araç ise yaşayamaz. Her yola tek bir çıkış vermek için 27. haftadaki <code>goto</code> ile temizlik deyimi kullanılır.</p>
+  <p>En yaygın sızıntılar hata yolunda, yani bir işlem başarısız olduğunda çalışan kodda görülür; çünkü testlerde çoğunlukla yalnızca sorunsuz yol çalıştırılır. Kısa süre çalışan bir programda sızıntı pek zarar vermez, çünkü işletim sistemi program bitince bütün belleği geri alır. Haftalarca çalışan bir sunucuda ise sızan bellek birikir. Fonksiyona tek bir çıkış noktası vermek için <code>goto</code> ile temizlik kalıbı kullanılır; 27. haftada işlenir.</p>
 
   <h3>Serbest bıraktıktan sonra kullanma</h3>
 <pre><code>free(node);
 printf("%d\n", node-&gt;value);       /* the block may already be reused */</code></pre>
 
-  <p><code>free</code>'den sonra blok bellek ayırıcıya aittir ve ayırıcı onu bir sonraki <code>malloc</code>'a verebilir. Okuma eski ya da başkasına ait veri getirir; yazma ise orada o anda ne varsa onu bozar. Ayırıcı bloğu henüz yeniden kullanmadığı için program çoğu zaman doğru çalışıyor gibi görünür; hatanın testlerde fark edilmemesi bu yüzdendir.</p>
+  <p>Buradaki <code>node</code>, heap'teki bir yapıyı gösteren işaretçidir; <code>node-&gt;value</code> o yapının <code>value</code> üyesidir (19. hafta). <code>free</code>'den sonra blok bellek ayırıcıya aittir ve ayırıcı onu bir sonraki <code>malloc</code>'a verebilir. Okuma eski ya da başkasına ait veri getirir; yazma ise orada o anda ne varsa onu bozar. Ayırıcı bloğu henüz yeniden kullanmadığı için program çoğu zaman doğru çalışıyor gibi görünür; hatanın testlerde fark edilmemesi bu yüzdendir.</p>
 
 <div class="c-wk-step" role="group" aria-label="Serbest bıraktıktan sonra kullanma, olduğu andan itibaren adım adım">
   <input type="radio" name="w20uaf" id="w20uaf-1" checked>
@@ -118,20 +118,20 @@ printf("%d\n", node-&gt;value);       /* the block may already be reused */</cod
   </div>
 </div>
 
-  <p>Korunmanın yolu bir alışkanlıktır: <strong>serbest bıraktıktan hemen sonra işaretçi <code>NULL</code> yapılmalıdır</strong>. Böylece sonraki bir kullanım bellekte bir şey bozmaz, hemen hatalı satırda çöker.</p>
+  <p>Korunmanın yolu bir alışkanlıktır: <strong>serbest bıraktıktan hemen sonra işaretçi <code>NULL</code> yapılmalıdır</strong>. Böylece sonraki bir kullanım bellekte bir şey bozmaz, hemen hatalı satırda çöker. Bu yalnızca o değişkeni korur: aynı adresi tutan başka işaretçiler varsa onlar sarkan durumda kalır.</p>
 
   <h3>Çifte free</h3>
 <pre><code>free(p);
 …
 free(p);                           /* corrupts the allocator's bookkeeping */</code></pre>
 
-  <p>Çoğunlukla iki ayrı kod parçasının her biri bloğun sahibi olduğunu varsaydığında ortaya çıkar; yani 19. haftadaki sahiplik sorusu yanıtsız kalmıştır. Modern bellek ayırıcılar basit durumu fark eder ve bir iletiyle programı sonlandırır; daha karmaşık durumlarda heap sessizce bozulur. <code>NULL</code> atama alışkanlığı bunu da önler, çünkü standarda göre <code>free(NULL)</code> hiçbir şey yapmaz.</p>
+  <p>Çoğunlukla iki ayrı kod parçasının her biri bloğun sahibi olduğunu varsaydığında ortaya çıkar; yani 19. haftadaki sahiplik sorusu yanıtsız kalmıştır. Modern bellek ayırıcılar basit durumu fark eder ve bir iletiyle programı sonlandırır; daha karmaşık durumlarda heap fark edilmeden bozulur. <code>NULL</code> atama alışkanlığı bunu da önler, çünkü standarda göre <code>free(NULL)</code> hiçbir şey yapmaz.</p>
 
   <h3>Taşma</h3>
 <pre><code>int *a = malloc(10 * sizeof *a);
 a[10] = 0;                         /* one past the end */</code></pre>
 
-  <p>Bu hata özünde 12. haftadaki dizi taşmasının aynısıdır. Farkı şudur: heap'te komşu bellek çoğunlukla bellek ayırıcının kendi üst verisidir, yani boyutları ve bağlantıları tutan blok başlığıdır. Bu veri bozulursa <em>bir sonraki</em> ilgisiz <code>malloc</code> ya da <code>free</code> çağrısı çöker ve geri izleme hatasız bir kodu gösterir.</p>
+  <p>Bu hata özünde 12. haftadaki dizi taşmasının aynısıdır. Farkı şudur: heap'te komşu bellek çoğunlukla bellek ayırıcının üst verisidir (metadata): blokların boyutunu ve birbirine bağlantısını tutan başlıklar. Bu veri bozulursa <em>bir sonraki</em> ilgisiz <code>malloc</code> ya da <code>free</code> çağrısı çöker ve geri izleme hatasız bir kodu gösterir.</p>
 
   <h3>Geçersiz free</h3>
 <pre><code>int local = 5;
@@ -150,14 +150,14 @@ free(p + 10);                      /* not the start of the block */</code></pre>
 <pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o prog prog.c
 ./prog</code></pre>
 
-  <p>Derleyicinin programa eklediği ve her bellek erişimini denetleyen bir araçlandırmadır. Taşmaları, serbest bıraktıktan sonra kullanmayı, çifte free'yi, geçersiz free'yi ve (Linux'ta varsayılan olarak açık olan LeakSanitizer sayesinde) çıkıştaki sızıntıları yakalar. Programı yaklaşık 2 kat yavaşlatır ve yaklaşık 3 kat bellek kullanır; geliştirme sırasında bu maliyetin önemi yoktur.</p>
+  <p>Derleyici, <code>-fsanitize=address</code> verildiğinde programa her bellek erişimini denetleyen ek kod koyar (instrumentation). Bir hata bulunursa program o satırda durur ve bir rapor yazar. Taşmaları, serbest bıraktıktan sonra kullanmayı, çifte free'yi, geçersiz free'yi ve (Linux'ta varsayılan olarak açık olan LeakSanitizer sayesinde) çıkıştaki sızıntıları yakalar. Programı yaklaşık 2 kat yavaşlatır ve yaklaşık 3 kat bellek kullanır; geliştirme sırasında bu maliyetin önemi yoktur.</p>
 
-  <p>Kod geliştirilirken her derlemede kullanılmalıdır. Bu dersteki en yararlı tek bayrak budur.</p>
+  <p>Kod geliştirilirken her derlemede kullanılmalıdır.</p>
 
   <h3>Valgrind</h3>
 <pre><code>valgrind --leak-check=full --track-origins=yes ./prog</code></pre>
 
-  <p>Değiştirilmemiş bir ikili dosyayı öykünüm altında çalıştırır, bu yüzden yeniden derleme gerekmez. Programı kendiniz derlemediyseniz bu önemlidir. AddressSanitizer'ın yakalayamadığı <em>ilklendirilmemiş</em> okumaları da bulur; <code>--track-origins=yes</code> seçeneğiyle ilklendirilmemiş değerin nereden geldiğini de bildirir. Bedeli 10–50 kat yavaşlamadır.</p>
+  <p>Derlenmiş programı değiştirmeden, komutlarını kendisi yürüterek çalıştırır (emulation, öykünüm); bu yüzden yeniden derleme gerekmez. Programı kendiniz derlemediyseniz bu önemlidir. AddressSanitizer'ın yakalayamadığı <em>ilklendirilmemiş</em> okumaları da bulur; <code>--track-origins=yes</code> seçeneğiyle ilklendirilmemiş değerin nereden geldiğini de bildirir. Bedeli 10–50 kat yavaşlamadır.</p>
 
   <table>
     <thead><tr><td></td><th>AddressSanitizer</th><th>Valgrind</th></tr></thead>
@@ -166,7 +166,7 @@ free(p + 10);                      /* not the start of the block */</code></pre>
       <tr><td>Yavaşlama</td><td>~2 kat</td><td>10–50 kat</td></tr>
       <tr><td>Taşmalar, serbest bıraktıktan sonra kullanma</td><td>Evet</td><td>Evet</td></tr>
       <tr><td>Sızıntılar</td><td>Evet</td><td>Evet, daha ayrıntılı</td></tr>
-      <tr><td>İlklendirilmemiş okumalar</td><td>Hayır (MemorySanitizer kullanın)</td><td>Evet</td></tr>
+      <tr><td>İlklendirilmemiş okumalar</td><td>Hayır (Clang'deki MemorySanitizer kullanılabilir)</td><td>Evet</td></tr>
       <tr><td>Yığın hataları</td><td>Evet</td><td>Sınırlı</td></tr>
     </tbody>
   </table>
@@ -174,7 +174,7 @@ free(p + 10);                      /* not the start of the block */</code></pre>
   <p>İki araç birbirini tamamlar. Geliştirme AddressSanitizer altında yapılır; Valgrind ise yayından önce ve yeniden derlenemeyen bir ikili dosyayı incelemek gerektiğinde çalıştırılır.</p>
 
   <div class="c-wk-note">
-    <p><strong>Sanitizer'lar her biçimde birleştirilemez.</strong> <code>-fsanitize=address</code> ile <code>-fsanitize=memory</code> birlikte kullanılamaz. <code>-fsanitize=address,undefined</code> ise birlikte çalışır ve iyi bir varsayılandır; tanımsız davranış sanitizer'ı 4. ve 7. haftalardaki işaretli taşma ve kaydırma hatalarını yakalar. 35. haftada ikisi de sürekli tümleştirme yapılandırmasına eklenir.</p>
+    <p><strong>Sanitizer'lar her biçimde birleştirilemez.</strong> <code>-fsanitize=address</code> ile <code>-fsanitize=memory</code> birlikte kullanılamaz. <code>-fsanitize=address,undefined</code> ise birlikte çalışır ve iyi bir varsayılandır; tanımsız davranış sanitizer'ı 4. ve 7. haftalardaki işaretli taşma ve kaydırma hatalarını yakalar. 35. haftada ikisi de sürekli tümleştirme ayarlarına eklenir; orada kod her değiştiğinde program kendiliğinden derlenip sınanır.</p>
   </div>
 </section>
 
@@ -195,20 +195,20 @@ previously allocated by thread T0 here:
     #0 0x7f9 in malloc
     #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</code></pre>
 
-  <p>Rapor dört bölüm hâlinde okunur:</p>
+  <p><code>#0</code>, <code>#1</code> ile başlayan satırlar 18. haftadaki geri izlemenin aynısıdır: <code>#0</code> en içteki çağrıdır, kendi kodunuzdaki satır onun altında yer alır. <code>thread T0</code> programın ana iş parçacığıdır; bu derste programların tek iş parçacığı vardır. Rapor dört bölüm hâlinde okunur:</p>
 
   <ol>
     <li><strong>Hata türü.</strong> <code>heap-use-after-free</code>, <code>heap-buffer-overflow</code>, <code>stack-buffer-overflow</code> ve <code>double-free</code> gibi adlar, 1. bölümdeki türlerden birini gösterir.</li>
     <li><strong>Erişim.</strong> <code>READ of size 4</code>, programın o anda ne yaptığını söyler.</li>
     <li><strong>Üç yığın izi.</strong> Bloğun nerede kullanıldığını, nerede serbest bırakıldığını ve nerede ayrıldığını gösterir. Hatayı tanılamak için çoğu zaman bu üç satır yeter.</li>
-    <li><strong>Ofset.</strong> <code>0 bytes inside of 40-byte region</code> bloğun başını gösterir; <code>0 bytes to the right of</code> ifadesinden ise bir birim kayması (off-by-one) hemen anlaşılır. Yeni sürümler (LLVM 16, GCC 13 ve sonrası) <code>to the right of</code> yerine <code>after</code> yazar.</li>
+    <li><strong>Uzaklık (ofset).</strong> <code>0 bytes inside of 40-byte region</code> bloğun başını gösterir; <code>0 bytes to the right of</code> ifadesinden ise bir birim kayması (off-by-one), yani dizinin sonunu bir öğe aşma hatası hemen anlaşılır. Yeni sürümler (LLVM 16, GCC 13 ve sonrası) <code>to the right of</code> yerine <code>after</code> yazar.</li>
   </ol>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Çözümlü örnek: beş hata, yerleştirilip bulundu</h2>
 
-  <p>Bu örnekte 19. haftadaki büyüyebilen dizi kullanılır ve her kusur bir derleme zamanı anahtarına bağlanır. Böylece yalnızca biri açılıp aracın onu nasıl bildirdiği izlenebilir.</p>
+  <p>Bu örnekte 19. haftadaki büyüyebilen dizi kullanılır ve beş hatadan hangisinin programa gireceği derleme sırasında seçilir. <code>#if BUG == 1</code> ile <code>#elif</code> arasındaki satırlar yalnızca <code>BUG</code> 1 ise derlenir; değer komut satırında <code>-DBUG=1</code> ile verilir, bu da dosyanın başına <code>#define BUG 1</code> yazmakla aynıdır. Böylece her seferinde tek bir hata açılıp aracın onu nasıl bildirdiği görülebilir.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -325,7 +325,7 @@ done
 
   <h3>Araçların bildirdikleri</h3>
 
-  <p><strong>BUG=1 — sızıntı.</strong> Program normal biçimde biter, ardından şu çıktı gelir:</p>
+  <p><strong>BUG=1 — sızıntı.</strong> Program normal biçimde biter, ardından şu çıktı gelir (<code>Direct leak</code>, bloğu gösteren hiçbir işaretçi kalmadığını belirtir):</p>
 <pre><code>==1234==ERROR: LeakSanitizer: detected memory leaks
 Direct leak of 64 byte(s) in 1 object(s) allocated from:
     #1 0x... in main bugs.c:68
@@ -334,16 +334,16 @@ SUMMARY: AddressSanitizer: 64 byte(s) leaked in 1 allocation(s).</code></pre>
 
   <p><strong>BUG=2 — serbest bıraktıktan sonra kullanma.</strong> Üç iz: 76. satırda kullanıldı, 75. satırda serbest bırakıldı, 40. satırda ayrıldı. Sanitizer olmadan bu program hiçbir hata vermeden bir değer yazdırır. Bu değer çoğu zaman <code>10</code> bile değildir, çünkü bellek ayırıcı kendi kayıtlarını serbest bırakılmış bloğun ilk baytlarında tutar.</p>
 
-  <p><strong>BUG=3 — çifte free.</strong> <code>attempting double-free on 0x...</code> iletisi görülür; hem ikinci free çağrısının hem de asıl ayırmanın yeri belirtilir. Sanitizer olmadan glibc <code>free(): double free detected in tcache 2</code> yazıp programı sonlandırır; bu ileti işe yarar ama hatanın yerini göstermez.</p>
+  <p><strong>BUG=3 — çifte free.</strong> <code>attempting double-free on 0x...</code> iletisi görülür; hem ikinci free çağrısının hem de asıl ayırmanın yeri belirtilir. Sanitizer olmadan Linux'taki C kütüphanesi (glibc) <code>free(): double free detected in tcache 2</code> yazıp programı sonlandırır; bu ileti işe yarar ama hatanın yerini göstermez. (<code>tcache</code>, glibc'nin serbest bırakılan küçük blokları yeniden vermek üzere tuttuğu listedir.)</p>
 
-  <p><strong>BUG=4 — taşma.</strong> En öğretici rapor bu hatanınkidir:</p>
+  <p><strong>BUG=4 — taşma.</strong> Raporda, yazmanın bloğun sonundan ne kadar uzağa yapıldığı da görülür:</p>
 <pre><code>==1234==ERROR: AddressSanitizer: heap-buffer-overflow
 WRITE of size 4 at 0x602000000030 thread T0
     #0 0x... in main bugs.c:88
 0x602000000030 is located 0 bytes to the right of 32-byte region
 allocated by thread T0 here:
     #1 0x... in array_push bugs.c:40</code></pre>
-  <p>"0 bytes to the right of a 32-byte region" ifadesi bir birim kaymasını açıkça gösterir. Bunu, bloğun dışına yazmış olmasına rağmen <code>finished</code> yazıp başarıyla çıkan sanitizer'sız derlemeyle karşılaştırmak yararlıdır. 64 bit glibc'de bu yazma kullanılmayan baytlara denk gelir; başka bir boyutta bellek ayırıcının üst verisini bozabilirdi.</p>
+  <p>"0 bytes to the right of a 32-byte region" ifadesi bir birim kaymasını açıkça gösterir. Sanitizer'sız derleme ise bloğun dışına yazdığı hâlde <code>finished</code> yazıp başarıyla çıkar. 64 bit glibc'de bu yazma kullanılmayan baytlara denk gelir; başka bir boyutta bellek ayırıcının üst verisini bozabilirdi.</p>
 
   <p><strong>BUG=5 — geçersiz free.</strong> <code>attempting free on address which was not malloc()-ed</code> iletisi görülür; gerçek bloğun nerede ayrıldığı da bildirilir.</p>
 
@@ -372,7 +372,7 @@ free(p);</code></pre>
 ==9876==  Uninitialised value was created by a heap allocation
 ==9876==    at 0x...: malloc</code></pre>
 
-  <p>AddressSanitizer burada hiçbir şey bildirmez, çünkü bellek usulüne uygun biçimde ayrılmıştır, yalnızca henüz yazılmamıştır. İki aracın birbirinin yerine geçmeyip birbirini tamamlaması bu yüzdendir. Her baytın yazılacağı garanti edilemiyorsa <code>calloc</code> kullanmanın yararı da buradan gelir.</p>
+  <p>AddressSanitizer burada hiçbir şey bildirmez, çünkü okunan bellek programa ayrılmış bir bloğun içindedir; yalnızca henüz yazılmamıştır. İki aracın birbirinin yerine geçmeyip birbirini tamamlaması bu yüzdendir. Her baytın yazılacağı garanti edilemiyorsa <code>calloc</code> kullanmanın yararı da buradan gelir.</p>
 </section>
 
 <section>
@@ -385,7 +385,7 @@ free(p);</code></pre>
       <tr><td><code>malloc</code>'u yazar yazmaz <code>free</code>'yi de yazmak</td><td>Sızıntılar</td></tr>
       <tr><td>Her fonksiyonda <code>goto cleanup</code> ile tek çıkış yolu</td><td>Hata yollarındaki sızıntılar — 27. hafta</td></tr>
       <tr><td>Eşli <code>create</code>/<code>destroy</code> fonksiyonları</td><td>Belirsiz sahiplik, çifte free</td></tr>
-      <tr><td><code>malloc</code>'tan gelmeyen bir işaretçiyi asla <code>free</code> etmemek</td><td>Geçersiz free</td></tr>
+      <tr><td>Yalnızca <code>malloc</code> ailesinin döndürdüğü işaretçiyi <code>free</code> etmek</td><td>Geçersiz free</td></tr>
       <tr><td>Her bayt yazılmayacaksa <code>calloc</code> kullanmak</td><td>İlklendirilmemiş okumalar</td></tr>
       <tr><td>Varsayılan olarak <code>-fsanitize=address,undefined</code> ile derlemek</td><td>İlklendirilmemiş okumalar dışında yukarıdakilerin hepsi; hatalar ilk çalıştırmada yakalanır</td></tr>
     </tbody>
@@ -401,8 +401,8 @@ free(p);</code></pre>
       <tr><td>Bir işaretçiyi serbest bıraktıktan sonra kullanmak</td><td>Eski veri ya da bozulma</td><td><code>free</code>'den hemen sonra <code>NULL</code> atanmalıdır.</td></tr>
       <tr><td>Bir bloğun iki sahibi olması</td><td>Çifte free</td><td>Sahiplik bir kez belirlenmeli ve belgelenmelidir.</td></tr>
       <tr><td>Bloğun ortasını gösteren bir işaretçiyi serbest bırakmak</td><td>Anında sonlanma</td><td>Asıl işaretçi saklanmalı, gezinmek için bir kopyası kullanılmalıdır.</td></tr>
-      <tr><td>Çökme olmadığına göre hata da olmadığını varsaymak</td><td>Bozulma üretim ortamına kadar fark edilmez</td><td>Doğru çalıştığına karar vermeden önce sanitizer altında çalıştırılmalıdır.</td></tr>
-      <tr><td>Yalnızca sorunsuz yolu sınamak</td><td>Hata yolundaki sızıntılı kod hiç çalıştırılmaz</td><td>Hata enjeksiyonuyla sınanmalıdır (35. hafta).</td></tr>
+      <tr><td>Çökme olmadığına göre hata da olmadığını varsaymak</td><td>Bozulma, program kullanıcıya ulaşana kadar fark edilmez</td><td>Doğru çalıştığına karar vermeden önce sanitizer altında çalıştırılmalıdır.</td></tr>
+      <tr><td>Yalnızca sorunsuz yolu sınamak</td><td>Hata yolundaki sızıntılı kod hiç çalıştırılmaz</td><td>Hata enjeksiyonuyla, yani bir çağrıyı bilerek başarısız kılarak sınanmalıdır (35. hafta).</td></tr>
       <tr><td><code>realloc</code> sonrasında bloğun içini gösteren bir işaretçiyi kullanmak</td><td>Blok taşınmış olabilir; işaretçi sarkar</td><td>İşaretçi yeni taban adresinden yeniden hesaplanmalıdır.</td></tr>
       <tr><td>Valgrind altında hiç çalıştırılmamış bir yayın derlemesini dağıtmak</td><td>Sızıntıları kullanıcılar fark eder</td><td>Yayın kontrol listesine eklenmelidir.</td></tr>
     </tbody>
@@ -414,17 +414,17 @@ free(p);</code></pre>
 
   <details>
     <summary>Bir bellek hatasının belirtisi neden çoğunlukla nedeninden uzakta ortaya çıkar?</summary>
-    <p>Çünkü zarara yol açan işlem makine düzeyinde geçerlidir ve hemen bir başarısızlık doğurmaz. Bir taşma komşu bir nesneyi ya da bellek ayırıcının üst verisini sessizce değiştirir; serbest bıraktıktan sonra kullanma ise henüz yeniden kullanılmamış bir bloğu okur. Başarısızlık ancak başka bir kod bozulmuş duruma eriştiğinde görülür; bu da çok sonra ve ilgisiz bir kodda olabilir.</p>
+    <p>Çünkü zarara yol açan işlem makine düzeyinde geçerlidir ve hemen bir başarısızlık doğurmaz. Bir taşma komşu bir nesneyi ya da bellek ayırıcının üst verisini fark edilmeden değiştirir; serbest bıraktıktan sonra kullanma ise henüz yeniden kullanılmamış bir bloğu okur. Başarısızlık ancak başka bir kod bozulmuş duruma eriştiğinde görülür; bu da çok sonra ve ilgisiz bir kodda olabilir.</p>
   </details>
 
   <details>
     <summary><code>free</code>'den sonra bir işaretçiyi <code>NULL</code> yapmanın yararı nedir?</summary>
-    <p>İki sessiz hatayı hemen görünür kılar. Sonraki bir kullanım <code>NULL</code> üzerinden dolaylı erişim yapar ve yeniden kullanılmış bir bloğu okumak yerine hatalı satırda çöker. Sonraki bir <code>free</code> ise standarda göre hiçbir şey yapmayan <code>free(NULL)</code> çağrısına dönüşür. Bedeli tek bir atamadır.</p>
+    <p>Fark edilmeyebilecek iki hatayı hemen görünür kılar. Sonraki bir kullanım <code>NULL</code> üzerinden dolaylı erişim yapar ve yeniden kullanılmış bir bloğu okumak yerine hatalı satırda çöker. Sonraki bir <code>free</code> ise standarda göre hiçbir şey yapmayan <code>free(NULL)</code> çağrısına dönüşür. Bedeli tek bir atamadır.</p>
   </details>
 
   <details>
     <summary>AddressSanitizer yerine ne zaman Valgrind kullanılır?</summary>
-    <p>İkili dosya yeniden derlenemiyorsa ve ilklendirilmemiş belleğin okunmasını yakalamak gerekiyorsa. Bellek usulüne uygun biçimde ayrıldığı için AddressSanitizer bunu yakalamaz. Valgrind'in <code>--track-origins=yes</code> seçeneği ilklendirilmemiş bir değerin nereden geldiğini de bildirir. Bunun karşılığında yavaşlama yaklaşık 2 kat yerine 10–50 kattır.</p>
+    <p>İkili dosya yeniden derlenemiyorsa ya da ilklendirilmemiş belleğin okunmasını yakalamak gerekiyorsa. Okunan bellek ayrılmış bir bloğun içinde olduğu için AddressSanitizer bunu yakalamaz. Valgrind'in <code>--track-origins=yes</code> seçeneği ilklendirilmemiş bir değerin nereden geldiğini de bildirir. Bunun karşılığında yavaşlama yaklaşık 2 kat yerine 10–50 kattır.</p>
   </details>
 
   <details>
@@ -433,14 +433,14 @@ free(p);</code></pre>
   </details>
 
   <details>
-    <summary>Kısa ömürlü bir komut satırı aracındaki sızıntı neden bir sunucudakinden daha az acildir?</summary>
+    <summary>Kısa süre çalışan bir komut satırı aracındaki sızıntı neden bir sunucudakinden daha az acildir?</summary>
     <p>Çünkü süreç sonlandığında işletim sistemi bütün adres uzayını geri alır; bir saniye çalışıp bir kilobayt sızdıran bir araç zarar vermez. Bir sunucu ise haftalarca çalışır ve sızıntılı yolu milyonlarca kez işletir; aynı kusur, ayırma başarısız olana kadar durmadan büyür. Hata aynıdır, sonucu farklıdır.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
-  <p>21. hafta, ilgili verileri tek bir nesnede toplamayı sağlayan yapıları ele alır. Bir yapının kendi ayırmaları olabileceği için bu, bu haftaki sorunun daha zor bir biçimini ortaya çıkarır. Bunun standart çözümü 19. haftadaki oluşturma/yok etme örüntüsüdür; 33. haftada bu örüntü, çağıranın iç ayrıntıları göremeyeceği ve bozamayacağı bir opak tanıtıcıya dönüştürülür.</p>
+  <p>21. hafta, ilgili verileri tek bir nesnede toplamayı sağlayan yapıları ele alır. Bir yapı, heap'te ayrılmış belleği gösteren işaretçiler tutabilir; o zaman bu belleği kimin ne zaman serbest bırakacağı da belirlenmelidir. Bunun yaygın çözümü 19. haftadaki oluşturma/yok etme çiftidir; 33. haftada bu çift, çağıranın iç ayrıntıları göremeyeceği ve bozamayacağı bir opak tanıtıcıya dönüştürülür.</p>
 </section>
 
 <div class="c-wk-next">

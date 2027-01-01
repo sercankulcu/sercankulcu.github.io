@@ -45,13 +45,13 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · Profesyonel · Hafta 54</div>
   <h1>Gerçek Zamanlı İşletim Sistemleri</h1>
-  <p class="c-wk-lead">Superloop her şeyi tek bir sırayla çalıştırır, bu yüzden en yavaş görev öteki bütün görevlerin yanıt süresini belirler. RTOS ise her işe kendi yığınını verir ve hangi işin çalışacağına bir çizelgeleyici karar verir. Bu yöntem sorunu çözer, ama 41. haftadaki bütün eşzamanlılık tehlikelerini bellek koruması olmayan bir makinede geri getirir.</p>
+  <p class="c-wk-lead">Superloop her şeyi tek bir sırayla çalıştırır, bu yüzden en yavaş görev öteki bütün görevlerin yanıt süresini belirler. Gerçek zamanlı işletim sistemi (real-time operating system, RTOS) ise her işe kendi yığınını verir ve hangi işin çalışacağına bir <em>çizelgeleyici</em> (scheduler) karar verir. Bu yöntem sorunu çözer, ama 41. haftadaki bütün eş zamanlılık tehlikelerini bellek koruması olmayan bir makinede geri getirir.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
       <li>Superloop'un neyi güvence altına aldığını ve nerede yetersiz kaldığını söylemek.</li>
-      <li>Görevler oluşturmak ve kesmeli öncelik çizelgelemesinin davranışını değerlendirmek.</li>
-      <li>Görevler arasında paylaşılan global değişkenler yerine kuyruklar ve semaforlarla iletişim kurmak.</li>
+      <li>Görevler oluşturmak ve kesmeli öncelik çizelgelemesinde hangi görevin ne zaman çalışacağını bulmak.</li>
+      <li>Görevler arasında paylaşılan genel değişkenler yerine kuyruklar ve semaforlarla iletişim kurmak.</li>
       <li>Öncelik terslemesini (priority inversion) tanımak ve kalıtımın bunu nasıl çözdüğünü açıklamak.</li>
       <li>Superloop, RTOS ve olay döngüsü arasında gerekçesini göstererek seçim yapmak.</li>
     </ul>
@@ -74,11 +74,11 @@ course:
     }
 }</code></pre>
 
-  <p>Her şey tek bir sırayla ve tek bir öncelikle çalışır. Bu, programın davranışını kavramayı çok kolaylaştırır (yarış yoktur, görev başına yığın yoktur, çizelgeleyici yoktur). Küçük aygıtların çoğu için doğru tasarım budur.</p>
+  <p>Her şey tek bir sırayla ve tek bir öncelikle çalışır. Görevler arasında yarış, görev başına yığın ve çizelgeleyici yoktur; bu yüzden programı anlamak kolaydır. Küçük aygıtların çoğu için bu tasarım yeterlidir.</p>
 
-  <p>Bu tasarımın sınırı yukarıdaki örnekte görülür. <code>read_sensors</code> 10 ms'de bir değil, 54 ms'de bir çalışır, çünkü döngüde ondan önce flash yazması vardır. Her görevin yanıt süresi öteki görevlerin sürelerinin toplamıdır ve tek bir yavaş fonksiyon bütün sistemi etkiler.</p>
+  <p>Bu tasarımın sınırı yukarıdaki örnekte görülür. <code>read_sensors</code> 10 ms'de bir değil, 54 ms'de bir çalışır, çünkü her turda flash yazmasının bitmesini bekler. Bir görevin iki çalışması arasındaki süre, döngüdeki bütün görevlerin sürelerinin toplamıdır (2 + 1 + 50 + 1) ve tek bir yavaş fonksiyon bütün sistemi etkiler.</p>
 
-  <p>RTOS kullanmadan iki çözüm uygulanabilir. Birincisi, uzun işlemi her yinelemede denetimi geri veren bir durum makinesine bölmektir; bu, 47. haftadaki tekniğin bir mikrodenetleyicideki uygulamasıdır. İkincisi, işi bir kesmeye taşımaktır; bu da ancak iş kısaysa uygundur.</p>
+  <p>RTOS kullanmadan iki çözüm uygulanabilir. Birincisi, uzun işlemi her yinelemede denetimi geri veren bir durum makinesine bölmektir; bu, 47. haftadaki tekniğin aynısıdır. İkincisi, işi bir kesmeye taşımaktır; bu da ancak iş kısaysa uygundur.</p>
 
   <p>İki çözüm de yetmediğinde bir çizelgeleyiciye başvurulur.</p>
 </section>
@@ -86,7 +86,7 @@ course:
 <section>
   <h2><span class="c-wk-num">2</span>Görevler</h2>
 
-  <p>RTOS her göreve kendi yığınını verir ve görevler arasında geçiş yapar. Kesmeli bir çizelgeleyici, daha yüksek öncelikli bir görev hazır olduğu anda o sırada çalışan görevi keser.</p>
+  <p>RTOS'ta her iş bir <em>görev</em> (task) olarak yazılır. Görev, 41. haftadaki iş parçacığının karşılığıdır: kendi yığını vardır ve sonsuz bir döngüde çalışır. Çizelgeleyici çalışan görevi durdurup başka birini sürdürür. <em>Kesmeli</em> (preemptive) bir çizelgeleyici, daha yüksek öncelikli bir görev hazır olduğu anda o sırada çalışan görevi keser.</p>
 
 <pre><code>void sensor_task(void *arg)
 {
@@ -100,7 +100,7 @@ xTaskCreate(sensor_task, "sensor", 256, NULL, 3, NULL);
 /*                        name    stack  arg  priority  handle */
 vTaskStartScheduler();                          /* never returns */</code></pre>
 
-  <p>Buradaki örnekler FreeRTOS kullanır, çünkü en yaygın RTOS budur ve QEMU altında çalışır. Zephyr, ThreadX ve RT-Thread'de yazım farklıdır, ama kavramlar aynıdır.</p>
+  <p><code>xTaskCreate</code>'in üçüncü argümanı yığının boyutudur ve bayt değil sözcük cinsindendir: 32 bitlik bir işlemcide 256 sözcük 1024 bayttır. Öncelikte büyük sayı daha yüksek öncelik demektir. FreeRTOS zamanı tik ile sayar; <code>pdMS_TO_TICKS</code> milisaniyeyi tike çevirir. Örneklerde FreeRTOS kullanılır, çünkü yaygındır ve QEMU altında çalışır. Zephyr, ThreadX ve RT-Thread'de yazım farklıdır, ama kavramlar aynıdır.</p>
 
   <table>
     <thead><tr><th>Görev durumu</th><th>Anlamı</th></tr></thead>
@@ -112,7 +112,7 @@ vTaskStartScheduler();                          /* never returns */</code></pre>
     </tbody>
   </table>
 
-  <p>Burada önemli olan nokta, <strong>bloklu bir görevin işlemci zamanı harcamamasıdır</strong>. Bloklu görev çizelgelenmez ve çevrim harcamaz; işlemcinin uyuyabilmesi de bu sayede olur. Bloklanacağı yerde döngü içinde yoklama yapan bir görev bu kazancı yok eder.</p>
+  <p>Burada önemli olan nokta, <strong>bloklu bir görevin işlemci zamanı harcamamasıdır</strong>. Bloklu görev çizelgelenmez ve çevrim harcamaz; işlemcinin uyuyabilmesi de bu sayede olur. Bloklanmak yerine döngü içinde yoklama yapan bir görev ise işlemciyi sürekli meşgul eder.</p>
 
   <div class="c-wk-trap">
     <p><strong>Her görevin kendi yığını olmalı ve bu yığının boyutu doğru ayarlanmalıdır.</strong> 512 baytlık yığınları olan on görev, hiçbir iş yapmadan 5 KB tüketir; bu, küçük bir yonganın RAM'inin büyük bir kısmıdır. Yığın fazla küçükse, MMU olmadığı için görev hiçbir uyarı olmadan komşusunun belleğine taşar. Yığın boyutları 52. haftadaki yığın boyama teknikleriyle belirlenmelidir. FreeRTOS bu iş için <code>uxTaskGetStackHighWaterMark</code> fonksiyonunu sağlar.</p>
@@ -127,21 +127,21 @@ vTaskStartScheduler();                          /* never returns */</code></pre>
     <tbody>
       <tr><td>Kesmeli öncelik</td><td>Hazır görevler arasında en yüksek öncelikli olan çalışır. FreeRTOS'ta varsayılan budur; son tarihler önemliyse genellikle bu seçilir.</td></tr>
       <tr><td>Döner sıralı (round robin)</td><td>Eşit öncelikli görevler zaman dilimlerini paylaşır.</td></tr>
-      <tr><td>İşbirlikçi (cooperative)</td><td>Görev, denetimi kendisi bırakana kadar çalışır. Davranış öngörülebilirdir, ama tek bir hatalı görev bütün sistemi kilitler.</td></tr>
+      <tr><td>İşbirlikçi (cooperative)</td><td>Görev, denetimi kendisi bırakana kadar çalışır. Davranışı öngörmek kolaydır, ama denetimi bırakmayan tek bir görev bütün sistemi durdurur.</td></tr>
     </tbody>
   </table>
 
   <p>"Gerçek zamanlı" hızlı demek değildir, <em>öngörülebilir</em> demektir. Her seferinde 10 ms içinde yanıt veren bir sistem gerçek zamanlıdır. Çoğunlukla 1 ms'de yanıt veren ama ara sıra 50 ms süren bir sistem ise gerçek zamanlı değildir.</p>
 
-  <p>Öncelikler görevlerin önemine göre değil, son tarihlerine göre verilmelidir. 1 ms içinde yanıt vermesi gereken bir görev, 100 ms içinde yanıt vermesi gereken görevden daha yüksek öncelik alır; ikinci görev daha değerli bir iş yapıyor olsa bile bu değişmez. Bu yaklaşımın adı son tarih tekdüzeli çizelgelemedir (her son tarih periyoda eşitse hız tekdüzeli çizelgeleme) ve sabit öncelikler için eniyi olduğu kanıtlanmıştır.</p>
+  <p>Öncelikler görevlerin önemine göre değil, son tarihlerine göre verilmelidir. 1 ms içinde yanıt vermesi gereken bir görev, 100 ms içinde yanıt vermesi gereken görevden daha yüksek öncelik alır; ikinci görev daha değerli bir iş yapıyor olsa bile bu değişmez. Bu yaklaşımın adı son tarih tekdüzeli çizelgelemedir (her son tarih periyoda eşitse hız tekdüzeli çizelgeleme) ve son tarihler periyotlardan uzun değilse sabit öncelikler için en iyisi olduğu kanıtlanmıştır: başka bir sabit öncelik sırası bütün son tarihleri tutturabiliyorsa bu sıra da tutturur.</p>
 
-  <p><strong>Açlık (starvation)</strong> bir hata kipidir: hiç bloklanmayan yüksek öncelikli bir görev, daha düşük öncelikli görevlere hiç çalışma fırsatı bırakmaz. Bu yüzden her görev bir şeyde bloklanmalıdır: bir gecikmede, bir kuyrukta ya da bir semaforda.</p>
+  <p><strong>Açlık (starvation)</strong> şudur: hiç bloklanmayan yüksek öncelikli bir görev, daha düşük öncelikli görevlere hiç çalışma fırsatı bırakmaz. Bu yüzden her görev bir şeyde bloklanmalıdır: bir gecikmede, bir kuyrukta ya da bir semaforda.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>İletişim</h2>
 
-  <p>Görevler arasında bir global değişken paylaşmak 41. haftadaki veri yarışına yol açar ve burada bu hatayı bulmaya yarayan kullanışlı bir iş parçacığı sanitizer'ı da yoktur. Bunun yerine RTOS'un sağladığı ilkeller kullanılmalıdır.</p>
+  <p>Görevler arasında bir genel değişken paylaşmak 41. haftadaki veri yarışına yol açar ve burada bu hatayı bulacak bir ThreadSanitizer da yoktur. Bunun yerine RTOS'un sağladığı araçlar kullanılmalıdır: kuyruk, semafor ve mutex.</p>
 
   <h3>Kuyruklar</h3>
 
@@ -152,14 +152,15 @@ xQueueReceive(q, &amp;reading, portMAX_DELAY);     /* blocks if empty */
 
 xQueueSendFromISR(q, &amp;reading, &amp;woken);        /* the ISR variant */</code></pre>
 
-  <p>Kuyruk veriyi kopyalar, bu yüzden sahiplik el değiştirmez ve gönderen tamponunu hemen yeniden kullanabilir. Kuyruk ayrıca alıcının bloklanıp uyumasını da sağlar. Bu yapı, 41. haftadaki üretici-tüketici düzeninin aynısıdır; tek fark, mutex ile koşul değişkeninin ilkelin içinde yer almasıdır.</p>
+  <p>Kuyruk veriyi kopyalar, bu yüzden gönderen, değişkenini hemen yeniden kullanabilir. Kuyruk boşken alıcı bloklanır. Son argüman en çok kaç tik bekleneceğini söyler: 0 hiç beklememek, <code>portMAX_DELAY</code> sınırsız beklemektir. Bu yapı, 41. haftadaki üretici-tüketici düzeninin aynısıdır; mutex ile koşul değişkeninin yaptığı işi kuyruk kendi içinde yapar.</p>
 
-  <p><code>FromISR</code> son ekini kullanmak zorunludur. Sıradan fonksiyonlar bloklanabilir ve bir kesme işleyicisinin içinde bloklanmak sistemi kilitler.</p>
+  <p><code>FromISR</code> son ekini kullanmak zorunludur. Sıradan fonksiyonlar bloklanabilir ve bir kesme işleyicisinin içinde bloklanmak sistemi kilitler. <code>woken</code>, bu çağrının daha yüksek öncelikli bir görevi uyandırıp uyandırmadığını bildirir; işleyici buna bakarak çıkarken görev değiştirilmesini ister.</p>
 
   <h3>Semaforlar ve mutex'ler</h3>
+  <p><em>Semafor</em> bir sayaçtır. Almak (take) sayacı bir azaltır; sayaç 0 ise görev bloklanır. Vermek (give) sayacı bir artırır ve bekleyen bir görevi uyandırır. <em>İkili</em> semaforun sayacı en çok 1 olabilir.</p>
 
   <table>
-    <thead><tr><th>İlkel</th><th>Ne için</th></tr></thead>
+    <thead><tr><th>Araç</th><th>Ne için</th></tr></thead>
     <tbody>
       <tr><td>İkili semafor</td><td>Sinyal vermek: bir ISR bir göreve bir şey olduğunu bildirir</td></tr>
       <tr><td>Sayaçlı semafor</td><td>N özdeş kaynağı yönetmek</td></tr>
@@ -167,20 +168,20 @@ xQueueSendFromISR(q, &amp;reading, &amp;woken);        /* the ISR variant */</co
     </tbody>
   </table>
 
-  <p>Mutex'i yalnızca adı farklı bir ikili semafor saymak yanlış olur. Mutex sahibini kaydeder ve bir sonraki bölümdeki kalıtım mekanizmasını bu mümkün kılar. Ayrıca mutex'i, onu alan görev bırakmalıdır.</p>
+  <p>Mutex ile ikili semafor aynı şey değildir. Mutex, kendisini hangi görevin aldığını (sahibini) kaydeder ve onu yine aynı görev bırakmalıdır. Sonraki bölümdeki öncelik kalıtımı bu kayıt sayesinde yapılabilir.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Öncelik terslemesi</h2>
 
-  <p>Öncelik terslemesi bilinen bir gerçek zamanlı sistem hatasıdır. 1997'de Mars Pathfinder iniş aracının defalarca sıfırlanmasına yol açmasıyla tanınır.</p>
+  <p><em>Öncelik terslemesi</em> (priority inversion), yüksek öncelikli bir görevin kendisinden düşük öncelikli bir işi beklemek zorunda kalmasıdır. 1997'de Mars Pathfinder iniş aracının defalarca sıfırlanmasına bu hata yol açtı.</p>
 
 <pre><code>Low  priority: takes mutex M, starts working
 Mid  priority: becomes ready, preempts Low  ← Low never finishes
 High priority: becomes ready, needs M, blocks ← waits for Low
                                                which waits for Mid</code></pre>
 
-  <p>Yüksek öncelikli görev, kendisiyle hiçbir ilgisi olmayan <em>orta</em> öncelikli bir görev yüzünden sınırsız bir süre bloklanır. Öncelikler fiilen tersine dönmüştür.</p>
+  <p>Yüksek öncelikli görev, kendisiyle hiçbir ilgisi olmayan <em>orta</em> öncelikli bir görev yüzünden sınırsız bir süre bloklanır. Öncelikler böylece tersine dönmüş olur.</p>
 
   <p><strong>Öncelik kalıtımı</strong> bu sorunu çözer. Yüksek öncelikli bir görev bir mutex'i beklerken mutex'in sahibi geçici olarak o önceliği devralır. Böylece orta öncelikli görev sahibi kesemez ve iş kısa sürede biter. FreeRTOS mutex'leri bunu yapar, ikili semaforlar yapmaz. Karşılıklı dışlama için mutex, yalnızca sinyal vermek için semafor kullanılması bu yüzdendir.</p>
 
@@ -204,9 +205,9 @@ High priority: becomes ready, needs M, blocks ← waits for Low
 </section>
 
 <section>
-  <h2><span class="c-wk-num">6</span>Çalışılmış örnek: aynı aygıt, iki yolla</h2>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: aynı aygıt, iki yolla</h2>
 
-  <p>Örnek aygıt her 10 ms'de bir sensörden örnek alır, bir denetim döngüsünü günceller, yavaş bir günlük yazar ve girdiye yanıt verir. Aynı iş önce superloop olarak, sonra çizelgeleyiciyle gerçeklenir ve iki sürüm de ölçülür.</p>
+  <p>Örnek aygıt her 10 ms'de bir sensörden örnek alır, bir denetim döngüsünü günceller, yavaş bir günlük yazar ve girdiye yanıt verir. Program önce superloop olarak, sonra çizelgeleyiciyle yazılır ve iki sürüm de ölçülür. <code>busy_wait</code>, işin süresini taklit etmek için verilen tik sayısı kadar döner; bir tik 1 ms'dir.</p>
 
   <h3>Superloop</h3>
 
@@ -269,7 +270,7 @@ int main(void)
   log runs         : 38
   WORST sensor gap : 54 ticks  (wanted 10)</code></pre>
 
-  <p>İki yüz örnek istenmiş, ama otuz sekiz örnek alınabilmiştir. En kötü durum aralığı 54 tiktir; bu, döngüdeki bütün görevlerin sürelerinin toplamıdır. Bunu hiçbir ince ayar düzeltemez, çünkü sorunun kaynağı yapının kendisidir.</p>
+  <p>İki yüz örnek istenmiş, ama otuz sekiz örnek alınabilmiştir. En kötü durum aralığı 54 tiktir; bu, döngüdeki bütün görevlerin sürelerinin toplamıdır. Fonksiyonlarda yapılacak küçük iyileştirmeler bunu düzeltmez, çünkü sensör her turda günlük yazmasını bekler.</p>
 
   <h3>FreeRTOS ile</h3>
 
@@ -415,13 +416,13 @@ in 2000 ticks:
     <tbody>
       <tr><td>Sensör örnekleri</td><td>38</td><td><strong>201</strong></td></tr>
       <tr><td>En kötü sensör aralığı</td><td>54 tik</td><td><strong>10 tik</strong></td></tr>
-      <tr><td>Günlük yazmaları</td><td>40</td><td>38</td></tr>
+      <tr><td>Günlük yazmaları</td><td>38</td><td>40</td></tr>
       <tr><td>RAM ek yükü</td><td>0</td><td>~5,5 KB yığın ve çekirdek nesnesi</td></tr>
       <tr><td>Flash ek yükü</td><td>0</td><td>~13 KB</td></tr>
     </tbody>
   </table>
 
-  <p>Sensör artık son tarihini her seferinde tutturur. Günlük görevi boş kalan zamanlarda çalışır. Sayısını okurken dikkat edin: <code>busy_wait</code> geçen tikleri sayar, görevin kesildiği süre de buna girer. Gerçekten 50 ms işlemci süresi isteyen bir günlük yazması yaklaşık 28 kez biterdi, çünkü öteki görevler her 10 tikin 3'ünü kullanır. RTOS'un yararı budur, bedeli ise on iki ile on üç kilobayt kadar flash ve birkaç kilobayt RAM'dir. Bu örnekte ölçülen değerler şöyledir: <code>rtos.elf</code>'in <code>.text</code> bölümü yaklaşık 14 KB, superloop'unki ise 1 KB'tır. Derleme <code>-Os</code> ile, FreeRTOS V11.3.3 kullanılarak ve <code>configASSERT</code> ile yığın denetimi açıkken yapılmıştır. Dört görev yığını tek başına 16 KB'lık heap'in 4 KB'ını kaplar. QEMU altında rapor <code>free heap: 10880 bytes</code> gösterir; yani heap'in yaklaşık 5,5 KB'ı kullanımdadır. Denetimlerin kapalı olduğu bir derleme daha küçük olur.</p>
+  <p>Sensör artık son tarihini her seferinde tutturur. Günlük görevi boş kalan zamanlarda çalışır. Bu sürümde arayüz işi yoktur; öncelik 2'de yalnızca rapor görevi çalışır. Rapor görevi sayaçları mutex'i almadan okur; Cortex-M3'te 32 bitlik bir okuma bölünmez ve yaklaşık bir değer burada yeterlidir. Günlük sayısını okurken dikkat edin: <code>busy_wait</code> geçen tikleri sayar, görevin kesildiği süre de buna girer. Gerçekten 50 ms işlemci süresi isteyen bir günlük yazması yaklaşık 28 kez biterdi, çünkü öteki görevler her 10 tikin 3'ünü kullanır. Bunun bedeli yaklaşık on üç kilobayt flash ve birkaç kilobayt RAM'dir. Bu örnekte ölçülen değerler şöyledir: <code>rtos.elf</code>'in <code>.text</code> bölümü yaklaşık 14 KB, superloop'unki ise 1 KB'tır. Derleme <code>-Os</code> ile, FreeRTOS V11.3.3 kullanılarak ve <code>configASSERT</code> ile yığın denetimi açıkken yapılmıştır. Dört görev yığını tek başına 16 KB'lık heap'in 4 KB'ını kaplar. QEMU altında rapor <code>free heap: 10880 bytes</code> gösterir; yani heap'in yaklaşık 5,5 KB'ı kullanımdadır. Denetimlerin kapalı olduğu bir derleme daha küçük olur.</p>
 
   <h3>QEMU altında derleme ve çalıştırma</h3>
 
@@ -429,7 +430,7 @@ in 2000 ticks:
 make rtos.elf FREERTOS=$PWD/FreeRTOS-Kernel
 make run-rtos FREERTOS=$PWD/FreeRTOS-Kernel</code></pre>
 
-  <p>Makefile, <code>rtos.c</code>'yi çekirdekle, Cortex-M3 portuyla ve <code>heap_4.c</code> ayırıcısıyla, ayrıca bu haftanın <code>startup.c</code>, <code>firmware.ld</code> ve <code>rtos_hooks.c</code> dosyalarıyla bağlar. Derleme komutunu açıkça yazarsak şöyledir:</p>
+  <p>Makefile, <code>rtos.c</code>'yi çekirdekle, Cortex-M3 portuyla ve <code>heap_4.c</code> ayırıcısıyla, ayrıca bu haftanın <code>startup.c</code>, <code>firmware.ld</code> ve <code>rtos_hooks.c</code> dosyalarıyla bağlar. Derleme komutunun tamamı şudur:</p>
 
 <pre><code>arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -std=c17 -Wall -Wextra -g -Os -ffreestanding \
     -I. -IFreeRTOS-Kernel/include \
@@ -461,7 +462,7 @@ xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
 
   <p>Sensör görevi artık düşük öncelikli günlük görevinin semaforu bırakmasını beklerken bloklanır. Orta öncelikli ve işlemciyi neredeyse hiç bırakmayan görev de günlük görevinin çalışmasını engeller. Ancak kod yazıldığı hâliyle <code>sensor_task</code> semaforu 5 ms'lik bir zaman aşımıyla alır ve aralığı yalnızca alma başarılı olduğunda kaydeder. Bu yüzden bildirilen aralık 10 dolayında kalır. Aralığın 30 dolayına çıktığını görmek için semaforun <code>portMAX_DELAY</code> ile alınması gerekir.</p>
 
-  <p>Tek bir satır eski hâline getirildiğinde (<code>xSemaphoreCreateMutex()</code>) aralık 10'a döner. Öncelik kalıtımı, sensör beklerken günlük görevinin önceliğini yükseltir; görev de işini bitirip mutex'i hemen bırakır. Son tarihini tutturan bir sistemle tutturamayan bir sistem arasındaki fark tek bir fonksiyon çağrısıdır. Mutex ile semafor arasındaki ayrımı iyi bilmek bu yüzden gereklidir.</p>
+  <p>Semafor yerine yeniden mutex oluşturulduğunda (<code>xSemaphoreCreateMutex()</code>) aralık 10'a döner. Öncelik kalıtımı, sensör beklerken günlük görevinin önceliğini yükseltir; görev de işini bitirip mutex'i hemen bırakır. Paylaşılan veriyi korumak için bu yüzden semafor değil mutex kullanılır.</p>
 
   <h3>Yığınları ölçme</h3>
 
@@ -469,7 +470,7 @@ xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
 
   <p>En kötü durum iş yükü çalıştırılır ve her görev denetlenir. Sıfıra yakın bir değer, yığının hiçbir hata vermeden komşusuna taşmak üzere olduğunu gösterir; büyük bir değer ise RAM'in boşa harcandığını gösterir. Bu yöntem, 52. haftadaki yığın boyamanın çekirdek tarafından sağlanan biçimidir.</p>
 
-  <p>Buradaki yapılandırma <code>configCHECK_FOR_STACK_OVERFLOW 2</code> ayarını yapar, <code>rtos_hooks.c</code> de <code>vApplicationStackOverflowHook</code> fonksiyonunu sağlar. Çekirdek her görev geçişinde örüntüyü denetler; belleği sessizce bozmak yerine bu kancayı çağırır. Kanca görevin adını UART'a yazar ve durur. Hata ayıklayıcı bağlı olmayan bir aygıtta sorunun nedeni bu çıktıdan anlaşılır.</p>
+  <p>Buradaki yapılandırma <code>configCHECK_FOR_STACK_OVERFLOW 2</code> ayarını yapar, <code>rtos_hooks.c</code> de <code>vApplicationStackOverflowHook</code> fonksiyonunu sağlar. Çekirdek her görev değişiminde yığının sonundaki boya örüntüsünü denetler; örüntü bozulmuşsa bu fonksiyonu (hook) çağırır. Fonksiyon görevin adını UART'a yazar ve programı durdurur. Hata ayıklayıcı bağlı olmayan bir aygıtta sorunun nedeni bu çıktıdan anlaşılır.</p>
 </section>
 
 <section>
@@ -479,14 +480,14 @@ xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
     <thead><tr><th>Superloop</th><th>RTOS</th><th>Olay döngüsü</th></tr></thead>
     <tbody>
       <tr><td>Her şey kısa</td><td>Karışık son tarihler, birkaç uzun iş</td><td>Çok sayıda G/Ç kaynağı, tek çekirdek</td></tr>
-      <tr><td>Görevler arasında yarış olmaz, yalnızca kesmelerle olabilir</td><td>41. haftanın bütün tehlikeleri geri döner</td><td>Kilit yoktur; durum makineleri kullanılır</td></tr>
+      <tr><td>Görevler arasında yarış olmaz, yalnızca kesmelerle olabilir</td><td>41. haftadaki bütün hatalar olabilir</td><td>Kilit yoktur; durum makineleri kullanılır</td></tr>
       <tr><td>Ek yük yoktur</td><td>~10–15 KB ve görev başına bir yığın</td><td>Küçük</td></tr>
-      <tr><td>Davranışı çözümlemek çok kolay</td><td>Öncelik çözümlemesi gerekir</td><td>Açık durum gerekir</td></tr>
+      <tr><td>Davranışı anlamak kolay</td><td>Öncelik çözümlemesi gerekir</td><td>Durum elle tutulmalıdır</td></tr>
       <tr><td>Çoğu küçük aygıt</td><td>Motor denetimi, protokol yığınları</td><td>Ağ sunucuları (47. hafta)</td></tr>
     </tbody>
   </table>
 
-  <p><strong>Tasarıma superloop ile başlanmalıdır.</strong> Gömülü ürünlerin çoğu superloop ile çıkar ve görevleri birbiriyle yarışamaz; yalnızca kesmelere dikkat etmek gerekir. Superloop'un bir son tarihi kaçırdığı, bu haftaki ölçümde olduğu gibi gösterilebildiğinde RTOS'a geçilmelidir; daha önce geçilmemelidir.</p>
+  <p><strong>Tasarıma superloop ile başlanmalıdır.</strong> Birçok gömülü ürün superloop kullanır. Görevler birbiriyle yarışmaz; yalnızca kesmelere dikkat etmek gerekir. Superloop'un bir son tarihi kaçırdığı ölçümle gösterilirse ve işi bölmek yetmezse RTOS'a geçilir.</p>
 </section>
 
 <section>
@@ -496,13 +497,13 @@ xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
     <tbody>
       <tr><td>Karşılıklı dışlama için ikili semafor</td><td>Öncelik kalıtımı yoktur; öncelik terslemesi oluşur</td><td>Mutex kullanın.</td></tr>
       <tr><td>Hiç bloklanmayan yüksek öncelikli görev</td><td>Ondan düşük öncelikli her görev aç kalır</td><td>Her görevin bir şeyde bloklanmasını sağlayın.</td></tr>
-      <tr><td>Yığın çok küçük</td><td>Komşu görevin belleği hiçbir uyarı olmadan bozulur</td><td>En yüksek doluluk işaretleri ve taşma kancası.</td></tr>
+      <tr><td>Yığın çok küçük</td><td>Komşu görevin belleği hiçbir uyarı olmadan bozulur</td><td><code>uxTaskGetStackHighWaterMark</code> ve taşma denetimi.</td></tr>
       <tr><td>ISR içinde bloklayan çağrılar</td><td>Kilitlenme</td><td><code>FromISR</code> sürümleri.</td></tr>
-      <tr><td>Kuyruk yerine global değişken paylaşmak</td><td>Veri yarışı, sanitizer yok</td><td>Kuyruklar veriyi kopyalar; kuyruk kullanın.</td></tr>
+      <tr><td>Kuyruk yerine genel değişken paylaşmak</td><td>Veri yarışı, sanitizer yok</td><td>Kuyruklar veriyi kopyalar; kuyruk kullanın.</td></tr>
       <tr><td>İki mutex'i farklı sıralarla almak</td><td>Kilitlenme (41. hafta)</td><td>Tutarlı bir kilit sırası.</td></tr>
       <tr><td>Periyodik görev için <code>vTaskDelay</code></td><td>Periyot, yürütme süresi kadar kayar</td><td><code>vTaskDelayUntil</code>.</td></tr>
       <tr><td>Önceliklerin önemine göre atanması</td><td>Son tarihler kaçırılır</td><td>Son tarihe göre: son tarihi en kısa olan en yüksek önceliği alır.</td></tr>
-      <tr><td>Varsayılan olarak RTOS'a başvurmak</td><td>Gereksiz yere 10–15 KB ve yeni bir hata sınıfı</td><td>Önce superloop'u ölçün.</td></tr>
+      <tr><td>Gerekmediği hâlde RTOS kullanmak</td><td>10–15 KB flash ve yeni hata türleri</td><td>Önce superloop'u ölçün.</td></tr>
     </tbody>
   </table>
 </section>
@@ -512,17 +513,17 @@ xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
 
   <details>
     <summary>Bir superloop hangi sorunu yaratır?</summary>
-    <p>Yanıt süresini bozar. Her görevin periyodu bütün görevlerin yürütme sürelerinin toplamıdır, bu yüzden tek bir yavaş işlem bütün sistemi etkiler. Yukarıdaki ölçüm, 10 ms'lik bir sensör son tarihinin, önündeki 50 ms'lik bir günlük yazması yüzünden 54 ms'ye uzadığını gösterdi. Fonksiyonların hiçbirinde hata yoktur; bu bağımlılığı yapının kendisi doğurur.</p>
+    <p>Yanıt süresini uzatır. Her görevin periyodu bütün görevlerin yürütme sürelerinin toplamıdır, bu yüzden tek bir yavaş işlem bütün sistemi etkiler. Yukarıdaki ölçüm, 10 ms'de bir çalışması gereken sensörün, 50 ms'lik günlük yazması yüzünden 54 ms'de bir çalıştığını gösterdi. Fonksiyonların hiçbirinde hata yoktur; sorun hepsinin aynı döngüde sırayla çalışmasıdır.</p>
   </details>
 
   <details>
-    <summary>Mutex neden yalnızca bir ikili semafor sayılmaz?</summary>
-    <p>Çünkü mutex sahibini kaydeder ve öncelik kalıtımını bu mümkün kılar: yüksek öncelikli bir görev beklerken mutex'in sahibi geçici olarak o öncelikle çalışır ve ilgisiz orta öncelikli bir iş onu kesemez. İkili semaforun sahibi yoktur, kalıtım da yoktur; bu yüzden sınırsız öncelik terslemesine izin verir. Mars Pathfinder'daki hata buydu.</p>
+    <summary>Mutex ile ikili semafor arasındaki fark nedir?</summary>
+    <p>Mutex sahibini kaydeder, bu sayede öncelik kalıtımı yapılabilir: yüksek öncelikli bir görev beklerken mutex'in sahibi geçici olarak o öncelikle çalışır ve ilgisiz orta öncelikli bir iş onu kesemez. İkili semaforun sahibi yoktur, kalıtım da yoktur; bu yüzden sınırsız öncelik terslemesine izin verir. Mars Pathfinder'daki hata buydu.</p>
   </details>
 
   <details>
     <summary>"Gerçek zamanlı" ne anlama gelir?</summary>
-    <p>Hızlı değil, öngörülebilir demektir. Her zaman 10 ms içinde yanıt veren bir sistem gerçek zamanlıdır. Çoğunlukla 1 ms'de yanıt verip ara sıra 50 ms süren bir sistem ise gerçek zamanlı değildir, çünkü önemli olan verilen güvencedir. Gerçek zamanlı bir tasarımın ölçütü ortalama verim değil, en kötü durum çözümlemesidir.</p>
+    <p>Hızlı değil, öngörülebilir demektir. Her zaman 10 ms içinde yanıt veren bir sistem gerçek zamanlıdır. Çoğunlukla 1 ms'de yanıt verip ara sıra 50 ms süren bir sistem ise gerçek zamanlı değildir, çünkü önemli olan, yanıtın her seferinde belirli bir süreyi aşmamasıdır. Gerçek zamanlı bir tasarımın ölçütü ortalama verim değil, en kötü durum çözümlemesidir.</p>
   </details>
 
   <details>
@@ -538,7 +539,7 @@ xTaskCreate(greedy_task, "greedy", 256, NULL, PRIO_CONTROL, NULL);</code></pre>
 
 <section>
   <h2><span class="c-wk-num">10</span>Bundan sonrası</h2>
-  <p>55. hafta, ana bilgisayardaki araçların çoğunun bulunmadığı bir aygıtta hatanın nedenini bulmayı ele alır: çip üstü hata ayıklama, kısıtlı bir hedefte izleme, ürün yazılımını ana bilgisayarda sınamayı mümkün kılan donanım soyutlama katmanları ve bu bloğun tamamında kullanılan döngüde simülatör düzeneği.</p>
+  <p>55. hafta, ana bilgisayardaki araçların çoğunun bulunmadığı bir aygıtta hatanın nedenini bulmayı ele alır: çip üstü hata ayıklama, kısıtlı bir hedefte izleme, ürün yazılımını ana bilgisayarda sınamayı mümkün kılan donanım soyutlama katmanları ve bu haftalarda kullanılan simülatörle otomatik test.</p>
 </section>
 
 <div class="c-wk-next">

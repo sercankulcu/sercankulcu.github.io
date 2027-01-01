@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Professional · Week 56</div>
   <h1>Maintaining Long-Lived C Codebases</h1>
-  <p class="c-wk-lead">C's defining property is that code written in 1985 still compiles and still runs in production. That is the language's greatest strength and the source of its hardest engineering problem: changing something nobody fully understands, without breaking what it currently does.</p>
+  <p class="c-wk-lead">Much C code written in 1985 still compiles and is still in use. So C programmers often have to change code that nobody fully understands, without breaking what it does today.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -63,7 +63,7 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>Reading old C</h2>
 
-  <p>A codebase that predates C89 uses constructs the language has since replaced. They are not errors — they still compile — but they mean something subtly different, and knowing which is which is the first skill.</p>
+  <p>A codebase that predates C89 uses constructs the language has since replaced. They still compile with old standard settings, but they do not mean quite the same as today's forms. The first step is to recognize them.</p>
 
 <pre><code>/* K&amp;R parameter declarations: no type checking at the call site */
 int add(a, b)
@@ -85,29 +85,29 @@ int process();                   /* any arguments accepted, unchecked */</code><
     <tbody>
       <tr><td>K&amp;R parameter lists</td><td>Prototypes</td><td>Calls are type-checked. Removed in C23.</td></tr>
       <tr><td>Implicit <code>int</code></td><td>Explicit types</td><td>Invalid since C99.</td></tr>
-      <tr><td><code>int f()</code></td><td><code>int f(void)</code></td><td>Week 11: the first disables checking.</td></tr>
+      <tr><td><code>int f()</code></td><td><code>int f(void)</code></td><td>Week 11: until C23 the first turns off argument checking.</td></tr>
       <tr><td>Casting <code>malloc</code>'s result</td><td>No cast</td><td>Could hide a missing <code>&lt;stdlib.h&gt;</code>.</td></tr>
-      <tr><td><code>char *</code> for a literal</td><td><code>const char *</code></td><td>Week 14: writing through it crashes.</td></tr>
-      <tr><td><code>register</code>, old <code>auto</code></td><td>Delete them</td><td>No effect on any modern compiler.</td></tr>
+      <tr><td><code>char *</code> for a literal</td><td><code>const char *</code></td><td>Week 14: writing through it is undefined behavior and usually crashes.</td></tr>
+      <tr><td><code>register</code>, old <code>auto</code></td><td>Delete them</td><td>They do not make the program faster with a modern compiler.</td></tr>
       <tr><td><code>gets</code>, <code>strcpy</code>, <code>sprintf</code></td><td><code>fgets</code>, <code>snprintf</code></td><td>Week 14: unbounded writes.</td></tr>
     </tbody>
   </table>
 
-  <p>Three warning flags make the audit mechanical:</p>
+  <p>The compiler finds most of these with three warning flags:</p>
 
 <pre><code>gcc -Wstrict-prototypes -Wold-style-definition -Wmissing-prototypes …</code></pre>
 
   <div class="c-wk-note">
-    <p><strong>Old is not the same as wrong.</strong> Before modernizing a construct, check whether it is load-bearing. A cast that looks redundant may be silencing a warning on a compiler you do not have; a strange loop may work around a bug in a target you do not build for. Week 43's advice applies: <code>git log -S</code> first, and treat silence in the history as a reason for caution rather than permission.</p>
+    <p><strong>Old is not the same as wrong.</strong> Before modernizing a construct, check whether something depends on it. A cast that looks redundant may be silencing a warning on a compiler you do not have; a strange loop may work around a bug in a target you do not build for. Week 43's advice applies: <code>git log -S</code> first, and if the history gives no explanation, be even more careful.</p>
   </div>
 </section>
 
 <section>
   <h2><span class="c-wk-num">2</span>Characterization tests</h2>
 
-  <p>The rule is unconditional: <strong>do not refactor untested code.</strong> Without tests you cannot distinguish a refactoring from a rewrite that happens to compile.</p>
+  <p><em>Refactoring</em> means improving the structure of code without changing its behavior. <strong>Do not refactor untested code.</strong> Without tests you cannot tell whether the behavior has changed.</p>
 
-  <p>But legacy code has no tests, and writing correct ones requires knowing the intended behavior — which is exactly what is missing. The way out is to stop trying. A <em>characterization test</em> records what the code <em>currently</em> does, correct or not:</p>
+  <p>But legacy code has no tests, and writing correct ones requires knowing the intended behavior — which is often not known for old code. So do not look for it. A <em>characterization test</em> records what the code <em>currently</em> does, correct or not:</p>
 
   <ol>
     <li>Call the function with a wide range of inputs.</li>
@@ -116,7 +116,7 @@ int process();                   /* any arguments accepted, unchecked */</code><
     <li>Refactor. Any change in behavior now fails a test.</li>
   </ol>
 
-  <p>If step 2 reveals something wrong, resist fixing it. Pin the current behavior, complete the refactoring, and fix the bug afterwards as a separate change — week 43's minimal-change discipline. Doing both at once means a failing test cannot tell you which change caused it.</p>
+  <p>If step 2 reveals something wrong, do not fix it yet. Pin the current behavior, complete the refactoring, and fix the bug afterwards as a separate change — week 43's minimal-change discipline. Doing both at once means a failing test cannot tell you which change caused it.</p>
 
 <pre><code>/* Generated from the current implementation, not from the specification. */
 CHECK(legacy_parse("42")      == 42);
@@ -132,14 +132,14 @@ CHECK(legacy_parse("2147483647") == 2147483647); /* beyond INT_MAX atoi is undef
 <section>
   <h2><span class="c-wk-num">3</span>Refactoring safely</h2>
 
-  <p>Every step below is small enough to be obviously correct, and the tests run after each one. That is the entire technique.</p>
+  <p>Every step below is small enough to check by reading, and the tests run after each one.</p>
 
   <table>
     <thead><tr><th>Step</th><th>Effect</th></tr></thead>
     <tbody>
       <tr><td>Add missing prototypes</td><td>The compiler starts checking calls</td></tr>
       <tr><td>Turn on warnings, one flag at a time</td><td>Fix the fallout before adding the next</td></tr>
-      <tr><td>Add <code>const</code> where nothing is modified</td><td>Documents and enforces — week 16</td></tr>
+      <tr><td>Add <code>const</code> where nothing is modified</td><td>Shows that it will not change, and the compiler checks it — week 16</td></tr>
       <tr><td>Mark file-local functions <code>static</code></td><td>Shrinks the interface — week 28</td></tr>
       <tr><td>Introduce a variable for a repeated expression</td><td>Names a concept; no behavior change</td></tr>
       <tr><td>Extract a block into a function</td><td>Makes it testable in isolation</td></tr>
@@ -148,13 +148,13 @@ CHECK(legacy_parse("2147483647") == 2147483647); /* beyond INT_MAX atoi is undef
     </tbody>
   </table>
 
-  <p>Verify mechanically where you can. For a pure function, compare the compiled output before and after:</p>
+  <p>Some steps can also be checked with the assembly. Compile the file before and after the change and compare the output:</p>
 
 <pre><code>gcc -O2 -S old.c -o old.s
 gcc -O2 -S new.c -o new.s
 diff old.s new.s      # only the .file line may differ</code></pre>
 
-  <p>When the assembly is unchanged, the refactoring is provably behavior-preserving — a stronger guarantee than any test suite. It works for renaming, extracting constants, and adding <code>const</code>; it will not survive extracting a function, and that is fine.</p>
+  <p>When the assembly is unchanged, the refactoring is provably behavior-preserving . Tests check only the inputs that were tried; this comparison holds for every input. It works for renaming, extracting constants, and adding <code>const</code>. When a block becomes a new function the assembly can change, and the tests check that step.</p>
 </section>
 
 <section>
@@ -173,7 +173,7 @@ diff old.s new.s      # only the .file line may differ</code></pre>
     </tbody>
   </table>
 
-  <p>A new compiler is a separate migration, and often more revealing than a new standard — it optimizes differently, so latent undefined behavior surfaces. Week 36's lesson arrives in the form of a build that works with GCC 9 and fails with GCC 14.</p>
+  <p>A new compiler is a separate migration, and often more revealing than a new standard — it optimizes differently, so latent undefined behavior surfaces. This is how a program that works with GCC 9 can misbehave with GCC 14 (week 36).</p>
 
 <pre><code>gcc -std=c17 -O2 -fsanitize=undefined …      # run the suite under UBSan
 clang -std=c17 -O2 …                          # a second opinion
@@ -185,7 +185,7 @@ gcc -fanalyzer …                              # week 35's static analysis</cod
 <section>
   <h2><span class="c-wk-num">5</span>Technical debt</h2>
 
-  <p>Not all debt is worth repaying. The decision is an engineering judgment with four inputs:</p>
+  <p><em>Technical debt</em> is code that should be fixed at some point and makes every change harder until then. Not all debt is worth repaying. Ask four questions:</p>
 
   <table>
     <thead><tr><th>Ask</th><th>Pay it down when</th></tr></thead>
@@ -197,11 +197,11 @@ gcc -fanalyzer …                              # week 35's static analysis</cod
     </tbody>
   </table>
 
-  <p>A gnarly function nobody has edited in eight years, with no known defects, is not a priority regardless of how it reads. An <code>strcpy</code> on network input is, even in code that is otherwise pristine.</p>
+  <p>A complicated function nobody has edited in eight years, with no known defects, is not a priority regardless of how it reads. An <code>strcpy</code> on network input is, even in code that is otherwise clean.</p>
 
-  <p>The sustainable approach is the <strong>boy scout rule</strong>: improve slightly whatever you touch, as part of the work you were doing. A rewrite proposed as its own project competes with features and usually loses — and when it wins, it discards years of accumulated bug fixes in favor of code that has never met a user.</p>
+  <p>A good way is the <strong>boy scout rule</strong>: when you change code for some other task, leave it a little better than you found it. A rewrite proposed as its own project competes with features and usually loses — and when it wins, bugs that were fixed in the old code over the years can come back in the new code.</p>
 
-  <p>Record what you decide not to do, with the reason. A <code>TODO</code> with no rationale is noise; one that says <em>"unbounded copy, but input is validated by the caller at parse.c:88; fix if that ever changes"</em> is documentation.</p>
+  <p>Record what you decide not to do, with the reason. A <code>TODO</code> with no rationale is useless; one that says <em>"unbounded copy, but input is validated by the caller at parse.c:88; fix if that ever changes"</em> is documentation.</p>
 </section>
 
 <section>
@@ -248,7 +248,7 @@ int *out_value;
     return 1;
 }</code></pre>
 
-  <p>Six defects, each from an earlier week: a K&amp;R definition with no prototype, implicit <code>int</code> return, two unbounded <code>strcpy</code> calls, a global buffer that makes it non-reentrant, <code>atoi</code> that cannot report failure, and a global counter nobody asked for.</p>
+  <p>Six defects, each from an earlier week: a K&amp;R definition with no prototype, implicit <code>int</code> return, two unbounded <code>strcpy</code> calls, a global buffer that makes it non-reentrant, <code>atoi</code> that cannot report failure, and an unnecessary global counter.</p>
 
   <h3>Step 1 — find out what it does</h3>
 
@@ -279,7 +279,7 @@ int main(void)
 }</code></pre>
 
 <pre>gcc -std=c89 -w -c legacy.c        # implicit int is an error in newer standards
-gcc -w -o characterize characterize.c legacy.o &amp;&amp; ./characterize &gt; pinned.h</pre>
+gcc -std=c17 -w -o characterize characterize.c legacy.o &amp;&amp; ./characterize &gt; pinned.h</pre>
 
 <pre><code>CHECK_PARSE("timeout = 30", 1, "timeout", 30);
 CHECK_PARSE("  name = 42  ", 1, "name", 42);
@@ -291,7 +291,7 @@ CHECK_PARSE("x = abc", 1, "x", 0);       /* atoi cannot say "not a number" */
 CHECK_PARSE("x = 2147483647", 1, "x", 2147483647);
 CHECK_PARSE("", 0, "", -999);</code></pre>
 
-  <p>Three of those are wrong. Pin them anyway — the goal right now is a refactoring, and mixing in behavior changes destroys the ability to attribute a failure.</p>
+  <p>Three of those are wrong. Pin them anyway — the goal right now is a refactoring, and if the behavior changes at the same time, you cannot tell why a test fails. The <code>-std=c17</code> in the second command is needed: in C23 (the default of GCC 15) <code>int parse_record();</code> declares a function with no arguments, and the call does not compile.</p>
 
   <p>The largest input is 2147483647, which is <code>INT_MAX</code> on every platform this course uses, so <code>atoi</code> and <code>strtol</code> agree on it. Beyond that range the result of <code>atoi</code> is undefined. A test that pins undefined behavior only records what one C library happens to do: glibc and the Windows runtime return different numbers, so such a test fails on the other platform.</p>
 
@@ -332,6 +332,8 @@ int main(void)
     return failures == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
 }</code></pre>
 
+  <p>Try the harness on the legacy code first: <code>gcc -std=c17 -o test_legacy test_legacy.c legacy.o</code>. The output should be <code>9 checks, 0 failed</code>, because the recorded values came from this code.</p>
+
   <h3>Step 3 — modernize, one change at a time</h3>
 
   <p>Run the tests after every single step.</p>
@@ -354,13 +356,13 @@ int parse_record(const char *line, char *out_name, size_t name_size,
 long v;
 *out_value = parse_long(value_start, &amp;v) ? (int)v : 0;   /* TODO: reject */</code></pre>
 
-  <p>Step 5 is the discipline in miniature. <code>strtol</code> can now detect a malformed value, but the function still returns 0 for one — because that is what the tests pin, and changing it is a behavior change belonging to a separate commit with its own review.</p>
+  <p>In the fifth change, <code>strtol</code> can now detect a malformed value, but the function still returns 0 for one — because that is what the tests pin, and changing it is a behavior change belonging to a separate commit with its own review.</p>
 
   <h3>The result</h3>
 
-  <p>The prototype first. Writing it down is most of the change: the compiler can now check every call, which the K&amp;R definition never allowed it to do.</p>
+  <p>The prototype first. The compiler now checks the arguments of every call, which it could not do with the K&amp;R definition.</p>
 
-<pre><code>/* parser.h - the modernized parser from step 4.
+<pre><code>/* parser.h - the modernized parser.
  *
  * legacy.c is the 1990s original; this is the same behavior behind a
  * prototype the compiler can check.
@@ -490,7 +492,7 @@ int main(void)
 
 <pre><code>9 checks, 0 failed</code></pre>
 
-  <p>Every pinned behavior preserved, and the function is now prototyped, bounded, reentrant, <code>const</code>-correct, and clean under sanitizers.</p>
+  <p>Every pinned behavior preserved, and the function is now prototyped, bounded, reentrant, <code>const</code>-correct, and clean under sanitizers. One point is still open: on Linux, where <code>long</code> has 64 bits, a number that does not fit in an <code>int</code> passes <code>parse_long</code> and changes in the <code>(int)v</code> conversion. In the legacy code this case was undefined; the range check belongs with the behavior fix in the next step.</p>
 
   <h3>Step 4 — now fix the behavior, separately</h3>
 
@@ -512,7 +514,7 @@ gcc -O2 -S after.c  -o after.s
 diff &lt;(grep -v '\.file' before.s) &lt;(grep -v '\.file' after.s) \
     &amp;&amp; echo "identical machine code"      # bash</code></pre>
 
-  <p>For step 1 — converting the K&amp;R definition to a prototype — the assembly is typically identical, which is a stronger statement than the tests can make.</p>
+  <p>For step 1 — converting the K&amp;R definition to a prototype — the assembly is typically identical, and then the behavior has certainly not changed.</p>
 
   <h3>Then migrate the standard</h3>
 
@@ -523,7 +525,7 @@ diff &lt;(grep -v '\.file' before.s) &lt;(grep -v '\.file' after.s) \
     /tmp/t &gt;/dev/null &amp;&amp; echo "pass" || echo "FAIL"
 done</code></pre>
 
-  <p>The original fails at C99, where implicit <code>int</code> is gone (Clang and GCC 14 or later report an error, older GCC only a warning), and at C23 even more thoroughly, when K&amp;R definitions go too. The refactored version passes at every level, which is the practical measure of having modernized it.</p>
+  <p>The original fails at C99, where implicit <code>int</code> is gone (Clang and GCC 14 or later report an error, older GCC only a warning), and at C23 even more thoroughly, when K&amp;R definitions go too. The refactored version passes at every level. Older versions of GCC want <code>c2x</code> instead of <code>c23</code>.</p>
 </section>
 
 <section>
@@ -531,14 +533,14 @@ done</code></pre>
   <table>
     <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
     <tbody>
-      <tr><td>Refactoring without tests</td><td>You cannot tell a refactor from a rewrite</td><td>Characterize first.</td></tr>
+      <tr><td>Refactoring without tests</td><td>You cannot tell whether the behavior changed</td><td>Characterize first.</td></tr>
       <tr><td>Fixing bugs while refactoring</td><td>A failing test names no cause</td><td>Pin, refactor, then fix.</td></tr>
       <tr><td>A rewrite instead of incremental change</td><td>Years of fixes discarded</td><td>Refactor in place.</td></tr>
       <tr><td>Deleting code you do not understand</td><td>Reintroduces an old defect</td><td><code>git log -S</code> — week 43.</td></tr>
       <tr><td>Migrating several standards at once</td><td>Failures cannot be attributed</td><td>One step, full suite between.</td></tr>
       <tr><td>Not running sanitizers before migrating</td><td>A new compiler surfaces old UB</td><td>UBSan on the old compiler first.</td></tr>
       <tr><td>Modernizing code nobody touches</td><td>Risk with no return</td><td>Prioritize by change frequency and danger.</td></tr>
-      <tr><td>A <code>TODO</code> with no reason</td><td>Noise nobody can act on</td><td>State the condition and the constraint.</td></tr>
+      <tr><td>A <code>TODO</code> with no reason</td><td>The reader does not know what to do</td><td>State the condition and the constraint.</td></tr>
     </tbody>
   </table>
 </section>
@@ -553,7 +555,7 @@ done</code></pre>
 
   <details>
     <summary>How can you prove a refactoring step changed nothing at all?</summary>
-    <p>Compile before and after at the same optimization level with <code>-S</code> and diff the assembly. Identical output means the observable behavior cannot have changed — a stronger guarantee than any test suite. It works for renames, added <code>const</code>, and prototype conversion; it will not survive extracting a function.</p>
+    <p>Compile before and after at the same optimization level with <code>-S</code> and diff the assembly. Identical output means the observable behavior cannot have changed , while tests check only the inputs that were tried. It works for renames, added <code>const</code>, and prototype conversion, but not when a block becomes a new function.</p>
   </details>
 
   <details>
@@ -563,7 +565,7 @@ done</code></pre>
 
   <details>
     <summary>Why is a rewrite usually worse than incremental refactoring?</summary>
-    <p>Because the existing code encodes years of bug fixes, edge cases, and workarounds that nobody remembers and nothing documents. A rewrite discards all of it and starts with code that has never met a user. Refactoring in place keeps that accumulated knowledge and lets you verify each step against the behavior it must preserve.</p>
+    <p>Because the existing code encodes years of bug fixes, edge cases, and workarounds that nobody remembers and nothing documents. A rewrite loses all of this, and the same bugs can come back. Refactoring in place keeps that accumulated knowledge and lets you verify each step against the behavior it must preserve.</p>
   </details>
 
   <details>
@@ -575,9 +577,9 @@ done</code></pre>
 <section>
   <h2><span class="c-wk-num">9</span>The end of the course</h2>
 
-  <p>Fifty-six weeks ago the first program printed a line. Since then: the machine's model of memory, the language in full through C23, the standard library, the tooling that makes C tractable, data structures, the operating system interface, networking, concurrency, the practices of working with other people, and bare-metal development on a processor with no operating system at all.</p>
+  <p>The first week started with a program that printed one line. After that came the memory model, the rules of the language up to C23, the standard library, the development tools, data structures, the operating system interface, networking, concurrency, the practices of working with other people, and bare-metal development on a processor with no operating system at all.</p>
 
-  <p>What distinguishes a professional C programmer is not knowledge of syntax — that was weeks 1 to 14. It is the set of habits the rest of the course was actually teaching:</p>
+  <p>The syntax was covered in weeks 1 to 14. The rest of the course worked on these habits:</p>
 
   <ul>
     <li>Compile with warnings on, and fix every one.</li>
@@ -591,9 +593,9 @@ done</code></pre>
     <li>Leave the next reader — usually yourself — something they can change safely.</li>
   </ul>
 
-  <p>C will not enforce any of these. That is the whole of what makes it difficult, and the whole of what makes the discipline worth having.</p>
+  <p>C does not enforce any of these; following them is up to the programmer.</p>
 
-  <p>Where to go next: read the codebases from week 42 in earnest, contribute a small fix to one of them using weeks 43 and 44, and pick a domain — systems, embedded, security, or numerical — and go deeper than this course could. The language has been stable for fifty years and will outlast most of what is written about it. That is a reasonable thing to have learned properly.</p>
+  <p>Where to go next: read the codebases from week 42 in earnest, contribute a small fix to one of them using weeks 43 and 44, and pick a domain — systems, embedded, security, or numerical — and go deeper than this course could. C has been in use for fifty years and its basic rules have changed little, so you can use what you learned here for a long time.</p>
 </section>
 
 <div class="c-wk-next">

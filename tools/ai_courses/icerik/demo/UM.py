@@ -132,6 +132,6 @@ DEMO = {
   });
   ciz();
 ''',
-    'not': ('Model yüzleri ezberlemedi; verinin <b>gizil yapısını</b> öğrendi. Düzlemdeki her nokta yeni ama inandırıcı bir yüz '
-            'verir; VAE ve difüzyon aynı fikri milyonlarca boyuta taşır.'),
+    'not': ('Model yüzleri ezberlemedi; verinin <b>gizil yapısını</b> öğrendi. Gri noktaların arasındaki her nokta yeni ama inandırıcı '
+            'bir yüz verir; VAE aynı fikri sinir ağlarıyla gerçek görüntülere uygular.'),
 }

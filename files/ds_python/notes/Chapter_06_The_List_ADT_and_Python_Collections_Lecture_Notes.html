@@ -202,7 +202,7 @@ set True False False</pre></div></div>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
-  <p>Creating an object directly from an abstract class: <code>Sequence()</code> raises <code>TypeError</code>, because the abstract methods have no bodies to run. Objects come from concrete classes: <code>list()</code>, <code>tuple()</code>, <code>deque()</code>. Abstract classes are useful in two ways: for questions such as <code>isinstance(x, Sequence)</code>, and as a base for a class of our own (6.2.5).</p>
+  <p>Creating an object directly from an abstract class: <code>Sequence()</code> raises <code>TypeError</code>, because Python does not create objects from a class whose abstract methods have not been written. Objects come from concrete classes: <code>list()</code>, <code>tuple()</code>, <code>deque()</code>. Abstract classes are useful in two ways: for questions such as <code>isinstance(x, Sequence)</code>, and as a base for a class of our own (6.2.5).</p>
 </div>
 
 <h3 id="s6-1-2"><span class="nt-num">6.1.2</span>Iterable and the for loop</h3>
@@ -243,7 +243,7 @@ it = iter(a)
 
 <p>The first loop hides the iterator. The second does the same work in the open: call <code>iter(a)</code>, then on every turn fetch an element with <code>next(it)</code> and run the body on it. When <code>StopIteration</code> arrives, the loop ends quietly. Nothing changes if <code>a</code> is a tuple or a string.</p>
 
-<p>One rule follows: the object on the right of a <code>for</code> loop must be iterable. <code>for x in 5</code> fails with <code>TypeError: 'int' object is not iterable</code>. To loop over objects of our own class, we give the class an <code>__iter__</code> method.</p>
+<p>One rule follows: the object on the right of a <code>for</code> loop must be iterable. <code>for x in 5</code> fails with <code>TypeError: 'int' object is not iterable</code>. To loop over objects of our own class, we give the class an <code>__iter__</code> method. Without one, Python tries a last resort: if the class has <code>__getitem__</code>, it is called with the indices 0, 1, 2, … until an <code>IndexError</code> ends the loop. In a new class, <code>__iter__</code> is the right choice.</p>
 
 <h3 id="s6-1-3"><span class="nt-num">6.1.3</span>Code trace: an iterable class of our own</h3>
 
@@ -468,7 +468,7 @@ StopIteration: nothing left</pre></div></div>
   <p>A <strong>view</strong> stores no elements of its own and operates on those of another collection. Changes through the view show up in the underlying collection, and changes to that collection are visible through the view.</p>
 </div>
 
-<p><code>memoryview</code> and a dictionary's <code>keys()</code> give views in Python; a list slice does not. To delete a range from the original, write <code>del l[1:3]</code>; no "remove range" method is needed.</p>
+<p><code>memoryview</code> (an object that looks at an array's bytes without copying them) and a dictionary's <code>keys()</code> give views in Python; a list slice does not. To delete a range from the original, write <code>del l[1:3]</code>; no "remove range" method is needed.</p>
 
 <h3 id="s6-2-3"><span class="nt-num">6.2.3</span>Code trace: a slice is a copy</h3>
 
@@ -566,9 +566,9 @@ TypeError: 'tuple' object does not support item assignment</pre></div></div>
 
 <p><code>list(fixed)</code> gives a mutable version by copying the elements into a new list. The two objects are separate: adding "Ben" to <code>copy</code> does not affect <code>fixed</code>, as the first line of output shows.</p>
 
-<p>Why want a structure that cannot change? When many parts of a program share a sequence, the restriction becomes a guarantee: no function that receives it can corrupt anyone else's data, and several threads can read it without locks. If its elements are immutable too, a tuple can be a dictionary key; a list cannot. Immutability is also a basic tool of functional programming.</p>
+<p>Why want a structure that cannot change? When many parts of a program share a sequence, the restriction becomes a guarantee: no function that receives it can corrupt anyone else's data, and several threads (6.7.2) can read it without locks. If its elements are immutable too, a tuple can be a dictionary key; a list cannot. Immutability is also a basic tool of functional programming, a style that computes new values instead of changing existing data.</p>
 
-<p>A more advanced form is the <strong>persistent data structure</strong>, where every "update" makes a new version and old versions stay usable. Rather than copying everything, it shares the unchanged parts and rebuilds only the changed path. Adding to the front of a linked list, for example, creates one new node pointing to the untouched old list; the two share the tail.</p>
+<p>A more advanced form is the <strong>persistent data structure</strong>, where every "update" makes a new version and old versions stay usable. Rather than copying everything, it shares the unchanged parts and rebuilds only the changed path. Adding to the front of a linked list, for example, creates one new node pointing to the untouched old list; the old nodes now belong to both lists.</p>
 
 <p>A third option is often confused with these: a <strong>read-only view</strong>. Such an object wraps <code>l</code>, allows reading, and refuses writing. Writing through it is forbidden, but when <code>l</code> changes, so does the view. For dictionaries Python has one ready (<code>types.MappingProxyType</code>); for lists it does not, but a few lines derived from <code>Sequence</code> are enough.</p>
 
@@ -951,7 +951,7 @@ IndexError: list index out of range</pre></div></div>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
-  <p>Trusting that every element read from a list has the expected type. In a list of numbers that contains a <code>None</code>, the line <code>total += l[i]</code> fails with <code>TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'</code>. The bad value entered the list much earlier; the error appears only where it is used. Checking the type when elements are added catches the problem at its source.</p>
+  <p>Trusting that every element read from a list has the expected type. In a list of numbers that contains a <code>None</code>, the line <code>total += l[i]</code> fails with <code>TypeError: unsupported operand type(s) for +=: 'int' and 'NoneType'</code>. The bad value entered the list much earlier; the error appears only where it is used. Checking the type when elements are added catches the problem at its source.</p>
 </div>
 
 <h3 id="s6-3-6"><span class="nt-num">6.3.6</span>Generators: lazy traversal with yield</h3>
@@ -1299,7 +1299,7 @@ RuntimeError: dictionary changed size during iteration</pre></div></div>
   <p>An iterator that detects an outside change to its collection during the traversal and raises an exception at once is called <strong>fail-fast</strong>. The aim is to make the mistake visible at the first opportunity instead of silently producing a wrong result. In Python the iterators of dictionaries, sets, and <code>deque</code> are fail-fast and raise <code>RuntimeError</code>; the iterator of <code>list</code> is not.</p>
 </div>
 
-<p>Failing fast is a safeguard, not a guarantee. The iterators of dictionaries and sets look only at the <em>number</em> of elements, and only at the next <code>next()</code> call. If one element is removed and another added, the number is the same and the change may go unnoticed. If the loop ends with <code>break</code> right after the removal, no check happens at all, and that use is harmless. The mechanism helps with debugging; do not write programs that depend on it.</p>
+<p>Failing fast is a safeguard, not a guarantee. The iterators of dictionaries and sets look mainly at the <em>number</em> of elements, and only at the next <code>next()</code> call. If one element is removed and another added, the number is the same and the change may go unnoticed. If the loop ends with <code>break</code> right after the removal, no check happens at all, and that use is harmless. The mechanism helps with debugging; do not write programs that depend on it.</p>
 
 <p>Adding while traversing is a problem too. In <code>for s in l: l.append(s)</code> the list grows on every turn, the cursor never reaches the end, and the program runs until memory is exhausted.</p>
 
@@ -2714,6 +2714,41 @@ x ['b', 'z']</pre></div></div>
   <li>M. T. Goodrich, R. Tamassia, M. H. Goldwasser, <em>Data Structures and Algorithms in Python</em>, Wiley, 2013.</li>
   <li>Python Software Foundation, <em>The Python Standard Library</em>: <a href="https://docs.python.org/3/library/stdtypes.html">Built-in Types</a>, <a href="https://docs.python.org/3/library/collections.abc.html"><code>collections.abc</code></a>, <a href="https://docs.python.org/3/library/collections.html"><code>collections</code></a>, and <a href="https://docs.python.org/3/library/array.html"><code>array</code></a>.</li>
   <li>CPython 3.13 source code, <a href="https://github.com/python/cpython/blob/3.13/Objects/listobject.c"><code>Objects/listobject.c</code></a>: the function <code>list_resize</code> (the list's capacity rule).</li>
+  <li>
+    <p>Write a function <code>count(it, target)</code> that returns how many times <code>target</code> occurs in an iterable. Can the same function serve a <code>list</code>, a <code>deque</code>, and the linked list of Chapter 5?</p>
+    <details><summary>Answer</summary>
+      <pre class="nt-code" data-py="calis"><code><span class="kw">from</span> collections <span class="kw">import</span> deque
+
+<span class="kw">def</span> count(it, target):
+    total = 0
+    <span class="kw">for</span> x <span class="kw">in</span> it:
+        <span class="kw">if</span> x == target:
+            total += 1
+    <span class="kw">return</span> total
+
+print(count([3, 1, 3], 3), count(deque(<span class="st">"apple"</span>), <span class="st">"a"</span>))</code></pre>
+<pre class="py-out" aria-label="Output">2 1</pre>
+      <p>The function only asks that its parameter can be looped over; it uses no index. So it works unchanged for a <code>list</code>, a <code>deque</code>, a tuple, or a string, and for the linked list too once its class has an <code>__iter__</code> method (6.2.5). The cost is <span class="m">O(n)</span> in every case.</p>
+    </details>
+  </li>
+  <li>
+    <p>Write a function <code>dedupe(l)</code> that keeps one copy of each repeated value in a sorted list. It must change the given list itself and run in <span class="m">O(n)</span>: <code>[1, 1, 2, 3, 3, 3]</code> → <code>[1, 2, 3]</code>.</p>
+    <details><summary>Answer</summary>
+      <p>Because the list is sorted, equal values sit side by side. We keep an element only if it differs from the last one we kept:</p>
+      <pre class="nt-code" data-py="calis"><code><span class="kw">def</span> dedupe(l):
+    kept = []
+    <span class="kw">for</span> x <span class="kw">in</span> l:
+        <span class="kw">if</span> <span class="kw">not</span> kept <span class="kw">or</span> x != kept[-1]:
+            kept.append(x)
+    l[:] = kept
+
+a = [1, 1, 2, 3, 3, 3]
+dedupe(a)
+print(a)</code></pre>
+<pre class="py-out" aria-label="Output">[1, 2, 3]</pre>
+      <p>If the last line of the function were <code>l = kept</code>, only the name <code>l</code> inside the function would be bound to the new list, and <code>a</code> would not change. Deleting the repeats one by one with <code>del</code> would shift the later elements each time, <span class="m">O(n<sup>2</sup>)</span> work in the worst case.</p>
+    </details>
+  </li>
 </ol>
 
 <p class="nt-foot">Related pages: <a href="../slides/Chapter_06_The_List_ADT_and_Python_Collections.html">Chapter 6 slides</a> · <a href="../slides/Chapter_06_The_List_ADT_and_Python_Collections_Study_Questions.html">Study questions</a> · <a href="../../data_structures/slides/Chapter_06_List_ADT_Simulator.html">List ADT simulator</a> · <a href="../../data_structures/Dictionary.html">Glossary</a> · © Sercan Külcü. All rights reserved.</p>

@@ -148,6 +148,6 @@ DEMO = {
   range.addEventListener("input", ciz);
   ciz();
 ''',
-    'not': ('Uzaktan algılama, gözün görmediği bantları <b>fiziksel bir göstergeye</b> çevirir. Ders, bant oranlarını, '
+    'not': ('Uzaktan algılama, gözün görmediği bantları <b>fiziksel bir göstergeye</b> çevirir. Ders, bant indekslerini, '
             'bulut gibi bozucuları ayıklamayı ve değişimi alan olarak ölçmeyi öğretir.'),
 }

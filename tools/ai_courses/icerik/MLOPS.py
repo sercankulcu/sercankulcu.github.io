@@ -3,7 +3,7 @@ ICERIK = dict(
     excerpt='Bölüm 35 sunumu, Makine Öğrenmesi Sistemleri ve MLOps: model yaşam döngüsü, sürümleme, dağıtım, izleme, tarihçe ve komşu dersler.',
     gundem=['Yaşam döngüsü', 'Sürümleme', 'Dağıtım', 'İzleme ve kayma', 'Otomasyon', 'Komşu dersler'],
     tanim=('MLOps, makine öğrenmesi modellerini üretime taşıyıp orada güvenilir biçimde çalıştırmak için yazılım '
-           'mühendisliği ve DevOps alışkanlıklarını MÖ\'ye uygular. Ders veriyi, kodu ve modeli birlikte sürümlemeyi, '
+           'mühendisliği ve DevOps (geliştirme ile işletmeyi birleştirme) alışkanlıklarını MÖ\'ye uygular. Ders veriyi, kodu ve modeli birlikte sürümlemeyi, '
            '<b>boru hattını</b> otomatikleştirmeyi, dağıtmayı ve üretimdeki modeli izlemeyi inceler.'),
     tarihce=[
         ('2009', 'İlk DevOpsDays Ghent\'te yapılır; geliştirme ve işletmeyi birleştiren DevOps akımı yayılır.'),
@@ -50,7 +50,7 @@ ICERIK = dict(
     araclar=['MLflow', 'DVC', 'Docker', 'Kubernetes', 'Kubeflow', 'Apache Airflow', 'Prometheus'],
     veri_baslik='Klasik örnek senaryolar',
     veriler=['Aylık yeniden eğitilen kredi modeli', 'Gece çalışan talep tahmini', 'Gerçek zamanlı sahtekârlık sunumu',
-             'A/B testli öneri modeli', 'Veri kayması benzetimi', 'Hatalı sürümü geri alma'],
+             'A/B testli öneri modeli', 'Veri kayması simülasyonu', 'Hatalı sürümü geri alma'],
     araclar_not='Ders bir algoritma değil bir <b>süreç</b> öğretir: küçük bir model eğitimden izlemeye kadar uçtan uca bir boru hattına dönüştürülür.',
     yanilgilar=[
         ('Model eğitilince iş biter.', 'Üretimde veri değişir; izlenmeyen model zamanla sessizce kötüleşir.'),

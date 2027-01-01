@@ -47,9 +47,10 @@ NOT = dict(
              'ne kadar olağan olduğu), <span class="m">P(K | x)</span> sonsal olasılıktır. Bayes kararı sonsalı en '
              'büyük sınıfı seçer; iki sınıfta <span class="m">P(x)</span> her iki yanda aynı olduğundan '
              '<span class="m">P(x | K)·P(K)</span> ile <span class="m">P(x | S)·P(S)</span> karşılaştırılır. Bu karar, '
-             'olası bütün kararlar arasında beklenen hatayı en aza indirir.</p>'),
+             'olası bütün kararlar arasında beklenen hatayı en aza indirir; sınıflar örtüştüğü için geriye kalan bu en küçük '
+             'hataya <em>Bayes hatası</em> denir.</p>'),
             ('ornek', 'Vida boyundan karar vermek', '<p>Sağlam vidaların boyu ortalaması 50 mm, kusurluların 56 mm; ikisinde '
-             'de standart sapma 2 mm olan normal dağılım varsayalım. Hattaki vidaların %20\'si kusurlu: '
+             'de standart sapma 2 mm olan normal dağılım (çan eğrisi, <a href="Bolum_32_Olasilik_ve_Istatistik.html">Bölüm 32</a>) varsayalım. Hattaki vidaların %20\'si kusurlu: '
              '<span class="m">P(K) = 0,2</span>, <span class="m">P(S) = 0,8</span> (değerler temsilidir). '
              'Ölçülen boy <span class="m">x = 53,5</span> mm.</p>'
              '<ol class="nt-steps">'
@@ -73,8 +74,9 @@ NOT = dict(
             '<span class="m">x* = (μ<sub>S</sub> + μ<sub>K</sub>)/2 + σ<sup>2</sup>/(μ<sub>K</sub> − μ<sub>S</sub>) · '
             'ln(P(S)/P(K))</span>; <span class="m">x &gt; x*</span> ise "kusurlu" deriz. Eşit önsel ve eşit maliyette '
             'eşik iki ortalamanın ortasıdır, yani 53 mm. Önsel 0,8/0,2 iken eşik '
-            '<span class="m">53 + (4/6) · ln 4 ≈ 53,92</span> mm\'ye, maliyet oranı 5 eklenince '
-            '<span class="m">53 + (4/6) · ln(0,8) ≈ 52,85</span> mm\'ye kayar. Kusurlu vidayı kaçırmak pahalı olduğu '
+            '<span class="m">53 + (4/6) · ln 4 ≈ 53,92</span> mm\'ye kayar. Kusurluyu kaçırmak 5 kat pahalıysa <span class="m">P(K)</span> 5 ile çarpılır, oran '
+            '<span class="m">0,8 / (5 · 0,2) = 0,8</span> olur ve eşik '
+            '<span class="m">53 + (4/6) · ln(0,8) ≈ 52,85</span> mm\'ye iner. Kusurlu vidayı kaçırmak pahalı olduğu '
             'için eşik aşağı iner: daha kısa vidalar da şüpheli sayılır.',
             ('hata', '<p>Karar sınırını her zaman iki sınıf ortalamasının ortası sanmak. Ortalamanın ortası yalnızca sınıflar '
              'eşit sıklıkta ve hatalar eşit pahalıysa doğrudur. Yukarıda eşik 53 mm değil 53,92 mm bulundu; 53,5 mm\'lik '
@@ -107,7 +109,7 @@ NOT = dict(
              'kuralının hatası Bayes hatasının en çok iki katıdır; yani bu basit kural, dağılım hakkında hiçbir '
              'varsayım yapmadan bile makul bir sonuç verir.</p>'),
             'k\'yi seçmek bir model seçimidir: çok küçük k aşırı uydurmaya, çok büyük k aşırı düzleşmeye götürür. '
-            'Genelde tek sayı alınır (eşitliği önlemek için) ve doğrulama kümesiyle ya da çapraz doğrulamayla seçilir; '
+            'İki sınıfta genellikle tek sayı alınır (oylar eşit çıkmasın diye) ve doğrulama kümesiyle ya da çapraz doğrulamayla seçilir; '
             'bu yöntemler <a href="Bolum_03_Makine_Ogrenmesi.html">Makine Öğrenmesi</a> dersinde işlenir.',
             ('hata', '<p>Öznitelikleri ölçekleri farklı olduğu hâlde doğrudan kullanmak. Bir kişiyi yaş ve gelirle '
              'tanıyalım: sınanan kişi <span class="m">q = (30 yaş, 50 000 TL)</span>; iki örnek '
@@ -137,7 +139,8 @@ NOT = dict(
              '<span class="m">s<sub>yy</sub> = (4+1+1+0+4)/4 = 2,5</span>; '
              '<span class="m">s<sub>xy</sub> = (4+1+0+0+4)/4 = 2,25</span>. '
              'Matris <span class="m">[[2,5; 2,25], [2,25; 2,5]]</span>.</li>'
-             '<li><strong>Özdeğerler.</strong> Köşegen değerleri eşit olduğu için '
+             '<li><strong>Özdeğerler.</strong> <span class="m">[[a, b], [b, a]]</span> biçimindeki bir matrisin '
+             'özdeğerleri <span class="m">a ± b</span>\'dir; burada köşegen değerleri eşit olduğu için '
              '<span class="m">λ = 2,5 ± 2,25</span>: <span class="m">λ<sub>1</sub> = 4,75</span>, '
              '<span class="m">λ<sub>2</sub> = 0,25</span>. Özvektörler <span class="m">(1, 1)/√2</span> ve '
              '<span class="m">(1, −1)/√2</span>.</li>'
@@ -148,7 +151,8 @@ NOT = dict(
              '<span class="m">−2,83; −1,41; 0,71; 0,71; 2,83</span>. İki boyutlu veri tek sayıya indi.</li></ol>'),
             'PCA etiketlere bakmaz. Yalnızca verinin yayıldığı yönü bulur; sınıfları ayıran yönü bulmaz. Sınıfları ayırmayı '
             'amaçlayan bir yöntem, sınıf ortalamalarını uzaklaştırıp her sınıfın içindeki yayılmayı küçülten yönü arayan '
-            'Fisher doğrusal ayırtaç analizidir (LDA). Matris, özdeğer ve özvektör kavramları '
+            'Fisher doğrusal ayırtaç analizidir (LDA; <a href="Bolum_06_Dogal_Dil_Isleme.html">Bölüm 6</a>\'daki konu '
+            'modelleme yöntemiyle yalnız kısaltması aynıdır). Matris, özdeğer ve özvektör kavramları '
             '<a href="Bolum_31_Dogrusal_Cebir.html">Doğrusal Cebir</a> dersinde ayrıntılı işlenir.',
             ('hata', '<p>En büyük varyanslı yönün en ayırt edici yön olduğunu sanmak. Altı nokta: A sınıfı '
              '<span class="m">(1,2), (3,4), (5,6)</span>, B sınıfı <span class="m">(2,1), (4,3), (6,5)</span>. Kovaryans '

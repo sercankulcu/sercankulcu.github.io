@@ -36,8 +36,9 @@ NOT = dict(
         'undirected: it measures how well neighboring variables agree using potential functions, which makes it suitable '
         'for relationships with no natural direction, such as those between pixels. A <strong>hidden Markov model</strong> '
         'consists of an unobserved chain of states evolving over time, with each state emitting an observation; it '
-        'underlies speech recognition and sequence labeling. The three core sections below take these representations in '
-        'turn, and the details of inference and learning (EM) come later in the course.',
+        'underlies speech recognition and sequence labeling. The first two core sections below deal with Bayesian networks '
+        'and the third with the hidden Markov model; Markov networks and the details of inference and learning come later '
+        'in the course.',
     ],
     cekirdek=[
         dict(baslik='Factorization and Bayesian networks', govde=[
@@ -46,17 +47,18 @@ NOT = dict(
             'nothing. The saving comes from knowing that some of the conditioning variables are unnecessary, and a Bayesian '
             'network records that knowledge with arrows: each variable is conditioned only on its <strong>parents</strong>.',
             ('tanim', 'Factorization in a Bayesian network', '<span class="m">P(X<sub>1</sub>, …, X<sub>n</sub>) = '
-             'Π P(X<sub>i</sub> | Parents(X<sub>i</sub>))</span>. A node\'s conditional probability table (CPT) holds a '
+             'Π P(X<sub>i</sub> | Parents(X<sub>i</sub>))</span>, where <span class="m">Π</span> denotes a product. A node\'s conditional probability table (CPT) holds a '
              'probability distribution for each combination of its parents\' values, so every row sums to 1.'),
             ('ornek', 'Smoking, cancer and cough', '<p>Consider a chain-shaped network Smoking (S) → Cancer (C) → Cough (K), '
-             'with all variables binary and the following CPT values (chosen for illustration): <span class="m">P(S) = 0.3</span>; '
+             'with all variables binary (<span class="m">¬S</span> means "not S") and the following CPT values (chosen for '
+             'illustration): <span class="m">P(S) = 0.3</span>; '
              '<span class="m">P(C | S) = 0.10</span>, <span class="m">P(C | ¬S) = 0.02</span>; '
              '<span class="m">P(K | C) = 0.8</span>, <span class="m">P(K | ¬C) = 0.1</span>.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Joint probability.</strong> For someone who smokes, has cancer and coughs, '
              '<span class="m">P(S, C, K) = 0.3 · 0.10 · 0.8 = 0.024</span>.</li>'
              '<li><strong>Savings over the full table.</strong> The full joint table needs <span class="m">2<sup>3</sup> − 1 = 7</span> '
-             'independent numbers, while the network needs only <span class="m">1 + 2 + 2 = 5</span>. For a chain of 20 '
+             'independent numbers (the last one follows because they sum to 1), while the network needs only <span class="m">1 + 2 + 2 = 5</span>. For a chain of 20 '
              'variables the comparison is <span class="m">2<sup>20</sup> − 1 = 1,048,575</span> numbers against '
              '<span class="m">1 + 2 · 19 = 39</span>.</li>'
              '<li><strong>Probability of cancer.</strong> <span class="m">P(C) = 0.3 · 0.10 + 0.7 · 0.02 = 0.044</span>.</li>'
@@ -73,8 +75,9 @@ NOT = dict(
             'What we did above was to sum the joint distribution over the unobserved variables (marginalization). With four '
             'or five variables this can be done by brute force, but with thirty the sum has more than a billion terms. '
             'Methods such as <em>variable elimination</em> push the sums inside the factors and reach the same result with '
-            'far less work. Even so, exact inference on general graphs is NP-hard, which is why sampling and variational '
-            'methods come up midway through the course.',
+            'far less work. Even so, exact inference on general graphs is NP-hard, meaning that no method is known that '
+            'is fast in every case, which is why approximate methods based on sampling and variational techniques come up '
+            'midway through the course.',
             ('hata', '<p>Filling in a CPT whose rows do not sum to 1. In the example, writing '
              '<span class="m">P(C | S) = 0.10</span> automatically fixes <span class="m">P(¬C | S) = 0.90</span>; treating '
              'them as two independent pieces of information makes the table inconsistent. In addition, every combination of '
@@ -90,8 +93,10 @@ NOT = dict(
               ['Fork', 'X ← Z → Y', 'path open, X and Y dependent', 'path blocked, X and Y independent'],
               ['Collider', 'X → Z ← Y', 'path blocked, X and Y independent',
                'path opens (if Z or one of its descendants is known), X and Y dependent']]),
+            'A path is blocked as soon as one node along it blocks it. If every path between two nodes is blocked, the two '
+            'nodes are d-separated, that is, independent.',
             'In the chain from the previous section, Smoking and Cough become independent once Cancer is known: with the '
-            'cancer status settled, the path from smoking to cough is blocked. The collider is the surprising case. Two '
+            'cancer status settled, the only path from smoking to cough is blocked. The collider is the surprising case. Two '
             'causes tell us nothing about each other until their common effect is observed, but as soon as it is, they '
             'become linked.',
             ('ornek', 'Rain, sprinkler and wet grass', '<p>Consider the collider network Rain (R) → Wet grass (W) ← Sprinkler (S), '
@@ -112,7 +117,8 @@ NOT = dict(
              '<span class="m">P(R | W, S) = 0.0198 / (0.0198 + 0.064) = 0.0198 / 0.0838 ≈ 0.236</span>. The probability of rain '
              'drops from 0.645 to 0.236, because the sprinkler accounts for the wet grass.</li>'
              '<li><strong>Proof of dependence.</strong> Given W, '
-             '<span class="m">P(R, S | W) = 0.0198 / 0.2818 ≈ 0.070</span>, whereas '
+             '<span class="m">P(R, S | W) = 0.0198 / 0.2818 ≈ 0.070</span>. On the other hand, '
+             '<span class="m">P(S | W) = 0.0838 / 0.2818 ≈ 0.297</span>, so '
              '<span class="m">P(R | W) · P(S | W) ≈ 0.645 · 0.297 ≈ 0.192</span>. Since these differ, R and S are no '
              'longer independent.</li></ol>'
              '<p>This effect is known as <em>explaining away</em>: when one of two possible causes of an effect is confirmed, '
@@ -145,7 +151,8 @@ NOT = dict(
              '<span class="m">P(U | S) = 0.2</span>. Over three days we observe U, U, ¬U '
              '(umbrella, umbrella, no umbrella).</p>'
              '<ol class="nt-steps">'
-             '<li><strong>Forward algorithm, day 1.</strong> <span class="m">α<sub>1</sub>(R) = 0.5 · 0.9 = 0.45</span> and '
+             '<li><strong>Forward algorithm, day 1.</strong> Let <span class="m">α<sub>t</sub>(j)</span> be the joint '
+             'probability of seeing the observations of the first t days and being in state j on day t. Then <span class="m">α<sub>1</sub>(R) = 0.5 · 0.9 = 0.45</span> and '
              '<span class="m">α<sub>1</sub>(S) = 0.5 · 0.2 = 0.10</span>.</li>'
              '<li><strong>Day 2.</strong> <span class="m">α<sub>2</sub>(j) = [Σ<sub>i</sub> α<sub>1</sub>(i) A<sub>ij</sub>] '
              '· B<sub>j</sub>(U)</span>, which gives '
@@ -156,7 +163,8 @@ NOT = dict(
              '<span class="m">α<sub>3</sub>(S) = (0.3195 · 0.3 + 0.039 · 0.6) · 0.8 = 0.11925 · 0.8 = 0.0954</span>.</li>'
              '<li><strong>Probability of the sequence.</strong> <span class="m">P(U, U, ¬U) = 0.023925 + 0.0954 = 0.119325</span>. '
              'For the last day, the posterior is <span class="m">P(S | observations) = 0.0954 / 0.119325 ≈ 0.80</span>.</li>'
-             '<li><strong>Viterbi.</strong> Here we take the maximum instead of the sum. '
+             '<li><strong>Viterbi.</strong> Here we take the maximum instead of the sum; <span class="m">δ<sub>t</sub>(j)</span> is the '
+             'probability of the most likely sequence ending in state j on day t. '
              '<span class="m">δ<sub>1</sub> = (0.45, 0.10)</span>. '
              '<span class="m">δ<sub>2</sub>(R) = max(0.45 · 0.7, 0.10 · 0.4) · 0.9 = 0.315 · 0.9 = 0.2835</span> (previous state R); '
              '<span class="m">δ<sub>2</sub>(S) = max(0.45 · 0.3, 0.10 · 0.6) · 0.2 = 0.135 · 0.2 = 0.027</span> '
@@ -169,13 +177,15 @@ NOT = dict(
              '<p>With three days and two states there are only <span class="m">2<sup>3</sup> = 8</span> possible state '
              'sequences, few enough to list one by one, but 100 days would give <span class="m">2<sup>100</sup></span>. The '
              'forward and Viterbi algorithms do only <span class="m">N<sup>2</sup></span> work per day and so finish in '
-             '<span class="m">T · N<sup>2</sup></span> operations; dynamic programming is what makes the computation '
+             '<span class="m">T · N<sup>2</sup></span> operations (T is the number of days, N the number of states); dynamic programming is what makes the computation '
              'feasible.</p>'),
             'The forward algorithm gives the probability of an observation sequence and is used to choose between models '
             '(which word\'s HMM makes this sound more likely?). Viterbi finds the most likely hidden sequence (which sequence '
-            'of words was spoken?). When the parameters are unknown, an EM algorithm called Baum-Welch estimates them from '
-            'observation sequences. Conditional random fields (CRFs), the discriminative counterpart of the HMM, use a '
-            'similar structure for sequence labeling.',
+            'of words was spoken?). When the parameters are unknown, the Baum-Welch algorithm estimates them from '
+            'observation sequences; it is a special case of the EM algorithm, which alternates between computing the '
+            'probabilities of the hidden states and updating the parameters accordingly. Conditional random fields (CRFs) '
+            'use a similar structure for sequence labeling but, unlike the HMM, model the probability of the states given '
+            'the observations directly.',
             ('hata', '<p>Assuming that the Viterbi path is just the sequence of the individually most likely states. If we '
              'compute each day\'s posterior separately and pick the largest, the resulting sequence may not be the most likely '
              'one overall, because the transitions also determine how consistent a path is. That is why Viterbi carries the '
@@ -211,8 +221,8 @@ NOT = dict(
          'Then <span class="m">P(S, K) = 0.3 · 0.17 = 0.051</span> and <span class="m">P(K) = 0.1308</span>, so '
          '<span class="m">P(S | K) = 0.051 / 0.1308 ≈ 0.39</span>. The cough raises the probability of smoking from 0.3 to '
          '0.39.'),
-        ('In the rain-sprinkler network the grass is wet. What is the probability that neither rain nor the sprinkler is '
-         'responsible, <span class="m">P(¬R, ¬S | W)</span>? What does this number tell us?',
+        ('In the rain-sprinkler network the grass is wet. What is the probability that it did not rain and the '
+         'sprinkler was off, <span class="m">P(¬R, ¬S | W)</span>? What does this number tell us?',
          '<span class="m">P(¬R, ¬S, W) = 0.8 · 0.9 · 0.05 = 0.036</span> and <span class="m">P(W) = 0.2818</span>, so the '
          'ratio is <span class="m">0.036 / 0.2818 ≈ 0.13</span>. About 87% of the wetness is explained by rain or the '
          'sprinkler; the remainder comes from the 0.05 leak the model leaves for "other causes".'),
@@ -226,7 +236,7 @@ NOT = dict(
          'more suitable? Why?',
          'A Markov network. The relationship between neighboring pixels has no natural direction (saying "A influences B" '
          'would be artificial), so an undirected graph with potential functions that measure agreement describes it more '
-         'faithfully. The MRFs used in image segmentation are of this kind.'),
+         'faithfully. Markov random field (MRF), the term common in image segmentation, is another name for a Markov network.'),
     ],
     ileri=[
         'D. Koller and N. Friedman, <em>Probabilistic Graphical Models: Principles and Techniques</em> (2009): the '

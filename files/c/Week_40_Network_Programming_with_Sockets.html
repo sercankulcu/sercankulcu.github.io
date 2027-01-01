@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Advanced · Week 40</div>
   <h1>Network Programming with Sockets</h1>
-  <p class="c-wk-lead">A socket is a file descriptor, so everything from week 39 still applies — short transfers, <code>EINTR</code>, <code>close</code>. What is new is that the other end is a different machine, which makes byte order matter and makes message boundaries something you must invent yourself.</p>
+  <p class="c-wk-lead">A socket is a file descriptor, so everything from week 39 still applies: short transfers, <code>EINTR</code>, and <code>close</code>. What is new is that the other end is usually a different machine. Byte order now matters, and the application itself has to define where one message ends and the next begins.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -62,6 +62,8 @@ course:
 
 <section>
   <h2><span class="c-wk-num">1</span>The model</h2>
+
+  <p>A socket is the endpoint a program uses to exchange data over a network. The program that waits for connections is the <em>server</em>; the program that starts a connection is the <em>client</em>. An <em>IP address</em> identifies the machine (the host) on which the server runs, and a <em>port</em> number identifies the program on that machine. Two versions of IP addresses are in use: an IPv4 address has 32 bits, an IPv6 address 128.</p>
 
   <div class="c-wk-fig">
     <svg viewBox="0 0 620 190" role="img" aria-label="Client and server socket call sequences" xmlns="http://www.w3.org/2000/svg">
@@ -94,6 +96,8 @@ course:
     <p class="c-wk-cap"><code>accept</code> returns a <em>new</em> descriptor for the connection; the listening socket stays open for the next one.</p>
   </div>
 
+  <p>How data travels between two machines is set by a <em>protocol</em>, a set of rules that both sides follow. The two used most with sockets are TCP and UDP. UDP sends data in separate units called <em>datagrams</em>.</p>
+
   <table>
     <thead><tr><td></td><th>TCP (<code>SOCK_STREAM</code>)</th><th>UDP (<code>SOCK_DGRAM</code>)</th></tr></thead>
     <tbody>
@@ -104,13 +108,13 @@ course:
     </tbody>
   </table>
 
-  <p>The third row is the one that surprises people, and section 4 is about nothing else.</p>
+  <p>Note the third row: TCP does not keep the boundaries of the messages you send. Section 4 deals with this. This week uses TCP only.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">2</span>Addresses</h2>
 
-  <p>Do not fill in a <code>struct sockaddr_in</code> by hand. <code>getaddrinfo</code> resolves a host and service, handles IPv4 and IPv6 identically, and returns ready-made structures:</p>
+  <p>Do not fill in a <code>struct sockaddr_in</code>, the structure that holds an IPv4 address and a port, by hand. <code>getaddrinfo</code> turns a host name and a service (a port number or its name) into addresses, which is called name resolution. It handles IPv4 and IPv6 identically, and returns ready-made structures:</p>
 
 <pre><code>#include &lt;sys/socket.h&gt;
 #include &lt;netdb.h&gt;
@@ -137,13 +141,13 @@ for (struct addrinfo *ai = list; ai != NULL; ai = ai-&gt;ai_next) {
 }
 freeaddrinfo(list);                  /* the list is allocated */</code></pre>
 
-  <p>Two details: <code>getaddrinfo</code> returns its own error codes, so use <code>gai_strerror</code> rather than <code>perror</code>; and the result must be released with <code>freeaddrinfo</code>, which is week 19's ownership rule applied to a library.</p>
+  <p>Two details: <code>getaddrinfo</code> returns its own error codes, so use <code>gai_strerror</code> rather than <code>perror</code>; and the result must be released with <code>freeaddrinfo</code>, following the ownership rule of week 19.</p>
 
-  <p>Trying each address in turn matters. A host with both IPv6 and IPv4 addresses may be reachable on only one.</p>
+  <p>The loop tries each address in turn, because a host with both IPv6 and IPv4 addresses may be reachable on only one.</p>
 
   <h3>Byte order</h3>
 
-  <p>Port numbers and addresses travel in network byte order — big-endian, as week 37 established. <code>getaddrinfo</code> handles it for the structures it fills, but any integer <em>you</em> put in a message needs converting:</p>
+  <p>Port numbers and addresses travel in network byte order — big-endian, as described in week 37. <code>getaddrinfo</code> handles it for the structures it fills, but any integer <em>you</em> put in a message needs converting:</p>
 
 <pre><code>uint32_t on_wire = htonl(value);
 uint32_t local   = ntohl(on_wire);</code></pre>
@@ -166,15 +170,17 @@ for (;;) {
     close(conn);
 }</code></pre>
 
-  <p><code>SO_REUSEADDR</code> is not optional in practice. If the server closed a connection first, the kernel keeps the address in <code>TIME_WAIT</code> for a while after it exits (60 seconds on Linux), and <code>bind</code> fails with "Address already in use" — the error every beginner hits on their second run. The option says it is acceptable to rebind.</p>
+  <p>This fragment shows only the order of the calls; <code>addr</code> and <code>addrlen</code> come from <code>getaddrinfo</code>, and the error checks are left out. Section 6 has the complete version. <code>setsockopt</code> changes a setting of a socket.</p>
 
-  <p>The backlog is the queue of completed connections waiting for <code>accept</code>. Beyond it, further connections wait or are refused, depending on the system.</p>
+  <p><code>SO_REUSEADDR</code> is not optional in practice. If the server closed a connection first, the kernel keeps the address in <code>TIME_WAIT</code> for a while after it exits (60 seconds on Linux), and <code>bind</code> fails with "Address already in use" — an error that beginners often meet when they run the program a second time. The option says that binding to the address again is acceptable.</p>
+
+  <p>The <em>backlog</em>, the second argument of <code>listen</code>, is the length of the queue of completed connections waiting for <code>accept</code>. When the queue is full, further connections wait or are refused, depending on the system.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Framing</h2>
 
-  <p>TCP delivers a stream of bytes with <strong>no record boundaries whatsoever</strong>. Three <code>send</code> calls of 10 bytes may arrive as one <code>recv</code> of 30, or as 30 of 1. Nothing preserves your message structure — you must impose it.</p>
+  <p>TCP delivers a stream of bytes with <strong>no record boundaries</strong>. Three <code>send</code> calls of 10 bytes may arrive as one <code>recv</code> of 30, or as 30 of 1. TCP does not preserve the structure of your messages; the application has to define it.</p>
 
 <div class="c-wk-step" role="group" aria-label="A stream has no message boundaries, step by step">
   <input type="radio" name="w40frame" id="w40frame-1" checked>
@@ -185,7 +191,7 @@ for (;;) {
   <div class="c-wk-step-panes">
     <figure><svg viewBox="0 0 660 206" role="img" aria-label="three messages as the sender imagines them arriving" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w40frame1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="64" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">sent</text><rect x="60" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="148" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 1</text><rect x="240" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="328" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 2</text><rect x="420" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="508" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 3</text><text x="330" y="32" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">three send calls, ten bytes each</text><line x1="330" y1="80" x2="330" y2="124" stroke="currentColor" stroke-width="1.5" marker-end="url(#w40frame1)" opacity=".35"/><text x="370" y="110" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">TCP keeps the order &mdash; nothing else</text><text x="46" y="152" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">recv</text><rect x="60" y="132" width="176" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35" stroke-dasharray="5 4"/><rect x="240" y="132" width="176" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35" stroke-dasharray="5 4"/><rect x="420" y="132" width="176" height="30" rx="5" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".35" stroke-dasharray="5 4"/><text x="330" y="184" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">what you imagine happens</text></svg><figcaption>You sent three messages, so it is natural to expect three arrivals. TCP never promised that.</figcaption></figure>
     <figure><svg viewBox="0 0 660 206" role="img" aria-label="all thirty bytes arrive in a single recv" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w40frame2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="64" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">sent</text><rect x="60" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="148" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 1</text><rect x="240" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="328" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 2</text><rect x="420" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="508" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 3</text><text x="330" y="32" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">three send calls, ten bytes each</text><line x1="330" y1="80" x2="330" y2="124" stroke="currentColor" stroke-width="1.5" marker-end="url(#w40frame2)" opacity=".35"/><text x="370" y="110" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">TCP keeps the order &mdash; nothing else</text><text x="46" y="152" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">recv</text><rect x="60" y="132" width="540" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="330" y="152" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">one recv, thirty bytes</text></svg><figcaption>They may arrive as <strong>one</strong> <code>recv</code> of thirty bytes. Nothing is wrong and nothing is lost &mdash; the byte order is all TCP guarantees.</figcaption></figure>
-    <figure><svg viewBox="0 0 660 206" role="img" aria-label="the same thirty bytes arrive one at a time" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w40frame3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="64" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">sent</text><rect x="60" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="148" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 1</text><rect x="240" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="328" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 2</text><rect x="420" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="508" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 3</text><text x="330" y="32" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">three send calls, ten bytes each</text><line x1="330" y1="80" x2="330" y2="124" stroke="currentColor" stroke-width="1.5" marker-end="url(#w40frame3)" opacity=".35"/><text x="370" y="110" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">TCP keeps the order &mdash; nothing else</text><text x="46" y="152" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">recv</text><rect x="60" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="78" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="96" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="114" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="132" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="150" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="168" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="186" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="204" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="222" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="240" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="258" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="276" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="294" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="312" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="330" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="348" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="366" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="384" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="402" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="420" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="438" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="456" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="474" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="492" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="510" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="528" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="546" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="564" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="582" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="330" y="184" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">thirty recvs, one byte each &mdash; same stream</text></svg><figcaption>Or as thirty <code>recv</code> calls of one byte. Identical stream, identical bytes, and code that assumed one-send-one-recv is now broken in a way that only shows under load.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 206" role="img" aria-label="the same thirty bytes arrive one at a time" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w40frame3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="64" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">sent</text><rect x="60" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="148" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 1</text><rect x="240" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="328" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 2</text><rect x="420" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="508" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 3</text><text x="330" y="32" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">three send calls, ten bytes each</text><line x1="330" y1="80" x2="330" y2="124" stroke="currentColor" stroke-width="1.5" marker-end="url(#w40frame3)" opacity=".35"/><text x="370" y="110" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">TCP keeps the order &mdash; nothing else</text><text x="46" y="152" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">recv</text><rect x="60" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="78" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="96" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="114" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="132" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="150" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="168" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="186" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="204" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="222" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="240" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="258" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="276" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="294" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="312" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="330" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="348" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="366" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="384" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="402" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="420" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="438" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="456" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="474" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="492" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="510" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="528" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="546" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="564" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><rect x="582" y="132" width="16.5" height="30" rx="2" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="330" y="184" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">thirty recvs, one byte each &mdash; same stream</text></svg><figcaption>Or as thirty <code>recv</code> calls of one byte. Code that assumes one recv for every send now works incorrectly, and the error often shows only when the network is busy.</figcaption></figure>
     <figure><svg viewBox="0 0 660 206" role="img" aria-label="a length prefix in front of each payload restores the boundaries" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w40frame4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><text x="46" y="64" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">sent</text><rect x="60" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="148" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 1</text><rect x="240" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="328" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 2</text><rect x="420" y="44" width="176" height="30" rx="5" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.5"/><text x="508" y="64" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">message 3</text><text x="330" y="32" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".55">three send calls, ten bytes each</text><line x1="330" y1="80" x2="330" y2="124" stroke="currentColor" stroke-width="1.5" marker-end="url(#w40frame4)" opacity=".35"/><text x="370" y="110" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">TCP keeps the order &mdash; nothing else</text><text x="46" y="152" fill="currentColor" font-size="11" text-anchor="end" font-family="inherit" opacity=".6">recv</text><rect x="60" y="132" width="69" height="30" rx="4" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="94.5" y="152" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">len</text><rect x="132" y="132" width="177" height="30" rx="4" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.5"/><text x="220.5" y="152" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">payload</text><rect x="312" y="132" width="69" height="30" rx="4" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="1.5"/><text x="346.5" y="152" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit">len</text><rect x="384" y="132" width="177" height="30" rx="4" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.5"/><text x="472.5" y="152" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit">payload</text><text x="330" y="184" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7">you impose the boundary; the length says where each message ends</text></svg><figcaption>So you impose the structure yourself. A four-byte length in front of each payload lets the receiver find the end of a message regardless of how the bytes were delivered &mdash; and the length must be bounded, or you have handed an attacker the allocation size.</figcaption></figure>
   </div>
 </div>
@@ -200,7 +206,7 @@ for (;;) {
   </table>
 
   <div class="c-wk-trap">
-    <p><strong>Bound the declared length.</strong> A length-prefixed protocol that trusts the prefix hands an attacker <code>malloc(0xFFFFFFFF)</code> — or, after an integer overflow, a tiny buffer followed by a huge copy. Check the length against a maximum <em>before</em> allocating. This is week 36's allocation-overflow bug arriving over the network.</p>
+    <p><strong>Bound the declared length.</strong> The length at the front of a message comes from the peer. A program that uses it unchecked lets an attacker cause a call to <code>malloc(0xFFFFFFFF)</code>; and if a computation with the length overflows, a tiny buffer is allocated and the copy that follows does not fit in it. Check the length against a maximum <em>before</em> allocating. This is the allocation overflow of week 36, with the value coming from the network.</p>
   </div>
 </section>
 
@@ -237,18 +243,26 @@ for (;;) {
     </tbody>
   </table>
 
-  <p><code>SIGPIPE</code> deserves attention: by default, writing to a connection the peer has closed <strong>terminates your process</strong>. Pass <code>MSG_NOSIGNAL</code> to <code>send</code>, or ignore the signal once at startup — otherwise a client disconnecting at the wrong moment kills your server.</p>
+  <p><code>SIGPIPE</code> needs care: by default, writing to a connection the peer has closed <strong>terminates your process</strong>. Pass <code>MSG_NOSIGNAL</code> to <code>send</code>, or ignore the signal once at startup — otherwise a client that disconnects during a reply can end your server. The first write after the peer has closed usually appears to succeed; the signal comes on a later write, once the other machine has reset the connection.</p>
 
   <h3>Timeouts</h3>
 
 <pre><code>struct timeval tv = { .tv_sec = 5, .tv_usec = 0 };
 setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &amp;tv, sizeof tv);</code></pre>
 
-  <p>Without one, a peer that stops responding blocks you forever. A network program with no timeouts is not finished.</p>
+  <p><code>SO_RCVTIMEO</code> sets how long <code>recv</code> may wait, here 5 seconds. When the time is up, <code>recv</code> returns a negative value and <code>errno</code> is <code>EAGAIN</code> (or <code>EWOULDBLOCK</code>). Without a timeout, a peer that stops responding blocks the program forever, so every network program should have one.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">6</span>Worked example: a line server and its client</h2>
+
+  <p>The server numbers every line it receives, sends it back, and closes the connection on a <code>quit</code> line. A separate child process serves each connection. A few names in the code are new:</p>
+  <ul>
+    <li>The <code>AI_PASSIVE</code> flag with a null host name asks <code>getaddrinfo</code> for addresses on which a server can listen.</li>
+    <li><code>waitpid(-1, NULL, WNOHANG)</code> reaps any child that has finished and returns without waiting if there is none. <code>SA_NOCLDSTOP</code> means that <code>SIGCHLD</code> is not sent when a child is only paused.</li>
+    <li><code>shutdown(fd, SHUT_WR)</code> closes only the sending direction of a connection; incoming data can still be read.</li>
+    <li><code>poll</code> waits on several descriptors at once and reports which of them have data to read. The client uses it to watch both the socket and the keyboard.</li>
+  </ul>
 
 <pre><code>/* echoserver.c — a TCP server, one forked child per connection */
 #include &lt;stdio.h&gt;
@@ -548,14 +562,14 @@ printf 'hello\nworld\nquit\n' | ./echoclient localhost 8080</code></pre>
 2: world
 bye</code></pre>
 
-  <h3>Prove that a stream has no message boundaries</h3>
+  <h3>See that a stream has no message boundaries</h3>
 
 <pre><code>{ printf 'he'; sleep 0.3; printf 'llo\nwor'; sleep 0.3; printf 'ld\nquit\n'; } \
     | nc localhost 8080</code></pre>
 
-  <p>The bytes arrive in three pieces that do not align with lines, and the server still reports exactly two numbered lines. That is the framing loop working: it accumulates, extracts every complete line, and keeps the remainder for the next <code>recv</code>. Remove the <code>memmove</code> and the partial <code>"wor"</code> is lost.</p>
+  <p>The bytes arrive in three pieces that do not align with lines, and the server still reports exactly two numbered lines. The framing loop accumulates the bytes, extracts every complete line, and keeps the remainder for the next <code>recv</code>. Remove the <code>memmove</code> and the partial <code>"wor"</code> is lost.</p>
 
-  <p>The other direction is equally real: send a thousand short lines quickly and several will arrive in one <code>recv</code>. The inner <code>while</code> over <code>memchr</code> is why that works.</p>
+  <p>The opposite also happens: send a thousand short lines quickly and several will arrive in one <code>recv</code>. The inner <code>while</code> over <code>memchr</code> handles this case.</p>
 
   <h3>Test the failure modes</h3>
 
@@ -578,9 +592,9 @@ head -c 1000000 /dev/zero | tr '\0' 'x' | ./echoclient localhost 8080</code></pr
 
   <h3>The three defenses that keep the server alive</h3>
 
-  <p><strong><code>SIGPIPE</code> ignored.</strong> Remove <code>signal(SIGPIPE, SIG_IGN)</code> and the <code>MSG_NOSIGNAL</code> flag in <code>send_all</code>, connect with <code>nc</code>, and kill the client while the server is replying. The child serving that client dies. In a server that does not <code>fork</code>, the whole service would end — a client could stop it by disconnecting at the right moment.</p>
+  <p><strong><code>SIGPIPE</code> ignored.</strong> Remove <code>signal(SIGPIPE, SIG_IGN)</code> and the <code>MSG_NOSIGNAL</code> flag in <code>send_all</code>, connect with <code>nc</code>, and kill the client while the server is replying. The child serving that client dies. In a server that does not <code>fork</code>, the whole service would end — a single client could stop it by disconnecting.</p>
 
-  <p><strong><code>SIGCHLD</code> reaped.</strong> Remove the handler and run a hundred connections in a loop, then check <code>ps -el | grep defunct</code>. Every one is still there.</p>
+  <p><strong><code>SIGCHLD</code> reaped.</strong> Remove the handler and run a hundred connections in a loop, then check <code>ps -el | grep defunct</code>. All of them are still listed.</p>
 
   <p><strong><code>SO_REUSEADDR</code>.</strong> Remove it, end a session with <code>quit</code> so that the server closes first, then stop the server and restart it immediately: <code>bind: Address already in use</code>, for about a minute on Linux.</p>
 
@@ -588,7 +602,7 @@ head -c 1000000 /dev/zero | tr '\0' 'x' | ./echoclient localhost 8080</code></pr
 
 <pre><code>sudo tcpdump -i lo -A 'port 8080'</code></pre>
 
-  <p>Seeing your own protocol on the wire is worth doing once. It also makes concrete that nothing in TCP marks where one message ends — only your newline does.</p>
+  <p><code>tcpdump</code> shows the bytes that pass through the network; <code>-i lo</code> selects connections inside the machine itself. In the output you can see that nothing in TCP marks where a message ends; only the newline of your application does.</p>
 </section>
 
 <section>
@@ -597,14 +611,14 @@ head -c 1000000 /dev/zero | tr '\0' 'x' | ./echoclient localhost 8080</code></pr
     <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
     <tbody>
       <tr><td>Assuming one <code>send</code> equals one <code>recv</code></td><td>Messages split or merged</td><td>Frame explicitly and accumulate.</td></tr>
-      <tr><td>Ignoring a short <code>send</code></td><td>Silent truncation</td><td>Loop with <code>send_all</code>.</td></tr>
+      <tr><td>Ignoring a short <code>send</code></td><td>The end of the data is never sent, with no error message</td><td>Loop with <code>send_all</code>.</td></tr>
       <tr><td>Treating <code>recv</code> == 0 as an error</td><td>Misreports an orderly close</td><td>Zero means the peer finished.</td></tr>
       <tr><td>No <code>SO_REUSEADDR</code></td><td><code>Address already in use</code> on restart</td><td>Set it before <code>bind</code>.</td></tr>
       <tr><td>Not ignoring <code>SIGPIPE</code></td><td>A disconnecting client kills the server</td><td><code>SIG_IGN</code> or <code>MSG_NOSIGNAL</code>.</td></tr>
       <tr><td>Not reaping children</td><td>Zombies accumulate</td><td><code>SIGCHLD</code> handler with <code>WNOHANG</code>.</td></tr>
       <tr><td>Trusting a length prefix</td><td>Huge allocation or overflow</td><td>Bound it before allocating.</td></tr>
       <tr><td>No timeouts</td><td>A silent peer blocks you forever</td><td><code>SO_RCVTIMEO</code> and <code>SO_SNDTIMEO</code>.</td></tr>
-      <tr><td>Sending integers without conversion</td><td>Works only between identical machines</td><td><code>htonl</code>/<code>ntohl</code>.</td></tr>
+      <tr><td>Sending integers without conversion</td><td>Works only between machines with the same byte order</td><td><code>htonl</code>/<code>ntohl</code>.</td></tr>
     </tbody>
   </table>
 </section>
@@ -634,13 +648,13 @@ head -c 1000000 /dev/zero | tr '\0' 'x' | ./echoclient localhost 8080</code></pr
 
   <details>
     <summary>Why must a length-prefixed protocol bound the declared length?</summary>
-    <p>Because the prefix comes from the peer, who may be hostile. An unbounded value becomes an enormous allocation — a denial of service — or, if the length is multiplied by an element size that overflows, a small buffer followed by a huge copy. Validate the length against a maximum before allocating anything.</p>
+    <p>Because the prefix comes from the peer, who may be hostile. An unbounded value becomes an enormous allocation, which can leave the server unable to serve anyone; or, if the length is multiplied by an element size that overflows, a small buffer followed by a huge copy. Validate the length against a maximum before allocating anything.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Where this leads</h2>
-  <p>This server forks a process per connection, which is simple and costs a few hundred kilobytes each — fine for tens of clients, hopeless for tens of thousands. Week 47 rewrites it as a single-threaded event loop using <code>epoll</code> and measures the difference. Week 41 first covers the other approach: threads sharing one address space.</p>
+  <p>This server forks a process per connection, which is simple and costs a few hundred kilobytes each — fine for tens of clients, but not suitable for tens of thousands. Week 47 rewrites it as a single-threaded event loop (a loop that handles whichever connections are ready) using <code>epoll</code> and measures the difference. Week 41 first covers the other approach: threads sharing one address space.</p>
 </section>
 
 <div class="c-wk-next">

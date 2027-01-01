@@ -15,10 +15,10 @@ ICERIK = dict(
     ],
     kavramlar=[
         ('Elektromanyetik tayf', 'Görünür, kızılötesi, termal ve mikrodalga bantlar.'),
-        ('Pasif ve aktif', 'Güneş ışığını ölçen optik ya da kendi sinyalini yollayan radar.'),
+        ('Pasif ve aktif', 'Optik algılayıcı güneş ışığını ölçer; radar kendi sinyalini yollar.'),
         ('Çözünürlük türleri', 'Uzamsal, spektral, zamansal ve radyometrik.'),
         ('Spektral imza', 'Su, bitki ve toprak her bantta farklı yansıtır.'),
-        ('Bant indeksleri', 'NDVI ile bitki örtüsü, NDWI ile su.'),
+        ('Bant indeksleri', 'İki bandın normalleştirilmiş farkı: NDVI bitkiyi, NDWI suyu gösterir.'),
         ('Düzeltmeler', 'Atmosfer, yer şekli ve geometrik düzeltme.'),
         ('Arazi sınıflandırma', 'Her pikseli orman, tarla, kent, su olarak etiketlemek.'),
         ('Değişim tespiti', 'Farklı tarihlerin görüntülerini karşılaştırmak.'),
@@ -27,7 +27,7 @@ ICERIK = dict(
           ('Sınıflandır', 'arazi örtüsü,\nnesne'), ('Haritala', 'CBS, değişim\nraporu')],
     akis_ornek=('<b>Örnek:</b> Bir orman yangınından önce ve sonra çekilen Sentinel-2 görüntüleri atmosfer için düzeltilir. '
                 'Yakın kızılötesi ve kısa dalga kızılötesi bantlardan yanma indeksi hesaplanır; iki tarih arasındaki fark '
-                'yanan alanı ortaya çıkarır. Sonuç hektar olarak ölçülüp haritaya işlenir.'),
+                'yanan alanı ortaya çıkarır. Sonuç hektar olarak ölçülüp coğrafi bilgi sisteminde (CBS) haritaya işlenir.'),
     onkosul_ek=[
         ('Fizik', 'elektromanyetik dalga, yansıma ve soğurma', None),
         ('Coğrafi bilgi sistemleri', 'koordinat sistemleri, harita izdüşümleri ve katmanlar', None),

@@ -136,7 +136,7 @@ DEMO = {
     svg.appendChild(mk("text", { x: X0 + PW, y: SY + 8 * BH + 16, "text-anchor": "end", "class": "lbl" }, "zaman →"));
     var snr = pn > 0 ? 10 * Math.log10(ps / pn) : Infinity;
     var dogru = en === kelime;
-    o1.innerHTML = "Söylenen: “" + ADLAR[kelime] + "” (" + (snr === Infinity ? "gürültüsüz" : "SNR " + Math.round(snr) + " dB") + ")<br>Tanınan: <b>" + ADLAR[en] +
+    o1.innerHTML = "Söylenen: “" + ADLAR[kelime] + "” (" + (snr === Infinity ? "gürültüsüz" : "sinyal/gürültü " + Math.round(snr) + " dB") + ")<br>Tanınan: <b>" + ADLAR[en] +
       "</b> · güven %" + Math.round(100 * p[en]) + (dogru ? " ✓" : " ✗ yanlış");
     o2.innerHTML = "Şablonlara DTW uzaklığı (küçük = benzer)" + d.map(function (v, k) {
       return "<div class=\"ai-bar\"><span>" + ADLAR[k] + "</span><i style=\"width:" + Math.round(Math.min(150, v * 90)) + "px;" + (k === en ? "background:var(--ds-accent)" : "") + "\"></i><span>" + v.toFixed(2).replace(".", ",") + "</span></div>";
@@ -153,6 +153,6 @@ DEMO = {
   range.addEventListener("input", hesapla);
   yeniKayit(); hesapla();
 ''',
-    'not': ('Ses önce <b>spektrograma</b>, yani zaman–frekans resmine çevrilir. Aynı sözcük hızlı ya da yavaş söylenebilir; DTW '
+    'not': ('Ses önce <b>spektrograma</b>, yani zaman–frekans resmine çevrilir. Aynı sözcük hızlı ya da yavaş söylenebilir; DTW (dinamik zaman bükme) '
             'zaman eksenini esneterek eşleştirir. Gürültü arttıkça güven düşer.'),
 }

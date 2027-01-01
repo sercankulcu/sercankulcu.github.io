@@ -37,17 +37,17 @@ NOT = dict(
     cekirdek=[
         dict(baslik='Akıllı etmen ve rasyonellik', govde=[
             'Etmen, çevresini <em>algılayıcılarla</em> algılayan ve onu <em>eyleyicilerle</em> etkileyen her şeydir. '
-            'Etmenin davranışı bir <em>etmen işlevidir</em>: o ana kadarki algılar dizisinden bir eyleme giden eşleme. '
-            'Bir etmeni tanımlamanın kalıbı kısaca PEAS adıyla bilinir: başarım ölçütü, çevre, eyleyiciler, algılayıcılar.',
+            'Etmenin davranışı bir <em>etmen fonksiyonudur</em>: o ana kadarki algılar dizisinden bir eyleme giden eşleme. '
+            'Bir etmeni tanımlamanın kalıbı PEAS adıyla bilinir (İngilizce performance, environment, actuators, sensors): başarım ölçütü, çevre, eyleyiciler, algılayıcılar.',
             ('tanim', 'Rasyonel etmen', 'Her algı dizisi için, o ana kadar edindiği bilgiyle <strong>başarım ölçütünün '
-             'beklenen değerini en büyük yapması beklenen</strong> eylemi seçen etmendir. Rasyonellik her şeyi bilmek '
+             'beklenen değerini en büyük yapan</strong> eylemi seçen etmendir. Rasyonellik her şeyi bilmek '
              'ya da hiç hata yapmamak demek değildir; eldeki bilgiyle en iyisini yapmaktır.'),
-            ('tablo', ['Öge', 'Robot süpürge örneği'],
-             [['Başarım ölçütü', 'her zaman adımında temiz karelerin sayısı'],
+            ('tablo', ['Öğe', 'Robot süpürge örneği'],
+             [['Başarım ölçütü', 'her adımın sonunda temiz karelerin sayısı'],
               ['Çevre', 'iki kareli bir oda (A ve B), kareler kirli ya da temiz'],
               ['Eyleyiciler', 'emmek, öbür kareye geçmek'],
               ['Algılayıcılar', 'bulunduğu kare ve o karenin kirli olup olmadığı']]),
-            ('ornek', 'İki etmeni ölçütle karşılaştırmak', '<p>Oda iki kareden oluşuyor. Robot <strong>A</strong>\'da '
+            ('ornek', 'Üç etmeni ölçütle karşılaştırmak', '<p>Oda iki kareden oluşuyor. Robot <strong>A</strong>\'da '
              'başlıyor ve ikisi de kirli. Dört zaman adımı var; her adımın sonunda temiz kare sayısı puan olarak '
              'yazılıyor. Üç etmeni deniyoruz:</p>'
              '<ol class="nt-steps">'
@@ -71,15 +71,14 @@ NOT = dict(
             'sıralaması da böyledir: önce tam görülen, belirli çevreler, sonra belirsizlik.',
             ('hata', '<p>Başarım ölçütünü, istediğimizi değil kolay ölçtüğümüzü ödüllendirecek biçimde seçmek. '
              'Yukarıdaki robota "emilen kir miktarı" için puan verirsek, kiri döküp yeniden emen bir robot en yüksek '
-             'puanı alır ve oda hiç temizlenmez. Ölçüt, ortamda istenen durumu (temiz kare) ödüllendirmeli, etmenin '
+             'puanı alır ve oda hiç temizlenmez. Ölçüt, çevrede istenen durumu (temiz kare) ödüllendirmeli, etmenin '
              'nasıl davrandığını değil.</p>'),
         ]),
         dict(baslik='Durum uzayında arama ve A*', govde=[
             'Çevre tam görülüyor ve eylemler kesinse etmen sonucu zihninde deneyebilir. Problem bir <em>durum '
             'uzayı</em> olarak kurulur: başlangıç durumu, her durumdaki eylemler ve maliyetleri, bir hedef sınaması. '
             'Çözüm, başlangıçtan hedefe giden bir eylem dizisidir; arama bu diziyi bulmak için durumları sistemli '
-            'biçimde açar. Bilgisiz aramalar yalnız maliyete bakar: genişlik öncelikli arama (BFS) en az eylemli yolu '
-            'bulur, düzgün maliyetli arama en ucuz yolu. <strong>A*</strong> ise hedefe ne kadar kaldığını tahmin eden '
+            'biçimde açar. Bilgisiz aramalar hedefin ne kadar uzakta olduğunu bilmez. Genişlik öncelikli arama (BFS) başlangıca önce bir, sonra iki, sonra üç eylem uzaklıktaki durumlara bakar ve en az eylemli yolu bulur; düzgün maliyetli arama her adımda başlangıçtan en ucuza varılan durumu açar ve en ucuz yolu bulur. <strong>A*</strong> ise hedefe ne kadar kaldığını tahmin eden '
             'bir sezgisel fonksiyondan yararlanır.',
             ('tanim', 'A* araması', 'Her düğüm için <span class="m">f(n) = g(n) + h(n)</span> hesaplanır; burada '
              '<span class="m">g(n)</span> başlangıçtan n\'ye şimdiye kadarki maliyet, <span class="m">h(n)</span> n\'den '
@@ -101,13 +100,11 @@ NOT = dict(
              '<li><strong>G açılır</strong> (<span class="m">f = 8</span>) ve hedef bulunur. Yol '
              'S → A → B → G, maliyet <span class="m">8</span>.</li></ol>'
              '<p>Karşılaştırma: BFS en az eylemli yolu arar; S → A → G (maliyet 13) ve S → B → G (maliyet 9) iki '
-             'eylemlidir, 3 eylemli ama en ucuz yol (8) onun gözünde daha kötüdür. Yalnız <span class="m">h</span>\'ye '
+             'eylemlidir, 3 eylemli ama en ucuz yol (8) onun gözünde daha kötüdür. A\'yı B\'den önce açarsa 13 maliyetli yolu döndürür. Yalnız <span class="m">h</span>\'ye '
              'bakan açgözlü arama S\'den sonra h\'si küçük olan B\'yi seçer ve G\'ye 9 maliyetle varır. A* ise '
              'g ile h\'yi toplayarak en ucuz yolu, 8\'i, bulur.</p>'),
             ('h3', 'Sezgisel fonksiyon nasıl seçilir?'),
-            'İyi bir h, gerçeğe yakın ama onu aşmayan bir tahmindir. Izgarada dört yöne birer kare ilerleyen bir robot için Manhattan '
-            'uzaklığı kabul edilebilir bir tahmindir, çünkü engeller yolu ancak uzatır. 8-bulmaca için de aynısı '
-            'geçerlidir: her taşın hedefine uzaklığı (satır farkı + sütun farkı) toplanır. h ne kadar gerçeğe yakınsa '
+            'İyi bir h, gerçeğe yakın ama onu aşmayan bir tahmindir. Izgarada dört yöne birer kare ilerleyen bir robot için Manhattan uzaklığı (satır farkı + sütun farkı) kabul edilebilir bir tahmindir, çünkü engeller yolu ancak uzatır. 8-bulmacada 3 × 3 tahtadaki sekiz taş, boş kareye kaydırılarak istenen dizilişe getirilir; burada da her taşın hedefine Manhattan uzaklığı toplanır. h ne kadar gerçeğe yakınsa '
             'A* o kadar az düğüm açar. h hep 0 olursa A* düzgün maliyetli aramaya dönüşür.',
             ('hata', '<p>Sezgisel fonksiyonu "iyi tahmin olsun" diye cömert seçmek. Yukarıdaki çizgede '
              '<span class="m">h(B)</span> 5 yerine 12 alınırsa B\'nin f değeri 15\'e çıkar. A açılınca G, '
@@ -134,10 +131,9 @@ NOT = dict(
              '<li><strong>Faydalar.</strong> Fren yapmak, engel yoksa 1 birim kayıp (gereksiz duruş); engel varsa 0. '
              'Devam etmek, engel varsa 100 birim kayıp (çarpma); engel yoksa 0.</li>'
              '<li><strong>Beklenen faydalar.</strong> <span class="m">EF(fren) = −1 · 0,31 ≈ −0,31</span>; '
-             '<span class="m">EF(devam) = −100 · 0,69 ≈ −69,2</span>. Robot frene basar.</li>'
-             '<li><strong>İkinci alarm.</strong> Algılayıcıların hataları bağımsızsa ikinci alarm oranı (90/10 = 9) ile '
-             'çarpar: oran 2,25 × 9 = 20,25, yani <span class="m">P(E) ≈ 0,95</span>.</li></ol>'
-             '<p>Frenin kararı küçük bir inançta bile doğrudur: devam etmek yalnız '
+             '<span class="m">EF(devam) = −100 · 0,692 ≈ −69,2</span>. Robot frene basar.</li>'
+             '<li><strong>İkinci alarm.</strong> İlk alarmdan sonra engelin var olma olasılığının yok olma olasılığına oranı 0,18/0,08 = 2,25\'tir. Alarm, engel varken yokken olduğundan 90/10 = 9 kat sık çalar; iki alarmın hataları birbirinden bağımsızsa ikinci alarm oranı 9 ile çarpar: 2,25 × 9 = 20,25, yani <span class="m">P(E) = 20,25/21,25 ≈ 0,95</span>.</li></ol>'
+             '<p>Fren kararı küçük bir inançta bile doğrudur. İki kayıp <span class="m">100p = 1 − p</span> iken eşitlenir; devam etmek yalnız '
              '<span class="m">P(E) &lt; 1/101 ≈ 0,01</span> iken daha iyidir. Çarpmanın maliyeti büyük olduğu '
              'için robot, engelden emin olmasa da yavaşlar.</p>'),
             'Burada üç şey birbirine bağlanır: gözlem inancı değiştirir, fayda sonuçları değerlendirir, rasyonel '
@@ -175,7 +171,7 @@ NOT = dict(
          'Derinlik 0\'dan 4\'e düğüm sayıları 1, 3, 9, 27, 81\'dir. Toplam '
          '<span class="m">1 + 3 + 9 + 27 + 81 = 121</span>. Bu sayı derinlikle üstel büyür: derinlik 8\'de '
          '9841 olur; bu yüzden sezgisel arama gerekir.'),
-        ('8-bulmacada başlangıç durumu "2 8 3 / 1 6 4 / 7 _ 5", hedef "1 2 3 / 8 _ 4 / 7 6 5" ise yanlış '
+        ('8-bulmacada başlangıç durumu "2 8 3 / 1 6 4 / 7 _ 5" (satırlar / ile ayrılmıştır, _ boş karedir), hedef "1 2 3 / 8 _ 4 / 7 6 5" ise yanlış '
          'yerdeki taşların sayısını ve Manhattan toplamını bulun.',
          'Yanlış yerdeki taşlar 2, 8, 1 ve 6\'dır: sayı 4. Manhattan: 2 bir sütun uzakta (1), 8 iki kare (2), '
          '1 bir kare (1), 6 bir kare (1); 3, 4, 5 ve 7 yerindedir. Toplam <span class="m">1 + 2 + 1 + 1 = 5</span>. '

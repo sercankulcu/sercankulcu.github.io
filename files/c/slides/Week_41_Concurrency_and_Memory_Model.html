@@ -104,7 +104,7 @@ course:
           <h2>Learning Outcomes</h2>
           <div class="ds-deck__grid ds-deck__grid--2">
             <div class="ds-deck__card"><strong>Threads</strong><p>Create and join threads with the POSIX interface, and know its C11 counterpart, <code>&lt;threads.h&gt;</code>.</p></div>
-            <div class="ds-deck__card"><strong>Data races</strong><p>Recognize a data race and explain why it is undefined behavior rather than merely wrong.</p></div>
+            <div class="ds-deck__card"><strong>Data races</strong><p>Recognize a data race and explain why it is undefined behavior.</p></div>
             <div class="ds-deck__card"><strong>Mutexes and condition variables</strong><p>Protect shared state with a mutex, and coordinate with a condition variable.</p></div>
             <div class="ds-deck__card"><strong>Atomics</strong><p>Use atomics, and say what the memory model guarantees.</p></div>
             <div class="ds-deck__card"><strong>Reentrancy</strong><p>Identify non-reentrant library functions and avoid deadlock.</p></div>
@@ -140,7 +140,7 @@ pthread_join(t, NULL);  <span class="cm">/* wait for it to finish */</span></pre
               <ul class="ds-deck__small">
                 <li>C11 added <code>&lt;threads.h&gt;</code>; POSIX has had pthreads <strong>since 1995</strong>.</li>
                 <li>The C11 interface is cleaner but less widely implemented: absent from glibc until version 2.28 (2018), and still absent from macOS.</li>
-                <li>So <strong>pthreads</strong> remains what production code uses.</li>
+                <li>So most code still uses pthreads.</li>
                 <li><code>pthread_create</code> starts <code>worker(&amp;id)</code> in a new thread; <code>pthread_join</code> waits for it to finish.</li>
               </ul>
             </div>
@@ -156,7 +156,7 @@ pthread_join(t, NULL);  <span class="cm">/* wait for it to finish */</span></pre
           </div>
           <ul class="ds-deck__small">
             <li>All threads <strong>share</strong> the heap, globals, and file descriptors. Each has <strong>its own stack</strong>, so locals are private.</li>
-            <li>That asymmetry is the whole subject: anything reachable from more than one thread needs protection.</li>
+            <li>This is where the difficulty comes from: anything that more than one thread can reach needs protection.</li>
           </ul>
           <div class="ds-deck__callout"><b>The address of a loop variable:</b> <code>pthread_create(&amp;t[i], NULL, worker, &amp;i)</code> passes the address of a variable that keeps changing. Every thread reads whatever <code>i</code> holds when it happens to run. Give each thread its own object: an element of an array, or a small allocated structure.</div>
         </section>
@@ -178,7 +178,7 @@ pthread_join(t, NULL);  <span class="cm">/* wait for it to finish */</span></pre
             <ul class="ds-deck__small">
               <li>Run this on four threads and the result is usually <strong>not 4,000,000</strong>.</li>
               <li><code>counter++</code> is three operations: <strong>load</strong>, <strong>add</strong>, <strong>store</strong>.</li>
-              <li>Two threads interleaving them lose updates.</li>
+              <li>When two threads interleave these steps, updates are lost.</li>
             </ul>
           </div>
           <div class="ds-deck__callout"><b>Data race:</b> two threads access the same object without synchronization, and at least one of them writes. In C this is <b>undefined behavior</b>.</div>
@@ -200,14 +200,14 @@ pthread_join(t, NULL);  <span class="cm">/* wait for it to finish */</span></pre
 
         <section class="ds-deck__slide" data-title="Why Undefined Behavior?" data-section="Data Races">
           <p class="ds-deck__kicker">Data Races</p>
-          <h2>Stronger Than “a Wrong Number”</h2>
-          <p>The standard does not promise a wrong number: a data race is <strong>undefined behavior</strong>.</p>
+          <h2>Why Is a Data Race Undefined Behavior?</h2>
+          <p>In the C standard a data race is undefined behavior; the problem is bigger than a wrong number.</p>
           <div class="ds-deck__grid ds-deck__grid--3 ds-deck__grid--roomy">
             <div class="ds-deck__card"><span class="ds-deck__tag">Register</span><strong>The variable may not be in memory</strong>The compiler may keep <code>counter</code> in a register for the whole loop; the other thread never sees it.</div>
             <div class="ds-deck__card"><span class="ds-deck__tag">Order</span><strong>The accesses may be reordered</strong>Compiler and processor may make any reordering that leaves a single thread's result unchanged.</div>
-            <div class="ds-deck__card"><span class="ds-deck__tag">Assumption</span><strong>The race is assumed away</strong>The optimizer may assume the race cannot happen. Reasoning about which interleaving you got is already the wrong question.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Assumption</span><strong>The race is assumed away</strong>The optimizer may assume the race cannot happen. So there is no point in asking which interleaving took place.</div>
           </div>
-          <div class="ds-deck__callout">As week 38 said: <code>volatile</code> does <b>not</b> fix this. It forces the accesses to happen; it makes nothing atomic.</div>
+          <div class="ds-deck__callout">As week 38 said: <code>volatile</code> does <b>not</b> fix this. It makes sure the accesses happen, but makes no operation atomic.</div>
         </section>
 
         <!-- ============ MUTEXES ============ -->
@@ -219,12 +219,12 @@ pthread_join(t, NULL);  <span class="cm">/* wait for it to finish */</span></pre
 pthread_mutex_lock(&amp;lock);
 counter++;                  <span class="cm">/* the critical section */</span>
 pthread_mutex_unlock(&amp;lock);</pre>
-          <p class="ds-deck__small c41-gap">A mutex guarantees that <strong>only one</strong> thread is inside the critical section at a time, and, equally important, establishes the <strong>ordering</strong> that makes one thread's writes visible to the next.</p>
+          <p class="ds-deck__small c41-gap">A mutex guarantees that <strong>only one</strong> thread is inside the critical section at a time. It also makes what one thread wrote visible to the thread that takes the lock next.</p>
           <table class="ds-deck__table c41-tbl">
             <thead><tr><th>Rule</th><th>Why</th></tr></thead>
             <tbody>
-              <tr><td>Keep critical sections short</td><td>Every other thread is waiting</td></tr>
-              <tr><td>Never return while holding the lock</td><td>It stays locked forever</td></tr>
+              <tr><td>Keep critical sections short</td><td>Every thread that wants the lock is waiting</td></tr>
+              <tr><td>Never return without releasing the lock</td><td>It stays locked forever</td></tr>
               <tr><td>Always lock multiple mutexes in the same order</td><td>Otherwise: deadlock</td></tr>
               <tr><td>Do not call unknown code while holding a lock</td><td>It may take the same lock</td></tr>
             </tbody>
@@ -265,7 +265,7 @@ lock(B);   <span class="cm">/* waits */</span>    lock(A);   <span class="cm">/*
         <section class="ds-deck__slide" data-title="Waiting on a Condition Variable" data-section="Condition Variables">
           <p class="ds-deck__kicker">Condition Variables</p>
           <h2>Waiting on a Condition Variable</h2>
-          <p class="ds-deck__small">A mutex protects data. A condition variable lets a thread wait for the data to reach a state, <strong>without spinning</strong>.</p>
+          <p class="ds-deck__small">A mutex protects data. A condition variable lets a thread wait for the data to reach a state without checking it over and over.</p>
 <pre class="c41-big">pthread_mutex_lock(&amp;lock);
 <span class="kw">while</span> (queue_is_empty(&amp;q)) {           <span class="cm">/* while, not if */</span>
     pthread_cond_wait(&amp;not_empty, &amp;lock);
@@ -288,7 +288,7 @@ pthread_mutex_unlock(&amp;lock);</pre>
             <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="Spurious wakeup scenario: consumer 1 wakes, but consumer 2 takes the item first, so the woken consumer finds the queue empty" style="max-width:690px"><rect class="box" x="8" y="10" width="166" height="96" rx="10"/><text class="txt" x="91" y="36" text-anchor="middle">consumer 1</text><text class="lbl c41-mono" x="91" y="64" text-anchor="middle">still waiting</text><text class="lbl c41-mono" x="91" y="86" text-anchor="middle">for the lock</text><rect class="c41-off" x="186" y="10" width="166" height="96" rx="10"/><text class="lbl" x="269" y="36" text-anchor="middle">producer</text><text class="lbl c41-mono" x="269" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="269" y="86" text-anchor="middle"></text><rect class="c41-hot" x="364" y="10" width="166" height="96" rx="10"/><text class="txt" x="447" y="36" text-anchor="middle">consumer 2</text><text class="lbl c41-mono" x="447" y="64" text-anchor="middle">gets the lock first</text><text class="lbl c41-mono" x="447" y="86" text-anchor="middle">pop, count = 0</text><rect class="box" x="548" y="10" width="164" height="96" rx="10"/><text class="txt" x="630" y="36" text-anchor="middle">queue</text><text class="txt c41-mono" x="630" y="82" text-anchor="middle">count = 0</text></svg><p class="ds-deck__stepnote"><b>Consumer 2</b> gets the lock first and takes the item. The queue is empty again.</p></div>
             <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="Spurious wakeup scenario: consumer 1 wakes, but consumer 2 takes the item first, so the woken consumer finds the queue empty" style="max-width:690px"><rect class="c41-hot" x="8" y="10" width="166" height="96" rx="10"/><text class="txt" x="91" y="36" text-anchor="middle">consumer 1</text><text class="lbl c41-mono" x="91" y="64" text-anchor="middle">has the lock:</text><text class="lbl c41-mono" x="91" y="86" text-anchor="middle">count == 0</text><rect class="c41-off" x="186" y="10" width="166" height="96" rx="10"/><text class="lbl" x="269" y="36" text-anchor="middle">producer</text><text class="lbl c41-mono" x="269" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="269" y="86" text-anchor="middle"></text><rect class="c41-off" x="364" y="10" width="166" height="96" rx="10"/><text class="lbl" x="447" y="36" text-anchor="middle">consumer 2</text><text class="lbl c41-mono" x="447" y="64" text-anchor="middle"></text><text class="lbl c41-mono" x="447" y="86" text-anchor="middle"></text><rect class="box" x="548" y="10" width="164" height="96" rx="10"/><text class="txt" x="630" y="36" text-anchor="middle">queue</text><text class="txt c41-mono" x="630" y="82" text-anchor="middle">count = 0</text></svg><p class="ds-deck__stepnote">Consumer 1 gets the lock and finds the queue empty. <code>while</code> tests again and goes back to sleep; <code>if</code> would pop from an empty queue.</p></div>
           </div>
-          <p class="ds-deck__foot">The standard also permits a wake with no signal at all: a <b>spurious wakeup</b>. <code>if</code> instead of <code>while</code> produces a bug that appears once a month under load.</p>
+          <p class="ds-deck__foot">The standard also permits a wake with no signal at all: a <b>spurious wakeup</b>. <code>if</code> instead of <code>while</code> produces a bug that shows up rarely, and only under load.</p>
         </section>
 
         <!-- ============ ATOMICS ============ -->
@@ -301,7 +301,7 @@ atomic_int counter = 0;
 atomic_fetch_add(&amp;counter, 1);         <span class="cm">/* indivisible */</span>
 counter++;                             <span class="cm">/* also atomic for an atomic type */</span></pre>
           <div class="ds-deck__grid ds-deck__grid--2 c41-gap">
-            <div class="ds-deck__card"><span class="ds-deck__tag">One counter</span><strong>An atomic is faster than a mutex</strong>One instruction rather than a system call in the contended case.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">One counter</span><strong>An atomic is faster than a mutex</strong>Even under contention it takes one instruction and no system call.</div>
             <div class="ds-deck__card"><span class="ds-deck__tag">Two related values</span><strong>A mutex is required</strong>Two atomic operations are not one atomic operation; another thread can act between them.</div>
           </div>
         </section>
@@ -313,7 +313,7 @@ counter++;                             <span class="cm">/* also atomic for an at
           <table class="ds-deck__table c41-tbl">
             <thead><tr><th>Order</th><th>Guarantees</th><th>Cost</th></tr></thead>
             <tbody>
-              <tr><td><code>memory_order_seq_cst</code></td><td>A single total order, visible to all; the <b>default</b></td><td>Highest</td></tr>
+              <tr><td><code>memory_order_seq_cst</code></td><td>A single total order seen by all threads (sequential consistency); the <b>default</b></td><td>Highest</td></tr>
               <tr><td><code>memory_order_acquire</code> / <code>release</code></td><td>Orders everything before a release with everything after the matching acquire</td><td>Moderate</td></tr>
               <tr><td><code>memory_order_relaxed</code></td><td>Atomicity only; no ordering at all</td><td>Lowest</td></tr>
             </tbody>
@@ -336,7 +336,7 @@ counter++;                             <span class="cm">/* also atomic for an at
               <tr><td><code>asctime</code>, <code>ctime</code></td><td><code>asctime_r</code>, <code>ctime_r</code></td></tr>
               <tr><td><code>rand</code></td><td>A per-thread generator (POSIX.1-2024 removed <code>rand_r</code>)</td></tr>
               <tr><td><code>strerror</code></td><td><code>strerror_r</code></td></tr>
-              <tr><td><code>getenv</code> with concurrent <code>setenv</code></td><td>Read the environment once at startup</td></tr>
+              <tr><td><code>getenv</code> while <code>setenv</code> runs</td><td>Read the environment once at startup</td></tr>
             </tbody>
           </table>
           <div class="ds-deck__callout">The <code>_r</code> suffix means <b>reentrant</b>: the caller supplies the buffer, so there is no shared state. <code>errno</code> itself is thread-local on every modern system.</div>
@@ -346,7 +346,7 @@ counter++;                             <span class="cm">/* also atomic for an at
         <section class="ds-deck__slide" data-title="Worked Example: Producer-Consumer" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example</p>
           <h2>Worked Example: A Producer-Consumer Pipeline</h2>
-          <p class="ds-deck__small"><code>concurrent.c</code> puts every tool of the week into one program.</p>
+          <p class="ds-deck__small"><code>concurrent.c</code> uses all of this week's tools in one program.</p>
           <div class="ds-deck__grid ds-deck__grid--3">
             <div class="ds-deck__card c41-c"><span class="ds-deck__tag">1</span><strong>The race, demonstrated</strong>Four threads bump three counters: unprotected, atomic, and mutex-protected.</div>
             <div class="ds-deck__card c41-c"><span class="ds-deck__tag">2</span><strong>A bounded queue</strong>3 producers and 2 consumers; a queue of capacity 8 guarded by a mutex and two condition variables.</div>
@@ -354,7 +354,7 @@ counter++;                             <span class="cm">/* also atomic for an at
           </div>
 <pre class="c41-big c41-gap">gcc -std=c17 -Wall -Wextra -g -pthread -o concurrent concurrent.c
 ./concurrent</pre>
-          <p class="ds-deck__small c41-gap"><code>-pthread</code> rather than <code>-lpthread</code>: it sets the required preprocessor definitions as well as linking the library.</p>
+          <p class="ds-deck__small c41-gap">Prefer <code>-pthread</code> to <code>-lpthread</code>: it sets the required preprocessor definitions as well as linking the library.</p>
         </section>
 
         <section class="ds-deck__slide" data-title="Part 1: Three Counters" data-section="Worked Example">
@@ -528,7 +528,7 @@ queue_close(&amp;q);  <span class="cm">/* now the consumers end */</span>
 
         <section class="ds-deck__slide" data-title="ThreadSanitizer Names the Race" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example · Experiment</p>
-          <h2>Let the Sanitizer Name the Race</h2>
+          <h2>Finding the Race with the Sanitizer</h2>
 <pre>gcc -std=c17 -Wall -Wextra -g -pthread -fsanitize=thread -o concurrent_tsan concurrent.c
 ./concurrent_tsan</pre>
 <pre class="c41-con c41-gap">WARNING: ThreadSanitizer: data race (pid=12345)
@@ -541,7 +541,7 @@ queue_close(&amp;q);  <span class="cm">/* now the consumers end */</span>
   Location is global 'racy_counter' of size 8</pre>
           <ul class="ds-deck__small c41-gap">
             <li>It names the variable, both threads, and the line.</li>
-            <li>It reports races that did not manifest on this run: it reasons about <strong>the synchronization</strong>, not about what happened to interleave.</li>
+            <li>It also reports races that did no harm on this run: it checks whether accesses were synchronized, not how they happened to interleave.</li>
             <li>A five- to fifteen-fold slowdown. It cannot be combined with AddressSanitizer; run them in separate builds.</li>
           </ul>
           <p class="ds-deck__foot">Report taken from the lecture notes (Linux, GCC). ThreadSanitizer is not available in the Windows compiler used to check these slides.</p>
@@ -556,7 +556,7 @@ queue_close(&amp;q);  <span class="cm">/* now the consumers end */</span>
           </div>
           <ul class="ds-deck__small">
             <li>Ten different numbers, all below 800,000. Every lost update is one thread's store overwriting another's.</li>
-            <li>At low contention the racy counter is sometimes <strong>exactly right</strong>, which is precisely why these bugs reach production.</li>
+            <li>At low contention the racy counter is sometimes <strong>exactly right</strong>, which is how these bugs reach production.</li>
           </ul>
           <p class="ds-deck__foot">Values from ten runs of the program built with <code>zig cc</code> on a 12-core Windows machine for these slides.</p>
         </section>
@@ -584,7 +584,7 @@ queue_close(&amp;q);  <span class="cm">/* now the consumers end */</span>
             </ul>
           </div>
           <p class="ds-deck__small c41-gap">Change the <code>while</code> in <code>queue_pop</code> to <code>if</code>. The program usually still works; occasionally a consumer finds the queue empty, takes that for the closed signal, and quits early. If both do, the producers block forever on a full queue.</p>
-          <div class="ds-deck__callout">This is the shape of a concurrency bug: correct almost always, wrong rarely, and impossible to reproduce on demand. That is why the rules are followed <b>unconditionally</b> rather than tested.</div>
+          <div class="ds-deck__callout">Many concurrency bugs show up rarely and cannot be reproduced on demand. A test may not reveal them, so the rules are followed <b>everywhere</b>.</div>
         </section>
 
         <!-- ============ COMMON MISTAKES ============ -->
@@ -596,12 +596,12 @@ queue_close(&amp;q);  <span class="cm">/* now the consumers end */</span>
             <tbody>
               <tr><td>Sharing a variable without a lock</td><td>Data race; undefined behavior</td><td>Mutex, or an atomic type</td></tr>
               <tr><td><code>volatile</code> as synchronization</td><td>Still a race</td><td><code>&lt;stdatomic.h&gt;</code> or a mutex</td></tr>
-              <tr><td><code>if</code> around <code>cond_wait</code></td><td>Proceeds on a spurious wakeup</td><td>Loop on the predicate</td></tr>
+              <tr><td><code>if</code> around <code>cond_wait</code></td><td>Proceeds on a spurious wakeup</td><td>Loop on the condition</td></tr>
               <tr><td>Locking two mutexes in different orders</td><td>Deadlock, silent</td><td>A global lock ordering</td></tr>
               <tr><td>Returning while holding a lock</td><td>Permanently locked</td><td>One exit, or unlock on every path</td></tr>
               <tr><td>Passing <code>&amp;i</code> from a loop</td><td>Every thread sees the same changing value</td><td>Give each its own object</td></tr>
               <tr><td><code>strtok</code>, <code>localtime</code> from threads</td><td>Threads corrupt each other's state</td><td>The <code>_r</code> variants</td></tr>
-              <tr><td>Relaxed memory order without a reason</td><td>Works on x86, fails on ARM</td><td>Sequential consistency (default)</td></tr>
+              <tr><td>Relaxed memory order without a reason</td><td>May work on x86, fail on ARM</td><td>Sequential consistency (default)</td></tr>
               <tr><td>Not joining or detaching a thread</td><td>Resource leak</td><td><code>pthread_join</code> / <code>pthread_detach</code></td></tr>
             </tbody>
           </table>
@@ -714,7 +714,7 @@ queue_close(&amp;q);  <span class="cm">/* now the consumers end */</span>
           <details class="ds-deck__answers">
             <summary>Show answers</summary>
             <ol>
-              <li>It only forces each read and write to touch memory. The increment is still load, add, store, and another thread can act between them.</li>
+              <li>It only makes sure that each read and write happens. The increment is still load, add, store, and another thread can act between them.</li>
               <li>Yes: if each has taken its first lock, the waits form the cycle A → B → C → A. The prevention is a global order: the third thread must also take A before C.</li>
               <li>Between the two operations another thread can see an inconsistent state: <code>head</code> already advanced, <code>count</code> not yet decremented. Two atomic operations are not one atomic operation; a mutex is required.</li>
               <li>Reentrant: the caller supplies the buffer or the state. The originals keep their result or position in shared static storage, so two threads overwrite each other's results.</li>

@@ -13,7 +13,7 @@ NOT = dict(
                           'değiştiğini görmek ve EER\'in yerini bulmak.'),
         ('Şablon eşleme', 'İki öznitelik vektörünün kosinüs benzerliğini ve iki ikili kodun maskeli Hamming '
                           'uzaklığını elle hesaplamak.'),
-        ('Ölçek ve birleştirme', 'Galeri büyüdükçe yanlış eşleşme olasılığının nasıl arttığını hesaplamak; iki kipin '
+        ('Ölçek ve birleştirme', 'Galeri büyüdükçe yanlış eşleşme olasılığının nasıl arttığını hesaplamak; iki kipin (yüz ve ses gibi) '
                                  'skorunu normalleştirip birleştirmek.'),
         ('Dersin yeri', 'Biyometriyi örüntü tanıma, bilgisayarlı görü, siber güvenlik ve konuşma ve ses işlemeden ayıran '
                         'noktaları söylemek.'),
@@ -26,7 +26,7 @@ NOT = dict(
         'benzerlik skorudur; karar ise skora bir eşik uygulanarak verilir.',
         'Bu yapı iki farklı soruyu ayırır. <em>Doğrulamada</em> (1:1) kişi bir kimlik iddia eder ve sistem tek bir '
         'şablonla karşılaştırır: telefon kilidi, banka uygulaması. <em>Tanımlamada</em> (1:N) kişi hiçbir şey '
-        'söylemez ve sistem galerideki bütün şablonlara bakar: olay yerinde bulunan bir parmak izini veri tabanında '
+        'söylemez ve sistem <em>galerideki</em>, yani kayıtlı kişilerin bütün şablonlarına bakar: olay yerinde bulunan bir parmak izini veri tabanında '
         'aramak. İkisi aynı eşleyiciyi kullanabilir ama hata davranışları çok farklıdır; bunu üçüncü çekirdek bölümde '
         'sayıyla göreceğiz.',
         ('h3', 'Güvenlik ve gizlilik karara dahildir'),
@@ -42,10 +42,11 @@ NOT = dict(
             '<em>gerçek</em> (genuine), başka kişiden gelenlere <em>sahtekâr</em> (impostor) deneme diyelim. İyi bir '
             'sistemde gerçek skorlar yüksek, sahtekâr skorlar düşüktür; ama iki küme genellikle üst üste biner. Skor '
             'eşiği geçerse kabul edilir. Bu durumda iki ayrı hata vardır.',
-            ('tanim', 'FAR ve FRR', '<p><strong>FAR</strong> (yanlış kabul oranı) = eşiği geçen sahtekâr denemelerin '
-             'oranı. <strong>FRR</strong> (yanlış ret oranı) = eşiği geçemeyen gerçek denemelerin oranı. Eşik '
+            ('tanim', 'FAR ve FRR', '<p><strong>FAR</strong> (false accept rate, yanlış kabul oranı) = eşiği geçen '
+             'sahtekâr denemelerin oranı. <strong>FRR</strong> (false reject rate, yanlış ret oranı) = eşiği geçemeyen '
+             'gerçek denemelerin oranı. Eşik '
              'yükseltilirse FAR düşer, FRR artar; eşik düşürülürse tersi olur. İkisinin eşit olduğu noktadaki '
-             'orana <strong>EER</strong> denir.</p>'),
+             'orana <strong>EER</strong> (equal error rate, eşit hata oranı) denir.</p>'),
             ('ornek', 'Eşiği oynatmak', '<p>On gerçek ve on sahtekâr denemenin skorları (değerler temsilidir). Skor '
              'eşiğe eşit ya da büyükse kabul edilir.</p>'
              '<ul><li>Gerçek: <span class="m">0,91 0,84 0,77 0,95 0,62 0,88 0,71 0,80 0,93 0,55</span></li>'
@@ -66,7 +67,7 @@ NOT = dict(
               ['Banka işlemi onayı', 'Yabancıyı kabul etmek (FAR)', 'yüksek'],
               ['Sınır kapısı', 'Yabancıyı geçirmek (FAR)', 'yüksek; reddedilen görevliye yönlendirilir']]),
             'Sistemleri kıyaslarken tek bir eşikteki sayı yetmez. FAR\'ı yatay, FRR\'ı dikey eksene koyup eşiği taramak '
-            'bir <em>DET eğrisi</em> verir; eğri orijine ne kadar yakınsa sistem o kadar iyidir. EER bu eğrinin '
+            'bir <em>DET eğrisi</em> (detection error trade-off) verir; eğri orijine ne kadar yakınsa sistem o kadar iyidir. EER bu eğrinin '
             'tek sayıya özetidir.',
             ('hata', '<p>Bir sistem için "%98 doğru" demek. Bu sayı hangi eşikte, hangi veri kümesinde ve hangi '
              'hatanın payıyla ölçüldü belli değildir. Yukarıdaki veride 0,8 eşiğinde FAR sıfırdır ama gerçek '
@@ -74,14 +75,15 @@ NOT = dict(
              'raporlanır.</p>'),
         ]),
         dict(baslik='Şablon ve eşleme', govde=[
-            'Ham görüntüyü doğrudan karşılaştırmak işe yaramaz: aynı yüz ışığa, poza ve açıya göre piksel piksel çok '
+            'Ham görüntüyü doğrudan karşılaştırmak işe yaramaz: aynı yüz ışığa, duruşa ve bakış açısına göre piksel piksel çok '
             'farklı görünür. Bu yüzden önce <strong>öznitelik</strong> çıkarılır ve kişi bir <em>şablonla</em> '
-            'temsil edilir. Şablonun türü yönteme göre değişir: parmak izinde çatı çatallarının ve uçlarının konumları '
+            'temsil edilir. Şablonun türü yönteme göre değişir: parmak izinde çizgilerin bittiği ve çatallandığı noktaların konumları '
             '(minütyeler), yüz tanımada derin bir ağın verdiği sayı vektörü (gömme), iriste ikili bir kod. '
             'Eşleyici de şablonun türüne uyar.',
             ('h3', 'Gömme vektörlerinde kosinüs benzerliği'),
             'Yüz ya da ses şablonu bir vektörse en yaygın benzerlik, iki vektörün arasındaki açının kosinüsüdür: '
-            '<span class="m">cos(a, b) = a·b / (‖a‖ ‖b‖)</span>. Aynı yönü gösteren vektörler 1, dik olanlar 0 verir.',
+            '<span class="m">cos(a, b) = a·b / (‖a‖ ‖b‖)</span>. Burada <span class="m">a·b</span> iç çarpım (karşılıklı '
+            'bileşenlerin çarpımlarının toplamı), <span class="m">‖a‖</span> ise norm, yani vektörün uzunluğudur. Aynı yönü gösteren vektörler 1, dik olanlar 0 verir.',
             ('ornek', 'İki yüzü karşılaştırmak', '<p>Gösterim için gömme vektörlerini iki boyutlu alalım (değerler '
              'temsilidir). Kayıtlı şablon <span class="m">a = (3, 4)</span>; yeni örnekler '
              '<span class="m">b = (4, 3)</span> ve <span class="m">c = (4, −3)</span>. Kabul eşiği 0,9.</p>'
@@ -129,9 +131,10 @@ NOT = dict(
              'olasılık <span class="m">1 − (1 − 10<sup>−6</sup>)<sup>100000</sup> ≈ 0,095</span>; hâlâ yaklaşık %10.</li></ol>'
              '<p>Bu yüzden büyük ölçekli tanımlamada eşleyiciler çok düşük FAR\'a ayarlanır, sonuç listesi bir insan '
              'uzmana verilir ve dizinleme ile ön eleme kullanılır.</p>'),
-            'Hata oranlarını düşürmenin bir yolu birden çok kipi birleştirmektir. Skorlar farklı ölçeklerde '
-            'olabileceğinden önce aynı aralığa getirilir (örneğin min-max normalleştirme: '
-            '<span class="m">(s − min)/(max − min)</span>), sonra toplanır ya da ortalaması alınır.',
+            'Hata oranlarını düşürmenin bir yolu birden çok <em>kipi</em>, yani yüz ve ses gibi farklı biyometrik '
+            'özellikleri birleştirmektir. Skorlar farklı ölçeklerde '
+            'olabileceğinden önce aynı aralığa getirilir (örneğin min-maks normalleştirme: '
+            '<span class="m">(s − min)/(maks − min)</span>), sonra toplanır ya da ortalaması alınır.',
             ('ornek', 'Yüz ve sesin birleştirilmesi', '<p>Yüz skoru zaten 0 ile 1 arasında: 0,80. Konuşmacı skoru '
              '20 ile 80 arasında ölçekleniyor ve bu denemede 62 çıktı.</p>'
              '<ol class="nt-steps">'
@@ -157,7 +160,7 @@ NOT = dict(
         'eğrisiyle kıyaslanır ve "%98 doğru" gibi tek sayı yetmez.',
         'Şablonlar eşleyiciye uygun karşılaştırılır: gömme vektörlerinde kosinüs benzerliği, iris kodlarında maskeli '
         'Hamming uzaklığı; farklı kişilerde iris uzaklığı 0,5 dolayındadır.',
-        'Galeri büyüdükçe en az bir yanlış eşleşme olasılığı 1 − (1 − FAR)<sup>N</sup> kadar artar; tanımlamada FAR çok '
+        'Galeri büyüdükçe en az bir yanlış eşleşme olasılığı artar: 1 − (1 − FAR)<sup>N</sup>. Bu yüzden tanımlamada FAR çok '
         'daha düşük olmalıdır.',
         'Biyometrik veri kişisel veridir ve değiştirilemez; sunum saldırıları için canlılık tespiti, sızıntı için şablon '
         'koruma gerekir.',
@@ -176,13 +179,13 @@ NOT = dict(
         ('İki 8 bitlik iris kodu: a = 10110010, b = 10010110. Maske: yalnız soldaki ilk 6 bit geçerli (iki kodda da). '
          'Maskeli Hamming uzaklığı kaçtır? Maske yok sayılsaydı ne olurdu?',
          'Kodlar soldan sayınca 3. ve 6. bitlerde ayrışır; ikisi de ilk 6 bit içinde. Maskeli uzaklık 2/6 ≈ 0,33. '
-         'Maske yok sayılırsa 2/8 = 0,25 çıkardı; güvenilir olmayan bitleri de saymak uzaklığı olduğundan küçük '
-         'gösterir.'),
+         'Maske yok sayılırsa 2/8 = 0,25 çıkardı; bu örnekte güvenilir olmayan bitleri de saymak uzaklığı olduğundan '
+         'küçük gösterir.'),
         ('Bir tanımlama sisteminin FAR\'ı <span class="m">10<sup>−4</sup></span> ve galeri 2 000 kişi. Bir aramada '
          'en az bir yanlış eşleşme olasılığı yaklaşık kaçtır?',
          '<span class="m">1 − (1 − 10<sup>−4</sup>)<sup>2000</sup> ≈ 0,181</span>. Yaklaşık formül '
          '<span class="m">N · FAR = 0,2</span> verir; N · FAR küçük olmadığı için biraz sapma var.'),
-        ('Yüz skoru 0,60, konuşmacı skoru 50 (ses skorları 20 ile 80 arasında). Min-max normalleştirip ortalamasını alın. '
+        ('Yüz skoru 0,60, konuşmacı skoru 50 (ses skorları 20 ile 80 arasında). Min-maks normalleştirip ortalamasını alın. '
          'Eşik 0,6 ise sonuç nedir?',
          'Ses: <span class="m">(50 − 20)/60 = 0,5</span>. Ortalama <span class="m">(0,6 + 0,5)/2 = 0,55</span> '
          '&lt; 0,6: ret.'),

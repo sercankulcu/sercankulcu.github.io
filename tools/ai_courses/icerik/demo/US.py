@@ -2,7 +2,7 @@
 DEMO = {
     'baslik': 'Araç Neden Çalışmıyor?',
     'problem': ('Servis ustasının bilgisi dokuz EĞER–İSE kuralına yazıldı. Soldaki belirtilere tıklayarak işaretleyin; '
-                'sistem ileri zincirlemeyle kuralları sırayla tetikleyip teşhise varır ve nedenini açıklar.'),
+                'sistem ileri zincirlemeyle kuralları sırayla ateşleyip teşhise varır ve nedenini açıklar.'),
     'html': '''
 <svg viewBox="0 0 390 284" width="390" height="284" role="img" aria-label="Belirtiler, ara sonuçlar ve teşhisler arasındaki kurallar"></svg>
 <div class="ai-side">
@@ -95,13 +95,13 @@ DEMO = {
       var k = KR[sonuc.adim[s]];
       sat.push(s + 1 + ". <b>" + k.ad + "</b>: " + k.e.map(function (x) { return AD[x]; }).concat(k.d.map(function (x) { return "¬" + AD[x]; })).join(" ∧ ") + " → " + AD[k.s]);
     }
-    outs[0].innerHTML = sat.length ? sat.join("<br>") : "Henüz tetiklenen kural yok.";
+    outs[0].innerHTML = sat.length ? sat.join("<br>") : "Henüz ateşlenen kural yok.";
     if (goster < sonuc.adim.length) { outs[1].innerHTML = "Çıkarım sürüyor…"; return; }
     var ts = [];
     for (var d = 9; d < 14; d++) if (tur[d]) ts.push(d);
     outs[1].innerHTML = ts.length
-      ? ts.map(function (d) { return "Teşhis: <b>" + AD[d] + "</b><br>Neden? " + neden(d); }).join("<br>")
-      : "Hiçbir teşhis kuralı tetiklenmedi; belirti ekleyin. (¬ = gözlenmedi)";
+      ? ts.map(function (d) { return "Teşhis: <b>" + AD[d] + "</b><br>Neden? " + neden(d); }).join("<br>") + (tur[13] ? "<br>(¬ = gözlenmedi)" : "")
+      : "Hiçbir teşhis kuralı ateşlenmedi; belirti ekleyin.";
   }
   function calis() {
     if (timer) { clearInterval(timer); timer = null; }

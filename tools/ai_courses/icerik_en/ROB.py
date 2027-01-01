@@ -21,7 +21,7 @@ ICERIK = dict(
         ('PID control', 'Feedback that corrects error by proportional, integral and derivative terms.'),
         ('Localization', 'Position from noisy measurements with Kalman and particle filters.'),
         ('SLAM', 'Building a map while locating yourself in it.'),
-        ('Path planning', 'A*, RRT: a collision-free path to the goal.'),
+        ('Path planning', 'Finding a collision-free path with A* (grid search) or RRT (a randomly growing tree).'),
     ],
     akis=[('Sense', 'camera, lidar,\nIMU'), ('Localize', 'filters,\nSLAM'), ('Plan', 'path and\ntrajectory'),
           ('Control', 'PID, motor\ncommands'), ('Act', 'wheels,\njoints')],
@@ -54,7 +54,7 @@ ICERIK = dict(
         ('Robotics is only mechanics and electronics.', 'Today\'s hard problems are mostly in software: perception, localization and planning.'),
         ('A good plan gets the robot to the goal.', 'Wheels slip and sensors are noisy; a plan holds only with continuous feedback.'),
         ('What works in simulation works in reality.', 'The sim-to-real gap is a research topic of its own in robotics.'),
-        ('Robot vision is the same as computer vision.', 'Robot vision stresses depth, pose and real time; its output is a motion.'),
+        ('Robot vision is the same as computer vision.', 'Robot vision stresses depth, the position and orientation of objects, and real time; its output is a motion.'),
     ],
     meslekler=['Robotics software engineer', 'Control engineer', 'Perception engineer', 'Autonomous driving engineer', 'Mechatronics engineer'],
     sonra=('Robotics brings vision, learning and control together in one physical system. From here you can move to '
@@ -74,7 +74,7 @@ ICERIK = dict(
         'Feedback control: PID and stability',
         'Trajectory generation and manipulator control',
         'Mobile robot kinematics and odometry',
-        'Sensors: cameras, lidar, IMU, encoders',
+        'Sensors: cameras, lidar, IMU (acceleration and rotation), encoders',
         'Probabilistic state estimation: the Kalman filter',
         'Particle filters and Monte Carlo localization',
         'Mapping and SLAM',
@@ -91,7 +91,7 @@ ICERIK = dict(
     riskler=[
         ('Collisions with people', 'Robot arms exert large forces; speed and force limits, emergency stops and safety zones are part of collaborative robot design.'),
         ('Sensor failure and spoofing', 'A dirty lidar, a camera blind spot or a spoofed GPS signal can lead a robot confidently to the wrong place.'),
-        ('Liability in autonomous crashes', 'In crashes such as the 2018 Uber test vehicle that killed a pedestrian in Arizona, blame is split between maker, operator and driver.'),
+        ('Liability in autonomous crashes', 'In crashes such as the 2018 Uber test vehicle that killed a pedestrian in Arizona, how to split the blame between maker, operator and driver is disputed.'),
         ('Surveillance and weapons', 'Camera-equipped mobile robots and drones open private spaces to monitoring; autonomous weapons are a separate international debate.'),
     ],
 )

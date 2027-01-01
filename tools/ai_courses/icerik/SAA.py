@@ -9,13 +9,13 @@ ICERIK = dict(
         ('1736', 'Euler, Königsberg köprüleri problemini çözer; çizge kuramı doğar.'),
         ('1934', 'Moreno, ilişkileri sosyogram adını verdiği çizimlerle gösterir.'),
         ('1967', 'Milgram\'ın mektup deneyi "altı adım" düşüncesini yayar.'),
-        ('1973', 'Granovetter "zayıf bağların gücü"nü gösterir: iş fırsatları uzak tanıdıklardan gelir.'),
+        ('1973', 'Granovetter "zayıf bağların gücü"nü gösterir: iş fırsatları çoğunlukla uzak tanıdıklardan gelir.'),
         ('1998', 'Watts ve Strogatz küçük dünya ağ modelini yayımlar.'),
         ('2008', 'Louvain yöntemi, milyonlarca düğümlü ağlarda hızlı topluluk bulmayı mümkün kılar.'),
     ],
     kavramlar=[
         ('Düğüm ve bağlantı', 'Yönlü ya da yönsüz, ağırlıklı ya da ağırlıksız.'),
-        ('Derece dağılımı', 'Az sayıda çok bağlı düğüm, çok sayıda az bağlı.'),
+        ('Derece dağılımı', 'Kaç düğümün kaç bağı var; çoğu ağda birkaç düğüm çok bağlıdır.'),
         ('Merkezilik', 'Derece, arasındalık, yakınlık ve özvektör ölçüleri.'),
         ('Kümelenme katsayısı', 'Arkadaşlarımın birbirini tanıma oranı.'),
         ('Küçük dünya', 'Yüksek kümelenme ama kısa ortalama yol.'),
@@ -30,7 +30,7 @@ ICERIK = dict(
                 've sonucu çizerek öğretmenlerle tartışır.'),
     onkosul_ek=[
         ('Veri Yapıları', 'komşuluk listesi ve matrisi: çizgeyi bellekte tutmak', '/teaching/data-structures/'),
-        ('Algoritmalar', 'BFS, DFS ve en kısa yol: merkezilik hesaplarının temeli', '/teaching/algorithms/'),
+        ('Algoritmalar', 'çizge araması (BFS, DFS) ve en kısa yol: merkezilik hesaplarının temeli', '/teaching/algorithms/'),
         ('Ayrık Matematik', 'çizge kuramı, kümeler ve sayma', None),
     ],
     ayrisma=[
@@ -85,13 +85,13 @@ ICERIK = dict(
         'Gephi ile ağ görselleştirmek',
         'merkezilik ölçülerini yorumlamak',
         'topluluk bulmak ve sınamak',
-        'yayılım benzetimi yazmak',
+        'yayılım simülasyonu yazmak',
     ],
     hazirlik=[
         ('BFS ile bir çizgede iki düğüm arasındaki en kısa yolu bulabiliyor musun?', 'Algoritmalar dersindeki çizge aramaları'),
         ('Bir matrisin özvektörünün ne anlama geldiğini açıklayabiliyor musun?', '@DC'),
         ('Bir dağılımın ortalamasını ve varyansını hesaplayabiliyor musun?', '@OI'),
-        ("Python'da sözlük kullanarak bir kenar listesi dosyasını okuyabiliyor musun?", "Programlamaya giriş, ardından NetworkX'e kısa bir giriş"),
+        ("Python'da sözlük kullanarak bir bağlantı (kenar) listesi dosyasını okuyabiliyor musun?", "Programlamaya giriş, ardından NetworkX'e kısa bir giriş"),
     ],
     riskler=[
         ('Paylaşılmamış bilginin sızması', 'Arkadaşlık ağı, kişinin hiç paylaşmadığı siyasi görüş ya da cinsel yönelim gibi bilgileri tahmin ettirebilir.'),

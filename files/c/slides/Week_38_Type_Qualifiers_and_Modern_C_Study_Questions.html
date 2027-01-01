@@ -141,14 +141,16 @@ course:
 
 <span class="kw">struct</span> point { <span class="kw">int</span> x, y; };
 
-<span class="kw">static</span> <span class="kw">inline</span> <span class="kw">int</span> dist2(<span class="kw">const</span> <span class="kw">struct</span> point *p)
+<span class="kw">static</span> <span class="kw">inline</span> <span class="kw">int</span>
+dist2(<span class="kw">const</span> <span class="kw">struct</span> point *p)
 {
     <span class="kw">return</span> p-&gt;x * p-&gt;x + p-&gt;y * p-&gt;y;
 }
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    printf(<span class="st">"%d\n"</span>, dist2(&amp;(<span class="kw">struct</span> point){ 3, 4 }));
+    printf(<span class="st">"%d\n"</span>,
+           dist2(&amp;(<span class="kw">struct</span> point){ 3, 4 }));
 
     <span class="kw">int</span> *a = (<span class="kw">int</span>[]){ 1, 2, 3 };
     a[1] = 20;
@@ -156,7 +158,8 @@ course:
 
     <span class="kw">int</span> total = 0;
     <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3; i++) {
-        <span class="kw">struct</span> point *p = &amp;(<span class="kw">struct</span> point){ i, i + 1 };
+        <span class="kw">struct</span> point *p =
+            &amp;(<span class="kw">struct</span> point){ i, i + 1 };
         total += dist2(p);
     }
     printf(<span class="st">"%d\n"</span>, total);
@@ -171,29 +174,9 @@ course:
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 2: What volatile Guarantees" data-section="Week 38">
-          <p class="ds-deck__kicker">Multiple Choice · Week 38: Type Qualifiers, Inlining, and Modern C</p>
-          <h2>Question 2: What volatile Guarantees</h2>
-          <div class="dsq-mc"><p class="dsq-q">Two threads execute <code>counter++</code> on a global declared <code>volatile int counter</code>. What does <code>volatile</code> do for this program?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>It makes the increment atomic, so no update can be lost between the two threads.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>It forces every access to reach memory, but the increment is still a data race.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>It orders the increment before all other memory operations of the same thread.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>It tells the compiler that the variable is thread-local, so each thread has a copy.</span></button></div><p class="dsq-why">B: <code>volatile</code> only guarantees that each read and write really happens, in program order. It gives no atomicity and no ordering with respect to other variables, and the increment is still load, add, store. Use <code>&lt;stdatomic.h&gt;</code> or a mutex.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 3: Plain inline in a Header" data-section="Week 38">
-          <p class="ds-deck__kicker">Multiple Choice · Week 38: Type Qualifiers, Inlining, and Modern C</p>
-          <h2>Question 3: Plain inline in a Header</h2>
-          <div class="dsq-mc"><p class="dsq-q">A header defines <code>inline int max_int(int a, int b) { return a &gt; b ? a : b; }</code> without <code>static</code>. Built at <code>-O0</code>, the program fails to link with <code>undefined reference to `max_int'</code>. Why?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>An <code>inline</code> function may only be defined in a <code>.c</code> file, never in a header</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Every file including the header defines <code>max_int</code>, so the linker drops all copies</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>Plain <code>inline</code> gives no external definition, and a call that is not inlined needs one</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The <code>inline</code> keyword is a C++ feature that C compilers accept but ignore</span></button></div><p class="dsq-why">C: in C a plain <code>inline</code> definition is an inline definition only, not an external one. At <code>-O0</code> the compiler does not inline the call, so it emits a call to an external <code>max_int</code>, and no translation unit provides it. <code>static inline</code> gives each file its own internal copy and avoids both the missing symbol and a multiple definition. Option B describes the opposite error, and <code>inline</code> has been standard C since C99.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 4: An Array Sized by the Network" data-section="Week 38">
-          <p class="ds-deck__kicker">Multiple Choice · Week 38: Type Qualifiers, Inlining, and Modern C</p>
-          <h2>Question 4: An Array Sized by the Network</h2>
-          <div class="dsq-mc"><p class="dsq-q">A server function begins with <code>int buffer[count];</code>, where <code>count</code> was read from a client. What is the main danger?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The array is zeroed on every call, which wastes time when count is large</span></button><button type="button" class="dsq-opt"><b>B)</b><span>A variable-length array lives on the heap and leaks unless the caller frees it</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The compiler rounds count up to a power of two, so writes go past the end</span></button><button type="button" class="dsq-opt" data-ok><b>D)</b><span>A large count overflows the stack, and the program cannot detect or handle it</span></button></div><p class="dsq-why">D: a variable-length array is allocated on the stack, and there is no failure value to test. A count of ten million exceeds the stack and the process dies with a fatal signal, so any client can crash the server. <code>malloc</code> returns <code>NULL</code> on failure, which can be checked. VLAs are not initialized, are not on the heap, and are not rounded.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 5: A Correct Use of volatile" data-section="Week 38">
-          <p class="ds-deck__kicker">Multiple Choice · Week 38: Type Qualifiers, Inlining, and Modern C</p>
-          <h2>Question 5: A Correct Use of volatile</h2>
-          <div class="dsq-mc"><p class="dsq-q">Which of these is a correct use of <code>volatile</code>?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>A counter that two threads increment at the same time</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>A <code>sig_atomic_t</code> flag that a signal handler sets</span></button><button type="button" class="dsq-opt"><b>C)</b><span>A large array, so that the compiler keeps it in the cache</span></button><button type="button" class="dsq-opt"><b>D)</b><span>A loop index, so that the loop runs faster at <code>-O2</code></span></button></div><p class="dsq-why">B: a flag shared with a signal handler must be <code>volatile sig_atomic_t</code>, otherwise the main loop may keep the value in a register and never see the change. The other legitimate uses are memory-mapped hardware registers and locals modified between <code>setjmp</code> and <code>longjmp</code>. <code>volatile</code> does not make a shared counter atomic, says nothing about caches, and makes a loop slower, not faster.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 6: Macro or static inline" data-section="Week 38">
+        <section class="ds-deck__slide" data-id="question-6-macro-or-static-inline" data-title="Question 2: Macro or static inline" data-section="Week 38">
           <p class="ds-deck__kicker">Output Question · Week 38: Type Qualifiers, Inlining, and Modern C</p>
-          <h2>Question 6: Macro or static inline</h2>
+          <h2>Question 2: Macro or static inline</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -225,45 +208,68 @@ course:
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 7: Jumping Out of a Recursion" data-section="Week 38">
-          <p class="ds-deck__kicker">Output Question · Week 38: Type Qualifiers, Inlining, and Modern C</p>
-          <h2>Question 7: Jumping Out of a Recursion</h2>
-          <div class="ds-deck__two dsq-two dsq-two--code">
+        <section class="ds-deck__slide" data-id="question-11-a-union-that-computes-an-area" data-title="Question 3: A Union That Computes an Area" data-section="Week 38">
+          <p class="ds-deck__kicker">Coding Question · Week 38: Type Qualifiers, Inlining, and Modern C</p>
+          <h2>Question 3: A Union That Computes an Area</h2>
+          <div class="ds-deck__two dsq-two">
             <div>
-<p class="dsq-q">What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
-<span class="kw">#include</span> &lt;setjmp.h&gt;
+<p class="dsq-q">Write a type <code>Shape</code> that holds a circle or a rectangle: a <code>kind</code> field and an anonymous union with the radius of the circle and the sides of the rectangle. Write <code>double area(Shape s)</code> and call it with compound literals, without declaring any variable.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">#include</span> &lt;stdio.h&gt;
 
-<span class="kw">static</span> jmp_buf env;
-<span class="kw">static</span> <span class="kw">int</span> code;
+<span class="kw">typedef</span> <span class="kw">enum</span> { CIRCLE, RECT } Kind;
 
-<span class="kw">static</span> <span class="kw">void</span> dive(<span class="kw">int</span> depth)
+<span class="kw">typedef</span> <span class="kw">struct</span> {
+    Kind kind;
+    <span class="kw">union</span> {             <span class="cm">/* anonymous */</span>
+        <span class="kw">double</span> radius;
+        <span class="kw">struct</span> { <span class="kw">double</span> w, h; };
+    };
+} Shape;
+
+<span class="kw">static</span> <span class="kw">double</span> area(Shape s)
 {
-    printf(<span class="st">"depth %d\n"</span>, depth);
-    <span class="kw">if</span> (depth == 3) { code = depth * 10; longjmp(env, 1); }
-    dive(depth + 1);
-    printf(<span class="st">"leaving %d\n"</span>, depth);
+    <span class="kw">if</span> (s.kind == CIRCLE)
+        <span class="kw">return</span> 3.14159
+               * s.radius * s.radius;
+    <span class="kw">return</span> s.w * s.h;
 }
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">volatile</span> <span class="kw">int</span> passes = 0;
-    <span class="kw">if</span> (setjmp(env) == 0) {
-        passes++;
-        dive(1);
-    } <span class="kw">else</span> {
-        printf(<span class="st">"jumped back, code %d, passes %d\n"</span>, code, ++passes);
-    }
+    printf(<span class="st">"%.2f\n"</span>, area((Shape){
+        .kind = CIRCLE,
+        .radius = 2.0 }));
+    printf(<span class="st">"%.2f\n"</span>, area((Shape){
+        .kind = RECT,
+        .w = 3.0, .h = 4.5 }));
     <span class="kw">return</span> 0;
-}</pre>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<pre>depth 1
-depth 2
-depth 3
-jumped back, code 30, passes 2</pre><p><code>setjmp</code> returns 0 the first time, so <code>main</code> starts the recursion. At depth 3 <code>longjmp</code> returns control to the <code>setjmp</code> call a second time, now with the value 1, and the three <code>dive</code> frames are discarded: no "leaving" line is printed. <code>passes</code> is changed between <code>setjmp</code> and <code>longjmp</code>, so it must be <code>volatile</code>; then it reliably holds 2.</p>
+}</pre><pre>12.57
+13.50</pre><p>The union and the structure inside it have no names, so the members are accessed directly as <code>s.radius</code>, <code>s.w</code> and <code>s.h</code>. The <code>kind</code> field says which member of the union is valid; it has to be checked before a member is read. The compound literal creates the structure right where the call needs it.</p>
             </details>
           </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-5-a-correct-use-of-volatile" data-title="Question 4: A Correct Use of volatile" data-section="Week 38">
+          <p class="ds-deck__kicker">Multiple Choice · Week 38: Type Qualifiers, Inlining, and Modern C</p>
+          <h2>Question 4: A Correct Use of volatile</h2>
+          <div class="dsq-mc"><p class="dsq-q">Which of these is a correct use of <code>volatile</code>?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>A counter that two threads increment at the same time</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>A <code>sig_atomic_t</code> flag that a signal handler sets</span></button><button type="button" class="dsq-opt"><b>C)</b><span>A large array, so that the compiler keeps it in the cache</span></button><button type="button" class="dsq-opt"><b>D)</b><span>A loop index, so that the loop runs faster at <code>-O2</code></span></button></div><p class="dsq-why">B: a flag shared with a signal handler must be <code>volatile sig_atomic_t</code>, otherwise the main loop may keep the value in a register and never see the change. The other legitimate uses are memory-mapped hardware registers and locals modified between <code>setjmp</code> and <code>longjmp</code>. <code>volatile</code> does not make a shared counter atomic, says nothing about caches, and makes a loop slower, not faster.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-2-what-volatile-guarantees" data-title="Question 5: What volatile Guarantees" data-section="Week 38">
+          <p class="ds-deck__kicker">Multiple Choice · Week 38: Type Qualifiers, Inlining, and Modern C</p>
+          <h2>Question 5: What volatile Guarantees</h2>
+          <div class="dsq-mc"><p class="dsq-q">Two threads execute <code>counter++</code> on a global declared <code>volatile int counter</code>. What does <code>volatile</code> do for this program?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>It makes the increment atomic, so no update can be lost between the two threads.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>It forces every access to reach memory, but the increment is still a data race.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>It orders the increment before all other memory operations of the same thread.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>It tells the compiler that the variable is thread-local, so each thread has a copy.</span></button></div><p class="dsq-why">B: <code>volatile</code> only guarantees that each read and write really happens, in program order. It gives no atomicity and no ordering with respect to other variables, and the increment is still load, add, store. Use <code>&lt;stdatomic.h&gt;</code> or a mutex (the lock of week 41).</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-3-plain-inline-in-a-header" data-title="Question 6: Plain inline in a Header" data-section="Week 38">
+          <p class="ds-deck__kicker">Multiple Choice · Week 38: Type Qualifiers, Inlining, and Modern C</p>
+          <h2>Question 6: Plain inline in a Header</h2>
+          <div class="dsq-mc"><p class="dsq-q">A header defines <code>inline int max_int(int a, int b) { return a &gt; b ? a : b; }</code> without <code>static</code>. Built at <code>-O0</code>, the program fails to link with <code>undefined reference to `max_int'</code>. Why?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>An <code>inline</code> function may only be defined in a <code>.c</code> file, never in a header</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Every file including the header defines <code>max_int</code>, so the linker drops all copies</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>Plain <code>inline</code> gives no external definition, and a call that is not inlined needs one</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The <code>inline</code> keyword is a C++ feature that C compilers accept but ignore</span></button></div><p class="dsq-why">C: in C a plain <code>inline</code> definition is an inline definition only, not an external one. At <code>-O0</code> the compiler does not inline the call, so it emits a call to an external <code>max_int</code>, and no translation unit provides it. <code>static inline</code> gives each file its own internal copy and avoids both the missing symbol and a multiple definition. Option B describes the opposite error, and <code>inline</code> has been standard C since C99.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-4-an-array-sized-by-the-network" data-title="Question 7: An Array Sized by the Network" data-section="Week 38">
+          <p class="ds-deck__kicker">Multiple Choice · Week 38: Type Qualifiers, Inlining, and Modern C</p>
+          <h2>Question 7: An Array Sized by the Network</h2>
+          <div class="dsq-mc"><p class="dsq-q">A server function begins with <code>int buffer[count];</code>, where <code>count</code> was read from a client. What is the main danger?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The array is zeroed on every call, which wastes time when count is large</span></button><button type="button" class="dsq-opt"><b>B)</b><span>A variable-length array lives on the heap and leaks unless the caller frees it</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The compiler rounds count up to a power of two, so writes go past the end</span></button><button type="button" class="dsq-opt" data-ok><b>D)</b><span>A large count overflows the stack, and the program cannot detect or handle it</span></button></div><p class="dsq-why">D: a variable-length array is allocated on the stack, and there is no failure value to test. A count of ten million exceeds the stack and the process dies with a fatal signal, so any client can crash the server. <code>malloc</code> returns <code>NULL</code> on failure, which can be checked. VLAs are not initialized, are not on the heap, and are not rounded.</p></div>
         </section>
         <section class="ds-deck__slide" data-title="Question 8: Returning a Compound Literal" data-section="Week 38">
           <p class="ds-deck__kicker">Classic Question · Week 38: Type Qualifiers, Inlining, and Modern C</p>
@@ -281,9 +287,101 @@ jumped back, code 30, passes 2</pre><p><code>setjmp</code> returns 0 the first t
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 9: The Loop That Never Ends" data-section="Week 38">
+        <section class="ds-deck__slide" data-id="question-7-jumping-out-of-a-recursion" data-title="Question 9: Jumping Out of a Recursion" data-section="Week 38">
+          <p class="ds-deck__kicker">Output Question · Week 38: Type Qualifiers, Inlining, and Modern C</p>
+          <h2>Question 9: Jumping Out of a Recursion</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q">What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;setjmp.h&gt;
+
+<span class="kw">static</span> jmp_buf env;
+<span class="kw">static</span> <span class="kw">int</span> code;
+
+<span class="kw">static</span> <span class="kw">void</span> dive(<span class="kw">int</span> depth)
+{
+    printf(<span class="st">"depth %d\n"</span>, depth);
+    <span class="kw">if</span> (depth == 3) {
+        code = depth * 10;
+        longjmp(env, 1);
+    }
+    dive(depth + 1);
+    printf(<span class="st">"leaving %d\n"</span>, depth);
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">volatile</span> <span class="kw">int</span> passes = 0;
+    <span class="kw">if</span> (setjmp(env) == 0) {
+        passes++;
+        dive(1);
+    } <span class="kw">else</span> {
+        printf(<span class="st">"jumped back, code %d, passes %d\n"</span>,
+               code, ++passes);
+    }
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>depth 1
+depth 2
+depth 3
+jumped back, code 30, passes 2</pre><p><code>setjmp</code> returns 0 the first time, so <code>main</code> starts the recursion. At depth 3 <code>longjmp</code> returns control to the <code>setjmp</code> call a second time, now with the value 1, and the three <code>dive</code> frames are discarded: no "leaving" line is printed. <code>passes</code> is changed between <code>setjmp</code> and <code>longjmp</code>, so it must be <code>volatile</code>; then it reliably holds 2.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-12-returning-from-an-invalid-digit" data-title="Question 10: Returning From an Invalid Digit" data-section="Week 38">
+          <p class="ds-deck__kicker">Coding Question · Week 38: Type Qualifiers, Inlining, and Modern C</p>
+          <h2>Question 10: Returning From an Invalid Digit</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Write <code>digit_sum</code>, which adds up the digits in a string. When a character is not a digit, the innermost function <code>digit</code> should return straight to <code>show</code> with <code>longjmp</code>, and <code>show</code> should print either the sum or an error message.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;setjmp.h&gt;
+
+<span class="kw">static</span> jmp_buf bad_input;
+
+<span class="kw">static</span> <span class="kw">int</span> digit(<span class="kw">char</span> c)
+{
+    <span class="kw">if</span> (c &lt; '0' || c &gt; '9')
+        longjmp(bad_input, 1);
+    <span class="kw">return</span> c - '0';
+}
+
+<span class="kw">static</span> <span class="kw">int</span> digit_sum(<span class="kw">const</span> <span class="kw">char</span> *s)
+{
+    <span class="kw">int</span> sum = 0;
+    <span class="kw">for</span> (; *s != '\0'; s++)
+        sum += digit(*s);
+    <span class="kw">return</span> sum;
+}
+
+<span class="kw">static</span> <span class="kw">void</span> show(<span class="kw">const</span> <span class="kw">char</span> *s)
+{
+    <span class="kw">if</span> (setjmp(bad_input) == 0)
+        printf(<span class="st">"%s: %d\n"</span>,
+               s, digit_sum(s));
+    <span class="kw">else</span>
+        printf(<span class="st">"%s: not a number\n"</span>, s);
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    show(<span class="st">"2718"</span>);
+    show(<span class="st">"31x5"</span>);
+    <span class="kw">return</span> 0;
+}</pre><pre>2718: 18
+31x5: not a number</pre><p><code>setjmp</code> returns 0 the first time and the sum is computed. At the character <code>x</code>, <code>longjmp</code> skips the frames of <code>digit</code> and <code>digit_sum</code> and returns to <code>setjmp</code> with 1, so the <code>else</code> branch runs. Nothing leaks here, because the functions in between allocate no memory and open no file. In most programs it is better to return a status, as in week 27.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-9-the-loop-that-never-ends" data-title="Question 11: The Loop That Never Ends" data-section="Week 38">
           <p class="ds-deck__kicker">Classic Question · Week 38: Type Qualifiers, Inlining, and Modern C</p>
-          <h2>Question 9: The Loop That Never Ends</h2>
+          <h2>Question 11: The Loop That Never Ends</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">A signal handler sets <code>ready = 1</code>, and <code>main</code> waits with the loop below. Built with <code>-O0</code> it works; with <code>-O2</code> it never ends. Explain, and fix it. Would the same fix be right if a second <em>thread</em> set <code>ready</code>?</p><pre><span class="kw">static</span> <span class="kw">int</span> ready = 0;
@@ -294,13 +392,13 @@ jumped back, code 30, passes 2</pre><p><code>setjmp</code> returns 0 the first t
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>Nothing in the loop body changes <code>ready</code>, and the compiler cannot see the handler running in between. So at <code>-O2</code> it loads <code>ready</code> once, before the loop, and the loop becomes infinite. The fix for a signal handler is <code>static volatile sig_atomic_t ready = 0;</code>: <code>volatile</code> forces a real load on every iteration, and <code>sig_atomic_t</code> is the type that can be read and written safely across a signal.</p><p>For a second thread the fix is not <code>volatile</code>. Unsynchronized access from two threads is a data race even with <code>volatile</code>, and <code>volatile</code> gives no ordering with respect to the data that <code>ready</code> announces. Use <code>atomic_int</code> from <code>&lt;stdatomic.h&gt;</code>, or better a mutex with a condition variable, so the waiting thread sleeps instead of spinning.</p>
+<p>Nothing in the loop body changes <code>ready</code>, and the compiler cannot see the handler running in between. So at <code>-O2</code> it loads <code>ready</code> once, before the loop, and the loop becomes infinite. The fix for a signal handler is <code>static volatile sig_atomic_t ready = 0;</code>: <code>volatile</code> forces a real load on every iteration, and <code>sig_atomic_t</code> is the type that can be read and written safely across a signal.</p><p>For a second thread the fix is not <code>volatile</code>. Unsynchronized access from two threads is a data race even with <code>volatile</code>, and <code>volatile</code> gives no ordering with respect to the data that <code>ready</code> announces. Use <code>atomic_int</code> from <code>&lt;stdatomic.h&gt;</code>, or a mutex with a condition variable, both covered in week 41; with these the waiting thread sleeps and does not spend processor time in a loop.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 10: What longjmp Skips" data-section="Week 38">
+        <section class="ds-deck__slide" data-id="question-10-what-longjmp-skips" data-title="Question 12: What longjmp Skips" data-section="Week 38">
           <p class="ds-deck__kicker">Classic Question · Week 38: Type Qualifiers, Inlining, and Modern C</p>
-          <h2>Question 10: What longjmp Skips</h2>
+          <h2>Question 12: What longjmp Skips</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">In the code below, <code>parse_all</code> may call <code>longjmp(on_error, 1)</code> from deep inside the parser. What goes wrong when it does, and what would you use instead?</p><pre><span class="kw">if</span> (setjmp(on_error) == 0) {

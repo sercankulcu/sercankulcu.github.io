@@ -3,32 +3,32 @@ NOT = dict(
     excerpt='Bölüm 14 ders notu, Çok Etmenli Sistemler: Nash dengesi, ihale ve açık artırma, ortaya çıkan davranış, çözümlü örnekler.',
     lead=('Dar bir yolda iki sürücü karşılaşır. İkisi de geçmek ister, ikisi de ötekinin ne yapacağını bilmez; ikisi birden '
           'ilerlerse çarpışırlar, ikisi birden beklerse zaman kaybederler. Bir sürücünün en iyi hamlesi, ötekinin hamlesine '
-          'bağlıdır. Çok etmenli sistemler dersi bu durumun dersidir: birden çok özerk karar vericinin aynı ortamı '
+          'bağlıdır. Çok etmenli sistemler dersi bu durumun dersidir: birden çok özerk karar vericinin aynı çevreyi '
           'paylaştığı yerde ne olduğunu, bu karar vericilerin nasıl anlaşabileceğini ve basit kurallardan nasıl toplu bir '
           'düzen doğduğunu inceler. Bu not dersi tanıtır ve üç çekirdek fikri elle hesaplanabilen küçük örneklerle gösterir.'),
     ciktilar=[
-        ('Etmen ve ortam', 'Bir sistemi özerk etmenler, hedefleri ve etkileşimleri olarak tanımlamak; tek etmenli ve çok '
+        ('Etmen ve çevre', 'Bir sistemi özerk etmenler, hedefleri ve etkileşimleri olarak tanımlamak; tek etmenli ve çok '
                            'etmenli problemi ayırt etmek.'),
-        ('Nash dengesi', 'İki kişilik bir ödeme matrisinde en iyi yanıtları işaretleyerek Nash dengesini bulmak ve '
-                         'mahkûm ikilemini yorumlamak.'),
+        ('Nash dengesi', 'İki kişilik bir kazanç matrisinde en iyi yanıtları işaretleyerek Nash dengesini bulmak ve '
+                         'mahkûmun ikilemini yorumlamak.'),
         ('İhale ve açık artırma', 'Sözleşme Ağı\'yla görev dağıtımını elle yürütmek; ikinci fiyatlı açık artırmada gerçek '
                                   'değeri söylemenin neden en iyi olduğunu göstermek.'),
-        ('Ortaya çıkan davranış', 'Basit yerel kurallı bir etmen tabanlı benzetimi adım adım izlemek ve küçük tercihlerin '
+        ('Ortaya çıkan davranış', 'Basit yerel kurallı bir etmen tabanlı simülasyonu adım adım izlemek ve küçük tercihlerin '
                                   'büyük toplu sonuç doğurabileceğini açıklamak.'),
         ('Dersin yeri', 'Çok etmenli sistemleri yapay zekâ, pekiştirmeli öğrenme, robotik ve evrimsel hesaplamadan '
                         'ayıran noktaları söylemek.'),
     ],
     giris=[
-        'Tek etmenli bir problemde dünya karar vericiye göre sabit kabul edilir: etmen eylemini seçer, ortam tepki verir. '
-        'Çok etmenli bir problemde ortamın bir parçası da kendi hedefleri olan başka karar vericilerdir. Bu yüzden bir '
+        'Tek etmenli bir problemde dünya karar vericiye göre sabit kabul edilir: etmen eylemini seçer, çevre tepki verir. '
+        'Çok etmenli bir problemde çevrenin bir parçası da kendi hedefleri olan başka karar vericilerdir. Bu yüzden bir '
         'etmenin eyleminin değeri tek başına tanımlanamaz; öteki etmenlerin ne seçeceğine bağlıdır. Yüz depo robotunun '
-        'çalıştığı bir koridorda her robot, ötekilerin ortamının bir parçasıdır.',
+        'çalıştığı bir koridorda her robot, ötekilerin çevresinin bir parçasıdır.',
         'Ders bu durumdan üç soru çıkarır. Etmenlerin çıkarları çatışırken makul bir sonuç nedir? (oyun kuramı, Nash '
         'dengesi.) Merkezî bir yönetici olmadan işler nasıl bölüştürülür? (iletişim protokolleri, ihale, açık artırma.) '
-        'Her etmen yalnızca yerel kuralı izlerken toplu davranış neye benzer? (etmen tabanlı benzetim, ortaya çıkan '
+        'Her etmen yalnızca yerel kuralı izlerken toplu davranış neye benzer? (etmen tabanlı simülasyon, ortaya çıkan '
         'davranış.) Aşağıdaki üç çekirdek bölüm sırayla bu üç soruyu işler.',
         ('h3', 'Özerklik ne demektir?'),
-        'Bir yazılım parçasına etmen diyebilmek için üç özellik aranır: ortamı algılayıp ona tepki vermesi, hedefe yönelik '
+        'Bir yazılım parçasına etmen diyebilmek için üç özellik aranır: çevreyi algılayıp ona tepki vermesi, hedefe yönelik '
         'kendi başına eylem başlatabilmesi ve öteki etmenlerle etkileşebilmesi. Aynı bilgisayarda çalışan iki iş parçacığı '
         'bu anlamda etmen değildir: ikisi de tek bir programcının tek hedefine hizmet eder. Etmenlerin hedefleri çatışabilir '
         've hiçbirinin ötekilerin iç durumunu görme hakkı yoktur; bildiklerini mesajla öğrenirler.',
@@ -37,12 +37,12 @@ NOT = dict(
         dict(baslik='Oyun kuramı ve Nash dengesi', govde=[
             'Etmenlerin ödülü ötekilerin seçimine de bağlıysa durum bir <em>oyun</em> olarak yazılır. İki etmen için '
             'her etmenin seçebileceği eylemler (<em>stratejiler</em>) ve her eylem çiftinin getirdiği ödüller bir '
-            '<strong>ödeme matrisinde</strong> toplanır. Bir etmenin <em>en iyi yanıtı</em>, ötekinin seçimi sabitken '
+            '<strong>kazanç matrisinde</strong> toplanır. Bir etmenin <em>en iyi yanıtı</em>, ötekinin seçimi sabitken '
             'kendi ödülünü en büyük yapan stratejidir.',
             ('tanim', 'Nash dengesi', '<p>Her etmenin stratejisi, ötekilerin stratejilerine karşı en iyi yanıt ise bu '
              'strateji bileşimi bir Nash dengesidir. Başka bir deyişle hiçbir etmen, ötekiler değişmezken tek başına '
              'strateji değiştirerek kazanç sağlayamaz.</p>'),
-            ('ornek', 'Mahkûm ikilemi', '<p>İki etmen ya işbirliği yapar (İ) ya da karşısındakini aldatır (A). Hücrelerde '
+            ('ornek', 'Mahkûmun ikilemi', '<p>İki etmen ya işbirliği yapar (İ) ya da karşısındakini aldatır (A). Hücrelerde '
              'yazan sayılar (birinci etmenin ödülü, ikincinin ödülü) çiftidir; büyük sayı iyidir (değerler temsilidir).</p>'
              '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><td></td><th>2. etmen İ</th><th>2. etmen A</th>'
              '</tr></thead><tbody><tr><td><strong>1. etmen İ</strong></td><td>(3, 3)</td><td>(0, 5)</td></tr>'
@@ -56,22 +56,23 @@ NOT = dict(
              '<li><strong>Yorum.</strong> (İ, İ) ödülü (3, 3) iki etmen için de daha iyidir, ama denge değildir: orada '
              'her etmen tek başına A\'ya geçerek 3 yerine 5 alır.</li></ol>'
              '<p>Bireysel olarak akılcı seçimler herkes için kötü bir sonuca varır.</p>'),
-            'Mahkûm ikilemi, çok etmenli sistemlerde neden <em>kural tasarımı</em> gerektiğini gösterir: etmenlere '
+            'Mahkûmun ikilemi, çok etmenli sistemlerde neden <em>kural tasarımı</em> gerektiğini gösterir: etmenlere '
             'bırakılan ödül yapısı iyi bir toplu sonuç doğurmuyorsa sonucu iyileştirmenin yolu ödülleri (ceza, '
             'tekrar eden etkileşim, anlaşma) değiştirmektir.',
             ('h3', 'Karma stratejiler'),
-            'Her oyunun saf bir dengesi yoktur, ya da birden çok dengesi olur. Bu durumda etmenler eylemlerini olasılıkla '
-            'seçebilir. Dar yoldaki sürücüleri düşünelim: iki sürücü de G (geç) ya da B (bekle) seçer. Ödeme (1. sürücü, '
+            'Her etmenin tek bir eylemi kesin olarak seçtiği dengeye <em>saf</em> denge denir. Bazı oyunların saf dengesi '
+            'yoktur, bazılarının birden çok saf dengesi vardır. Böyle durumlarda etmenler eylemlerini olasılıkla '
+            'seçebilir. Dar yoldaki sürücüleri düşünelim: iki sürücü de G (geç) ya da B (bekle) seçer. Kazançlar (1. sürücü, '
             '2. sürücü): (G, G) için (−10, −10) çarpışma; (G, B) için (2, 0); (B, G) için (0, 2); (B, B) için (−1, −1) '
             'zaman kaybı. (G, B) ve (B, G) iki saf dengedir, ama simetrik sürücüler bunlardan hangisini seçeceklerini '
-            'bilemez. 2. sürücü olasılık <span class="m">q</span> ile G seçerse 1. sürücü şunu bekler: G için '
+            'bilemez. 2. sürücü <span class="m">q</span> olasılıkla G seçerse 1. sürücü şunu bekler: G için '
             '<span class="m">−10q + 2(1 − q) = 2 − 12q</span>, B için <span class="m">0·q − 1·(1 − q) = −1 + q</span>. '
-            'Sürücüyü kararsız bırakan değerde ikisi eşittir: <span class="m">2 − 12q = −1 + q</span>, yani '
-            '<span class="m">q = 3/13 ≈ 0,23</span>. Simetri nedeniyle iki sürücü de olasılık 3/13 ile geçerse karma '
+            'Bu iki değer eşitse 1. sürücü için iki eylem de aynı derecede iyidir: <span class="m">2 − 12q = −1 + q</span>, yani '
+            '<span class="m">q = 3/13 ≈ 0,23</span>. Simetri nedeniyle iki sürücü de 3/13 olasılıkla geçerse karma '
             'denge olur. Beklenen ödül <span class="m">−1 + 3/13 = −10/13 ≈ −0,77</span>; çarpışma olasılığı '
             '<span class="m">(3/13)<sup>2</sup> = 9/169 ≈ 0,05</span>.',
             ('hata', '<p>Nash dengesinin toplum için en iyi sonuç olduğunu sanmak. Denge yalnızca "kimse tek başına '
-             'sapmak istemez" demektir. Mahkûm ikileminde denge (1, 1) iken en iyi ortak sonuç (3, 3)\'tür; denge ile '
+             'sapmak istemez" demektir. Mahkûmun ikileminde denge (1, 1) iken en iyi ortak sonuç (3, 3)\'tür; denge ile '
              'toplam ödülü en çok yapan sonuç çoğu zaman farklıdır.</p>'),
         ]),
         dict(baslik='İhale ve açık artırma ile eşgüdüm', govde=[
@@ -120,15 +121,15 @@ NOT = dict(
              '<span class="m">10 − 10 = 0</span> olur; 8 teklif etse yararı 2 olur. Yani birinci fiyatlıda etmenler '
              'teklifi gerçek değerin altına çeker.</p>'),
         ]),
-        dict(baslik='Ortaya çıkan davranış ve etmen tabanlı benzetim', govde=[
+        dict(baslik='Ortaya çıkan davranış ve etmen tabanlı simülasyon', govde=[
             'Bazı sistemlerde toplu davranışı hesapla çıkarmak zordur, ama etmenlerin kurallarını yazıp çalıştırarak '
-            'gözlemek kolaydır. Buna <strong>etmen tabanlı benzetim</strong> denir. Beklenmedik toplu örüntülere '
+            'gözlemek kolaydır. Buna <strong>etmen tabanlı simülasyon</strong> denir. Beklenmedik toplu örüntülere '
             '<em>ortaya çıkan davranış</em> denir: kuralların hiçbirinde yazmayan, ama etkileşimden doğan bir düzen.',
             ('tanim', 'Schelling ayrışma modeli', '<p>Etmenler iki türdendir (X ve O) ve bir hat üzerinde dizilidir; '
              'bazı hücreler boştur. Bir etmen, <em>dolu</em> komşularının (soldaki ve sağdaki hücre) en az yarısı kendi '
              'türündense mutludur; komşusu yoksa da mutludur. Mutsuz etmen, taşındığında mutlu olacağı ilk boş hücreye '
              'geçer.</p>'),
-            ('ornek', 'Üç hamlede bloklar', '<p>Hat 10 hücrelidir ("." boş hücre): '
+            ('ornek', 'Üç hamlede bloklar', '<p>Hat 10 hücrelidir; hücreler 0\'dan sayılır, "." boş hücredir: '
              '<span class="m">OOXOX.XOX.</span>. Her adımda soldan ilk mutsuz etmen taşınır.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Başlangıç.</strong> 0. ve 1. hücredeki O\'lar mutludur (örneğin 1. hücrenin komşuları O ve X: '
@@ -146,27 +147,27 @@ NOT = dict(
              'ayrışma isteği yoktur.</p>'),
             'Schelling\'in bulgusu, ortaya çıkan davranışın temel dersidir: toplu örüntüyü bireysel niyetten okumak '
             'yanıltıcıdır. Aynı yaklaşım kuşların sürü hareketini (boids), trafik sıkışmasını ve salgın yayılmasını '
-            'benzetmek için kullanılır. Benzetim sonuçları ise kuralların ve başlangıç durumunun varsayımlarına '
+            'simüle etmek için kullanılır. Simülasyon sonuçları ise kuralların ve başlangıç durumunun varsayımlarına '
             'bağlıdır; bu yüzden sonucu görmek için birçok rastgele başlangıçla çalıştırmak gerekir.',
             ('hata', '<p>Toplu bir örüntü gördüğümüzde her etmenin o örüntüyü istediğini düşünmek. Yukarıdaki hatta hiçbir '
              'etmen ayrışma istemedi; yalnızca "komşularımın en az yarısı benim türümden olsun" dedi. Ayrışma, '
-             'merkezden verilmiş bir emir olmadan, yerel kuralların toplamından doğdu. Benzetim, hangi kuralın hangi sonucu doğurabildiğini göstermek içindir, gerçek bir kenti '
+             'merkezden verilmiş bir emir olmadan, yerel kuralların toplamından doğdu. Simülasyon, hangi kuralın hangi sonucu doğurabildiğini göstermek içindir, gerçek bir kenti '
              'tahmin etmek için değil.</p>'),
         ]),
     ],
     ozet=[
         'Çok etmenli sistemlerde bir etmenin eyleminin değeri ötekilerin seçimine bağlıdır; bu yüzden ders oyun kuramı, '
         'iletişim ve eşgüdüm konularını birlikte işler.',
-        'Nash dengesinde hiçbir etmen tek başına strateji değiştirerek kazanmaz; mahkûm ikileminde denge (1, 1) '
+        'Nash dengesinde hiçbir etmen tek başına strateji değiştirerek kazanmaz; mahkûmun ikileminde denge (1, 1) '
         'olduğu hâlde en iyi ortak sonuç (3, 3)\'tür.',
         'Sözleşme Ağı işi ilan, teklif ve atama adımlarıyla merkezsiz dağıtır; sıralı ihale en iyi çözümü garanti etmez.',
         'İkinci fiyatlı kapalı açık artırmada gerçek değeri teklif etmek baskın stratejidir; birinci fiyatlıda öyle '
         'değildir.',
-        'Basit yerel kurallar beklenmedik toplu örüntüler doğurabilir (Schelling modeli); benzetim bunu göstermek içindir, '
+        'Basit yerel kurallar beklenmedik toplu örüntüler doğurabilir (Schelling modeli); simülasyon bunu göstermek içindir, '
         'gerçek sistemi birebir tahmin etmek için değil.',
     ],
     sorular=[
-        ('Geyik avı oyununda ödeme (1. etmen, 2. etmen): (G, G) için (4, 4), (G, T) için (0, 3), (T, G) için (3, 0), '
+        ('Geyik avı oyununda kazançlar (1. etmen, 2. etmen): (G, G) için (4, 4), (G, T) için (0, 3), (T, G) için (3, 0), '
          '(T, T) için (3, 3). Burada G geyik, T tavşan avıdır. Saf Nash dengelerini bulun.',
          'Her hücrede tek taraflı sapmaya bakılır. (G, G): sapınca 4 yerine 3 alınır, denge. (T, T): sapınca 3 yerine 0 '
          'alınır, denge. (G, T): 1. etmen G ile 0 alıyor, T\'ye geçse 3 alır, denge değil. (T, G) de aynı nedenle '
@@ -182,7 +183,7 @@ NOT = dict(
          '5\'te sayılır. İkinci iş: R1 <span class="m">|5 − 8| = 3</span>, R2 <span class="m">|9 − 8| = 1</span>; R2 '
          'alır. Toplam yol <span class="m">3 + 1 = 4</span>.'),
         ('Dar yol oyununda (G, G) için (−10, −10), (G, B) için (2, 0), (B, G) için (0, 2), (B, B) için (−1, −1) '
-         'ödemesi veriliyor. (G, G) ödemesini (−6, −6) olarak değiştirirsek karma dengedeki geçme '
+         'kazançları veriliyor. (G, G) kazançlarını (−6, −6) olarak değiştirirsek karma dengedeki geçme '
          'olasılığı q ne olur?',
          '1. sürücü için G: <span class="m">−6q + 2(1 − q) = 2 − 8q</span>; B: <span class="m">−1 + q</span>. '
          'Eşitleyelim: <span class="m">2 − 8q = −1 + q</span>, <span class="m">3 = 9q</span>, '
@@ -192,9 +193,9 @@ NOT = dict(
          'Hücreler 0\'dan sayılır. 0 X: komşusu O, mutsuz. 1 O: komşular X ve O, 1/2, mutlu. 2 O: komşular O ve X, '
          'mutlu. 3 X: dolu komşusu O, mutsuz. 5 X: dolu komşusu O, mutsuz. 6 O: komşusu X, mutsuz. Dört etmen '
          'mutsuzdur. Aynı türden komşu sayısı 2, toplam komşuluk 8; oran <span class="m">2/8 = 0,25</span>.'),
-        ('Pekiştirmeli öğrenmede tek etmen için ortamın tepkisi sabit bir olasılık dağılımıdır. Çok etmenli '
+        ('Pekiştirmeli öğrenmede tek etmen için çevrenin tepkisi sabit bir olasılık dağılımıdır. Çok etmenli '
          'pekiştirmeli öğrenmede bu neden bozulur?',
-         'Öteki etmenler de öğrenip stratejilerini değiştirdiği için bir etmenin gördüğü ortam durağan kalmaz: aynı '
+         'Öteki etmenler de öğrenip stratejilerini değiştirdiği için bir etmenin gördüğü çevre durağan kalmaz: aynı '
          'eylem farklı zamanlarda farklı sonuç verir. Bu yüzden tek etmen için geçerli yakınsama güvenceleri doğrudan '
          'taşınmaz ve oyun kuramı kavramları (Nash dengesi gibi) devreye girer.'),
     ],

@@ -45,12 +45,12 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Professional · Week 55</div>
   <h1>Embedded Debugging and Testing</h1>
-  <p class="c-wk-lead">No console, no sanitizers, no <code>printf</code> worth the name, and a bug that only appears after six hours in a cold room. Embedded debugging is an engineering discipline in its own right, and most of it is about making the firmware testable somewhere other than the device.</p>
+  <p class="c-wk-lead">A microcontroller has no ready-made console and no sanitizers, and a bug may show up only after hours of running. Most of embedded debugging is about making the firmware testable on an ordinary computer, away from the device.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
       <li>Debug a running image at source level over a gdb server.</li>
-      <li>Choose a tracing mechanism that does not perturb the timing you are measuring.</li>
+      <li>Choose a tracing mechanism that does not disturb the timing you are measuring.</li>
       <li>Split firmware so that the logic can be tested on the host.</li>
       <li>Write host-side tests with a fake hardware layer.</li>
       <li>Run the real image automatically under a simulator in CI.</li>
@@ -75,13 +75,13 @@ course:
     </tbody>
   </table>
 
-  <p>The strategy that follows: <strong>test as much as possible where the tools are</strong>. Only what genuinely depends on hardware needs to run on hardware, and with the right structure that is a small fraction of the code.</p>
+  <p>The strategy that follows: <strong>test as much as possible where the tools are</strong>. Only what really depends on hardware needs to run on hardware, and with the right structure that is a small fraction of the code.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">2</span>On-chip debugging</h2>
 
-  <p>A debug probe connects to the processor's built-in debug unit over JTAG or the two-wire SWD, and presents a gdb server. QEMU offers the same interface with <code>-s</code>, which is why everything in this block has been debuggable without hardware.</p>
+  <p>A debug probe connects to the processor's built-in debug unit over JTAG or the two-wire SWD, and presents a gdb server. QEMU offers the same interface with <code>-s</code>, which is why you can try everything here without hardware. <code>-S</code> stops the processor before the first instruction and waits for the debugger. With real hardware the gdb server is the OpenOCD program: it runs on the host and passes gdb's requests to the probe.</p>
 
 <pre><code># the simulator, halted at reset
 qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf -S -s
@@ -96,11 +96,11 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg</code></pre>
 (gdb) break main
 (gdb) continue</code></pre>
 
-  <p>From there it is week 35's debugger: breakpoints, stepping, <code>backtrace</code>, <code>info locals</code>. Two additions matter here.</p>
+  <p>From there it is week 35's debugger: breakpoints, stepping, <code>backtrace</code>, <code>info locals</code>. Two things are different here.</p>
 
-  <p><strong>Hardware breakpoints are a scarce resource.</strong> Code in flash cannot be patched with a software breakpoint, so the processor's comparators are used — typically six on Cortex-M, and four watchpoints. GDB will refuse the seventh.</p>
+  <p><strong>Hardware breakpoints are few.</strong> On the host the debugger replaces the instruction at the breakpoint with a special one (a software breakpoint). Code in flash cannot be changed like that. Instead, circuits in the processor compare the address of each instruction with the given address. Cortex-M typically has six of them for breakpoints, and four for watchpoints. GDB will refuse the seventh.</p>
 
-  <p><strong>Halting changes the system.</strong> Stopping the core does not stop a motor, a timer, or a serial peer. Resume after a breakpoint and you may find a UART overrun, a watchdog reset, or a mechanism that has run away. For timing-sensitive code, tracing beats breakpoints.</p>
+  <p><strong>Halting changes the system.</strong> Stopping the core does not stop a motor, a timer, or a serial peer. Resume after a breakpoint and you may find a UART overrun, a watchdog reset, or a motor that has moved past its limit. For timing-sensitive code, tracing is better than breakpoints.</p>
 
 <pre><code>(gdb) print/x *(UART_Type *)0x4000C000     # a peripheral, as a struct
 (gdb) x/16xw 0x20000000                    # raw memory
@@ -112,7 +112,7 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg</code></pre>
 <section>
   <h2><span class="c-wk-num">3</span>Tracing</h2>
 
-  <p>Every tracing mechanism perturbs what it measures. The question is by how much. The figures below assume a core at about 200 MHz; at 12.5 MHz a single cycle already takes 80 ns.</p>
+  <p><em>Tracing</em> means recording what happens and when, without stopping the program. Every tracing method changes the timing it measures a little; what matters is by how much. The figures below assume a core at about 200 MHz; at 12.5 MHz a single cycle already takes 80 ns.</p>
 
   <table>
     <thead><tr><th>Method</th><th>Cost per event</th><th>Needs</th></tr></thead>
@@ -125,7 +125,8 @@ openocd -f interface/stlink.cfg -f target/stm32f4x.cfg</code></pre>
     </tbody>
   </table>
 
-  <p>The trace buffer is the workhorse: write timestamped events into a circular array in RAM and read it afterwards with the debugger. It is fast enough to leave enabled in production, and it survives a crash if you place it in a region the startup code does not clear — week 53's retained RAM.</p>
+  <p>With <em>semihosting</em>, the program asks the debugger to do the output and stops each time for it. The <em>ITM</em> is the trace unit in Cortex-M3 and above; it sends data to the probe through the SWO pin.</p>
+  <p>The trace buffer is the most useful method: write timestamped events into a circular array in RAM and read it afterwards with the debugger. It is fast enough to leave enabled in production, and it survives a crash if you place it in a region the startup code does not clear — week 53's retained RAM.</p>
 
 <pre><code>typedef struct { uint32_t tick; uint16_t id; uint16_t value; } TraceEvent;
 
@@ -140,13 +141,13 @@ static inline void trace_log(uint16_t id, uint16_t value)
     trace[i].value = value;
 }</code></pre>
 
-  <p><code>DWT_CYCCNT</code> is the core's cycle counter at <code>0xE0001004</code>. Switch it on once at startup with the <code>TRCENA</code> bit of <code>DEMCR</code> and the <code>CYCCNTENA</code> bit of <code>DWT_CTRL</code>; QEMU does not model it. <code>SYST_CVR</code> would not do here, because it reloads at every tick. Read the buffer in GDB with <code>print trace</code>, or dump it over the UART on demand. A toggled GPIO pin is even cheaper and, with an oscilloscope or logic analyzer, measures interrupt timing directly. Set the pin on ISR entry and clear it on exit: the time from the request to the rising edge is the latency, and the width of the pulse is the time spent in the ISR.</p>
+  <p><code>DWT_CYCCNT</code> is the core's cycle counter at <code>0xE0001004</code>. Switch it on once at startup with the <code>TRCENA</code> bit of <code>DEMCR</code> and the <code>CYCCNTENA</code> bit of <code>DWT_CTRL</code>; QEMU does not model it. <code>SYST_CVR</code> would not do here, because it reloads at every tick. If <code>trace_log</code> is called both from the main loop and from an ISR, an interrupt in between can make two events use the same slot; in that case do <code>trace_index++</code> with interrupts disabled (week 51). Read the buffer in GDB with <code>print trace</code>, or dump it over the UART on demand. A toggled GPIO pin is even cheaper and, with an oscilloscope or logic analyzer, measures interrupt timing directly. Set the pin on ISR entry and clear it on exit: the time from the request to the rising edge is the latency, and the width of the pulse is the time spent in the ISR.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>A hardware abstraction layer</h2>
 
-  <p>This is the structural idea that makes the rest possible. Firmware written as one layer — logic and register access interleaved — can only run on the device. Separate them and most of the code becomes ordinary C.</p>
+  <p>A <em>hardware abstraction layer</em> (HAL) separates the functions that access the hardware from the rest of the program. Firmware written as one layer — logic and register access interleaved — can only run on the device. Separate them and most of the code becomes ordinary C.</p>
 
 <pre><code>/* hal.h — the boundary */
 typedef struct {
@@ -160,7 +161,7 @@ typedef struct {
 void protocol_init(Protocol *p, const Hal *hal);
 void protocol_poll(Protocol *p);</code></pre>
 
-  <p>On the device, the <code>Hal</code> is filled with the drivers from week 50. In a host test it is filled with functions that read from an array and record what was written — and the protocol logic, which is where the bugs are, runs under AddressSanitizer with a real test framework.</p>
+  <p>On the device, the <code>Hal</code> is filled with the drivers from week 50. In a host test it is filled with functions that read from an array and record what was written — and the protocol logic is tested on the host under AddressSanitizer.</p>
 
   <table>
     <thead><tr><th>Layer</th><th>Tested</th><th>With</th></tr></thead>
@@ -171,13 +172,14 @@ void protocol_poll(Protocol *p);</code></pre>
     </tbody>
   </table>
 
-  <p>The goal is to push as much as possible into the first row. Firmware where 80% of the logic is host-testable is a different engineering experience from firmware where none of it is.</p>
+  <p>The goal is to push as much as possible into the first row. Bugs are found much faster in firmware where 80% of the logic can be tested on the host than in firmware where none of it can.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Worked example: the week 50 driver, made testable</h2>
 
   <h3>Split the layer</h3>
+  <p>The example is a small protocol that answers each line from the UART with its line number. Unlike the sketch above, every function also takes a <code>ctx</code> (context) pointer. The code that fills in the <code>Hal</code> puts the address of its own data there: the fake finds its input and output through <code>ctx</code>, and the device version passes <code>NULL</code>.</p>
 
 <pre><code>/* hal.h */
 #ifndef HAL_H
@@ -471,17 +473,17 @@ int main(void)
 
   <h3>What the host build buys</h3>
 
-  <p><strong>Sanitizers on firmware logic.</strong> Change the bound to <code>p-&gt;used &gt; PROTO_MAX_LINE - 1</code> — an off-by-one — and add a test that sends exactly 64 characters and a newline. On the device this would silently corrupt whatever follows <code>line</code> in the structure. On the host, UBSan's bounds check reports it (AddressSanitizer cannot, because the write stays inside the <code>Protocol</code> object):</p>
+  <p><strong>Sanitizers on firmware logic.</strong> Change the bound to <code>p-&gt;used &gt; PROTO_MAX_LINE - 1</code> — an off-by-one — and add a test that sends exactly 64 characters and a newline. On the device the terminating <code>'\0'</code> goes into the field after <code>line</code>, which is <code>used</code>, with no warning; because <code>used</code> is set to zero right afterwards, the program works by luck. On the host, UBSan's bounds check reports it (AddressSanitizer cannot, because the write stays inside the <code>Protocol</code> object):</p>
 
 <pre><code>protocol.c:29:16: runtime error: index 64 out of bounds for type 'char [64]'</code></pre>
 
-  <p>File, line, and the offending index. That diagnosis is unavailable on the target at any price.</p>
+  <p>File, line, and the offending index. The device gives you no such report.</p>
 
-  <p><strong>Time under your control.</strong> The timeout test sets <code>f.now</code> to a value two thousand ticks later and polls. Testing that path on hardware means waiting; here it takes nanoseconds and is deterministic.</p>
+  <p><strong>Time under your control.</strong> The timeout test sets <code>f.now</code> to a value two thousand ticks later and polls. Testing that path on hardware means waiting; here the test ends at once and gives the same result every time.</p>
 
   <p><strong>Input under your control.</strong> The split-line test reproduces a condition that on hardware depends on precise UART timing. As a fake it is two assignments.</p>
 
-  <p><strong>Fuzzing.</strong> Week 48 applies directly, because the logic is now a pure function of its input:</p>
+  <p><strong>Fuzzing.</strong> Week 48 applies directly, because the result of the logic now depends only on its input:</p>
 
 <pre><code>/* fuzz_protocol.c */
 #include "protocol.h"
@@ -509,11 +511,11 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
       -o fuzz_protocol fuzz_protocol.c fake_hal.c protocol.c
 ./fuzz_protocol corpus/</code></pre>
 
-  <p>A fuzzer on firmware. That is the payoff of the abstraction layer, and it is not available to code that reads registers inline.</p>
+  <p>You now have a fuzzer running on firmware. This is not possible with code that reads the registers directly.</p>
 
-  <h3>Simulator in the loop</h3>
+  <h3>Automatic tests with the simulator</h3>
 
-  <p>Host tests cannot cover the driver. Run the real image under QEMU, automatically:</p>
+  <p>Host tests cannot cover the driver. So the real image is also run automatically, under QEMU. <code>startup.c</code> and <code>firmware.ld</code> are those of the earlier weeks; <code>main.c</code> sets up SysTick, passes <code>&amp;device_hal</code> to <code>protocol_init</code> and calls <code>protocol_poll</code> in an endless loop. The firmware never ends by itself: <code>timeout 10</code> stops QEMU after 10 seconds, and <code>|| true</code> keeps the script from failing because of that.</p>
 
 <pre><code>#!/bin/sh
 # run_target_test.sh — exit 0 if the firmware behaves
@@ -540,7 +542,7 @@ echo "target test passed"</code></pre>
     arm-none-eabi-size firmware.elf
     test $(arm-none-eabi-size -A firmware.elf | awk '/\.text/{print $2}') -lt 32768</code></pre>
 
-  <p>Three gates: the logic under sanitizers, the real image under emulation, and a flash budget that fails the build before the part does. Week 35's CI, adapted to a target that is not the build machine.</p>
+  <p>Three gates: the logic under sanitizers, the real image under emulation, and a size check that fails the build when the image does not fit in its share of the flash. Week 35's CI, adapted to a target that is not the build machine.</p>
 
   <h3>Debug the real image</h3>
 
@@ -554,7 +556,7 @@ gdb-multiarch firmware.elf
 (gdb) watch -l p-&gt;used              # who changes it, and when
 (gdb) x/xw 0x4000C018               # the UART flag register</code></pre>
 
-  <p>Identical to week 35's workflow, on a machine that does not exist. Once <code>-s</code> is replaced by OpenOCD's port, the same commands drive real silicon — which is what makes the simulator a rehearsal rather than a substitute.</p>
+  <p>This is week 35's workflow; the only difference is that the program runs in a simulator. Connect to OpenOCD's port (3333) instead of 1234 and the same commands work on the real chip.</p>
 </section>
 
 <section>
@@ -565,7 +567,7 @@ gdb-multiarch firmware.elf
       <tr><td>Registers accessed throughout the code</td><td>Nothing can be tested off the device</td><td>A HAL boundary.</td></tr>
       <tr><td><code>printf</code> debugging timing-sensitive code</td><td>The bug disappears; the timing changed</td><td>A RAM trace buffer or a GPIO pin.</td></tr>
       <tr><td>Breakpoints in an ISR</td><td>Peripherals overrun while halted</td><td>Trace instead.</td></tr>
-      <tr><td>Testing only on hardware</td><td>Slow cycles; no sanitizers</td><td>Host tests for the logic.</td></tr>
+      <tr><td>Testing only on hardware</td><td>Every attempt takes long; no sanitizers</td><td>Host tests for the logic.</td></tr>
       <tr><td>A fake that does not model the awkward cases</td><td>Tests pass, the device fails</td><td>Model partial reads, timeouts, errors.</td></tr>
       <tr><td>No size check in CI</td><td>Discovered when it will not flash</td><td>Fail the build on the budget.</td></tr>
       <tr><td>Running out of hardware breakpoints</td><td>GDB cannot insert the extra breakpoints and reports an error on resume</td><td>Six on Cortex-M; delete unused ones.</td></tr>
@@ -579,22 +581,22 @@ gdb-multiarch firmware.elf
 
   <details>
     <summary>Why does a hardware abstraction layer matter more on embedded than elsewhere?</summary>
-    <p>Because it is the only way to run firmware logic where the tools are. With registers accessed inline, nothing can execute off the device — no sanitizers, no fuzzer, no fast test cycle. With a HAL boundary, the protocol and state machines become ordinary C that runs on the host under AddressSanitizer, and only the drivers need the target.</p>
+    <p>Because it is the only way to run firmware logic where the tools are. If registers are accessed throughout the code, nothing can run off the device — no sanitizers, no fuzzer, no fast test cycle. With a HAL boundary, the protocol and state machines become ordinary C that runs on the host under AddressSanitizer, and only the drivers need the target.</p>
   </details>
 
   <details>
     <summary>Why is <code>printf</code> a poor debugging tool for timing-sensitive firmware?</summary>
-    <p>Because a UART write takes on the order of a millisecond, which is often longer than the event being investigated. The act of observing changes the timing enough to make the bug disappear or move. A RAM trace buffer costs about a hundred nanoseconds per event and a toggled GPIO pin about five.</p>
+    <p>Because a UART write takes on the order of a millisecond, which is often longer than the event being investigated. The added <code>printf</code> changes the timing so much that the bug can disappear or show up somewhere else. A RAM trace buffer costs about a hundred nanoseconds per event and a toggled GPIO pin about five.</p>
   </details>
 
   <details>
     <summary>Why can setting a breakpoint in an ISR make things worse?</summary>
-    <p>Because halting the core does not halt the peripherals, the motor, or the serial peer. While you inspect state, a UART overruns, a watchdog fires, or a mechanism runs past its limit — so resuming produces a system in a state that never occurs in normal operation. For interrupt-level code, tracing is the non-destructive alternative.</p>
+    <p>Because halting the core does not halt the peripherals, the motor, or the serial peer. While you inspect state, a UART overruns, a watchdog fires, or a motor runs past its limit — so resuming produces a system in a state that never occurs in normal operation. For interrupt-level code, tracing is the alternative that does not disturb the system.</p>
   </details>
 
   <details>
     <summary>What must a good fake hardware layer model?</summary>
-    <p>The awkward behavior, not just the happy path: reads that return nothing, data arriving split across several polls, time advancing arbitrarily, and error conditions. A fake that always delivers a complete message in one call tests a situation the real device never produces, and the tests then pass while the firmware fails.</p>
+    <p>The awkward behavior, not only the normal case: reads that return nothing, data arriving split across several polls, time advancing arbitrarily, and error conditions. A fake that always delivers a complete message in one call tests a situation the real device never produces, and the tests then pass while the firmware fails.</p>
   </details>
 
   <details>
@@ -605,7 +607,7 @@ gdb-multiarch firmware.elf
 
 <section>
   <h2><span class="c-wk-num">8</span>Where this leads</h2>
-  <p>Week 56 closes the course with the longest timescale of all: code that outlives its authors. Bringing legacy C under test before changing it, refactoring without altering behavior, migrating across standards and compilers, and deciding what to do about technical debt.</p>
+  <p>Week 56 is the last week of the course and is about code that stays in use for many years: bringing legacy C under test before changing it, refactoring without altering behavior, migrating across standards and compilers, and deciding what to do about technical debt.</p>
 </section>
 
 <div class="c-wk-next">

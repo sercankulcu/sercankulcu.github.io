@@ -21,7 +21,7 @@ ICERIK = dict(
         ('Diffusion', 'Adds noise to data; a network learns to remove it step by step.'),
         ('Autoregressive model', 'Predicts each token from the previous ones: GPT.'),
         ('Conditional generation', 'Generation guided by text, a class or a sketch.'),
-        ('Evaluation', 'FID, perplexity and human evaluation.'),
+        ('Evaluation', 'FID for images, perplexity for text, and human judgment.'),
     ],
     akis=[('Dataset', 'images, text,\naudio'), ('Model the\ndistribution', 'VAE, GAN,\ndiffusion'), ('Train', 'likelihood,\nadversarial'),
           ('Sample', 'from noise\nto data'), ('Evaluate', 'FID, human\njudgment')],
@@ -89,7 +89,7 @@ ICERIK = dict(
     ],
     riskler=[
         ('Deepfakes', "A person's face and voice are imitated without consent and used for fraud, blackmail and election disinformation."),
-        ('Training data without consent', "Web-scraped datasets such as LAION-5B link to works whose owners gave no permission; copyright lawsuits are ongoing."),
+        ('Training data without consent', "Web-scraped datasets such as LAION-5B link to works whose owners gave no permission; this has led to copyright lawsuits."),
         ('Model collapse', 'Models retrained on generated data lose the tails of the distribution over generations, and their outputs grow uniform.'),
         ('The metric illusion', 'Metrics such as FID do not always agree with human judgment; a model tuned to the metric can look worse to the eye.'),
     ],

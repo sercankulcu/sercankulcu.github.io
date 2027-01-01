@@ -6,7 +6,7 @@ ICERIK = dict(
            'draws conclusions from it with an inference engine. Knowledge representation studies how to encode knowledge '
            'so that a computer can reason with it: logic, frames, semantic networks and ontologies.'),
     tarihce=[
-        ('1965', 'DENDRAL starts at Stanford: the first expert system, inferring molecular structure from mass spectra.'),
+        ('1965', 'DENDRAL starts at Stanford: often called the first expert system, it infers molecular structure from mass spectra.'),
         ('1972', 'Colmerauer and Roussel develop Prolog: logic programming is born.'),
         ('1970s', 'MYCIN recommends antibiotics for blood infections, adding certainty factors to its rules.'),
         ('1980', 'R1 (XCON) starts configuring computer orders at DEC: the first big commercial success.'),

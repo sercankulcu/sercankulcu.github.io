@@ -630,8 +630,8 @@ def ders_sunumu(kod, C):
             ileri.append(a)
     ileri.sort(key=lambda k: D.KOD[k][1])
     chips = ''.join('<a href="%s">%s</a>' % (dosya(k), ad(k)) for k in ileri) or '<span>%s</span>' % T(
-        'Bu ders çoğunlukla uç noktadır; öteki dersleri temel alır.',
-        'This course is mostly an end point: it builds on the others.')
+        'Bu rehberde doğrudan bu dersi temel alan başka ders yok.',
+        'No other course in this guide builds directly on this one.')
     t13 = T('Bu Dersten Sonra', 'After This Course')
     S.append(slide(t13, ssec, head(ssec, t13) +
                    '\n          <h3>%s</h3>\n          <div class="ai-chips">%s</div>'
@@ -722,9 +722,9 @@ def acilis():
                    '\n          <div class="ds-deck__figure" style="margin:0">%s</div>\n'
                    '          <p class="ds-deck__small">%s</p>' % (venn, T(
                        'Her halka bir öncekinin alt alanıdır: her derin öğrenme modeli bir sinir ağıdır, ama her yapay zekâ sistemi öğrenmez. '
-                       'Satranç oynayan bir arama programı yapay zekâdır, makine öğrenmesi değildir.',
+                       'Satranç oynayan bir arama programı yapay zekâdır, makine öğrenmesi değildir. (⊃: kapsar; SVM: destek vektör makinesi; CNN: evrişimli sinir ağı.)',
                        'Each ring is a subfield of the one around it: every deep learning model is a neural network, but not every AI system learns. '
-                       'A chess program that searches is AI, but it is not machine learning.'))))
+                       'A chess program that searches is AI, but it is not machine learning. (⊃: contains; SVM: support vector machine; CNN: convolutional neural network.)'))))
     # alti kisim
     ysec = T('Yapı', 'Structure')
     cards = []
@@ -818,8 +818,8 @@ def acilis():
                    '\n          <table class="ds-deck__table ai-tbl"><tr><th>%s</th><th class="num">%s</th><th>%s</th></tr>%s</table>'
                    '\n          <div class="ds-deck__callout">%s</div>' % (
                        T('Ders', 'Course'), T('Bağ', 'Links'), T('Bazı komşuları', 'Some neighbors'), rows, T(
-                           'Makine öğrenmesi ile matematik temeli (doğrusal cebir, olasılık, optimizasyon) haritanın kavşaklarıdır: başka derslerin çoğu bunlardan birine bağlıdır.',
-                           'Machine learning and the mathematical foundations (linear algebra, probability, optimization) are the hubs of the map: most other courses are linked to one of them.'))))
+                           'Makine öğrenmesi, olasılık ve istatistik ile doğrusal cebir haritanın başlıca kavşaklarıdır: öteki derslerin yarısından fazlası bunlardan en az birine bağlıdır.',
+                           'Machine learning, probability and statistics, and linear algebra are the main hubs of the map: more than half of the other courses are linked to at least one of them.'))))
     ksec = T('Kullanım', 'How to Use')
     S.append(slide(T('Nasıl Okunmalı?', 'How to Read It'), ksec, head(ksec, T('Rehber Nasıl Okunmalı?', 'How to Read This Guide')) + T('''
           <div class="ds-deck__grid ds-deck__grid--2 ai-cards">
@@ -1070,18 +1070,18 @@ def kapanis(icerik):
         t = T('Yol Haritaları (%d/%d)', 'Roadmaps (%d/%d)') % (i // 3 + 1, (len(yollar) + 2) // 3)
         S.append(slide(t, ssec, head(ssec, t) + '\n          ' + rows +
                        '\n          <p class="ds-deck__small ds-deck__muted" style="margin-top:10px">%s</p>' % T(
-                           'Her yol ön koşuldan uzmanlığa doğru sıralanmıştır; yollar kesişir, birden çoğunu izlemek olağandır.',
-                           'Each track runs from prerequisites to specialization; the tracks cross, and following more than one is normal.')))
+                           'Her yol temel derslerden uzmanlığa doğru bir sıralama önerisidir; asıl ön koşullar her dersin kendi bölümündedir. Yollar kesişir, birden çoğunu izlemek olağandır.',
+                           'Each track is a suggested order from foundations to specialization; the actual prerequisites are in each course chapter. The tracks cross, and following more than one is normal.')))
     S.append(slide(T('Son Söz', 'Final Thoughts'), ssec, head(ssec, T('Son Söz', 'Final Thoughts')) + T('''
           <div class="ds-deck__grid ds-deck__grid--2 ai-cards">
-            <div class="ds-deck__card"><strong>Ortak dil</strong><p>Doğrusal cebir, olasılık ve optimizasyon hemen her dersin ortak dilidir; bunlar sağlamsa geçişler kolaydır.</p></div>
-            <div class="ds-deck__card"><strong>Kavşak ders</strong><p>Makine öğrenmesi haritanın merkezidir: dallar ona dayanır, uygulamalar onu kullanır.</p></div>
+            <div class="ds-deck__card"><strong>Ortak dil</strong><p>Doğrusal cebir, olasılık ve optimizasyon derslerin çoğunun ortak dilidir; bunlar sağlamsa geçişler kolaydır.</p></div>
+            <div class="ds-deck__card"><strong>Kavşak ders</strong><p>Makine öğrenmesi haritada en çok komşusu olan derstir: birçok dal onunla yöntem paylaşır, birçok uygulama onu kullanır.</p></div>
             <div class="ds-deck__card"><strong>Ayrım soruda</strong><p>İki ders aynı algoritmayı kullanabilir; onları ayıran, sordukları soru ve başarıyı nasıl ölçtükleridir.</p></div>
-            <div class="ds-deck__card"><strong>Alan değişir</strong><p>Bugün ayrı dersler yarın birleşebilir; haritayı ezberlemek yerine ilişki türlerini anlamak kalıcıdır.</p></div>
+            <div class="ds-deck__card"><strong>Alan değişir</strong><p>Bugün ayrı okutulan dersler yarın birleşebilir; haritayı ezberlemek yerine ilişki türlerini anlamak kalıcıdır.</p></div>
           </div>''', '''
           <div class="ds-deck__grid ds-deck__grid--2 ai-cards">
-            <div class="ds-deck__card"><strong>A common language</strong><p>Linear algebra, probability and optimization are shared by almost every course; with these in place, moving between courses is easy.</p></div>
-            <div class="ds-deck__card"><strong>The hub</strong><p>Machine learning sits at the center of the map: the branches rest on it and the applications use it.</p></div>
+            <div class="ds-deck__card"><strong>A common language</strong><p>Linear algebra, probability and optimization are shared by most of the courses; with these in place, moving between courses is easy.</p></div>
+            <div class="ds-deck__card"><strong>The hub</strong><p>Machine learning has the most neighbors on the map: many branches share its methods and many applications use them.</p></div>
             <div class="ds-deck__card"><strong>The question decides</strong><p>Two courses may use the same algorithm; what separates them is the question they ask and how they measure success.</p></div>
             <div class="ds-deck__card"><strong>The field moves</strong><p>Separate courses today may merge tomorrow; understanding the kinds of relation lasts longer than memorizing the map.</p></div>
           </div>''')))
@@ -1138,6 +1138,12 @@ def kapanis(icerik):
 
 # ---------------------------------------------------------------- ders sayfasi
 
+# bolum no -> ((TR ad, dosya), (EN ad, dosya)); ders sayfasindaki simulator satirlari
+_ARABA = (('Öğrenen Arabalar', 'Bolum_10_Ogrenen_Arabalar_Simulatoru.html'), ('Learning Cars', 'Chapter_10_Learning_Cars_Simulator.html'))
+_PAGERANK = (('PageRank', 'Bolum_28_PageRank_Simulatoru.html'), ('PageRank', 'Chapter_28_PageRank_Simulator.html'))
+SIMULATORLER = {4: _ARABA, 10: _ARABA, 28: _PAGERANK, 30: _PAGERANK}
+
+
 def sayfa_blogu(icerik):
     """Ders sayfasinin bir dil blogu (EN globaline gore)."""
     rom = ['I', 'II', 'III', 'IV', 'V', 'VI']
@@ -1153,6 +1159,9 @@ def sayfa_blogu(icerik):
         nk = T('notlar', 'notes')
         if os.path.exists(os.path.join(FILES, nk, nf)):
             s += ' · [%s](/files/ai_courses/%s/%s)' % (T('📖 Ders notu', '📖 Notes'), nk, nf)
+        sim = SIMULATORLER.get(int(f.split('_')[1]))
+        if sim:
+            s += '\n- 🕹️ **%s** [%s](/files/ai_courses/%s/%s)' % ((T('Simülatörler:', 'Simulators:'), sim[EN][0], kl, sim[EN][1]))
         return s
     L = []
     kitap = T('Yapay-Zeka-ve-Veri-Dersleri-Rehberi.pdf', 'Guide-to-AI-and-Data-Courses.pdf')

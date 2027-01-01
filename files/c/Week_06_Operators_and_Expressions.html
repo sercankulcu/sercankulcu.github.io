@@ -89,7 +89,7 @@ course:
   <p>The sign of the remainder follows the <em>dividend</em>: <code>-7 % 2</code> is −1, not 1. This is a consequence of truncating division, and it means <code>%</code> is not a modulo operator in the mathematical sense. A common test for odd numbers, <code>n % 2 == 1</code>, therefore fails for negative odd numbers; write <code>n % 2 != 0</code> instead.</p>
 
   <div class="c-wk-trap">
-    <p><strong>Division by zero is undefined behavior, not an error value.</strong> Integer <code>x / 0</code> typically crashes the program with a hardware exception. Floating-point division by zero is different: IEEE 754 defines it, and <code>1.0 / 0.0</code> yields infinity. Never assume C will hand you a convenient sentinel — check the divisor.</p>
+    <p><strong>Division by zero is undefined behavior, not an error value.</strong> Integer <code>x / 0</code> typically crashes the program with a hardware exception. Floating-point division by zero is different: IEEE 754 defines it, and <code>1.0 / 0.0</code> yields infinity. Never assume C will hand you a special value that reports the error — check the divisor.</p>
   </div>
 </section>
 
@@ -114,11 +114,11 @@ course:
 
 <pre><code>if (divisor != 0 &amp;&amp; total / divisor &gt; 10) { … }</code></pre>
 
-  <p>If <code>divisor</code> is zero, the division never happens. Reverse the two tests and the program crashes. From week 13 onward the same pattern guards pointers:</p>
+  <p>If <code>divisor</code> is zero, the division never happens. Reverse the two tests and the program crashes. From week 13 onward the same pattern guards pointers, which are variables that hold a memory address. In the line below <code>p</code> is one of them, and <code>NULL</code> means that it points nowhere; for now, only the order of the two tests matters:</p>
 
 <pre><code>if (p != NULL &amp;&amp; p-&gt;count &gt; 0) { … }</code></pre>
 
-  <p>The comma operator and the conditional operator also impose an order. Everything else — notably the operands of <code>+</code>, <code>*</code>, and the arguments of a function call — does not.</p>
+  <p>Two more operators impose an order. The conditional operator <code>condition ? a : b</code> gives <code>a</code> if the condition is true and <code>b</code> if it is false (week 9). The comma operator <code>a, b</code> evaluates <code>a</code>, throws its value away, then evaluates <code>b</code> and gives that value. Everything else — notably the operands of <code>+</code>, <code>*</code>, and the arguments of a function call (the values in the parentheses) — does not.</p>
 
   <div class="c-wk-trap">
     <p><strong><code>=</code> is assignment; <code>==</code> is comparison.</strong> <code>if (x = 5)</code> assigns 5 to <code>x</code> and then tests 5, which is true — always. It is legal C, so only a warning saves you. <code>-Wall</code> emits <em>suggest parentheses around assignment used as truth value</em>. Some programmers write <code>if (5 == x)</code> so that a typo becomes a compile error; the modern answer is to trust the warning and never ignore it.</p>
@@ -137,7 +137,7 @@ total *= 2;
 total /= 2;
 total %= 3;</code></pre>
 
-  <p>These are not merely shorthand. In <code>arr[next_index()] += 1</code> the left operand is evaluated once; writing it out longhand would call <code>next_index()</code> twice.</p>
+  <p>These are not merely shorthand. <code>arr[n]</code> is element number <code>n</code> of an array, a row of values stored side by side (week 12). In <code>arr[next_index()] += 1</code> the left operand is evaluated once; writing it out longhand would call <code>next_index()</code> twice.</p>
 
   <h3>Increment and decrement</h3>
   <p><code>++</code> and <code>--</code> each come in two forms that differ in what the <em>expression</em> yields:</p>
@@ -178,6 +178,8 @@ int b = ++j;   /* b = 6, j = 6 — pre:  yields the new value */</code></pre>
     </tbody>
   </table>
 
+  <p>The table is complete, so it also lists operators you have not met yet: <code>[]</code> comes in week 12, unary <code>*</code> and <code>&amp;</code> in week 13, <code>.</code> and <code>-&gt;</code> in week 21, and the bitwise operators (<code>~ &lt;&lt; &gt;&gt; &amp; ^ |</code>) in week 25. Two of the bitwise ones appear in this week's examples. <code>a &amp; b</code> compares two numbers bit by bit and keeps only the bits that are 1 in both: <code>1100 &amp; 0110</code> = <code>0100</code>. <code>a &lt;&lt; n</code> moves the bits <code>n</code> places to the left; <code>1 &lt;&lt; 3</code> is binary 1000, which is 8.</p>
+
   <p>Two rows in that table are responsible for a disproportionate share of real bugs.</p>
 
   <h3>Bitwise operators bind looser than comparison</h3>
@@ -208,6 +210,8 @@ int a = i++ + i++;        /* undefined behavior */
 arr[i] = i++;             /* undefined behavior */
 printf("%d %d\n", i++, i++);  /* undefined behavior */</code></pre>
 
+  <p>Two terms first. A <strong>side effect</strong> is anything an expression does besides producing a value, such as changing a variable or printing something. A <strong>sequence point</strong> is a place where all side effects so far are complete; the most common one is the semicolon at the end of a statement.</p>
+
   <p>The rule: if an expression modifies an object more than once, or modifies it and separately reads it for a purpose other than computing the new value, without an intervening <em>sequence point</em>, the behavior is undefined. Not implementation-defined — undefined. The compiler may produce any result at all.</p>
 
   <h3>Where the sequence points are</h3>
@@ -225,14 +229,14 @@ printf("%d %d\n", i++, i++);  /* undefined behavior */</code></pre>
   <p>Enable <code>-Wall</code> and GCC warns about the obvious cases: <em>operation on 'i' may be undefined</em>. Do not treat that as advisory.</p>
 
   <div class="c-wk-trap">
-    <p><strong>Why the language is like this.</strong> Leaving evaluation order open lets the compiler reorder computation to use registers and pipelines efficiently — and in 1972, on a PDP-11, that mattered enormously. The cost is that a small set of expressions have no defined meaning. The fix costs nothing: put each side effect in its own statement.</p>
+    <p><strong>Why the language is like this.</strong> Leaving evaluation order open lets the compiler reorder computation to use registers and the processor's pipeline (which overlaps the execution of several instructions) efficiently — and in 1972, on a PDP-11, that mattered enormously. The cost is that a small set of expressions have no defined meaning. The fix costs nothing: put each side effect in its own statement.</p>
   </div>
 </section>
 
 <section>
   <h2><span class="c-wk-num">6</span>Worked example: predict, then verify</h2>
 
-  <p>Write your answers down before running this. The point of the exercise is the gap between your prediction and the output.</p>
+  <p>Write your answers down before running this. The point of the exercise is the gap between your prediction and the output. <code>trace</code>, at the top, is a small function that prints the label it is given and returns the number next to it, so you can see when an operand is evaluated. The word <code>static</code> in front of it says that only this file uses the function. Writing functions is the subject of week 11.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -358,7 +362,7 @@ gcc -std=c17 -O2 -o expr2 expr.c &amp;&amp; ./expr2 | tail -4</code></pre>
 
 <section>
   <h2><span class="c-wk-num">9</span>Where this leads</h2>
-  <p>Every example this week used operands of the same type. Week 7 removes that restriction and asks what C does when an <code>int</code> meets an <code>unsigned</code>, or a <code>char</code> meets a <code>double</code>. The answer is a fixed set of conversion rules that run silently before every operation — and the single most common source of bugs that compile without a warning and behave correctly right up until they do not.</p>
+  <p>Almost every example this week used operands of the same type; only a few, such as <code>7.0 / 2</code>, put a <code>double</code> next to an <code>int</code>. Week 7 takes up that case and asks what C does when an <code>int</code> meets an <code>unsigned</code>, or a <code>char</code> meets a <code>double</code>. The answer is a fixed set of conversion rules that run silently before every operation — and the single most common source of bugs that compile without a warning and behave correctly right up until they do not.</p>
 </section>
 
 <div class="c-wk-next">

@@ -71,9 +71,15 @@ NOT = dict(
             'In real problems the representation is the heart of the matter. In the traveling salesman problem a solution '
             'is a <em>permutation</em>, and one-point crossover would repeat stops, so special order-preserving operators '
             'are needed. In continuous problems a solution is a real vector, and mutation adds Gaussian noise. The same '
-            'skeleton works in every case; only the representation and the operators change.',
+            'skeleton works in every case; only the representation and the operators change. The selection rule can change '
+            'too: in <em>tournament</em> selection, a common choice, a few candidates are drawn at random and the best of '
+            'them becomes a parent.',
             'It can even search for the weights of a neural network. In the <a href="Chapter_10_Learning_Cars_Simulator.html">Learning Cars '
             'Simulator</a>, a solution is a list of 56 weights and its fitness is how many laps the car covers.',
+            'Other methods search with a population as well. In <em>swarm intelligence</em>, solutions share information. In '
+            'an ant colony, good routes receive more trail, and later ants tend to follow it. In particle swarm '
+            'optimization (PSO), each solution is a particle moving through the space with some velocity, drawn both to the '
+            'best position it has found itself and to the best one found by the swarm.',
             ('hata', '<p>Choosing a high mutation rate on the theory that more exploration is always better. For a string of length '
              '<span class="m">L</span> a common starting rate is <span class="m">1/L</span>: on average one bit changes per '
              'string. At a rate of 0.5 every bit is decided by a coin toss, children lose any resemblance to their parents, '
@@ -96,7 +102,7 @@ NOT = dict(
              'worse than 3. It stops and reports the local optimum with cost 3, although the best solution is '
              '<span class="m">x = 5</span> (cost 0). To get there it would first have to take steps that increase the '
              'cost.</p>'),
-            'Simulated annealing allows such steps with some probability. Whether a worsening neighbor, with cost '
+            'Simulated annealing, named after the slow cooling of heated metal, allows such steps with some probability. Whether a worsening neighbor, with cost '
             'increase <span class="m">Δ</span> at temperature <span class="m">T</span>, is accepted is decided by the '
             'following rule:',
             ('tanim', 'Metropolis acceptance rule', 'A better neighbor is always accepted. A worse one is accepted with '
@@ -195,12 +201,14 @@ NOT = dict(
          '<span class="m">u = 0.2</span> is larger than both probabilities (0.2 &gt; 0.135 and 0.2 &gt; 0.0025), so the '
          'neighbor is rejected in both cases.'),
         ('Minimizing cost and time, the candidates are (3, 5), (4, 4), (5, 6), (2, 8). Which are on the Pareto front?',
-         '(4, 4) dominates (5, 6) (4 &lt; 5 and 4 &lt; 6). There is no dominance among the other pairs: (3, 5) and (4, 4) '
+         '(5, 6) is not on the front: both (3, 5) and (4, 4) dominate it (3 &lt; 5 and 5 &lt; 6; 4 &lt; 5 and 4 &lt; 6). '
+         'There is no dominance among the remaining three: (3, 5) and (4, 4) '
          'are each better in one objective and worse in the other; (2, 8) is best in cost. The front is (3, 5), (4, 4) '
          'and (2, 8).'),
         ('In particle swarm optimization (PSO) a particle has position <span class="m">x = 2</span>, velocity '
          '<span class="m">v = 1</span>, personal best <span class="m">p = 3</span> and swarm best <span class="m">g = 5</span>. '
-         'Inertia <span class="m">w = 0.5</span>, <span class="m">c<sub>1</sub> = c<sub>2</sub> = 1</span>, random numbers '
+         'The inertia, the share of the old velocity that is kept, is <span class="m">w = 0.5</span>; the attraction '
+         'coefficients are <span class="m">c<sub>1</sub> = c<sub>2</sub> = 1</span>, random numbers '
          '<span class="m">r<sub>1</sub> = 0.4</span> and <span class="m">r<sub>2</sub> = 0.5</span>. What are the new '
          'velocity and position? The update is <span class="m">v ← w·v + c<sub>1</sub>r<sub>1</sub>(p − x) + '
          'c<sub>2</sub>r<sub>2</sub>(g − x)</span>, <span class="m">x ← x + v</span>.',

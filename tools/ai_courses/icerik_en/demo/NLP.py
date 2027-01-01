@@ -40,7 +40,7 @@ DEMO = {
     return null;
   }
   function coz(metin) {
-    var tok = metin.toLowerCase().split(/[^a-z']+/).filter(function (t) { return t.length > 0; });
+    var tok = metin.toLowerCase().replace(/’/g, "'").split(/[^a-z']+/).filter(function (t) { return t.length > 0; });
     var res = [], carpan = 1, guclu = 1, bekleyen = false;
     tok.forEach(function (t) {
       var r = { t: t, w: 0, not: "" };

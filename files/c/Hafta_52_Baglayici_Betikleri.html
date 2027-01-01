@@ -45,15 +45,15 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · Profesyonel · Hafta 52</div>
   <h1>Bağlayıcı Betikleri ve Ürün Yazılımında Bellek Düzeni</h1>
-  <p class="c-wk-lead">Barındırılan bir sistemde bağlayıcının varsayılan betiği kullanıcının gözünden uzaktır ve çoğu zaman işi görür. Çıplak donanımda (bare metal) bu betiği programcı yazar ve her baytın nereye yerleşeceğini betik belirler. Bu hafta, 49. ile 51. haftalardaki programların farkında olmadan dayandığı bu dosyayı ele alıyoruz.</p>
+  <p class="c-wk-lead">Barındırılan bir sistemde bağlayıcının varsayılan betiği kullanıcının gözünden uzaktır ve çoğu zaman işi görür. Çıplak donanımda (bare metal) bu betiği programcı yazar ve her baytın nereye yerleşeceğini betik belirler. Bu hafta, 49. ile 51. haftalardaki programların kullandığı, ama ayrıntısına girilmeyen bu dosyayı ele alıyoruz.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
-      <li>Bellek bölgelerini ve bölümlerin yerleşimini tanımlayan bir bağlayıcı betiği (linker script) yazmak.</li>
-      <li>Yükleme adresi ile sanal adres arasındaki farkı ve <code>.data</code> bölümünün neden ikisine birden sahip olduğunu açıklamak.</li>
-      <li>C kodunun okuyabileceği semboller tanımlamak ve kullanmak.</li>
-      <li>Yığını yerleştirmek ve taşmayı, bir şeyi bozmadan önce yakalamak.</li>
-      <li>Bir harita dosyasını (map file) okuyup imajın her baytının hesabını vermek.</li>
+      <li>Bellek bölgelerini ve bölümlerin yerleşimini tanımlayan bir bağlayıcı betiği (linker script) yazabilirsiniz.</li>
+      <li>Yükleme adresi ile sanal adres arasındaki farkı ve <code>.data</code> bölümünün neden iki adrese birden sahip olduğunu açıklayabilirsiniz.</li>
+      <li>C kodunun okuyabileceği semboller tanımlayıp kullanabilirsiniz.</li>
+      <li>Yığını yerleştirebilir ve boyutunun yetip yetmediğini ölçebilirsiniz.</li>
+      <li>Bir harita dosyasını (map file) okuyup imajın her baytının nereden geldiğini söyleyebilirsiniz.</li>
     </ul>
   </div>
 </header>
@@ -70,8 +70,8 @@ course:
     <tbody>
       <tr><td><code>.text</code></td><td>Makine kodu</td><td>Flash</td><td>Evet</td></tr>
       <tr><td><code>.rodata</code></td><td><code>const</code> veriler, dizgi sabitleri</td><td>Flash</td><td>Evet</td></tr>
-      <tr><td><code>.data</code></td><td>İlk değer verilmiş global değişkenler</td><td>RAM</td><td><strong>Evet — ilk değerler</strong></td></tr>
-      <tr><td><code>.bss</code></td><td>Sıfırla başlatılan global değişkenler</td><td>RAM</td><td>Hayır — yalnızca boyutu</td></tr>
+      <tr><td><code>.data</code></td><td>İlk değer verilmiş genel değişkenler</td><td>RAM</td><td><strong>Evet — ilk değerler</strong></td></tr>
+      <tr><td><code>.bss</code></td><td>Sıfırla başlatılan genel değişkenler</td><td>RAM</td><td>Hayır — yalnızca boyutu</td></tr>
       <tr><td>Yığın</td><td>Yerel değişkenler, çağrı çerçeveleri</td><td>RAM</td><td>Hayır</td></tr>
       <tr><td>Heap</td><td><code>malloc</code>, kullanılıyorsa</td><td>RAM</td><td>Hayır</td></tr>
     </tbody>
@@ -116,7 +116,7 @@ course:
   </div>
 
   <ul>
-    <li><strong>VMA</strong> (virtual memory address, sanal bellek adresi), kodun bölümü bulmayı beklediği yerdir. <code>.data</code> için bu yer RAM'dir.</li>
+    <li><strong>VMA</strong> (virtual memory address, sanal bellek adresi), kodun bölümü bulmayı beklediği yerdir. <code>.data</code> için bu yer RAM'dir. Adı GNU bağlayıcısından gelir; Cortex-M3'te sanal bellek yoktur, burada yalnızca çalışma sırasındaki adres anlamına gelir.</li>
     <li><strong>LMA</strong> (load memory address, yükleme bellek adresi), bölümün imajda gerçekten saklandığı yerdir. <code>.data</code> için bu yer flash'tır.</li>
   </ul>
 
@@ -181,8 +181,14 @@ SECTIONS
     <thead><tr><th>Yapı</th><th>Anlamı</th></tr></thead>
     <tbody>
       <tr><td><code>MEMORY</code></td><td>Fiziksel bölgeleri ve boyutlarını adlandırır</td></tr>
+      <tr><td><code>ENTRY(...)</code></td><td>ELF dosyasına yazılan giriş sembolünü belirler; işlemci bunu kullanmaz, reset vektöründen başlar</td></tr>
+      <tr><td><code>ORIGIN</code>, <code>LENGTH</code></td><td>Bölgenin başlangıç adresi ve boyutu; <code>K</code> 1024 demektir</td></tr>
+      <tr><td><code>(rx)</code>, <code>(rwx)</code></td><td>Bölgenin özellikleri: okunur (r), yazılır (w), yürütülür (x)</td></tr>
+      <tr><td><code>*(.text*)</code></td><td>Bütün nesne dosyalarından, adı <code>.text</code> ile başlayan bölümleri toplar</td></tr>
+      <tr><td><code>*(COMMON)</code></td><td>Bazı derleyicilerin ilk değersiz genel değişkenleri koyduğu yeri toplar</td></tr>
       <tr><td><code>&gt; FLASH</code></td><td>Bu bölümü o bölgeye yerleştirir</td></tr>
       <tr><td><code>AT&gt; FLASH</code></td><td>…ama şurada sakla; LMA'yı belirler</td></tr>
+      <tr><td><code>LOADADDR(...)</code></td><td>Bir bölümün LMA'sını verir</td></tr>
       <tr><td><code>.</code></td><td>Konum sayacı; değer atanabilir</td></tr>
       <tr><td><code>KEEP(...)</code></td><td>Hiçbir yerde kullanılmasa bile atma</td></tr>
       <tr><td><code>NOLOAD</code></td><td>Yer ayır, ama imajda hiçbir şey saklama</td></tr>
@@ -191,7 +197,7 @@ SECTIONS
     </tbody>
   </table>
 
-  <p>Vektör tablosunda <code>KEEP</code> kullanmak zorunludur. <code>--gc-sections</code> seçeneği verildiğinde bağlayıcı, hiçbir yerden başvurulmayan her şeyi atar. C kodunda vektör tablosuna başvuran bir şey yoktur, çünkü işlemci tabloyu doğrudan okur. <code>KEEP</code> yazılmazsa tablo imajdan çıkar ve aygıt açılmaz.</p>
+  <p>Vektör tablosunda <code>KEEP</code> kullanmak zorunludur. <code>--gc-sections</code> seçeneği verildiğinde bağlayıcı, hiçbir yerden başvurulmayan bölümleri atar; buna bölüm çöp toplama denir. Çoğunlukla her fonksiyonu kendi bölümüne koyan <code>-ffunction-sections</code> ile birlikte, imajı küçültmek için kullanılır. C kodunda vektör tablosuna başvuran bir şey yoktur, çünkü işlemci tabloyu doğrudan okur. <code>KEEP</code> yazılmazsa tablo imajdan çıkar ve aygıt açılmaz.</p>
 
   <p><code>ASSERT</code> sayesinde bellek yetmediğinde bağlama sırasında hata alınır. Bu denetim yoksa aygıt, yığın <code>.bss</code>'e çarpana kadar çalışmayı sürdürür. Bu yüzden her gömülü projede bulunmalıdır.</p>
 </section>
@@ -206,7 +212,7 @@ SECTIONS
 uint32_t *p = &amp;_data_start;       /* CORRECT: take its address */
 uint32_t  v = _data_start;        /* WRONG: reads whatever is stored there */</code></pre>
 
-  <p>Bir bağlayıcı sembolünün değeri onun adresidir, bu yüzden sembole her zaman <code>&amp;</code> ile başvurulur. Bazı projeler bu hataya düşmemek için sembolleri dizi olarak bildirir, çünkü dizinin adı zaten adrese dönüşür:</p>
+  <p>Bir bağlayıcı sembolünün değeri onun adresidir, bu yüzden sembole <code>&amp;</code> ile başvurulur. Bazı projeler bu hataya düşmemek için sembolleri dizi olarak bildirir, çünkü dizinin adı zaten adrese dönüşür:</p>
 
 <pre><code>extern uint32_t _data_start[];    /* now _data_start is the address */
 uint32_t *p = _data_start;        /* no &amp; needed, and no way to misuse it */</code></pre>
@@ -215,7 +221,7 @@ uint32_t *p = _data_start;        /* no &amp; needed, and no way to misuse it */
 <section>
   <h2><span class="c-wk-num">5</span>Yığın yerleşimi ve taşma</h2>
 
-  <p>Yığın en üst adresinden aşağı doğru büyür. Yığın RAM'in sonuna yerleştirilirse <code>.bss</code>'e doğru büyür. Arada koruma sayfası yoktur ve hiçbir hata oluşmaz. 49. haftada bunun MMU olmamasının bir sonucu olduğu belirtilmişti.</p>
+  <p>Yığın en üst adresinden aşağı doğru büyür. Yığın RAM'in sonuna yerleştirilirse <code>.bss</code>'e doğru büyür. Bu haftanın betiği ise yığını doğrudan <code>.bss</code>'in üstüne koyar; RAM'in geri kalanı boş kalır. Her iki durumda da arada koruma sayfası yoktur ve taşma anında hiçbir hata oluşmaz. 49. haftada bunun MMU olmamasının bir sonucu olduğu belirtilmişti.</p>
 
   <p>Taşmaya karşı, maliyeti giderek artan üç yöntem vardır.</p>
 
@@ -239,11 +245,11 @@ size_t stack_used(void)
 
   <p><strong>Kanarya.</strong> Yığının dibinde bir sözcük ayrılır, bilinen bir değere ayarlanır ve belirli aralıklarla denetlenir. Bu yöntem ucuzdur, ama taşmayı ancak olduktan sonra fark eder.</p>
 
-  <p><strong>Donanım.</strong> Yığının altına erişime kapalı bir MPU bölgesi yerleştirilirse taşma, olduğu anda bir hata olarak yakalanır. Birçok Cortex-M yongasında MPU vardır ve güvenlikle ilgili her üründe yapılandırılması yerinde olur.</p>
+  <p><strong>Donanım.</strong> MPU (<em>memory protection unit</em>, bellek koruma birimi), adresleri çevirmeden yalnızca bölgelerin erişim izinlerini denetleyen birimdir. Yığının altına erişime kapalı bir MPU bölgesi yerleştirilirse taşma, olduğu anda bir hata olarak yakalanır. Birçok Cortex-M yongasında MPU vardır ve güvenlikle ilgili her üründe yapılandırılması yerinde olur.</p>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">6</span>Çalışılmış örnek: bir imajı parçalarına ayırmak</h2>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: bir imajı parçalarına ayırmak</h2>
 
 <pre><code>/* layout.c — every section populated deliberately */
 #include &lt;stdint.h&gt;
@@ -396,6 +402,7 @@ int main(void)
 
 <pre><code>arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
     -ffreestanding -nostdlib -O2 -Wall -Wextra -g \
+    -fno-tree-loop-distribute-patterns \
     -T firmware.ld -Wl,-Map=firmware.map \
     -o firmware.elf startup.c layout.c -lgcc
 
@@ -431,7 +438,7 @@ grep -B2 -A8 '_stack_top' firmware.map</code></pre>
 
 <pre>__attribute__((section(".rodata"), used)) static const uint32_t big_table[256] = { … };</pre>
 
-  <p>Program yeniden derlenip <code>size</code> çıktısı karşılaştırılırsa <code>text</code> değerinin bir kilobayt arttığı, RAM kullanımının ise değişmediği görülür. 8 KB RAM ve 64 KB flash'ı olan bir yongada sabit tabloları RAM'den çıkarmak, programın sığıp sığmayacağını çoğu zaman belirler.</p>
+  <p>Program yeniden derlenip <code>size</code> çıktısı karşılaştırılırsa <code>text</code> değerinin 1024 bayt arttığı, RAM kullanımının ise değişmediği görülür. 8 KB RAM ve 64 KB flash'ı olan bir yongada sabit tabloları RAM'den çıkarmak, programın sığıp sığmayacağını çoğu zaman belirler.</p>
 
   <h3>Bir hatayı bağlayıcıya yakalatma</h3>
 
@@ -446,9 +453,9 @@ collect2: error: ld returned 1 exit status</code></pre>
 
   <p>Özyineleme derinliği, en yüksek doluluk işareti ayrılan boyuta yaklaşana kadar artırılır:</p>
 
-<pre><code>(void)consume(50);   /* 50 frames of 64 bytes plus overhead */</code></pre>
+<pre><code>(void)consume(50);   /* 51 frames of 64 bytes plus overhead */</code></pre>
 
-  <p>Bildirilen boş yer sıfıra doğru azalır. Yığın taşarsa <code>.bss</code>'teki değişkenler hiçbir uyarı olmadan değişmeye başlar, çünkü bunu denetleyen bir düzenek yoktur. Bu haftanın yığın boyama tekniği ve <code>ASSERT</code> bu hatayı görünür kılmak içindir. Gömülü projelerde yığın boyutunun tahminle değil ölçümle belirlenmesi de bu yüzdendir.</p>
+  <p>Bildirilen boş yer sıfıra doğru azalır. Yığın taşarsa <code>.bss</code>'teki değişkenler hiçbir uyarı olmadan değişmeye başlar, çünkü bunu denetleyen bir düzenek yoktur. Yığın boyama, sınıra ne kadar yaklaşıldığını gösterir; <code>ASSERT</code> ise ayrılan boyutun RAM'e sığdığını denetler. Yığın boyutu da bu yüzden tahminle belirlenmez, ölçülür.</p>
 </section>
 
 <section>
@@ -461,8 +468,8 @@ collect2: error: ld returned 1 exit status</code></pre>
       <tr><td><code>.data</code> için <code>AT&gt; FLASH</code>'ı atlamak</td><td>İlk değerler imajda hiç saklanmaz</td><td>LMA'yı açıkça belirleyin.</td></tr>
       <tr><td>Bağlayıcı sembolünün değerini okumak</td><td>O adresteki belleği okur</td><td>Adresini alın ya da dizi olarak bildirin.</td></tr>
       <tr><td>RAM taşması için <code>ASSERT</code> yok</td><td>Yığın, hiçbir uyarı olmadan <code>.bss</code> ile çakışır</td><td>Denetimi betiğe ekleyin.</td></tr>
-      <tr><td>Yığın boyutunu tahmin etmek</td><td>Ya RAM boşa gider ya da sahada taşma olur</td><td>Yığını boyayıp ölçün.</td></tr>
-      <tr><td><code>ALIGN</code>'ı unutmak</td><td>Hizasız erişim hataları (37. hafta)</td><td>Bölümleri 4'e, yığını 8'e hizalayın.</td></tr>
+      <tr><td>Yığın boyutunu tahmin etmek</td><td>Ya RAM boşa gider ya da ürün kullanılırken taşma olur</td><td>Yığını boyayıp ölçün.</td></tr>
+      <tr><td><code>ALIGN</code>'ı unutmak</td><td>Sözcük sözcük çalışan kopyalama döngüsü bölümün sınırını aşabilir; bazı komutlar hizasız adreste hata verir (37. hafta)</td><td>Bölümleri 4'e, yığını 8'e hizalayın.</td></tr>
       <tr><td><code>const</code> olmayan büyük tablolar</td><td>Flash'ın yanında RAM'de de yer kaplarlar</td><td><code>const</code> bunları <code>.rodata</code>'da tutar.</td></tr>
     </tbody>
   </table>
@@ -488,18 +495,18 @@ collect2: error: ld returned 1 exit status</code></pre>
 
   <details>
     <summary><code>uint32_t v = _data_start;</code> neden yanlıştır?</summary>
-    <p>Çünkü bir bağlayıcı sembolünün depolama alanı yoktur. Bağlayıcı yalnızca bir adres kaydeder, <code>extern uint32_t _data_start</code> bildirimi ise o adreste <em>duran</em> bir değişkeni tanımlar. Sembolün değerini okumak, o adreste ne varsa onu okumak demektir. Doğru kullanım <code>&amp;_data_start</code> ifadesidir; ya da sembol, adı zaten adres olan bir dizi olarak bildirilir.</p>
+    <p>Çünkü bir bağlayıcı sembolünün depolama alanı yoktur. Bağlayıcı yalnızca bir adres kaydeder; <code>extern uint32_t _data_start</code> bildirimi ise derleyiciye o adreste <em>duran</em> bir değişken olduğunu söyler. Sembolün değerini okumak, o adreste ne varsa onu okumak demektir. Doğru kullanım <code>&amp;_data_start</code> ifadesidir; ya da sembol, adı zaten adres olan bir dizi olarak bildirilir.</p>
   </details>
 
   <details>
     <summary>Bir yığının boyutu tahminle değil ölçümle nasıl belirlenir?</summary>
-    <p>Ayrılan bölge başlangıçta bilinen bir örüntüyle doldurulur, en kötü durum iş yükü çalıştırılır, sonra örüntünün üzerine yazılmış en düşük adres bulunur. Bu adresten tepeye kadar olan uzaklık en yüksek doluluk işaretidir. Buna bölgelerin sığdığını doğrulayan bir bağlayıcı betiği <code>ASSERT</code>'i eklendiğinde yığın boyutu tahmine değil, ölçüme ve derleme zamanı denetimine dayanır.</p>
+    <p>Ayrılan bölge başlangıçta bilinen bir örüntüyle doldurulur, en kötü durum iş yükü çalıştırılır, sonra örüntünün üzerine yazılmış en düşük adres bulunur. Bu adresten tepeye kadar olan uzaklık en yüksek doluluk işaretidir. Buna bölgelerin sığdığını doğrulayan bir bağlayıcı betiği <code>ASSERT</code>'i eklendiğinde yığın boyutu ölçüme ve derleme zamanı denetimine dayanır.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
-  <p>53. hafta bellek kısıtını merkeze alır ve heap kullanmayan programları ele alır. Konular havuz ayırıcılar (pool allocator), halka tamponlar, kayan nokta yerine sabit noktalı aritmetik ve kod boyutu için eniyilemedir. Bunlar, bir programın bu haftanın betiğinde ölçülen flash ve RAM'e sığmasını sağlayan tekniklerdir.</p>
+  <p>53. hafta bellek kısıtını merkeze alır ve heap kullanmayan programları ele alır. Konular havuz ayırıcılar (pool allocator), halka tamponlar, kayan nokta yerine sabit noktalı aritmetik ve kod boyutu için en iyilemedir. Bunlar, bir programın bu haftanın betiğinde ölçülen flash ve RAM'e sığmasını sağlayan tekniklerdir.</p>
 </section>
 
 <div class="c-wk-next">

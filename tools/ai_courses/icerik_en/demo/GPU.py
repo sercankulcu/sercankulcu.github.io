@@ -6,7 +6,7 @@ DEMO = {
     'html': '''
 <svg viewBox="0 0 390 288" width="390" height="288" role="img" aria-label="Tree-shaped parallel sum and Amdahl curve"></svg>
 <div class="ai-side">
-  <label>Number of threads p = <b class="ai-p">4</b></label>
+  <label>Number of threads N = <b class="ai-p">4</b></label>
   <input type="range" class="ai-rp" min="0" max="4" step="1" value="2" aria-label="Number of threads">
   <label>Serial part of program = <b class="ai-s">10%</b></label>
   <input type="range" class="ai-rs" min="1" max="50" step="1" value="10" aria-label="Serial fraction">
@@ -99,8 +99,8 @@ DEMO = {
     var tl = mk("text", { x: X0, y: Y1 - 12, "class": "lbl" }, "Amdahl: speedup (dashed: ideal)"); tl.style.fontSize = "10.5px"; svg.appendChild(tl);
     var simdi = 0;
     pl.duzey.forEach(function (d) { d.forEach(function (n) { if (n.a && n.adim === gor) simdi++; }); });
-    out.innerHTML = (gor < T ? "Step " + gor + ": <b>" + simdi + "</b> additions done at once.<br>" : "") + "16 numbers, <b>" + p + "</b> threads: <b>" + T + " steps</b> (15 with one thread). Speedup " + f(15 / T, 2) + "×." +
-      "<br>Amdahl: with a " + rs.value + "% serial part, " + p + " cores give <b>" + f(hp, 2) + "×</b>; even infinitely many give at most <b>" + f(1 / s, 1) + "×</b>.";
+    out.innerHTML = (gor < T ? "Step " + gor + ": <b>" + simdi + "</b> additions done at once.<br>" : "") + "16 numbers, <b>" + p + "</b> thread" + (p > 1 ? "s" : "") + ": <b>" + T + " steps</b> (15 with one thread). Speedup " + f(15 / T, 2) + "×." +
+      "<br>Amdahl: with a " + rs.value + "% serial part, " + p + (p > 1 ? " cores give" : " core gives") + " <b>" + f(hp, 2) + "×</b>; even infinitely many give at most <b>" + f(1 / s, 1) + "×</b>.";
   }
   function dur() { if (timer) { clearInterval(timer); timer = null; } }
   rp.addEventListener("input", function () { dur(); adimGoster = 99; ciz(); });
@@ -112,6 +112,6 @@ DEMO = {
   });
   ciz();
 ''',
-    'not': ('Parallel programming teaches splitting work into <b>independent pieces</b>: with enough threads, the sum of n numbers finishes in log n steps. '
+    'not': ('Parallel programming teaches splitting work into <b>independent pieces</b>: with enough threads, the sum of n numbers finishes in log₂ n steps (4 for 16 numbers). '
             'But even a small serial part sets a ceiling on the speedup.'),
 }

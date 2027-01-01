@@ -134,7 +134,7 @@ course:
               <tr><td>Leak</td><td>Allocated, never freed</td><td>Memory grows over hours; eventual failure</td></tr>
               <tr><td>Use after free</td><td>Access through a pointer after <code>free</code></td><td>Corrupt data, or a crash much later</td></tr>
               <tr><td>Double free</td><td><code>free</code> called twice on one block</td><td>Allocator abort, or heap corruption</td></tr>
-              <tr><td>Overrun</td><td>Read or write past the end of a block</td><td>A neighboring value changes silently</td></tr>
+              <tr><td>Overrun</td><td>Read or write past the end of a block</td><td>A neighboring value changes unnoticed</td></tr>
               <tr><td>Invalid free</td><td><code>free</code> on a stack or interior pointer</td><td>Immediate abort</td></tr>
             </tbody>
           </table>
@@ -147,8 +147,8 @@ course:
           <div class="c20-fig"><svg class="ds-svg" viewBox="0 0 680 130" role="img" aria-label="The damaging write happens early and shows no symptom; much later an unrelated call crashes" style="max-width:660px"><path class="axis" d="M30 96 L660 96"/><polygon class="ah" points="668,96 660,91.5 660,100.5"/><text class="lbl" x="668" y="86" text-anchor="end">time →</text><rect class="c20-bad" x="40" y="30" width="190" height="38" rx="8"/><text class="txt c20-mono" x="135" y="54" text-anchor="middle">a.data[8] = 999;</text><path class="axis" d="M135 68 L135 96"/><text class="lbl c20-badt" x="135" y="118" text-anchor="middle">the damage: no symptom</text><rect class="box" x="430" y="30" width="220" height="38" rx="8"/><text class="txt c20-mono" x="540" y="54" text-anchor="middle">free(other);  /* crash */</text><path class="axis" d="M540 68 L540 96"/><text class="lbl" x="540" y="118" text-anchor="middle">the symptom: in innocent code</text><path class="c20-badline" d="M232 40 C 300 4, 360 4, 422 38"/><polygon class="c20-badah" points="429,42 420,40.5 424.5,33"/><path class="grid" d="M260 96 L260 90 M300 96 L300 90 M340 96 L340 90 M380 96 L380 90"/></svg></div>
           <ul>
             <li>The line that does the damage and the line that fails are usually <strong>far apart</strong>, often in unrelated code.</li>
-            <li>A program can write past a buffer for months before a slightly different allocation pattern makes the corruption land somewhere fatal.</li>
-            <li>So reading code and adding <code>printf</code> is an unproductive way to find memory errors. The tools in this session are not optional extras.</li>
+            <li>A program can write past a buffer for months before a slightly different allocation pattern makes the corruption reach something important.</li>
+            <li>So reading code and adding <code>printf</code> is a slow way to find memory errors. Always use the tools in this session.</li>
           </ul>
         </section>
 
@@ -166,12 +166,12 @@ course:
     free(buffer);
 }</pre>
             <ul class="ds-deck__small">
-              <li>Leaks on the <strong>error path</strong> are by far the most common kind: the happy path gets tested, the error path does not.</li>
+              <li>The most common leaks are on the <strong>error path</strong>: tests usually run only the path where nothing fails.</li>
               <li>Week 27's <code>goto</code> cleanup idiom gives every path one exit.</li>
             </ul>
           </div>
           <div class="c20-fig c20-gap"><svg class="ds-svg" viewBox="0 0 640 130" role="img" aria-label="After process returns, its frame and the local pointer buffer are gone, but the 1024-byte block is still allocated and nothing points to it" style="max-width:620px"><rect class="c20-frame" x="10" y="20" width="210" height="96" rx="10"/><text class="lbl" x="115" y="40" text-anchor="middle">process() frame, gone after return</text><g class="c20-faint"><rect class="box" x="76" y="54" width="78" height="34" rx="8"/><circle class="c20-dot" cx="115" cy="71" r="3.5"/><text class="lbl c20-mono" x="115" y="104" text-anchor="middle" font-weight="700">buffer</text></g><path class="line c20-faint" d="M115 71 L311.0 71.0"/><polygon class="ah c20-faint" points="318,71 309.0,66.5 309.0,75.5"/><rect class="c20-baddash" x="320" y="54" width="300" height="34" rx="6"/><text class="txt" x="470" y="76" text-anchor="middle">1024 bytes</text><text class="lbl c20-badt" x="470" y="110" text-anchor="middle">still allocated, no pointer left</text></svg></div>
-          <p class="ds-deck__foot">A short-lived program can survive leaking, since the operating system reclaims everything at exit. A server or a long-running tool cannot.</p>
+          <p class="ds-deck__foot">In a program that runs for a short time a leak does little harm: the operating system takes the memory back at exit. In a server that runs for weeks the leaked memory builds up.</p>
         </section>
 
         <section class="ds-deck__slide" data-title="Use After Free" data-section="Each Class in Detail">
@@ -181,10 +181,10 @@ course:
 printf("%d\n", node-&gt;value);       <span class="cm">/* the block may already be reused */</span></pre>
           <ul class="c20-gap">
             <li>After <code>free</code>, the block belongs to the <strong>allocator</strong>, which may hand it to the next <code>malloc</code>.</li>
-            <li>Reading gives stale or foreign data; writing corrupts whatever now lives there.</li>
-            <li>It frequently <strong>appears to work</strong>, because the allocator has not yet reused the block. That is why it survives testing.</li>
+            <li>Reading gives stale or foreign data; writing corrupts whatever is stored there now.</li>
+            <li>The program often appears to work, because the allocator has not yet reused the block. Tests may therefore not show the bug.</li>
           </ul>
-          <div class="ds-deck__callout"><b>The defense is a habit:</b> set the pointer to <code>NULL</code> immediately after freeing. A later use then crashes instantly at the guilty line instead of corrupting something.</div>
+          <div class="ds-deck__callout"><b>The defense is a habit:</b> set the pointer to <code>NULL</code> immediately after freeing. A later use then crashes at once, at the faulty line, instead of corrupting something.</div>
         </section>
 
         <section class="ds-deck__slide" data-title="Use After Free, Step by Step" data-section="Each Class in Detail">
@@ -193,9 +193,9 @@ printf("%d\n", node-&gt;value);       <span class="cm">/* the block may already 
           <div class="ds-deck__steps c20-steps">
             <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 560 136" role="img" aria-label="node points at a live block holding forty-two" style="max-width:540px"><rect class="box" x="250" y="56" width="210" height="40" rx="8"/><path class="axis" d="M370 56 L370 96"/><text class="txt c20-mono" x="310" y="81" text-anchor="middle">42</text><text class="lbl c20-mono" x="415" y="81" text-anchor="middle">next</text><text class="lbl" x="355" y="46" text-anchor="middle">the program's Node</text><rect class="box" x="34" y="59" width="86" height="34" rx="8"/><circle class="c20-dot" cx="77" cy="76" r="3.5"/><text class="lbl c20-mono" x="77" y="109" text-anchor="middle" font-weight="700">node</text><path class="line" d="M77 76 L240.0 76.0"/><polygon class="ah" points="247,76 238.0,71.5 238.0,80.5"/></svg><p class="ds-deck__stepnote">A live <code>Node</code> on the heap. <code>node</code> holds its address.</p></div>
             <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 560 136" role="img" aria-label="the block has been freed but node still holds its address" style="max-width:540px"><g class="c20-faint"><rect class="box" x="250" y="56" width="210" height="40" rx="8" style="stroke-dasharray:5 4"/></g><path class="axis c20-faint" d="M370 56 L370 96"/><text class="txt c20-mono" x="310" y="81" text-anchor="middle">42</text><text class="lbl c20-mono" x="415" y="81" text-anchor="middle">next</text><text class="lbl" x="355" y="46" text-anchor="middle">belongs to the allocator</text><rect class="box" x="34" y="59" width="86" height="34" rx="8"/><circle class="c20-dot" cx="77" cy="76" r="3.5"/><text class="lbl c20-mono" x="77" y="109" text-anchor="middle" font-weight="700">node</text><path class="c20-badline" d="M77 76 L240.0 76.0"/><polygon class="c20-badah" points="247,76 238.0,71.5 238.0,80.5"/></svg><p class="ds-deck__stepnote"><code>free(node)</code>. The block belongs to the allocator again, but <code>node</code> was not changed: it still holds the address. It is now <b>dangling</b>.</p></div>
-            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 560 136" role="img" aria-label="reading through the dangling pointer still returns forty-two" style="max-width:540px"><g class="c20-faint"><rect class="box" x="250" y="56" width="210" height="40" rx="8" style="stroke-dasharray:5 4"/></g><path class="axis c20-faint" d="M370 56 L370 96"/><text class="txt c20-mono" x="310" y="81" text-anchor="middle">42</text><text class="lbl c20-mono" x="415" y="81" text-anchor="middle">next</text><text class="lbl" x="355" y="46" text-anchor="middle">belongs to the allocator</text><rect class="box" x="34" y="59" width="86" height="34" rx="8"/><circle class="c20-dot" cx="77" cy="76" r="3.5"/><text class="lbl c20-mono" x="77" y="109" text-anchor="middle" font-weight="700">node</text><path class="c20-badline" d="M77 76 L240.0 76.0"/><polygon class="c20-badah" points="247,76 238.0,71.5 238.0,80.5"/><text class="lbl c20-badt" x="355" y="124" text-anchor="middle">reads 42; nothing seems wrong</text></svg><p class="ds-deck__stepnote"><code>node-&gt;value</code> reads 42 and everything appears to work, because the allocator has not handed the block out yet. This is exactly why the bug survives testing.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 560 136" role="img" aria-label="reading through the dangling pointer still returns forty-two" style="max-width:540px"><g class="c20-faint"><rect class="box" x="250" y="56" width="210" height="40" rx="8" style="stroke-dasharray:5 4"/></g><path class="axis c20-faint" d="M370 56 L370 96"/><text class="txt c20-mono" x="310" y="81" text-anchor="middle">42</text><text class="lbl c20-mono" x="415" y="81" text-anchor="middle">next</text><text class="lbl" x="355" y="46" text-anchor="middle">belongs to the allocator</text><rect class="box" x="34" y="59" width="86" height="34" rx="8"/><circle class="c20-dot" cx="77" cy="76" r="3.5"/><text class="lbl c20-mono" x="77" y="109" text-anchor="middle" font-weight="700">node</text><path class="c20-badline" d="M77 76 L240.0 76.0"/><polygon class="c20-badah" points="247,76 238.0,71.5 238.0,80.5"/><text class="lbl c20-badt" x="355" y="124" text-anchor="middle">reads 42; nothing seems wrong</text></svg><p class="ds-deck__stepnote"><code>node-&gt;value</code> reads 42 and everything appears to work, because the allocator has not handed the block out yet. This is why tests may not show the bug.</p></div>
             <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 560 136" role="img" aria-label="the allocator has reused the block and the read returns foreign data" style="max-width:540px"><rect class="c20-bad" x="250" y="56" width="210" height="40" rx="8"/><path class="axis" d="M370 56 L370 96"/><text class="txt c20-mono" x="310" y="81" text-anchor="middle">0x5f3a</text><text class="lbl c20-mono" x="415" y="81" text-anchor="middle">…</text><text class="lbl" x="355" y="46" text-anchor="middle">another object</text><rect class="box" x="34" y="59" width="86" height="34" rx="8"/><circle class="c20-dot" cx="77" cy="76" r="3.5"/><text class="lbl c20-mono" x="77" y="109" text-anchor="middle" font-weight="700">node</text><path class="c20-badline" d="M77 76 L240.0 76.0"/><polygon class="c20-badah" points="247,76 238.0,71.5 238.0,80.5"/><text class="lbl c20-badt" x="355" y="124" text-anchor="middle">reads 0x5f3a</text></svg><p class="ds-deck__stepnote">A later <code>malloc</code> hands the same block to something else. Now the read returns somebody else's data, and a write corrupts it, far from the line that is at fault.</p></div>
-            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 560 136" role="img" aria-label="node has been set to null so a later use fails immediately" style="max-width:540px"><rect class="box" x="250" y="56" width="210" height="40" rx="8"/><path class="axis" d="M370 56 L370 96"/><text class="txt c20-mono" x="310" y="81" text-anchor="middle">0x5f3a</text><text class="lbl c20-mono" x="415" y="81" text-anchor="middle">…</text><text class="lbl" x="355" y="46" text-anchor="middle">somebody else's object</text><rect class="box" x="34" y="59" width="86" height="34" rx="8"/><text class="txt c20-mono" x="77" y="81" text-anchor="middle">NULL</text><text class="lbl c20-mono" x="77" y="109" text-anchor="middle" font-weight="700">node</text><text class="lbl c20-badt" x="355" y="124" text-anchor="middle">a later use crashes on this line</text></svg><p class="ds-deck__stepnote">The habit that prevents all of this: <code>node = NULL;</code> immediately after <code>free</code>. A later use then crashes instantly, at the guilty line.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 560 136" role="img" aria-label="node has been set to null so a later use fails immediately" style="max-width:540px"><rect class="box" x="250" y="56" width="210" height="40" rx="8"/><path class="axis" d="M370 56 L370 96"/><text class="txt c20-mono" x="310" y="81" text-anchor="middle">0x5f3a</text><text class="lbl c20-mono" x="415" y="81" text-anchor="middle">…</text><text class="lbl" x="355" y="46" text-anchor="middle">somebody else's object</text><rect class="box" x="34" y="59" width="86" height="34" rx="8"/><text class="txt c20-mono" x="77" y="81" text-anchor="middle">NULL</text><text class="lbl c20-mono" x="77" y="109" text-anchor="middle" font-weight="700">node</text><text class="lbl c20-badt" x="355" y="124" text-anchor="middle">a later use crashes on this line</text></svg><p class="ds-deck__stepnote">The habit that prevents all of this: <code>node = NULL;</code> immediately after <code>free</code>. A later use then crashes at once, at the faulty line.</p></div>
           </div>
         </section>
 
@@ -207,7 +207,7 @@ printf("%d\n", node-&gt;value);       <span class="cm">/* the block may already 
 free(p);                           <span class="cm">/* corrupts the allocator's bookkeeping */</span></pre>
           <ul class="c20-gap">
             <li>Usually arises when two pieces of code each believe they <strong>own</strong> the block: week 19's ownership question, left unanswered.</li>
-            <li>Modern allocators detect the simple case and abort with a message; the subtle cases silently corrupt the heap.</li>
+            <li>Modern allocators detect the simple case and abort with a message; in less simple cases the heap is corrupted without any message.</li>
             <li>The <code>NULL</code> habit fixes this too, since <code>free(NULL)</code> is defined to do nothing:</li>
           </ul>
 <pre class="c20-big">free(p);
@@ -224,7 +224,7 @@ a[10] = 0;                         <span class="cm">/* one past the end */</span
           <div class="c20-fig"><svg class="ds-svg" viewBox="0 0 670 146" role="img" aria-label="A block of ten integers, a[0] to a[9]; a[10] lies past the end, where the allocator keeps the header of the next block" style="max-width:650px"><rect class="box" x="10" y="40" width="50" height="34" rx="8"/><circle class="c20-dot" cx="35" cy="57" r="3.5"/><text class="lbl c20-mono" x="35" y="90" text-anchor="middle" font-weight="700">a</text><path class="line" d="M35 57 L71.0 57.0"/><polygon class="ah" points="78,57 69.0,52.5 69.0,61.5"/><rect class="box" x="80" y="40" width="38" height="34"/><rect class="box" x="118" y="40" width="38" height="34"/><rect class="box" x="156" y="40" width="38" height="34"/><rect class="box" x="194" y="40" width="38" height="34"/><rect class="box" x="232" y="40" width="38" height="34"/><rect class="box" x="270" y="40" width="38" height="34"/><rect class="box" x="308" y="40" width="38" height="34"/><rect class="box" x="346" y="40" width="38" height="34"/><rect class="box" x="384" y="40" width="38" height="34"/><rect class="box" x="422" y="40" width="38" height="34"/><text class="lbl c20-mono" x="99" y="32" text-anchor="middle">[0]</text><text class="lbl c20-mono" x="137" y="32" text-anchor="middle">[1]</text><text class="lbl c20-mono" x="175" y="32" text-anchor="middle">[2]</text><text class="lbl c20-mono" x="213" y="32" text-anchor="middle">[3]</text><text class="lbl c20-mono" x="251" y="32" text-anchor="middle">[4]</text><text class="lbl c20-mono" x="289" y="32" text-anchor="middle">[5]</text><text class="lbl c20-mono" x="327" y="32" text-anchor="middle">[6]</text><text class="lbl c20-mono" x="365" y="32" text-anchor="middle">[7]</text><text class="lbl c20-mono" x="403" y="32" text-anchor="middle">[8]</text><text class="lbl c20-mono" x="441" y="32" text-anchor="middle">[9]</text><rect class="c20-bad" x="462" y="40" width="190" height="34" rx="4"/><text class="txt" x="557" y="62" text-anchor="middle">next block's header</text><text class="lbl" x="557" y="92" text-anchor="middle">(allocator metadata)</text><text class="lbl c20-badt" x="481" y="32" text-anchor="middle">[10]</text><path class="c20-badline" d="M400 128 L472.1 81.8"/><polygon class="c20-badah" points="478,78 468.0,79.1 472.9,86.6"/><text class="lbl c20-mono c20-badt" x="398" y="134" text-anchor="end">a[10] = 0;  one past the end</text></svg></div>
           <ul class="ds-deck__small">
             <li>The same mistake as week 12's array overflow, but on the heap the neighbor is usually the allocator's own <strong>metadata</strong>: the block header recording sizes and links.</li>
-            <li>Corrupting it means the <em>next</em> unrelated <code>malloc</code> or <code>free</code> crashes, with a backtrace pointing at innocent code.</li>
+            <li>Corrupting it means the <em>next</em> unrelated <code>malloc</code> or <code>free</code> crashes, with a backtrace that points at correct code.</li>
           </ul>
           <p class="ds-deck__foot">The figure shows the typical layout of a general-purpose allocator; the exact arrangement depends on the C library.</p>
         </section>
@@ -241,7 +241,7 @@ free(p + 10);         <span class="cm">/* not the start of the block */</span></
             <ul class="ds-deck__small">
               <li>Only a pointer returned by <code>malloc</code>, <code>calloc</code>, or <code>realloc</code> may be freed,</li>
               <li>and only the <strong>exact value</strong> returned.</li>
-              <li>Keep the original pointer; walk a copy.</li>
+              <li>Keep the original pointer; move through the block with a copy.</li>
             </ul>
           </div>
           <div class="c20-fig c20-gap"><svg class="ds-svg" viewBox="0 0 660 164" role="img" aria-label="Only the exact pointer returned by malloc may be freed; an interior pointer or the address of a local variable may not" style="max-width:640px"><text class="lbl" x="80" y="16" text-anchor="middle" font-weight="700">stack</text><text class="lbl" x="450" y="16" text-anchor="middle" font-weight="700">heap</text><path class="grid" d="M200 8 L200 164"/><rect class="box" x="40" y="30" width="80" height="34" rx="6"/><text class="txt c20-mono" x="80" y="52" text-anchor="middle">5</text><text class="lbl c20-mono" x="30" y="52" text-anchor="end">local</text><text class="lbl c20-mono c20-badt" x="130" y="52" text-anchor="start" font-size="12">free(&amp;local): not from malloc</text><rect class="box" x="40" y="100" width="80" height="34" rx="8"/><circle class="c20-dot" cx="80" cy="117" r="3.5"/><text class="lbl c20-mono" x="80" y="150" text-anchor="middle" font-weight="700">p</text><rect class="box" x="260" y="100" width="380" height="34" rx="4"/><path class="axis c20-faint" d="M298 100 L298 134"/><path class="axis c20-faint" d="M336 100 L336 134"/><path class="axis c20-faint" d="M374 100 L374 134"/><path class="axis c20-faint" d="M412 100 L412 134"/><path class="axis c20-faint" d="M450 100 L450 134"/><path class="axis c20-faint" d="M488 100 L488 134"/><path class="axis c20-faint" d="M526 100 L526 134"/><path class="axis c20-faint" d="M564 100 L564 134"/><path class="axis c20-faint" d="M602 100 L602 134"/><text class="lbl" x="640" y="152" text-anchor="end">100 bytes from malloc</text><path class="line" d="M80 117 L251.0 117.0"/><polygon class="ah" points="258,117 249.0,112.5 249.0,121.5"/><text class="lbl c20-mono c20-goodt" x="262" y="152" text-anchor="start" font-size="12">free(p): allowed</text><path class="c20-badline" d="M298 68 L298.0 90.0"/><polygon class="c20-badah" points="298,97 302.5,88.0 293.5,88.0"/><text class="lbl c20-mono c20-badt" x="308" y="84" text-anchor="start" font-size="12">free(p + 10): not the start</text></svg></div>
@@ -254,11 +254,11 @@ free(p + 10);         <span class="cm">/* not the start of the block */</span></
 <pre class="c20-big">gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o prog prog.c
 ./prog</pre>
           <ul class="c20-gap">
-            <li>A compiler instrumentation that <strong>checks every memory access</strong>.</li>
+            <li>The compiler adds code to the program that <strong>checks every memory access</strong> (instrumentation).</li>
             <li>Catches overruns, use after free, double free, invalid free, and (with LeakSanitizer, on by default on Linux) leaks at exit.</li>
-            <li>Costs roughly 2× in speed and 3× in memory, which is irrelevant during development.</li>
+            <li>The program runs about 2× slower and uses about 3× as much memory, which does not matter during development.</li>
           </ul>
-          <div class="ds-deck__callout">Use it for every build while you are writing code. It is the single highest-value flag in this course.</div>
+          <div class="ds-deck__callout">Use it for every build while you are writing code.</div>
         </section>
 
         <section class="ds-deck__slide" data-title="Valgrind" data-section="The Tools">
@@ -266,7 +266,7 @@ free(p + 10);         <span class="cm">/* not the start of the block */</span></
           <h2>Valgrind</h2>
 <pre class="c20-big">valgrind --leak-check=full --track-origins=yes ./prog</pre>
           <ul class="c20-gap">
-            <li>Runs an <strong>unmodified binary</strong> under emulation, so no recompilation is needed. That matters when you did not build the program.</li>
+            <li>Runs a compiled program <strong>unchanged</strong>, carrying out its instructions itself (emulation), so no recompilation is needed. This matters when you did not build the program.</li>
             <li>It also detects <strong>uninitialized</strong> reads, which AddressSanitizer does not.</li>
             <li><code>--track-origins=yes</code> then tells you where the uninitialized value came from.</li>
             <li>The cost is a 10–50× slowdown.</li>
@@ -283,7 +283,7 @@ free(p + 10);         <span class="cm">/* not the start of the block */</span></
               <tr><td>Slowdown</td><td>~2×</td><td>10–50×</td></tr>
               <tr><td>Overruns, use after free</td><td>Yes</td><td>Yes</td></tr>
               <tr><td>Leaks</td><td>Yes</td><td>Yes, in more detail</td></tr>
-              <tr><td>Uninitialized reads</td><td>No (use MemorySanitizer)</td><td>Yes</td></tr>
+              <tr><td>Uninitialized reads</td><td>No (Clang: MemorySanitizer)</td><td>Yes</td></tr>
               <tr><td>Stack errors</td><td>Yes</td><td>Limited</td></tr>
             </tbody>
           </table>
@@ -336,7 +336,7 @@ freed by thread T0 here:
 
 previously allocated by thread T0 here:
     #0 0x7f9 in malloc
-<mark>    #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</mark></pre><p class="ds-deck__stepnote"><b>Three stack traces.</b> Where it was used, where it was freed, where it was allocated. Those three lines are usually the entire diagnosis.</p></div>
+<mark>    #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</mark></pre><p class="ds-deck__stepnote"><b>Three stack traces.</b> Where it was used, where it was freed, where it was allocated. Those three lines are usually enough to find the cause.</p></div>
             <div class="ds-deck__step"><pre class="c20-con c20-anat">==12345==ERROR: AddressSanitizer: heap-use-after-free on address 0x602000000010
 READ of size 4 at 0x602000000010 thread T0
     #0 0x55e in main leaky.c:42                     &lt;- where it was USED
@@ -349,7 +349,7 @@ freed by thread T0 here:
 
 previously allocated by thread T0 here:
     #0 0x7f9 in malloc
-    #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</pre><p class="ds-deck__stepnote"><b>The offset.</b> <code>0 bytes inside of 40-byte region</code> is the start of the block; <code>0 bytes to the right of</code> pinpoints an off-by-one immediately. Newer versions (LLVM 16, GCC 13 and later) print <code>after</code> instead of <code>to the right of</code>.</p></div>
+    #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</pre><p class="ds-deck__stepnote"><b>The offset.</b> <code>0 bytes inside of 40-byte region</code> is the start of the block; <code>0 bytes to the right of</code> shows an off-by-one error: one element past the end. Newer versions (LLVM 16, GCC 13 and later) print <code>after</code> instead of <code>to the right of</code>.</p></div>
           </div>
           <p class="ds-deck__foot">Example report from the lecture notes (Linux); the <code>&lt;-</code> annotations were added by hand.</p>
         </section>
@@ -373,7 +373,7 @@ previously allocated by thread T0 here:
             <ul class="ds-deck__small">
               <li>The growable array of week 19, with <code>array_init</code>, <code>array_destroy</code>, and <code>array_push</code> (doubling through <code>realloc</code>).</li>
               <li><code>main</code> starts at capacity 4 and pushes 10, 20, …, 60, so one <code>realloc</code> grows the block to 8 integers (32 bytes).</li>
-              <li>Then exactly one defect runs, chosen at compile time by <code>#if BUG == …</code>.</li>
+              <li>The block <code>#if BUG == 1</code> is compiled only if <code>BUG</code> is 1; you set the value with <code>-DBUG=1</code>. So exactly one defect runs.</li>
             </ul>
           </div>
 <pre class="c20-sm c20-gap"><span class="kw">static void</span> array_destroy(IntArray *a)
@@ -489,10 +489,10 @@ SUMMARY: AddressSanitizer: 64 byte(s) leaked in 1 allocation(s).</pre>
           <p class="ds-deck__kicker">Worked Example · What each reports</p>
           <h2><code>BUG=2</code> and <code>BUG=3</code></h2>
           <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
-            <div class="ds-deck__card"><span class="ds-deck__tag">BUG=2</span><strong>Use after free</strong>Three traces: <b>used</b> at line 76, <b>freed</b> at line 75, <b>allocated</b> at line 40 (the <code>realloc</code> in <code>array_push</code>).<br><br>Without the sanitizer the program prints a value quite happily, often not even <code>10</code>, because the allocator stores its own bookkeeping in the first bytes of a freed block.</div>
-            <div class="ds-deck__card"><span class="ds-deck__tag">BUG=3</span><strong>Double free</strong><code>attempting double-free on 0x...</code>, with the free site and the original allocation both named.<br><br>Without the sanitizer, glibc prints <code>free(): double free detected in tcache 2</code> and aborts: useful, but with no indication of where.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">BUG=2</span><strong>Use after free</strong>Three traces: <b>used</b> at line 76, <b>freed</b> at line 75, <b>allocated</b> at line 40 (the <code>realloc</code> in <code>array_push</code>).<br><br>Without the sanitizer the program prints a value and shows no error. The value is often not even <code>10</code>, because the allocator stores its own bookkeeping in the first bytes of a freed block.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">BUG=3</span><strong>Double free</strong><code>attempting double-free on 0x...</code>, with the free site and the original allocation both named.<br><br>Without the sanitizer, the C library on Linux (glibc) prints <code>free(): double free detected in tcache 2</code> and aborts: useful, but it does not say where the error is.</div>
           </div>
-          <div class="ds-deck__callout">Why line 40 and not <code>array_init</code>? The block in use when the bug fires is the one <code>realloc</code> returned when the fifth push grew the array.</div>
+          <div class="ds-deck__callout">Why line 40 and not <code>array_init</code>? The block in use when the error happens is the one <code>realloc</code> returned when the fifth push grew the array.</div>
         </section>
 
         <section class="ds-deck__slide" data-title="BUG=4: Overrun" data-section="Worked Example">
@@ -506,8 +506,8 @@ allocated by thread T0 here:
     #1 0x... in array_push bugs.c:40</pre>
           <div class="c20-fig c20-gap"><svg class="ds-svg" viewBox="0 0 680 118" role="img" aria-label="The 32-byte block of capacity 8; the write to a.data[8] lands 0 bytes to the right of it" style="max-width:660px"><rect class="box" x="40" y="40" width="50" height="36"/><text class="txt c20-mono" x="65" y="63" text-anchor="middle">10</text><rect class="box" x="90" y="40" width="50" height="36"/><text class="txt c20-mono" x="115" y="63" text-anchor="middle">20</text><rect class="box" x="140" y="40" width="50" height="36"/><text class="txt c20-mono" x="165" y="63" text-anchor="middle">30</text><rect class="box" x="190" y="40" width="50" height="36"/><text class="txt c20-mono" x="215" y="63" text-anchor="middle">40</text><rect class="box" x="240" y="40" width="50" height="36"/><text class="txt c20-mono" x="265" y="63" text-anchor="middle">50</text><rect class="box" x="290" y="40" width="50" height="36"/><text class="txt c20-mono" x="315" y="63" text-anchor="middle">60</text><rect class="box-empty" x="340" y="40" width="50" height="36"/><rect class="box-empty" x="390" y="40" width="50" height="36"/><text class="lbl c20-mono" x="65" y="32" text-anchor="middle">[0]</text><text class="lbl c20-mono" x="115" y="32" text-anchor="middle">[1]</text><text class="lbl c20-mono" x="165" y="32" text-anchor="middle">[2]</text><text class="lbl c20-mono" x="215" y="32" text-anchor="middle">[3]</text><text class="lbl c20-mono" x="265" y="32" text-anchor="middle">[4]</text><text class="lbl c20-mono" x="315" y="32" text-anchor="middle">[5]</text><text class="lbl c20-mono" x="365" y="32" text-anchor="middle">[6]</text><text class="lbl c20-mono" x="415" y="32" text-anchor="middle">[7]</text><path class="axis" d="M43 84 L43 90 L437 90 L437 84"/><text class="lbl" x="240" y="108" text-anchor="middle">32-byte region (capacity 8 × 4 bytes)</text><rect class="c20-baddash" x="440" y="40" width="50" height="36"/><text class="txt c20-mono c20-badt" x="465" y="63" text-anchor="middle">999</text><text class="lbl c20-mono c20-badt" x="465" y="32" text-anchor="middle">[8]</text><text class="lbl c20-mono c20-badt" x="500" y="56" text-anchor="start">a.data[8] = 999</text><text class="lbl c20-badt" x="500" y="74" text-anchor="start">0 bytes to the right</text></svg></div>
           <ul class="ds-deck__small">
-            <li>"0 bytes to the right of a 32-byte region" is an off-by-one stated in the clearest possible terms: indices 0 to 7 are the block, index 8 is the first byte after it.</li>
-            <li>The unsanitized build prints <code>finished</code> and exits successfully, although it wrote outside the block. On 64-bit glibc this write happens to land in unused bytes at the end of the block; with another size it could have corrupted the allocator's metadata.</li>
+            <li>"0 bytes to the right of a 32-byte region" clearly describes an off-by-one error: indices 0 to 7 are the block, index 8 is the first byte after it.</li>
+            <li>The unsanitized build prints <code>finished</code> and exits successfully, although it wrote outside the block. On 64-bit glibc this write lands in unused bytes at the end of the block; with another size it could have corrupted the allocator's metadata.</li>
           </ul>
         </section>
 
@@ -524,7 +524,7 @@ valgrind --leak-check=full ./bug2_plain</pre>
 ==9876==    by 0x...: main (<mark>bugs.c:75</mark>)
 ==9876==  Block was alloc'd at
 ==9876==    by 0x...: array_push (<mark>bugs.c:40</mark>)</pre>
-          <p class="ds-deck__small c20-gap">The same three facts in different words, obtained without rebuilding with a special flag. That is what makes Valgrind valuable on binaries you did not compile.</p>
+          <p class="ds-deck__small c20-gap">The same three facts in different words, without rebuilding with a special flag. This makes Valgrind useful for programs you did not compile.</p>
         </section>
 
         <section class="ds-deck__slide" data-title="What Only Valgrind Catches" data-section="Worked Example">
@@ -537,9 +537,9 @@ free(p);</pre>
 ==9876==  Uninitialised value was created by a heap allocation
 ==9876==    at 0x...: malloc</pre>
           <ul class="c20-gap">
-            <li>AddressSanitizer reports nothing: the memory is legitimately owned, merely unwritten.</li>
-            <li>This is why the two tools are complements rather than alternatives,</li>
-            <li>and why <code>calloc</code> is worth preferring when you cannot guarantee every byte gets written.</li>
+            <li>AddressSanitizer reports nothing: the memory lies inside an allocated block; it has just not been written yet.</li>
+            <li>This is why you need both tools,</li>
+            <li>and a reason to use <code>calloc</code> when you cannot be sure that every byte will be written.</li>
           </ul>
         </section>
 
@@ -571,9 +571,9 @@ free(p);</pre>
               <tr><td>Early <code>return</code> before the <code>free</code></td><td>Leak on the error path only</td><td>Single cleanup path (week 27)</td></tr>
               <tr><td>Using a pointer after freeing it</td><td>Stale data, or corruption</td><td>Assign <code>NULL</code> right after <code>free</code></td></tr>
               <tr><td>Two owners of one block</td><td>Double free</td><td>Decide ownership once; document it</td></tr>
-              <tr><td>Freeing an interior pointer</td><td>Immediate abort</td><td>Keep the original; walk a copy</td></tr>
-              <tr><td>Assuming no crash means no bug</td><td>Corruption survives into production</td><td>Run under a sanitizer first</td></tr>
-              <tr><td>Testing only the happy path</td><td>Error-path leaks never run</td><td>Failure injection (week 35)</td></tr>
+              <tr><td>Freeing an interior pointer</td><td>Immediate abort</td><td>Keep the original; move with a copy</td></tr>
+              <tr><td>Assuming no crash means no bug</td><td>Corruption goes unnoticed until the program reaches its users</td><td>Run under a sanitizer first</td></tr>
+              <tr><td>Testing only the path where nothing fails</td><td>Error-path leaks never run</td><td>Make a call fail on purpose (failure injection, week 35)</td></tr>
               <tr><td>Using a pointer into a block after <code>realloc</code></td><td>Dangling: the block may have moved</td><td>Recompute from the new base</td></tr>
               <tr><td>Shipping a release never run under Valgrind</td><td>Leaks found by users</td><td>Put it on the release checklist</td></tr>
             </tbody>
@@ -627,16 +627,16 @@ free(p);</pre>
           <h2>Try It: Concepts</h2>
           <ol class="ds-deck__small">
             <li>Why does a memory bug's symptom usually appear far from its cause?</li>
-            <li>What does setting a pointer to <code>NULL</code> after <code>free</code> buy you?</li>
-            <li>When would you reach for Valgrind rather than AddressSanitizer?</li>
+            <li>What does setting a pointer to <code>NULL</code> after <code>free</code> do for you?</li>
+            <li>When would you use Valgrind rather than AddressSanitizer?</li>
             <li>Why is a leak in a short-lived command-line tool less urgent than one in a server?</li>
           </ol>
           <details class="ds-deck__answers">
             <summary>Show answers</summary>
             <ol>
-              <li>The damaging operation is legal at the machine level and fails nowhere. An overrun quietly modifies a neighbor or the allocator's metadata; a use after free reads a block not yet reused. The failure surfaces when something else touches the corrupted state.</li>
-              <li>It turns two silent bugs into immediate ones: a later use dereferences <code>NULL</code> and crashes at the guilty line, and a later <code>free</code> becomes <code>free(NULL)</code>, which does nothing. It costs one assignment.</li>
-              <li>When you cannot rebuild the binary, and when you need to detect reads of uninitialized memory. The trade-off is a 10–50× slowdown instead of about 2×.</li>
+              <li>The damaging operation is legal at the machine level and does not fail at once. An overrun changes, unnoticed, a neighbor or the allocator's metadata; a use after free reads a block not yet reused. The failure surfaces when something else touches the corrupted state.</li>
+              <li>It makes two errors that could go unnoticed visible at once: a later use dereferences <code>NULL</code> and crashes at the faulty line, and a later <code>free</code> becomes <code>free(NULL)</code>, which does nothing. It costs one assignment.</li>
+              <li>When you cannot rebuild the binary, or when you need to detect reads of uninitialized memory. The trade-off is a 10–50× slowdown instead of about 2×.</li>
               <li>The operating system reclaims the whole address space when a process exits. A server runs for weeks and repeats the leaking path millions of times, so the same defect grows until allocation fails.</li>
             </ol>
           </details>

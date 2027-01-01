@@ -1,13 +1,13 @@
 ---
 layout: without-sidebar
-title: "Hafta 41 — Eşzamanlılık ve C Bellek Modeli"
+title: "Hafta 41 — Eş Zamanlılık ve C Bellek Modeli"
 permalink: /files/c/Hafta_41_Eszamanlilik.html
 excerpt: "C ile Programlama dersi Hafta 41 ders notu: iş parçacıkları, veri yarışları, mutex ve kilitlenme, koşul değişkenleri, atomikler ve bellek modeli."
 lang: tr
 hreflang:
   tr: /files/c/Hafta_41_Eszamanlilik.html
   en: /files/c/Week_41_Concurrency_and_Memory_Model.html
-seo_title: "Hafta 41 — Eşzamanlılık ve C Bellek Modeli · C ile Programlama"
+seo_title: "Hafta 41 — Eş Zamanlılık ve C Bellek Modeli · C ile Programlama"
 og_image: https://sercankulcu.github.io/courses-pdfs/covers/programming-with-c.jpg
 resource: "Lecture notes"
 course:
@@ -44,8 +44,8 @@ course:
 
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · İleri · Hafta 41</div>
-  <h1>Eşzamanlılık ve C Bellek Modeli</h1>
-  <p class="c-wk-lead">39. haftadaki süreçler birbirinden yalıtılmıştı. İş parçacıkları ise tek bir adres uzayını paylaşır. Bu yüzden aralarındaki iletişim maliyetsizdir, ama doğruluğu sağlamak zorlaşır. İki iş parçacığının eşzamanlama olmadan aynı değişkene erişmesi tanımsız davranıştır; bunun doğurduğu hatalar ancak yük altında ortaya çıkar.</p>
+  <h1>Eş Zamanlılık ve C Bellek Modeli</h1>
+  <p class="c-wk-lead">İş parçacığı (thread), bir programın içinde öteki kollarla aynı anda ilerleyen bir yürütme koludur. 39. haftadaki süreçler birbirinden yalıtılmıştı; aynı süreçteki iş parçacıkları ise tek bir adres uzayını paylaşır. Bu yüzden veri alışverişi kolaydır, ama doğru sonucu güvenceye almak zorlaşır. İki iş parçacığının senkronizasyon olmadan aynı değişkene erişmesi tanımsız davranıştır; bunun doğurduğu hatalar çoğu zaman ancak yük altında ortaya çıkar.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
@@ -63,7 +63,7 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>İş parçacıkları</h2>
 
-  <p>C11, <code>&lt;threads.h&gt;</code> başlığını getirdi; POSIX ise pthread arayüzünü 1995'ten beri sunuyor. C11 arayüzü daha sadedir ama daha az gerçeklenmiştir: glibc'ye ancak 2018'de, 2.28 sürümüyle geldi; macOS'ta hâlâ yok. Bu yüzden üretim kodunda kullanılan arayüz hâlâ pthread'dir.</p>
+  <p>C11, <code>&lt;threads.h&gt;</code> başlığını getirdi; POSIX ise pthread arayüzünü 1995'ten beri sunuyor. C11 arayüzü daha sadedir ama daha az gerçeklenmiştir: glibc'ye ancak 2018'de, 2.28 sürümüyle geldi; macOS'ta hâlâ yok. Bu yüzden yaygın olarak kullanılan arayüz hâlâ pthread'dir.</p>
 
 <pre><code>/* POSIX */
 #include &lt;pthread.h&gt;
@@ -80,10 +80,12 @@ int id = 1;
 pthread_create(&amp;t, NULL, worker, &amp;id);
 pthread_join(t, NULL);                 /* wait for it to finish */</code></pre>
 
-  <p>Bütün iş parçacıkları heap'i, global değişkenleri ve dosya tanımlayıcılarını paylaşır. Yığın ise her iş parçacığının kendisinedir; bu yüzden yerel değişkenler iş parçacığına özeldir. Eşzamanlılığın temel sorunu bu farktan doğar: birden çok iş parçacığının erişebildiği her şey korunmalıdır.</p>
+  <p><code>pthread_create</code> yeni iş parçacığında <code>worker(&amp;id)</code> çağrısını başlatır ve hemen döner. Argümanları sırasıyla iş parçacığının kimliğinin yazılacağı değişken, öznitelikler (<code>NULL</code>: varsayılanlar), çalıştırılacak fonksiyon ve ona verilecek <code>void *</code> argümandır. <code>pthread_join</code> ise iş parçacığının bitmesini bekler. Beklenmeyecek bir iş parçacığı <code>pthread_detach</code> ile <em>ayrılır</em>; kaynakları bitince kendiliğinden geri verilir.</p>
+
+  <p>Bütün iş parçacıkları heap'i, genel değişkenleri ve dosya tanımlayıcılarını paylaşır. Yığın ise her iş parçacığının kendisinedir; bu yüzden yerel değişkenler iş parçacığına özeldir. Eş zamanlılığın temel sorunu bu farktan doğar: birden çok iş parçacığının erişebildiği her şey korunmalıdır.</p>
 
   <div class="c-wk-trap">
-    <p><strong>Bir döngü değişkeninin adresini geçirmek.</strong> <code>pthread_create(&amp;t[i], NULL, worker, &amp;i)</code> sürekli değişen bir değişkenin adresini geçirir. Her iş parçacığı, çalışmaya başladığı anda <code>i</code> neyse onu okur; döngü bitmişse değişken artık var olmayabilir. Her iş parçacığına kendi nesnesi verilmelidir: bir dizi elemanı ya da dinamik ayrılmış küçük bir yapı.</p>
+    <p><strong>Bir döngü değişkeninin adresini geçirmek.</strong> <code>pthread_create(&amp;t[i], NULL, worker, &amp;i)</code> sürekli değişen bir değişkenin adresini geçirir. Her iş parçacığı, çalışmaya başladığı anda <code>i</code> neyse onu okur; döngü bitmişse değişken artık var olmayabilir. Her iş parçacığına kendi nesnesi verilmelidir: bir dizi öğesi ya da dinamik ayrılmış küçük bir yapı.</p>
   </div>
 </section>
 
@@ -100,9 +102,9 @@ void *increment(void *arg)
     return NULL;
 }</code></pre>
 
-  <p>Bu program dört iş parçacığıyla çalıştırıldığında sonuç çoğunlukla 4.000.000 çıkmaz. <code>counter++</code> üç işlemden oluşur: yükle, topla, depola. İki iş parçacığının işlemleri iç içe geçtiğinde güncellemeler kaybolur.</p>
+  <p>Bu program dört iş parçacığıyla çalıştırıldığında sonuç çoğunlukla 4.000.000 çıkmaz. <code>counter++</code> üç işlemden oluşur: değeri bellekten yazmaca <em>yükle</em>, bir <em>topla</em>, sonucu belleğe <em>depola</em>. İki iş parçacığının işlemleri iç içe geçtiğinde güncellemeler kaybolur.</p>
 
-  <p>C standardı bundan daha ağır bir hüküm koyar; sorun yalnızca sayının yanlış çıkması değildir. İki iş parçacığı eşzamanlama olmadan aynı nesneye erişirse ve en az biri yazarsa bu bir <strong>veri yarışıdır ve dolayısıyla tanımsız davranıştır</strong>. Derleyici değişkeni bir yazmaçta tutabilir, erişimlerin sırasını değiştirebilir ya da yarışın hiç olmayacağını varsayabilir. Bu yüzden işlemlerin hangi sırayla iç içe geçtiğini sormanın anlamı yoktur.</p>
+  <p>C standardına göre sorun yanlış çıkan bir sayıdan daha büyüktür. İki iş parçacığı senkronizasyon olmadan aynı nesneye erişirse ve en az biri yazarsa bu bir <strong>veri yarışıdır ve dolayısıyla tanımsız davranıştır</strong>. Derleyici değişkeni bir yazmaçta tutabilir, erişimlerin sırasını değiştirebilir ya da yarışın hiç olmayacağını varsayabilir. Bu yüzden işlemlerin hangi sırayla iç içe geçtiğini sormanın anlamı yoktur.</p>
 
 <div class="c-wk-step" role="group" aria-label="Bir güncellemeyi kaybetmek, işlem işlem, adım adım">
   <input type="radio" name="w41race" id="w41race-1" checked>
@@ -122,11 +124,13 @@ void *increment(void *arg)
   </div>
 </div>
 
-  <p>38. haftada belirtildiği gibi <code>volatile</code> de bunu düzeltmez: erişimlerin gerçekten yapılmasını sağlar ama hiçbir işlemi atomik yapmaz.</p>
+  <p>38. haftada belirtildiği gibi <code>volatile</code> de bunu düzeltmez: erişimlerin gerçekten yapılmasını sağlar, ama hiçbir işlemi atomik (araya girilemeyen, bölünmez) yapmaz.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">3</span>Mutex'ler</h2>
+
+  <p><em>Mutex</em> (mutual exclusion, karşılıklı dışlama), aynı anda yalnız bir iş parçacığının tutabildiği bir kilittir. Kilit başkasındayken <code>pthread_mutex_lock</code> çağıran iş parçacığı, kilit açılana kadar bekler. Kilitleme ile açma arasında kalan koda <em>kritik bölge</em> denir:</p>
 
 <pre><code>pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 
@@ -134,19 +138,21 @@ pthread_mutex_lock(&amp;lock);
 counter++;                             /* the critical section */
 pthread_mutex_unlock(&amp;lock);</code></pre>
 
-  <p>Mutex, kritik bölgede aynı anda yalnızca bir iş parçacığı bulunmasını garanti eder. Bunun kadar önemli bir işi daha vardır: bir iş parçacığının yazdıklarını kilidi ondan sonra alan iş parçacığına görünür kılan sıralamayı kurar.</p>
+  <p>Mutex, kritik bölgede aynı anda yalnızca bir iş parçacığı bulunmasını garanti eder. Ayrıca bir iş parçacığının kilidi bırakmadan önce yazdıklarını, kilidi ondan sonra alan iş parçacığına görünür kılar.</p>
 
   <table>
     <thead><tr><th>Kural</th><th>Neden</th></tr></thead>
     <tbody>
-      <tr><td>Kritik bölgeleri kısa tutun</td><td>Diğer bütün iş parçacıkları beklemektedir</td></tr>
-      <tr><td>Kilidi tutarken fonksiyondan dönmeyin</td><td>Sonsuza dek kilitli kalır</td></tr>
+      <tr><td>Kritik bölgeleri kısa tutun</td><td>Kilidi isteyen bütün iş parçacıkları bekler</td></tr>
+      <tr><td>Kilidi açmadan fonksiyondan dönmeyin</td><td>Sonsuza dek kilitli kalır</td></tr>
       <tr><td>Birden çok mutex'i her zaman aynı sırayla kilitleyin</td><td>Aksi hâlde kilitlenme oluşur</td></tr>
       <tr><td>Kilit tutarken bilmediğiniz kodu çağırmayın</td><td>Aynı kilidi almaya çalışabilir</td></tr>
     </tbody>
   </table>
 
   <h3>Kilitlenme</h3>
+
+  <p><em>Kilitlenme</em> (deadlock), iş parçacıklarının birbirinin tuttuğu kilitleri sonsuza dek beklemesidir. Aşağıda iki iş parçacığı aynı iki kilidi ters sırayla alır:</p>
 
 <pre><code>/* thread 1 */            /* thread 2 */
 lock(A);                  lock(B);
@@ -158,7 +164,7 @@ lock(B);   /* waits */    lock(A);   /* waits */</code></pre>
 <section>
   <h2><span class="c-wk-num">4</span>Koşul değişkenleri</h2>
 
-  <p>Mutex veriyi korur. Koşul değişkeni ise bir iş parçacığının, veri belirli bir duruma gelene kadar sürekli yoklama yapmadan <em>beklemesini</em> sağlar.</p>
+  <p>Mutex veriyi korur. Koşul değişkeni ise bir iş parçacığının, veri belirli bir duruma gelene kadar sürekli yoklama yapmadan <em>beklemesini</em> sağlar. Durumu değiştiren iş parçacığı <code>pthread_cond_signal</code> ile bekleyenlerden birini, <code>pthread_cond_broadcast</code> ile hepsini uyandırır. Buradaki sinyalin 39. haftadaki süreç sinyalleriyle ilgisi yoktur.</p>
 
 <pre><code>pthread_mutex_lock(&amp;lock);
 while (queue_is_empty(&amp;q)) {           /* while, not if */
@@ -167,7 +173,7 @@ while (queue_is_empty(&amp;q)) {           /* while, not if */
 item = queue_pop(&amp;q);
 pthread_mutex_unlock(&amp;lock);</code></pre>
 
-  <p><code>pthread_cond_wait</code> mutex'i bırakıp uyur ve bu ikisini atomik olarak yapar. Uyandığında, dönmeden önce mutex'i yeniden alır. Asıl önemli nokta bu atomikliktir. Bırakma ile uyku ayrı adımlar olsaydı, sınama ile uyku arasında gelen bir sinyal kaçırılırdı.</p>
+  <p><code>pthread_cond_wait</code> mutex'i bırakıp uyur ve bu ikisini atomik olarak yapar. Uyandığında, dönmeden önce mutex'i yeniden alır. Atomiklik burada gereklidir: bırakma ile uyku ayrı adımlar olsaydı, sınama ile uyku arasında gelen bir sinyal kaçırılırdı.</p>
 
   <p><strong>Döngü zorunludur.</strong> Bekleyen iş parçacığı koşul doğru olmadan da uyanabilir. Bu, standardın izin verdiği bir <em>sahte uyanma</em> (spurious wakeup) olabilir; ya da öğeyi başka bir iş parçacığı daha önce almış olabilir. <code>while</code> yerine <code>if</code> yazılırsa ortaya ancak yük altında ve seyrek görülen bir hata çıkar.</p>
 </section>
@@ -181,28 +187,30 @@ atomic_int counter = 0;
 atomic_fetch_add(&amp;counter, 1);         /* indivisible */
 counter++;                              /* also atomic for an atomic type */</code></pre>
 
-  <p>Tek bir sayaç için atomik tür mutex'ten hızlıdır; çekişme olduğunda da sistem çağrısı gerekmez, tek bir komut yeter. Birbirine bağlı iki değer söz konusuysa mutex gerekir, çünkü art arda yapılan iki atomik işlem birlikte atomik olmaz.</p>
+  <p>Atomik bir nesne üzerindeki işlem bölünmez: başka bir iş parçacığı onu ya hiç yapılmamış ya da tamamlanmış görür. Atomik nesnelere eş zamanlı erişim veri yarışı sayılmaz. Tek bir sayaç için atomik tür mutex'ten hızlıdır; çekişme olduğunda da sistem çağrısı gerekmez, tek bir komut yeter. Birbirine bağlı iki değer söz konusuysa mutex gerekir, çünkü art arda yapılan iki atomik işlem birlikte atomik olmaz.</p>
 
   <h3>Bellek sıralaması</h3>
 
-  <p>Modern işlemciler ve derleyiciler bellek işlemlerinin sırasını değiştirir. C bellek modeli, bir iş parçacığının ötekinin yaptıklarından neleri göreceğinin garanti edildiğini tanımlar.</p>
+  <p>Modern işlemciler ve derleyiciler bellek işlemlerinin sırasını değiştirir. C bellek modeli, bir iş parçacığının ötekinin yaptıklarından neleri kesin olarak göreceğini tanımlar.</p>
 
   <table>
     <thead><tr><th>Sıralama</th><th>Garanti ettiği</th><th>Maliyet</th></tr></thead>
     <tbody>
-      <tr><td><code>memory_order_seq_cst</code></td><td>Bütün iş parçacıklarının gördüğü tek bir toplam sıra; varsayılan sıralama</td><td>En yüksek</td></tr>
+      <tr><td><code>memory_order_seq_cst</code></td><td>Bütün iş parçacıklarının gördüğü tek bir toplam sıra: ardışık tutarlılık (sequential consistency); varsayılan sıralama</td><td>En yüksek</td></tr>
       <tr><td><code>memory_order_acquire</code> / <code>release</code></td><td>Çift olarak kullanılır: release'ten önceki her şeyi, eşleşen acquire'dan sonraki her şeyden önceye sıralar</td><td>Orta</td></tr>
       <tr><td><code>memory_order_relaxed</code></td><td>Yalnızca atomiklik; sıralama garantisi yok</td><td>En düşük</td></tr>
     </tbody>
   </table>
 
-  <p>Varsayılan sıralama kullanılmalıdır. Gevşek (relaxed) sıralama yalnız dar durumlarda doğrudur, örneğin iş bitene kadar kimsenin okumadığı bir istatistik sayacında. Doğru olup olmadığını çözümlemek de gerçekten zordur. Yanlış seçim, bir işlemci mimarisinde ortaya çıkıp ötekinde çıkmayan bir hataya yol açar.</p>
+  <p>Acquire ve release çiftinin tipik kullanımı şudur: bir iş parçacığı veriyi hazırlar ve bir bayrağı release ile 1 yapar. Bayrağı acquire ile okuyup 1 gören iş parçacığı, hazırlanan veriyi de eksiksiz görür.</p>
+
+  <p>Varsayılan sıralama kullanılmalıdır. Gevşek (relaxed) sıralama yalnız dar durumlarda doğrudur, örneğin iş bitene kadar kimsenin okumadığı bir istatistik sayacında. Başka yerlerde doğru olduğunu göstermek zordur. Yanlış seçim, bir işlemci mimarisinde ortaya çıkıp ötekinde çıkmayan bir hataya yol açar.</p>
 
   <h3><code>_Thread_local</code></h3>
 
 <pre><code>_Thread_local int per_thread_errors = 0;   /* one instance per thread */</code></pre>
 
-  <p>Her iş parçacığı kendi kopyasını alır; bu yüzden eşzamanlama gerekmez. İş parçacıklı sistemlerde <code>errno</code> böyle gerçeklenir.</p>
+  <p>Her iş parçacığı kendi kopyasını alır; bu yüzden senkronizasyon gerekmez. İş parçacıklı sistemlerde <code>errno</code> böyle gerçeklenir.</p>
 </section>
 
 <section>
@@ -218,7 +226,7 @@ counter++;                              /* also atomic for an atomic type */</co
       <tr><td><code>asctime</code>, <code>ctime</code></td><td><code>asctime_r</code>, <code>ctime_r</code></td></tr>
       <tr><td><code>rand</code></td><td>İş parçacığı başına bir üreteç (POSIX.1-2024 <code>rand_r</code>'yi kaldırdı)</td></tr>
       <tr><td><code>strerror</code></td><td><code>strerror_r</code></td></tr>
-      <tr><td>Eşzamanlı <code>setenv</code> ile birlikte <code>getenv</code></td><td>Ortamı başlangıçta bir kez okuyun</td></tr>
+      <tr><td>Ortamı değiştiren <code>setenv</code> (POSIX) ile aynı anda çağrılan <code>getenv</code></td><td>Ortamı başlangıçta bir kez okuyun</td></tr>
     </tbody>
   </table>
 
@@ -227,6 +235,8 @@ counter++;                              /* also atomic for an atomic type */</co
 
 <section>
   <h2><span class="c-wk-num">7</span>Çözümlü örnek: bir üretici-tüketici boru hattı</h2>
+
+  <p>Program üç bölümden oluşur. Önce dört iş parçacığı aynı döngüde üç sayacı artırır: korumasız, atomik ve mutex korumalı. Sonra üç <em>üretici</em> bir kuyruğa sayı koyar, iki <em>tüketici</em> bu sayıları alır. Kuyruk sekiz öğeliktir; dolunca üreticiler, boşalınca tüketiciler bekler. Üreticiler bitince <code>queue_close</code> kuyruğu kapatır ve kuyruğu boşaltan tüketiciler döngüden çıkar. Son bölüm <code>localtime_r</code> ile <code>strtok_r</code>'yi gösterir.</p>
 
 <pre><code>#define _POSIX_C_SOURCE 200809L
 #include &lt;stdio.h&gt;
@@ -464,13 +474,13 @@ int main(void)
 
   Location is global 'racy_counter' of size 8</code></pre>
 
-  <p>Rapor değişkeni, iki iş parçacığını ve satırı gösterir. ThreadSanitizer o çalıştırmada kendini göstermemiş yarışları da bulur, çünkü işlemlerin o çalıştırmada nasıl iç içe geçtiğine bakmaz, eşzamanlamanın olup olmadığını denetler. Beş ila on beş katlık yavaşlamaya değmesi bundandır. AddressSanitizer ile birlikte kullanılamaz; ikisi ayrı derlemelerde çalıştırılmalıdır.</p>
+  <p>Rapor değişkeni, iki iş parçacığını ve satırı gösterir. ThreadSanitizer o çalıştırmada kendini göstermemiş yarışları da bulur, çünkü işlemlerin o çalıştırmada nasıl iç içe geçtiğine bakmaz, senkronizasyonun olup olmadığını denetler. Buna karşılık programı yaklaşık beş ila on beş kat yavaşlatır. AddressSanitizer ile birlikte kullanılamaz; ikisi ayrı derlemelerde çalıştırılmalıdır. Yalnız o çalıştırmada yürütülen kodu inceleyebilir; hiç çalışmayan bir fonksiyondaki yarışı bulamaz.</p>
 
   <h3>Yarışlı sayacı on kez çalıştırın</h3>
 
 <pre><code>for i in $(seq 10); do ./concurrent | grep 'racy'; done</code></pre>
 
-  <p>On sayı da birbirinden farklıdır ve hepsi 800.000'in altındadır. Her kayıp güncelleme, bir iş parçacığının depoladığı değerin üzerine bir başkasının yazmasıdır. Ardından <code>BUMPS</code> değeri artırılırsa kaybın büyüdüğü görülür. Çekişme düşükken yarışlı sayaç bazen tam doğru sonucu da verir. Bu tür hataların üretime kadar ulaşması bu yüzdendir.</p>
+  <p>Sayılar çalıştırmadan çalıştırmaya değişir ve neredeyse her zaman 800.000'in altında kalır. Her kayıp güncelleme, bir iş parçacığının depoladığı değerin üzerine bir başkasının yazmasıdır. Ardından <code>BUMPS</code> değeri artırılırsa kaybın büyüdüğü görülür. Çekişme düşükken, yani iş parçacıkları aynı değişkene seyrek olarak aynı anda erişirken, yarışlı sayaç bazen tam doğru sonucu da verir. Bu tür hataların üretime kadar ulaşması bu yüzdendir.</p>
 
   <h3>Bilerek bir kilitlenme oluşturun</h3>
 
@@ -485,16 +495,16 @@ static void *ba(void *_) { (void)_;
     pthread_mutex_lock(&amp;b); sleep(1); pthread_mutex_lock(&amp;a);
     pthread_mutex_unlock(&amp;a); pthread_mutex_unlock(&amp;b); return NULL; }</code></pre>
 
-  <p>Program hiçbir ileti vermeden takılır. Nedenini görmek için bir hata ayıklayıcı bağlayın:</p>
+  <p>Bu fonksiyonları <code>concurrent.c</code>'ye ekleyin, <code>main</code>'in başında her biri için bir iş parçacığı oluşturup ikisini de <code>pthread_join</code> ile bekleyin. Program hiçbir ileti vermeden takılır. Nedenini görmek için ikinci bir terminalden çalışan sürece bir hata ayıklayıcı bağlayın. <code>pgrep</code>, adı verilen programın süreç numarasını yazar; <code>bt</code> 35. haftadaki geri izlemedir:</p>
 
 <pre><code>sudo gdb -p $(pgrep concurrent)
 (gdb) thread apply all bt</code></pre>
 
-  <p>İki iş parçacığı da <code>pthread_mutex_lock</code> içinde bekler; her biri ötekinin istediği kilidi tutar. İki fonksiyon da aynı sırayla, önce <code>a</code>'yı sonra <code>b</code>'yi kilitleyecek biçimde yazılırsa kilitlenme oluşamaz. Önlemin tamamı bu tek kuraldır.</p>
+  <p>İki iş parçacığı da <code>pthread_mutex_lock</code> içinde bekler; her biri ötekinin istediği kilidi tutar. İki fonksiyon da aynı sırayla, önce <code>a</code>'yı sonra <code>b</code>'yi kilitleyecek biçimde yazılırsa kilitlenme oluşamaz. Önlem bu kuraldan ibarettir.</p>
 
   <h3>Koşul değişkeni döngüsünü bozun</h3>
 
-  <p><code>while (q-&gt;count == 0 &amp;&amp; !q-&gt;closed)</code> ifadesindeki <code>while</code>'ı <code>if</code> yapın. Program çoğu zaman yine çalışır. Ara sıra bir tüketici uyanır, kuyruğu boş bulur, bunu kapanma sinyali sanır ve erken çıkar. İki tüketici de böyle çıkarsa üreticiler dolu kuyrukta sonsuza dek bloke olur. Bunu görmek için programı yüz kez çalıştırın. Eşzamanlılık hataları böyledir: program neredeyse her zaman doğru çalışır, nadiren yanlış sonuç verir ve hata istendiğinde yeniden üretilemez. Kuralın sınanmadan her durumda uygulanmasının nedeni budur.</p>
+  <p><code>while (q-&gt;count == 0 &amp;&amp; !q-&gt;closed)</code> ifadesindeki <code>while</code>'ı <code>if</code> yapın. Program çoğu zaman yine çalışır. Ara sıra bir tüketici uyanır, kuyruğu boş bulur, bunu kapanma sinyali sanır ve erken çıkar. İki tüketici de böyle çıkarsa üreticiler dolu kuyrukta sonsuza dek bloke olur. Bunu görmek için programı yüz kez çalıştırın. Eş zamanlılık hatalarının çoğu böyledir: program nadiren yanlış sonuç verir ve hata istendiğinde yeniden üretilemez. Sınama hatayı göstermeyebileceği için kural her durumda uygulanır.</p>
 </section>
 
 <section>
@@ -503,13 +513,13 @@ static void *ba(void *_) { (void)_;
     <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
     <tbody>
       <tr><td>Bir değişkeni kilitsiz paylaşmak</td><td>Veri yarışı; tanımsız davranış</td><td>Mutex ya da atomik bir tür.</td></tr>
-      <tr><td>Eşzamanlama olarak <code>volatile</code></td><td>Hâlâ bir yarış</td><td><code>&lt;stdatomic.h&gt;</code> ya da bir mutex.</td></tr>
+      <tr><td>Senkronizasyon olarak <code>volatile</code></td><td>Hâlâ bir yarış</td><td><code>&lt;stdatomic.h&gt;</code> ya da bir mutex.</td></tr>
       <tr><td><code>cond_wait</code> çevresinde <code>while</code> yerine <code>if</code></td><td>Sahte uyanmada ilerler</td><td>Her zaman koşul üzerinde döngü kurun.</td></tr>
       <tr><td>İki mutex'i farklı sıralarla kilitlemek</td><td>Sessiz kilitlenme</td><td>Genel bir kilit sıralaması.</td></tr>
       <tr><td>Kilit tutarken dönmek</td><td>Kalıcı olarak kilitli kalır</td><td>Tek çıkış ya da her yolda kilidi açmak.</td></tr>
       <tr><td>Bir döngüden bir iş parçacığına <code>&amp;i</code> geçirmek</td><td>Her iş parçacığı aynı değişen değeri görür</td><td>Her birine kendi nesnesini verin.</td></tr>
       <tr><td>İş parçacıklarından <code>strtok</code> ya da <code>localtime</code> çağırmak</td><td>İş parçacıkları birbirinin durumunu bozar</td><td><code>_r</code> türevleri.</td></tr>
-      <tr><td>Nedensiz gevşek bellek sıralaması</td><td>x86'da çalışır, ARM'da başarısız olur</td><td>Varsayılan olarak ardışık tutarlılığı kullanın.</td></tr>
+      <tr><td>Nedensiz gevşek bellek sıralaması</td><td>x86'da çalışıp ARM'da bozulabilir</td><td>Varsayılan olarak ardışık tutarlılığı kullanın.</td></tr>
       <tr><td>Bir iş parçacığını beklememek (join) ya da ayırmamak (detach)</td><td>Kaynak sızıntısı</td><td><code>pthread_join</code> ya da <code>pthread_detach</code>.</td></tr>
     </tbody>
   </table>
@@ -520,12 +530,12 @@ static void *ba(void *_) { (void)_;
 
   <details>
     <summary>Veri yarışı neden yanlış bir sonuçla kalmaz da tanımsız davranış sayılır?</summary>
-    <p>Çünkü iki iş parçacığı bir nesneye eşzamanlı eriştiğinde ve en az biri yazdığında standart hiçbir gereksinim koymaz. Derleyici değeri bir yazmaçta tutabilir, erişimlerin sırasını değiştirebilir ya da yarışın olmadığını varsayarak en iyileme yapabilir. Hangi iç içe geçişin gerçekleştiğini düşünmek, dilin vermediği bir garantiyi varsaymak olur.</p>
+    <p>Çünkü iki iş parçacığı bir nesneye eş zamanlı eriştiğinde ve en az biri yazdığında standart hiçbir gereksinim koymaz. Derleyici değeri bir yazmaçta tutabilir, erişimlerin sırasını değiştirebilir ya da yarışın olmadığını varsayarak en iyileme yapabilir. Hangi iç içe geçişin gerçekleştiğini düşünmek, dilin vermediği bir garantiyi varsaymak olur.</p>
   </details>
 
   <details>
     <summary><code>volatile</code> neden <code>counter++</code> işlemini iş parçacığı güvenli yapmaz?</summary>
-    <p>Çünkü yalnızca her okuma ve yazmanın gerçekten belleğe gitmesini zorlar. Artırım yine üç ayrı işlemdir (yükle, topla, depola) ve başka bir iş parçacığı bunların arasına girebilir. <code>volatile</code> ne atomiklik sağlar ne de öteki değişkenlere göre bir sıralama. Atomik bir tür ya da mutex kullanın.</p>
+    <p>Çünkü yalnızca her okuma ve yazmanın gerçekten yapılmasını sağlar. Artırım yine üç ayrı işlemdir (yükle, topla, depola) ve başka bir iş parçacığı bunların arasına girebilir. <code>volatile</code> ne atomiklik sağlar ne de öteki değişkenlere göre bir sıralama. Atomik bir tür ya da mutex kullanın.</p>
   </details>
 
   <details>
@@ -535,7 +545,7 @@ static void *ba(void *_) { (void)_;
 
   <details>
     <summary>İki mutex arasındaki kilitlenmeyi hangi tek kural önler?</summary>
-    <p>Tutarlı, genel bir kilit alma sırası: her mutex'e bir sıra numarası verin ve kilitleri hep artan sırayla alın. Kilitlenme için bekleme grafında bir döngü gerekir; toplam sıra bu döngüyü imkânsız kılar. Bu sıraya her iş parçacığı istisnasız uymalıdır, çünkü tek bir ihlal döngü olasılığını geri getirir.</p>
+    <p>Tutarlı, genel bir kilit alma sırası: her mutex'e bir sıra numarası verin ve kilitleri hep artan sırayla alın. Kilitlenme için bekleme çizgesinde (kimin kimi beklediğini gösteren çizge) bir döngü gerekir; tek bir sıra bu döngüyü imkânsız kılar. Bu sıraya her iş parçacığı istisnasız uymalıdır, çünkü tek bir ihlal döngü olasılığını geri getirir.</p>
   </details>
 
   <details>
@@ -546,7 +556,7 @@ static void *ba(void *_) { (void)_;
 
 <section>
   <h2><span class="c-wk-num">10</span>Bundan sonrası</h2>
-  <p>Böylece dilin kendisi, standart kütüphane, işletim sistemi arayüzü ve eşzamanlılık tamamlandı; C'nin ifade edebildiği her şey bunların içindedir. 42. hafta İleri düzeyi kapatıyor: C'nin neden böyle olduğunu ve başkalarının yazdığı usta işi C kodunun nasıl okunacağını ele alıyor.</p>
+  <p>Böylece dilin kendisi, standart kütüphane, işletim sistemi arayüzü ve eş zamanlılık tamamlandı. 42. hafta İleri düzeyi kapatıyor: C'nin neden böyle olduğunu ve başkalarının yazdığı usta işi C kodunun nasıl okunacağını ele alıyor.</p>
 </section>
 
 <div class="c-wk-next">

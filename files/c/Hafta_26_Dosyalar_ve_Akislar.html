@@ -50,7 +50,7 @@ course:
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
       <li>Dosyaları açmak, okumak, yazmak ve kapatmak; bunu yaparken her hata durumunu ele almak.</li>
-      <li>Bir metin dosyasını taşma ve kırpılma olmadan satır satır okumak.</li>
+      <li>Bir metin dosyasını taşma olmadan ve satırı bölmeden satır satır okumak.</li>
       <li>Sabit boyutlu ikili kayıtları yazıp okumak ve istenen kayda doğrudan gitmek.</li>
       <li>Dosya sonunu hatadan ayırt etmek ve <code>while (!feof(f))</code> ifadesinin neden yanlış olduğunu açıklamak.</li>
       <li>Tamponlamayı açıklamak ve tamponun ne zaman boşaltılması (flush) gerektiğini söylemek.</li>
@@ -74,14 +74,14 @@ if (fclose(f) != 0) {
 }</code></pre>
 
   <table>
-    <thead><tr><th>Kip</th><th>Anlamı</th><th>Dosya varsa</th></tr></thead>
+    <thead><tr><th>Kip</th><th>Anlamı</th><th>Dosyaya ne olur</th></tr></thead>
     <tbody>
       <tr><td><code>"r"</code></td><td>okuma</td><td>Yoksa başarısız olur</td></tr>
-      <tr><td><code>"w"</code></td><td>yazma</td><td><strong>Sıfır uzunluğa kırpar</strong></td></tr>
-      <tr><td><code>"a"</code></td><td>ekleme</td><td>Yazılanlar her zaman sona gider</td></tr>
-      <tr><td><code>"r+"</code></td><td>okuma ve yazma</td><td>Var olmalı; kırpmaz</td></tr>
-      <tr><td><code>"w+"</code></td><td>okuma ve yazma</td><td>Kırpar</td></tr>
-      <tr><td><code>"a+"</code></td><td>okuma ve ekleme</td><td>Her yerden okur, sona yazar</td></tr>
+      <tr><td><code>"w"</code></td><td>yazma</td><td><strong>İçeriği silinir</strong>; yoksa oluşturulur</td></tr>
+      <tr><td><code>"a"</code></td><td>ekleme</td><td>Yazılanlar her zaman sona gider; yoksa oluşturulur</td></tr>
+      <tr><td><code>"r+"</code></td><td>okuma ve yazma</td><td>Var olmalı; içeriği korunur</td></tr>
+      <tr><td><code>"w+"</code></td><td>okuma ve yazma</td><td>İçeriği silinir; yoksa oluşturulur</td></tr>
+      <tr><td><code>"a+"</code></td><td>okuma ve ekleme</td><td>Her yerden okur, sona yazar; yoksa oluşturulur</td></tr>
     </tbody>
   </table>
 
@@ -123,7 +123,7 @@ if (ferror(f)) {
 fputs("a line\n", f);                   /* no formatting, no newline added */
 fputc('\n', f);                         /* one character */</code></pre>
 
-  <p><code>fprintf</code> yazdığı karakter sayısını döndürür; hata olursa negatif bir değer döndürür. Önemli bir dosyada (bir rapor ya da dışa aktarılan veri) bu değeri denetleyin, en azından kapatmadan önce <code>ferror</code> ile durumu sınayın. Disk dolduğunda ya da boru hattı koptuğunda bir istisna oluşmaz; çağrı yalnızca başarısız olur ve program çalışmaya devam eder.</p>
+  <p><code>fprintf</code> yazdığı karakter sayısını döndürür; hata olursa negatif bir değer döndürür. Önemli bir dosyada (bir rapor ya da dışa aktarılan veri) bu değeri denetleyin, en azından kapatmadan önce <code>ferror</code> ile durumu sınayın. Disk dolduğunda program durmaz; çağrı yalnızca başarısız olur ve program çalışmaya devam eder.</p>
 
   <p><code>fputs</code> satır sonu eklemez, <code>puts</code> ekler. Bu fark kolayca gözden kaçar.</p>
 </section>
@@ -143,10 +143,11 @@ if (fwrite(&amp;r, sizeof r, 1, f) != 1) {
     perror("write failed");
 }</code></pre>
 
-  <p>Kayıtların hepsi aynı boyutta olduğu için <em>n</em>. kayıt <code>n * sizeof(Record)</code> konumunda başlar. Böylece önceki kayıtları okumadan doğrudan o kayda gidilebilir:</p>
+  <p>Akış, dosyada kaçıncı baytta bulunduğunu tutar; bu sayıya konum denir ve her okuma ya da yazma onu ilerletir. Kayıtlar 0'dan başlayarak numaralanır ve hepsi aynı boyutta olduğu için <em>n</em>. kayıt <code>n * sizeof(Record)</code> konumunda başlar. Böylece önceki kayıtları okumadan doğrudan o kayda gidilebilir:</p>
 
 <pre><code>fseek(f, (long)(index * sizeof(Record)), SEEK_SET);
 fread(&amp;r, sizeof r, 1, f);</code></pre>
+  <p>Burada kısalık için dönüş değerlerine bakılmıyor; 6. kesimdeki <code>read_record_at</code> ikisini de denetler.</p>
 
   <table>
     <thead><tr><th>Çağrı</th><th>Ne yapar</th></tr></thead>
@@ -159,13 +160,13 @@ fread(&amp;r, sizeof r, 1, f);</code></pre>
     </tbody>
   </table>
 
-  <p><strong>Bu dosya biçimi taşınabilir değildir.</strong> Makinenin tamsayı boyutu, bayt sırası ve yapı dolgusu (22. haftada ölçülen dolgu) dosyaya olduğu gibi yazılır. Dosya başka bir mimaride okunursa anlamsız değerler çıkar. Bir önbellek ya da geçici bir dizin için bu kabul edilebilir; makineler arasında alışveriş yapılan veri için kabul edilemez. Taşınabilir yöntem 37. haftada ele alınacak.</p>
+  <p><strong>Bu dosya biçimi taşınabilir değildir.</strong> Makinenin tam sayı boyutu, bayt sırası ve yapı dolgusu (22. haftada ölçülen dolgu) dosyaya olduğu gibi yazılır. Dosya başka bir mimaride okunursa anlamsız değerler çıkar. Yalnızca aynı programın kullanacağı geçici bir dosya için bu kabul edilebilir; makineler arasında alışveriş yapılan veri için kabul edilemez. Taşınabilir yöntem 37. haftada ele alınacak.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Tamponlama</h2>
 
-  <p>Yazılan veri dosyaya hemen gitmez. C kütüphanesi veriyi bir tamponda biriktirir ve bloklar hâlinde yazar; çünkü tek bir büyük yazma, bin küçük yazmadan çok daha az maliyetlidir.</p>
+  <p>Yazılan veri dosyaya hemen gitmez. C kütüphanesi veriyi bir tamponda biriktirir ve bloklar hâlinde yazar; çünkü tek bir büyük yazma, bin küçük yazmadan çok daha az maliyetlidir. Tampondaki veriyi asıl yerine yollamaya <em>boşaltma</em> (flush) denir. Boşaltma sırasında kütüphane işletim sisteminden yazma işlemini ister; programın işletim sisteminden bir iş istemesine <em>sistem çağrısı</em> denir ve Unix'te bu işin çağrısı <code>write</code>'tır (39. hafta).</p>
 
 <div class="c-wk-fig" data-gen="1"><svg viewBox="0 0 620 168" role="img" aria-label="bir program tampona yazar; tampon bloklar hâlinde dosyaya boşaltılır" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w26fig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="30" y="52" width="130" height="46" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="95" y="80" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">programınız</text><rect x="238" y="52" width="140" height="46" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="308" y="72" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">tampon</text><text x="308" y="90" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".55">C kütüphanesinde</text><rect x="452" y="52" width="130" height="46" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="517" y="80" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">dosya</text><line x1="160" y1="75" x2="232" y2="75" stroke="currentColor" stroke-width="1.5" marker-end="url(#w26fig)"/><line x1="378" y1="75" x2="446" y2="75" stroke="currentColor" stroke-width="1.5" marker-end="url(#w26fig)"/><text x="196" y="42" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".6">fputs</text><text x="412" y="42" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".6">write</text><text x="238" y="122" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".75">tam tamponlu</text><text x="378" y="122" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">tampon dolunca</text><text x="238" y="137" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".75">satır tamponlu</text><text x="378" y="137" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">her satır sonunda</text><text x="238" y="152" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".75">tamponsuz</text><text x="378" y="152" fill="currentColor" font-size="10.5" text-anchor="start" font-family="inherit" opacity=".5">hemen</text></svg></div>
 <p class="c-wk-cap">Tampon boşaltılmadıkça veri dosyaya ulaşmaz. Bu yüzden program çökerse çıktı kaybolabilir, satır sonuyla bitmeyen bir istem de ekranda görünmeyebilir.</p>
@@ -181,7 +182,7 @@ fread(&amp;r, sizeof r, 1, f);</code></pre>
 
   <p>Bunun uygulamada üç sonucu vardır.</p>
 
-  <p><strong>Satır sonuyla bitmeyen bir istem</strong>, program girdi beklemeye başlayana kadar ekranda görünmeyebilir; 8. haftada <code>fflush(stdout)</code> bu yüzden kullanılmıştı.</p>
+  <p><strong>Satır sonuyla bitmeyen bir istem</strong>, program girdi beklerken ekranda henüz görünmüyor olabilir; 8. haftada <code>fflush(stdout)</code> bu yüzden kullanılmıştı.</p>
 
   <p><strong>Program çökerse çıktı kaybolabilir.</strong> Tamponda bekleyen ve boşaltılmamış veri kaybolur. <code>printf</code> ile hata ayıklamanın bazen yanıltıcı olması bundandır: bölütleme hatasından (segmentation fault) önceki son ileti hiç yazılmamış olabilir.</p>
 
@@ -428,19 +429,19 @@ int main(void)
 
   <h3>Üç ayrıntı</h3>
 
-  <p><strong><code>sscanf</code> biçimindeki <code>%31[^,]</code>.</strong> Bu sınırlı tarama kümesi virgül olmayan en çok 31 karakter okur. 31 yazılmazsa çıplak bir <code>%s</code> kadar tehlikeli olur; 8. haftadaki taşma uyarısı burada da geçerlidir. Sınır, sonlandırıcıya yer kalması için dizi boyutundan bir eksik seçilir.</p>
+  <p><strong><code>sscanf</code> biçimindeki <code>%31[^,]</code>.</strong> Köşeli parantezli belirtece tarama kümesi denir: <code>%[abc]</code> yalnızca a, b ve c karakterlerini okur; <code>^</code> ile başlayan <code>%[^,]</code> ise virgül dışındaki her karakteri okur ve virgülde durur. Buradaki sayı uzunluğu sınırlar: en çok 31 karakter okunur. 31 yazılmazsa çıplak bir <code>%s</code> kadar tehlikeli olur; 8. haftadaki taşma uyarısı burada da geçerlidir. Sınır, sonlandırıcıya yer kalması için dizi boyutundan bir eksik seçilir.</p>
 
   <p><strong><code>fclose</code> denetlenir.</strong> Yazma yolunda fonksiyonun başarı bildirip bildirmeyeceğine bu dönüş değeri karar verir. Bu değere bakmayan bir program, diske hiç ulaşmamış bir dosyayı yazdığını söyleyebilir.</p>
 
-  <p><strong>Konumlanarak yalnızca bir kayıt okunur.</strong> <code>read_record_at(2, …)</code> bütün dosyayı okumaz, yalnızca 48 bayt ister. Milyon kayıtlı bir dosyada son kayda bir milyon okumayla değil, tek konumlanma ve tek okumayla ulaşılır. Sabit boyutlu kayıtların kazandırdığı şey budur; değişken uzunluklu metin biçimlerinin neden bir dizine ihtiyaç duyduğu da buradan anlaşılır.</p>
+  <p><strong>Konumlanarak yalnızca bir kayıt okunur.</strong> <code>read_record_at(2, …)</code> bütün dosyayı okumaz, yalnızca 48 bayt ister. Milyon kayıtlı bir dosyada son kayda bir milyon okumayla değil, tek konumlanma ve tek okumayla ulaşılır. Sabit boyutlu kayıtların kazandırdığı şey budur; satırları farklı uzunlukta olan bir metin dosyasında ise hangi satırın nerede başladığı ayrıca kaydedilmedikçe bu yapılamaz.</p>
 
   <h3>Deneyler</h3>
 
-  <p><strong>Taşınamazlığı gözlemleyin.</strong> Bir kaydın ham baytlarını yazdırın:</p>
+  <p><strong>Ham baytlara bakın.</strong> Program iki dosyayı sonunda sildiği için önce <code>main</code>'in sonundaki iki <code>remove</code> satırını yorum içine alıp yeniden derleyin ve çalıştırın. <code>xxd</code> bir dosyanın baytlarını onaltılık yazar, <code>head -4</code> ilk dört satırı gösterir:</p>
 <pre><code>xxd records.dat | head -4</code></pre>
-  <p><code>01 00 00 00</code> biçiminde (little-endian) saklanan <code>1</code> tamsayısını ve <code>name</code> ile <code>score</code> arasındaki, bellekte o sırada ne varsa onu taşıyan dolgu baytlarını bulun. 37. haftada ele alınacak taşınabilir biçimler bu iki sorun yüzünden gereklidir.</p>
+  <p><code>01 00 00 00</code> biçiminde (little-endian) saklanan <code>1</code> tam sayısını ve <code>name</code> ile <code>score</code> arasındaki, bellekte o sırada ne varsa onu taşıyan dolgu baytlarını bulun. 37. haftada ele alınacak taşınabilir biçimler bu iki sorun yüzünden gereklidir.</p>
 
-  <p><strong>Tamponlama davranışını değiştirin.</strong></p>
+  <p><strong>Çıktıyı yönlendirin.</strong> <code>&gt; out.txt</code> standart çıktıyı dosyaya yollar; <code>2&gt;&amp;1</code> standart hata çıktısını da aynı yere yollar.</p>
 <pre><code>./files            # stdout to a terminal: line buffered
 ./files &gt; out.txt 2&gt;&amp;1
 cat out.txt        # different interleaving of stdout and stderr</code></pre>
@@ -457,10 +458,10 @@ cat out.txt        # different interleaving of stdout and stderr</code></pre>
       <tr><td><code>fopen</code>'ı denetlememek</td><td>İlk okumada null işaretçi başvurusu</td><td>Denetleyin ve nedeni bildirmek için <code>perror</code> kullanın.</td></tr>
       <tr><td><code>while (!feof(f))</code></td><td>Bir yineleme fazla; eski veri</td><td>Okumanın dönüş değerini sınayın.</td></tr>
       <tr><td><code>fclose</code> sonucunu yok saymak</td><td>Başarısız bir boşaltmadan sonra başarı bildirir</td><td>Yazdığınız her dosyada denetleyin.</td></tr>
-      <tr><td>Okumak için <code>"w"</code> ile açmak</td><td>Dosyayı sıfıra kırpar</td><td><code>"r"</code>; değiştirmek için <code>"r+"</code>.</td></tr>
+      <tr><td>Okumak için <code>"w"</code> ile açmak</td><td>Dosyanın içeriği silinir</td><td><code>"r"</code>; değiştirmek için <code>"r+"</code>.</td></tr>
       <tr><td>Windows'ta ikili için <code>b</code>'yi atlamak</td><td>Satır sonu çevirisi veriyi bozar</td><td>Her zaman <code>"rb"</code>/<code>"wb"</code>.</td></tr>
       <tr><td><code>fread</code>'in bayt döndürdüğünü varsaymak</td><td>Sonuç, öğe boyutu çarpanı kadar yanlış çıkar</td><td>Öğe sayısı döndürür.</td></tr>
-      <tr><td>Yapıları yazıp başka yerde okumak</td><td>Bayt sırası ve dolgu farklıdır</td><td>Alan alan seriletin; 37. hafta.</td></tr>
+      <tr><td>Yapıları yazıp başka yerde okumak</td><td>Bayt sırası ve dolgu farklıdır</td><td>Alanları tek tek, belirli bir bayt sırasıyla yazın (serileştirme); 37. hafta.</td></tr>
       <tr><td>Satır sonundan önce çıktı beklemek</td><td>İstem görünmez; program donmuş gibi durur</td><td><code>fflush(stdout)</code>.</td></tr>
     </tbody>
   </table>
@@ -476,12 +477,12 @@ cat out.txt        # different interleaving of stdout and stderr</code></pre>
 
   <details>
     <summary><code>fclose</code> neden başarısız olabilir ve bu neden önemlidir?</summary>
-    <p>Çünkü kapatırken tampondaki veriyi boşaltır ve bu yazma başarısız olabilir: disk dolmuş, boru hattı kopmuş ya da ağ dosya sisteminde bir hata oluşmuş olabilir. Bu durumda yazıldığı sanılan veri kaybolur. Yazılan bir dosyada dönüş değerine bakılmazsa program, kullanıcının verisini kaybettiği hâlde başarı bildirebilir.</p>
+    <p>Çünkü kapatırken tampondaki veriyi boşaltır ve bu yazma başarısız olabilir: disk dolmuş ya da ağ üzerindeki bir dosya sisteminde hata oluşmuş olabilir. Bu durumda yazıldığı sanılan veri kaybolur. Yazılan bir dosyada dönüş değerine bakılmazsa program, kullanıcının verisini kaybettiği hâlde başarı bildirebilir.</p>
   </details>
 
   <details>
     <summary>Ham yapılardan oluşan bir dosya neden taşınabilir değildir?</summary>
-    <p>Böyle bir dosya, onu yazan makinenin tamsayı genişliklerini, bayt sırasını ve derleyicinin yapı dolgusunu taşır; standart bunların hiçbirini belirlemez. Dosya başka bir mimaride ya da başka bir derleyiciyle okunursa değerler yanlış çıkar. Bu biçim programa özel bir önbellek için uygundur; makineler arasında alışveriş yapılan veri için uygun değildir.</p>
+    <p>Böyle bir dosya, onu yazan makinenin tam sayı genişliklerini, bayt sırasını ve derleyicinin yapı dolgusunu taşır; standart bunların hiçbirini belirlemez. Dosya başka bir mimaride ya da başka bir derleyiciyle okunursa değerler yanlış çıkar. Bu biçim yalnızca aynı programın kullanacağı geçici bir dosya için uygundur; makineler arasında alışveriş yapılan veri için uygun değildir.</p>
   </details>
 
   <details>
@@ -491,13 +492,13 @@ cat out.txt        # different interleaving of stdout and stderr</code></pre>
 
   <details>
     <summary>Sabit boyutlu ikili kayıtlar bir metin biçimine göre size ne kazandırır?</summary>
-    <p>Doğrudan erişim sağlar. <em>n</em>. kayıt <code>n × sizeof(Record)</code> konumunda başlar; <code>fseek</code> önceki kayıtların hiçbirini okumadan doğrudan o kayda gidebilir. Böylece erişim süresi doğrusal olmaz, sabit kalır. Değişken uzunluklu bir metin biçiminde bu olanak yoktur; belirli bir kayda ulaşmak için ayrı bir dizin gerekir.</p>
+    <p>Doğrudan erişim sağlar. <em>n</em>. kayıt <code>n × sizeof(Record)</code> konumunda başlar; <code>fseek</code> önceki kayıtların hiçbirini okumadan doğrudan o kayda gidebilir. Böylece erişim süresi doğrusal olmaz, sabit kalır. Değişken uzunluklu bir metin biçiminde bu olanak yoktur; belirli bir kayda ulaşmak için ya baştan okumak ya da kayıtların başladığı yerleri ayrıca saklamak gerekir.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
-  <p>Bu haftanın örneğindeki her fonksiyon, çağıranın denetlemesi gereken bir durum değeri döndürdü ve dönmeden önce temizliğini yaptı. 27. hafta bu disiplini düzenli bir yönteme dönüştürür: her modül için bir hata sözleşmesi, her fonksiyon için tek bir temizlik yolu ve beş kaynak edinen bir fonksiyonun yalnızca elde edebildiklerini bırakmasını sağlayan <code>goto</code> deyimi.</p>
+  <p>Bu haftanın örneğindeki her fonksiyon, çağıranın denetlemesi gereken bir durum değeri döndürdü ve dönmeden önce temizliğini yaptı. 27. hafta bu disiplini düzenli bir yönteme dönüştürür: her modül için bir hata sözleşmesi, her fonksiyon için tek bir temizlik yolu ve beş kaynak edinen bir fonksiyonun yalnızca elde edebildiklerini bırakmasını sağlayan <code>goto</code> kalıbı.</p>
 </section>
 
 <div class="c-wk-next">

@@ -50,13 +50,13 @@ Bu bölümde rehberin amacı, yapay zekâ, makine öğrenmesi, yapay sinir ağla
 
 ### Bölüm 2: Yapay Zekâ
 
-*Bir makine arayarak, çıkarım yaparak ve plan kurarak nasıl akıllıca davranır?* Yapay zekâ, çevresini algılayıp amacına en uygun eylemi seçen akıllı etmenler tasarlamayı inceler. Ders arama, mantıksal çıkarım, olasılıklı akıl yürütme, planlama ve öğrenmeyi tek bir çerçevede toplar. Makine öğrenmesi bu çerçevenin bir parçasıdır, tamamı değildir.
+*Bir makine arayarak, çıkarım yaparak ve plan kurarak nasıl akıllıca davranır?* Yapay zekâ (YZ), çevresini algılayıp amacına en uygun eylemi seçen akıllı etmenler tasarlamayı inceler. Ders arama, mantıksal çıkarım, olasılıklı akıl yürütme, planlama ve öğrenmeyi tek bir çerçevede toplar. Makine öğrenmesi (MÖ) bu çerçevenin bir parçasıdır, tamamı değildir.
 
 - [🖼️ Sunum](/files/ai_courses/sunumlar/Bolum_02_Yapay_Zeka.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_02_Yapay_Zeka.pdf) · [📖 Ders notu](/files/ai_courses/notlar/Bolum_02_Yapay_Zeka_Ders_Notu.html)
 
 ### Bölüm 3: Makine Öğrenmesi
 
-*Bir program örneklerden nasıl genelleme yapar?* Makine öğrenmesi, açıkça programlanmadan örneklerden öğrenen ve öğrendiğini yeni örneklere genelleyen algoritmaları inceler. Mitchell'in tanımıyla bir program, T görevindeki P ile ölçülen başarımı E deneyimiyle artıyorsa öğreniyordur.
+*Bir program örneklerden nasıl genelleme yapar?* Makine öğrenmesi (MÖ), açıkça programlanmadan örneklerden öğrenen ve öğrendiğini yeni örneklere genelleyen algoritmaları inceler. Mitchell'in tanımıyla bir programın T görevinde P ölçütüyle ölçülen başarımı E deneyimiyle artıyorsa o program öğreniyordur.
 
 - [🖼️ Sunum](/files/ai_courses/sunumlar/Bolum_03_Makine_Ogrenmesi.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_03_Makine_Ogrenmesi.pdf) · [📖 Ders notu](/files/ai_courses/notlar/Bolum_03_Makine_Ogrenmesi_Ders_Notu.html)
 
@@ -79,13 +79,13 @@ Bu bölümde rehberin amacı, yapay zekâ, makine öğrenmesi, yapay sinir ağla
 
 ### Bölüm 6: Doğal Dil İşleme ve Metin Madenciliği
 
-*Bilgisayar insan dilini nasıl çözümler, anlar ve üretir?* Doğal dil işleme, bilgisayarın insan dilini çözümlemesini, anlamasını ve üretmesini inceler; metin madenciliği ise büyük metin yığınlarından bilgi ve örüntü çıkarır. Dersin merkezinde metni sayılara çeviren metin temsili ve sıradaki sözcüğü tahmin eden dil modelleri vardır.
+*Bilgisayar insan dilini nasıl çözümler, anlar ve üretir?* Doğal dil işleme (NLP), bilgisayarın insan dilini çözümlemesini, anlamasını ve üretmesini inceler; metin madenciliği ise büyük metin yığınlarından bilgi ve örüntü çıkarır. Dersin merkezinde metni sayılara çeviren metin temsili ve sıradaki sözcüğü tahmin eden dil modelleri vardır.
 
 - [🖼️ Sunum](/files/ai_courses/sunumlar/Bolum_06_Dogal_Dil_Isleme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_06_Dogal_Dil_Isleme.pdf) · [📖 Ders notu](/files/ai_courses/notlar/Bolum_06_Dogal_Dil_Isleme_Ders_Notu.html)
 
 ### Bölüm 7: Pekiştirmeli Öğrenme
 
-*Yalnız ödül sinyaliyle, deneme yanılma yoluyla iyi kararlar nasıl öğrenilir?* Pekiştirmeli öğrenme, bir etmenin çevreyle etkileşerek, yalnız aldığı ödül sinyaline bakıp uzun vadede toplam ödülü en büyük yapan davranışı deneme yanılmayla öğrenmesini inceler. Doğru eylem önceden söylenmez; eylemlerin sonucu çoğu zaman gecikmeli gelir.
+*Yalnız ödül sinyaliyle, deneme yanılma yoluyla iyi kararlar nasıl öğrenilir?* Pekiştirmeli öğrenme (PÖ), bir etmenin çevreyle etkileşerek, yalnız aldığı ödül sinyaline bakıp uzun vadede toplam ödülü en büyük yapan davranışı deneme yanılmayla öğrenmesini inceler. Doğru eylem önceden söylenmez; eylemlerin sonucu çoğu zaman gecikmeli gelir.
 
 - [🖼️ Sunum](/files/ai_courses/sunumlar/Bolum_07_Pekistirmeli_Ogrenme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_07_Pekistirmeli_Ogrenme.pdf) · [📖 Ders notu](/files/ai_courses/notlar/Bolum_07_Pekistirmeli_Ogrenme_Ders_Notu.html)
 
@@ -97,7 +97,7 @@ Bu bölümde rehberin amacı, yapay zekâ, makine öğrenmesi, yapay sinir ağla
 
 ### Bölüm 9: Bulanık Mantık ve Bulanık Sistemler
 
-*"Sıcak", "hızlı" gibi keskin sınırı olmayan kavramlarla nasıl akıl yürütülür?* Bulanık mantık, bir ögenin bir kümeye ya ait olduğu ya da olmadığı keskin ayrımı bırakır; ögeye 0 ile 1 arasında bir üyelik derecesi verir. Böylece "sıcak", "biraz hızlı" gibi dilsel kavramlarla kurallar yazılır ve bu kurallardan sayısal bir karar ya da denetim sinyali üretilir.
+*"Sıcak", "hızlı" gibi keskin sınırı olmayan kavramlarla nasıl akıl yürütülür?* Bulanık mantık, bir öğenin bir kümeye ya ait olduğu ya da olmadığı keskin ayrımı bırakır; öğeye 0 ile 1 arasında bir üyelik derecesi verir. Böylece "sıcak", "biraz hızlı" gibi dilsel kavramlarla kurallar yazılır ve bu kurallardan sayısal bir karar ya da denetim sinyali üretilir.
 
 - [🖼️ Sunum](/files/ai_courses/sunumlar/Bolum_09_Bulanik_Mantik.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_09_Bulanik_Mantik.pdf) · [📖 Ders notu](/files/ai_courses/notlar/Bolum_09_Bulanik_Mantik_Ders_Notu.html)
 
@@ -128,7 +128,7 @@ Bu bölümde rehberin amacı, yapay zekâ, makine öğrenmesi, yapay sinir ağla
 
 ### Bölüm 14: Çok Etmenli Sistemler
 
-*Birden çok özerk etmen birlikte ya da birbirine karşı nasıl karar verir?* Çok etmenli sistemler, her biri kendi hedefi ve bilgisiyle karar veren birden çok özerk etmenin aynı ortamda nasıl birlikte çalıştığını ya da yarıştığını inceler. Tek etmenin en iyi kararı yetmez: öteki etmenlerin ne yapacağı da hesaba katılmalı, ortak davranış iletişim ve kurallarla yönlendirilmelidir.
+*Birden çok özerk etmen birlikte ya da birbirine karşı nasıl karar verir?* Çok etmenli sistemler, her biri kendi hedefi ve bilgisiyle karar veren birden çok özerk etmenin aynı çevrede nasıl birlikte çalıştığını ya da yarıştığını inceler. Tek etmenin en iyi kararı yetmez: öteki etmenlerin ne yapacağı da hesaba katılmalı, ortak davranış iletişim ve kurallarla yönlendirilmelidir.
 
 - [🖼️ Sunum](/files/ai_courses/sunumlar/Bolum_14_Cok_Etmenli_Sistemler.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_14_Cok_Etmenli_Sistemler.pdf) · [📖 Ders notu](/files/ai_courses/notlar/Bolum_14_Cok_Etmenli_Sistemler_Ders_Notu.html)
 
@@ -168,7 +168,7 @@ Bu bölümde rehberin amacı, yapay zekâ, makine öğrenmesi, yapay sinir ağla
 
 ### Bölüm 20: Tıbbi Görüntü İşleme
 
-*Röntgen, BT ve MR görüntüleri tanıya ve tedaviye nasıl yardım eder?* Tıbbi görüntü işleme, röntgen, BT, MR ve ultrason görüntülerini tanı ve tedaviye yardım edecek biçimde iyileştirir, bölütler, ölçer ve karşılaştırır. Görüntü işleme ve bilgisayarlı görü yöntemlerini, az veri, pahalı etiket ve hasta güvenliği kısıtları altında uygular.
+*Röntgen, BT ve MR görüntüleri tanıya ve tedaviye nasıl yardım eder?* Tıbbi görüntü işleme, röntgen, bilgisayarlı tomografi (BT), manyetik rezonans (MR) ve ultrason görüntülerini tanı ve tedaviye yardım edecek biçimde iyileştirir, bölütler, ölçer ve karşılaştırır. Görüntü işleme ve bilgisayarlı görü yöntemlerini, az veri, pahalı etiket ve hasta güvenliği kısıtları altında uygular.
 
 - [🖼️ Sunum](/files/ai_courses/sunumlar/Bolum_20_Tibbi_Goruntu_Isleme.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_20_Tibbi_Goruntu_Isleme.pdf) · [📖 Ders notu](/files/ai_courses/notlar/Bolum_20_Tibbi_Goruntu_Isleme_Ders_Notu.html)
 
@@ -250,7 +250,7 @@ Bu bölümde rehberin amacı, yapay zekâ, makine öğrenmesi, yapay sinir ağla
 
 ### Bölüm 32: Olasılık ve İstatistik
 
-*Belirsizlik nasıl ölçülür ve sınırlı veriden nasıl güvenilir sonuç çıkarılır?* Olasılık belirsizliği ölçmenin dilidir; istatistik bu dili kullanarak sınırlı veriden genel sonuç çıkarır. Yapay zekâ ve veri derslerindeki her model bir belirsizlikle çalışır: tahminin ne kadar güvenilir olduğunu ancak bu ders söyleyebilir.
+*Belirsizlik nasıl ölçülür ve sınırlı veriden nasıl güvenilir sonuç çıkarılır?* Olasılık belirsizliği ölçmenin dilidir; istatistik bu dili kullanarak sınırlı veriden genel sonuç çıkarır. Yapay zekâ ve veri derslerindeki her model bir belirsizlikle çalışır: tahminin ne kadar güvenilir olduğu bu dersin araçlarıyla ölçülür.
 
 - [🖼️ Sunum](/files/ai_courses/sunumlar/Bolum_32_Olasilik_ve_Istatistik.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_32_Olasilik_ve_Istatistik.pdf) · [📖 Ders notu](/files/ai_courses/notlar/Bolum_32_Olasilik_ve_Istatistik_Ders_Notu.html)
 
@@ -272,7 +272,7 @@ Bu bölümde rehberin amacı, yapay zekâ, makine öğrenmesi, yapay sinir ağla
 
 ### Bölüm 35: Makine Öğrenmesi Sistemleri ve MLOps
 
-*Bir model laboratuvardan üretime nasıl taşınır ve orada nasıl ayakta tutulur?* MLOps, makine öğrenmesi modellerini üretime taşıyıp orada güvenilir biçimde çalıştırmak için yazılım mühendisliği ve DevOps alışkanlıklarını MÖ'ye uygular. Ders veriyi, kodu ve modeli birlikte sürümlemeyi, boru hattını otomatikleştirmeyi, dağıtmayı ve üretimdeki modeli izlemeyi inceler.
+*Bir model laboratuvardan üretime nasıl taşınır ve orada nasıl ayakta tutulur?* MLOps, makine öğrenmesi modellerini üretime taşıyıp orada güvenilir biçimde çalıştırmak için yazılım mühendisliği ve DevOps (geliştirme ile işletmeyi birleştirme) alışkanlıklarını MÖ'ye uygular. Ders veriyi, kodu ve modeli birlikte sürümlemeyi, boru hattını otomatikleştirmeyi, dağıtmayı ve üretimdeki modeli izlemeyi inceler.
 
 - [🖼️ Sunum](/files/ai_courses/sunumlar/Bolum_35_MLOps.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Bolum_35_MLOps.pdf) · [📖 Ders notu](/files/ai_courses/notlar/Bolum_35_MLOps_Ders_Notu.html)
 
@@ -343,13 +343,13 @@ This chapter sets out the purpose of the guide, how artificial intelligence, mac
 
 ### Chapter 2: Artificial Intelligence
 
-*How does a machine act intelligently by searching, reasoning and planning?* Artificial intelligence studies how to design intelligent agents that perceive their environment and choose the action that best serves their goal. The course brings search, logical inference, probabilistic reasoning, planning and learning into one framework. Machine learning is part of that framework, not all of it.
+*How does a machine act intelligently by searching, reasoning and planning?* Artificial intelligence (AI) studies how to design intelligent agents that perceive their environment and choose the action that best serves their goal. The course brings search, logical inference, probabilistic reasoning, planning and learning into one framework. Machine learning (ML) is part of that framework, not all of it.
 
 - [🖼️ Slides](/files/ai_courses/slides/Chapter_02_Artificial_Intelligence.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_02_Artificial_Intelligence.pdf) · [📖 Notes](/files/ai_courses/notes/Chapter_02_Artificial_Intelligence_Lecture_Notes.html)
 
 ### Chapter 3: Machine Learning
 
-*How does a program generalize from examples?* Machine learning studies algorithms that learn from examples without being explicitly programmed and generalize what they learn to new examples. In Mitchell's definition, a program learns if its performance on task T, measured by P, improves with experience E.
+*How does a program generalize from examples?* Machine learning (ML) studies algorithms that learn from examples without being explicitly programmed and generalize what they learn to new examples. In Mitchell's definition, a program learns if its performance on task T, measured by P, improves with experience E.
 
 - [🖼️ Slides](/files/ai_courses/slides/Chapter_03_Machine_Learning.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_03_Machine_Learning.pdf) · [📖 Notes](/files/ai_courses/notes/Chapter_03_Machine_Learning_Lecture_Notes.html)
 
@@ -372,13 +372,13 @@ This chapter sets out the purpose of the guide, how artificial intelligence, mac
 
 ### Chapter 6: Natural Language Processing and Text Mining
 
-*How does a computer analyze, understand and generate human language?* Natural language processing studies how computers analyze, understand and generate human language; text mining extracts information and patterns from large collections of text. At the heart of the course are text representation, which turns text into numbers, and language models that predict the next word.
+*How does a computer analyze, understand and generate human language?* Natural language processing (NLP) studies how computers analyze, understand and generate human language; text mining extracts information and patterns from large collections of text. At the heart of the course are text representation, which turns text into numbers, and language models that predict the next word.
 
 - [🖼️ Slides](/files/ai_courses/slides/Chapter_06_Natural_Language_Processing.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_06_Natural_Language_Processing.pdf) · [📖 Notes](/files/ai_courses/notes/Chapter_06_Natural_Language_Processing_Lecture_Notes.html)
 
 ### Chapter 7: Reinforcement Learning
 
-*How can good decisions be learned by trial and error from a reward signal alone?* Reinforcement learning studies how an agent, interacting with its environment and guided only by a reward signal, learns by trial and error the behavior that maximizes total reward in the long run. The right action is never given in advance, and the effects of actions often arrive with a delay.
+*How can good decisions be learned by trial and error from a reward signal alone?* Reinforcement learning (RL) studies how an agent, interacting with its environment and guided only by a reward signal, learns by trial and error the behavior that maximizes total reward in the long run. The right action is never given in advance, and the effects of actions often arrive with a delay.
 
 - [🖼️ Slides](/files/ai_courses/slides/Chapter_07_Reinforcement_Learning.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_07_Reinforcement_Learning.pdf) · [📖 Notes](/files/ai_courses/notes/Chapter_07_Reinforcement_Learning_Lecture_Notes.html)
 
@@ -461,7 +461,7 @@ This chapter sets out the purpose of the guide, how artificial intelligence, mac
 
 ### Chapter 20: Medical Image Processing
 
-*How do X-ray, CT and MRI images help diagnosis and treatment?* Medical image processing enhances, segments, measures and compares X-ray, CT, MRI and ultrasound images to support diagnosis and treatment. It applies image processing and computer vision methods under the constraints of little data, expensive labels and patient safety.
+*How do X-ray, CT and MRI images help diagnosis and treatment?* Medical image processing enhances, segments, measures and compares X-ray, computed tomography (CT), magnetic resonance (MRI) and ultrasound images to support diagnosis and treatment. It applies image processing and computer vision methods under the constraints of little data, expensive labels and patient safety.
 
 - [🖼️ Slides](/files/ai_courses/slides/Chapter_20_Medical_Image_Processing.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_20_Medical_Image_Processing.pdf) · [📖 Notes](/files/ai_courses/notes/Chapter_20_Medical_Image_Processing_Lecture_Notes.html)
 
@@ -543,7 +543,7 @@ This chapter sets out the purpose of the guide, how artificial intelligence, mac
 
 ### Chapter 32: Probability and Statistics
 
-*How is uncertainty measured, and how do we draw reliable conclusions from limited data?* Probability is the language for measuring uncertainty; statistics uses it to draw general conclusions from limited data. Every model in AI and data courses works under uncertainty, and only this course can say how far a prediction can be trusted.
+*How is uncertainty measured, and how do we draw reliable conclusions from limited data?* Probability is the language for measuring uncertainty; statistics uses it to draw general conclusions from limited data. Every model in AI and data courses works under uncertainty, and this course supplies the tools for measuring how far a prediction can be trusted.
 
 - [🖼️ Slides](/files/ai_courses/slides/Chapter_32_Probability_and_Statistics.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_32_Probability_and_Statistics.pdf) · [📖 Notes](/files/ai_courses/notes/Chapter_32_Probability_and_Statistics_Lecture_Notes.html)
 
@@ -565,7 +565,7 @@ This chapter sets out the purpose of the guide, how artificial intelligence, mac
 
 ### Chapter 35: Machine Learning Systems and MLOps
 
-*How is a model taken from the lab into production and kept running there?* MLOps applies software engineering and DevOps practice to ML so that models reach production and run reliably there. The course covers versioning data, code and models together, automating the pipeline, deploying, and monitoring the model in production.
+*How is a model taken from the lab into production and kept running there?* MLOps applies software engineering and DevOps (joint development and operations) practice to ML so that models reach production and run reliably there. The course covers versioning data, code and models together, automating the pipeline, deploying, and monitoring the model in production.
 
 - [🖼️ Slides](/files/ai_courses/slides/Chapter_35_MLOps.html) · [📄 PDF](https://sercankulcu.github.io/courses-pdfs/ai_courses/pdf/Chapter_35_MLOps.pdf) · [📖 Notes](/files/ai_courses/notes/Chapter_35_MLOps_Lecture_Notes.html)
 

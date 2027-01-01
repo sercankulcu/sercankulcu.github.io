@@ -1,14 +1,14 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
     excerpt="Chapter 17 lecture notes, Image Processing: convolution and spatial filters, histogram equalization, thresholding and Otsu's method, with worked examples.",
-    lead=('When we scan an old document, the page has turned grey, specks are scattered across it and the writing has '
+    lead=('When we scan an old document, the page has turned gray, specks are scattered across it and the writing has '
           'faded. Our eyes can still read it, but to the computer the page is just a table of numbers. Image processing '
           'teaches how to turn that table into a better one: removing the specks, stretching the contrast and separating '
           'the writing from the background. These notes introduce the course and present its three core ideas, '
           'filtering and convolution, histogram equalization and thresholding, with small numbers you can compute by '
           'hand.'),
     ciktilar=[
-        ('An image is a matrix', 'Read a grey-level image as a matrix of pixels; compute its memory requirement from its '
+        ('An image is a matrix', 'Read a gray-level image as a matrix of pixels; compute its memory requirement from its '
                                  'size and bit depth.'),
         ('Convolution and filters', 'Compute the convolution of one pixel with a 3×3 kernel by hand; explain what the '
                                     'averaging, sharpening and Sobel kernels do.'),
@@ -20,7 +20,7 @@ NOT = dict(
     ],
     giris=[
         'Image processing asks: <em>how do we turn an image into another, more useful image?</em> The input is a matrix '
-        'of numbers, each giving the brightness of one pixel. In an 8-bit grey-level image the '
+        'of numbers, each giving the brightness of one pixel. In an 8-bit gray-level image the '
         'values run from 0 (black) to 255 (white); in a color image every pixel has three numbers (the red, green and '
         'blue channels). The output is a matrix too: an image with less noise or more contrast, with its edges '
         'emphasized, or converted to black and white.',
@@ -30,7 +30,7 @@ NOT = dict(
         '<em>neighborhood operations</em> also look at the surrounding pixels (filters, edge detection, morphology).',
         ('h3', 'Counting memory'),
         'The memory an image needs follows directly from its size: width × height × number of channels × bytes per '
-        'pixel. A 512×512 grey-level image with 8 bits per pixel takes 262,144 bytes (256 KiB); in color (3 channels) '
+        'pixel. A 512×512 gray-level image with 8 bits per pixel takes 262,144 bytes (256 KiB, where 1 KiB = 1024 bytes); in color (3 channels) '
         'it would take 786,432 bytes (768 KiB). Compression (JPEG, PNG) exists to reduce this number, and it is one of '
         'the last topics in the course.',
     ],
@@ -44,10 +44,13 @@ NOT = dict(
              'h(i, j) · f(x−i, y−j)</span>, where <span class="m">f</span> is the input, <span class="m">h</span> the '
              'kernel and <span class="m">g</span> the output. In true convolution the kernel is first rotated by 180°; '
              'the same sum without the rotation is called <em>correlation</em>. For symmetric kernels such as the '
-             'averaging kernel the two give the same result.'),
+             'averaging kernel the two give the same result. In practice the kernel is often used without rotating it and '
+             'the operation is still called convolution; the calculations below do the same.'),
             'The course starts with two example kernels. The <strong>averaging kernel</strong> has all nine weights '
             'equal to <span class="m">1/9</span>; it blurs the image and reduces noise. The <strong>Sobel '
-            'kernels</strong> measure how brightness changes horizontally and vertically, and so find edges.',
+            'kernels</strong> measure how brightness changes horizontally and vertically, and so find edges. Not every filter '
+            'has a kernel: the <strong>median filter</strong> sorts the nine values in the neighborhood and takes the middle '
+            'one, which removes isolated outlier pixels without leaving a trace.',
             ('ornek', 'One patch, two kernels', '<p>In a 5×5 image the left three columns are dark (10) and the right two '
              'are bright (90), except that the second pixel of the third row is 20 (noise). The 3×3 patch at the center '
              'of the image is:</p>'
@@ -84,29 +87,31 @@ NOT = dict(
              'past the edge, so a rule is needed, such as replicating the border pixels or padding with zeros.</p>'),
         ]),
         dict(baslik='Histogram equalization', govde=[
-            'The <strong>histogram</strong> of an image shows how many pixels there are at each grey level. In a dim '
-            'photo the histogram piles up on the left: only a few of the 256 available levels are used, and the picture '
+            'The <strong>histogram</strong> of an image shows how many pixels there are at each gray level. In a dim '
+            'photo the histogram piles up on the left: only part of the 256 available levels is used, and the picture '
             'looks flat. <em>Histogram equalization</em> redistributes the levels so that the histogram spreads over the '
-            'whole range. It is a point operation: each grey level is replaced by a new one through a lookup table that '
+            'whole range. It is a point operation: each gray level is replaced by a new one through a lookup table that '
             'depends only on that level.',
             ('tanim', 'Equalization transform', '<p>For <span class="m">L</span> levels and <span class="m">N</span> pixels, '
-             '<span class="m">h(v) = round( (CDF(v) − CDF<sub>min</sub>) / (N − CDF<sub>min</sub>) · (L − 1) )</span>. '
+             '<span class="m">T(v) = round( (CDF(v) − CDF<sub>min</sub>) / (N − CDF<sub>min</sub>) · (L − 1) )</span>. '
              'Here <span class="m">CDF(v)</span> is the number of pixels with value <span class="m">v</span> or less '
              '(the cumulative distribution) and <span class="m">CDF<sub>min</sub></span> is the first nonzero CDF value.</p>'),
-            ('ornek', 'A dim eight-level image', '<p>In an image of 8×8 = 64 pixels the grey levels run from 0 to 7. '
+            ('ornek', 'A dim eight-level image', '<p>In an image of 8×8 = 64 pixels the gray levels run from 0 to 7. '
              'The histogram for levels 0..7 is <span class="m">16, 14, 8, 7, 7, 6, 5, 1</span> pixels (the values are '
              'illustrative). The image is dim: the mean level is <span class="m">146/64 ≈ 2.28</span>.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Cumulative distribution.</strong> <span class="m">CDF = 16, 30, 38, 45, 52, 58, 63, 64</span>. '
              'The smallest nonzero value is 16.</li>'
-             '<li><strong>Transform.</strong> <span class="m">h(v) = (CDF − 16)/48 · 7</span>: '
+             '<li><strong>Transform.</strong> <span class="m">T(v) = (CDF − 16)/48 · 7</span>: '
              '<span class="m">0; 2.04; 3.21; 4.23; 5.25; 6.13; 6.85; 7</span>.</li>'
              '<li><strong>Rounding.</strong> The new levels are <span class="m">0→0, 1→2, 2→3, 3→4, 4→5, 5→6, 6→7, 7→7</span>.</li>'
              '<li><strong>New histogram.</strong> Level 0: 16, level 2: 14, level 3: 8, level 4: 7, level 5: 7, level 6: 6, '
              'level 7: <span class="m">5 + 1 = 6</span>; level 1 is empty. The mean level is '
              '<span class="m">193/64 ≈ 3.02</span>.</li></ol>'
-             '<p>Most pixels have moved up to higher levels. A perfectly even distribution would have 8 pixels at each '
-             'level, and the result is closer to that. The transform never decreases, so a dark pixel never ends up '
+             '<p>Most pixels have moved up to higher levels, and the mean has risen. The histogram is still not flat: a '
+             'perfectly even distribution would have 8 pixels at each level, but pixels that share a level cannot be '
+             'separated, so the 16 pixels at level 0 stay together. What equalization does is move the crowded levels '
+             'apart. The transform never decreases, so a dark pixel never ends up '
              'brighter than a pixel that was brighter to begin with.</p>'),
             ('hata', '<p>Believing that equalization adds information. In the example above levels 6 and 7 were both '
              'mapped to 7: two levels merged, and this cannot be undone. Level 1 is no longer used at all. Equalization '
@@ -157,8 +162,8 @@ NOT = dict(
              '<span class="m">t = 3</span> puts them in the background. When the lighting is uneven, the threshold is '
              'computed region by region (locally), or the image first goes through illumination correction.</p>'),
             'After thresholding there are often stray noise pixels and small gaps in the letters. <em>Morphological '
-            'operations</em> (erosion and dilation) repair these, and labeling the connected components lets us count and '
-            'measure the objects. The course thus ends by assembling a preprocessing pipeline: filter out the noise, '
+            'operations</em> repair these: <em>erosion</em> strips a thin layer from the edges of the shapes, and '
+            '<em>dilation</em> adds one. Labeling the connected components then lets us count and measure the objects. The course thus ends by assembling a preprocessing pipeline: filter out the noise, '
             'stretch the contrast, threshold, and clean up the shapes.',
         ]),
     ],
@@ -169,7 +174,7 @@ NOT = dict(
         'surrounding pixels; the most common neighborhood operation is convolution with a kernel.',
         'On the same patch the averaging kernel blurs and the Sobel kernel finds edges; the kernel weights decide the '
         'result.',
-        'Histogram equalization spreads the grey levels over the whole range using the cumulative distribution; it '
+        'Histogram equalization spreads the gray levels over the whole range using the cumulative distribution; it '
         'raises contrast but adds no information.',
         'Otsu\'s method finds, from the histogram, the threshold that maximizes the between-class variance; uneven '
         'lighting calls for a local threshold.',
@@ -182,7 +187,7 @@ NOT = dict(
          'difference has been amplified.'),
         ('A 16-pixel image has four levels (0–3) and the histogram <span class="m">4, 4, 0, 8</span>. Work out the '
          'histogram equalization table.',
-         'CDF = 4, 8, 8, 16; minimum 4. <span class="m">h(v) = (CDF − 4)/12 · 3</span>: '
+         'CDF = 4, 8, 8, 16; minimum 4. <span class="m">T(v) = (CDF − 4)/12 · 3</span>: '
          '<span class="m">0; 1; 1; 3</span>. So 0→0, 1→1, 2→1, 3→3. Level 2 has no pixels, so where it is mapped makes '
          'no difference to the new histogram.'),
         ('An image has the histogram <span class="m">3, 1, 1, 0, 0, 1, 1, 3</span> for levels 0..7. Compare the '
@@ -197,10 +202,10 @@ NOT = dict(
          'Mean: <span class="m">(8·10 + 255)/9 = 335/9 ≈ 37.2</span>; the noise is not removed but smeared into a '
          'blotch of about 37. Median: the median of the nine sorted values (the 5th) is <span class="m">10</span>, so the '
          'noise disappears completely. For isolated outlier pixels the median filter is the right choice.'),
-        ('How many bytes does an 8-bit grey-level image of 1024×768 pixels take? And a 24-bit color image of the same '
+        ('How many bytes does an 8-bit gray-level image of 1024×768 pixels take? And a 24-bit color image of the same '
          'size?',
-         'Grey: <span class="m">1024·768 = 786,432</span> bytes (768 KiB). Color: 3 bytes per pixel, '
-         '<span class="m">786,432·3 = 2,359,296</span> bytes (2.25 MiB).'),
+         'Gray: <span class="m">1024·768 = 786,432</span> bytes (768 KiB). Color: 3 bytes per pixel, '
+         '<span class="m">786,432·3 = 2,359,296</span> bytes (2.25 MiB, where 1 MiB = 1024 KiB).'),
         ('A scanned invoice is first cleaned of specks, its contrast is raised, it is converted to black and white, and '
          'then its letters are read to extract the total. Which steps belong to image processing and which to computer '
          'vision?',

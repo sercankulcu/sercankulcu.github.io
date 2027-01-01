@@ -33,7 +33,7 @@ DEMO = {
   }
   veri.push([19, 7.5, 2, 96, 31]);
   var AYK = veri.length - 1, cik = {};
-  function f(v, d) { return v.toFixed(d); }
+  function f(v, d) { return v.toFixed(d).replace("-", "−"); }
   function mk(tag, at, txt) { var e = document.createElementNS(SVGNS, tag); for (var a in at) e.setAttribute(a, at[a]); if (txt) e.textContent = txt; return e; }
   function istat(xi, yi, haric) {
     var p = veri.filter(function (v, i) { return !haric[i]; }), n = p.length, mx = 0, my = 0;
@@ -84,7 +84,7 @@ DEMO = {
     var tam = istat(xi, yi, {}), kok = {}; kok[AYK] = 1;
     var aykSiz = istat(xi, yi, kok);
     var guc = Math.abs(s.r) > 0.7 ? "strong" : Math.abs(s.r) > 0.4 ? "moderate" : "weak";
-    outs[0].innerHTML = "n = " + s.n + " students<br>Pearson r = <b>" + f(s.r, 2) + "</b> (" + guc + ", " + (s.r >= 0 ? "positive" : "negative") + ")<br>" +
+    outs[0].innerHTML = xi === yi ? "Both axes show the same variable; pick two different ones to see a relationship." : "n = " + s.n + " students<br>Pearson r = <b>" + f(s.r, 2) + "</b> (" + guc + ", " + (s.r >= 0 ? "positive" : "negative") + ")<br>" +
       "Line: " + KISA[yi] + " ≈ " + f(s.a, 1) + (s.b >= 0 ? " + " : " − ") + f(Math.abs(s.b), 2) + " × " + KISA[xi];
     outs[1].innerHTML = "The orange point is a student who was ill on exam day. With it r = " + f(tam.r, 2) + ", without it r = " + f(aykSiz.r, 2) +
       ": one record can change the result, so get to know the data first.";
@@ -94,6 +94,6 @@ DEMO = {
   ob.addEventListener("click", function () { if (cik[AYK]) delete cik[AYK]; else cik[AYK] = 1; ciz(); });
   ciz();
 ''',
-    'not': ('Data science starts with a <b>question</b> and ends in a decision: exploratory analysis, cleaning, measuring relationships and communicating the result. '
+    'not': ('Data science starts with a <b>question</b> and ends in a decision. Pearson r runs from −1 to 1; near 0 the linear relationship is weak. '
             'Correlation is not causation: students who study more also attend more; separate the two before giving advice.'),
 }

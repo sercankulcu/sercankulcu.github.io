@@ -87,7 +87,7 @@ char b = 100;
 char c = a + b;      /* a and b promoted to int: 200. Stored back
                         into a char, which cannot hold 200. */</code></pre>
 
-  <p>Toplamanın kendisinde sorun yoktur: işlem <code>int</code> olarak yapılır ve sonuç 200 çıkar. Sorun atamada başlar: 200 yeniden bir <code>char</code> değişkenine konur ve düz <code>char</code> işaretliyse bu değer ona sığmaz.</p>
+  <p>Toplamanın kendisinde sorun yoktur: işlem <code>int</code> olarak yapılır ve sonuç 200 çıkar. Sorun atamada başlar: 200 yeniden bir <code>char</code> değişkenine konur ve yalın <code>char</code> işaretliyse bu değer ona sığmaz.</p>
 
   <p>Yeni başlayanları şaşırtan ilgili bir durum daha vardır:</p>
 
@@ -113,6 +113,8 @@ printf("%zu\n", sizeof(char) + 1);  /* 2, computed in size_t, not int */</code><
       <tr><td>5</td><td>İkisinin sırası eşit ama işaretlilikleri farklıysa <strong>işaretli olan işaretsize dönüştürülür</strong>. İşaretli türün sırası daha yüksek olup işaretsiz türün bütün değerlerini tutamıyorsa da ortak tür işaretsizdir: <code>-1L &lt; 1u</code>, 64 bitlik Linux'ta 1, Windows'ta 0 verir.</td></tr>
     </tbody>
   </table>
+
+  <p><strong>Sıra</strong> (rank), tam sayı türlerinin genişliğe göre dizilişidir: <code>int</code>, <code>long</code> ve <code>long long</code> giderek yükselir. Bir türün işaretli ve işaretsiz biçimi aynı sıradadır.</p>
 
   <p>Hatalara en çok 5. adım yol açar. Diğer adımlar beklendiği gibi işler: bir <code>int</code> ile bir <code>double</code> birlikte kullanıldığında sonuç <code>double</code> olur.</p>
 
@@ -153,7 +155,7 @@ if (a &lt; b) {
   </div>
 </div>
 
-  <p>Aynı düzenek bazı döngüleri sonsuz döngüye çevirir:</p>
+  <p>Aynı düzenek bazı döngüleri sonsuz döngüye çevirir. Aşağıdaki yorumda geçen <code>SIZE_MAX</code>, <code>size_t</code> türünün tutabildiği en büyük değerdir:</p>
 
 <pre><code>size_t n = 0;
 for (size_t i = 0; i &lt; n - 1; i++) {
@@ -161,7 +163,7 @@ for (size_t i = 0; i &lt; n - 1; i++) {
        This loop runs about 18 quintillion times. */
 }</code></pre>
 
-  <p><code>size_t</code> döndüren <code>strlen</code> kullanılırken de aynı nedenle dikkatli olmak gerekir:</p>
+  <p>Bir dizginin uzunluğunu veren <code>strlen</code> (14. hafta) de <code>size_t</code> döndürür; onu kullanırken de aynı nedenle dikkatli olmak gerekir:</p>
 
 <pre><code>if (strlen(s) - 1 &gt;= 0)   /* always true: unsigned is never negative */</code></pre>
 
@@ -174,7 +176,7 @@ for (size_t i = 0; i &lt; n - 1; i++) {
   </ul>
 
   <div class="c-wk-trap">
-    <p><strong>İşaretsiz aritmetik taşmaz, değer başa sarar.</strong> Bu tanımlı bir davranıştır; hesap 2<sup>N</sup> modülünde yapılır. Durum hata olarak bildirilmez ve program yanlış bir değerle çalışmayı sürdürür. İşaretli taşma ise tanımsız davranıştır (bkz. 36. hafta). İki durumda da programı koruyan bir mekanizma yoktur.</p>
+    <p><strong>İşaretsiz aritmetik taşmaz, değer başa sarar.</strong> Bu tanımlı bir davranıştır; hesap 2<sup>N</sup> modülünde yapılır, yani sonuç olarak 2<sup>N</sup>'ye bölümden kalan saklanır (N, türün bit sayısıdır). Durum hata olarak bildirilmez ve program yanlış bir değerle çalışmayı sürdürür. İşaretli taşma ise tanımsız davranıştır (bkz. 36. hafta). İki durumda da programı koruyan bir mekanizma yoktur.</p>
   </div>
 </section>
 
@@ -184,7 +186,7 @@ for (size_t i = 0; i &lt; n - 1; i++) {
   <p>Cast, bir dönüştürmeyi açıkça yaptırır:</p>
 <pre><code>double average = (double)total / count;</code></pre>
 
-  <p>Cast'in yeri sonucu belirler. <code>(double)total / count</code> önce <code>total</code>'ı dönüştürür; böylece bölme <code>double / int</code> → <code>double</code> olur. <code>(double)(total / count)</code> ise önce tam sayı bölmesini yapar, sonra zaten kırpılmış sonucu genişletir. Doğru ortalama ile yanlış ortalama arasındaki tek fark parantezlerin yeridir.</p>
+  <p>Cast'in yeri sonucu belirler. <code>(double)total / count</code> önce <code>total</code>'ı dönüştürür; böylece bölme <code>double / int</code> → <code>double</code> olur. <code>(double)(total / count)</code> ise önce tam sayı bölmesini yapar, sonra zaten kesilmiş sonucu genişletir. Doğru ortalama ile yanlış ortalama arasındaki tek fark parantezlerin yeridir.</p>
 
   <h3>Cast ne zaman uygundur</h3>
   <ul>
@@ -214,13 +216,13 @@ if (some_large_int &gt;= SHRT_MIN &amp;&amp; some_large_int &lt;= SHRT_MAX) {
     <tbody>
       <tr><td>Büyük tam sayı → küçük tam sayı</td><td>Yüksek basamaklı bitler atılır. Hedef işaretsizse sonuç modüler aritmetikle tanımlıdır, işaretliyse gerçekleme tanımlıdır.</td></tr>
       <tr><td>Negatif → işaretsiz</td><td>Tanımlı: 2<sup>N</sup> eklenir. −1, en büyük değer olur.</td></tr>
-      <tr><td><code>double</code> → tam sayı</td><td>Kesirli kısım atılır; değer yuvarlanmaz, sıfıra doğru kırpılır. Değer hedefin aralığı dışındaysa davranış tanımsızdır.</td></tr>
+      <tr><td><code>double</code> → tam sayı</td><td>Kesirli kısım atılır; değer yuvarlanmaz, sıfıra doğru kesilir. Değer hedefin aralığı dışındaysa davranış tanımsızdır.</td></tr>
       <tr><td>Tam sayı → <code>float</code></td><td>Duyarlık kaybolabilir. 32 bitlik bir <code>int</code>'te, bir <code>float</code>'ın tutabileceğinden daha fazla anlamlı basamak bulunabilir.</td></tr>
       <tr><td><code>double</code> → <code>float</code></td><td>Gösterilebilen en yakın <code>float</code>'a yuvarlanır; sonsuz olabilir.</td></tr>
     </tbody>
   </table>
 
-  <p>Kayan noktalıdan tam sayıya dönüştürmede değerin kırpıldığı unutulmamalıdır: <code>(int)3.99</code> ifadesi 3, <code>(int)-3.99</code> ifadesi −3 verir. Yuvarlama için <code>&lt;math.h&gt;</code> içindeki <code>round</code>, <code>floor</code> veya <code>ceil</code> kullanılmalı ve program <code>-lm</code> ile bağlanmalıdır.</p>
+  <p>Kayan noktalıdan tam sayıya dönüştürmede değerin kesildiği unutulmamalıdır: <code>(int)3.99</code> ifadesi 3, <code>(int)-3.99</code> ifadesi −3 verir. Yuvarlama için <code>&lt;math.h&gt;</code> içindeki <code>round</code>, <code>floor</code> veya <code>ceil</code> kullanılmalı ve program <code>-lm</code> ile bağlanmalıdır.</p>
 </section>
 
 <section>
@@ -247,7 +249,7 @@ static bool nearly_equal(double a, double b, double relative)
     return isfinite(diff) &amp;&amp; diff &lt;= relative * scale;
 }</code></pre>
 
-  <p><code>relative</code> değeri dilin kurallarına göre değil, çözülen probleme göre seçilir. Birkaç aritmetik adımla elde edilen <code>double</code> değerler için <code>1e-9</code> dolayında bir değer uygundur. <code>a == b</code> sınaması iki eşit sonsuzu da kapsar; <code>isfinite</code> ise bir sonsuzun sonlu bir sayıya yakın çıkmasını önler. Uzun bir hesaplamada hata birikerek büyür; tolerans da onunla birlikte büyütülmelidir.</p>
+  <p><code>fabs</code> bir sayının mutlak değerini, <code>fmax</code> iki sayının büyük olanını verir. İzin verilen fark böylece sayıların büyüklüğüyle birlikte artar. <code>relative</code> değeri dilin kurallarına göre değil, çözülen probleme göre seçilir. Birkaç aritmetik adımla elde edilen <code>double</code> değerler için <code>1e-9</code> dolayında bir değer uygundur. <code>a == b</code> sınaması iki eşit sonsuzu da kapsar; <code>isfinite</code> ise bir sonsuzun sonlu bir sayıya yakın çıkmasını önler. <code>DBL_EPSILON</code> (5. hafta; yaklaşık 2,2 × 10⁻¹⁶), 1,0 ile bir sonraki <code>double</code> arasındaki farktır; burada bundan küçük farklar sıfır sayılır. Karşılaştırılacak değerlerin kendisi de bu kadar küçükse bu sınama çıkarılmalıdır, yoksa hepsi eşit görünür. Uzun bir hesaplamada hata birikerek büyür; tolerans da onunla birlikte büyütülmelidir.</p>
 
   <h3>Hatanın birikmesi</h3>
 <pre><code>double sum = 0.0;
@@ -272,7 +274,7 @@ isfinite(y)   /* false */
 </section>
 
 <section>
-  <h2><span class="c-wk-num">8</span>Çalışılmış örnek: hata vermeden derlenen iki kusur</h2>
+  <h2><span class="c-wk-num">8</span>Çözümlü örnek: hata vermeden derlenen iki kusur</h2>
 
   <p>Programı <code>convert.c</code> adıyla kaydedin.</p>
 
@@ -360,7 +362,7 @@ int main(void)
 <pre><code>gcc -std=c17 -Wall -Wextra -g -o convert convert.c -lm
 ./convert</code></pre>
 
-  <p><code>-lm</code> gereklidir: <code>&lt;math.h&gt;</code>, <code>fmax</code> ve <code>lround</code> işlevlerini bildirir, ama gerçekleştirimleri matematik kütüphanesindedir ve bağlayıcı o kütüphaneye ancak istenirse bakar. Bu seçenek verilmezse 1. haftada görülen <code>undefined reference</code> hatası alınır.</p>
+  <p><code>-lm</code> gereklidir: <code>&lt;math.h&gt;</code>, <code>fmax</code> ve <code>lround</code> fonksiyonlarını bildirir, ama bu fonksiyonların gövdeleri matematik kütüphanesindedir ve bağlayıcı o kütüphaneye ancak istenirse bakar. Bu seçenek verilmezse 1. haftada görülen <code>undefined reference</code> hatası alınır.</p>
 
   <h3>Uyarıları okuma</h3>
 <pre><code>convert.c:24:57: warning: comparison of integer expressions of different
@@ -376,7 +378,7 @@ int main(void)
     <tbody>
       <tr><td><code>int</code> ile <code>size_t</code>'i karşılaştırmak</td><td>Negatif değerler çok büyük sayılara dönüşür ve karşılaştırma ters sonuç verir</td><td>İfade başına tek bir işaretlilik kullanın; <code>-Wsign-compare</code> uyarılarını dikkate alın.</td></tr>
       <tr><td><code>length</code> 0 iken <code>i &lt; length - 1</code></td><td>Değer <code>SIZE_MAX</code>'a sarar ve döngü hiç bitmez</td><td><code>i + 1 &lt; length</code> yazın.</td></tr>
-      <tr><td><code>(double)(a / b)</code></td><td>Tam sayı bölmesi zaten kırpmıştır</td><td><code>(double)a / b</code>.</td></tr>
+      <tr><td><code>(double)(a / b)</code></td><td>Tam sayı bölmesi zaten kesmiştir</td><td><code>(double)a / b</code>.</td></tr>
       <tr><td><code>if (x == 0.1)</code></td><td>Sonuç neredeyse her zaman yanlıştır</td><td>Büyüklüğe göre ölçeklenen bir toleransla karşılaştırın.</td></tr>
       <tr><td>Uyarıyı susturmak için cast eklemek</td><td>Hata yerinde kalır, uyarı kaybolur</td><td>Uyarıyı anlayın; cast'i yalnızca nedenini açıklayabiliyorsanız kullanın.</td></tr>
       <tr><td>Para için <code>double</code> kullanmak</td><td>Yuvarlama hatası birikir</td><td>Tutarı en küçük birim cinsinden tam sayı olarak saklayın.</td></tr>
@@ -396,12 +398,12 @@ int main(void)
 
   <details>
     <summary><code>(double)total / count</code> ile <code>(double)(total / count)</code> arasındaki fark nedir?</summary>
-    <p>Birincisi bölmeden önce <code>total</code>'ı dönüştürür; böylece bölme <code>double</code> olarak yapılır ve kesir korunur. İkincisi iki tam sayıyı böler, sonucu hemen kırpar ve ardından zaten yanlış olan sonucu genişletir. Ortalamayı yalnızca birincisi doğru hesaplar.</p>
+    <p>Birincisi bölmeden önce <code>total</code>'ı dönüştürür; böylece bölme <code>double</code> olarak yapılır ve kesir korunur. İkincisi iki tam sayıyı böler, sonucu hemen keser ve ardından zaten yanlış olan sonucu genişletir. Ortalamayı yalnızca birincisi doğru hesaplar.</p>
   </details>
 
   <details>
     <summary><code>a</code> ve <code>b</code> ikisi de 100 iken <code>char c = a + b;</code> bir hata mıdır?</summary>
-    <p>Derleme hatası değildir. İşlenenler <code>int</code>'e yükseltilir, 200 toplamı doğru hesaplanır ve atamada yeniden <code>char</code>'a dönüştürülür. Düz <code>char</code> işaretli ve 8 bitse 200 ona sığmaz ve sonuç gerçekleme tanımlıdır. Sorun aritmetikte değil, değerin saklanmasındadır.</p>
+    <p>Derleme hatası değildir. İşlenenler <code>int</code>'e yükseltilir, 200 toplamı doğru hesaplanır ve atamada yeniden <code>char</code>'a dönüştürülür. Yalın <code>char</code> işaretli ve 8 bitse 200 ona sığmaz ve sonuç gerçekleme tanımlıdır. Sorun aritmetikte değil, değerin saklanmasındadır.</p>
   </details>
 
   <details>
@@ -410,7 +412,7 @@ int main(void)
   </details>
 
   <details>
-    <summary><code>double</code> dizisinin sıralaması anlamsız çıkıyor ve elemanlardan biri <code>NaN</code>. <code>NaN</code> sıralamayı neden bozar?</summary>
+    <summary><code>double</code> dizisinin sıralaması anlamsız çıkıyor ve öğelerden biri <code>NaN</code>. <code>NaN</code> sıralamayı neden bozar?</summary>
     <p>NaN ile yapılan <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code> ve <code>==</code> karşılaştırmaları yanlıştır. Bu yüzden bir karşılaştırma fonksiyonuna göre <code>NaN</code> hiçbir değerden ne önce ne sonra gelir, hiçbirine eşit de değildir. Bu durum sıralama algoritmasının varsaydığı düzeni bozar ve sonucun tamamı hatalı çıkabilir. Sıralamadan önce <code>NaN</code> değerleri ayıklanmalı ya da reddedilmelidir.</p>
   </details>
 </section>

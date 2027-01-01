@@ -121,7 +121,7 @@ DEMO = {
     });
     var kacan = 3 - dogru;
     out.innerHTML = adaylar.length + " windows scanned, above threshold <b>" + gecen.length + "</b><br>" +
-      (secim.nms ? "After suppression: " + tut.length + " boxes<br>" : "Suppression off: every candidate is a box<br>") +
+      (secim.nms ? "After suppression: " + tut.length + (tut.length === 1 ? " box<br>" : " boxes<br>") : "Suppression off: every candidate is a box<br>") +
       "Correct: <b>" + dogru + "</b> &nbsp;False: <b>" + yanlis + "</b> &nbsp;Missed: <b>" + kacan + "</b><br>" +
       "Mean IoU: " + (dogru ? (iouT / dogru).toFixed(2) : "–") +
       "<div style=\"font-size:12.5px;color:var(--ds-muted);margin-top:3px\">Dashed blue: ground truth. Green: correct detection, red: false.</div>";

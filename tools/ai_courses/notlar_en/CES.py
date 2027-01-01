@@ -67,7 +67,8 @@ NOT = dict(
             'do not lead to a good collective outcome, the way to improve it is to change those rewards (through '
             'penalties, repeated interaction or agreements).',
             ('h3', 'Mixed strategies'),
-            'Not every game has a pure equilibrium, and some have more than one. In such cases agents can choose their '
+            'An equilibrium in which each agent settles on one definite action is called <em>pure</em>. Not every game has a '
+            'pure equilibrium, and some have more than one. In such cases agents can choose their '
             'actions at random. Take the two drivers on the narrow road again: each chooses G (go) or W (wait). The payoffs (driver 1, driver 2) '
             'are (−10, −10) for (G, G), a collision; (2, 0) for (G, W); (0, 2) for (W, G); and (−1, −1) for (W, W), lost '
             'time. (G, W) and (W, G) are both pure equilibria, but two drivers in identical positions have no way of '
@@ -139,7 +140,7 @@ NOT = dict(
              'are empty. An agent is happy if at least half of its <em>occupied</em> neighbors (the cell to the left '
              'and the cell to the right) are of its own type; with no neighbors it is also happy. An unhappy agent moves '
              'to the first empty cell where it would be happy.</p>'),
-            ('ornek', 'Blocks in three moves', '<p>The line has 10 cells ("." is an empty cell): '
+            ('ornek', 'Blocks in three moves', '<p>The line has 10 cells, counted from 0; "." is an empty cell: '
              '<span class="m">OOXOX.XOX.</span>. At each step the leftmost unhappy agent moves.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Start.</strong> The O\'s in cells 0 and 1 are happy (cell 1\'s neighbors are O and X, so 1/2). '

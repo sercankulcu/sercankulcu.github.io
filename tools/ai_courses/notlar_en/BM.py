@@ -52,6 +52,9 @@ NOT = dict(
              [['cold', '(10, 10, 16, 22)', 'left shoulder'],
               ['warm', '(18, 24, 24, 30)', 'triangle'],
               ['hot', '(26, 32, 40, 40)', 'right shoulder']]),
+            'The variable ranges from 10 to 40 °C. In a shoulder shape the edge at the end of the range is vertical: a left '
+            'shoulder has <span class="m">a = b</span> and a right shoulder <span class="m">c = d</span>, so the degree '
+            'stays at 1 up to the end.',
             ('ornek', 'Membership degrees and operations', '<p>The room is at <span class="m">27 °C</span> with a relative '
              'humidity of <span class="m">50%</span>. For humidity we use the terms "dry" <span class="m">(20, 20, 40, 60)</span> '
              'and "humid" <span class="m">(40, 60, 100, 100)</span>.</p>'
@@ -73,7 +76,7 @@ NOT = dict(
             'At the values 0 and 1, the fuzzy operations reproduce the classical ones exactly: '
             '<span class="m">min(1, 0) = 0</span>, <span class="m">max(1, 0) = 1</span>, <span class="m">1 − 1 = 0</span>. '
             'For values in between, minimum and maximum are not the only option; other pairs exist, such as the product '
-            'for AND and the probabilistic sum for OR (the family of t-norms and t-conorms). These notes stick to minimum '
+            'for AND and the probabilistic sum, <span class="m">a + b − ab</span>, for OR (the family of t-norms and t-conorms). These notes stick to minimum '
             'and maximum, while the course covers the whole family.',
             ('hata', '<p>Carrying over to fuzzy sets the classical rule that a set united with its complement gives '
              'everything and intersected with it gives nothing. In the example above, "warm OR NOT warm" = '
@@ -159,7 +162,8 @@ NOT = dict(
             'The design parameters are the corners of the membership functions, the number of terms, the rule '
             'consequents and the choice of operations. They are usually tuned by trial and error or from data, using '
             'neuro-fuzzy methods such as ANFIS. Neighboring membership functions must overlap: without overlap, some '
-            'inputs fire no rule at all, and the denominator becomes zero.',
+            'inputs fire no rule at all, and the denominator becomes zero. Once tuned, the controller must still be checked '
+            'for <em>stability</em>: it should bring the system to the desired value and keep it there without oscillating.',
             ('hata', '<p>Assuming the rule base will stay small on its own. The size of the full rule base is the product '
              'of the numbers of terms of all the inputs: three inputs with 5 terms each give '
              '<span class="m">5 × 5 × 5 = 125</span> rules, and four inputs give <span class="m">625</span>. For any '

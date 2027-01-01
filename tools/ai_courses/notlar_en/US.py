@@ -33,7 +33,7 @@ NOT = dict(
         'Experts cannot put most of what they know into words: an experienced mechanic may say "that noise doesn\'t '
         'sound right" yet be unable to write down the rule behind it. Drawing knowledge out of an expert and turning it '
         'into rules is called <em>knowledge acquisition</em>, and it is well known as the bottleneck of these systems. '
-        'As the number of rules grows, rules begin to shadow or contradict one another, so besides inference methods '
+        'As the number of rules grows, rules begin to shadow one another (one keeps another from ever firing) or to contradict one another, so besides inference methods '
         'the course also covers how to check and maintain a knowledge base. Rules are not the only way to write '
         'knowledge, either: objects, classes and the relations between them are represented with an ontology (the '
         'third core section).',
@@ -49,7 +49,7 @@ NOT = dict(
              'satisfied by the facts and which have not yet fired (the conflict set). <strong>2. Select:</strong> choose '
              'one of them by conflict resolution (for example the rule with the most conditions, i.e. the most specific '
              'one). <strong>3. Fire:</strong> add its conclusion to the facts. Stop when the conflict set is empty.</p>'),
-            ('ornek', 'Tracing a battery fault', '<p>Here is the rule base, a small piece of a fault diagnosis system:</p>'
+            ('ornek', 'Tracing a battery fault', '<p>Here is the rule base, a small piece of a fault diagnosis system (∧ means "and"):</p>'
              '<ul><li><span class="m">R1:</span> headlights dim → battery weak</li>'
              '<li><span class="m">R2:</span> engine not cranking ∧ battery weak → battery flat</li>'
              '<li><span class="m">R3:</span> battery flat ∧ battery old → replace battery</li>'
@@ -74,7 +74,7 @@ NOT = dict(
             'hand), <strong>recency</strong> (the rule that uses the most recently added fact goes first) and simple rule '
             'order. In large systems, comparing every rule against the facts from scratch in every round is slow. The '
             'Rete algorithm stores earlier matches and recomputes only the ones that depend on facts that have changed; '
-            'CLIPS uses it, and Drools uses Phreak, an algorithm derived from it.',
+            'of the widely used rule engines, CLIPS uses it, and Drools uses Phreak, an algorithm derived from it.',
             ('hata', '<p>Letting a rule fire on the same facts forever. If a rule whose conditions hold is matched again '
              'in every round, the system never stops. Engines prevent this by allowing a rule to fire only once for a '
              'given set of facts and by removing fired rules from the conflict set (the "not yet fired" condition above). '
@@ -85,7 +85,7 @@ NOT = dict(
             '<em>Backward chaining</em> starts from the goal. It finds a rule whose conclusion is the goal, and that '
             'rule\'s conditions become subgoals. A subgoal that is a known fact is proved; one that is the conclusion of '
             'another rule leads down into that rule\'s conditions; and one that is neither is put to the user as a '
-            'question. This is how Prolog works, and it suits diagnosis systems well because it asks only the questions '
+            'question. This is how the logic programming language Prolog works, and it suits diagnosis systems well because it asks only the questions '
             'that matter for the goal.',
             ('ornek', 'From the goal backwards', '<p>We use the rule base above, starting with no known facts. The goal '
              'is <em>charge battery</em>. Conditions are tried from left to right, depth first, and the user\'s answers '
@@ -120,7 +120,7 @@ NOT = dict(
             'explanation. With learned models, an explanation like this has to be reconstructed after the fact (see '
             '<a href="Chapter_15_Explainable_AI_and_Ethics.html">Explainable AI and Ethics</a>).',
             ('h3', 'Uncertainty: certainty factors'),
-            'Real-world rules are rarely certain. MYCIN attaches a <em>certainty factor</em> (CF) to each rule, a number '
+            'Real-world rules are rarely certain. MYCIN, a 1970s expert system for blood infections, attaches a <em>certainty factor</em> (CF) to each rule, a number '
             'between −1 and 1; here we use only positive values. The confidence in a rule\'s conclusion is the smallest '
             'confidence among its conditions multiplied by the rule\'s own factor. If two rules support the same '
             'conclusion with confidences <span class="m">c₁</span> and <span class="m">c₂</span>, the combined confidence '
@@ -137,8 +137,8 @@ NOT = dict(
              'exceed 1. The order in which they are combined makes no difference: '
              '<span class="m">0.50 + 0.54 · 0.50 = 0.77</span>.</p>'),
             ('hata', '<p>Mistaking a certainty factor for a probability. The factors reflect the expert\'s degree of '
-             'belief in the rules; they need not obey the axioms of probability, and the conditions are simply assumed to '
-             'be independent. For a consistent treatment of uncertainty, '
+             'belief in the rules; they need not obey the rules of probability, and the pieces of evidence supporting the '
+             'same conclusion are simply assumed to be independent. For a consistent treatment of uncertainty, '
              '<a href="Chapter_12_Probabilistic_Graphical_Models.html">Probabilistic Graphical Models</a> are used, while '
              'partial truth is the subject of <a href="Chapter_09_Fuzzy_Logic.html">Fuzzy Logic</a>.</p>'),
         ]),
@@ -146,9 +146,9 @@ NOT = dict(
             'Rules are good for writing down "what to do", but describing what a domain <em>contains</em> calls for a '
             'different language. A dog is a mammal and a mammal is an animal: relations between classes like these are '
             'kept in an <strong>ontology</strong>. If knowledge is written as <em>triples</em> (subject, relation, '
-            'object), the whole knowledge base becomes a graph whose nodes are concepts or objects and whose edges are '
-            'relations. Such a graph is the basic data model of RDF and of applications like Google\'s knowledge graph. '
-            'OWL adds meanings such as class, subclass and restriction on top of the triples.',
+            'object), the whole knowledge base becomes a <em>knowledge graph</em>, whose nodes are concepts or objects and whose edges are '
+            'relations. Triples are the basic data model of RDF, the web standard for describing data, and of applications '
+            'like Google\'s knowledge graph. The ontology language OWL adds meanings such as class, subclass and restriction on top of the triples.',
             ('tanim', 'Triples and the subclass rule', '<p>A triple has the form <span class="m">(subject, relation, '
              'object)</span>, for example <span class="m">(Rex, type, Dog)</span>. Two basic inferences are enough: '
              '<strong>(1)</strong> if (X, subClassOf, Y) and (Y, subClassOf, Z), then (X, subClassOf, Z); '
@@ -171,7 +171,7 @@ NOT = dict(
              '<li><strong>Applying rule 2.</strong> Rex is a Mammal and an Animal (2 triples), Tom is a Mammal and an '
              'Animal (2 triples), and Tweety is an Animal (1 triple): five new triples.</li>'
              '<li><strong>Total.</strong> 7 asserted + 2 + 5 = 14 triples, 7 of which were found by inference.</li>'
-             '<li><strong>Query.</strong> Asking for "all objects that are animals" (the SPARQL pattern '
+             '<li><strong>Query.</strong> Asking for "all objects that are animals" (in SPARQL, the query language for such graphs, the pattern '
              '<span class="m">?x type Animal</span>) returns three results: Rex, Tom and Tweety. Asking for "mammals" '
              'returns two: Rex and Tom.</li></ol>'
              '<p>Nobody stated that Tweety is an "Animal"; the ontology derived it from the subclass chain. Without '
@@ -183,12 +183,12 @@ NOT = dict(
             'the default from the superclass is used. This is inheritance in a class hierarchy, much like inheritance in '
             'Java. A <em>semantic network</em> draws the same knowledge as nodes joined by labeled edges, and triples are '
             'the plain form underlying both. Description logics give these structures a consistent and decidable logical '
-            'foundation.',
+            'foundation (decidable means that every question can be answered in a finite number of steps).',
             ('hata', '<p>Treating a fact that the ontology does not state as false. OWL works under the open world '
              'assumption: if "Tweety is not a dog" is not stated, the system simply does not know it, and it does not '
              'count it as false either. Prolog and CLIPS, by contrast, work under the closed world assumption, where '
-             'whatever cannot be proved is taken to be false. R4 failing to match above because "battery new" was never '
-             'stated is an example of this. Mixing the two assumptions leads to unreasonable conclusions.</p>'),
+             'whatever cannot be proved is taken to be false. For example, a rule with the condition "not battery new" treats that condition as true '
+             'for as long as "battery new" has not been stated. Mixing the two assumptions leads to unreasonable conclusions.</p>'),
         ]),
     ],
     ozet=[

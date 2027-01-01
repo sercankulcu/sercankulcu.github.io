@@ -248,7 +248,7 @@ shadow.c:3:5: <span class="c17-n">note</span>: previous declaration is here
           <div class="ds-deck__grid ds-deck__grid--3 ds-deck__grid--roomy">
             <div class="ds-deck__card"><span class="ds-deck__tag">Guarantee</span><strong>Initialized once, before <code>main</code></strong>A <code>static</code> variable's initializer must be a constant expression. It does not run at the first call.</div>
             <div class="ds-deck__card"><span class="ds-deck__tag">Guarantee</span><strong>Zero without an initializer</strong>Any static object without an initializer is <b>zero-initialized</b>. An automatic variable contains garbage.</div>
-            <div class="ds-deck__card"><span class="ds-deck__tag">Cost</span><strong>No longer reentrant</strong>Two threads calling the function share the variable, and so do two nested calls. <code>strtok</code> (week 14) is the library's example.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Cost</span><strong>No longer reentrant</strong>If the function is called again before a call finishes (a nested call or a second thread), both calls share the variable. <code>strtok</code> (week 14) is the library's example.</div>
           </div>
           <div class="ds-deck__callout"><b>When it is right:</b> a counter or cache private to one function. File-scope visibility would expose it unnecessarily.</div>
         </section>
@@ -260,7 +260,7 @@ shadow.c:3:5: <span class="c17-n">note</span>: previous declaration is here
 <span class="kw">static</span> <span class="kw">void</span> helper(<span class="kw">void</span>) { … }   <span class="cm">/* likewise */</span></pre>
           <ul class="c17-gap">
             <li>A file-scope object already has static duration; <code>static</code> cannot add to that.</li>
-            <li>Applied to a file-scope name, <code>static</code> restricts <strong>linkage</strong>: the name cannot be referenced from another translation unit.</li>
+            <li>Applied to a file-scope name, <code>static</code> restricts <strong>linkage</strong>: the name cannot be referenced from another translation unit, that is, from another <code>.c</code> file compiled separately.</li>
             <li>That is week 28's subject, and it is the basis of information hiding in C.</li>
           </ul>
           <table class="ds-deck__table c17-tbl c17-gap">
@@ -303,7 +303,7 @@ shadow.c:3:5: <span class="c17-n">note</span>: previous declaration is here
           </table>
           <div class="ds-deck__grid ds-deck__grid--2 c17-gap">
             <div class="ds-deck__card c17-c"><strong><code>.bss</code> stores only a size</strong>Zeroed statics are not in the executable file. The loader zeroes that much memory at startup, so a ten-megabyte zeroed array leaves the file tiny.</div>
-            <div class="ds-deck__card c17-c"><strong>Week 14's crash, explained</strong>A string literal lives in <code>.rodata</code>. Writing there is refused by the memory management unit, not by C.</div>
+            <div class="ds-deck__card c17-c"><strong>Week 14's crash, explained</strong>A string literal lives in <code>.rodata</code>. C does not stop a write there; the MMU, the part of the processor that checks memory accesses, refuses it.</div>
           </div>
         </section>
 
@@ -369,7 +369,7 @@ shadow.c:3:5: <span class="c17-n">note</span>: previous declaration is here
             <li>There is no error message for this, only a <strong>segmentation fault</strong>.</li>
             <li>Anything large belongs on the <strong>heap</strong>, which is week 19.</li>
           </ul>
-          <div class="ds-deck__callout"><b>Stack overflow is not reported gracefully.</b> The stack grows downward into an unmapped guard page and the program receives a fatal signal. There is no <code>NULL</code> to check and no error code. <code>-fsanitize=address</code> reports <em>stack-overflow</em>, but the language itself gives you nothing.</div>
+          <div class="ds-deck__callout"><b>Stack overflow is not reported gracefully.</b> The stack grows downward into an inaccessible guard page, and the operating system ends the program with a signal. There is no <code>NULL</code> to check and no error code. <code>-fsanitize=address</code> reports <em>stack-overflow</em>, but the language itself has no way to check for it.</div>
         </section>
 
         <!-- ============ GLOBAL STATE ============ -->
@@ -398,7 +398,7 @@ shadow.c:3:5: <span class="c17-n">note</span>: previous declaration is here
 <span class="kw">void</span> reset(Accumulator *a)        { a-&gt;total = 0;  }
 <span class="kw">int</span>  report(<span class="kw">const</span> Accumulator *a) { <span class="kw">return</span> a-&gt;total; }</pre>
           <ul class="c17-gap">
-            <li>A parameter now, a pointer to a structure from week 21 onward. Week 33 makes it an opaque handle.</li>
+            <li><code>Accumulator</code> names a structure type with one member, <code>total</code>; <code>a-&gt;total</code> is that member of the structure <code>a</code> points to. Structures are week 21.</li>
             <li>Longer to write and better in every other respect: independent instances, testable in isolation, and no data race as long as each thread uses its own instance.</li>
             <li>The <code>const</code> says which operations are read-only.</li>
           </ul>
@@ -434,7 +434,7 @@ shadow.c:3:5: <span class="c17-n">note</span>: previous declaration is here
             <ul class="ds-deck__small">
               <li>One object of each kind, with the region it should land in written beside it.</li>
               <li><code>message</code> is a <code>const</code> pointer to a literal: both stay read-only.</li>
-              <li><code>big_zero_array</code> is 400,000 bytes of zeros. Watch what it does to the executable's size.</li>
+              <li><code>big_zero_array</code> is 400,000 bytes of zeros. The <code>size</code> slide shows what it does to the executable.</li>
             </ul>
           </div>
 <pre class="c17-sm c17-gap">gcc -std=c17 -Wall -Wextra -Wshadow -g -o layout layout.c
@@ -578,7 +578,7 @@ layout.c:18:12: <span class="c17-n">note</span>: previous declaration is here
   3521   664 400064 404249 62b19 layout</pre>
               <ul class="ds-deck__small c17-gap">
                 <li><code>bss</code> is about 400 KB, the zeroed array, yet the file on disk is a few kilobytes.</li>
-                <li>Delete <code>big_zero_array</code>, rebuild, and watch <code>bss</code> collapse.</li>
+                <li>Delete <code>big_zero_array</code>, rebuild, and <code>bss</code> becomes much smaller.</li>
               </ul>
             </div>
             <div>
@@ -592,7 +592,7 @@ layout.c:18:12: <span class="c17-n">note</span>: previous declaration is here
                   <tr><td><code>B</code></td><td>bss</td></tr>
                 </tbody>
               </table>
-              <p class="ds-deck__small">The variables land where the table of six regions predicted. The one exception is <code>message</code>: it holds an address that is filled in at load time, so it may appear as D, while <code>lookup</code> is R.</p>
+              <p class="ds-deck__small">A lowercase letter marks a <code>static</code> name: <code>file_private</code> appears with <code>d</code>. The variables land where the table of six regions predicted. The one exception is <code>message</code>: it holds an address that is filled in at load time, so it may appear as D, while <code>lookup</code> is R.</p>
             </div>
           </div>
           <p class="ds-deck__foot">Output of <code>size</code> as given in the lecture notes (GNU binutils on Linux). Week 52 uses the same tools on a firmware image.</p>
@@ -619,7 +619,7 @@ layout.c:18:12: <span class="c17-n">note</span>: previous declaration is here
               </ul>
             </div>
           </div>
-          <div class="ds-deck__callout">Week 18 does this arithmetic deliberately: depth limit ≈ stack size ÷ frame size.</div>
+          <div class="ds-deck__callout">Week 18 does this calculation in detail: depth limit ≈ stack size ÷ frame size.</div>
         </section>
 
         <!-- ============ COMMON MISTAKES ============ -->
@@ -641,7 +641,7 @@ layout.c:18:12: <span class="c17-n">note</span>: previous declaration is here
             <div class="ds-deck__card c17-c"><strong>Shadowing a variable by accident</strong>The wrong object is modified.<br><span class="c17-ok">Fix:</span> compile with <code>-Wshadow</code>.</div>
             <div class="ds-deck__card c17-c"><strong>Globals instead of parameters</strong>Untestable, unreusable, thread-unsafe.<br><span class="c17-ok">Fix:</span> pass state explicitly; group it in a struct.</div>
             <div class="ds-deck__card c17-c"><strong>A static local in a function called from threads</strong>Shared state, a data race.<br><span class="c17-ok">Fix:</span> make the state a parameter (week 41).</div>
-            <div class="ds-deck__card c17-c"><strong>Assuming a static initializer runs at the first call</strong>It runs once, before <code>main</code>.<br><span class="c17-ok">Fix:</span> use a flag if you need lazy initialization.</div>
+            <div class="ds-deck__card c17-c"><strong>Assuming a static initializer runs at the first call</strong>It runs once, before <code>main</code>.<br><span class="c17-ok">Fix:</span> use a flag variable if the value must be computed on first use.</div>
           </div>
         </section>
 
@@ -732,7 +732,7 @@ layout.c:18:12: <span class="c17-n">note</span>: previous declaration is here
             <summary>Show answers</summary>
             <ol>
               <li>A <code>static</code> local: block scope (no other function can name it), static duration (it keeps its value between calls).</li>
-              <li>The loader zeroes <code>.bss</code> before <code>main</code>. A local is created by moving the stack pointer, which does not clear memory; whatever the previous call left there remains.</li>
+              <li>The loader zeroes <code>.bss</code> before <code>main</code>. A local is created by moving the stack pointer (the register that holds the end of the stack), which does not clear memory; whatever the previous call left there remains.</li>
               <li>It goes in <code>.bss</code>, which records only a size. With a non-zero initializer it would move to <code>.data</code>, and its contents would be in the file.</li>
               <li>A fatal signal, a segmentation fault with no message and no return code to check. Bound the depth, or move large data to the heap.</li>
             </ol>
@@ -749,7 +749,7 @@ layout.c:18:12: <span class="c17-n">note</span>: previous declaration is here
             <li>A <code>static</code> local has block scope and static duration: initialized once, before <code>main</code>, zero by default.</li>
             <li>At file scope, <code>static</code> restricts linkage instead.</li>
             <li>Six regions: <code>.text</code>, <code>.rodata</code>, <code>.data</code>, <code>.bss</code>, heap, stack.</li>
-            <li>Each call pushes a frame; locals vanish on return; the stack is small and overflows silently.</li>
+            <li>Each call pushes a frame; locals vanish on return; the stack is small, and an overflow gives no error message.</li>
             <li>Prefer passing state explicitly to global variables.</li>
           </ul>
         </section>

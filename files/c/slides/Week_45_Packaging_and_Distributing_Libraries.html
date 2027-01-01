@@ -191,7 +191,7 @@ INTARRAY_API <span class="kw">const</span> <span class="kw">char</span> *intarra
               <tr><td><code>extern "C"</code> guard</td><td>Six lines; the library becomes usable from C++.</td></tr>
             </tbody>
           </table>
-          <div class="ds-deck__callout c45-gap"><code>INTARRAY_VERSION_MINOR</code> is baked into the caller at compile time; <code>intarray_version_string()</code> reports the shared library actually loaded. When they disagree you have a deployment problem, and without both you cannot detect it.</div>
+          <div class="ds-deck__callout c45-gap"><code>INTARRAY_VERSION_MINOR</code> is fixed in the caller at compile time; <code>intarray_version_string()</code> reports the shared library that is actually loaded. If they differ unexpectedly, something is wrong with the installation, and with only one of them you could not see it.</div>
         </section>
 
         <!-- ============ API VERSUS ABI ============ -->
@@ -203,11 +203,11 @@ INTARRAY_API <span class="kw">const</span> <span class="kw">char</span> *intarra
             <tbody>
               <tr><td>Compatible means</td><td>Existing source still compiles</td><td>Existing <em>binaries</em> still run</td></tr>
               <tr><td>Broken by</td><td>Removing a function, changing a signature</td><td>Anything that changes layout, size, or calling convention</td></tr>
-              <tr><td>Detected</td><td>At compile time, loudly</td><td>At run time, as corruption</td></tr>
+              <tr><td>Detected</td><td>At compile time, as a compiler error</td><td>At run time, as memory corruption</td></tr>
             </tbody>
           </table>
-          <p class="c45-gap">ABI is the harder discipline because the breakages are <strong>invisible in the header's text</strong>.</p>
-          <div class="ds-deck__callout"><b>An ABI break with no API break is the dangerous one.</b> The user's code still compiles, so nothing warns. Their existing binary loads the new library, allocates the old size, and writes past the end of every object. The symptom is memory corruption in code that was not recompiled and did not change.</div>
+          <p class="c45-gap">ABI compatibility is harder to keep, because a break is <strong>not visible in the text of the header</strong>.</p>
+          <div class="ds-deck__callout"><b>An ABI break with no API break is the dangerous one.</b> The user's code still compiles, so nothing warns. Their existing binary loads the new library but still allocates objects of the old size, and the library writes past their end. The symptom is memory corruption in code that was not recompiled and did not change.</div>
         </section>
 
         <section class="ds-deck__slide" data-title="Classifying a Change" data-section="API versus ABI">
@@ -237,7 +237,7 @@ INTARRAY_API <span class="kw">const</span> <span class="kw">char</span> *intarra
           <ul class="c45-gap">
             <li>With the definition visible, the caller's compiled code contains the struct's <strong>size</strong> and every <strong>offset</strong> it uses. Those numbers are now part of the ABI.</li>
             <li>With an opaque type the caller never allocates the struct and never computes an offset; everything goes through the library's functions.</li>
-            <li>So you may add, remove and reorder members forever. Rows two and three of the table are the whole argument for opaque types.</li>
+            <li>So you can add, remove and reorder members whenever you like. Rows two and three of the table are reason enough to use opaque types.</li>
           </ul>
         </section>
 
@@ -299,7 +299,7 @@ INTARRAY_2 {
             <ul class="ds-deck__small">
               <li><code>global:</code> the five public functions.</li>
               <li><code>local: *;</code> everything else is hidden.</li>
-              <li>A list works across compilers: it does not depend on an attribute in the source.</li>
+              <li>The linker reads the list, so the source needs no compiler-specific attribute.</li>
               <li><code>INTARRAY_2</code> names the symbol version that goes with major version 2.</li>
             </ul>
           </div>
@@ -382,7 +382,7 @@ pkg-config --atleast-version=2.1 intarray &amp;&amp; echo "new enough"</pre>
             <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-4" viewBox="0 0 700 120" role="img" aria-label="Deprecation sequence: add the replacement, mark the old one, document, wait, remove in a major release" style="max-width:680px"><path class="axis" d="M70 50 L630 50"/><rect class="box c45-s1" x="54" y="34" width="32" height="32" rx="16"/><text class="txt" x="70" y="55" text-anchor="middle">1</text><text class="lbl c45-mono" x="70" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="70" y="90" text-anchor="middle">add replacement</text><text class="lbl" x="70" y="110" text-anchor="middle">intarray_create_ex</text><rect class="box c45-s2" x="194" y="34" width="32" height="32" rx="16"/><text class="txt" x="210" y="55" text-anchor="middle">2</text><text class="lbl c45-mono" x="210" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="210" y="90" text-anchor="middle">mark deprecated</text><text class="lbl" x="210" y="110" text-anchor="middle">compiler warning</text><rect class="box c45-s3" x="334" y="34" width="32" height="32" rx="16"/><text class="txt" x="350" y="55" text-anchor="middle">3</text><text class="txt c45-sm" x="350" y="90" text-anchor="middle">document</text><text class="lbl" x="350" y="110" text-anchor="middle">changelog</text><rect class="box c45-s4" x="474" y="34" width="32" height="32" rx="16"/><text class="txt" x="490" y="55" text-anchor="middle">4</text><text class="txt c45-sm" x="490" y="90" text-anchor="middle">wait</text><text class="lbl" x="490" y="110" text-anchor="middle">≥ one major cycle</text><rect class="box c45-s5" x="614" y="34" width="32" height="32" rx="16"/><text class="txt" x="630" y="55" text-anchor="middle">5</text><text class="lbl c45-mono" x="630" y="22" text-anchor="middle">MAJOR</text><text class="txt c45-sm" x="630" y="90" text-anchor="middle">remove</text><text class="lbl" x="630" y="110" text-anchor="middle">prominently</text></svg><p class="ds-deck__stepnote"><b>Wait at least one major cycle.</b></p></div>
             <div class="ds-deck__step"><svg class="ds-svg c45-hl c45-at-5" viewBox="0 0 700 120" role="img" aria-label="Deprecation sequence: add the replacement, mark the old one, document, wait, remove in a major release" style="max-width:680px"><path class="axis" d="M70 50 L630 50"/><rect class="box c45-s1" x="54" y="34" width="32" height="32" rx="16"/><text class="txt" x="70" y="55" text-anchor="middle">1</text><text class="lbl c45-mono" x="70" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="70" y="90" text-anchor="middle">add replacement</text><text class="lbl" x="70" y="110" text-anchor="middle">intarray_create_ex</text><rect class="box c45-s2" x="194" y="34" width="32" height="32" rx="16"/><text class="txt" x="210" y="55" text-anchor="middle">2</text><text class="lbl c45-mono" x="210" y="22" text-anchor="middle">MINOR</text><text class="txt c45-sm" x="210" y="90" text-anchor="middle">mark deprecated</text><text class="lbl" x="210" y="110" text-anchor="middle">compiler warning</text><rect class="box c45-s3" x="334" y="34" width="32" height="32" rx="16"/><text class="txt" x="350" y="55" text-anchor="middle">3</text><text class="txt c45-sm" x="350" y="90" text-anchor="middle">document</text><text class="lbl" x="350" y="110" text-anchor="middle">changelog</text><rect class="box c45-s4" x="474" y="34" width="32" height="32" rx="16"/><text class="txt" x="490" y="55" text-anchor="middle">4</text><text class="txt c45-sm" x="490" y="90" text-anchor="middle">wait</text><text class="lbl" x="490" y="110" text-anchor="middle">≥ one major cycle</text><rect class="box c45-s5" x="614" y="34" width="32" height="32" rx="16"/><text class="txt" x="630" y="55" text-anchor="middle">5</text><text class="lbl c45-mono" x="630" y="22" text-anchor="middle">MAJOR</text><text class="txt c45-sm" x="630" y="90" text-anchor="middle">remove</text><text class="lbl" x="630" y="110" text-anchor="middle">prominently</text></svg><p class="ds-deck__stepnote"><b>Remove it in a major release</b>, and say so prominently.</p></div>
           </div>
-          <div class="ds-deck__callout c45-gap">To change <em>behavior</em> rather than a name, add a new entry point: <code>intarray_create_ex</code> beside <code>intarray_create</code>. It is inelegant, and it is why <code>*_ex</code> and <code>*2</code> suffixes are so common in long-lived C libraries. The alternative is breaking programs you cannot recompile.</div>
+          <div class="ds-deck__callout c45-gap">To change <em>behavior</em> rather than a name, add a new entry point: <code>intarray_create_ex</code> beside <code>intarray_create</code>. This is why <code>*_ex</code> and <code>*2</code> suffixes are so common in long-lived C libraries. Changing the old function would break programs that you cannot recompile.</div>
         </section>
 
         <section class="ds-deck__slide" data-title="Marking a Function Deprecated" data-section="Deprecating">
@@ -487,7 +487,7 @@ make check</pre>
           </div>
           <ul class="ds-deck__small c45-gap">
             <li><strong>Exactly five symbols</strong>, and the soname records only the major version.</li>
-            <li>Run the same check before adding <code>-fvisibility=hidden</code> and the version script: every internal helper appears, and each one is a symbol someone can come to depend on.</li>
+            <li>Before <code>-fvisibility=hidden</code> and the version script are added, the same check also lists the internal functions that are not <code>static</code>; some program may start to use them.</li>
           </ul>
           <p class="ds-deck__foot">Linux output from the lecture notes. On a Clang-built x86-64 Linux <code>.so</code> the same check listed five names with the flags, and an internal helper too without them.</p>
         </section>
@@ -573,7 +573,7 @@ LD_LIBRARY_PATH=/tmp/inst/lib ./app</pre>
           <p class="c45-lbl c45-gap">3. Run the old consumer binary</p>
 <pre class="c45-xs c45-gap">make &amp;&amp; make install prefix=/tmp/inst
 cd /tmp/consumer &amp;&amp; LD_LIBRARY_PATH=/tmp/inst/lib ./app</pre>
-          <p class="ds-deck__foot">This experiment is worth doing because the failure mode is otherwise hard to believe.</p>
+          <p class="ds-deck__foot">This experiment shows what an ABI break without any warning looks like in a running program.</p>
         </section>
 
         <section class="ds-deck__slide" data-title="Break the ABI on Purpose: Result" data-section="Worked Example">
@@ -590,7 +590,7 @@ count 10</pre></div>
             <div><p class="c45-lbl">Same binary, 2.3.1 library</p><pre class="c45-con">compiled against 2.3.0, running 2.3.1
 count 0</pre></div>
           </div>
-          <p class="ds-deck__foot">Run on Windows with <code>zig cc</code> and a DLL in place of the <code>.so</code>; <code>generation</code> is 0 because the library allocates with <code>calloc</code>. With other values the result is nonsense or a crash.</p>
+          <p class="ds-deck__foot">Run on Windows with <code>zig cc</code> and a DLL in place of the <code>.so</code>; <code>generation</code> is 0 because this test allocated the struct with <code>calloc</code>. With <code>malloc</code> the value read would be indeterminate.</p>
         </section>
 
         <section class="ds-deck__slide" data-title="Opaque Again, and abidiff" data-section="Worked Example">
@@ -601,13 +601,13 @@ count 0</pre></div>
               <p class="c45-lbl">Opaque header, same inserted field, same old binary</p>
 <pre class="c45-con">compiled against 2.3.0, running 2.3.1
 count 10</pre>
-              <p class="ds-deck__small c45-gap">Nothing changes: the consumer never knew the layout, and <code>intarray_count</code> was recompiled with the library.</p>
+              <p class="ds-deck__small c45-gap">The consumer is not affected: it never knew the layout, and <code>intarray_count</code> was recompiled with the library.</p>
             </div>
             <div>
               <p class="c45-lbl">Check for breaks automatically</p>
               <ul class="ds-deck__small">
-                <li><code>abidiff</code> (libabigail) compares the debug information of two builds and reports every ABI-relevant difference.</li>
-                <li>Running it in CI against the previous release turns “we think this is safe” into a check.</li>
+                <li><code>abidiff</code> (libabigail) compares the debug information of two builds and reports the differences that matter for the ABI; build both with <code>-g</code>.</li>
+                <li>Run in CI against the previous release, it finds an ABI break before it is published.</li>
               </ul>
             </div>
           </div>
@@ -704,7 +704,7 @@ count 10</pre>
           <h2>Summary</h2>
           <ul>
             <li>Every installed declaration is a <strong>promise</strong>: prefix names, use opaque types, keep the header small, add the <code>extern "C"</code> guard.</li>
-            <li><strong>API</strong> compatibility: old source compiles. <strong>ABI</strong> compatibility: old binaries run. An ABI break without an API break is silent.</li>
+            <li><strong>API</strong> compatibility: old source compiles. <strong>ABI</strong> compatibility: old binaries run. An ABI break without an API break gives no warning.</li>
             <li>Three names: <code>libX.so</code> for the linker, the <strong>soname</strong> <code>libX.so.MAJOR</code> for the loader, the real file <code>libX.so.M.m.p</code>.</li>
             <li>Hide symbols by default (<code>-fvisibility=hidden</code>, a version script) and verify with <code>nm -D</code>.</li>
             <li>Install under <code>$(DESTDIR)$(prefix)</code> and ship a <code>.pc</code> file; consumers use <code>pkg-config</code>.</li>

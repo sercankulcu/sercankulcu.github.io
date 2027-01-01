@@ -72,10 +72,13 @@ NOT = dict(
             'takes place. Once aliasing has happened, it cannot be undone. Nor is a higher sampling rate always better: '
             'beyond the Nyquist limit it brings no new information, only more data and more computation.',
             ('h3', 'Quantization: the second loss'),
-            'Sampling makes time discrete; <em>quantization</em> does the same to amplitude. A B-bit converter rounds '
+            'Sampling makes time discrete; <em>quantization</em> does the same to amplitude. The circuit that takes the '
+            'measurements is an analog-to-digital converter (ADC). A B-bit ADC rounds '
             'each amplitude to one of <span class="m">2<sup>B</sup></span> levels. Over a range of ±1, 8 bits give a '
             'step of <span class="m">2/256 = 0.0078125</span>, and the error is never more than half a step. Every '
-            'extra bit halves the error, which improves the signal-to-noise ratio by about 6 dB.',
+            'extra bit halves the error, which improves the signal-to-noise ratio by about 6 dB. The decibel (dB) expresses a '
+            'ratio of two powers on a logarithmic scale, <span class="m">10 · log<sub>10</sub>(ratio)</span>. Halving the '
+            'error cuts the noise power to a quarter, and <span class="m">10 · log<sub>10</sub> 4 ≈ 6 dB</span>.',
             ('hata', '<p>Thinking that "if the highest frequency is 4 kHz, sampling at 4 kHz is enough". The criterion '
              'requires more than twice that: <span class="m">f<sub>s</sub> &gt; 8 kHz</span>. Sample '
              '<span class="m">sin(2π · 4000 · t)</span> at exactly 8 kHz, for example, and every sample is zero: the '
@@ -84,13 +87,15 @@ NOT = dict(
         dict(baslik='Convolution and filters', govde=[
             'A system is <em>linear</em> and <em>time-invariant</em> (LTI) if adding or scaling inputs adds or '
             'scales the corresponding outputs, and shifting the input in time shifts the output by the same amount. Such a system is fully '
-            'described by a single sequence, its response to one unit impulse, <span class="m">h[n]</span>. Because any '
+            'described by a single sequence, its impulse response <span class="m">h[n]</span>: the output it gives for the unit '
+            'impulse, a sequence that is 1 at <span class="m">n = 0</span> and 0 everywhere else. Because any '
             'input can be written as a sum of scaled and shifted impulses, the output is the <strong>convolution</strong> '
             'of the input with <span class="m">h</span>.',
-            ('tanim', 'Convolution', '<span class="m">y[n] = Σ<sub>k</sub> h[k] · x[n − k]</span>. '
+            ('tanim', 'Convolution', '<span class="m">y[n] = Σ<sub>k</sub> h[k] · x[n − k]</span>, where values outside a sequence count as 0. '
              'Convolving sequences of lengths <span class="m">N</span> and <span class="m">M</span> gives a sequence of '
              'length <span class="m">N + M − 1</span>. When <span class="m">h</span> is finite, the system is called an '
-             'FIR (finite impulse response) filter.'),
+             'FIR (finite impulse response) filter. A filter that also feeds back its own past outputs has a response that in '
+             'theory never ends; it is called IIR (infinite impulse response).'),
             ('ornek', 'A three-point sum and a two-point average', '<p>Start with a small convolution: '
              '<span class="m">x = [1, 2, 3]</span> and <span class="m">h = [1, 1, 1]</span>.</p>'
              '<ol class="nt-steps">'
@@ -111,11 +116,15 @@ NOT = dict(
             'sinusoids, we can understand a filter by asking how much it amplifies each sinusoid that passes through it. '
             'The answer is the <strong>frequency response</strong> <span class="m">H(ω)</span>, where '
             '<span class="m">ω = 2πf/f<sub>s</sub></span> is measured in radians per sample and the Nyquist frequency '
-            'corresponds to <span class="m">ω = π</span>.',
+            'corresponds to <span class="m">ω = π</span>. The calculation packs cosine and sine into one complex number: with '
+            '<span class="m">j = √(−1)</span>, Euler\'s formula says <span class="m">e<sup>jθ</sup> = cos θ + j sin θ</span>, '
+            'a number whose magnitude is always 1.',
             ('ornek', 'Frequency response of the moving average', '<p>For <span class="m">h = [0.5, 0.5]</span> we have '
              '<span class="m">H(ω) = 0.5 + 0.5 e<sup>−jω</sup></span>.</p>'
              '<ol class="nt-steps">'
-             '<li>The magnitude is <span class="m">|H(ω)| = |cos(ω/2)|</span>.</li>'
+             '<li>Take out a common factor: <span class="m">H(ω) = e<sup>−jω/2</sup> · (e<sup>jω/2</sup> + e<sup>−jω/2</sup>)/2 '
+             '= e<sup>−jω/2</sup> cos(ω/2)</span>. The exponential has magnitude 1, so the magnitude is '
+             '<span class="m">|H(ω)| = |cos(ω/2)|</span>.</li>'
              '<li>At <span class="m">ω = 0</span> (a constant signal), <span class="m">|H| = 1</span>, so the signal '
              'passes unchanged.</li>'
              '<li>At <span class="m">ω = π/2</span> (<span class="m">f<sub>s</sub>/4</span>), '
@@ -129,7 +138,7 @@ NOT = dict(
             ('hata', '<p>Thinking that a filter "recognizes" noise and removes it. A filter responds only to frequency. '
              'If the noise occupies the same frequency band as the signal, no linear filter can separate the two. A '
              'longer averaging window does reduce noise, but it also blurs sharp features of the signal, such as the R '
-             'peak in an ECG.</p>'),
+             'peak, the sharp spike of each heartbeat in an ECG.</p>'),
         ]),
         dict(baslik='The discrete Fourier transform and the FFT', govde=[
             'To see a signal in terms of frequency, we break a sequence of <span class="m">N</span> samples into '
@@ -147,7 +156,7 @@ NOT = dict(
              '<li><span class="m">X[1] = 1 + 2(−j) + 3(−1) + 4(j) = −2 + 2j</span>.</li>'
              '<li><span class="m">X[2] = 1 − 2 + 3 − 4 = −2</span>.</li>'
              '<li><span class="m">X[3] = 1 + 2(j) + 3(−1) + 4(−j) = −2 − 2j</span>.</li>'
-             '<li><strong>Check.</strong> By Parseval\'s theorem, <span class="m">Σ|x|<sup>2</sup> = 1 + 4 + 9 + 16 = 30</span> '
+             '<li><strong>Check.</strong> By Parseval\'s theorem the energy is the same in both views: <span class="m">Σ|x|<sup>2</sup> = 1 + 4 + 9 + 16 = 30</span> '
              'and <span class="m">(1/N) Σ|X|<sup>2</sup> = (100 + 8 + 4 + 8)/4 = 30</span>. The two sides agree.</li></ol>'
              '<p>A more intuitive case is <span class="m">x = [1, 0, −1, 0]</span>, one period of a cosine at '
              '<span class="m">f<sub>s</sub>/4</span>. Its DFT is <span class="m">X = [0, 2, 0, 2]</span>: all the energy '
@@ -181,7 +190,7 @@ NOT = dict(
         'The output of a linear time-invariant system is the convolution of its input with its impulse response, and a '
         'convolution has length <span class="m">N + M − 1</span>.',
         'Filters act on frequency: <span class="m">[0.5, 0.5]</span> is low-pass '
-        '(<span class="m">|H| = cos(ω/2)</span>) and <span class="m">[1, −1]</span> is high-pass.',
+        '(<span class="m">|H| = |cos(ω/2)|</span>) and <span class="m">[1, −1]</span> is high-pass.',
         'The DFT takes a signal from time to frequency, and the FFT gets the same result in '
         '<span class="m">N log<sub>2</sub> N</span> operations instead of <span class="m">N<sup>2</sup></span>. The '
         'resolution is <span class="m">f<sub>s</sub>/N</span>, and windowing is used to reduce leakage.',
@@ -191,7 +200,7 @@ NOT = dict(
          '5 kHz sinusoid sampled at 8 kHz appear?',
          'By the Nyquist criterion, <span class="m">f<sub>s</sub> &gt; 2 · 3 = 6 kHz</span>. A 5 kHz sinusoid lies above '
          'the Nyquist frequency of <span class="m">4 kHz</span>, so it appears at '
-         '<span class="m">|5 − 8| = 3 kHz</span>. (Its samples match those of a 3 kHz sinusoid: '
+         '<span class="m">|5 − 8| = 3 kHz</span>. (With cosines, its samples match those of a 3 kHz cosine: '
          '1; −0.71; 0; 0.71; −1; 0.71; 0; −0.71.)'),
         ('Convolve <span class="m">x = [1, 2, 1]</span> with <span class="m">h = [1, 3]</span>.',
          'The length is <span class="m">3 + 2 − 1 = 4</span>. <span class="m">y[0] = 1·1 = 1</span>; '

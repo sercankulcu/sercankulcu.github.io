@@ -9,7 +9,7 @@ NOT = dict(
     ciktilar=[
         ('Metni sayılaştırma', 'Bir metni belirteçlere ayırmak; sözcük torbası ve TF-IDF vektörünü elle hesaplamak, '
                                'iki belge arasındaki kosinüs benzerliğini bulmak.'),
-        ('Dil modeli', 'Bir derlemden bigram olasılıklarını sayarak kestirmek ve bir cümlenin olasılığını ile '
+        ('Dil modeli', 'Bir derlemden bigram olasılıklarını sayarak kestirmek ve bir cümlenin olasılığı ile '
                        'şaşkınlığını (perplexity) hesaplamak.'),
         ('Yumuşatma', 'Görülmemiş n-gramların neden sıfır olasılık verdiğini açıklamak ve toplama-bir yumuşatmasını '
                       'uygulamak.'),
@@ -27,8 +27,9 @@ NOT = dict(
         'hangi özelliğini yakalayabiliriz?</em>',
         'Ders bu soruya üç katmanda yanıt verir. İlk katman <em>metin ön işlemedir</em>: metni parçalara ayırmak ve '
         'sözcükleri normal biçime getirmek. İkinci katman <em>temsildir</em>: parçaları sözcük sayıları, TF-IDF ağırlıkları '
-        'ya da gömme vektörleri olarak sayılara dökmek. Üçüncü katman <em>modellemedir</em>: bu sayıların üzerinde bir '
-        'dil modeli, bir sınıflandırıcı ya da bir dönüştürücü kurmak. Aşağıdaki üç çekirdek bölüm bu katmanların '
+        'ya da gömme vektörleri (anlamca yakın sözcüklere yakın düşen sayı dizileri) olarak sayılara dökmek. Üçüncü katman <em>modellemedir</em>: bu sayıların üzerinde bir '
+        'dil modeli, bir sınıflandırıcı ya da bir dönüştürücü (öz dikkatle çalışan derin ağ, '
+        '<a href="Bolum_05_Derin_Ogrenme.html">Bölüm 5</a>) kurmak. Aşağıdaki üç çekirdek bölüm bu katmanların '
         'klasik, el ile izlenebilen biçimlerini işler; dönüştürücüler aynı fikirlerin çok daha büyük ölçekli '
         'halidir.',
         ('h3', 'Neden Türkçe ayrı bir konu?'),
@@ -48,6 +49,8 @@ NOT = dict(
              [['evlerimizden', 'ev + ler + imiz + den', 'ev, çoğul, "bizim", ayrılma durumu'],
               ['kitaplarımızdan', 'kitap + lar + ımız + dan', 'kitap, çoğul, "bizim", ayrılma durumu'],
               ['gidemedim', 'git + eme + di + m', 'git, yetersizlik-olumsuzluk, geçmiş, "ben"']]),
+            'Aşağıda <em>belge</em> tek bir metni (bir yorum, bir haber), <em>derlem</em> (corpus) ise elimizdeki bütün '
+            'belgeleri anlatır. '
             'Metni bir vektöre çevirmenin en yalın yolu <strong>sözcük torbasıdır</strong> (bag of words): bir '
             'sözlükteki her sözcük için o sözcüğün belgede kaç kez geçtiğini yazarız, sırayı yok sayarız. Ama ham '
             'sayımın bir kusuru var: "film" ve "çok" gibi her yerde geçen sözcükler büyük sayılar alır, oysa belgeyi '
@@ -78,7 +81,8 @@ NOT = dict(
              'taşımaz: kosinüs 0.</li></ol>'
              '<p>D3\'te "güzel" iki kez geçtiği için TF-IDF değeri <span class="m">2 · 0,176 ≈ 0,352</span>, '
              '"müzik" ise <span class="m">0,477</span> olur: sayım ve seyreklik birlikte ağırlığı belirler.</p>'),
-            'Kosinüs benzerliği iki vektör arasındaki açının kosinüsüdür; uzunluktan bağımsızdır, bu yüzden uzun ve kısa '
+            'Kosinüs benzerliği iki vektör arasındaki açının kosinüsüdür ve iç çarpımın iki uzunluğun çarpımına '
+            'bölünmesiyle bulunur: <span class="m">cos(a, b) = a · b / (|a| |b|)</span>. Vektörlerin uzunluğundan bağımsızdır, bu yüzden uzun ve kısa '
             'belgeler adil karşılaştırılır. Bilgi erişimi dersi (<a href="Bolum_28_Bilgi_Erisimi_ve_Oneri_Sistemleri.html">'
             'Bilgi Erişimi</a>) aynı vektör uzayı fikrini sorguyla belge arasındaki benzerlik için kullanır; '
             'gömmeler ise sayım vektörlerinin yerine anlam taşıyan yoğun vektörler koyar.',
@@ -91,12 +95,16 @@ NOT = dict(
             'Bir <strong>dil modeli</strong> sözcük dizilerine olasılık atar. "Bugün hava çok" ifadesinden sonra '
             '"güzel" gelmesi "tabak" gelmesinden çok daha olasıdır; dil modeli bu sezgiyi sayıya döker. Dizinin '
             'olasılığı zincir kuralıyla koşullu olasılıkların çarpımına ayrılır: '
-            '<span class="m">P(w<sub>1</sub>…w<sub>n</sub>) = Π P(w<sub>i</sub> | w<sub>1</sub>…w<sub>i−1</sub>)</span>. '
-            'Bütün geçmişi saymak olanaksızdır, bu yüzden <strong>n-gram</strong> modeli yalnızca son birkaç sözcüğe '
+            '<span class="m">P(w<sub>1</sub>…w<sub>n</sub>) = Π P(w<sub>i</sub> | w<sub>1</sub>…w<sub>i−1</sub>)</span> '
+            '(Π, çarpım işaretidir). Bütün geçmişi saymak olanaksızdır, bu yüzden <strong>n-gram</strong> modeli yalnızca son birkaç sözcüğe '
             'bakar. Bigram modelinde <span class="m">P(w<sub>i</sub> | w<sub>i−1</sub>)</span> kullanılır.',
             ('tanim', 'Bigram olasılığı (en çok olabilirlik)', '<span class="m">P(b | a) = sayı(a b) / sayı(a)</span>: '
-             '<span class="m">a</span> sözcüğünden sonra <span class="m">b</span> gelme oranı. Cümle başı '
+             '<span class="m">a</span> sözcüğünden sonra <span class="m">b</span> gelme oranı. En çok olabilirlik '
+             '(maximum likelihood), eldeki derlemi en olası yapan değeri seçmektir; burada bu değer sayım oranıdır. Cümle başı '
              '<span class="m">&lt;s&gt;</span> ve cümle sonu <span class="m">&lt;/s&gt;</span> imleri eklenir.'),
+            'Modelin başarısı <strong>şaşkınlıkla</strong> (perplexity) ölçülür: <span class="m">n</span> sözcük tahmin '
+            'edilmiş ve cümlenin olasılığı <span class="m">P</span> bulunmuşsa <span class="m">PP = P<sup>−1/n</sup></span>. '
+            'Model sözcüklere ne kadar yüksek olasılık verirse şaşkınlık o kadar küçük olur.',
             ('ornek', 'Bigram olasılıkları ve şaşkınlık', '<p>Üç cümlelik derlem: '
              '<span class="m">&lt;s&gt; ben kitap okurum &lt;/s&gt;</span>, '
              '<span class="m">&lt;s&gt; ben film izlerim &lt;/s&gt;</span>, '
@@ -112,41 +120,45 @@ NOT = dict(
              '<li><strong>Şaşkınlık.</strong> Dört olasılık çarpıldı, yani dört sözcük (&lt;/s&gt; dahil) '
              'tahmin edildi. <span class="m">PP = (1/6)<sup>−1/4</sup> = 6<sup>1/4</sup> ≈ 1,57</span>. Model her '
              'adımda ortalama yaklaşık 1,57 seçenek arasında kalmış gibidir; ne kadar küçükse o kadar iyi.</li>'
-             '<li><strong>Görülmemiş bigram.</strong> "sen film" derlemde yok: '
-             '<span class="m">P(film | sen) = 0/1 = 0</span>. Çarpımın bir çarpanı sıfırsa bütün cümle sıfır olasılık '
-             'alır, "sen film okurum" gibi akla yatkın bir cümle bile.</li></ol>'),
+             '<li><strong>Görülmemiş bigram.</strong> Derlemde hiçbir cümle "kitap" ile başlamaz: '
+             '<span class="m">P(kitap | &lt;s&gt;) = 0/3 = 0</span>. Çarpımın bir çarpanı sıfırsa bütün cümle sıfır olasılık '
+             'alır, "kitap okurum" gibi doğru ve sık kullanılan bir cümle bile.</li></ol>'),
             'Sıfır olasılık sorununun çaresi <strong>yumuşatmadır</strong>. En yalın biçimi toplama-bir (Laplace) '
             'yumuşatmasıdır: her bigram sayısına 1 eklenir, payda sözcük dağarcığı <span class="m">V</span> kadar '
             'büyütülür: <span class="m">P(b | a) = (sayı(a b) + 1) / (sayı(a) + V)</span>.',
             ('ornek', 'Toplama-bir yumuşatma', '<p>Aynı derlemde dağarcık '
-             '<span class="m">V = 8</span> (ben, kitap, okurum, film, izlerim, sen, okursun, &lt;/s&gt;).</p>'
+             '<span class="m">V = 8</span> (ben, kitap, okurum, film, izlerim, sen, okursun, &lt;/s&gt;). '
+             '<span class="m">&lt;s&gt;</span> sayılmaz, çünkü hiçbir sözcükten sonra gelmez.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Görülmüş bigram.</strong> <span class="m">P(kitap | ben) = (1 + 1) / (2 + 8) = 0,2</span> '
              '(yumuşatmadan önce 0,5).</li>'
-             '<li><strong>Görülmemiş bigram.</strong> <span class="m">P(film | sen) = (0 + 1) / (1 + 8) ≈ 0,111</span>; '
+             '<li><strong>Görülmemiş bigram.</strong> <span class="m">P(kitap | &lt;s&gt;) = (0 + 1) / (3 + 8) ≈ 0,091</span>; '
              'artık sıfır değil.</li>'
-             '<li><strong>Yeni cümle.</strong> "sen film okurum" için: '
-             '<span class="m">P(sen | &lt;s&gt;) = (1+1)/(3+8) ≈ 0,182</span>; '
-             '<span class="m">P(film | sen) ≈ 0,111</span>; <span class="m">P(okurum | film) = 1/9 ≈ 0,111</span>; '
+             '<li><strong>Yeni cümle.</strong> "kitap okurum" için: '
+             '<span class="m">P(kitap | &lt;s&gt;) ≈ 0,091</span>; '
+             '<span class="m">P(okurum | kitap) = (1+1)/(2+8) = 0,2</span>; '
              '<span class="m">P(&lt;/s&gt; | okurum) = (1+1)/(1+8) ≈ 0,222</span>. Çarpım '
-             '<span class="m">≈ 0,0005</span>, şaşkınlık <span class="m">≈ 6,69</span>.</li>'
+             '<span class="m">≈ 0,00404</span>; üç sözcük tahmin edildiği için şaşkınlık '
+             '<span class="m">0,00404<sup>−1/3</sup> ≈ 6,28</span>.</li>'
              '<li><strong>Bedel.</strong> Aynı yumuşatma, görülmüş cümlenin olasılığını da değiştirir: '
              '"ben kitap okurum" için olasılık 1/6\'dan yaklaşık 0,0024\'e iner, şaşkınlık 1,57\'den 4,51\'e çıkar. '
              'Görülmemiş olaylara pay ayırmak görülmüş olayların payını kısar.</li></ol>'
-             '<p>Küçük derlemde bu bedel büyüktür; gerçek derlemde V büyük, sayımlar yüksektir ve etki çok daha '
-             'yumuşak kalır. Pratikte Kneser-Ney gibi daha ince yumuşatma yöntemleri kullanılır.</p>'),
+             '<p>Bu bedel gerçek derlemlerde de büyüktür: dağarcık on binlerce sözcüktür, olası bigramların çoğu hiç '
+             'görülmez ve toplama-bir onlara gereğinden çok pay ayırır. Bu yüzden n-gram modellerinde Kneser-Ney gibi '
+             'daha ölçülü yumuşatma yöntemleri kullanılır.</p>'),
             'Dönüştürücüler ve büyük dil modelleri aynı soruyu yanıtlar: sıradaki sözcüğün olasılığı nedir? Fark, '
             'geçmişin son bir iki sözcükle sınırlanmaması ve olasılıkların sayımla değil sinir ağıyla '
             'hesaplanmasıdır (<a href="Bolum_05_Derin_Ogrenme.html">Derin Öğrenme</a>). Dil modelinin başarısı yine '
             'şaşkınlıkla ölçülür.',
             ('hata', '<p>Şaşkınlığı farklı dağarcıkları olan modeller arasında karşılaştırmak ya da modeli '
-             'eğitildiği cümlelerde ölçmek. Dağarcığı küçük model kolay görünür; eğitim cümlelerindeki değer ise '
+             'eğitildiği cümlelerde ölçmek. Dağarcığı küçük olan modelin seçeneği azdır, bu yüzden olduğundan iyi görünür; eğitim cümlelerindeki değer ise '
              'gerçek başarıyı yansıtmaz. Şaşkınlık, ayrılmış bir test derleminde ve aynı dağarcıkla ölçülür.</p>'),
         ]),
         dict(baslik='Metin sınıflandırma: Naive Bayes', govde=[
             'Metin sınıflandırma bir belgeye sınıf atar: olumlu/olumsuz, istenmeyen/normal, spor/ekonomi. Klasik ve '
             'şaşırtıcı biçimde güçlü bir yöntem <strong>Naive Bayes</strong>\'tir. Bayes kuralı ile bir '
-            '<span class="m">d</span> belgesi için <span class="m">P(c | d) ∝ P(c) · P(d | c)</span> yazılır; '
+            '<span class="m">d</span> belgesi için <span class="m">P(c | d) ∝ P(c) · P(d | c)</span> yazılır '
+            '(∝, "ile orantılıdır" demektir; <span class="m">c</span> bir sınıftır); '
             '"naif" varsayım, belgedeki sözcüklerin sınıf verildiğinde birbirinden bağımsız olduğudur: '
             '<span class="m">P(d | c) = Π P(w<sub>i</sub> | c)</span>. Bu, sözcük torbası fikrinin olasılıkla '
             'yeniden söylenmesidir. (Bayes kuralı ve koşullu olasılık için '
@@ -161,7 +173,7 @@ NOT = dict(
              '<span class="m">"kötü kötü film"</span>. Dağarcık <span class="m">V = 4</span> '
              '(çok, güzel, film, kötü). Test yorumu: <span class="m">"güzel film"</span>.</p>'
              '<ol class="nt-steps">'
-             '<li><strong>Öncüller.</strong> <span class="m">P(olumlu) = 2/5</span>, '
+             '<li><strong>Önsel olasılıklar</strong> (yoruma bakmadan önceki olasılıklar). <span class="m">P(olumlu) = 2/5</span>, '
              '<span class="m">P(olumsuz) = 3/5</span>.</li>'
              '<li><strong>Sözcük sayıları.</strong> Olumlu sınıfta toplam 5 sözcük: güzel 3, çok 1, film 1. '
              'Olumsuz sınıfta toplam 7 sözcük: kötü 4, film 2, çok 1.</li>'
@@ -172,7 +184,7 @@ NOT = dict(
              '<li><strong>Puanlar.</strong> Olumlu: <span class="m">2/5 · 4/9 · 2/9 ≈ 0,0395</span>. '
              'Olumsuz: <span class="m">3/5 · 1/11 · 3/11 ≈ 0,0149</span>.</li>'
              '<li><strong>Karar.</strong> Normalleştirince <span class="m">P(olumlu | d) = 0,0395 / (0,0395 + 0,0149) '
-             '≈ 0,73</span>. Olumsuz sınıfın öncülü büyük olduğu hâlde olumlu sözcük "güzel" olumlu sınıfı '
+             '≈ 0,73</span>. Olumsuz sınıfın önsel olasılığı büyük olduğu hâlde olumlu sözcük "güzel" olumlu sınıfı '
              'seçtirir.</li></ol>'
              '<p>"güzel kötü" yorumu için puanlar 0,0198 (olumlu) ve 0,0248 (olumsuz) çıkar; olasılıklar yaklaşık '
              '0,44 ve 0,56: karışık yorumda model kararsız kalır ve çok küçük bir farkla olumsuzu seçer.</p>'),
@@ -182,9 +194,9 @@ NOT = dict(
             'olmasın diye çarpım yerine logaritmaların toplamı alınır. Değerlendirme için doğruluk, kesinlik, '
             'duyarlılık ve F1 kullanılır (<a href="Bolum_03_Makine_Ogrenmesi.html">Makine Öğrenmesi</a>).',
             ('hata', '<p>Sözcük torbasının sırayı ve olumsuzlamayı görmediğini unutmak. "Film güzel değil" yorumunda '
-             'model "güzel" sözcüğünü olumlu kanıt sayar; "değil" tek başına zayıf bir kanıttır. Çözüm olumsuzlama '
+             'model "güzel" sözcüğünü olumlu kanıt sayar; "değil" tek başına zayıf bir kanıttır. Çareler: olumsuzlamayı '
              'işaretlemek ("güzel_DEĞİL"), bigram özellikleri eklemek ya da bağlamı gören dönüştürücü modellere '
-             'geçmektir.</p>'),
+             'geçmek.</p>'),
         ]),
     ],
     ozet=[

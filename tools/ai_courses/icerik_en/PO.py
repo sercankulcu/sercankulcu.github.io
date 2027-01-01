@@ -2,7 +2,7 @@
 ICERIK = dict(
     excerpt='Chapter 7 slides, Reinforcement Learning: agent and environment, Markov decision processes, value and policy, exploration, deep RL and neighboring courses.',
     gundem=['Agent and environment', 'Markov decision process', 'Value functions', 'Exploration vs. exploitation', 'Deep RL', 'Neighboring courses'],
-    tanim=('Reinforcement learning studies how an agent, interacting with its environment and guided only by a <b>reward '
+    tanim=('Reinforcement learning (RL) studies how an agent, interacting with its environment and guided only by a <b>reward '
            'signal</b>, learns by trial and error the behavior that maximizes total reward in the long run. The right '
            'action is never given in advance, and the effects of actions often arrive with a delay.'),
     tarihce=[
@@ -34,7 +34,7 @@ ICERIK = dict(
     ],
     ayrisma=[
         ('MO', 'In supervised learning every example comes with the right answer; in RL there is only a delayed reward, and data is collected by the agent\'s own actions.'),
-        ('OPT', 'Optimization solves a problem whose model is known; RL learns by interacting, without knowing the environment\'s model.'),
+        ('OPT', 'Optimization solves a problem whose model is known; RL usually learns by interacting, without knowing the environment\'s model.'),
         ('CES', 'Multi-agent systems study coordination and conflict among agents; this course mostly focuses on a single agent learning.'),
         ('ROB', 'Robotics covers perception, kinematics and control; RL contributes only learning behavior from experience.'),
     ],
@@ -77,7 +77,7 @@ ICERIK = dict(
         'Value estimation with function approximation',
         'Deep Q-networks: experience replay, target network',
         'Policy gradients and REINFORCE',
-        'Actor-critic methods and PPO',
+        'Actor-critic methods such as PPO',
         'Model-based RL and Monte Carlo tree search',
     ],
     beceriler=['building environments with Gymnasium', 'writing Q-learning from scratch', 'training agents with Stable-Baselines3',

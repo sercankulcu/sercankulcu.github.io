@@ -208,8 +208,8 @@ argv[3] = "two words"</pre>
           <table class="ds-deck__table c23-tbl">
             <thead><tr><td></td><th><code>atoi</code></th><th><code>strtol</code></th></tr></thead>
             <tbody>
-              <tr><td>Reports “not a number”</td><td><span class="c23-no">No</span>: returns 0</td><td><span class="c23-ok">Yes</span>, via <code>endptr</code></td></tr>
-              <tr><td>Reports trailing rubbish</td><td><span class="c23-no">No</span>: <code>"12abc"</code> gives 12</td><td><span class="c23-ok">Yes</span>, via <code>endptr</code></td></tr>
+              <tr><td>Reports “not a number”</td><td><span class="c23-no">No</span>: returns 0</td><td><span class="c23-ok">Yes</span>, via <code>end</code></td></tr>
+              <tr><td>Reports trailing characters</td><td><span class="c23-no">No</span>: <code>"12abc"</code> gives 12</td><td><span class="c23-ok">Yes</span>, via <code>end</code></td></tr>
               <tr><td>Reports overflow</td><td><span class="c23-no">No</span>: undefined behavior</td><td><span class="c23-ok">Yes</span>, via <code>errno</code></td></tr>
               <tr><td>Handles other bases</td><td><span class="c23-no">No</span></td><td><span class="c23-ok">Yes</span></td></tr>
             </tbody>
@@ -243,8 +243,8 @@ argv[3] = "two words"</pre>
 }</pre>
           <div class="ds-deck__grid ds-deck__grid--3 c23-gap">
             <div class="ds-deck__card c23-c"><strong><code>end</code></strong>Receives the address of the first character <b>not</b> converted.</div>
-            <div class="ds-deck__card c23-c"><strong><code>errno = 0</code> first</strong><code>strtol</code> only ever <em>sets</em> <code>errno</code>; a stale <code>ERANGE</code> would be misread.</div>
-            <div class="ds-deck__card c23-c"><strong>The <code>int</code> range</strong><code>strtol</code> returns <code>long</code>, wider than <code>int</code> on Linux: <code>"3000000000"</code> would truncate.</div>
+            <div class="ds-deck__card c23-c"><strong><code>errno = 0</code> first</strong><code>strtol</code> only ever <em>sets</em> <code>errno</code> and never clears it; an old <code>ERANGE</code> would be misread.</div>
+            <div class="ds-deck__card c23-c"><strong>The <code>int</code> range</strong><code>strtol</code> returns <code>long</code>, wider than <code>int</code> on Linux: <code>"3000000000"</code> would become a different <code>int</code>.</div>
           </div>
           <p class="ds-deck__foot">Headers: <code>&lt;stdlib.h&gt;</code>, <code>&lt;errno.h&gt;</code>, <code>&lt;limits.h&gt;</code>, <code>&lt;stdbool.h&gt;</code>.</p>
         </section>
@@ -266,7 +266,7 @@ argv[3] = "two words"</pre>
           <h2>The Same Pattern for Other Types</h2>
           <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
             <div class="ds-deck__card"><span class="ds-deck__tag">strtod</span><strong>Floating point</strong>Identical pattern: <code>end</code> for “no digits” and trailing text, <code>errno == ERANGE</code> for overflow such as <code>"1e400"</code>. The worked example uses it.</div>
-            <div class="ds-deck__card"><span class="ds-deck__tag">strtoul</span><strong>Unsigned, with one trap</strong><code>strtoul("-1", …)</code> <em>succeeds</em> and returns <code>ULONG_MAX</code>: the minus is applied after conversion. Reject a leading minus yourself.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">strtoul</span><strong>Unsigned integers</strong><code>strtoul("-1", …)</code> <em>succeeds</em> and returns <code>ULONG_MAX</code>: the minus is applied after conversion. Reject a leading minus yourself.</div>
           </div>
 <table class="ds-deck__table c23-tbl c23-gap">
             <thead><tr><th>Call</th><th>Result</th></tr></thead>
@@ -335,7 +335,7 @@ argv[3] = "two words"</pre>
               <tr><td>Say nothing extra on success</td><td>Output can be piped into another tool</td></tr>
             </tbody>
           </table>
-          <div class="ds-deck__callout c23-gap">The last convention surprises people. A program that prints <code>Processing complete!</code> to <code>stdout</code> has corrupted its own output for any program that reads it. If the message matters, send it to <code>stderr</code>.</div>
+          <div class="ds-deck__callout c23-gap">The last convention is broken most often. A program that prints <code>Processing complete!</code> to <code>stdout</code> corrupts the input of any program that reads its output. If the message matters, send it to <code>stderr</code>.</div>
         </section>
 
         <section class="ds-deck__slide" data-title="stdout and stderr" data-section="Pipelines">
@@ -346,7 +346,7 @@ argv[3] = "two words"</pre>
 <span class="kw">return</span> EXIT_FAILURE;</pre>
           <ul class="ds-deck__small c23-gap">
             <li>Redirecting or piping <code>stdout</code> leaves <code>stderr</code> on the terminal.</li>
-            <li>Prefixing messages with <code>argv[0]</code> is the standard form: in a long pipeline an unattributed error message is nearly useless.</li>
+            <li>Prefixing messages with <code>argv[0]</code> is the standard form: in a long pipeline, an error message is of little help if you cannot tell which program wrote it.</li>
           </ul>
         </section>
 
@@ -532,7 +532,7 @@ $ cat results.txt
           </table>
           <ul class="ds-deck__small c23-gap">
             <li>Empty input is not an error: zero lines, status 0.</li>
-            <li><code>1e400</code> is rejected through <code>ERANGE</code> instead of silently becoming infinity.</li>
+            <li><code>1e400</code> is rejected through <code>ERANGE</code> instead of becoming infinity without an error.</li>
           </ul>
           <p class="ds-deck__foot">Every message starts with <code>./scale:</code>, the value of <code>argv[0]</code>. Check the status with <code>echo "status $?"</code>.</p>
         </section>
@@ -547,7 +547,7 @@ $ cat results.txt
 ./scale: 2 accepted, 0 rejected</pre>
           <ul class="ds-deck__small c23-gap">
             <li><code>fgets</code> returns the first 255 characters, a valid number; the remaining 45 become a <em>second</em> line, also a valid number.</li>
-            <li>One input line silently became two outputs. In a billing system or a sensor log that is data corruption, not a formatting problem.</li>
+            <li>One input line became two outputs, and no error was reported. In a billing system or a sensor log, that means corrupted data.</li>
           </ul>
         </section>
 
@@ -572,7 +572,7 @@ $ cat results.txt
               Check <code>argc</code> first, always.</div>
             <div class="ds-deck__card c23-c"><strong><code>atoi</code> on user input</strong>
 <pre>atoi("abc") == atoi("0")</pre>
-              Use <code>strtol</code> with <code>endptr</code> and <code>errno</code>.</div>
+              Use <code>strtol</code> with checks on <code>end</code> and <code>errno</code>.</div>
             <div class="ds-deck__card c23-c"><strong>No <code>errno = 0</code> before <code>strtol</code></strong>
 <pre>long v = strtol(s, &amp;end, 10);
 <span class="kw">if</span> (errno == ERANGE) …  <span class="cm">/* stale? */</span></pre>
@@ -592,8 +592,8 @@ $ cat results.txt
             <tbody>
               <tr><td>Diagnostics on <code>stdout</code></td><td>Corrupts piped output</td><td>Everything but results goes to <code>stderr</code>.</td></tr>
               <tr><td>Always returning 0</td><td>Scripts cannot detect failure</td><td>Non-zero on any error.</td></tr>
-              <tr><td>Ignoring a truncated <code>fgets</code> line</td><td>One line silently becomes two records</td><td>Check for the newline and drain the rest.</td></tr>
-              <tr><td>Unattributed error messages</td><td>No one knows which tool failed</td><td>Prefix with <code>argv[0]</code>.</td></tr>
+              <tr><td>Ignoring a truncated <code>fgets</code> line</td><td>One line becomes two records with no warning</td><td>Check for the newline and drain the rest.</td></tr>
+              <tr><td>Error messages without the program name</td><td>No one knows which tool failed</td><td>Prefix with <code>argv[0]</code>.</td></tr>
             </tbody>
           </table>
           <div class="ds-deck__callout c23-gap">A quick test of all four: <code>./prog bad-input &gt; out.txt; echo $?</code>. The error should appear on the terminal, <code>out.txt</code> should hold no message, and the status should be non-zero.</div>
@@ -667,7 +667,7 @@ argv[argc] is NULL</pre>
           <details class="ds-deck__answers">
             <summary>Show answers</summary>
             <ol>
-              <li>It discards the information you would need: it returns 0 for <code>"0"</code> and for anything unparseable, stops silently at the first non-digit, and has undefined behavior on overflow. <code>strtol</code> reports all three through <code>endptr</code> and <code>errno</code>.</li>
+              <li>It discards the information you would need: it returns 0 for <code>"0"</code> and for anything unparseable, stops at the first non-digit without saying so, and has undefined behavior on overflow. <code>strtol</code> reports all three through <code>end</code> and <code>errno</code>.</li>
               <li>Library functions only ever set <code>errno</code>; nothing clears it. A value left from an earlier failure would make a successful conversion look like an overflow.</li>
               <li><code>stdout</code> is the channel another program reads. A “done!” line becomes a record in the next tool's input. Progress and summaries belong on <code>stderr</code>.</li>
               <li>The rest of the line is returned by the next call, so one line becomes two apparently valid records, with no error at all.</li>
@@ -697,7 +697,7 @@ argv[argc] is NULL</pre>
             <li>B. W. Kernighan and D. M. Ritchie, <em>The C Programming Language</em>, 2nd ed., Prentice Hall, 1988 (Section 5.10, “Command-line Arguments”).</li>
             <li>K. N. King, <em>C Programming: A Modern Approach</em>, 2nd ed., W. W. Norton, 2008 (Chapters 13 and 26).</li>
             <li>cppreference.com, “strtol, strtoll” and “fgets”.</li>
-            <li>The Linux man-pages project, <code>strtol(3)</code> (the <code>errno</code> and <code>endptr</code> checks).</li>
+            <li>The Linux man-pages project, <code>strtol(3)</code> (the <code>errno</code> and end-pointer checks).</li>
           </ul>
         </section>
 

@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Basic · Week 13</div>
   <h1>Introduction to Pointers</h1>
-  <p class="c-wk-lead">Week 1 said memory is a numbered list of bytes. A pointer is simply a variable that holds one of those numbers. Everything difficult about pointers comes not from that idea but from what C lets you do with it — and this week closes three loose ends left open since week 8.</p>
+  <p class="c-wk-lead">Week 1 said memory is a numbered list of bytes. A pointer is simply a variable that holds one of those numbers. The idea itself is simple; what makes pointers difficult is what C lets you do with them. This week also closes three loose ends left open since week 8.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -95,7 +95,7 @@ int *a, *b;    /* both are pointers                                    */</code>
 *p = 99;               /* write through the pointer     */
 printf("%d\n", count); /* 99 — count itself changed     */</code></pre>
 
-  <p>That last line is the whole point. <code>p</code> and <code>count</code> are different variables, but <code>*p</code> and <code>count</code> are the same object.</p>
+  <p><code>p</code> and <code>count</code> are different variables, but <code>*p</code> and <code>count</code> are the same object.</p>
 
   <div class="c-wk-fig">
     <svg viewBox="0 0 640 140" role="img" aria-label="A pointer variable holding the address of an integer variable" xmlns="http://www.w3.org/2000/svg">
@@ -128,7 +128,7 @@ printf("%d\n", count); /* 99 — count itself changed     */</code></pre>
 
   <p>Every address is the same size — 8 bytes on a 64-bit machine, whatever it points to. So why does C distinguish <code>int *</code> from <code>char *</code>?</p>
 
-  <p>Two reasons, and both are load-bearing.</p>
+  <p>There are two reasons, and both matter.</p>
 
   <p><strong>Dereferencing needs to know how many bytes to read.</strong> <code>*p</code> on an <code>int *</code> reads four bytes and interprets them as an integer; on a <code>char *</code> it reads one. The address alone does not say.</p>
 
@@ -142,7 +142,7 @@ void *anything = &amp;value;      /* fine: any object pointer converts */
 int *back = anything;         /* fine in C: converts back implicitly */
 /* *anything;  — error: the compiler does not know what is there */</code></pre>
 
-  <p>You cannot dereference a <code>void *</code> without converting it to a real pointer type first. It is an address you have promised to remember the meaning of yourself.</p>
+  <p>You cannot dereference a <code>void *</code> without converting it to a real pointer type first. The compiler does not know what the address refers to, so you have to.</p>
 </section>
 
 <section>
@@ -158,9 +158,9 @@ int *back = anything;         /* fine in C: converts back implicitly */
 if (p != NULL) {
     *p = 42;     /* guarded */
 }</code></pre>
-  <p><code>NULL</code> is a pointer value guaranteed to compare unequal to the address of any object. It is the conventional "no result" return — <code>malloc</code> and <code>fopen</code> both use it — so checking for it is routine rather than defensive.</p>
+  <p><code>NULL</code> is a pointer value guaranteed to compare unequal to the address of any object. It is the conventional "no result" return — <code>malloc</code>, which allocates memory, and <code>fopen</code>, which opens a file, both use it (weeks 19 and 26) — so checking for it is routine rather than defensive.</p>
 
-  <p>Dereferencing <code>NULL</code> is undefined behavior, but in practice it is the <em>good</em> failure: page zero is unmapped on every mainstream operating system, so the program dies immediately with a clear signal rather than corrupting something and continuing. C23 adds <code>nullptr</code>, which is type-safe; <code>NULL</code> remains universal.</p>
+  <p>Dereferencing <code>NULL</code> is undefined behavior, but in practice it is an <em>easy</em> failure to trace. The operating system hands out memory in pieces called pages, usually 4096 bytes each. Page zero, the one that contains address 0, is never given to a program on any mainstream operating system; the page is said to be <em>unmapped</em>. So instead of corrupting something and continuing, the program stops at once, on Linux with the message <em>segmentation fault</em>. C23 adds <code>nullptr</code>, which is type-safe; <code>NULL</code> remains universal.</p>
 
   <h3>Dangling</h3>
 <pre><code>int *make_bad(void)
@@ -168,7 +168,7 @@ if (p != NULL) {
     int local = 42;
     return &amp;local;      /* the frame dies at return */
 }</code></pre>
-  <p>The address was valid when it was taken. By the time the caller uses it, week 11's stack frame has been popped and that memory belongs to the next call. GCC warns — <em>function returns address of local variable</em> — and this is the reason week 11 insisted that locals do not survive the return. Week 20 meets the heap version, which the compiler cannot catch.</p>
+  <p>The address was valid when it was taken. By the time the caller uses it, week 11's stack frame has been popped and that memory belongs to the next call. GCC warns — <em>function returns address of local variable</em> — and this is the reason week 11 insisted that locals do not survive the return. Week 20 meets the heap version, which the compiler cannot catch; the heap is memory that a program requests while it runs and gives back itself (week 19).</p>
 
   <div class="c-wk-note">
     <p><strong>A habit worth forming now.</strong> Initialize every pointer at declaration, set it to <code>NULL</code> when what it pointed to is gone, and check before dereferencing anything that could legitimately be null. Those three rules prevent most of what weeks 19 and 20 spend their time diagnosing.</p>
@@ -209,7 +209,7 @@ swap(&amp;x, &amp;y);        /* now x == 2, y == 1 */</code></pre>
 values      /* in most expressions, this means &amp;values[0] */
 *values     /* therefore this is values[0], i.e. 1        */</code></pre>
 
-  <p>Indexing is defined in terms of it: <code>values[i]</code> is exactly <code>*(values + i)</code>. That is not an analogy; it is the definition, and week 15 exploits it.</p>
+  <p>Indexing is defined in terms of it: <code>values[i]</code> is exactly <code>*(values + i)</code>. This is the definition of indexing, and week 15 makes use of it.</p>
 
   <h3>Why <code>sizeof</code> changed</h3>
   <p>Decay does <em>not</em> happen in three places: as the operand of <code>sizeof</code>, as the operand of <code>&amp;</code>, and for a string literal used to initialize an array. So:</p>
@@ -356,7 +356,7 @@ int main(void)
   <p>Section 5 of the program provokes a warning you should read rather than silence:</p>
 <pre><code>pointers.c:36:12: warning: 'sizeof' on array function parameter 'values'
                   will return size of 'int *' [-Wsizeof-array-argument]</code></pre>
-  <p>GCC knows exactly what mistake people make here and says so by name.</p>
+  <p>GCC recognizes this common mistake and names it in the warning.</p>
 
   <h3>Two experiments</h3>
 
@@ -375,7 +375,7 @@ printf("%d\n", *bad);          /* undefined behavior */</code></pre>
   <p><strong>The missing ampersand.</strong> Change <code>swap(&amp;x, &amp;y)</code> to <code>swap(x, y)</code>:</p>
 <pre><code>error: passing argument 1 of 'swap' makes pointer from integer
        without a cast [-Wint-conversion]</code></pre>
-  <p>Here the type system catches it. With <code>scanf</code> it cannot, because a variadic function declares nothing about its later arguments — which is exactly why forgetting the <code>&amp;</code> there is so much more dangerous.</p>
+  <p>Here the type system catches it. With <code>scanf</code> it cannot, because a variadic function declares nothing about its later arguments — which is why forgetting the <code>&amp;</code> there is so much more dangerous: the <code>-Wformat</code> check from week 8 (part of <code>-Wall</code>) gives only a warning, and the program still compiles.</p>
 </section>
 
 <section>
@@ -415,12 +415,12 @@ printf("%d\n", *bad);          /* undefined behavior */</code></pre>
 
   <details>
     <summary>What is array decay, and where does it not happen?</summary>
-    <p>In most expressions an array name converts to a pointer to its first element. It does not happen as the operand of <code>sizeof</code>, as the operand of <code>&amp;</code>, or when a string literal initializes a character array. Those three exceptions are why <code>sizeof</code> reports the real array size where it is declared and a pointer size inside a function.</p>
+    <p>In most expressions an array name converts to a pointer to its first element. It does not happen as the operand of <code>sizeof</code>, as the operand of <code>&amp;</code>, or when a string literal initializes a character array. The first exception is why <code>sizeof</code> reports the real array size where the array is declared. When the array is passed to a function, the conversion happens at the call; the parameter is already a pointer, so <code>sizeof</code> reports the size of a pointer.</p>
   </details>
 
   <details>
     <summary>If arguments are always copied, how can a function change the contents of an array you passed?</summary>
-    <p>Because the array decayed to a pointer before the call, so what was copied is an address pointing into the caller's memory. Writing through that copy writes to the original array. Pass-by-value is intact; the copied value simply happens to be a reference.</p>
+    <p>Because the array decayed to a pointer before the call, so what was copied is an address pointing into the caller's memory. Writing through that copy writes to the original array. Pass-by-value is intact; the copied value is an address.</p>
   </details>
 </section>
 

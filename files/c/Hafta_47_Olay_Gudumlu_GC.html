@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · Profesyonel · Hafta 47</div>
   <h1>Olay Güdümlü ve Ölçeklenebilir G/Ç</h1>
-  <p class="c-wk-lead">40. haftadaki sunucu her bağlantı için bir süreç çatallıyordu (fork). Bu yöntem basittir, ama birkaç bin istemciden sonra yetmez. Öteki yöntem denetim akışını tersine çevirir: tek bir iş parçacığı, hiç engellenmeden çekirdeğe hangi tanımlayıcıların hazır olduğunu sorar. Yüksek başarımlı sunucuların çoğu böyle kurulur.</p>
+  <p class="c-wk-lead">40. haftadaki sunucu her bağlantı için <code>fork</code> çağırıp yeni bir süreç oluşturuyordu. Bu yöntem basittir, ama birkaç bin istemciden sonra yetmez. Öteki yöntemde bütün bağlantılara tek bir iş parçacığı bakar: çekirdeğe hangi tanımlayıcıların hazır olduğunu sorar ve yalnızca onlarla ilgilenir. Bir tanımlayıcı, üzerindeki <code>read</code>, <code>write</code> ya da <code>accept</code> çağrısı beklemeden sonuç verecekse <em>hazırdır</em>. nginx gibi çok bağlantı taşıyan sunucular bu yöntemi kullanır.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
@@ -70,13 +70,13 @@ course:
     <tbody>
       <tr><td>Bağlantı başına süreç</td><td>~1 MB ve bir <code>fork</code></td><td>birkaç bin</td></tr>
       <tr><td>Bağlantı başına iş parçacığı</td><td>~8 MB ayrılmış yığın ve zamanlama</td><td>on binler</td></tr>
-      <tr><td>Olay döngüsü</td><td>birkaç yüz bayt durum</td><td>yüz binler</td></tr>
+      <tr><td>Olay döngüsü</td><td>birkaç yüz bayt ile birkaç kilobayt arasında durum</td><td>yüz binler</td></tr>
     </tbody>
   </table>
 
-  <p>Bellek maliyeti sorunun yalnızca bir yanıdır. On bin çalışabilir iş parçacığı olduğunda zamanlayıcının işi bağlantı sayısıyla orantılı olarak artar ve her bağlam geçişi önbellek yerelliğini bozar. Bu, 34. haftada ele alınan konunun işletim sistemi ölçeğindeki karşılığıdır.</p>
+  <p>Bellek maliyeti sorunun yalnızca bir yanıdır. On bin çalışabilir iş parçacığı olduğunda, sıranın hangisinde olduğuna karar veren çekirdek bölümünün (scheduler) işi bağlantı sayısıyla orantılı olarak artar. Çekirdeğin bir iş parçacığını durdurup ötekini çalıştırmasına <em>bağlam geçişi</em> denir; yeni iş parçacığının verisi önbellekte bulunmadığı için her geçiş bellek erişimini de yavaşlatır. Bu, 34. haftada ele alınan konunun işletim sistemi ölçeğindeki karşılığıdır.</p>
 
-  <p>Olay döngüsü bu sorunu tersine çevirir. Tek bir tanımlayıcıyı <em>beklemek</em> yerine çekirdeğe <em>hangilerinin hazır olduğunu</em> sorar, yalnızca hazır olanlara hizmet eder ve sonra yeniden sorar.</p>
+  <p>Olay döngüsü bu sorunu tersine çevirir. Tek bir tanımlayıcıyı <em>beklemek</em> yerine çekirdeğe <em>hangilerinin hazır olduğunu</em> sorar, yalnızca hazır olanlara hizmet eder ve sonra yeniden sorar. Tek bir iş parçacığının sürekli yinelediği bu sor–işle döngüsüne <strong>olay döngüsü</strong> (event loop) denir.</p>
 </section>
 
 <section>
@@ -100,19 +100,20 @@ else if (errno == EAGAIN || errno == EWOULDBLOCK) { /* not ready */ }
 else if (errno == EINTR)                    { /* retry */ }
 else                                        { /* real error */ }</code></pre>
 
-  <p>Engellemesiz G/Ç'nin tamamı bu beş durumdan ibarettir. Yeni başlayanların en sık yaptığı hata <code>EAGAIN</code>'i başarısızlık saymaktır.</p>
+  <p><code>fcntl</code> bir tanımlayıcının bayraklarını okur (<code>F_GETFL</code>) ve değiştirir (<code>F_SETFL</code>); yukarıdaki fonksiyon öteki bayrakları koruyup yalnızca <code>O_NONBLOCK</code> ekler. Engellemesiz bir sokette <code>recv</code> bu beş durumdan biriyle döner ve program her birini ayrı ele almalıdır. <code>EAGAIN</code>'i başarısızlık saymak sık yapılan bir hatadır.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">3</span>Üç çoklayıcı</h2>
+<p>Birçok tanımlayıcıyı tek çağrıyla bekleyen sistem çağrılarına <strong>çoklayıcı</strong> (multiplexer) denir. 40. haftanın istemcisi bunlardan <code>poll</code>'u iki tanımlayıcı için kullanmıştı. Tabloda n izlenen tanımlayıcıların, <em>hazır</em> ise o anda hazır olanların sayısıdır.</p>
 
   <table>
     <thead><tr><td></td><th><code>select</code></th><th><code>poll</code></th><th><code>epoll</code></th></tr></thead>
     <tbody>
       <tr><td>Standart</td><td>POSIX, her yerde</td><td>POSIX, her yerde</td><td>Yalnızca Linux</td></tr>
       <tr><td>Tanımlayıcı sınırı</td><td><code>FD_SETSIZE</code>, genellikle 1024</td><td>yok</td><td>yok</td></tr>
-      <tr><td>Çağrı başına maliyet</td><td>O(n)</td><td>O(n)</td><td><strong>O(ready)</strong></td></tr>
-      <tr><td>Küme her çağrıda yeniden kurulur</td><td>evet</td><td>evet</td><td>hayır; çekirdekte tutulur</td></tr>
+      <tr><td>Çağrı başına maliyet</td><td>O(n)</td><td>O(n)</td><td><strong>O(hazır)</strong></td></tr>
+      <tr><td>Bütün küme her çağrıda çekirdeğe verilir</td><td>evet</td><td>evet</td><td>hayır; çekirdekte tutulur</td></tr>
     </tbody>
   </table>
 
@@ -146,13 +147,13 @@ for (int i = 0; i &lt; n; i++) {
     </tbody>
   </table>
 
-  <p>Kenar tetiklemeli mod her olayı bir kez bildirdiği için daha hızlıdır, ama hatayı affetmez: eldeki verinin yalnızca bir kısmı okunursa kalanı için bir daha bildirim gelmez. Bu yüzden seviye tetiklemeli modla başlamak uygundur.</p>
+  <p>Kenar tetiklemeli mod her olayı bir kez bildirdiği için <code>epoll_wait</code>'in daha az çağrılmasını sağlayabilir. Kullanımı ise daha zordur: eldeki verinin yalnızca bir kısmı okunursa kalanı için bir daha bildirim gelmez. Bu yüzden seviye tetiklemeli modla başlamak uygundur.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Döngüyü yapılandırmak</h2>
 
-  <p>Engelleyen kod durumunu yığında, yani bağlantıyı işleyen fonksiyonun yerel değişkenlerinde tutar. Olay döngüsü bunu yapamaz, çünkü her olaydan sonra döngünün başına döner. Bu yüzden <strong>her bağlantının açıkça tanımlanmış bir durum nesnesi olmalıdır</strong>.</p>
+  <p>Engelleyen kod durumunu yığında, yani bağlantıyı işleyen fonksiyonun yerel değişkenlerinde tutar. Olay döngüsü bunu yapamaz, çünkü her olaydan sonra döngünün başına döner ve yerel değişkenler kaybolur. Bu yüzden <strong>her bağlantının açıkça tanımlanmış bir durum nesnesi olmalıdır</strong>.</p>
 
 <pre><code>typedef enum { ST_READING_HEADER, ST_READING_BODY, ST_WRITING } State;
 
@@ -166,11 +167,11 @@ typedef struct {
     time_t  last_active;
 } Connection;</code></pre>
 
-  <p>Modelin asıl bedeli budur: yerel değişkenler bir yapının alanlarına, art arda gelen deyimler de bir durum makinesine dönüşür. Karşılığında tek bir iş parçacığı, hiç kilit kullanmadan bin bağlantıyı işleyebilir.</p>
+  <p>Modelin asıl bedeli budur: yerel değişkenler bir yapının alanlarına, art arda gelen deyimler de bir durum makinesine dönüşür. <em>Durum makinesi</em>, bağlantının hangi aşamada olduğunu bir değişkende tutan ve gelen her olayda ne yapacağına bu değişkene bakarak karar veren koddur. Yukarıdaki <code>State</code> türü bu aşamaları gösterir. 6. bölümdeki programın protokolü daha yalındır; orada tek bir <code>closing</code> alanı yeter. Karşılığında tek bir iş parçacığı, hiç kilit kullanmadan bin bağlantıyı işleyebilir.</p>
 
   <p>Kolayca yanlış uygulanan iki kural vardır:</p>
 
-  <p><strong>Döngünün içinde engelleyen çağrı yapılmamalıdır.</strong> Tek bir engelleyen çağrı (eşzamanlı bir DNS sorgusu, bir disk okuması, yavaş bir <code>malloc</code>) yalnızca bir bağlantıyı durdurmakla kalmaz, bütün bağlantıları durdurur.</p>
+  <p><strong>Döngünün içinde engelleyen çağrı yapılmamalıdır.</strong> Tek bir engelleyen çağrı (bir alan adının adresini soran senkron bir DNS sorgusu, bir disk okuması, yavaş bir <code>malloc</code>) yalnızca bir bağlantıyı durdurmakla kalmaz, bütün bağlantıları durdurur.</p>
 
   <p><strong>Yazılabilirlik yalnızca yazılacak veri olduğunda istenmelidir.</strong> Bir tanımlayıcı neredeyse her zaman yazılabilirdir; bu yüzden <code>EPOLLOUT</code> kayıtlı kalırsa <code>epoll_wait</code> her çağrıda hemen döner. <code>EPOLLOUT</code> çıktı tamponunda veri varken eklenmeli, tampon boşalınca kaldırılmalıdır.</p>
 </section>
@@ -182,7 +183,7 @@ typedef struct {
 
   <p>En basit zamanlayıcı <code>epoll_wait</code>'in zaman aşımıdır: en yakın son tarihe kalan süre hesaplanır, zaman aşımı olarak geçirilir ve çağrı dönünce süresi dolanlar taranır. Linux ayrıca <code>timerfd_create</code> çağrısını sunar; bu çağrı zamanlayıcıyı, döngünün öteki tanımlayıcılar gibi bekleyebileceği bir tanımlayıcıya dönüştürür.</p>
 
-  <p>Sinyaller daha zordur. 39. haftada bir sinyal işleyicinin neredeyse hiçbir şey yapamayacağı gösterilmişti; bu yüzden klasik çözüm sinyali bir olaya dönüştürmektir:</p>
+  <p>Sinyaller daha zordur. 39. haftada, bir sinyal işleyicinin yalnızca sinyal-güvenli (async-signal-safe) fonksiyonları çağırabileceği görülmüştü. Bu yüzden yaygın çözüm sinyali bir olaya dönüştürmektir: program kendine bir boru açar, işleyici boruya bir bayt yazar ve döngü borunun okuma ucunu öteki tanımlayıcılar gibi izler. Bu yönteme <em>self-pipe</em> denir:</p>
 
 <pre><code>/* the self-pipe trick */
 static int wake[2];                      /* pipe(wake) at startup */
@@ -190,17 +191,22 @@ static int wake[2];                      /* pipe(wake) at startup */
 static void on_signal(int sig)
 {
     (void)sig;
+    int saved = errno;                   /* write may change errno */
     char b = 1;
-    ssize_t r = write(wake[1], &amp;b, 1);   /* write IS async-signal-safe */
+    ssize_t r = write(wake[1], &amp;b, 1);   /* async-signal-safe */
     (void)r;
+    errno = saved;
 }
 /* register wake[0] with epoll; the loop now sees signals as events */</code></pre>
+
+  <p>İşleyici <code>errno</code>'yu başta saklar, çıkarken geri koyar. Sinyal, döngü bir çağrının hatasına bakmak üzereyken gelebilir; <code>write</code> bu arada <code>errno</code>'yu değiştirirse döngü yanlış hatayı görür.</p>
 
   <p>Linux aynı işi boru kullanmadan yapan <code>signalfd</code> çağrısını da sunar. Hangi yol seçilirse seçilsin sinyal, döngünün olağan akışı içinde ele alınır; orada standart kütüphanenin tamamı kullanılabilir.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">6</span>Çözümlü örnek: 40. hafta sunucusunun yeniden yazımı</h2>
+<p>Program 40. haftanın protokolünü korur: bağlanan istemciye <code>ready</code> gönderir, her satırı numaralayıp geri yollar, <code>quit</code> gelince <code>bye</code> deyip bağlantıyı kapatır. Bir akıştan satırları ayırma işine 40. haftadaki gibi <em>çerçeveleme</em> (framing) denir. Kodu <code>main</code> içindeki <code>while</code> döngüsünden okumaya başlayın: <code>epoll_wait</code> üç tür tanımlayıcı döndürür. Dinleyen soket için <code>accept_new</code>, borunun okuma ucu için kapanış, bir istemci için <code>conn_readable</code> ve <code>conn_writable</code> çalışır. <code>conns</code> dizisi tanımlayıcı numarasından bağlantının durum nesnesine ulaşır. <code>_GNU_SOURCE</code>, <code>-std=c17</code> ile gizlenen Linux ve POSIX bildirimlerini açar.</p>
 
 <pre><code>#define _GNU_SOURCE
 #include &lt;stdio.h&gt;
@@ -244,9 +250,11 @@ static long total    = 0;
 static void on_signal(int sig)
 {
     (void)sig;
+    int saved = errno;                   /* write may change errno */
     char b = 1;
-    ssize_t r = write(wake[1], &amp;b, 1);    /* the only safe call here */
+    ssize_t r = write(wake[1], &amp;b, 1);   /* async-signal-safe */
     (void)r;
+    errno = saved;
 }
 
 static bool set_nonblocking(int fd)
@@ -538,7 +546,7 @@ time (for i in $(seq 500); do
 <pre><code>ps --no-headers -C echoserver | wc -l     # hundreds
 ps --no-headers -C evserver   | wc -l     # exactly 1</code></pre>
 
-  <p>Çatallayan sunucu beş yüz süreç oluşturur. Olay döngüsü ise tek iş parçacığında çalışır ve bağlantı başına yaklaşık 8 KB bellek kullanır. Sunucunun kabuğunda açık dosya sınırı yükseltilip (<code>ulimit -n 10000</code>; varsayılan çoğu zaman 1024'tür) bağlantı sayısı beş bine çıkarılırsa çatallayan sunucu genellikle bir kaynak sınırına takılır, olay döngüsü ise sorunsuz çalışmaya devam eder.</p>
+  <p><code>fork</code> kullanan sunucu yaklaşık beş yüz süreç oluşturur; bir kısmı ölçümden önce bitmiş olabilir. Olay döngüsü ise tek iş parçacığında çalışır ve bağlantı başına yaklaşık 8 KB bellek kullanır. Sunucunun kabuğunda açık dosya sınırı yükseltilip (<code>ulimit -n 10000</code>; varsayılan çoğu zaman 1024'tür) bağlantı sayısı beş bine çıkarılırsa <code>fork</code> kullanan sunucu genellikle bir kaynak sınırına takılır, olay döngüsü ise sorunsuz çalışmaya devam eder.</p>
 
   <h3>Çok sayıda bağlantıyı açık ve boşta tutun</h3>
 
@@ -546,25 +554,26 @@ ps --no-headers -C evserver   | wc -l     # exactly 1</code></pre>
 ps -o rss= -C evserver          # resident memory, in kilobytes
 ss -tn state established '( sport = :8080 )' | wc -l</code></pre>
 
-  <p>Boşta bekleyen bin bağlantı, olay döngüsünde birkaç megabayt bellek tutar. Bağlantı başına iş parçacığı kullanan bir sunucu aynı iş için sekiz gigabaytlık yığın adres alanı ayırırdı.</p>
+  <p><code>IDLE_LIMIT</code> 30 saniye olduğu için ölçümü ilk otuz saniye içinde yapın; sonra <code>sweep_idle</code> bu bağlantıları kapatır. Boşta bekleyen bin bağlantı, olay döngüsünde birkaç megabayt bellek tutar. Bağlantı başına iş parçacığı kullanan bir sunucu aynı iş için sekiz gigabaytlık yığın adres alanı ayırırdı.</p>
 
-  <h3>Bu tasarımın davet ettiği iki hata</h3>
+  <h3>Bu tasarımda kolay yapılan iki hata</h3>
 
-  <p><strong>Boşaltmayı atlamak.</strong> <code>conn_readable</code>'ı, döngü kurmak yerine <code>recv</code>'i yalnızca bir kez çağıracak biçimde değiştirin. Seviye tetiklemeli <code>epoll</code> altında program yine çalışır, çünkü bir sonraki çağrıda bildirim yeniden gelir; ama her olayda daha az iş yapıldığı için verim düşer. Döngü kaldırılmışken <code>EPOLLET</code>'e geçilirse program bozulur: veri sokette kalır ve bir daha bildirim gelmez. Olaylara <code>EPOLLET</code> ekleyerek deneyin.</p>
+  <p><strong>Boşaltmayı atlamak.</strong> <code>conn_readable</code>'ı, döngü kurmak yerine <code>recv</code>'i yalnızca bir kez çağıracak ve bir kerede en çok 4 bayt isteyecek biçimde değiştirin; böylece kısa bir satır bile birden çok okuma gerektirir. Seviye tetiklemeli <code>epoll</code> altında program yine çalışır, çünkü bir sonraki çağrıda bildirim yeniden gelir; ama her olayda daha az iş yapıldığı için verim düşer. Kenar tetiklemeli modda ise kalan veri sokette bekler ve yeni veri gelene kadar bildirim gelmez. Bunu olaylara <code>EPOLLET</code> ekleyerek deneyebilirsiniz, ama bu programda hata gizli kalabilir: <code>conn_update_interest</code> her olaydan sonra <code>EPOLL_CTL_MOD</code> çağırır ve Linux bu çağrıda tanımlayıcının hazır olup olmadığına yeniden bakar.</p>
 
   <p><strong><code>EPOLLOUT</code>'u kayıtlı bırakmak.</strong> <code>conn_update_interest</code>'i her zaman <code>EPOLLOUT</code> isteyecek biçimde değiştirin ve CPU kullanımına bakın:</p>
 
 <pre><code>top -p $(pgrep evserver)</code></pre>
 
-  <p>Tek bir bağlantı bile bir çekirdeği yüzde 100 kullanıma çıkarmaya yeter. Soket yazılabilir olduğu için <code>epoll_wait</code> her çağrıda hemen döner. Bu, olay döngülerinde en sık görülen hatadır ve mantık hatasından çok, nedeni anlaşılmayan bir başarım sorunu gibi görünür.</p>
+  <p>Tek bir bağlantı bile bir çekirdeği yüzde 100 kullanıma çıkarmaya yeter. Soket yazılabilir olduğu için <code>epoll_wait</code> her çağrıda hemen döner. Program doğru yanıt vermeye devam eder; bu yüzden hata, bir mantık hatası gibi değil, nedeni anlaşılmayan bir başarım sorunu gibi görünür.</p>
 
   <h3>Sinyal yolunu doğrulayın</h3>
 
-  <p>Ctrl-C'ye basın. İşleyici boruya bir bayt yazar. Döngü <code>wake[0]</code>'ın okunabilir olduğunu görür, onu boşaltır ve düzgünce çıkar: her bağlantıyı kapatır ve istatistikleri yazdırır. İşleyicinin içinde güvensiz hiçbir şey yapılmaz. Böylece 39. haftanın kuralına dikkat etmeye gerek kalmadan, tasarımın kendisi gereği uyulmuş olur.</p>
+  <p>Ctrl-C'ye basın. İşleyici boruya bir bayt yazar. Döngü <code>wake[0]</code>'ın okunabilir olduğunu görür, onu boşaltır ve düzgünce çıkar: her bağlantıyı kapatır ve istatistikleri yazdırır. İşleyicinin içinde yalnızca <code>write</code> çağrılır; bu fonksiyon sinyal-güvenli olduğu için 39. haftanın kuralına uyulmuş olur.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">7</span>Olay döngüsü mü, iş parçacığı havuzu mu?</h2>
+<p><em>İş parçacığı havuzu</em> (thread pool), baştan oluşturulmuş belli sayıda iş parçacığıdır; her biri ortak bir kuyruktan iş alır, bitirince yenisini alır. İşin süresini veri beklemek belirliyorsa iş <em>G/Ç'ye bağlı</em>, hesap yapmak belirliyorsa <em>CPU'ya bağlı</em> sayılır.</p>
 
   <table>
     <thead><tr><th>Olay döngüsü</th><th>İş parçacığı havuzu</th></tr></thead>
@@ -579,7 +588,7 @@ ss -tn state established '( sport = :8080 )' | wc -l</code></pre>
 
   <p>Gerçek sunucular iki yöntemi birleştirir: her çekirdekte kendi bağlantılarını işleyen bir olay döngüsü çalışır; disk G/Ç'si ya da parola özetleme gibi gerçekten engelleyen işler için ayrı bir havuz kullanılır. nginx, Redis ve Node.js bu düzenin farklı örnekleridir.</p>
 
-  <p>"C10K sorunu", yani on bin eşzamanlı bağlantıyı işlemek, 2000 yılı dolaylarında hâlâ çözülmemiş bir soruydu; çünkü bağlantı başına iş parçacığı modeli bu sayıya ulaşamıyordu. Çözüm <code>epoll</code> ve <code>kqueue</code> oldu. Aynı teknikler bugün sıradan donanımda on milyon bağlantıya (C10M) ulaşmayı sağlıyor.</p>
+  <p>"C10K sorunu", yani on bin eş zamanlı bağlantıyı işlemek, 2000 yılı dolaylarında hâlâ çözülmemiş bir soruydu; çünkü bağlantı başına iş parçacığı modeli bu sayıya ulaşamıyordu. Çözüm <code>epoll</code> ve <code>kqueue</code> oldu. Bugün aynı yöntemle, ayarları iyi yapılmış tek bir sunucu bir milyondan çok açık bağlantı tutabilir.</p>
 </section>
 
 <section>
@@ -591,7 +600,7 @@ ss -tn state established '( sport = :8080 )' | wc -l</code></pre>
       <tr><td><code>EPOLLOUT</code> sürekli kayıtlı</td><td>Boştaki sunucuda yüzde 100 CPU</td><td>Yalnızca bekleyen çıktı varken kaydedin.</td></tr>
       <tr><td><code>EPOLLET</code> altında boşaltmamak</td><td>Veri hiç teslim edilmez; bağlantı takılır</td><td><code>EAGAIN</code> gelene kadar döngüde okuyun.</td></tr>
       <tr><td>Döngü içinde engelleyen bir çağrı</td><td>Her bağlantı durur</td><td>Bir işçi iş parçacığına taşıyın.</td></tr>
-      <tr><td>Sinyal işleyicide iş yapmak</td><td>Tanımsız davranış</td><td>Self-pipe ya da <code>signalfd</code>.</td></tr>
+      <tr><td>Sinyal işleyicide iş yapmak</td><td>İşleyici sinyal-güvenli olmayan bir fonksiyon çağırırsa tanımsız davranış</td><td>Self-pipe ya da <code>signalfd</code>.</td></tr>
       <tr><td>Hâlâ kayıtlı olan bir bağlantıyı serbest bırakmak</td><td>Bir sonraki olayda serbest bırakıldıktan sonra kullanım</td><td><code>free</code>'den önce <code>EPOLL_CTL_DEL</code>.</td></tr>
       <tr><td>Boşta zaman aşımı olmaması</td><td>Ölü bağlantılar birikir</td><td>Düzenli aralıklarla tarayın.</td></tr>
       <tr><td>Çıktı boşalmadan kapatmak</td><td>Son yanıt kaybolur</td><td><code>out_sent == out_used</code> olduğunda kapatın.</td></tr>
@@ -625,13 +634,13 @@ ss -tn state established '( sport = :8080 )' | wc -l</code></pre>
 
   <details>
     <summary>İş parçacığı havuzu ne zaman daha iyi bir seçimdir?</summary>
-    <p>Bağlantı başına yapılan iş G/Ç'ye değil de CPU'ya bağlıysa ya da gerçekten engellemesi gerekiyorsa havuz daha uygundur; disk okumaları, parola özetleme ve eşzamanlı bir üçüncü taraf çağrısı buna örnektir. Olay döngüsü tek iş parçacıklıdır; bu yüzden birden çok çekirdek kullanamaz ve tek bir engelleyen çağrı her şeyi durdurur. Gerçek sunucular çoğunlukla ikisini birleştirir: çekirdek başına bir olay döngüsü ve engelleyen işler için bir havuz.</p>
+    <p>Bağlantı başına yapılan iş G/Ç'ye değil de CPU'ya bağlıysa ya da gerçekten engellemesi gerekiyorsa havuz daha uygundur; disk okumaları, parola özetleme ve senkron bir üçüncü taraf çağrısı buna örnektir. Olay döngüsü tek iş parçacıklıdır; bu yüzden birden çok çekirdek kullanamaz ve tek bir engelleyen çağrı her şeyi durdurur. Gerçek sunucular çoğunlukla ikisini birleştirir: çekirdek başına bir olay döngüsü ve engelleyen işler için bir havuz.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">10</span>Bundan sonrası</h2>
-  <p>48. hafta, şimdiye kadar yazılan ayrıştırıcıları (bu sunucunun çerçeveleme döngüsü de dahil) milyonlarca girdi üreterek kimsenin öngörmediği hataları arayan bir fuzzer ile sınıyor. Ardından gömülü sistemler bloğu başlıyor. Orada kısıtlar tamamen değişir ve olay döngüsü bir süper döngüye (superloop) dönüşür.</p>
+  <p>48. hafta, şimdiye kadar yazılan ayrıştırıcıları (bu sunucunun çerçeveleme döngüsü de dahil) milyonlarca girdi üreterek kimsenin öngörmediği hataları arayan bir fuzzer ile sınıyor. Ardından gömülü sistemler bloğu başlıyor. Orada kısıtlar tamamen değişir ve olay döngüsü superloop denen tek bir sonsuz döngüye dönüşür.</p>
 </section>
 
 <div class="c-wk-next">

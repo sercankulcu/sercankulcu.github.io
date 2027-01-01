@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · Orta · Hafta 23</div>
   <h1>Program Argümanları ve Girdi</h1>
-  <p class="c-wk-lead">Kullanıcıyla yalnızca bir istem üzerinden konuşan bir program betiklerle çalıştırılamaz, otomatik olarak sınanamaz ve başka programlarla birleştirilemez. Bu hafta programlar komut satırına ve standart girdiye bağlanır. Bu girdilerin her biri programın denetimi dışından geldiği için girdi doğrulaması da ayrıntılı olarak ele alınır.</p>
+  <p class="c-wk-lead">Kullanıcıyla yalnızca bir istem üzerinden konuşan bir program betiklerle çalıştırılamaz, otomatik olarak sınanamaz ve başka programlarla birleştirilemez. Bu hafta programlar komut satırına ve standart girdiye bağlanır. Bu girdileri program üretmez; dışarıdan gelen girdi hatalı olabilir, bu yüzden girdi doğrulaması da ayrıntılı olarak ele alınır.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
@@ -92,7 +92,7 @@ argv[3] = "two words"</code></pre>
 for (int i = 1; i &lt; argc; i++)        { use(argv[i]); }
 for (char **p = argv + 1; *p; p++)    { use(*p);      }</code></pre>
 
-  <p>Dizinlemeden önce her zaman <code>argc</code> denetlenmelidir. Kullanıcı hiç argüman vermediğinde <code>argv[1]</code> okunursa <code>NULL</code> elde edilir; bu değeri kullanmak da onu yönlendirmek (dereference) demektir.</p>
+  <p>Dizinlemeden önce her zaman <code>argc</code> denetlenmelidir. Kullanıcı hiç argüman vermediğinde <code>argv[1]</code> okunursa <code>NULL</code> elde edilir; bu değeri bir dizgi gibi kullanmak <code>NULL</code> işaretçiye dolaylı erişmek (dereference) demektir ve programı çökertebilir.</p>
 </section>
 
 <section>
@@ -103,12 +103,14 @@ for (char **p = argv + 1; *p; p++)    { use(*p);      }</code></pre>
   <table>
     <thead><tr><td></td><th><code>atoi</code></th><th><code>strtol</code></th></tr></thead>
     <tbody>
-      <tr><td>"Sayı değil" bildirir</td><td>Hayır, 0 döndürür</td><td>Evet, <code>endptr</code> aracılığıyla</td></tr>
-      <tr><td>Sondaki çöpü bildirir</td><td>Hayır, <code>"12abc"</code> 12 verir</td><td>Evet, <code>endptr</code> aracılığıyla</td></tr>
+      <tr><td>"Sayı değil" bildirir</td><td>Hayır, 0 döndürür</td><td>Evet, <code>end</code> aracılığıyla</td></tr>
+      <tr><td>Sondaki artık karakterleri bildirir</td><td>Hayır, <code>"12abc"</code> 12 verir</td><td>Evet, <code>end</code> aracılığıyla</td></tr>
       <tr><td>Taşmayı bildirir</td><td>Hayır, tanımsız davranış</td><td>Evet, <code>errno</code> aracılığıyla</td></tr>
       <tr><td>Başka tabanları işler</td><td>Hayır</td><td>Evet</td></tr>
     </tbody>
   </table>
+
+  <p>Tablodaki <code>end</code>, <code>strtol</code>'un ikinci argümanıyla doldurduğu işaretçidir: dönüştürülemeyen ilk karakteri gösterir.</p>
 
   <p><code>atoi("abc")</code> 0 döndürür ve bu sonuç <code>atoi("0")</code>'ın sonucundan ayırt edilemez. Bu ayrımı sonradan geri getirecek bir denetim yoktur. Bu yüzden programın kendi üretmediği girdilerde <code>atoi</code> kullanılmamalıdır.</p>
 
@@ -137,7 +139,7 @@ bool parse_int(const char *text, int *out)
     return true;
 }</code></pre>
 
-  <p>Kalıptaki her satır gereklidir. Çağrıdan önce <code>errno = 0</code> yazılmalıdır, çünkü <code>strtol</code> <code>errno</code>'ya yalnızca değer <em>atar</em>, onu sıfırlamaz; yoksa önceki bir çağrıdan kalan <code>ERANGE</code> değeri yanlış yorumlanır. Sondaki aralık denetimi ayrıca yapılır, çünkü <code>strtol</code> Linux'ta <code>int</code>'ten geniş olan <code>long</code> türünü döndürür; bu denetim olmasa <code>"3000000000"</code> başarıyla ayrıştırılır, sonra <code>int</code>'e sığdırılırken kırpılır.</p>
+  <p>Kalıptaki her satır gereklidir. Çağrıdan önce <code>errno = 0</code> yazılmalıdır, çünkü <code>strtol</code> <code>errno</code>'ya yalnızca değer <em>atar</em>, onu sıfırlamaz; yoksa önceki bir çağrıdan kalan <code>ERANGE</code> değeri yanlış yorumlanır. Sondaki aralık denetimi ayrıca yapılır, çünkü <code>strtol</code> Linux'ta <code>int</code>'ten geniş olan <code>long</code> türünü döndürür; bu denetim olmasa <code>"3000000000"</code> başarıyla ayrıştırılır, sonra <code>int</code>'e sığdırılırken fazla bitleri kesilir ve başka bir sayı çıkar.</p>
 
   <p><code>strtod</code> kayan noktalı sayılar için, <code>strtoul</code> işaretsiz değerler için aynı kalıbı izler. Yalnızca bir noktaya ayrıca dikkat etmek gerekir: <code>strtoul("-1", …)</code> başarılı olur ve <code>ULONG_MAX</code> döndürür, çünkü eksi işareti dönüşümden sonra uygulanır. Baştaki eksi işaretini programın kendisi ayrıca reddetmelidir.</p>
 </section>
@@ -164,7 +166,9 @@ while (fgets(line, sizeof line, stdin) != NULL) {
     while ((c = getchar()) != '\n' &amp;&amp; c != EOF) { }
 }</code></pre>
 
-  <p>Kırpılmış bir satırı sessizce işlemek ciddi bir kusurdur; örneğin bir yapılandırma ayrıştırıcısında uzun bir girdi başka, geçerli bir girdiye dönüşebilir. Akış durumu 26. haftada ayrıntılı olarak ele alınır.</p>
+  <p><code>feof(stdin)</code>, standart girdide sona gelinip gelinmediğini söyler. Dosyanın son satırı satır sonu olmadan bitebilir; <code>!feof(stdin)</code> koşulu böyle bir satırın kesilmiş sayılmasını önler. Benzer biçimde <code>ferror(stdin)</code> bir okuma hatası olup olmadığını söyler; çözümlü örnekte kullanılır.</p>
+
+  <p>Kesilmiş bir satırı hiçbir uyarı vermeden işlemek ciddi bir kusurdur; örneğin bir yapılandırma ayrıştırıcısında uzun bir girdi başka, geçerli bir girdiye dönüşebilir. Akış durumu 26. haftada ayrıntılı olarak ele alınır.</p>
 </section>
 
 <section>
@@ -178,7 +182,7 @@ while (fgets(line, sizeof line, stdin) != NULL) {
       <tr><td>Sonuçlar <code>stdout</code>'a, tanı iletileri <code>stderr</code>'e yazılır</td><td><code>prog &gt; out.txt</code> hataları görünür tutar</td></tr>
       <tr><td>Program başarıda 0 ile, başarısızlıkta sıfırdan farklı bir değerle çıkar</td><td><code>prog &amp;&amp; next</code> çalışır</td></tr>
       <tr><td>Dosya verilmezse <code>stdin</code> okunur</td><td><code>cat data | prog</code> çalışır</td></tr>
-      <tr><td>Başarı durumunda fazladan çıktı yazılmaz</td><td>Çıktı başka bir araca borulanabilir</td></tr>
+      <tr><td>Başarı durumunda fazladan çıktı yazılmaz</td><td>Çıktı boru ile başka bir araca verilebilir</td></tr>
     </tbody>
   </table>
 
@@ -321,11 +325,15 @@ cat results.txt</code></pre>
 14
 16</code></pre>
 
-  <p>Sonuç dosyasında yalnızca sayılar vardır; aracın zincirlenebilmesini sağlayan da budur:</p>
+  <p>Sonuç dosyasında yalnızca sayılar vardır; aracın başka araçlara bağlanabilmesini sağlayan da budur:</p>
 
 <pre><code>printf '1\n2\n3\n' | ./scale 2 0 | ./scale 10 0 | paste -sd+ | bc</code></pre>
 
-  <h3>Başarısızlık kiplerinin denetimi</h3>
+  <p><code>paste -sd+</code> gelen satırları aralarına <code>+</code> koyarak tek satırda birleştirir (<code>20+40+60</code>); <code>bc</code> ise kendisine verilen işlemi hesaplayan bir komut satırı hesap makinesidir ve 120 yazdırır.</p>
+
+  <h3>Başarısızlık durumlarının denetimi</h3>
+
+  <p>Kabuğun <code>printf</code> komutu metni standart çıktıya yazar. Son satırdaki <code>python3 -c "…"</code> tırnak içindeki Python kodunu çalıştırır; burada yalnızca 500 tane <code>1</code> üretmek için kullanılmıştır.</p>
 
 <pre><code>./scale                        ; echo "status $?"   # too few arguments
 ./scale 2                      ; echo "status $?"   # still too few
@@ -339,10 +347,10 @@ python3 -c "print('1' * 500)" | ./scale 1 0 ; echo "status $?"   # over-long lin
     <thead><tr><th>Girdi</th><th>Beklenen</th></tr></thead>
     <tbody>
       <tr><td>Argüman yok</td><td><code>stderr</code>'e kullanım iletisi, durum 1</td></tr>
-      <tr><td>SCALE olarak <code>two</code></td><td>Adı geçen bir hata, durum 1</td></tr>
+      <tr><td>SCALE olarak <code>two</code></td><td>Hangi argümanın hatalı olduğunu söyleyen bir ileti, durum 1</td></tr>
       <tr><td>Sayısal olmayan bir veri satırı</td><td>Satır numarası bildirilir, öteki satırlar işlenmeye devam eder</td></tr>
       <tr><td>Boş girdi</td><td>Çıktı yok, durum 0; sıfır satır hata sayılmaz</td></tr>
-      <tr><td><code>1e400</code></td><td><code>ERANGE</code> ile reddedilir, sessizce sonsuza dönüştürülmez</td></tr>
+      <tr><td><code>1e400</code></td><td><code>ERANGE</code> ile reddedilir, hata bildirilmeden sonsuza dönüştürülmez</td></tr>
       <tr><td>500 karakterlik bir satır</td><td>Çok uzun diye bildirilir; kalanı atılır, yanlış ayrıştırılmaz</td></tr>
     </tbody>
   </table>
@@ -353,11 +361,11 @@ python3 -c "print('1' * 500)" | ./scale 1 0 ; echo "status $?"   # over-long lin
 
 <pre><code>python3 -c "print('1' * 300)" | ./scale 1 0</code></pre>
 
-  <p>Denetim olmadan <code>fgets</code> ilk 255 karakteri döndürür ve bunlar geçerli bir sayıdır. Kalan 45 karakter de <em>ikinci</em> bir satır olarak okunur ve o da geçerli bir sayıdır. Böylece tek bir girdi satırı sessizce iki çıktıya dönüşür. Bir faturalama sisteminde ya da bir algılayıcı günlüğünde bu, biçimlendirme sorunundan öte, veri bozulmasıdır.</p>
+  <p>Denetim olmadan <code>fgets</code> ilk 255 karakteri döndürür ve bunlar geçerli bir sayıdır. Kalan 45 karakter de <em>ikinci</em> bir satır olarak okunur ve o da geçerli bir sayıdır. Böylece tek bir girdi satırı, hiçbir hata bildirilmeden iki çıktıya dönüşür. Bir faturalama sisteminde ya da bir algılayıcı günlüğünde bu, verinin bozulması demektir.</p>
 
   <h3><code>atof</code> ile karşılaştırma</h3>
 
-  <p><code>parse_double</code> yerine <code>atof</code> kullanılıp hatalı girdiler yeniden denenirse <code>atof("two")</code> 0,0, <code>atof("1e400")</code> ise sonsuz döndürür; ikisi de hata bildirmeden. Yukarıdaki tabloda reddedilen her girdi bu kez kabul edilir ve yanlış bir sonuç üretir.</p>
+  <p><code>parse_double</code> yerine <code>atof</code> kullanılıp hatalı girdiler yeniden denenirse <code>atof("two")</code> 0,0, <code>atof("1e400")</code> ise yaygın kütüphanelerde sonsuz döndürür (standart, sığmayan değerler için <code>atof</code>'un davranışını tanımlamaz); ikisinde de hata bildirilmez. Yukarıdaki tabloda reddedilen her girdi bu kez kabul edilir ve yanlış bir sonuç üretir.</p>
 </section>
 
 <section>
@@ -365,14 +373,14 @@ python3 -c "print('1' * 500)" | ./scale 1 0 ; echo "status $?"   # over-long lin
   <table>
     <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
     <tbody>
-      <tr><td><code>argc</code>'yi denetlemeden <code>argv[1]</code>'i okumak</td><td><code>NULL</code> yönlendirilir</td><td>Önce her zaman <code>argc</code>'yi denetleyin.</td></tr>
-      <tr><td>Kullanıcı girdisinde <code>atoi</code> kullanmak</td><td>Başarısızlık 0'dan ayırt edilemez</td><td><code>endptr</code> ve <code>errno</code> ile <code>strtol</code> kullanın.</td></tr>
+      <tr><td><code>argc</code>'yi denetlemeden <code>argv[1]</code>'i okumak</td><td><code>NULL</code> işaretçiye dolaylı erişilir</td><td>Önce her zaman <code>argc</code>'yi denetleyin.</td></tr>
+      <tr><td>Kullanıcı girdisinde <code>atoi</code> kullanmak</td><td>Başarısızlık 0'dan ayırt edilemez</td><td><code>end</code> ve <code>errno</code> denetimleriyle <code>strtol</code> kullanın.</td></tr>
       <tr><td><code>strtol</code>'dan önce <code>errno = 0</code> yazmayı unutmak</td><td>Önceki çağrıdan kalan bir <code>ERANGE</code> yanlışlıkla bildirilir</td><td>Çağrıdan hemen önce sıfırlayın.</td></tr>
-      <tr><td><code>long</code> sonucunun aralığını denetlememek</td><td><code>int</code>'e sessizce kırpılır</td><td><code>INT_MIN</code>/<code>INT_MAX</code> ile karşılaştırın.</td></tr>
-      <tr><td><code>"12abc"</code>'yi kabul etmek</td><td>Sondaki çöp yok sayılır</td><td><code>*end == '\0'</code> koşulunu isteyin.</td></tr>
-      <tr><td>Tanıları <code>stdout</code>'a yazmak</td><td>Borulanan çıktıyı bozar</td><td>Sonuçlar dışındaki her şeyi <code>stderr</code>'e yazın.</td></tr>
+      <tr><td><code>long</code> sonucunun aralığını denetlememek</td><td><code>int</code>'e atanırken uyarı olmadan başka bir değere dönüşür</td><td><code>INT_MIN</code>/<code>INT_MAX</code> ile karşılaştırın.</td></tr>
+      <tr><td><code>"12abc"</code>'yi kabul etmek</td><td>Sondaki artık karakterler yok sayılır</td><td><code>*end == '\0'</code> koşulunu isteyin.</td></tr>
+      <tr><td>Tanıları <code>stdout</code>'a yazmak</td><td>Boru hattındaki sonraki programın girdisini bozar</td><td>Sonuçlar dışındaki her şeyi <code>stderr</code>'e yazın.</td></tr>
       <tr><td>Her zaman 0 döndürmek</td><td>Betikler başarısızlığı fark edemez</td><td>Her hatada sıfırdan farklı bir değer döndürün.</td></tr>
-      <tr><td><code>fgets</code>'in bir satırı kırpmış olabileceğini yok saymak</td><td>Tek satır sessizce iki kayda dönüşür</td><td>Satır sonunu denetleyin ve kalanı boşaltın.</td></tr>
+      <tr><td><code>fgets</code>'in bir satırı kesmiş olabileceğini yok saymak</td><td>Tek satır uyarı olmadan iki kayda dönüşür</td><td>Satır sonunu denetleyin ve kalanı boşaltın.</td></tr>
     </tbody>
   </table>
 </section>
@@ -382,12 +390,12 @@ python3 -c "print('1' * 500)" | ./scale 1 0 ; echo "status $?"   # over-long lin
 
   <details>
     <summary><code>argv[argc]</code> nedir ve neden yararlıdır?</summary>
-    <p>Değerinin <code>NULL</code> olduğu garanti edilir. Bu sayede argümanlar, saymak yerine <code>NULL</code> görülene kadar ilerleyen bir işaretçi döngüsüyle dolaşılabilir. Ayrıca <code>argv[argc]</code> okunduğunda rastgele bir değer değil <code>NULL</code> gelir; yine de bu değeri yönlendirmek çökmeye yol açar, bu yüzden dizinlemeden önce <code>argc</code> denetlenmelidir.</p>
+    <p>Değerinin <code>NULL</code> olduğu garanti edilir. Bu sayede argümanlar, saymak yerine <code>NULL</code> görülene kadar ilerleyen bir işaretçi döngüsüyle dolaşılabilir. Ayrıca <code>argv[argc]</code> okunduğunda rastgele bir değer değil <code>NULL</code> gelir; yine de bu değerin gösterdiği yere erişmek çökmeye yol açar, bu yüzden dizinlemeden önce <code>argc</code> denetlenmelidir.</p>
   </details>
 
   <details>
     <summary><code>atoi</code> neden ek denetimlerle güvenli hâle getirilemez?</summary>
-    <p>Çünkü gereken bilgiyi atar. Hem <code>"0"</code> dizgisi hem de ayrıştırılamayan her girdi için 0 döndürür, rakam olmayan ilk karakterde sessizce durur ve taşmada tanımsız davranışa yol açar. Bu durumlardan hangisinin yaşandığını sonradan hiçbir denetim geri getiremez. <code>strtol</code> ise üçünü de <code>endptr</code> ve <code>errno</code> ile bildirir.</p>
+    <p>Çünkü gereken bilgiyi atar. Hem <code>"0"</code> dizgisi hem de ayrıştırılamayan her girdi için 0 döndürür, rakam olmayan ilk karakterde bunu bildirmeden durur ve taşmada tanımsız davranışa yol açar. Bu durumlardan hangisinin yaşandığını sonradan hiçbir denetim geri getiremez. <code>strtol</code> ise üçünü de <code>end</code> ve <code>errno</code> ile bildirir.</p>
   </details>
 
   <details>
@@ -401,7 +409,7 @@ python3 -c "print('1' * 500)" | ./scale 1 0 ; echo "status $?"   # over-long lin
   </details>
 
   <details>
-    <summary><code>fgets</code>'in bir satırı kırpmış olabileceğini yok sayarsanız ne olur?</summary>
+    <summary><code>fgets</code>'in bir satırı kesmiş olabileceğini yok sayarsanız ne olur?</summary>
     <p>Satırın kalanı hâlâ akıştadır ve bir sonraki çağrıda döndürülür; böylece tek bir girdi satırı, geçerli görünen iki kayda dönüşür. İki yarı da ayrıştırılabiliyorsa (uzun bir rakam dizisinde olduğu gibi) program hiçbir hata vermeden yanlış çıktı üretir. Satır sonu denetlenmeli ve kalan kısım açıkça atılmalıdır.</p>
   </details>
 </section>

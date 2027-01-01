@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Advanced · Week 37</div>
   <h1>Portability and the Machine Model</h1>
-  <p class="c-wk-lead">Week 36 covered behavior with no requirements. This week covers behavior that is perfectly defined and simply different somewhere else — type widths, byte order, alignment, character encoding. It is the difference between code that runs here and code that runs everywhere.</p>
+  <p class="c-wk-lead">Week 36 covered behavior with no requirements. This week covers behavior that is perfectly defined and simply different somewhere else — type widths, byte order, alignment, character encoding. A program that must give the same result on every platform has to take these into account.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -77,7 +77,7 @@ course:
     </tbody>
   </table>
 
-  <p>The <code>long</code> row is the one that catches working programmers. The three mainstream data models disagree:</p>
+  <p>The <code>long</code> row causes the most trouble, because the three common data models give it different sizes:</p>
 
   <table>
     <thead><tr><th>Model</th><th><code>int</code></th><th><code>long</code></th><th>pointer</th><th>Used by</th></tr></thead>
@@ -156,7 +156,7 @@ printf("%zu\n", size);               /* size_t has its own specifier */</code></
     <p class="c-wk-cap">Same value, same four bytes, opposite order. Week 26's raw-struct file format depends on which machine wrote it.</p>
   </div>
 
-  <p>This matters the moment bytes leave your process — a file, a socket, shared memory between different architectures.</p>
+  <p>Byte order matters when bytes leave your process: when they go to a file, to a socket (the network connection of week 40), or into memory shared between different architectures.</p>
 
 <pre><code>#include &lt;arpa/inet.h&gt;        /* POSIX */
 
@@ -164,9 +164,11 @@ uint32_t on_wire = htonl(host_value);     /* host TO network long  */
 uint32_t local   = ntohl(on_wire);        /* network TO host long  */
 uint16_t port    = htons(1234);           /* short version         */</code></pre>
 
-  <p>"Network byte order" is big-endian, fixed by convention since the earliest internet protocols. On a big-endian machine these functions do nothing; on a little-endian one they swap. Calling them unconditionally is correct everywhere, which is the point.</p>
+  <p>"Network byte order" is big-endian, fixed by convention since the earliest internet protocols. On a big-endian machine these functions do nothing; on a little-endian one they swap. You can therefore call them unconditionally on every platform.</p>
 
-  <p>Without POSIX, do it explicitly — this version does not care what the host order is:</p>
+  <p>In the function names, <code>h</code> stands for host, <code>n</code> for network, <code>l</code> for 32 bits and <code>s</code> for 16 bits.</p>
+
+  <p>Without POSIX, you can write the conversion yourself. This version works whatever the host order is:</p>
 
 <pre><code>static void store_be32(uint8_t *out, uint32_t v)
 {
@@ -188,12 +190,12 @@ static uint32_t load_be32(const uint8_t *in)
 <section>
   <h2><span class="c-wk-num">4</span>Alignment</h2>
 
-  <p>Most architectures require an object's address to be a multiple of its size — an <code>int</code> at a multiple of 4, a <code>double</code> at a multiple of 8. This is where week 22's structure padding came from.</p>
+  <p>Most architectures require an object of a basic type to sit at an address that is a multiple of its size: an <code>int</code> at a multiple of 4, a <code>double</code> at a multiple of 8. This is where week 22's structure padding came from. <code>_Alignof(T)</code> gives the alignment requirement of the type <code>T</code> in bytes; <code>_Alignas(n)</code> places a variable at an address that is a multiple of <code>n</code>. The 64 in the example is the size of a cache line, from week 34. In C23 they can also be written <code>alignof</code> and <code>alignas</code>.</p>
 
 <pre><code>printf("%zu\n", _Alignof(double));        /* usually 8 */
 _Alignas(64) char cache_line[64];         /* aligned to a cache line */</code></pre>
 
-  <p>An unaligned access is a crash on some architectures, and merely slow on x86. Reading a <code>uint32_t</code> straight out of a byte buffer is the usual way to cause one:</p>
+  <p>An unaligned access crashes on some architectures. On x86 it usually works, but it is still undefined behavior in C. Reading a <code>uint32_t</code> straight out of a byte buffer is the usual way to cause one:</p>
 
 <pre><code>uint32_t bad  = *(uint32_t *)(buffer + 1);   /* alignment + aliasing UB */
 
@@ -206,11 +208,11 @@ memcpy(&amp;good, buffer + 1, sizeof good);      /* correct everywhere */</code>
 <section>
   <h2><span class="c-wk-num">5</span>Text beyond ASCII</h2>
 
-  <p>Week 4 covered ASCII's 128 codes. Turkish needs ş, ğ, ı, ö, ü, ç; other languages need far more. Two approaches exist and one of them has won.</p>
+  <p>Week 4 covered ASCII's 128 codes. Turkish needs ş, ğ, ı, ö, ü, ç; other languages need far more. <strong>Unicode</strong> is the standard that gives a number to every character of every writing system; that number is called a <strong>code point</strong>. The code point of <code>ü</code>, for example, is U+00FC. There are two ways to store code points in memory, and today the second one is used almost everywhere.</p>
 
   <p><strong>Wide characters</strong> — <code>wchar_t</code> and <code>&lt;wchar.h&gt;</code> — use a fixed-width type per character. The trouble is that <code>wchar_t</code> is 32 bits on Linux and 16 on Windows, so it is not portable, and 16 bits is not enough for all of Unicode anyway.</p>
 
-  <p><strong>UTF-8</strong> encodes each code point in one to four bytes. It has three properties that made it universal:</p>
+  <p><strong>UTF-8</strong> encodes each code point in one to four bytes. Three properties made it so widespread:</p>
 
   <ul>
     <li>ASCII is unchanged — a byte below 0x80 means exactly what it always did.</li>
@@ -223,7 +225,7 @@ memcpy(&amp;good, buffer + 1, sizeof good);      /* correct everywhere */</code>
 <pre><code>const char *s = "türkçe";
 strlen(s)          /* 8 BYTES, not 6 characters */</code></pre>
 
-  <p>To count characters (more exactly, code points), count the bytes that are not continuation bytes. A continuation byte has its top two bits set to <code>10</code>:</p>
+  <p>To count characters (more exactly, code points), count the bytes that are not continuation bytes. A continuation byte has <code>10</code> as its top two bits. The first byte of a multi-byte character is called the lead byte, and its top two bits are <code>11</code>:</p>
 
 <pre><code>static size_t utf8_length(const char *s)
 {
@@ -241,6 +243,10 @@ strlen(s)          /* 8 BYTES, not 6 characters */</code></pre>
 
 <section>
   <h2><span class="c-wk-num">6</span>Worked example: a portable record format</h2>
+
+  <p>The program uses the techniques above to write a record into a fixed 52-byte layout (<code>record_encode</code>) and to read it back (<code>record_decode</code>). The layout that the data has outside the machine is called the <strong>wire format</strong>. The fixed bytes at its start, which identify the format, are called a <strong>magic number</strong>.</p>
+
+  <p>A few names in the code are new. <code>strnlen(s, n)</code> gives the length of a string but looks at no more than <code>n</code> bytes (POSIX). <code>UINT64_C(x)</code> makes a 64-bit unsigned constant. <code>max_align_t</code> is the type with the strictest alignment requirement. <code>PRIX32</code> prints a value in upper-case hexadecimal. <code>%.*s</code> takes two arguments: the largest number of bytes to print, and the string.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -461,7 +467,7 @@ int main(void)
 
   <p><strong>A magic number.</strong> Four bytes that identify the format, so a wrong file is rejected instead of misread. Most binary file formats have one.</p>
 
-  <p><strong>A version field.</strong> Checked, not assumed. Without it, a version 2 file read by a version 1 program silently produces wrong values. With it, the program refuses and says why.</p>
+  <p><strong>A version field.</strong> Checked, not assumed. Without it, a version 2 file read by a version 1 program produces wrong values without any error. With it, the program refuses the file and says why.</p>
 
   <p><strong>Fixed widths and fixed offsets.</strong> Nothing depends on <code>sizeof</code> or on the compiler's padding. The record is 52 bytes on a 32-bit ARM board and on a 64-bit x86 server.</p>
 
@@ -471,7 +477,7 @@ int main(void)
 
 <pre><code>./portable | grep -A1 'first 20 bytes'</code></pre>
 
-  <p>If you have access to a big-endian environment — QEMU can emulate one, which weeks 49 onward use anyway — run the same program there. The debug output for byte order changes; the twenty bytes of wire format do not. That is the whole objective.</p>
+  <p>If you have access to a big-endian environment, run the same program there. QEMU is a program that emulates a processor in software; the course uses it from week 49 onward. The command below runs a copy of the program that was compiled for s390x, a big-endian processor; compiling for another processor is also a topic of week 49. The debug output for byte order changes; the twenty bytes of wire format do not. This is what the wire format is designed for.</p>
 
 <pre><code>qemu-s390x -L /usr/s390x-linux-gnu ./portable_s390x   # big-endian target</code></pre>
 
@@ -481,11 +487,11 @@ int main(void)
 
 <pre><code>fwrite(&amp;original, sizeof original, 1, f);</code></pre>
 
-  <p>Now the file contains this compiler's padding, this machine's byte order, and this platform's type sizes. It is unusable on most other configurations, and — worse — readable but <em>wrong</em> on a machine with the same sizes and different byte order. Week 26 used exactly this shortcut; here is the reason it was flagged as unsuitable for exchange.</p>
+  <p>Now the file contains this compiler's padding, this machine's byte order, and this platform's type sizes. It is unusable on most other configurations. On a machine with the same sizes and a different byte order the file can be read, but the values are <em>wrong</em>. Week 26 used this shortcut, and this is why it said that the format was not suitable for exchange.</p>
 
-  <h3>The UTF-8 truncation</h3>
+  <h3>Cutting a UTF-8 string</h3>
 
-  <p>The output shows that truncating <code>"türkçe"</code> to 2 bytes yields 1 byte, because the <code>ü</code> occupies bytes 1 and 2 and cutting between them would produce invalid UTF-8. Naive truncation is how a database field or a display label ends in a replacement character — and in a protocol it can be a parsing failure rather than a cosmetic one.</p>
+  <p>The output shows that truncating <code>"türkçe"</code> to 2 bytes yields 1 byte, because the <code>ü</code> occupies bytes 1 and 2 and cutting between them would produce invalid UTF-8. A cut at an arbitrary byte is why a database field or a label on the screen sometimes ends in a replacement character. In a protocol it can cause a parsing error.</p>
 </section>
 
 <section>
@@ -494,11 +500,11 @@ int main(void)
     <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
     <tbody>
       <tr><td>Assuming <code>long</code> is 64 bits</td><td>Works on Linux, breaks on Windows</td><td><code>int64_t</code>.</td></tr>
-      <tr><td>Writing a raw struct to a file</td><td>Padding and byte order baked in</td><td>Explicit field-by-field encoding.</td></tr>
+      <tr><td>Writing a raw struct to a file</td><td>Padding and byte order become part of the file</td><td>Explicit field-by-field encoding.</td></tr>
       <tr><td>Forgetting <code>htonl</code> on a socket</td><td>Works between identical machines only</td><td>Convert at every boundary.</td></tr>
       <tr><td><code>*(uint32_t *)(buf + 1)</code></td><td>Unaligned access and aliasing violation</td><td><code>memcpy</code>.</td></tr>
       <tr><td><code>%ld</code> for an <code>int64_t</code></td><td>Format mismatch on some platforms</td><td><code>PRId64</code> from <code>&lt;inttypes.h&gt;</code>.</td></tr>
-      <tr><td>Storing a byte value in plain <code>char</code></td><td>Signed on x86, unsigned on ARM Linux</td><td><code>uint8_t</code>.</td></tr>
+      <tr><td>Storing a byte value in plain <code>char</code></td><td>Values from <code>0x80</code> up are read as negative on x86 and as positive on ARM Linux</td><td><code>uint8_t</code>.</td></tr>
       <tr><td><code>strlen</code> as a character count</td><td>Wrong for any non-ASCII text</td><td>Count non-continuation bytes.</td></tr>
       <tr><td>Truncating UTF-8 at an arbitrary byte</td><td>Invalid sequence; broken display</td><td>Back off to a lead byte.</td></tr>
       <tr><td>No magic or version in a binary format</td><td>Wrong files silently misread</td><td>Both, and check both.</td></tr>
@@ -531,13 +537,13 @@ int main(void)
 
   <details>
     <summary>Why must a binary format carry a magic number and a version?</summary>
-    <p>The magic identifies the format so a wrong file is rejected rather than interpreted as garbage. The version lets a reader refuse data written by a newer writer instead of misreading it — the alternative is silently wrong values, which is far worse than an error. Both must be checked, not merely written.</p>
+    <p>The magic identifies the format so a wrong file is rejected rather than interpreted as garbage. The version lets a reader refuse data written by a newer writer instead of misreading it. Without these fields the program produces wrong values with no error, and the mistake is noticed late. The reader has to check both.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Where this leads</h2>
-  <p>Week 38 completes the language: the qualifiers <code>volatile</code> and <code>restrict</code>, the <code>register</code> storage class, inline functions, compound literals, anonymous structures, variable-length arrays, and non-local jumps. <code>volatile</code> in particular is the bridge to the embedded weeks, where it stops being an optimization detail and becomes the difference between a working driver and a hanging one.</p>
+  <p>Week 38 completes the language: the qualifiers <code>volatile</code> and <code>restrict</code>, the <code>register</code> storage class, inline functions, compound literals, anonymous structures, variable-length arrays, and non-local jumps. <code>volatile</code> in particular prepares for the embedded weeks, where code that reads hardware registers needs it to work correctly.</p>
 </section>
 
 <div class="c-wk-next">

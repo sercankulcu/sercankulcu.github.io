@@ -108,12 +108,12 @@ void demo(void)
   <h2><span class="c-wk-num">2</span>Depolama süresi: bir nesnenin ne kadar yaşadığı</h2>
 
   <table>
-    <thead><tr><th>Süre</th><th>Yaşam aralığı</th><th>Nasıl bildirilir</th></tr></thead>
+    <thead><tr><th>Süre</th><th>Yaşam süresi</th><th>Nasıl bildirilir</th></tr></thead>
     <tbody>
       <tr><td>Otomatik</td><td>Bloğa girişten çıkışa kadar</td><td>Sıradan bir yerel değişken</td></tr>
       <tr><td>Static</td><td>Programın bütün çalışması boyunca</td><td><code>static</code> ya da dosya kapsamındaki herhangi bir değişken</td></tr>
       <tr><td>Ayrılmış (allocated)</td><td><code>malloc</code>'tan <code>free</code>'ye kadar</td><td>19. hafta</td></tr>
-      <tr><td>İş parçacığı</td><td>Bir iş parçacığının ömrü boyunca</td><td><code>_Thread_local</code> (41. hafta)</td></tr>
+      <tr><td>İş parçacığı</td><td>İş parçacığı bitene kadar</td><td><code>_Thread_local</code> (41. hafta)</td></tr>
     </tbody>
   </table>
 
@@ -130,12 +130,12 @@ void demo(void)
   <p>Burada bilinmesi gereken iki güvence var. Bir <code>static</code> değişkenin ilk değeri sabit bir ifade olmalıdır ve bu değer <code>main</code>'den önce bir kez atanır. Ayrıca ilk değeri verilmeyen her static nesne <strong>sıfırla başlatılır</strong>; otomatik değişkenler için böyle bir güvence yoktur, içlerinde çöp değer bulunur.</p>
 
   <h3>Static yerel değişken ne zaman kullanılır</h3>
-  <p>Tek bir fonksiyona ait bir sayaç ya da önbellek için doğru araç budur; değişkeni dosya kapsamına koymak onu gereksiz yere dışarıya açar. Bedeli ise fonksiyonun artık yeniden girişli (reentrant) olmamasıdır: fonksiyonu çağıran iki iş parçacığı aynı değişkeni paylaşır, iç içe iki çağrı da öyle. Standart kütüphanedeki <code>strtok</code> (14. hafta) bu tasarımın ve sonuçlarının bir örneğidir.</p>
+  <p>Tek bir fonksiyona ait bir sayaç ya da önbellek (burada: daha önce hesaplanmış bir sonucu saklayan değişken) için uygundur; değişkeni dosya kapsamına koymak onu gereksiz yere dışarıya açar. Bedeli ise fonksiyonun artık yeniden girişli (reentrant) olmamasıdır. Yeniden girişli bir fonksiyon, bir çağrısı sürerken yeniden çağrıldığında da doğru çalışır. Burada ise bütün çağrılar tek bir değişkeni paylaşır: iç içe iki çağrı da, fonksiyonu aynı anda çağıran iki iş parçacığı (thread) da. Standart kütüphanedeki <code>strtok</code> (14. hafta) bu tasarımın ve sonuçlarının bir örneğidir.</p>
 
   <h3>Dosya kapsamındaki <code>static</code> farklı bir anlam taşır</h3>
 <pre><code>static int helper_count;         /* not visible to other .c files */
 static void helper(void) { … }   /* likewise */</code></pre>
-  <p>Dosya kapsamındaki bir ada uygulandığında <code>static</code> süreyi değil <em>bağlamayı</em> (linkage) kısıtlar: ad başka bir çeviri biriminden (translation unit) kullanılamaz. C'de bilgi gizlemenin temeli olan bu konu 28. haftada işlenir.</p>
+  <p>Dosya kapsamındaki bir ada uygulandığında <code>static</code> süreyi değil <em>bağlantıyı</em> (linkage) kısıtlar: ad başka bir çeviri biriminden (translation unit) kullanılamaz. Çeviri birimi, <code>#include</code> ile içine alınan dosyalarla birlikte derlenen tek bir <code>.c</code> dosyasıdır; bağlantı ise bir adın başka çeviri birimlerinden kullanılıp kullanılamayacağını belirler. C'de bilgi gizlemenin temeli olan bu konu 28. haftada işlenir.</p>
 </section>
 
 <section>
@@ -180,7 +180,7 @@ static void helper(void) { … }   /* likewise */</code></pre>
   </div>
 
   <table>
-    <thead><tr><th>Bölge</th><th>İçeriği</th><th>Yazılabilir</th><th>Ömür</th></tr></thead>
+    <thead><tr><th>Bölge</th><th>İçeriği</th><th>Yazılabilir</th><th>Yaşam süresi</th></tr></thead>
     <tbody>
       <tr><td><code>.text</code></td><td>Makine kodu</td><td>Hayır</td><td>Bütün çalışma</td></tr>
       <tr><td><code>.rodata</code></td><td>Dizgi sabitleri, <code>const</code> veri</td><td>Hayır</td><td>Bütün çalışma</td></tr>
@@ -191,15 +191,19 @@ static void helper(void) { … }   /* likewise */</code></pre>
     </tbody>
   </table>
 
-  <p><code>.bss</code> için bir not düşmek gerekir. Sıfırla başlatılan static'lerin içeriği çalıştırılabilir dosyada saklanmaz; dosyaya yalnızca toplam boyutları yazılır ve yükleyici başlangıçta o kadar belleği sıfırlar. On megabaytlık sıfırlanmış bir dizisi olan programın çalıştırılabilir dosyasının çok küçük olması bundandır. 52. haftada bu, <code>size</code> komutuyla gösterilir.</p>
+  <p><code>.bss</code> için bir not düşmek gerekir. Sıfırla başlatılan static'lerin içeriği çalıştırılabilir dosyada saklanmaz; dosyaya yalnızca toplam boyutları yazılır ve yükleyici (loader: programı belleğe yerleştiren işletim sistemi parçası) başlangıçta o kadar belleği sıfırlar. On megabaytlık sıfırlanmış bir dizisi olan programın çalıştırılabilir dosyasının çok küçük olması bundandır. 6. bölümde bu, <code>size</code> komutuyla gösterilir.</p>
 
-  <p>14. haftadaki çökme de bu haritayla açıklanır. Dizgi sabitleri, donanımın salt okunur olarak işaretlediği <code>.rodata</code> bölgesinde durur; oraya yazmayı engelleyen C dili değil, bellek yönetim birimidir (MMU).</p>
+  <p>Tablodaki "<code>const</code> veri", static süreli <code>const</code> nesnelerdir. Bir fonksiyonun içinde <code>static</code> olmadan bildirilen <code>const</code> değişken, öteki yerel değişkenler gibi yığındadır.</p>
+
+  <p>14. haftadaki çökme de bu haritayla açıklanır. Dizgi sabitleri, donanımın salt okunur olarak işaretlediği <code>.rodata</code> bölgesinde durur; oraya yazmayı C dili engellemez; yazmayı, işlemcinin her bellek erişimini denetleyen bellek yönetim birimi (MMU) reddeder.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Çağrı yığını</h2>
 
   <p>Her fonksiyon çağrısında yığına bir <strong>yığın çerçevesi</strong> (stack frame) itilir; çerçevede parametreler, yerel değişkenler ve dönülecek adres bulunur. Fonksiyon döndüğünde çerçeve yığından çıkarılır.</p>
+
+  <p>Yığının "üstü", en son çerçevenin eklendiği uçtur. Yığın aşağı doğru büyüdüğü için üstteki çerçeve bellekte daha <em>düşük</em> adreslerde durur.</p>
 
 <pre><code>void inner(int x)
 {
@@ -230,7 +234,7 @@ void outer(void)
   <p>Bu durumda hata iletisi çıkmaz; program yalnızca bölütleme hatasıyla (segmentation fault) sonlanır. Büyük veriler heap'te tutulmalıdır (19. hafta). Yığın sınırı <code>ulimit -s</code> ile öğrenilebilir.</p>
 
   <div class="c-wk-trap">
-    <p><strong>Yığın taşması (stack overflow) düzgün biçimde bildirilmez.</strong> Yığın aşağı doğru büyüyerek eşlenmemiş bir koruma sayfasına girer ve program ölümcül bir sinyal alır. Denetlenecek bir <code>NULL</code> ya da hata kodu yoktur. Sanitizer'lar bu durumu yakalar (<code>-fsanitize=address</code> <em>stack-overflow</em> bildirir), ama dilin kendisinde bunu denetleyecek bir araç yoktur.</p>
+    <p><strong>Yığın taşması (stack overflow) düzgün biçimde bildirilmez.</strong> Yığın aşağı doğru büyüyerek eşlenmemiş bir koruma sayfasına (guard page: yığının sonunda bilerek boş bırakılan, erişimi yasak bellek) girer. İşletim sistemi de programa onu sonlandıran bir sinyal gönderir (sinyaller 39. haftadadır). Denetlenecek bir <code>NULL</code> ya da hata kodu yoktur. Sanitizer'lar bu durumu yakalar (<code>-fsanitize=address</code> <em>stack-overflow</em> bildirir), ama dilin kendisinde bunu denetleyecek bir araç yoktur.</p>
   </div>
 <!-- c-try:memmap begin -->
 <div class="c-wk-try" id="try-mem">
@@ -252,7 +256,7 @@ void outer(void)
     "int main(void)", "{", "    static int calls;", "    int a = 4;", "    int *p = malloc(sizeof *p);", "    *p = square(a);", "    calls++;", "    free(p);", "    return 0;", "}"];
   var G = { text: ["square()", "main()"], rodata: ["\"hi\""], data: ["counter = 3", "msg &rarr; \"hi\""], bss: ["total = 0", "calls = 0"] };
   var S = [
-    { l: [0, 1, 2, 12], heap: [], stack: [], n: "main çalışmadan önce yükleyici durağan bölgeleri hazırlamıştır: ilk değeri verilmiş genel değişkenler .data içinde, sıfırlananlar (ve static yerel değişken calls) .bss içinde, dizgi sabiti .rodata içinde, kod .text içindedir. Heap boştur ve yığında henüz bizim bir çerçevemiz yoktur." },
+    { l: [0, 1, 2, 12], heap: [], stack: [], n: "main çalışmadan önce yükleyici static bölgeleri hazırlamıştır: ilk değeri verilmiş genel değişkenler .data içinde, sıfırlananlar (ve static yerel değişken calls) .bss içinde, dizgi sabiti .rodata içinde, kod .text içindedir. Heap boştur ve yığında henüz bizim bir çerçevemiz yoktur." },
     { l: [10], heap: [], stack: [["main", []]], n: "main çağrılır: çerçevesi yığına itilir. Yerel değişkenleri a ve p bu çerçevede yer alır." },
     { l: [13], heap: [], stack: [["main", ["a = 4", "p = ?"]]], n: "a, main fonksiyonunun çerçevesindeki otomatik bir değişkendir. p bildirilmiştir ama henüz değer atanmamıştır." },
     { l: [14], heap: ["blok: 4 bayt, değer ?"], stack: [["main", ["a = 4", "p &rarr; heap bloğu"]]], n: "malloc heap üzerinde bir blok ayırır. Bloğun adı yoktur; ona ulaşmanın tek yolu p içinde saklanan adrestir ve p'nin kendisi yığındadır." },
@@ -290,7 +294,7 @@ void outer(void)
 <section>
   <h2><span class="c-wk-num">5</span>Genel durumun bedeli</h2>
 
-  <p>Dosya kapsamındaki bir değişkeni, bildiriminden sonra gelen her fonksiyon görür. Bu kullanışlı görünür; aşırı kullanılmasının nedeni de budur.</p>
+  <p>Dosya kapsamındaki değişkene genel değişken (global variable) de denir. Onu, bildiriminden sonra gelen her fonksiyon görür. Bu kullanışlı görünür; aşırı kullanılmasının nedeni de budur.</p>
 
 <pre><code>int total = 0;                    /* everyone can read and write this */
 
@@ -307,7 +311,7 @@ int  report(void) { return total; }</code></pre>
     <li><strong>İş parçacıkları.</strong> <code>add</code>'i aynı anda çağıran iki iş parçacığı değeri bozar. Bu konu 41. haftadadır.</li>
   </ul>
 
-  <p>Bunun yerine durum açıkça parametre olarak geçirilebilir. Şimdilik bu bir parametredir; 21. haftadan sonra bir yapı (structure) işaretçisi olacak:</p>
+  <p>Bunun yerine durum bir yapıda (structure) toplanıp yapının adresi parametre olarak verilebilir. Yapı, birkaç değeri tek ad altında toplayan bir türdür ve 21. haftada işlenir. Aşağıda <code>Accumulator</code>, içinde <code>total</code> adlı tek bir üye bulunan yapının tür adıdır; <code>a-&gt;total</code> ise <code>a</code>'nın gösterdiği yapının <code>total</code> üyesidir:</p>
 
 <pre><code>typedef struct { int total; } Accumulator;
 
@@ -315,7 +319,7 @@ void add(Accumulator *a, int n)   { a-&gt;total += n; }
 void reset(Accumulator *a)        { a-&gt;total = 0;  }
 int  report(const Accumulator *a) { return a-&gt;total; }</code></pre>
 
-  <p>Bu biçim daha uzun yazılır ama her bakımdan daha iyidir: örnekler birbirinden bağımsızdır, kolay test edilir, her iş parçacığı kendi örneğini kullandığında veri yarışı oluşmaz ve hangi işlemlerin salt okunur olduğunu <code>const</code> gösterir. 33. haftada bu yapı bir opak tanıtıcıya (opaque handle) dönüştürülür.</p>
+  <p>Bu biçim daha uzun yazılır ama her bakımdan daha iyidir: örnekler birbirinden bağımsızdır, kolay test edilir, her iş parçacığı kendi örneğini kullandığında veri yarışı (data race: iki iş parçacığının aynı değişkene, en az biri yazarken, eş zamanlı erişmesi) oluşmaz ve hangi işlemlerin salt okunur olduğunu <code>const</code> gösterir. 33. haftada bu yapı bir opak tanıtıcıya (opaque handle: içindeki üyeler çağırandan gizlenen yapı) dönüştürülür.</p>
 
   <p>Kaynak gerçekten genelse, örneğin bir günlük dosyası ya da bir kez yüklenen bir yapılandırmaysa, dosya kapsamında <code>static</code> yapılmalıdır; böylece ad hiç değilse başka çeviri birimlerine sızmaz.</p>
 </section>
@@ -423,6 +427,8 @@ int main(void)
 <pre><code>gcc -std=c17 -Wall -Wextra -Wshadow -g -o layout layout.c
 ./layout</code></pre>
 
+  <p>Programın yazdığı adres sırası Linux içindir. Windows heap'i ve yığını çalıştırılabilir dosyanın altına yerleştirebilir; orada bu iki bölgenin adresleri koddan küçük çıkar.</p>
+
   <h3>Derleyicinin ek katkısı</h3>
   <p><code>-Wshadow</code> açık olduğu için:</p>
 <pre><code>layout.c:39:9: warning: declaration of 'file_private' shadows
@@ -435,10 +441,10 @@ int main(void)
 <pre><code>   text	   data	    bss	    dec	    hex	filename
    3521	    664	 400064	 404249	  62b19	layout</code></pre>
 
-  <p><code>bss</code> yaklaşık 400 KB'tır (100.000 elemanlı sıfırlanmış dizi); diskteki çalıştırılabilir dosya ise yalnızca birkaç kilobayttır. Sıfırlanmış static'ler için dosyaya içerik değil, yalnızca boyut yazılır. <code>big_zero_array</code>'i silip yeniden derlerseniz <code>bss</code> değerinin belirgin biçimde küçüldüğünü görürsünüz.</p>
+  <p><code>text</code> sütunu <code>.text</code> ile <code>.rodata</code>'nın toplamıdır; <code>dec</code> ve <code>hex</code> üç sütunun toplamını onluk ve onaltılık olarak verir. <code>bss</code> yaklaşık 400 KB'tır (100.000 öğeli sıfırlanmış dizi); diskteki çalıştırılabilir dosya ise yalnızca birkaç kilobayttır. Sıfırlanmış static'ler için dosyaya içerik değil, yalnızca boyut yazılır. <code>big_zero_array</code>'i silip yeniden derlerseniz <code>bss</code> değerinin belirgin biçimde küçüldüğünü görürsünüz.</p>
 
 <pre><code>nm layout | grep -E ' [BbDdRrTt] ' | sort</code></pre>
-  <p><code>nm</code> çıktısındaki harf, bölümü gösterir: <code>T</code> text, <code>D</code> data, <code>B</code> bss, <code>R</code> ise salt okunur bölümdür. Değişkenlerin 3. bölümdeki tabloda öngörülen bölgede durduğu görülür. Tek istisna <code>message</code>'dır: bir adres tuttuğu için yükleme sırasında doldurulur ve D harfiyle görünebilir; <code>lookup</code> ise R'dir.</p>
+  <p><code>nm</code>, çalıştırılabilir dosyadaki adları listeler. Çıktıdaki harf, bölümü gösterir: <code>T</code> text, <code>D</code> data, <code>B</code> bss, <code>R</code> ise salt okunur bölümdür. Harf küçükse ad <code>static</code>'tir, yani dosyanın dışından kullanılamaz: <code>file_private</code> <code>d</code>, <code>calls</code> <code>b</code> ile görünür. Değişkenlerin 3. bölümdeki tabloda öngörülen bölgede durduğu görülür. Tek istisna <code>message</code>'dır: bir adres tuttuğu için yükleme sırasında doldurulur ve D harfiyle görünebilir; <code>lookup</code> ise R'dir.</p>
 
   <h3>Yığını bilerek tüketmek</h3>
 
@@ -454,7 +460,7 @@ int main(void)
 <pre><code>ulimit -s            # your stack limit in kilobytes
 ./layout             # add a call to recurse(1)</code></pre>
 
-  <p>Program giderek artan bir derinlik yazdırır, sonra bölütleme hatasıyla sonlanır; hata iletisi çıkmaz, programın toparlanma şansı da yoktur. Her çerçevede 1 KB'lık bir dizi ve biraz ek yük bulunur; bu yüzden programın çöktüğü derinlik, kilobayt cinsinden yığın sınırının biraz altında olmalıdır. 18. haftada bu hesap bilinçli olarak yapılır.</p>
+  <p>Program giderek artan bir derinlik yazdırır, sonra bölütleme hatasıyla sonlanır; hata iletisi çıkmaz, programın toparlanma şansı da yoktur. Her çerçevede 1 KB'lık bir dizi ve biraz ek yük bulunur; bu yüzden programın çöktüğü derinlik, kilobayt cinsinden yığın sınırının biraz altında olmalıdır. Bu hesap 18. haftada ayrıntılı olarak yapılır.</p>
 </section>
 
 <section>
@@ -469,7 +475,7 @@ int main(void)
       <tr><td>Parametre yerine genel değişkenler</td><td>Test edilemez, yeniden kullanılamaz, iş parçacığı açısından güvensiz</td><td>Durumu açıkça geçirin; bir yapıda (struct) toplayın.</td></tr>
       <tr><td>İş parçacıklarından çağrılan bir fonksiyonda static yerel değişken</td><td>Paylaşılan durum, veri yarışı (data race)</td><td>Durumu parametre yapın (41. hafta).</td></tr>
       <tr><td>Bir sabite işaretçi üzerinden yazmak</td><td>Çökme: <code>.rodata</code> salt okunurdur</td><td>Onu <code>const char *</code> olarak bildirin.</td></tr>
-      <tr><td>Static ilk değerinin ilk çağrıda verildiğini varsaymak</td><td>İlk değer <code>main</code>'den önce bir kez verilir</td><td>Tembel ilk değerleme gerekiyorsa bir bayrak kullanın.</td></tr>
+      <tr><td>Static ilk değerinin ilk çağrıda verildiğini varsaymak</td><td>İlk değer <code>main</code>'den önce bir kez verilir</td><td>İlk değer ilk kullanımda hesaplanacaksa bir bayrak değişkeni kullanın.</td></tr>
     </tbody>
   </table>
 </section>
@@ -479,12 +485,12 @@ int main(void)
 
   <details>
     <summary>Kapsam ile depolama süresinin farklılaştığı bir örnek verin.</summary>
-    <p><code>static</code> bir yerel değişken. Kapsamı bildirildiği bloktur, başka hiçbir fonksiyon ona ad veremez; ama depolama süresi programın bütün çalışmasıdır, bu yüzden değerini çağrılar arasında korur. Kapsam adın nerede görüldüğünü, süre ise nesnenin ne kadar yaşadığını belirtir.</p>
+    <p><code>static</code> bir yerel değişken. Kapsamı bildirildiği bloktur, başka hiçbir fonksiyon ona ad veremez; ama depolama süresi programın bütün çalışmasıdır, bu yüzden değerini çağrılar arasında korur. Kapsam adın nerede görünür olduğunu, süre ise nesnenin ne kadar yaşadığını belirtir.</p>
   </details>
 
   <details>
     <summary>İlk değeri verilmemiş bir static değişkenin sıfır olması garanti edilir; ilk değeri verilmemiş bir yerel değişken için neden böyle bir garanti yoktur?</summary>
-    <p>Static'ler program başlarken bir kez ayrılır ve yükleyici <code>main</code> çalışmadan önce <code>.bss</code> bölgesini sıfırlar. Yerel değişken ise her çağrıda yığın göstergesi kaydırılarak oluşturulur; bu işlem belleği temizlemez, önceki çağrıdan kalan değerler olduğu gibi durur.</p>
+    <p>Static'ler program başlarken bir kez ayrılır ve yükleyici <code>main</code> çalışmadan önce <code>.bss</code> bölgesini sıfırlar. Yerel değişken ise her çağrıda yığın işaretçisi (stack pointer: yığının ucunu tutan yazmaç) kaydırılarak oluşturulur; bu işlem belleği temizlemez, önceki çağrıdan kalan değerler olduğu gibi durur.</p>
   </details>
 
   <details>
@@ -499,13 +505,13 @@ int main(void)
 
   <details>
     <summary>Parametre yerine dosya kapsamında bir değişken kullanmanın iki somut bedelini söyleyin.</summary>
-    <p>Şunlardan herhangi ikisi: değişkene dokunan bütün öteki fonksiyonlar izlenmeden bir fonksiyon anlaşılamaz; testler paylaşılan durumu sıfırlamak zorundadır ve paralel çalıştırılamaz; tek bir örnek olabilir, bu yüzden kod iki bağımsız veri kümesi için yeniden kullanılamaz; iş parçacıklarının eşzamanlı erişimi değeri bozar. Durumu açıkça geçirmek ilk üçünü ortadan kaldırır; her iş parçacığı kendi örneğini kullanırsa dördüncüsünü de.</p>
+    <p>Şunlardan herhangi ikisi: değişkene dokunan bütün öteki fonksiyonlar izlenmeden bir fonksiyon anlaşılamaz; testler paylaşılan durumu sıfırlamak zorundadır ve paralel çalıştırılamaz; tek bir örnek olabilir, bu yüzden kod iki bağımsız veri kümesi için yeniden kullanılamaz; iş parçacıklarının eş zamanlı erişimi değeri bozar. Durumu açıkça geçirmek ilk üçünü ortadan kaldırır; her iş parçacığı kendi örneğini kullanırsa dördüncüsünü de.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
-  <p>Artık her nesnenin bellekte nerede durduğu belirlenebilir. 18. hafta bu haritanın yığın kısmını doğrudan kullanır: özyineleme yığına art arda çerçeve ekler ve çerçevelerin birikip çözülmesi hata ayıklayıcıda izlenir. 19. hafta heap kısmına geçer; orada nesnenin ömrü artık otomatik değildir, programcının sorumluluğundadır.</p>
+  <p>Artık her nesnenin bellekte nerede durduğu belirlenebilir. 18. hafta bu haritanın yığın kısmını doğrudan kullanır: özyineleme yığına art arda çerçeve ekler ve çerçevelerin birikip çözülmesi hata ayıklayıcıda izlenir. 19. hafta heap kısmına geçer; orada nesnenin ne zaman yok olacağına programcı karar verir.</p>
 </section>
 
 <div class="c-wk-next">

@@ -2,7 +2,7 @@
 DEMO = {
     'baslik': 'Robot Kol Parçayı Alıyor',
     'problem': ('Montaj hattındaki iki eklemli kolun ucu, masadaki parçaya gitmeli; motorlara ise uç noktası değil eklem açıları verilir. '
-                'Hedefe tıklayın: ters kinematik açıları hesaplar, kol oraya döner.'),
+                'Bir noktaya tıklayıp hedefi seçin: ters kinematik açıları hesaplar, kol oraya döner.'),
     'html': '''
 <svg viewBox="0 0 390 290" width="390" height="290" role="img" aria-label="İki eklemli robot kol ve çalışma alanı"></svg>
 <div class="ai-side">
@@ -83,8 +83,9 @@ DEMO = {
       outs[0].innerHTML = "Hedef (" + f(hedef[0], 0) + "; " + f(hedef[1], 0) + ") mm, tabana uzaklık " + f(uz, 0) + " mm<br>" +
         "θ1 = <b>" + f(derece(son[0]), 1) + "°</b>, θ2 = <b>" + f(derece(son[1]), 1) + "°</b><br>" +
         (s.ulas ? "İleri kinematikle kontrol: uç hedeften " + f(hata, 1) + " mm uzakta." :
-          "<b>Ulaşılamaz:</b> uzaklık " + (uz > L1 + L2 ? "L1 + L2 = " + (L1 + L2) : "|L1 − L2| = " + Math.abs(L1 - L2)) + " sınırının " + (uz > L1 + L2 ? "dışında" : "içinde") + ". Kol en yakın noktaya uzanıyor, uç " + f(hata, 0) + " mm kısa kalıyor.");
+          "<b>Ulaşılamaz:</b> uzaklık " + (uz > L1 + L2 ? "L1 + L2 = " + (L1 + L2) : "|L1 − L2| = " + Math.abs(L1 - L2)) + " sınırının " + (uz > L1 + L2 ? "dışında" : "içinde") + ". Kol en yakın noktaya uzanıyor, uç hedeften " + f(hata, 0) + " mm uzakta.");
       outs[1].innerHTML = r.carp ? "<b>Dikkat:</b> bu çözümde dirsek masanın altına iniyor (çarpışma). Öteki dirsek çözümünü deneyin." :
+        !s.ulas ? "Erişim alanının sınırında tek duruş vardır: kol ya dümdüz ya da tam katlanmıştır." :
         "Aynı uç noktasına iki açı çifti götürür: dirsek yukarı ve aşağı. Planlayıcı engele çarpmayanı seçer.";
     }
     if (timer) { clearInterval(timer); timer = null; }
@@ -117,6 +118,6 @@ DEMO = {
   coz(false);
 ''',
     'not': ('Robotik, “nereye?” sorusunu “hangi açılar?” sorusuna çevirir: <b>ters kinematik</b>, çalışma alanı sınırları ve '
-            'birden çok çözüm arasından çarpışmasız olanı seçmek. Gerçek kolda 6 eklem ve engeller vardır.'),
+            'birden çok çözüm arasından çarpışmasız olanı seçmek. Endüstriyel kolların çoğunda 6 eklem vardır, engeller de hesaba katılır.'),
     'css': '.ds-deck .ai-demo svg { overflow: hidden; }',
 }

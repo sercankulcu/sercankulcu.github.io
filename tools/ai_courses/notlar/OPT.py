@@ -23,16 +23,19 @@ NOT = dict(
         '<strong>amaç fonksiyonu</strong> deriz. Seçebileceğimiz değerlere <em>değişken</em>, uymamız gereken sınırlara '
         '<em>kısıt</em> denir. Bir problemi bu üç parçaya ayırmak dersin ilk alışkanlığıdır: neyi seçiyorum, neyi en '
         'küçültüyor ya da en büyütüyorum, hangi sınırlar var?',
-        'Aynı problem çoğu zaman birkaç biçimde yazılabilir, ve yazış biçimi çözümün kolay ya da zor olmasını belirler. '
+        'Aynı problem çoğu zaman birkaç biçimde yazılabilir ve yazış biçimi çözümün kolay ya da zor olmasını belirler. '
         'Amaç ve kısıtlar doğrusalsa problem doğrusal programdır ve çok büyük ölçeklerde bile güvenle çözülür. En küçüklenen '
-        'amaç ve olurlu bölge konveksse her yerel en iyi aynı zamanda global en iyidir, yani yöntem "takılıp kalmaz". Bu '
+        'amaç ve olurlu bölge (kısıtlara uyan değerlerin kümesi) konveksse her yerel en iyi, yani yakın çevresinin en iyisi, '
+        'aynı zamanda global en iyidir, yani bütün bölgenin en iyisidir; yöntem "takılıp kalmaz". Konveksliğin tanımı '
+        '33.5\'tedir. Bu '
         'kolay sınıfların dışına çıkıldığında (sinir ağı kaybı, tam sayılı kararlar) garanti azalır ve sezgi, deneme ve '
         'iyi bir yöntem seçimi devreye girer.',
         ('h3', 'Dersin iki yüzü'),
         'Ders, yöneylem araştırması geleneğinden (üretim, taşıma, çizelgeleme) ve makine öğrenmesi geleneğinden '
         '(kayıp fonksiyonu, stokastik gradyan) gelen iki kolu aynı kuramda toplar. Birincisi kısıtlı, genellikle '
         'doğrusal ya da konveks problemlere; ikincisi çok sayıda değişkenli, kısıtsız ama konveks olmayan problemlere '
-        'odaklanır. İkisinin ortak aracı gradyan, Hessian ve konveksliktir. Eğitimin nasıl çalıştığını <a '
+        'odaklanır. İkisinin ortak araçları üçtür: <em>gradyan</em> (bütün birinci türevlerin vektörü; fonksiyonun en hızlı '
+        'arttığı yönü gösterir), <em>Hessian</em> (ikinci türevlerin matrisi; eğriliği gösterir) ve konvekslik. Eğitimin nasıl çalıştığını <a '
         'href="Bolum_03_Makine_Ogrenmesi.html">Makine Öğrenmesi</a> dersi kullanır; bu ders ise onun arkasındaki '
         'matematiği açar.',
     ],
@@ -47,7 +50,7 @@ NOT = dict(
              'bölgenin bir <strong>köşesinde</strong> bulunur. Bu yüzden köşeleri denemek yeter; simpleks yöntemi köşeden '
              'köşeye kenar boyunca ilerleyerek bunu sistemli yapar.'),
             ('ornek', 'Üretim planı', '<p>Bir atölye iki ürün yapıyor; <span class="m">x</span> ve <span class="m">y</span> '
-             'üretilen adetler. Kâr <span class="m">2x + 3y</span> (değerler temsilidir). Makine süresi '
+             'üretilen miktarlar (kesirli de olabilir). Kâr <span class="m">2x + 3y</span> (değerler temsilidir). Makine süresi '
              '<span class="m">x + y ≤ 4</span>, işçilik <span class="m">x + 3y ≤ 6</span>, ayrıca '
              '<span class="m">x, y ≥ 0</span>. Kârı en büyükleyelim.</p>'
              '<ol class="nt-steps">'
@@ -60,7 +63,7 @@ NOT = dict(
              '<li><strong>Amacı hesapla.</strong> <span class="m">(0,0) → 0</span>, <span class="m">(4,0) → 8</span>, '
              '<span class="m">(3,1) → 9</span>, <span class="m">(0,2) → 6</span>.</li>'
              '<li><strong>En iyiyi seç.</strong> En büyük kâr <span class="m">9</span>, köşe '
-             '<span class="m">(3, 1)</span>: 3 adet birinci, 1 adet ikinci ürün. İki kısıt da bu noktada tamamen '
+             '<span class="m">(3, 1)</span>: 3 birim birinci, 1 birim ikinci ürün. İki kısıt da bu noktada tamamen '
              'doludur.</li></ol>'
              '<p>Köşe sayısı değişken ve kısıtla hızla artar; bu yüzden gerçek problemlerde köşeleri saymak yerine '
              'simpleks ya da iç nokta yöntemi kullanılır.</p>'),
@@ -69,14 +72,18 @@ NOT = dict(
             'saatten 5 saate çıkarırsak olurlu bölge genişler. Yeni köşe <span class="m">x + y = 5</span> ile '
             '<span class="m">x + 3y = 6</span> kesişimidir: <span class="m">y = 0,5</span>, '
             '<span class="m">x = 4,5</span>; kâr <span class="m">2·4,5 + 3·0,5 = 10,5</span>. Bir saat fazladan makine '
-            'süresi kârı <span class="m">1,5</span> artırdı. Bu sayı makine kısıtının <em>gölge fiyatıdır</em> ve dual '
-            'problemin ilgili değişkenine eşittir: <span class="m">y<sub>1</sub> + y<sub>2</sub> = 2</span> ve '
+            'süresi kârı <span class="m">1,5</span> artırdı. Bu sayı makine kısıtının <em>gölge fiyatıdır</em>. Aynı sayı '
+            'ikinci bir yoldan da bulunur: her doğrusal programın, kaynaklara fiyat biçen bir eşi vardır ve buna '
+            '<em>dual problem</em> denir. Makine saatinin fiyatı <span class="m">y<sub>1</sub></span>, işçilik saatinin '
+            'fiyatı <span class="m">y<sub>2</sub></span> olsun; en iyi planda üretilen her ürünün kullandığı kaynakların '
+            'değeri o ürünün kârına eşittir: <span class="m">y<sub>1</sub> + y<sub>2</sub> = 2</span> ve '
             '<span class="m">y<sub>1</sub> + 3y<sub>2</sub> = 3</span> denklemlerinden '
             '<span class="m">y<sub>1</sub> = 1,5</span>, <span class="m">y<sub>2</sub> = 0,5</span> çıkar. Gölge fiyat '
             'küçük değişimler için geçerlidir ve "bir kaynağa en çok ne kadar ödemeye değer?" sorusunun cevabıdır.',
             ('hata', '<p>Tam sayılı bir problemi doğrusal olarak çözüp sonucu yuvarlamak. Klasik sırt çantası örneğinde '
-             'değerler 60, 100, 120, ağırlıklar 10, 20, 30 ve kapasite 50 olsun; her eşya bir kez alınabilir. Doğrusal '
-             'gevşetmede ilk iki eşya tam, üçüncünün üçte ikisi alınır: değer <span class="m">60 + 100 + 80 = 240</span>. '
+             'değerler 60, 100, 120, ağırlıklar 10, 20, 30 ve kapasite 50 olsun; her eşya bir kez alınabilir. Eşyaların '
+             'bölünebildiği varsayılırsa (doğrusal gevşetme) ağırlık başına değeri en yüksek olan ilk iki eşya (6 ve 5) tam, '
+             'üçüncünün (4) üçte ikisi alınır: değer <span class="m">60 + 100 + 80 = 240</span>. '
              'Ama eşyalar bölünemiyorsa ilk ikisi <span class="m">160</span>, son ikisi <span class="m">220</span> '
              'verir; en iyisi <span class="m">220</span>. Kesirli çözümü yuvarlamak (üçüncüyü atmak) '
              '<span class="m">160</span> verir ve en iyiden çok uzaktır.</p>'),
@@ -84,13 +91,15 @@ NOT = dict(
         dict(baslik='Konvekslik ve en iyilik koşulları', govde=[
             'Konvekslik, optimizasyonun en önemli yapı özelliğidir. Bir <em>küme</em>, içindeki iki noktayı birleştiren '
             'doğru parçasını da içeriyorsa konvekstir. Bir <em>fonksiyon</em> ise grafiğinin herhangi iki noktası '
-            'arasındaki kiriş grafiğin üstünde ya da üzerinde kalıyorsa konvekstir.',
+            'arasındaki kiriş grafiğin altına hiç inmiyorsa konvekstir.',
             ('tanim', 'Konveks fonksiyon', '<p>Her <span class="m">a, b</span> ve <span class="m">0 ≤ t ≤ 1</span> için '
              '<span class="m">f(ta + (1−t)b) ≤ t·f(a) + (1−t)·f(b)</span>. İki kez türevlenebilen bir fonksiyonda bu, '
-             'ikinci türevin hiçbir yerde negatif olmaması (çok değişkenli durumda Hessian\'ın pozitif yarı tanımlı olması) demektir. Konveks bir '
+             'ikinci türevin hiçbir yerde negatif olmaması (çok değişkenli durumda Hessian\'ın pozitif yarı tanımlı olması, yani hiçbir yönde eğriliğin negatif '
+             'olmaması) demektir. Konveks bir '
              'problemde her yerel en küçük aynı zamanda global en küçüktür.</p>'),
             ('ornek', 'Konveksliği denetlemek', '<p>İki fonksiyonu orta nokta ölçütüyle (<span class="m">t = 1/2</span>) '
-             'sınayalım.</p>'
+             'sınayalım. Ölçütün tek bir çiftte bozulması fonksiyonun konveks olmadığını kanıtlar; tek bir çiftte sağlanması ise '
+             'kanıt sayılmaz, bu yüzden ikinci türeve de bakarız.</p>'
              '<ol class="nt-steps">'
              '<li><strong><span class="m">f(x) = x<sup>2</sup></span>.</strong> <span class="m">a = 1</span>, '
              '<span class="m">b = 3</span>: orta nokta 2, <span class="m">f(2) = 4</span>; kiriş ortası '
@@ -105,9 +114,9 @@ NOT = dict(
              'düşeceğini başlangıç noktasına göre seçer. Konveks bir problemde böyle bir ikilem yoktur.</li></ol>'),
             ('h3', 'Kısıtlı problem: Lagrange çarpanı'),
             'Kısıt bir eşitlikse, en iyi noktada amacın gradyanı kısıtın gradyanıyla aynı doğrultudadır: amaç kısıt '
-            'yüzeyi boyunca daha fazla iyileşemez. Bunu <span class="m">L(x, λ) = f(x) − λ·g(x)</span> fonksiyonunun '
+            'yüzeyi boyunca daha fazla iyileşemez. Kısıtı <span class="m">g(x) = 0</span> biçiminde yazıp bunu <span class="m">L(x, λ) = f(x) − λ·g(x)</span> fonksiyonunun '
             'gradyanını sıfıra eşitleyerek yazarız; <span class="m">λ</span> Lagrange çarpanıdır. Eşitsizlik kısıtları '
-            'için aynı fikrin genellemesi KKT koşullarıdır.',
+            'için aynı fikrin genellemesi KKT (Karush-Kuhn-Tucker) koşullarıdır.',
             ('ornek', 'Lagrange çarpanıyla çözüm', '<p><span class="m">x<sup>2</sup> + y<sup>2</sup></span> en küçük '
              'olsun; kısıt <span class="m">x + y = 2</span>. Yani orijine en yakın noktayı doğru üzerinde arıyoruz.</p>'
              '<ol class="nt-steps">'
@@ -124,12 +133,12 @@ NOT = dict(
             ('hata', '<p>Gradyanı sıfır olan her noktayı en küçük sanmak. <span class="m">f(x) = x<sup>3</sup></span> '
              'için <span class="m">f′(0) = 0</span> ama 0 ne en küçük ne en büyüktür; <span class="m">f(x, y) = '
              'x<sup>2</sup> − y<sup>2</sup></span> için orijin eyer noktasıdır. Gradyanın sıfır olması yalnızca adaydır; '
-             'konveks problemde bu aday kesinlikle en küçüktür, genel problemde ikinci türev (Hessian) de bakılır.</p>'),
+             'konveks problemde bu aday kesinlikle en küçüktür, genel problemde ikinci türeve (Hessian) de bakılır.</p>'),
         ]),
         dict(baslik='Gradyan inişi, adım boyu ve Newton yöntemi', govde=[
             'Çözümü formülle bulamadığımızda yinelemeli ilerleriz: bir nokta seçer, bir yön ve adım boyu belirler, '
             'yeni noktaya geçeriz. <strong>Gradyan inişi</strong> yön olarak gradyanın tersini kullanır: '
-            '<span class="m">x ← x − η·f′(x)</span>. Adım boyu <span class="m">η</span> (makine öğrenmesinde öğrenme '
+            '<span class="m">x ← x − η·f′(x)</span>; ok işareti, x\'in yeni değerinin sağdaki sayı olduğunu söyler. Adım boyu <span class="m">η</span> (makine öğrenmesinde öğrenme '
             'hızı) yöntemin başarısını belirler; çok küçük olursa yavaştır, çok büyük olursa minimum aşılır.',
             ('ornek', 'Adım boyunun etkisi', '<p><span class="m">f(x) = x<sup>2</sup></span> için '
              '<span class="m">f′(x) = 2x</span>, dolayısıyla güncelleme <span class="m">x ← (1 − 2η)·x</span>. '
@@ -145,8 +154,8 @@ NOT = dict(
              'yakınsar. Eğrilik büyüdükçe izin verilen adım küçülür: <span class="m">f(x) = 5x<sup>2</sup></span> için '
              'koşul <span class="m">η &lt; 0,2</span> olur.</p>'),
             'Eğriliği hesaba katan yöntem <strong>Newton yöntemidir</strong>. Fonksiyonu bulunduğumuz noktada ikinci '
-            'dereceden bir parabolle yaklaştırır ve parabolün dibine atlar: <span class="m">x ← x − f′(x)/f″(x)</span>. '
-            'Çok değişkenli durumda <span class="m">f″</span> yerine Hessian matrisi gelir; BFGS gibi yarı-Newton '
+            'dereceden bir parabolle yaklaştırır ve parabolün dibine atlar: <span class="m">x ← x − f′(x)/f″(x)</span> '
+            '(<span class="m">f″(x) &gt; 0</span> iken). Çok değişkenli durumda <span class="m">f″</span> yerine Hessian matrisi gelir; BFGS (Broyden, Fletcher, Goldfarb, Shanno) gibi yarı-Newton '
             'yöntemleri Hessian\'ı hesaplamadan kestirir.',
             ('ornek', 'Newton ile gradyan inişi', '<p><span class="m">f(x) = e<sup>x</sup> − 2x</span> konvekstir; '
              '<span class="m">f′(x) = e<sup>x</sup> − 2</span>, <span class="m">f″(x) = e<sup>x</sup></span>. En küçük '
@@ -163,9 +172,10 @@ NOT = dict(
              '<span class="m">f″(ln 2) = 2</span>, yani <span class="m">1/f″ = 0,5</span> ve gradyan inişi Newton '
              'adımına benzer. Newton eğriliğe göre adım boyunu kendisi ayarlar; gradyan inişinde bu ayarı insan yapar.</li>'
              '</ol>'
-             '<p>Newton her adımda Hessian\'ı hesaplayıp tersini almak zorundadır; milyonlarca değişkenli problemde bu '
-             'pahalıdır. Derin öğrenmede bu yüzden stokastik gradyan, momentum ve Adam gibi yalnızca gradyanı kullanan '
-             'yöntemler tercih edilir.</p>'),
+             '<p>Newton her adımda Hessian\'ı hesaplayıp onunla bir denklem sistemi çözmek zorundadır; milyonlarca '
+             'değişkenli problemde bu pahalıdır. Derin öğrenmede bu yüzden yalnızca gradyanı kullanan yöntemler tercih '
+             'edilir: gradyanı her adımda verinin küçük bir parçasından hesaplayan stokastik gradyan inişi ve onu geliştiren '
+             'momentum ile Adam (<a href="Bolum_05_Derin_Ogrenme.html">Derin Öğrenme</a>).</p>'),
             ('hata', '<p>Tek bir sabit öğrenme hızının her problemde çalışacağını sanmak. Yukarıdaki örnekte '
              '<span class="m">η = 1,1</span> bir fonksiyonda ıraksar, <span class="m">η = 0,1</span> yavaş yakınsar; '
              'eğriliği farklı bir fonksiyonda ise aynı sayı bambaşka davranır. Adım boyu problemin eğriliğine göre '
@@ -177,8 +187,8 @@ NOT = dict(
         'problem değişken, amaç ve kısıt olarak yazılır.',
         'Doğrusal programın en iyi çözümü olurlu bölgenin bir köşesindedir; kısıtların gölge fiyatı, bir kaynağın '
         'değerini söyler. Tam sayılı problemler yuvarlayarak çözülmez.',
-        'Konveks bir problemde her yerel en küçük globaldir; konvekslik orta nokta ölçütüyle ya da ikinci türevle '
-        'denetlenir.',
+        'Konveks bir problemde her yerel en küçük globaldir; konvekslik ikinci türevle '
+        'denetlenir, orta nokta ölçütünü bozan tek bir çift ise konveks olmadığını gösterir.',
         'Eşitlik kısıtlı problemde Lagrange çarpanı, kısıtla birlikte çözülen ek bir bilinmeyendir; değeri '
         'kısıtı gevşetmenin amaca etkisidir. Gradyanın sıfır olması yalnızca adaydır.',
         'Gradyan inişinde adım boyu belirleyicidir (çok büyükse ıraksar); Newton yöntemi eğriliği kullanır ve az adımda '

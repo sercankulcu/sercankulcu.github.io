@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt='Bölüm 32 ders notu, Olasılık ve İstatistik: koşullu olasılık ve Bayes kuralı, beklenen değer, varyans ve merkezi limit kuramı, kestirim ve hipotez testi.',
+    excerpt='Bölüm 32 ders notu, Olasılık ve İstatistik: koşullu olasılık ve Bayes kuralı, beklenen değer, varyans ve merkezi limit teoremi, kestirim ve hipotez testi.',
     lead=('Bir hastanede yeni bir tarama testi uygulanıyor ve üreticisi "yüzde 95 güvenilir" diyor. Testi pozitif çıkan '
           'bir hastaya ne söylemeliyiz? Cevap, çoğu kişinin sandığından çok daha düşük bir sayı olabilir ve onu bulmanın yolu '
           'olasılık hesabından geçer. Olasılık ve istatistik dersi, belirsizliği sayıyla ifade etmeyi ve sınırlı veriden ne '
@@ -21,13 +21,13 @@ NOT = dict(
         'yalnızca birkaç yüz hastada gözleriz, bir modelin başarısını yalnızca elimizdeki test örneğinde ölçeriz. Ders bu '
         'durumda iki soru sorar. Birincisi <em>olasılık</em> sorusudur: süreç bilindiğinde hangi sonuçlar ne sıklıkta '
         'beklenir? İkincisi <em>istatistik</em> sorusudur: sonuçlar gözlendiğinde süreç hakkında ne söylenebilir? '
-        'Olasılık nedenden sonuca, istatistik sonuçtan nedene doğru gider.',
-        'Bu yönlerin karıştırılması en sık yapılan düşünce hatasıdır. "Hasta kişide test pozitif çıkar mı?" ile "testi '
+        'Olasılık süreçten sonuca, istatistik sonuçtan sürece doğru gider.',
+        'Bu yönlerin karıştırılması sık yapılan bir düşünce hatasıdır. "Hasta kişide test pozitif çıkar mı?" ile "testi '
         'pozitif çıkan kişi hasta mıdır?" iki ayrı sorudur ve cevapları çok farklı olabilir; ikisini birbirine bağlayan '
         'köprü Bayes kuralıdır. İlk çekirdek bölüm bu köprüyü kurar.',
         ('h3', 'Örneklem ve anakütle'),
         'İstatistiğin temel ayrımı, gözlediğimiz <em>örneklem</em> ile ilgilendiğimiz <em>anakütle</em> arasındadır. '
-        'Bir A/B testinde yeni ekranı görmüş 4000 kullanıcı örneklemdir; ilgilendiğimiz ise sistemi gelecekte kullanacak '
+        'Kullanıcıları rastgele ikiye ayırıp iki sürümü karşılaştıran deneye A/B testi denir. Bir A/B testinde yeni ekranı görmüş 4000 kullanıcı örneklemdir; ilgilendiğimiz ise sistemi gelecekte kullanacak '
         'herkestir. Örneklem rastgele seçildiğinde örneklemden hesaplanan her sayı (ortalama, oran) kendisi de rastgele bir '
         'değişkendir: başka bir örneklemle başka bir değer çıkardı. Bu değişimin ne kadar olduğunu bilmek, bir sonuca ne '
         'kadar güvenilebileceğini belirler. Kestirim ve hipotez testi bu değişimi ölçen araçlardır. Aynı araçlar makine '
@@ -40,11 +40,13 @@ NOT = dict(
             'gerçekleştiği bilindiğinde A olayının olasılığıdır. Bayes kuralı bu iki yönü birbirine çevirir: kanıtın '
             'hipotez altındaki olasılığını bildiğimizde hipotezin kanıt altındaki olasılığını verir.',
             ('tanim', 'Koşullu olasılık ve Bayes kuralı', '<p><span class="m">P(A | B) = P(A ∩ B) / P(B)</span> '
-             '(<span class="m">P(B) &gt; 0</span> iken). Bayes kuralı: '
+             '(<span class="m">P(B) &gt; 0</span> iken); <span class="m">A ∩ B</span>, iki olayın birlikte '
+             'gerçekleşmesidir. Bayes kuralı: '
              '<span class="m">P(H | K) = P(K | H) · P(H) / P(K)</span>; burada '
              '<span class="m">P(H)</span> önsel olasılık, <span class="m">P(K | H)</span> olabilirlik, '
              '<span class="m">P(H | K)</span> sonsal olasılıktır. Payda toplam olasılık yasasıyla bulunur: '
-             '<span class="m">P(K) = P(K | H) P(H) + P(K | H<sup>c</sup>) P(H<sup>c</sup>)</span>.</p>'),
+             '<span class="m">P(K) = P(K | H) P(H) + P(K | H<sup>c</sup>) P(H<sup>c</sup>)</span>; <span class="m">H<sup>c</sup></span>, hipotezin doğru '
+             'olmadığı durumdur.</p>'),
             ('ornek', 'Pozitif çıkan test ne kadar şey söyler?', '<p>Bir hastalığın görülme sıklığı (taban oranı) '
              '<span class="m">%1</span> olsun. Test, hastaların <span class="m">%90</span>\'ında pozitif çıkıyor '
              '(duyarlılık 0,90), sağlıklıların <span class="m">%95</span>\'inde negatif çıkıyor (özgüllük 0,95; yani '
@@ -63,7 +65,7 @@ NOT = dict(
              'yaklaşık %15 olasılıkla hastadır; çünkü hastalık nadirdir ve sağlıklı kişiler hastalardan çok daha '
              'kalabalıktır. (Değerler temsilidir.)</p>'
              '<p>Aynı kişi testi ikinci kez yaptırır ve yine pozitif çıkar (iki test bağımsız sayılsın). Önsel '
-             'olasılık artık 0,154\'tür. Oran (odds) biçiminde: '
+             'olasılık artık 0,154\'tür. Hesap, olasılığın tümleyenine bölümü olan <em>oran</em> (odds) ile kısalır: '
              '<span class="m">0,154 / 0,846 ≈ 0,182</span>; her pozitif sonuç oranı '
              '<span class="m">0,90 / 0,05 = 18</span> katına çıkarır: <span class="m">0,182 · 18 ≈ 3,27</span>, '
              'yani olasılık <span class="m">3,27 / 4,27 ≈ 0,77</span>. İkinci pozitif sonuçtan sonra hasta olma '
@@ -78,7 +80,7 @@ NOT = dict(
              'örnekte 0,90 ile 0,154 arasındaki uçurum buradan gelir. Taban oranını yok sayan akıl yürütmeye '
              '<em>taban oranı yanılgısı</em> denir.</p>'),
         ]),
-        dict(baslik='Beklenen değer, varyans ve merkezi limit kuramı', govde=[
+        dict(baslik='Beklenen değer, varyans ve merkezi limit teoremi', govde=[
             'Sonuçları sayı olan bir rastgele deneyi <em>rastgele değişken</em> ile tanımlarız. Bir dağılımın '
             'merkezini <em>beklenen değer</em>, yayılmasını <em>varyans</em> ölçer. Varyansın karekökü '
             '<em>standart sapma</em> olup değişkenle aynı birimdedir.',
@@ -101,13 +103,14 @@ NOT = dict(
              '<span class="m">X̄</span> için <span class="m">E[X̄] = 3,5</span> ve '
              '<span class="m">Var(X̄) = σ<sup>2</sup>/n</span>. Standart sapması (standart hata) '
              '<span class="m">σ/√n = 1,708 / 6 ≈ 0,285</span>.</li>'
-             '<li><strong>Merkezi limit kuramı.</strong> <span class="m">X̄</span> yaklaşık normal dağılır. '
+             '<li><strong>Merkezi limit teoremi.</strong> <span class="m">X̄</span> yaklaşık normal dağılır. '
+             'Normal dağılım çan biçimlidir; z değeri, bir sonucun merkezden kaç standart sapma uzakta olduğunu söyler. '
              'Ortalamanın 4\'ü aşma olasılığı için <span class="m">z = (4 − 3,5) / 0,285 ≈ 1,76</span>; normal '
              'dağılımdan <span class="m">P(X̄ &gt; 4) ≈ 0,039</span>.</li></ol>'
              '<p>Tek bir atış 3,5\'ten 2,5 uzağa kadar sapabilir, ama 36 atışın ortalaması 3,5\'in çevresinde çok '
              'dar bir bölgede kalır: bu tür ortalamaların %4\'ten azı 4\'ü aşar.</p>'),
             ('h3', 'Neden normal dağılım her yerde?'),
-            '<em>Merkezi limit kuramı</em>, bağımsız, aynı dağılımlı ve varyansı sonlu gözlemlerin ortalamasının, tek tek gözlemler '
+            '<em>Merkezi limit teoremi</em>, bağımsız, aynı dağılımlı ve varyansı sonlu gözlemlerin ortalamasının, tek tek gözlemler '
             'normal olmasa bile, <span class="m">n</span> büyüdükçe normal dağılıma yaklaştığını söyler. Zar tek '
             'başına düzgün dağılımlıdır, çan eğrisine hiç benzemez; ama ortalamaları benzer. Kuramın pratik değeri, '
             'dağılımı bilmediğimiz bir süreçte bile ortalamalar için güven aralığı ve test kurabilmemizdir. '
@@ -119,10 +122,16 @@ NOT = dict(
         ]),
         dict(baslik='Kestirim, güven aralığı ve hipotez testi', govde=[
             'Parametresini bilmediğimiz bir dağılımdan örnek aldığımızda önce bir <em>kestirim</em> (nokta tahmini) '
-            'yaparız. Bernoulli ya da binom gibi bir modelde, örneğin tıklama oranı <span class="m">p</span> için en '
-            'çok olabilirlik kestirimi gözlenen orandır: <span class="m">p̂ = k / n</span>. İkinci adım kestirimin '
+            'yaparız. Örneğin <span class="m">n</span> kullanıcıdan <span class="m">k</span>\'sı tıkladıysa, tıklama '
+            'olasılığı <span class="m">p</span> için <em>en çok olabilirlik</em> kestirimi, yani gözlenen veriyi en olası '
+            'kılan değer, gözlenen orandır: <span class="m">p̂ = k / n</span> (p şapka). İkinci adım kestirimin '
             'belirsizliğini ölçmektir. Oran için standart hata <span class="m">√(p̂(1 − p̂)/n)</span>\'dir ve '
-            'yaklaşık %95 güven aralığı <span class="m">p̂ ± 1,96 · SH</span> ile verilir.',
+            'yaklaşık %95 güven aralığı <span class="m">p̂ ± 1,96 · SH</span> ile verilir (SH: standart hata). 1,96 '
+            'çarpanı normal dağılımdan gelir: değerlerin %95\'i merkezden en çok 1,96 standart sapma uzaktadır. Örneklem '
+            'çok kez yenilense bu yolla kurulan aralıkların yaklaşık %95\'i gerçek <span class="m">p</span>\'yi içerir. '
+            'Üçüncü adım <em>hipotez testidir</em>: "fark yok" diyen sıfır hipotezi doğru varsayılır ve gözlenen sonucun '
+            'bu varsayımla ne kadar bağdaştığına bakılır. Bağdaşmanın ölçüsü örnekten sonra tanımlanan p değeridir; '
+            'genellikle 0,05\'ten küçükse (%5 anlamlılık düzeyi) sıfır hipotezi reddedilir.',
             ('ornek', 'A/B testi: yeni model gerçekten daha mı iyi?', '<p>Yeni öneri modelinin tıklamayı artırıp '
              'artırmadığı soruluyor. Kullanıcılar rastgele iki gruba ayrılıyor. Eski model (A): 2000 kullanıcıdan '
              '200 tıklama; yeni model (B): 2000 kullanıcıdan 250 tıklama (değerler temsilidir).</p>'
@@ -159,7 +168,7 @@ NOT = dict(
         'Bayes kuralı <span class="m">P(hasta | pozitif)</span>\'i <span class="m">P(pozitif | hasta)</span>\'ten '
         'çıkarır; nadir bir hastalıkta pozitif testlerin çoğu yanlış alarm olabilir, çünkü taban oranı sonucu belirler.',
         'Beklenen değer merkezi, varyans yayılmayı ölçer; <span class="m">n</span> gözlemin ortalamasının standart hatası '
-        '<span class="m">σ/√n</span>\'dir ve merkezi limit kuramı sayesinde ortalama yaklaşık normaldir.',
+        '<span class="m">σ/√n</span>\'dir ve merkezi limit teoremi sayesinde ortalama yaklaşık normaldir.',
         'Nokta kestirimi tek bir sayı verir; güven aralığı kestirimin belirsizliğini, hipotez testi ise farkın '
         'rastlantı olup olmadığını söyler.',
         'p değeri sıfır hipotezinin olasılığı değildir; çoklu test ve p-hacking sahte bulgu üretir. Ders, makine '

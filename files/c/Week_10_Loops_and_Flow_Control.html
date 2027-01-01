@@ -81,13 +81,20 @@ while (condition) {
 }</code></pre>
   <p>The value of <code>for</code> is that all three pieces of loop bookkeeping sit on one line where a reader can check them together. Use it whenever there is a counter.</p>
 
+<pre><code>int total = 0;
+for (int i = 0; i &lt; 3; i++) {
+    total += i;
+}
+printf("total = %d\n", total);   /* total = 3 */</code></pre>
+  <p>First <code>i = 0</code> is executed. While the condition is true the body runs, then <code>i++</code> adds one to the counter and the condition is tested again. The body runs for <code>i</code> equal to 0, 1 and 2; when <code>i</code> is 3, <code>3 &lt; 3</code> is false and the loop ends. The total is 0 + 1 + 2 = 3. Each pass through the loop is called an iteration.</p>
+
   <p>All three clauses are optional. <code>for (;;)</code> is the conventional infinite loop — an empty condition is treated as true.</p>
 
   <h3><code>do-while</code> — test after</h3>
 <pre><code>do {
     body
 } while (condition);      /* note the semicolon */</code></pre>
-  <p>The body always runs at least once. This is the right shape for "ask, then check whether the answer was acceptable" — the input loop from week 8 is naturally a <code>do-while</code>. It is the least used of the three, and the trailing semicolon is easy to forget.</p>
+  <p>The body always runs at least once. This is the right shape for "ask, then check whether the answer was acceptable" — the input loop from week 8, written there with <code>for (;;)</code>, does this kind of job. It is the least used of the three, and the trailing semicolon is easy to forget.</p>
 
   <h3>Declaring the counter inside</h3>
 <pre><code>for (int i = 0; i &lt; n; i++) { … }
@@ -127,7 +134,7 @@ while (condition) {
 <section>
   <h2><span class="c-wk-num">3</span>Loop invariants</h2>
 
-  <p>An invariant is a statement that is true before the loop starts, true after every iteration, and therefore true when the loop ends. Combine it with the exit condition and you have an argument that the loop is correct — not a test that it happened to work.</p>
+  <p>An invariant is a statement that is true before the loop starts, true after every iteration, and therefore true when the loop ends. Combine it with the exit condition and you have an argument that the loop is correct — not a test that it happened to work. In the comments below, <code>values[0..i-1]</code> means the elements from 0 up to <code>i-1</code>; it is shorthand, not C syntax.</p>
 
 <pre><code>int maximum = values[0];
 /* invariant: maximum equals the largest of values[0..i-1] */
@@ -141,7 +148,7 @@ for (size_t i = 1; i &lt; n; i++) {
 
   <p>Writing the invariant as a comment is a genuine technique, not a classroom exercise. It forces the two questions that catch real bugs: is it true before the first iteration — here, that <code>maximum</code> is the largest of a one-element range, which is why the initialization reads <code>values[0]</code> and the loop starts at 1 — and does the body preserve it?</p>
 
-  <p>It also exposes an edge case immediately. The invariant assumes <code>values[0]</code> exists, so this loop is wrong for <code>n == 0</code>. The fix has to be a guard before the loop, and the invariant is what told you so.</p>
+  <p>It also exposes an edge case immediately. The invariant assumes <code>values[0]</code> exists, so this loop is wrong for <code>n == 0</code>. The fix has to be a guard before the loop, an <code>if</code> that handles <code>n == 0</code> separately, and the invariant is what told you so.</p>
 
   <h3>Termination</h3>
   <p>An invariant shows the loop computes the right thing <em>if</em> it stops. Termination is a separate obligation: identify a quantity that strictly decreases and cannot go below a bound. In a counting loop it is <code>n - i</code>. In a <code>while</code> loop driven by input it is the number of remaining characters. If you cannot name that quantity, you have not shown the loop terminates.</p>
@@ -176,7 +183,7 @@ for (size_t i = 0; i &lt; n; i++) {
 }</code></pre>
 
   <h3><code>continue</code></h3>
-  <p>Skips the rest of the body and goes to the next iteration. In a <code>for</code> loop the update clause still runs; in a <code>while</code> loop it does not, which is a genuine hazard:</p>
+  <p>Skips the rest of the body and goes to the next iteration. In a <code>for</code> loop the update clause still runs; in a <code>while</code> loop it does not, which is a genuine hazard (<code>skip</code> and <code>process</code> stand for any two functions):</p>
 
 <pre><code>size_t i = 0;
 while (i &lt; n) {
@@ -190,7 +197,7 @@ while (i &lt; n) {
   <p>This is a strong argument for preferring <code>for</code> whenever there is a counter: the update lives in the loop header where <code>continue</code> cannot bypass it.</p>
 
   <h3>Escaping a nested loop</h3>
-  <p><code>break</code> leaves only one level. The three usual options:</p>
+  <p><code>break</code> leaves only one level. There are three usual options. In the examples <code>grid</code> is a two-dimensional array, and <code>grid[r][c]</code> is the value in row <code>r</code>, column <code>c</code> (week 12):</p>
 
 <pre><code>/* 1. A flag — works, but clutters both conditions */
 bool done = false;
@@ -228,7 +235,7 @@ puts("found");
 done:
 ;</code></pre>
 
-  <p>Option 2 is the right default. If the inner work deserves a name, giving it one solves the control-flow problem as a side effect.</p>
+  <p>In option 3 the semicolon after <code>done:</code> is an empty statement, because a label must be followed by a statement (week 9). Option 2 is the right default. If the inner work deserves a name, giving it one solves the control-flow problem as a side effect.</p>
 
   <h3>About <code>goto</code></h3>
   <p><code>goto</code> jumps to a label within the same function. Its reputation comes from an era when it was the primary control structure and programs became untraceable. With <code>if</code>, loops, and functions available, that use is obsolete.</p>
@@ -247,13 +254,15 @@ close_in:
 fail:
     return NULL;</code></pre>
 
-  <p>That pattern is week 27's subject, once you have files and dynamic memory to unwind. Mentioning it now is deliberate: you should not leave this week thinking <code>goto</code> is simply forbidden.</p>
+  <p>Here <code>fopen</code> opens a file (week 26) and <code>malloc</code> asks for memory (week 19); each returns <code>NULL</code> if it fails. <code>fclose</code> closes the file. If the memory cannot be obtained, the program jumps to <code>close_in</code> and closes the open file; if the file could not be opened there is nothing to close, so it jumps to <code>fail</code>. Week 27 covers the pattern in detail; for now it is enough to see where <code>goto</code> is used.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">6</span>Worked example: a sieve and a table</h2>
 
-  <p>Two classic loops, each with its invariant stated and its boundaries tested.</p>
+  <p>The program below contains a sieve that finds prime numbers, a multiplication table and a search. The sieve has its invariant stated, and the boundaries of the loops are tested.</p>
+
+  <p>The Sieve of Eratosthenes finds the primes up to a limit. At first every number is assumed to be prime. Starting from 2, the multiples of each prime that are larger than the prime itself are crossed out, and the numbers that are never crossed out are the primes. In the program <code>is_prime[i]</code> records whether <code>i</code> is still assumed to be prime. The array has <code>LIMIT + 1</code> elements, so its last valid index is <code>LIMIT</code> and the loops use <code>&lt;= LIMIT</code>. Writing functions is the subject of week 11, and arrays of week 12.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -368,9 +377,9 @@ int main(void)
 
   <p><strong>Why the sieve's inner loop starts at <code>p * p</code>.</strong> Any multiple of <code>p</code> smaller than <code>p²</code> has a factor smaller than <code>p</code>, so an earlier pass already crossed it out. The comment records the reasoning, because the code alone looks like an arbitrary optimization.</p>
 
-  <p><strong>Why the outer loop stops at <code>p * p &lt;= LIMIT</code>.</strong> Once <code>p</code> exceeds √LIMIT, <code>p²</code> is past the end and the inner loop would not execute at all. The invariant tells you the sieve is already complete at that point.</p>
+  <p><strong>Why the outer loop stops at <code>p * p &lt;= LIMIT</code>.</strong> Once <code>p</code> exceeds √LIMIT, <code>p²</code> is past the end and the inner loop would not execute at all. Every composite (non-prime) number up to <code>LIMIT</code> has a prime factor no larger than √LIMIT, so by the invariant all of them have been crossed out by then.</p>
 
-  <p><strong>Why <code>find</code> returns <code>n</code> for "not found".</strong> There is no index <code>n</code> in a half-open range [0, n), so it is an unambiguous sentinel that costs no extra variable and cannot be confused with a real result. Returning −1 is the other convention, but it forces a signed return type and therefore a signed/unsigned comparison at the call site — week 7's trap.</p>
+  <p><strong>Why <code>find</code> returns <code>n</code> for "not found".</strong> There is no index <code>n</code> in a half-open range [0, n), so it is an unambiguous sentinel (a value that signals a special case and is never a real result) that costs no extra variable and cannot be confused with a real result. Returning −1 is the other convention, but it forces a signed return type and therefore a signed/unsigned comparison at the call site — week 7's trap.</p>
 
   <h3>Test the boundaries, not the middle</h3>
   <p>Change <code>LIMIT</code> to 1, then 2, then 3, then 4, and rebuild each time.</p>
@@ -392,7 +401,7 @@ int main(void)
     <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
     <tbody>
       <tr><td><code>for (i = 0; i &lt;= n; i++)</code> over an array</td><td>Reads one element past the end</td><td>Use <code>&lt;</code>, not <code>&lt;=</code>. Half-open ranges.</td></tr>
-      <tr><td><code>i &lt; n - 1</code> when <code>n</code> is unsigned and 0</td><td>Wraps; loop runs forever</td><td>Write <code>i + 1 &lt; n</code>.</td></tr>
+      <tr><td><code>i &lt; n - 1</code> when <code>n</code> is unsigned and 0</td><td>Wraps; the loop runs (nearly) forever</td><td>Write <code>i + 1 &lt; n</code>.</td></tr>
       <tr><td><code>for (i = 0; i &lt; n; i++);</code></td><td>Empty body; the block runs once</td><td>Delete the semicolon; GCC's <code>-Wempty-body</code> does not cover <code>for</code>, but Clang warns.</td></tr>
       <tr><td><code>continue</code> in a <code>while</code> before the increment</td><td>Infinite loop</td><td>Use <code>for</code>, or increment before <code>continue</code>.</td></tr>
       <tr><td>Modifying the counter inside the body</td><td>Iteration count becomes unpredictable</td><td>Let the header own the counter.</td></tr>
@@ -428,7 +437,7 @@ int main(void)
 
   <details>
     <summary>Is <code>goto</code> forbidden in professional C?</summary>
-    <p>No. Its use as general control flow is obsolete, but two patterns are standard practice: escaping nested loops, and unwinding acquired resources on an error path — <code>goto cleanup</code>, which is pervasive in the Linux kernel and most serious C libraries because C has no destructors. Week 27 builds that pattern properly.</p>
+    <p>No. Its use as general control flow is obsolete, but two patterns are standard practice: escaping nested loops, and unwinding acquired resources on an error path — <code>goto cleanup</code>, which is pervasive in the Linux kernel and most serious C libraries because C has no destructors (functions that C++ runs automatically when an object goes away). Week 27 builds that pattern properly.</p>
   </details>
 </section>
 

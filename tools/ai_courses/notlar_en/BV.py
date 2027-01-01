@@ -32,14 +32,14 @@ NOT = dict(
         ('h3', 'Scaling up and scaling out'),
         'There are two ways to cope with a growing load. <strong>Scaling up</strong> means making a machine more '
         'powerful (more memory, a faster disk). It is simple, but it hits a ceiling, and the price does not rise in '
-        'proportion. <strong>Scaling out</strong> means adding more machines. It has no ceiling, but it hands the software the '
+        'proportion. <strong>Scaling out</strong> means adding more machines. It is not bound by the ceiling of a single machine, but it hands the software the '
         'job of splitting the data, putting the pieces back together and coping with failures. The course studies the '
         'software that makes this second route work.',
     ],
     cekirdek=[
         dict(baslik='Partitioning and replication', govde=[
             'Data that does not fit on one machine has to be cut into pieces, and this happens in two ways. Distributed '
-            'file systems (GFS, HDFS) cut a large file into fixed-size <em>blocks</em>, while data stores spread records '
+            'file systems (Google\'s GFS and its open-source counterpart, Hadoop\'s HDFS) cut a large file into fixed-size <em>blocks</em>, while data stores spread records '
             'across <em>partitions</em> according to a key. Either way, each piece is <em>replicated</em> on several '
             'machines so that it survives when a machine fails.',
             ('tanim', 'Replication factor', 'The number of machines that store each block. With a factor of '
@@ -60,7 +60,8 @@ NOT = dict(
              '<p>The fact that the eighth block holds only 104 MB is no problem, because no space is reserved for the '
              'unused part of a block.</p>'),
             'The simplest partitioning rule for a data store is to take the hash of the key modulo the number of '
-            'partitions: <span class="m">partition = key mod P</span>. It is easy to apply and usually spreads keys '
+            'partitions: <span class="m">partition = hash(key) mod P</span>. To keep the arithmetic simple, the examples below '
+            'use the key itself as its hash: <span class="m">partition = key mod P</span>. The rule is easy to apply and usually spreads keys '
             'evenly, but it runs into trouble as soon as the number of partitions changes.',
             ('ornek', 'Adding a node moves keys', '<p>The user ids are <span class="m">17, 22, 35, 40, 51, 64, 78, 90</span>, '
              'and there are initially <span class="m">P = 4</span> partitions.</p>'
@@ -109,9 +110,13 @@ NOT = dict(
             'MapReduce writes the intermediate result of every step to disk. This makes fault tolerance easy but slows '
             'down iterative jobs. Spark keeps the same map-and-reduce idea but holds intermediate results in memory and, '
             'if a piece is lost, recomputes it from its source, so iterative jobs often run considerably faster.',
+            'Both systems were first built to process stored data in batches. <em>Stream processing</em> instead handles an endless '
+            'flow of events as they arrive and reports results for time slices called <em>windows</em>. Two times matter here: '
+            'when the event happened (<em>event time</em>) and when the record reached the system and was processed '
+            '(<em>processing time</em>). Network delays can put the two in different windows, as question 6 shows.',
             ('h3', 'How much do more machines help?'),
             'Suppose a fraction <span class="m">f</span> of a job can be parallelized while the remaining '
-            '<span class="m">1 − f</span> stays serial (reading the input, shuffling, waiting for the slowest task). The '
+            '<span class="m">1 − f</span> stays serial (starting the job, handing out tasks, collecting the final result). The '
             'speedup on <span class="m">n</span> machines is then <span class="m">1 / ((1 − f) + f / n)</span>, a '
             'relation known as Amdahl\'s law.',
             ('ornek', 'The ceiling on speedup', '<p>A job takes 100 minutes on one machine, and 90% of it can be '
@@ -125,20 +130,22 @@ NOT = dict(
              '<p>However many machines are added, the speedup can never exceed <span class="m">1 / 0.1 = 10</span>; the '
              '10 serial minutes set the ceiling.</p>'),
             ('hata', '<p>Thinking that "doubling the machines halves the time". In the example above, two machines cut the '
-             'time from 100 minutes to 55, not to 50. In real clusters, the shuffle and the slowest task (the machine that '
-             'finishes last) make the serial fraction larger still.</p>'),
+             'time from 100 minutes to 55, not to 50. In real clusters, the network traffic of the shuffle and waiting for the '
+             'slowest task (the machine that finishes last) add further time that this calculation leaves out.</p>'),
         ]),
         dict(baslik='Replicas and consistency: quorums', govde=[
             'When a value is replicated on three machines and a write finishes before it has reached all three, the '
-            'replicas disagree for a while. Which replica will a reader see? The answer depends on the system\'s '
-            '<em>consistency model</em>. The <strong>CAP theorem</strong> sets a limit here: when the network splits in '
+            'replicas disagree for a while. Which replica will a reader see? Seeing an old value is called a '
+            '<em>stale read</em>. The answer depends on the system\'s '
+            '<em>consistency model</em>. The <strong>CAP theorem</strong> (consistency, availability, partition tolerance) sets a limit here: when the network splits in '
             'two, the system has to choose between consistency (every read sees the latest write) and availability '
             '(every request gets a response); it cannot have both.',
             ('tanim', 'Quorum', '<p>Suppose there are <span class="m">N</span> replicas. A write counts as successful once '
              'at least <span class="m">W</span> replicas have acknowledged it, and a read counts as complete once '
              '<span class="m">R</span> replicas have responded. If <span class="m">W + R &gt; N</span>, every set of '
-             'replicas read from shares at least one replica with every set written to, so a read always sees the latest '
-             'written value.</p>'),
+             'replicas read from shares at least one replica with every set written to. Each replica also stores a version number, so the '
+             'reader takes the newest of the responses and sees the latest successfully written value. A common choice for both '
+             '<span class="m">W</span> and <span class="m">R</span> is a majority of the replicas.</p>'),
             ('ornek', 'Choosing W and R for N = 3', '<p>Three replicas, A, B and C, all start with '
              '<span class="m">x = 1</span> (version 1). Then the value <span class="m">x = 5</span> (version 2) is written '
              'while C happens to be unreachable.</p>'
@@ -169,12 +176,12 @@ NOT = dict(
         'across many machines, where failure is treated as normal.',
         'Each block is replicated on <span class="m">r</span> machines, which multiplies storage cost by '
         '<span class="m">r</span> and lets the data survive the loss of up to <span class="m">r − 1</span> machines. '
-        'With "key mod P" partitioning, adding a node moves many keys; consistent hashing reduces this.',
+        'With "hash mod P" partitioning, adding a node moves many keys; consistent hashing reduces this.',
         'MapReduce works in map, shuffle and reduce steps. A combiner cuts network traffic, and Spark speeds up '
         'iterative jobs by keeping intermediate results in memory.',
         'A serial fraction limits the speedup (Amdahl\'s law): a job with 10% serial work can be sped up at most 10 '
         'times.',
-        'The condition <span class="m">W + R &gt; N</span> prevents stale reads, and when the network splits, the CAP '
+        'The condition <span class="m">W + R &gt; N</span> prevents stale reads after successful writes, and when the network splits, the CAP '
         'theorem forces a choice between consistency and availability.',
     ],
     sorular=[
@@ -214,7 +221,7 @@ NOT = dict(
     ],
     ileri=[
         'M. Kleppmann, <em>Designing Data-Intensive Applications</em> (2017): explains partitioning, replication, '
-        'consistency and stream processing from first principles; the best single source for the course.',
+        'consistency and stream processing from first principles; the best place to start reading.',
         'T. White, <em>Hadoop: The Definitive Guide</em> (4th ed., 2015): a detailed treatment of HDFS and MapReduce, '
         'with example programs.',
         'B. Chambers and M. Zaharia, <em>Spark: The Definitive Guide</em> (2018): a hands-on introduction to DataFrames, '

@@ -10,7 +10,7 @@ DEMO = {
   <input type="range" min="1" max="30" value="4" aria-label="Window length">
   <div class="ai-ctl"><button type="button" data-n="hum" class="is-on">50 Hz hum</button><button type="button" data-n="kas" class="is-on">Muscle noise</button></div>
   <div class="ai-out"></div>
-  <div class="ai-out" style="font-size:13px">The dashed line is the filter’s frequency response: at M = 4 its zero falls exactly on 50 Hz. Larger M means less noise, but the sharp <b>R peak</b> gets flattened too.</div>
+  <div class="ai-out" style="font-size:13px">The dashed line is the filter’s frequency response: at M = 4 its zero falls exactly on 50 Hz. A larger M flattens the sharp <b>R peak</b> along with the noise, so the ratio drops again.</div>
 </div>''',
     'js': r'''
   var svg = root.querySelector("svg"), out = root.querySelector(".ai-out");

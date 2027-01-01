@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
     excerpt='Bölüm 37 ders notu, GPU Programlama ve Paralel Hesaplama: iş parçacığı modeli, bellek hiyerarşisi ve döşeme, Amdahl yasası ve hızlanma, çözümlü örnekler.',
-    lead=('İki milyon sayıdan oluşan iki diziyi eleman eleman toplamak gerekiyor. Bir işlemci çekirdeği bunu sırayla yapar; '
+    lead=('İki milyon sayıdan oluşan iki diziyi öğe öğe toplamak gerekiyor. Bir işlemci çekirdeği bunu sırayla yapar; '
           'oysa her toplama diğerlerinden bağımsızdır ve hepsi aynı işlemdir. GPU programlama, bu tür işi binlerce iş '
           'parçacığına paylaştırmayı öğreten derstir. Ama hızlı bir kod yazmak yalnızca işi bölmek değildir: veriyi doğru '
           'bellekte tutmak ve kazancı dürüstçe ölçmek de gerekir. Bu not dersi tanıtır ve üç çekirdek fikrini küçük, elle '
@@ -22,19 +22,22 @@ NOT = dict(
         'vardır. Bir GPU ise binlerce basit çekirdekle tek bir şeyi iyi yapar: aynı işlemi çok sayıda veri öğesine birden '
         'uygulamak. Bu yüzden ders, "bu işi nasıl daha hızlı yaparım?" sorusunu "bu işin hangi kısmı bağımsız ve benzer '
         'işlemlerden oluşuyor?" sorusuna çevirir.',
-        'Dersin ilk becerisi paralellik bulmaktır. Her çıktı elemanı diğerlerinden bağımsız hesaplanabiliyorsa (vektör toplama, '
-        'piksel süzgeci) iş kolayca paylaştırılır. Bir elemanın değeri öncekine bağlıysa (birikimli toplam) ya da iş '
-        'iş parçacıkları arasında çok farklı dallara ayrılıyorsa paylaştırmak zorlaşır; bunun için ayrı desenler öğrenilir.',
+        'Dersin ilk becerisi paralellik bulmaktır. Her çıktı öğesi diğerlerinden bağımsız hesaplanabiliyorsa (vektör toplama, '
+        'piksel süzgeci) iş kolayca paylaştırılır. Bir öğenin değeri öncekine bağlıysa (birikimli toplam) ya da iş '
+        'parçacıkları çok farklı dallara gidiyorsa paylaştırmak zorlaşır; bunun için ayrı desenler öğrenilir.',
         ('h3', 'Hesap mı, bellek mi?'),
         'İkinci beceri, sürenin nereye gittiğini sormaktır. GPU\'nun hesap gücü çok yüksektir ama veriyi bellekten getirmek '
         've CPU ile GPU arasında kopyalamak bu hıza yetişmez. Başarılı GPU programlarının çoğu, hesabı azaltarak değil, '
         'bellek erişimini düzenleyerek hızlanır. <a href="Bolum_05_Derin_Ogrenme.html">Derin Öğrenme</a> dersi bu '
-        'donanımı hazır kütüphanelerle kullanır; bu ders ise o kütüphanelerin altındaki çekirdekleri yazmayı öğretir.',
+        'donanımı hazır kütüphanelerle kullanır; bu ders ise o kütüphanelerin altında çalışan GPU programlarını yazmayı öğretir.',
     ],
     cekirdek=[
         dict(baslik='İş parçacığı modeli: ızgara, blok, iş parçacığı', govde=[
             'CUDA gibi bir modelde program iki kısımdan oluşur: CPU\'da çalışan ana kod ve GPU\'da çalışan <em>çekirdek</em> '
-            '(kernel). Çekirdek bir kez yazılır, ama çok sayıda iş parçacığı onu aynı anda çalıştırır. İş parçacıkları '
+            '(kernel). Türkçede "çekirdek" iki anlamda kullanılır: donanımdaki işlem birimi (core) ve GPU\'da çalışan program '
+            '(kernel). Buradan sonra tek başına "çekirdek" ikincisidir. Çekirdek bir '
+            'kez yazılır, ama çok sayıda iş parçacığı onu aynı anda çalıştırır; <em>iş parçacığı</em> (thread), aynı '
+            'programı kendi verisi üzerinde yürüten koldur. İş parçacıkları '
             'üç düzeyde düzenlenir: iş parçacıkları <strong>bloklara</strong>, bloklar bir <strong>ızgaraya</strong> '
             'toplanır. Her iş parçacığı kendi blok numarasını ve blok içindeki numarasını bilir; hangi veri öğesiyle '
             'ilgileneceğini bunlardan hesaplar.',
@@ -42,9 +45,9 @@ NOT = dict(
              '<span class="m">i = blockIdx · blockDim + threadIdx</span>\'tir. <span class="m">n</span> öğe ve '
              '<span class="m">B</span> iş parçacıklı bloklar için gereken blok sayısı '
              '<span class="m">⌈n / B⌉</span>\'dir (yukarı yuvarlama).</p>'),
-            ('ornek', 'İki milyon elemanlı vektör toplama', '<p>İki milyon (<span class="m">n = 2 000 000</span>) elemanlı '
+            ('ornek', 'İki milyon öğeli vektör toplama', '<p>İki milyon (<span class="m">n = 2 000 000</span>) öğeli '
              '<span class="m">a</span> ve <span class="m">b</span> dizilerinden <span class="m">c[i] = a[i] + b[i]</span> '
-             'hesaplanacak. Her eleman için bir iş parçacığı, blok başına <span class="m">B = 256</span> iş parçacığı '
+             'hesaplanacak. Her öğe için bir iş parçacığı, blok başına <span class="m">B = 256</span> iş parçacığı '
              'kullanılıyor.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Blok sayısı.</strong> <span class="m">2 000 000 / 256 = 7812,5</span>; yukarı yuvarlanınca '
@@ -54,28 +57,28 @@ NOT = dict(
              'denetimiyle bunları işsiz bırakır.</li>'
              '<li><strong>Bir iş parçacığının dizini.</strong> 3. blokta (<span class="m">blockIdx = 3</span>) '
              '<span class="m">threadIdx = 5</span> olan iş parçacığı <span class="m">i = 3 · 256 + 5 = 773</span> '
-             'numaralı elemanı toplar.</li>'
+             'numaralı öğeyi toplar.</li>'
              '<li><strong>Warp sayısı.</strong> Bir blok <span class="m">256 / 32 = 8</span> warp\'tır. Son blok '
              '(numaralar 0\'dan başlar, 7812. blok) yalnızca <span class="m">2 000 000 − 7812 · 256 = 128</span> '
-             'eleman işler: 4 warp çalışır, 4 warp işsizdir.</li></ol>'
-             '<p>Bu 2 milyon toplama birbirinden bağımsızdır; GPU bunları bloklar halinde kendi çekirdeklerine '
+             'öğe işler: 4 warp çalışır, 4 warp işsizdir.</li></ol>'
+             '<p>Bu 2 milyon toplama birbirinden bağımsızdır; GPU bunları bloklar halinde donanım çekirdeklerine '
              'dağıtır.</p>'),
             ('h3', 'Warp ve dallanma ayrışması'),
-            'Donanım iş parçacıklarını 32\'lik gruplar halinde, yani <em>warp</em> olarak yürütür; bir warp\'taki 32 iş '
-            'parçacığı aynı komutu aynı anda işler (SIMT). Bir <span class="m">if/else</span> warp içinde farklı yollar '
+            'NVIDIA donanımı iş parçacıklarını 32\'lik gruplar halinde, yani <em>warp</em> olarak yürütür; bir warp\'taki 32 iş '
+            'parçacığı aynı komutu aynı anda işler (SIMT: tek komut, çok iş parçacığı). Bir <span class="m">if/else</span> warp içinde farklı yollar '
             'seçtirirse (<em>dallanma ayrışması</em>), donanım önce bir yolu, sonra öbürünü çalıştırır; yolu seçmeyenler '
             'bekler. Dolayısıyla ayrışan bir warp\'ın süresi iki yolun süresinin toplamıdır. Bu yüzden çekirdeklerde '
             'karar vermeyi mümkün olduğunca warp sınırlarına hizalamak gerekir.',
             ('hata', '<p>Her iş parçacığının bağımsız bir CPU çekirdeği gibi davrandığını sanmak. Bir warp\'ın 32 iş '
              'parçacığı aynı komutu birlikte yürütür; yarısı bir yola, yarısı öbürüne giderse iki yol sırayla işlenir '
-             've kazanç yarıya iner. Bir de iş parçacığı sayısı yukarı yuvarlandığı için '
+             've yollar eşit uzunluktaysa kazanç yarıya iner. Bir de iş parçacığı sayısı yukarı yuvarlandığı için '
              '<span class="m">i &lt; n</span> denetimi unutulursa çekirdek dizinin dışına yazar.</p>'),
         ]),
         dict(baslik='Bellek hiyerarşisi, birleşik erişim ve döşeme', govde=[
             'GPU\'da hesap ucuz, bellek erişimi pahalıdır. Veri üç ana yerde durur: her iş parçacığına özel '
             '<strong>yazmaçlar</strong> (en hızlı, çok küçük); aynı bloktaki iş parçacıklarının paylaştığı '
             '<strong>paylaşılan bellek</strong> (hızlı, blok başına birkaç on kilobayt); ve bütün ızgaranın gördüğü '
-            '<strong>global bellek</strong> (büyük, ama çok daha yavaş). İyi bir çekirdek, global belleğe mümkün '
+            '<strong>global bellek</strong> (gigabaytlarca yer, ama çok daha yavaş). İyi bir çekirdek, global belleğe mümkün '
             'olduğunca az gidip verileri paylaşılan bellekte yeniden kullanır.',
             ('h3', 'Birleşik erişim'),
             'Bir warp\'ın 32 iş parçacığı global belleğe aynı anda gider. Komşu iş parçacıkları komşu adreslere erişirse '
@@ -84,14 +87,15 @@ NOT = dict(
             ('tablo', ['Erişim biçimi', 'Kapladığı aralık', 'Gereken okuma'],
              [['32 iş parçacığı ardışık 32 öğeyi okur', '32 · 4 = 128 bayt', '1'],
               ['Adım 2: her iki öğeden biri okunur', '256 bayt', '2'],
-              ['1024 sütunlu, satır sıralı matriste bir sütun okunur (öğeler 4096 bayt arayla)', '32 ayrı konum', '32']]),
+              ['Satırları art arda saklanan (satır sıralı) 1024 sütunlu matriste bir sütun okunur (öğeler 4096 bayt arayla)', '32 ayrı konum', '32']]),
             'Aynı 32 öğeyi okumak için 32 kat fazla bellek trafiği gerekebilir; bu yüzden matrisleri satır sıralı tutup '
             'komşu iş parçacıklarına komşu öğeleri vermek çoğu zaman en ucuz iyileştirmedir.',
             ('h3', 'Döşemeli matris çarpımı'),
             'Matris çarpımı <span class="m">C = A · B</span> için saf yöntemde her iş parçacığı bir '
             '<span class="m">C[i][j]</span> hesaplar ve A\'nın bir satırını, B\'nin bir sütununu global bellekten okur. '
             'Aynı <span class="m">A</span> ve <span class="m">B</span> öğelerini komşu iş parçacıkları da okur; veri defalarca '
-            'boşuna getirilir. <em>Döşemede</em> matrisler <span class="m">T × T</span> boyutlu döşemelere bölünür; blok her '
+            'boşuna getirilir. <em>Döşemede</em> matrisler <span class="m">T × T</span> boyutlu döşemelere, iş '
+            'parçacıkları da <span class="m">T × T</span>\'lik bloklara bölünür; blok her '
             'adımda A ve B\'nin birer döşemesini paylaşılan belleğe bir kez getirir, bütün iş parçacıkları onu '
             'yeniden kullanır.',
             ('ornek', '4 × 4 matris, 2 × 2 döşeme', '<p><span class="m">A = [[1,2,3,4],[5,6,7,8],[1,0,1,0],[0,1,0,1]]</span>, '
@@ -115,7 +119,10 @@ NOT = dict(
             ('hata', '<p>Paylaşılan belleğe veri yazdıktan sonra bariyer koymamak. Her iş parçacığı döşemenin yalnız bir '
              'parçasını yazar ama hepsinin yazdığını okur; yazma bitmeden okunursa eski veri okunur. '
              'Döşeme yüklemesinden sonra ve bir sonraki döşeme yüklenmeden önce blokta bir bariyer '
-             '(<span class="m">__syncthreads</span>) gerekir.</p>'),
+             '(<span class="m">__syncthreads</span>, blokta herkesin aynı noktaya gelmesini bekleten komut) gerekir.</p>'),
+            'Birden çok iş parçacığı aynı adrese yazıyorsa sonuç hangisinin önce davrandığına bağlı kalabilir; buna '
+            '<em>yarış durumu</em> denir. <em>Atomik işlem</em>, okuma, değiştirme ve yazmayı araya başka iş parçacığı '
+            'girmeden tek adımda yapar ve yarışı önler, ama iş parçacıklarını sıraya soktuğu için yavaştır.',
         ]),
         dict(baslik='Hızlanma ve Amdahl yasası', govde=[
             'GPU programlamada başarı hızlanmayla ölçülür: <span class="m">S = T<sub>sıralı</sub> / T<sub>paralel</sub></span>. '
@@ -131,7 +138,7 @@ NOT = dict(
              '<li><strong>100 kat.</strong> <span class="m">S = 1 / (0,1 + 0,009) ≈ 9,17</span>.</li>'
              '<li><strong>Sınırsız.</strong> <span class="m">S → 1 / 0,1 = 10</span>.</li></ol>'
              '<p>Paralel kısmı 10 kat yerine 100 kat hızlandırmak, toplam hızlanmayı 5,26\'dan yalnızca 9,17\'ye '
-             'taşıdı. Elde edilebilecek en çok hızlanma 10\'dur.</p>'),
+             'taşıdı. Paralel kısım ne kadar hızlanırsa hızlansın toplam hızlanma 10\'u aşamaz.</p>'),
             ('h3', 'Veri aktarımı sürenin içindedir'),
             'Amdahl yasasındaki sıralı kısım yalnızca CPU kodu değildir. Veriyi CPU belleğinden GPU belleğine kopyalamak '
             've sonucu geri getirmek de sürenin parçasıdır. Çekirdek ne kadar hızlı olursa olsun, kopyalama süresi '

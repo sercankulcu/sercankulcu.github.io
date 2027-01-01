@@ -78,5 +78,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('IDF down-weights words such as “my” and “order” that appear in many articles, so the distinctive “damaged” '
-            'stands out. Compare with the TF button. Cutting each word to its first four letters is a crude stemmer: damage, damaged → dama.'),
+            'stands out. Compare with the TF button (weight = count × ln(N/df)). Cutting each word to its first four letters is a crude stemmer: damage, damaged → dama.'),
 }

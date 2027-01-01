@@ -165,7 +165,7 @@ else
     log_error();
     return -1;        /* always runs — not part of the if */</code></pre>
 
-  <p>Indentation is not syntax in C. The <code>return</code> executes unconditionally. This is the shape of Apple's "goto fail" bug, and the reason many style guides now ask for braces everywhere: MISRA C requires them and CERT C recommends them.</p>
+  <p>Indentation is not syntax in C. The <code>return</code> executes unconditionally. This is the shape of Apple's "goto fail" bug, and the reason many style guides now ask for braces everywhere: among the rule sets written for safe C code, MISRA C requires them and CERT C recommends them. (In that 2014 bug, a duplicated <code>goto fail;</code> line made the code skip one of the checks on a secure connection; <code>goto</code> is covered in week 10.)</p>
 
   <div class="c-wk-note">
     <p><strong>Use braces always.</strong> Even for a single statement. It costs two characters, it survives every future edit that adds a second statement, and it eliminates two of the three traps above outright. Let <code>clang-format</code> from week 3 enforce it.</p>
@@ -212,7 +212,7 @@ case 'B':
     break;
 }</code></pre>
 
-  <p>An <code>'A'</code> prints both lines. Forgetting a <code>break</code> is one of the most common C bugs, and <code>-Wimplicit-fallthrough</code> exists specifically to catch it.</p>
+  <p>An <code>'A'</code> prints both lines. Forgetting a <code>break</code> is one of the most common C bugs, and <code>-Wimplicit-fallthrough</code> reports it. In GCC <code>-Wextra</code> turns this option on; in Clang you have to add it yourself.</p>
 
   <p>Deliberate fall-through is genuinely useful for grouping labels:</p>
 
@@ -225,7 +225,7 @@ default:
     break;
 }</code></pre>
 
-  <p>When you fall through on purpose across statements, say so. C23 provides an attribute; a comment has long been the convention and GCC recognizes it:</p>
+  <p>When you fall through on purpose across statements, say so. C23 provides an attribute, a mark in double square brackets that gives the compiler extra information. The older convention is a comment, which GCC recognizes:</p>
 
 <pre><code>case 'A':
     bonus += 10;
@@ -240,7 +240,7 @@ case 1:
     int x = 5;        /* error before C23: a label cannot precede a declaration */
     break;
 }</code></pre>
-  <p>Wrap the case body in braces, which also scopes the variable properly:</p>
+  <p>Before C23 a label must be followed by a statement, and a declaration does not count as one. Recent compilers may accept this code even in C17 mode, or only warn; with <code>-pedantic-errors</code> they reject it. Wrap the case body in braces and the code is valid in every version, and the variable exists only inside that case:</p>
 <pre><code>case 1: {
     int x = 5;
     …
@@ -263,13 +263,13 @@ case 1:
 
   <p>That last row is a real advantage. With an enumeration and no <code>default</code>, <code>-Wswitch</code> warns when you add a new enumerator and forget to handle it — a small piece of static checking the language rarely offers. Week 22 relies on it.</p>
 
-  <p>The performance argument you may read — that <code>switch</code> compiles to a jump table and is therefore faster — is real but almost never decisive. The compiler builds a jump table only when the labels are dense, and for a handful of cases the difference is unmeasurable. Choose on clarity.</p>
+  <p>The performance argument you may read — that <code>switch</code> compiles to a jump table (a table holding the address to go to for each value) and is therefore faster — is real but almost never decisive. The compiler builds a jump table only when the labels are dense, that is, when their values are close together, and for a handful of cases the difference is unmeasurable. Choose on clarity.</p>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">7</span>Worked example: the same classifier, twice</h2>
+  <h2><span class="c-wk-num">7</span>Worked example: if and switch in one program</h2>
 
-  <p>A program that reports a letter grade and a short description. Written first with <code>if</code>, then with <code>switch</code>, so the trade-off is concrete rather than theoretical.</p>
+  <p>The program prints a letter grade and a short description for each score. It goes from score to letter with <code>if</code> and from letter to description with <code>switch</code>, so one program shows which job suits which construct. In <code>main</code>, <code>scores</code> is an array of seven integers (week 12), and the <code>for</code> loop (week 10) runs the lines inside its braces once for each score.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -377,7 +377,7 @@ if (score &gt;= 60)      return 'D';
 else if (score &gt;= 90) return 'A';   /* unreachable */</code></pre>
 <pre><code>(no warning at all)</code></pre>
 
-  <p>Most of the four are caught for free; how many depends on the compiler. The wrong ordering is perfectly valid C and produces wrong answers silently. That is the category of bug tests exist for, and it is why week 35 spends a session on testing rather than trusting the compiler to find everything.</p>
+  <p>The messages are GCC's. With these options GCC catches three of the four; for the first one Clang also needs <code>-Wimplicit-fallthrough</code>. The fourth, the wrong ordering, is perfectly valid C and produces wrong answers silently. That is the category of bug tests exist for, and it is why week 35 spends a session on testing rather than trusting the compiler to find everything.</p>
 </section>
 
 <section>
@@ -428,7 +428,7 @@ else if (score &gt;= 90) return 'A';   /* unreachable */</code></pre>
 
 <section>
   <h2><span class="c-wk-num">10</span>Where this leads</h2>
-  <p>A program can now choose. Week 10 gives it the ability to repeat, which is where loop invariants, off-by-one errors, and the two uses of <code>goto</code> that survive in modern C appear. Together, conditionals and loops are all the control flow C has — everything after week 10 is about organizing data rather than organizing execution.</p>
+  <p>A program can now choose. Week 10 gives it the ability to repeat, which is where loop invariants, off-by-one errors, and the two uses of <code>goto</code> that survive in modern C appear. Functions follow in week 11; most of the later weeks are about organizing data rather than the order of execution.</p>
 </section>
 
 <div class="c-wk-next">

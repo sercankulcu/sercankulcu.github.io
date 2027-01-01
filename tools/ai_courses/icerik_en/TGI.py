@@ -2,7 +2,7 @@
 ICERIK = dict(
     excerpt='Chapter 20 slides, Medical Image Processing: imaging modalities, DICOM, segmentation, registration, diagnostic support, history and neighboring courses.',
     gundem=['Imaging modalities', 'DICOM and 3D volumes', 'Segmentation', 'Registration', 'Diagnostic support', 'Related courses'],
-    tanim=('Medical image processing enhances, segments, measures and compares X-ray, CT, MRI and ultrasound images to support '
+    tanim=('Medical image processing enhances, segments, measures and compares X-ray, computed tomography (CT), magnetic resonance (MRI) and ultrasound images to support '
            '<b>diagnosis and treatment</b>. It applies image processing and computer vision methods under the constraints of '
            'little data, expensive labels and patient safety.'),
     tarihce=[
@@ -21,7 +21,7 @@ ICERIK = dict(
         ('Segmentation', 'Outlining an organ, tumor or vessel.'),
         ('Registration', 'Aligning two images (before/after, CT/MRI).'),
         ('Computer-aided diagnosis (CAD)','The computer flags suspicious regions for the physician.'),
-        ('Clinical evaluation', 'Sensitivity, specificity, Dice; comparison with physicians.'),
+        ('Clinical evaluation', 'Comparing results with physicians\': sensitivity, specificity, Dice.'),
     ],
     akis=[('Image', 'CT, MRI,\nX-ray'), ('Preprocess', 'noise,\nnormalization'), ('Segment', 'organ,\nlesion'),
           ('Measure,\nclassify', 'volume,\nrisk'), ('Present', 'report,\nflags')],

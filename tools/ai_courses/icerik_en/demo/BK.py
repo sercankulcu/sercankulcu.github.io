@@ -122,8 +122,8 @@ DEMO = {
     }
     var H = 0, L = 0, n = s.length;
     h.liste.forEach(function (c) { var p = h.say[c] / n; H -= p * Math.log(p) / Math.LN2; L += p * kod[c].length; });
-    outs[0].innerHTML = "Letter “" + goster(secili) + "” occurs " + h.say[secili] + " times; its code is <b>" + kod[secili] + "</b> (" + kod[secili].length + " bits).";
-    outs[1].innerHTML = h.liste.length + " distinct letters, " + n + " letters<br>Entropy H = <b>" + f(H, 2) + "</b> bits/letter<br>Huffman average L = <b>" + f(L, 2) + "</b> bits/letter<br>" +
+    outs[0].innerHTML = "Letter “" + goster(secili) + "” occurs " + h.say[secili] + (h.say[secili] === 1 ? " time; its code is <b>" : " times; its code is <b>") + kod[secili] + "</b> (" + kod[secili].length + (kod[secili].length === 1 ? " bit)." : " bits).");
+    outs[1].innerHTML = h.liste.length + (h.liste.length === 1 ? " distinct letter, " : " distinct letters, ") + n + (n === 1 ? " letter<br>" : " letters<br>") + "Entropy H = <b>" + f(H, 2) + "</b> bits/letter<br>Huffman average L = <b>" + f(L, 2) + "</b> bits/letter<br>" +
       "8-bit code: " + (8 * n) + " bits → Huffman <b>" + toplam + " bits</b> (" + Math.round(100 * (1 - toplam / (8 * n))) + "% saved)";
   }
   inp.addEventListener("input", function () { secili = null; tuslar.forEach(function (b) { b.classList.remove("is-on"); }); ciz(); });

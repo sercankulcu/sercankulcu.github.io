@@ -10,22 +10,22 @@ ICERIK = dict(
         ('1960', 'Kalman filtresi yayımlanır: gürültülü ölçümlerden gizli durumu adım adım kestirir.'),
         ('1970', 'Box ve Jenkins\'in kitabı ARIMA modellerini ve kurma yöntemini yerleştirir.'),
         ('1982', 'Engle, oynaklığın zamanla değiştiği ARCH modelini önerir.'),
-        ('1997', 'Hochreiter ve Schmidhuber LSTM\'yi tanıtır; uzun bağımlılıklar öğrenilebilir olur.'),
+        ('1997', 'Hochreiter ve Schmidhuber LSTM ağını tanıtır; uzun bağımlılıklar öğrenilebilir olur.'),
         ('2017', 'Facebook, mevsimsellik ve tatilleri ayrıştıran Prophet kütüphanesini açık kaynak yapar.'),
     ],
     kavramlar=[
-        ('Eğilim ve mevsimsellik', 'Uzun vadeli yön ve düzenli yinelenen döngüler.'),
+        ('Eğilim ve mevsimsellik', 'Uzun vadeli yön ve sabit aralıkla yinelenen dalga.'),
         ('Durağanlık', 'Ortalama ve varyansın zamanla değişmemesi.'),
         ('Öz ilinti (ACF)', 'Serinin kendi geçmiş değerleriyle ilintisi.'),
         ('Fark alma', 'Eğilimi silip seriyi durağan yapmak.'),
-        ('ARIMA', 'Özbağlanım, fark alma ve hareketli ortalama birlikte.'),
+        ('ARIMA', 'Özbağlanım, fark alma ve geçmiş hatalar (MA) birlikte.'),
         ('Üstel düzleştirme', 'Yakın geçmişe daha çok ağırlık veren tahmin.'),
         ('Tahmin aralığı', 'Tek sayı değil, belirsizliğiyle birlikte tahmin.'),
         ('Zamana göre bölme', 'Test hep eğitimden sonra gelir; karıştırılmaz.'),
     ],
-    akis=[('Görselleştir', 'çizim,\nayrıştırma'), ('Dönüştür', 'fark alma,\nlogaritma'), ('Model seç', 'ACF, PACF,\nAIC'),
+    akis=[('Görselleştir', 'çizim,\nayrıştırma'), ('Dönüştür', 'fark alma,\nlogaritma'), ('Model seç', 'ACF ve bilgi\nölçütü'),
           ('Kaydırarak\ndoğrula', 'zamana göre\nbölme'), ('Tahmin et', 'nokta ve\naralık')],
-    akis_ornek=('<b>Örnek:</b> Bir elektrik şirketi saatlik tüketimi çizer, günlük ve haftalık döngüleri ayırır, sıcaklığı '
+    akis_ornek=('<b>Örnek:</b> Bir elektrik şirketi saatlik tüketimi çizer, günlük ve haftalık dalgaları ayırır, sıcaklığı '
                 'da girdi alan bir model kurar, geçmiş haftalar üzerinde kaydırarak sınar ve ertesi günün yükünü '
                 'yüzde 95 tahmin aralığıyla verir.'),
     onkosul_ek=[

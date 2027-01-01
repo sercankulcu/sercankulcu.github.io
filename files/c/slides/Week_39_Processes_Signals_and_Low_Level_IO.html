@@ -105,7 +105,7 @@ course:
             <div class="ds-deck__card"><strong>Descriptors</strong><p>Use file descriptors directly and say how they relate to <code>FILE *</code>.</p></div>
             <div class="ds-deck__card"><strong>Creating processes</strong><p>Create a process with <code>fork</code>, replace it with <code>exec</code>, and collect its status.</p></div>
             <div class="ds-deck__card"><strong>Zombies</strong><p>Explain what a zombie is and avoid creating one.</p></div>
-            <div class="ds-deck__card"><strong>Signals</strong><p>Install a signal handler and say what may legally be done inside it.</p></div>
+            <div class="ds-deck__card"><strong>Signals</strong><p>Install a signal handler and say what may safely be done inside it.</p></div>
             <div class="ds-deck__card"><strong>Pipes</strong><p>Connect two processes with a pipe and redirect a descriptor.</p></div>
             <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week39_processes_signals_and_low_level_i_o">week39 folder</a> (with a Makefile). The programs need POSIX: Linux, macOS, or WSL.</p></div>
           </div>
@@ -115,7 +115,7 @@ course:
         <section class="ds-deck__slide" data-title="The File Descriptor" data-section="File Descriptors">
           <p class="ds-deck__kicker">File Descriptors</p>
           <h2>The File Descriptor</h2>
-          <p>A file descriptor is a small non-negative integer indexing a <strong>per-process</strong> table of open files.</p>
+          <p>A process is a running program. A file descriptor is a small non-negative integer used as an index into a <strong>per-process</strong> table of open files.</p>
           <div class="ds-deck__two">
             <table class="ds-deck__table c39-tbl">
               <thead><tr><th>Descriptor</th><th>Name</th><th>Stream</th></tr></thead>
@@ -150,7 +150,7 @@ close(fd);</pre>
             <table class="ds-deck__table ds-deck__small">
               <thead><tr><th><code>FILE *</code> (C standard)</th><th>Descriptor (POSIX)</th></tr></thead>
               <tbody>
-                <tr><td>Buffered</td><td>Unbuffered: every call is a system call</td></tr>
+                <tr><td>Buffered</td><td>Unbuffered: every call is a system call (the kernel does the work)</td></tr>
                 <tr><td>Portable to any C implementation</td><td>POSIX only</td></tr>
                 <tr><td>Formatted I/O</td><td>Bytes only</td></tr>
                 <tr><td>Does not survive <code>exec</code></td><td>Inherited across <code>fork</code>, and across <code>exec</code> unless <code>FD_CLOEXEC</code> is set</td></tr>
@@ -159,7 +159,7 @@ close(fd);</pre>
           </div>
           <ul class="ds-deck__small c39-gap">
             <li>Convert with <code>fileno(FILE *)</code> and <code>fdopen(int, mode)</code>.</li>
-            <li>Do <strong>not mix</strong> buffered and unbuffered access to one file without flushing: the two layers keep separate ideas of the position.</li>
+            <li>Do <strong>not mix</strong> buffered and unbuffered access to one file without flushing: the two layers keep track of the position separately.</li>
           </ul>
         </section>
 
@@ -185,7 +185,7 @@ close(fd);</pre>
             <ul class="ds-deck__small c39-gap c39-cols">
               <li><code>read</code> and <code>write</code> may transfer <strong>less</strong> than you asked.</li>
               <li>A short read is normal at end of file, on a pipe, or on a socket; a short write can happen on a non-blocking pipe, or when a signal interrupts the call.</li>
-              <li>Code that assumes the full count <strong>silently loses data</strong>.</li>
+              <li>Code that assumes the full count <strong>loses data without an error message</strong>.</li>
               <li>Loop until the total is satisfied or an error occurs.</li>
               <li><code>EINTR</code> (interrupted by a signal) is not a failure: retry.</li>
             </ul>
@@ -212,7 +212,7 @@ pid_t pid = fork();
             <ul class="ds-deck__small">
               <li><code>fork</code> <strong>duplicates</strong> the calling process. Both continue from the same point with the same memory contents, the same open descriptors, and the same variable values.</li>
               <li>The program tells them apart by the <strong>return value</strong>: 0 in the child, the child's process id (pid) in the parent, negative on failure.</li>
-              <li>Memory is copied <strong>lazily</strong>: pages are shared until one process writes. So <code>fork</code> is cheap.</li>
+              <li>Memory is not copied at once: pages (blocks of usually 4 KB) are shared until one process writes. So <code>fork</code> is cheap.</li>
             </ul>
           </div>
         </section>
@@ -236,7 +236,7 @@ pid_t pid = fork();
           <div class="c39-fig"><svg class="ds-svg" viewBox="0 0 640 132" role="img" aria-label="Parent and child hold separate shared variables; descriptor 1 in both refers to the same terminal" style="max-width:560px"><rect class="box" x="10" y="8" width="230" height="66" rx="10"/><text class="txt" x="125" y="32" text-anchor="middle">parent</text><text class="txt c39-mono" x="125" y="58" text-anchor="middle">shared = 100</text><rect class="box" x="245" y="92" width="150" height="36" rx="8"/><text class="txt" x="320" y="115" text-anchor="middle">terminal</text><path class="line" d="M125 74 L243.1 98.6"/><polygon class="ah" points="250,100 241.3,102.8 243.1,94.0"/><text class="lbl c39-mono" x="170" y="100" text-anchor="middle">fd 1</text><rect class="box c39-hot" x="400" y="8" width="230" height="66" rx="10"/><text class="txt" x="515" y="32" text-anchor="middle">child</text><text class="txt c39-mono" x="515" y="58" text-anchor="middle">shared = 999</text><path class="line" d="M515 74 L396.9 98.6"/><polygon class="ah" points="390,100 396.9,94.0 398.7,102.8"/><text class="lbl c39-mono" x="470" y="100" text-anchor="middle">fd 1</text></svg></div>
           <div class="ds-deck__grid ds-deck__grid--2 c39-gap">
             <div class="ds-deck__card"><strong>Memory: separate</strong>A variable changed in the child is unchanged in the parent. After fork the two address spaces are fully independent; a write in one is invisible to the other.</div>
-            <div class="ds-deck__card"><strong>Descriptors: shared</strong>Both processes refer to <b>the same open file description</b>, including the file position. Both write to the same terminal. That sharing is what makes pipes work.</div>
+            <div class="ds-deck__card"><strong>Descriptors: shared</strong>Both processes refer to <b>the same open file description</b> (one record in the kernel), including the file position. Both write to the same terminal. That sharing is what makes pipes work.</div>
           </div>
         </section>
 
@@ -250,7 +250,7 @@ _exit(127);                                   <span class="cm">/* note _exit, no
           <ul class="c39-gap">
             <li><code>exec</code> replaces the current process image with a different program. On success it <strong>does not return</strong>: there is nothing to return to.</li>
             <li>So the line after <code>exec</code> is reached only on <strong>failure</strong>.</li>
-            <li>The <code>_exit</code> matters: after a failed <code>exec</code>, calling <code>exit</code> would run the parent's <code>atexit</code> handlers and flush the parent's buffered output <strong>a second time</strong>, producing duplicated text.</li>
+            <li>The <code>_exit</code> matters: after a failed <code>exec</code>, calling <code>exit</code> would run the <code>atexit</code> handlers copied from the parent, and the child would also write the text in its copy of the parent's buffer.</li>
           </ul>
         </section>
 
@@ -292,7 +292,7 @@ pid_t done = waitpid(pid, &amp;status, 0);
           <div class="ds-deck__grid ds-deck__grid--3 c39-gap">
             <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>Wait for each child</strong>Call <code>waitpid</code> for every child.</div>
             <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>A SIGCHLD handler</strong>Reap children in a <code>SIGCHLD</code> handler (week 40's server does this).</div>
-            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong><code>SIG_IGN</code></strong>Set <code>SIGCHLD</code> to <code>SIG_IGN</code>: this tells the kernel you will never ask.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong><code>SIG_IGN</code></strong>Set <code>SIGCHLD</code> to <code>SIG_IGN</code>: this tells the kernel that you will not ask for the status.</div>
           </div>
         </section>
 
@@ -348,7 +348,7 @@ sigaction(SIGINT, &amp;sa, NULL);</pre>
               <li>Use <code>sigaction</code>, not <code>signal</code>: the older interface behaves differently from system to system.</li>
               <li><code>sa_mask</code>: signals blocked while the handler runs.</li>
               <li><code>SA_RESTART</code>: most system calls interrupted by the signal are restarted; <code>nanosleep</code>, <code>poll</code>, and <code>select</code> are not.</li>
-              <li><code>volatile</code>: the loop really re-reads the flag (week 38's first legitimate use).</li>
+              <li><code>volatile</code>: the loop really re-reads the flag (one of the correct uses listed in week 38).</li>
               <li><code>sig_atomic_t</code>: an integer type guaranteed to be read and written atomically with respect to a signal.</li>
             </ul>
           </div>
@@ -362,7 +362,7 @@ sigaction(SIGINT, &amp;sa, NULL);</pre>
             <li>The same applies to <code>printf</code>, which has its own locks and buffers.</li>
             <li>Only functions POSIX lists as <strong>async-signal-safe</strong> may be called: <code>write</code>, <code>_exit</code>, <code>signal</code>, <code>kill</code>, and well over a hundred others. <code>printf</code>, <code>malloc</code>, and <code>free</code> are not among them.</li>
           </ul>
-          <p class="c39-lbl c39-gap">The practical discipline: set a flag and return</p>
+          <p class="c39-lbl c39-gap">In practice: set a flag and return</p>
 <pre><span class="kw">static</span> <span class="kw">volatile</span> sig_atomic_t should_stop = 0;
 
 <span class="kw">while</span> (!should_stop) {
@@ -392,8 +392,8 @@ pipe(fds);            <span class="cm">/* fds[0] to read, fds[1] to write */</sp
 close(fds[1]);</pre>
               <ul class="ds-deck__small c39-gap">
                 <li><code>dup2</code> makes one descriptor a copy of another.</li>
-                <li>After this the child's <code>printf</code> writes into the pipe without knowing anything has changed.</li>
-                <li>That is how a shell runs <code>ls | grep foo</code>. Descriptor numbers, not <code>FILE *</code>, are the operating system's currency.</li>
+                <li>After this the child's <code>printf</code> writes into the pipe with no change to its code.</li>
+                <li>That is how a shell runs <code>ls | grep foo</code>. The operating system works only with descriptor numbers; it knows nothing about <code>FILE *</code>.</li>
               </ul>
             </div>
           </div>
@@ -460,7 +460,7 @@ close(fds[1]);</pre>
                 <li>Open the file: <code>open(path, O_WRONLY | O_CREAT | O_TRUNC, 0644)</code>.</li>
                 <li><code>dup2(fd, STDOUT_FILENO)</code>: descriptor 1 is now the file.</li>
                 <li><code>close(fd)</code>: the copy in 1 remains.</li>
-                <li><code>execvp</code>: the new program writes to the file without knowing it.</li>
+                <li><code>execvp</code>: the new program's standard output is now the file.</li>
               </ol>
               <ul class="ds-deck__small c39-gap">
                 <li>If <code>waitpid</code> is interrupted by a signal (<code>EINTR</code>), it is called again.</li>
@@ -541,9 +541,9 @@ waitpid(second, &amp;s2, 0);</pre>
           <h2>Four Things the Output Demonstrates</h2>
           <div class="ds-deck__grid ds-deck__grid--2">
             <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>Memory is copied, descriptors are shared</strong>The child sets <code>shared</code> to 999 and the parent still sees 100. Yet both write to the same terminal.</div>
-            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>The parent must close both pipe ends</strong>Comment out the parent's <code>close(fds[1])</code> and <code>grep</code> never terminates. This is the single most common pipe bug.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>The parent must close both pipe ends</strong>Comment out the parent's <code>close(fds[1])</code> and <code>grep</code> never terminates. This is a very common pipe bug.</div>
             <div class="ds-deck__card"><span class="ds-deck__tag">3</span><strong>Exit code 127</strong>After a failed <code>execvp</code> the child calls <code>_exit(127)</code>: the conventional “command not found” code that shells use (week 31).</div>
-            <div class="ds-deck__card"><span class="ds-deck__tag">4</span><strong>The handler does almost nothing</strong>It sets one <code>volatile sig_atomic_t</code> flag and returns. All reporting happens in the main loop.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">4</span><strong>The handler does very little</strong>It sets one <code>volatile sig_atomic_t</code> flag and returns. All reporting happens in the main loop.</div>
           </div>
         </section>
 
@@ -577,8 +577,8 @@ waitpid(second, &amp;s2, 0);</pre>
               <tr><td>Not closing unused pipe ends</td><td>The reader never sees end of file</td><td>Close both ends you do not use, in every process</td></tr>
               <tr><td>Never calling <code>waitpid</code></td><td>Zombies accumulate</td><td>Reap every child, or ignore <code>SIGCHLD</code></td></tr>
               <tr><td><code>printf</code> or <code>malloc</code> in a handler</td><td>Heap corruption; deadlock</td><td>Set a flag and return</td></tr>
-              <tr><td><code>exit</code> instead of <code>_exit</code> in a child</td><td>Parent's buffers flushed twice</td><td><code>_exit</code> after a failed <code>exec</code></td></tr>
-              <tr><td>Assuming <code>read</code>/<code>write</code> transfer everything</td><td>Silent data loss</td><td>Loop until complete</td></tr>
+              <tr><td><code>exit</code> instead of <code>_exit</code> in a child</td><td>The copied buffer is written once more</td><td><code>_exit</code> after a failed <code>exec</code></td></tr>
+              <tr><td>Assuming <code>read</code>/<code>write</code> transfer everything</td><td>Data lost with no error message</td><td>Loop until complete</td></tr>
               <tr><td>Ignoring <code>EINTR</code></td><td>Spurious failures once signals are in use</td><td>Retry, or set <code>SA_RESTART</code></td></tr>
               <tr><td><code>signal</code> rather than <code>sigaction</code></td><td>Behavior differs between systems</td><td><code>sigaction</code></td></tr>
               <tr><td>Mixing <code>FILE *</code> and raw descriptors</td><td>Interleaved or lost output</td><td>Flush before switching layers</td></tr>
@@ -601,7 +601,7 @@ minishell.c:206:9: <span class="c39-e">error</span>: call to undeclared function
 5 errors generated.</pre>
           <ul class="ds-deck__small c39-gap">
             <li><code>-std=c17</code> asks for strict standard C, and the headers <strong>hide</strong> the POSIX declarations. <code>struct sigaction</code> stays an incomplete type.</li>
-            <li>Week 11's implicit-declaration diagnostic, from an unexpected direction. The fix: <code>-D_POSIX_C_SOURCE=200809L</code>.</li>
+            <li>Week 11's implicit-declaration diagnostic again. The fix: <code>-D_POSIX_C_SOURCE=200809L</code>.</li>
           </ul>
           <p class="ds-deck__foot">Real Clang output, from <code>zig cc -target x86_64-linux-gnu</code> against the Linux headers. GCC: <code>implicit declaration of function 'sigemptyset'</code> and <code>storage size of 'sa' isn't known</code>.</p>
         </section>
@@ -671,7 +671,7 @@ waitpid(second, &amp;s2, 0);</pre>
           <h2>Try It: What May a Handler Do?</h2>
           <ol class="ds-deck__small">
             <li>Which of these may safely be called inside a signal handler? <code>write</code>, <code>printf</code>, <code>_exit</code>, <code>malloc</code>, <code>kill</code>, <code>free</code></li>
-            <li>Why is the flag declared <code>volatile sig_atomic_t</code> rather than <code>int</code>? What does each qualifier give you?</li>
+            <li>Why is the flag declared <code>volatile sig_atomic_t</code> rather than <code>int</code>? What do <code>volatile</code> and <code>sig_atomic_t</code> each give you?</li>
             <li>Why does a child that fails to <code>exec</code> call <code>_exit</code> rather than <code>exit</code>?</li>
             <li>What is a zombie process? Name three ways to avoid one.</li>
           </ol>

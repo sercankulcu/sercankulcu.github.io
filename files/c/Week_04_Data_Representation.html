@@ -107,7 +107,7 @@ course:
     </tbody>
   </table>
 
-  <p>So <code>0x3A</code> is <code>0011 1010</code> without thinking, and one byte is always exactly two hex digits. When week 25 asks you to set bit 5 of a register, you will write <code>0x20</code> and see <code>0010 0000</code> in your head.</p>
+  <p>So <code>0x3A</code> is <code>0011 1010</code> without thinking, and one byte is always exactly two hex digits. Bits are numbered from the right, starting at 0. When week 25 asks you to set bit 5 of a register, you will write <code>0x20</code> and see <code>0010 0000</code> in your head.</p>
 
   <div class="c-wk-trap">
     <p><strong>A leading zero means octal.</strong> In C, <code>012</code> is not twelve — it is ten. This bites people writing zero-padded constants such as dates or times. <code>int minutes = 08;</code> does not even compile, because 8 is not an octal digit.</p>
@@ -121,7 +121,7 @@ course:
 
   <p>A <strong>word</strong> is the natural size the processor works with: 64 bits on a modern desktop, 32 on many embedded parts. The C type <code>int</code> was meant to be one word, but on 64-bit desktops it is still 32 bits.</p>
 
-  <p>In C, <code>sizeof(char)</code> is 1 <em>by definition</em>. All other sizes are measured in units of <code>char</code>. The standard guarantees only minimum ranges, not exact sizes — a point week 37 makes a great deal of. For now:</p>
+  <p>The <code>sizeof</code> operator tells you how many bytes a type or a value takes in memory. In C, <code>sizeof(char)</code> is 1 <em>by definition</em>. All other sizes are measured in units of <code>char</code>. The standard guarantees only minimum ranges, not exact sizes — a point week 37 makes a great deal of. For now:</p>
 
   <table>
     <thead><tr><th>Type</th><th>Typical size</th><th>Typical range</th></tr></thead>
@@ -138,7 +138,7 @@ course:
 <section>
   <h2><span class="c-wk-num">4</span>Signed integers and two's complement</h2>
 
-  <p>Unsigned numbers are easy: the bits are the number. Negative numbers need a convention, and several have been tried.</p>
+  <p>A type that holds only zero and positive values is called <strong>unsigned</strong>; one that also holds negative values is called <strong>signed</strong>. Unsigned numbers are easy: the bits are the number. Negative numbers need a convention, and several have been tried.</p>
 
   <h3>The obvious idea, and why it fails</h3>
   <p><em>Sign-magnitude</em> reserves the top bit for the sign and treats the rest as the magnitude. It is easy for a human to read, and bad for hardware: it gives two representations of zero (<code>0000</code> and <code>1000</code>), and addition needs special-case logic depending on the signs.</p>
@@ -171,7 +171,7 @@ course:
               + 1
 1000 0000 … 0000   = -2147483648</code></pre>
 
-  <p>The bits simply carried into the sign position. The value wrapped around.</p>
+  <p>In an addition, the 1 passed from one place to the next on its left is called the carry. Here the carry travels all the way into the sign bit, and the value becomes the smallest negative number.</p>
 
   <div class="c-wk-trap">
     <p><strong>This wrap-around is undefined behavior for signed types.</strong> Unsigned overflow is defined to wrap; signed overflow is not defined at all, and an optimizing compiler is entitled to assume it never happens. That assumption can delete your bounds check. Week 36 shows a program that behaves differently at <code>-O0</code> and <code>-O2</code> for exactly this reason.</p>
@@ -202,10 +202,12 @@ course:
     <p class="c-wk-cap">A <code>double</code> uses the same scheme with 1 + 11 + 52 bits.</p>
   </div>
 
-  <p>The value is roughly <em>sign</em> × 1.<em>mantissa</em> × 2<sup><em>exponent</em>−bias</sup>. The leading 1 is implicit and not stored, which buys one extra bit of precision for free.</p>
+  <p>The value is roughly <em>sign</em> × 1.<em>mantissa</em> × 2<sup><em>exponent</em>−bias</sup>. The bias is a fixed number (127 for a <code>float</code>); it lets negative exponents be stored as unsigned numbers too. The leading 1 is implicit and not stored, which buys one extra bit of precision for free.</p>
 
   <h3>Why 0.1 is not 0.1</h3>
   <p>In decimal, one third cannot be written exactly: 0.3333… goes on forever. The same thing happens in binary, but for a different set of numbers. One tenth in binary is <code>0.0001100110011…</code> repeating forever. With only 23 or 52 bits available, it must be cut off. What gets stored is the nearest representable value, which is <em>close to</em> 0.1 but not equal to it.</p>
+
+  <p>The program below shows this. <code>%.20f</code> prints a number with 20 digits after the point. <code>==</code> tests whether two values are equal. The expression <code>condition ? x : y</code> has the value <code>x</code> when the condition is true and <code>y</code> when it is false.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 
@@ -222,10 +224,10 @@ not equal</code></pre>
 
   <p>This is not a bug in C, in your compiler, or in your computer. It is a consequence of storing infinitely many real numbers in finitely many bits, and every language using IEEE 754 — Python, Java, JavaScript — behaves identically.</p>
 
-  <p>The practical rule, which week 7 develops: <strong>never compare floating-point values with <code>==</code></strong>. Compare against a tolerance instead.</p>
+  <p>The practical rule, which week 7 develops: <strong>never compare floating-point values with <code>==</code></strong>. Compare against a tolerance instead: check whether the difference between them is less than some small number you choose.</p>
 
   <h3>The special values</h3>
-  <p>Some bit patterns are reserved. Infinity results from overflow or division by zero; NaN — Not a Number — results from an undefined operation such as 0.0/0.0. NaN has a property that catches everyone once: <strong>it is not equal to itself</strong>, so <code>x != x</code> is a valid NaN test.</p>
+  <p>Some bit patterns are reserved. Infinity results from overflow or from a floating-point division such as <code>1.0/0.0</code>; NaN — Not a Number — results from an undefined operation such as 0.0/0.0. NaN has a property that catches everyone once: <strong>it is not equal to itself</strong>, so <code>x != x</code> is a valid NaN test.</p>
 <!-- c-try:bits begin -->
 <div class="c-wk-try" id="try-bits">
   <p class="c-wk-try-h">Try it: the bits behind a value</p>
@@ -307,9 +309,9 @@ not equal</code></pre>
     </tbody>
   </table>
 
-  <p>Because a character is a number, arithmetic on characters works and is occasionally useful. <code>'A' + 1</code> is 66, which is <code>'B'</code>. <code>'7' - '0'</code> is 7, converting a digit character to its value. The gap between upper and lower case is exactly 32, which is a single bit — <code>0x20</code> — and that is why case conversion used to be written as a bitwise operation.</p>
+  <p>Because a character is a number, arithmetic on characters works and is occasionally useful. <code>'A' + 1</code> is 66, which is <code>'B'</code>. <code>'7' - '0'</code> is 7, converting a digit character to its value. The gap between upper and lower case is exactly 32, which is a single bit — <code>0x20</code> — and that is why case conversion used to be written as a bitwise operation, one that works on individual bits (week 25).</p>
 
-  <p>Two things to carry forward. <code>'\0'</code>, the character with value zero, marks the end of every C string; that is week 14. And ASCII covers only English — Turkish characters such as ş and ğ need more than 127 codes, which is what UTF-8 is for and what week 37 covers.</p>
+  <p>Two things to carry forward. <code>'\0'</code>, the character with value zero, marks the end of every C string; that is week 14. And ASCII covers only English — Turkish characters such as ş and ğ need codes above 127. UTF-8, an encoding that uses one or more bytes per character, exists for this; week 37 covers it.</p>
 
   <div class="c-wk-note">
     <p><strong>Plain <code>char</code> has no fixed signedness.</strong> Whether <code>char</code> is signed or unsigned is implementation-defined: it is signed on x86 Linux and unsigned on ARM Linux. Code that stores values above 127 in a plain <code>char</code> and compares them behaves differently on different machines. Say <code>signed char</code> or <code>unsigned char</code> when you mean a small number, and reserve plain <code>char</code> for text.</p>
@@ -319,7 +321,9 @@ not equal</code></pre>
 <section>
   <h2><span class="c-wk-num">7</span>Worked example: looking at the bytes</h2>
 
-  <p>Nothing makes this concrete like printing the actual bits. Save as <code>bits.c</code>:</p>
+  <p>Nothing makes this concrete like printing the actual bits. Save the program below as <code>bits.c</code>.</p>
+
+  <p>Its two helper functions use topics from later weeks: writing functions is week 11, pointers week 13, and bitwise operators week 25. For now it is enough to know what they do. <code>print_int_bits</code> prints the 32 bits of an <code>int</code> from left to right; <code>(value &gt;&gt; bit) &amp; 1</code> picks out one bit, and <code>putchar</code> prints a single character. <code>print_raw_bytes</code> prints the bytes of a value, starting at the lowest address. Inside <code>printf</code>, <code>%o</code> prints a number in octal and <code>%X</code> in hex; <code>%02X</code> prints each byte as two hex digits, and <code>%zu</code> is for printing the result of <code>sizeof</code>.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -374,13 +378,26 @@ int main(void)
 
 <pre><code>gcc -std=c17 -Wall -Wextra -g -o bits bits.c
 ./bits</code></pre>
+<pre><code>13  decimal = 13, octal = 15, hex = D
+13  bits    = 00000000 00000000 00000000 00001101
+-13 bits    = 11111111 11111111 11111111 11110011
+
+sum of the two: 0
+
+0.1f occupies 4 bytes: CD CC CC 3D 
+0.1f printed to 20 places: 0.10000000149011611938
+
+'A' = 65, 'A' + 1 = B, '7' - '0' = 7
+
+largest int  = 2147483647
+plus one     = -2147483648</code></pre>
 
   <h3>What to look for</h3>
   <p>Compare the bit patterns of 13 and −13. Flip every bit of the first and add one, and you get the second — the negation rule from section 4, visible.</p>
 
   <p>Look at the four bytes of <code>0.1f</code>. On a typical x86 machine you will see <code>CD CC CC 3D</code>, which is the pattern <code>3DCCCCCD</code> stored <em>backwards</em>. That is little-endian byte order, and it is the subject of week 37.</p>
 
-  <p>Finally, note that GCC warns about <code>2147483647 + 1</code>:</p>
+  <p>The last line is signed overflow, which is undefined behavior: <code>-2147483648</code> is what you will usually see, but the standard does not promise it. Notice also that GCC warns, while compiling, about <code>2147483647 + 1</code>:</p>
 <pre><code>bits.c:47:46: warning: integer overflow in expression of type 'int'
               results in '-2147483648' [-Woverflow]</code></pre>
   <p>The compiler computed the constant at compile time, noticed it overflowed, and told you. This is the warning doing exactly the job week 1 promised it would.</p>
@@ -392,8 +409,8 @@ int main(void)
     <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
     <tbody>
       <tr><td>Writing <code>010</code> meaning ten</td><td>The value is 8</td><td>A leading zero means octal. Drop it.</td></tr>
-      <tr><td>Comparing floats with <code>==</code></td><td>Mathematically equal values compare unequal</td><td>Compare <code>fabs(a - b) &lt; tolerance</code>. Week 7 covers choosing the tolerance.</td></tr>
-      <tr><td>Expecting signed overflow to wrap</td><td>Works at <code>-O0</code>, breaks at <code>-O2</code></td><td>Signed overflow is undefined. Use a wider type or check before the operation.</td></tr>
+      <tr><td>Comparing floats with <code>==</code></td><td>Mathematically equal values may compare unequal</td><td>Compare <code>fabs(a - b) &lt; tolerance</code>; <code>fabs</code> gives the absolute value. Week 7 covers choosing the tolerance.</td></tr>
+      <tr><td>Expecting signed overflow to wrap</td><td>Works at <code>-O0</code>, can break at <code>-O2</code></td><td>Signed overflow is undefined. Use a wider type or check before the operation.</td></tr>
       <tr><td>Storing a value above 127 in a plain <code>char</code></td><td>Behaves differently on x86 and ARM</td><td>Use <code>unsigned char</code> for byte values.</td></tr>
       <tr><td>Printing a <code>float</code> with <code>%d</code></td><td>Undefined behavior; nonsense output</td><td>Use <code>%f</code>. Floats are promoted to <code>double</code> when passed to <code>printf</code>.</td></tr>
       <tr><td>Assuming <code>int</code> is always 32 bits</td><td>Code breaks on another platform</td><td>Use <code>&lt;stdint.h&gt;</code> types when the width matters. Week 37.</td></tr>

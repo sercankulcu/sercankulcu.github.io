@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Intermediate · Week 24</div>
   <h1>The Standard Library Toolbox</h1>
-  <p class="c-wk-lead">C's standard library is small by modern standards — about thirty headers, no containers, no networking, no string builder. Knowing precisely what is in it, and what is deliberately not, saves you from reinventing what exists and from expecting what never will.</p>
+  <p class="c-wk-lead">C's standard library is small by modern standards — about thirty headers, no containers (ready-made data structures such as lists or growing arrays), no networking, no string builder. Knowing precisely what is in it, and what is deliberately not, saves you from rewriting what already exists and from waiting for features that will never be added.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -81,7 +81,7 @@ course:
     </tbody>
   </table>
 
-  <p>That is essentially all of it. Anything else — a hash table, a socket, a regular expression, a JSON parser — comes from the operating system, from a third-party library, or from you.</p>
+  <p>That is essentially all of it. Anything else, such as a hash table (a structure for fast lookup by key), a socket (a connection for network communication), a regular expression (a description of a text pattern), or a JSON parser, comes from the operating system, from a third-party library, or from you.</p>
 </section>
 
 <section>
@@ -95,12 +95,12 @@ exp(x)    log(x)      log2(x)   log10(x)
 floor(x)  ceil(x)     round(x)  trunc(x)
 fmin(a,b) fmax(a,b)   hypot(a,b)</code></pre>
 
-  <p>All take and return <code>double</code>. Variants suffixed <code>f</code> and <code>l</code> work on <code>float</code> and <code>long double</code>.</p>
+  <p>All take and return <code>double</code>. Variants with the suffixes <code>f</code> and <code>l</code> work on <code>float</code> and <code>long double</code>. The trigonometric functions take angles in radians; <code>log</code> is the natural logarithm, <code>fmod</code> is the floating-point remainder, and <code>hypot(a, b)</code> is √(a² + b²).</p>
 
   <h3>Linking</h3>
 <pre><code>gcc -std=c17 -Wall -Wextra prog.c -o prog -lm</code></pre>
 
-  <p>On Linux the mathematics functions live in a separate library and the linker must be told. Omit <code>-lm</code> and you get <code>undefined reference to 'sqrt'</code> — week 2's distinction between declaration and definition, in its most common practical form. Note that <code>-lm</code> goes <em>after</em> the source files; linkers process arguments in order.</p>
+  <p>On Linux the mathematics functions live in a separate library and the linker must be told to use it. Omit <code>-lm</code> and you get <code>undefined reference to 'sqrt'</code> — week 2's distinction between declaration and definition, in its most common practical form. Note that <code>-lm</code> goes <em>after</em> the source files; linkers process arguments in order.</p>
 
   <h3>Error handling</h3>
 <pre><code>errno = 0;
@@ -113,7 +113,7 @@ if (isnan(r)) { … }</code></pre>
   <p>Mathematics functions report failure through the return value, <code>NaN</code> or infinity, and the standard also names two error codes: <code>EDOM</code> (bad input) and <code>ERANGE</code> (result out of range). Whether <code>errno</code> is actually set depends on the library: it is set only when <code>math_errhandling &amp; MATH_ERRNO</code> is non-zero. glibc on Linux and the Microsoft C library on Windows set it; some other toolchains, such as Clang with mingw-w64, do not, so there <code>sqrt(-1.0)</code> returns <code>NaN</code> and leaves <code>errno</code> at 0. Week 7's <code>isnan</code> and <code>isinf</code> work everywhere and are usually the more convenient test.</p>
 
   <div class="c-wk-trap">
-    <p><strong><code>pow</code> is not for small integer powers.</strong> <code>pow(x, 2)</code> is a general-purpose call using logarithms; <code>x * x</code> is one instruction, correctly rounded for <code>double</code> and exact for integers that do not overflow. Worse, <code>pow</code> can return 7.999999999 for <code>pow(2, 3)</code> on some implementations, so <code>(int)pow(2, 3)</code> may be 7 — truncation of a value just below 8. Use multiplication for small powers, and <code>lround</code> if you must convert.</p>
+    <p><strong><code>pow</code> is not for small integer powers.</strong> <code>pow(x, 2)</code> is a general-purpose call using logarithms; <code>x * x</code> is one instruction, correctly rounded for <code>double</code> and exact for integers that do not overflow. In addition, <code>pow</code> can return 7.999999999 for <code>pow(2, 3)</code> on some implementations, so <code>(int)pow(2, 3)</code> may be 7, because the conversion drops the fraction of a value just below 8. Use multiplication for small powers, and <code>lround</code>, which gives the nearest integer, if you must convert.</p>
   </div>
 </section>
 
@@ -131,28 +131,30 @@ struct tm *utc   = gmtime(&amp;now);      /* broken down, UTC        */
 char buffer[64];
 strftime(buffer, sizeof buffer, "%Y-%m-%d %H:%M:%S", local);</code></pre>
 
-  <p><code>struct tm</code> has a trap of its own: <code>tm_year</code> counts from 1900 and <code>tm_mon</code> counts from 0. Printing <code>tm-&gt;tm_year</code> directly gives 125 for 2025.</p>
+  <p>The epoch is the moment from which the seconds are counted: 1 January 1970, 00:00:00 UTC on Linux and Windows. <code>localtime</code> and <code>gmtime</code> break this single number into fields such as year, month, day, and hour, and store them in a <code>struct tm</code>; the first uses the local time zone, the second UTC. <code>strftime</code> turns those fields into text according to a format string, in which <code>%Y</code> is the year, <code>%m</code> the month, and <code>%d</code> the day.</p>
 
-  <p><code>localtime</code> and <code>gmtime</code> return a pointer to a <strong>static</strong> buffer, which the next call overwrites — week 17's static-duration design, with week 41's reentrancy consequences. Two calls in one <code>printf</code> give the same result twice. POSIX provides <code>localtime_r</code>, which writes into a buffer you supply.</p>
+  <p>One point about <code>struct tm</code> needs care: <code>tm_year</code> counts from 1900 and <code>tm_mon</code> counts from 0. Printing <code>tm-&gt;tm_year</code> directly gives 125 for 2025.</p>
+
+  <p><code>localtime</code> and <code>gmtime</code> return a pointer to a <strong>static</strong> buffer, which the next call overwrites. That buffer is an object with static lifetime, as described in week 17. Calling the function again while the earlier result is still in use causes trouble; week 41 covers this problem under the name reentrancy. Two calls in one <code>printf</code> give the same result twice. POSIX provides <code>localtime_r</code>, which writes into a buffer you supply.</p>
 
   <h3>Measuring elapsed time</h3>
 <pre><code>clock_t start = clock();
 do_work();
 double cpu_seconds = (double)(clock() - start) / CLOCKS_PER_SEC;</code></pre>
 
-  <p><code>clock</code> measures <em>processor</em> time consumed by your program, not wall-clock time. A program that sleeps for ten seconds uses almost no CPU time. Microsoft's library on Windows is an exception: its <code>clock</code> returns elapsed wall-clock time. For wall-clock duration use <code>time</code> for second resolution, or the POSIX <code>clock_gettime(CLOCK_MONOTONIC, …)</code> for nanoseconds.</p>
+  <p><code>clock</code> measures <em>processor</em> time consumed by your program, not wall-clock time, which is the time that really passes. A program that sleeps for ten seconds uses almost no CPU time. Microsoft's library on Windows is an exception: its <code>clock</code> returns elapsed wall-clock time. For wall-clock duration use <code>time</code> for second resolution, or the POSIX <code>clock_gettime(CLOCK_MONOTONIC, …)</code> for nanoseconds.</p>
 
   <table>
     <thead><tr><th>Measuring</th><th>Use</th></tr></thead>
     <tbody>
       <tr><td>CPU consumed</td><td><code>clock()</code></td></tr>
-      <tr><td>Wall-clock, coarse</td><td><code>time()</code>, <code>difftime()</code></td></tr>
-      <tr><td>Wall-clock, precise</td><td><code>clock_gettime(CLOCK_MONOTONIC, …)</code> — POSIX</td></tr>
+      <tr><td>Elapsed time, coarse</td><td><code>time()</code>, <code>difftime()</code></td></tr>
+      <tr><td>Elapsed time, precise</td><td><code>clock_gettime(CLOCK_MONOTONIC, …)</code> — POSIX</td></tr>
       <tr><td>A date to display</td><td><code>localtime</code> + <code>strftime</code></td></tr>
     </tbody>
   </table>
 
-  <p><code>CLOCK_MONOTONIC</code> rather than the wall clock is the right choice for intervals, because the wall clock can jump backwards when the system synchronizes time. Week 34 uses it for benchmarking.</p>
+  <p><code>difftime(b, a)</code> gives the difference between two <code>time_t</code> values in seconds. For precise intervals, use <code>CLOCK_MONOTONIC</code> rather than the system's calendar clock: the calendar clock can jump backwards when the system synchronizes its time, while <code>CLOCK_MONOTONIC</code> never goes back. Week 34 uses it for benchmarking.</p>
 </section>
 
 <section>
@@ -164,11 +166,13 @@ double cpu_seconds = (double)(clock() - start) / CLOCKS_PER_SEC;</code></pre>
 srand((unsigned)time(NULL));     /* seed once, at start */
 int r = rand();                  /* 0 .. RAND_MAX */</code></pre>
 
-  <p>Three things to know, in order of how often they cause trouble.</p>
+  <p><code>rand</code> does not produce truly random numbers. It follows a fixed rule to compute a sequence of numbers that looks random, which is why they are called pseudo-random. The number that decides where the sequence starts is the seed, and <code>srand</code> sets it; the same seed always gives the same sequence.</p>
+
+  <p>There are three things to know, in order of how often they cause trouble.</p>
 
   <p><strong>Seed once.</strong> Calling <code>srand</code> inside a loop reseeds the generator, and since <code>time</code> has one-second resolution, every call in the same second produces the identical sequence. The classic symptom is a "random" list where every value is the same.</p>
 
-  <p><strong><code>rand() % n</code> is biased.</strong> If <code>RAND_MAX + 1</code> is not a multiple of <code>n</code>, the lower values occur slightly more often. For a die roll with a large <code>RAND_MAX</code> the bias is negligible; for a large <code>n</code> it is not. The unbiased method rejects the uneven tail:</p>
+  <p><strong><code>rand() % n</code> is biased.</strong> Some results come up more often than others: if <code>RAND_MAX + 1</code> is not a multiple of <code>n</code>, the lower values occur slightly more often. For a die roll with a large <code>RAND_MAX</code> the bias is negligible; for a large <code>n</code> it is not. The unbiased method rejects the values left over at the end of the range, which do not fill a complete block of <code>n</code>, and draws again:</p>
 
 <pre><code>int uniform(int n) /* 0 .. n-1, no bias; needs 1 &lt;= n &lt;= RAND_MAX */
 {
@@ -180,9 +184,9 @@ int r = rand();                  /* 0 .. RAND_MAX */</code></pre>
     return value % n;
 }</code></pre>
 
-  <p><strong>It is not secure.</strong> <code>rand</code> is a simple deterministic generator; given a few outputs, the rest are predictable. Never use it for passwords, tokens, keys, or anything an adversary would benefit from guessing. Use the operating system's source — <code>getrandom</code> on Linux, <code>arc4random_buf</code> on the BSDs and macOS. Week 48 revisits this under security review.</p>
+  <p><strong>It is not secure.</strong> <code>rand</code> is a simple deterministic generator: the same seed always gives the same results. Given a few outputs, the rest are predictable. Never use it for passwords, tokens (secret values that prove who a user is), keys, or anything an adversary would benefit from guessing. Use the operating system's source — <code>getrandom</code> on Linux, <code>arc4random_buf</code> on the BSDs and macOS. Week 48 revisits this under security review.</p>
 
-  <p>For reproducible tests, seed with a fixed constant. A test that fails only sometimes is worse than no test.</p>
+  <p>For reproducible tests, seed with a fixed constant. The test then works on the same data in every run, so when it fails you can repeat the failure and look for its cause.</p>
 </section>
 
 <section>
@@ -194,7 +198,7 @@ int r = rand();                  /* 0 .. RAND_MAX */</code></pre>
       <tr><td>Growable arrays, lists, hash tables</td><td>Write them — weeks 19, 32, 33</td></tr>
       <tr><td>Sockets, threads before C11, processes</td><td>POSIX — weeks 39–41</td></tr>
       <tr><td>Regular expressions</td><td>POSIX <code>&lt;regex.h&gt;</code>, or PCRE</td></tr>
-      <tr><td>JSON, XML, compression, TLS</td><td>Third-party libraries</td></tr>
+      <tr><td>JSON, XML, compression, TLS (encrypted connections)</td><td>Third-party libraries</td></tr>
       <tr><td>A safe string builder</td><td><code>snprintf</code>, or write one</td></tr>
       <tr><td>Unicode beyond wide characters</td><td>ICU, or handle UTF-8 yourself — week 37</td></tr>
       <tr><td>Testing framework</td><td>Third-party — week 35</td></tr>
@@ -209,11 +213,11 @@ int r = rand();                  /* 0 .. RAND_MAX */</code></pre>
 <pre><code>man 3 strtol        # section 3 is library functions
 man 3 printf
 man -k random       # search by keyword</code></pre>
-  <p>Read the RETURN VALUE and ERRORS sections first — they answer most questions, and they are the ones people skip.</p>
+  <p>Read the RETURN VALUE and ERRORS sections first; they answer most questions.</p>
 
   <p><strong>cppreference</strong> distinguishes what each standard version guarantees, which matters when you target C17 but read about a C23 feature.</p>
 
-  <p><strong>The standard itself</strong> is the final authority. Drafts are freely available from the WG14 site linked in the course resources; N3220 is the free draft closest to the published C23 standard, ISO/IEC 9899:2024. It is dense but surprisingly navigable: section 7 is the library, and each function has a short Description, Returns, and sometimes a Recommended practice.</p>
+  <p><strong>The standard itself</strong> is the final authority. Drafts are freely available from the WG14 site linked in the course resources; N3220 is the free draft closest to the published C23 standard, ISO/IEC 9899:2024. The text is dense, but it is easy to find your way around: section 7 is the library, and each function has a short Description, Returns, and sometimes a Recommended practice.</p>
 
   <div class="c-wk-note">
     <p><strong>When to reach for the standard.</strong> When a question is about what is <em>guaranteed</em> rather than what happens to work. "Is <code>char</code> signed?" — the standard says implementation-defined. "Does <code>free(NULL)</code> work?" — the standard says yes, explicitly. Testing your own compiler answers neither question, because it tells you about one implementation. Weeks 36 and 37 depend heavily on this distinction.</p>
@@ -222,6 +226,8 @@ man -k random       # search by keyword</code></pre>
 
 <section>
   <h2><span class="c-wk-num">6</span>Worked example: generate, measure, report</h2>
+
+  <p>The program first prints the time. It then produces 100,000 random numbers and sorts them into ten buckets, and shows the size of each bucket as a bar of <code>#</code> characters (a histogram). After that it computes the mean and the standard deviation of values between 0 and 1. The standard deviation shows how far the values lie from the mean: take the average of the squared distances from the mean, then its square root. For values spread evenly between 0 and 1 it is 1/√12 ≈ 0.2887.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -364,11 +370,11 @@ int main(void)
 <pre><code>gcc -std=c17 -Wall -Wextra -o toolbox toolbox.c</code></pre>
 <pre><code>/usr/bin/ld: /tmp/cc8Xk2.o: undefined reference to `sqrt'
 collect2: error: ld returned 1 exit status</code></pre>
-  <p>The header declared it; the linker could not find the body. Exactly week 2's four-phase model, and the most common form this error takes in practice.</p>
+  <p>The header declared it; the linker could not find the body. This follows from week 2's four-phase model, and it is the most common form of this error in practice.</p>
 
   <p><strong>Reseed inside the loop.</strong> Move <code>srand((unsigned)time(NULL));</code> into the sample loop and rerun. Every bucket but one drops to zero: within a single second, <code>time</code> returns the same value, so the generator restarts identically every iteration.</p>
 
-  <p><strong>Compare biased and unbiased.</strong> Replace <code>uniform(BUCKETS)</code> with <code>rand() % BUCKETS</code>. With <code>RAND_MAX</code> at 2,147,483,647 and ten buckets the bias is far below the noise, so the histograms look identical — which is the honest result. Now try a large <code>n</code>, such as two thirds of <code>RAND_MAX</code>, and count how many results fall in the lower half instead of filling buckets: the skew becomes visible. Knowing when a correction matters is as useful as knowing the correction.</p>
+  <p><strong>Compare biased and unbiased.</strong> Replace <code>uniform(BUCKETS)</code> with <code>rand() % BUCKETS</code>. With <code>RAND_MAX</code> at 2,147,483,647 and ten buckets the bias is far below the noise, so the two histograms look very much alike, as expected. Now try a large <code>n</code>, such as two thirds of <code>RAND_MAX</code>, and count how many results fall in the lower half instead of filling buckets: the skew becomes visible. So the correction makes little difference for a small <code>n</code>, but a large <code>n</code> needs it.</p>
 </section>
 
 <section>
@@ -383,7 +389,7 @@ collect2: error: ld returned 1 exit status</code></pre>
       <tr><td>Keeping the pointer from <code>localtime</code></td><td>Overwritten by the next call</td><td>Copy the <code>struct tm</code>, or use <code>localtime_r</code>.</td></tr>
       <tr><td>Printing <code>tm_year</code> directly</td><td>125 instead of 2025</td><td>Add 1900; add 1 to <code>tm_mon</code>.</td></tr>
       <tr><td><code>clock()</code> to measure a sleeping program</td><td>Reports almost zero (elapsed time on Windows)</td><td><code>clock_gettime(CLOCK_MONOTONIC, …)</code>.</td></tr>
-      <tr><td>Assuming the library has containers</td><td>Wasted search</td><td>It does not. Write them, or take a dependency.</td></tr>
+      <tr><td>Assuming the library has containers</td><td>You search for something that is not there</td><td>The library has none. Write them yourself, or use a third-party library.</td></tr>
     </tbody>
   </table>
 </section>
@@ -403,7 +409,7 @@ collect2: error: ld returned 1 exit status</code></pre>
 
   <details>
     <summary>What is wrong with <code>rand() % 6</code> for a die roll, and how much does it matter?</summary>
-    <p>If <code>RAND_MAX + 1</code> is not divisible by 6, the low faces occur slightly more often, because the surplus values at the top of the range map onto them. With <code>RAND_MAX</code> above two billion the bias is far below measurement noise for six outcomes; it becomes significant only when the range is a substantial fraction of <code>RAND_MAX</code>. The unbiased fix is to reject the uneven tail before taking the remainder.</p>
+    <p>If <code>RAND_MAX + 1</code> is not divisible by 6, the low faces occur slightly more often, because the surplus values at the top of the range map onto them. With <code>RAND_MAX</code> above two billion the bias is far below measurement noise for six outcomes; it becomes significant only when the range is a substantial fraction of <code>RAND_MAX</code>. The unbiased fix is to reject the leftover values at the end of the range before taking the remainder.</p>
   </details>
 
   <details>
@@ -413,13 +419,13 @@ collect2: error: ld returned 1 exit status</code></pre>
 
   <details>
     <summary>When should you consult the standard rather than test your compiler?</summary>
-    <p>Whenever the question is what is <em>guaranteed</em> rather than what happens to work here. Whether <code>char</code> is signed, whether <code>free(NULL)</code> is safe, whether signed overflow wraps — testing one implementation answers none of these, because a different compiler or optimization level may behave differently. Weeks 36 and 37 are built entirely on that distinction.</p>
+    <p>Whenever the question is what is <em>guaranteed</em> rather than what happens to work here. Whether <code>char</code> is signed, whether <code>free(NULL)</code> is safe, whether signed overflow wraps — testing one implementation answers none of these, because a different compiler or optimization level may behave differently. Weeks 36 and 37 depend heavily on that distinction.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Where this leads</h2>
-  <p>Week 25 drops to the level below the library: the bitwise operators, masks, and bit-fields that let you manipulate individual bits. That is the foundation for the flag handling in week 31, the checksums of week 37, and the hardware registers of week 50 — and it is where week 4's binary representation finally becomes something you operate on directly.</p>
+  <p>Week 25 drops to the level below the library: the bitwise operators, masks, and bit-fields that let you manipulate individual bits. That is the foundation for the flag handling in week 31, the checksums of week 37, and the hardware registers of week 50. There you will work directly on the bits of the binary representation from week 4.</p>
 </section>
 
 <div class="c-wk-next">

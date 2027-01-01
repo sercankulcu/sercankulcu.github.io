@@ -84,12 +84,12 @@ ICERIK = dict(
         ('Ortalama, ortanca, standart sapma ve normal dağılımı açıklayabiliyor musun?', '@OI'),
         ('Python ya da R ile bir tablo okuyup sütunlara göre gruplayabiliyor musun?', 'Programlamaya giriş, ardından pandas ya da dplyr\'a kısa bir giriş'),
         ('SELECT, WHERE ve GROUP BY ile basit bir SQL sorgusu yazabiliyor musun?', 'Bir veritabanı dersinin SQL bölümü ya da çevrim içi SQL alıştırmaları'),
-        ('Bir grafiğin yanıltıcı olduğunu fark edebiliyor musun?', 'Şart değil, bunu ders öğretir; merak ediyorsan Tufte\'nin kitabı'),
+        ('Bir grafiğin yanıltıcı olduğunu fark edebiliyor musun?', 'Şart değil, bunu ders öğretir; merak ediyorsan Tufte\'nin veri görselleştirme kitabı'),
     ],
     riskler=[
         ('Nedensellik yanılgısı', 'Korelasyondan neden çıkarmak yanlış kararlara götürür: dondurma satışı ile boğulmalar birlikte artar, çünkü ikisi de yazın olur.'),
-        ('p-hacking', 'Yeterince çok test yapılınca bir şey mutlaka "anlamlı" çıkar; hipotez veriye bakmadan önce belirlenmelidir.'),
-        ('Yeniden tanımlama', 'Adı silinmiş veride posta kodu, doğum tarihi ve cinsiyet çoğu kişinin kimliğini yeniden belirlemeye yeter.'),
+        ('p-hacking', 'Yeterince çok test yapılınca bir şey neredeyse mutlaka "anlamlı" çıkar; hipotez veriye bakmadan önce belirlenmelidir.'),
+        ('Yeniden tanımlama', 'ABD\'deki çalışmalara göre adı silinmiş veride posta kodu, doğum tarihi ve cinsiyet çoğu kişinin kimliğini yeniden belirlemeye yeter.'),
         ('Yanıltıcı grafik', 'Kesik bir eksen ya da seçilmiş bir zaman aralığı, aynı veriyle ters bir hikâye anlatabilir.'),
     ],
 )

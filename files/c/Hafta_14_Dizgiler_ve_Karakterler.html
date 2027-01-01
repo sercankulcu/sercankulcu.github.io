@@ -94,9 +94,9 @@ char greeting[]  = "hello";     /* identical — the compiler adds '\0' */</code
     <p class="c-wk-cap">Beş karakter, altı bayt. Tampon hatalarının çoğu <code>strlen</code> ile <code>sizeof</code> arasındaki bu farktan doğar.</p>
   </div>
 
-  <p>Bundan hemen iki sonuç çıkar; ikisi de her yıl gerçek maddi kayıplara yol açar.</p>
+  <p>Bundan hemen iki sonuç çıkar; ikisi de uygulamada sık hata kaynağıdır.</p>
 
-  <p><strong>Uzunluk O(1) sürede değil, O(n) sürede bulunur.</strong> <code>strlen</code> dizgiyi baştan sona dolaşır. Onu bir döngü koşulunda çağırmak — <code>for (i = 0; i &lt; strlen(s); i++)</code> — O(n)'lik döngüyü O(n²)'ye çıkarır. Uzunluk bir kez hesaplanmalıdır.</p>
+  <p><strong>Uzunluk O(1) sürede değil, O(n) sürede bulunur.</strong> Bu gösterim, işin girdi büyüdükçe nasıl arttığını söyler: O(1) uzunluktan bağımsız, O(n) uzunlukla, O(n²) ise uzunluğun karesiyle orantılı iş demektir (33. hafta). <code>strlen</code> dizgiyi baştan sona dolaşır. Onu bir döngü koşulunda çağırmak — <code>for (i = 0; i &lt; strlen(s); i++)</code> — O(n)'lik döngüyü O(n²)'ye çıkarır. Uzunluk bir kez hesaplanmalıdır.</p>
 
   <p><strong>Her tampon için bir fazladan bayt gerekir.</strong> On karakterlik bir tampon <code>char buf[11]</code> olarak bildirilmelidir. Bu bayt eksik kalırsa yalnızca sonuç yanlış çıkmaz, bellek de bozulur.</p>
 </section>
@@ -112,7 +112,7 @@ pointer[0] = 'H';            /* undefined behavior — usually crash */</code></
 
   <p>Bu iki satır arasındaki fark yalnızca yazım farkı sayılmaz. İlk satır yığında altı baytlık bir dizi oluşturur ve sabiti içine kopyalar. İkinci satır ise sabitin <em>adresini</em> saklar. Sabit, çalıştırılabilir dosyanın salt okunur bir bölümünde, 52. haftada doğrudan inceleyeceğimiz <code>.rodata</code> bölümünde durur. Oraya yazmaya çalışmak donanım düzeyinde başarısız olur.</p>
 
-  <p>Dizgi sabitini gösteren işaretçi her zaman <code>const</code> olarak bildirilmelidir; böylece hatayı işletim sisteminden önce derleyici yakalar:</p>
+  <p>Dizgi sabitini gösteren işaretçi her zaman <code>const</code> olarak bildirilmelidir; böylece hatayı işletim sisteminden önce derleyici yakalar. <code>const char *</code>, gösterilen karakterlerin bu işaretçi üzerinden değiştirilemeyeceğini söyler; işaretçinin kendisi başka bir yeri gösterebilir (16. hafta):</p>
 
 <pre><code>const char *pointer = "hello";
 pointer[0] = 'H';            /* now a compile error */</code></pre>
@@ -132,7 +132,7 @@ pointer[0] = 'H';            /* now a compile error */</code></pre>
       <tr><td><code>strcmp(a, b)</code></td><td>&lt;0, 0 ya da &gt;0</td><td><em>Eşit</em> için 0 döndürür; bu, bir mantıksal değerin tersidir</td></tr>
       <tr><td><code>strcat(dst, src)</code></td><td>Sona ekler</td><td>Sınır yoktur ve her çağrıda <code>dst</code>'yi yeniden tarar</td></tr>
       <tr><td><code>strchr(s, c)</code></td><td>İlk <code>c</code>'ye işaretçi ya da <code>NULL</code></td><td>Dizgiyi değil, bir <code>char</code>'ı arar</td></tr>
-      <tr><td><code>strstr(h, n)</code></td><td><code>n</code>'nin ilk geçtiği yere işaretçi</td><td>Kopya değil, <code>h</code>'nin içine bir işaretçi döndürür</td></tr>
+      <tr><td><code>strstr(h, n)</code></td><td><code>n</code>'nin ilk geçtiği yere işaretçi ya da <code>NULL</code></td><td>Kopya değil, <code>h</code>'nin içine bir işaretçi döndürür</td></tr>
       <tr><td><code>strtok(s, delims)</code></td><td>Simgelere (token) böler</td><td><strong><code>s</code>'yi değiştirir</strong> ve gizli bir statik durum tutar</td></tr>
     </tbody>
   </table>
@@ -149,7 +149,7 @@ if (strcmp(a, b))       { /* the strings DIFFER   */ }</code></pre>
 strncpy(dst, "hello world", 5);   /* dst = "hello" with NO terminator */
 printf("%s\n", dst);              /* reads past the end */</code></pre>
 
-  <p>Kaynak daha kısaysa tamponu tam uzunluğa kadar sıfırla doldurur; büyük bir tamponda bu boşa harcanan bir iştir. Fonksiyon 1970'lerde dizin girdilerindeki dosya adları gibi sabit uzunluklu alanlar için tasarlanmıştır; güvenlik akılda tutulmamıştır. Onun yerine <code>snprintf</code> kullanılmalıdır:</p>
+  <p>Kaynak daha kısaysa tamponu tam uzunluğa kadar sıfırla doldurur; büyük bir tamponda bu boşa harcanan bir iştir. Fonksiyon 1970'lerde Unix klasör kayıtlarındaki dosya adları gibi sabit uzunluklu alanlar için tasarlanmıştır; güvenlik akılda tutulmamıştır. Onun yerine <code>snprintf</code> kullanılmalıdır; bu fonksiyon <code>printf</code> gibi biçimlendirir, ama sonucu ekrana değil bir diziye yazar (5. kesim):</p>
 
 <pre><code>snprintf(dst, sizeof dst, "%s", source);   /* always terminates */</code></pre>
 
@@ -161,7 +161,7 @@ while (token != NULL) {
     token = strtok(NULL, ",");    /* NULL means "continue the same string" */
 }
 /* text is now "a\0b\0c" */</code></pre>
-  <p>Bu fonksiyon tampona sonlandırıcılar yazar ve kaldığı yeri gizli bir statik değişkende tutar. Bu yüzden iki yerde aynı anda kullanılamaz ve iş parçacıklarıyla güvenli değildir. 41. hafta bu konuya yeniden girilirlik (reentrancy) başlığıyla dönecek; iş parçacığı için güvenli sürümü <code>strtok_r</code>'dir.</p>
+  <p>Bu fonksiyon tampona sonlandırıcılar yazar ve kaldığı yeri gizli bir statik değişkende, yani değerini çağrılar arasında koruyan bir değişkende tutar. Bu yüzden iki yerde aynı anda kullanılamaz ve aynı programın eş zamanlı yürüyen kolları olan iş parçacıklarıyla (thread) güvenli değildir. 41. hafta bu konuya yeniden girilirlik (reentrancy) başlığıyla dönecek; iş parçacığı için güvenli sürümü <code>strtok_r</code>'dir.</p>
 </section>
 
 <section>
@@ -183,7 +183,7 @@ memmove(buf + 1, buf, 5);   /* correct: "aabcde"           */</code></pre>
 
   <p><code>memmove</code> yönü denetler ve kopyalamayı ona göre yapar. Biraz daha yavaştır, ama her durumda doğru sonuç verir. Bölgelerin çakışıp çakışmadığından emin olunamıyorsa bu fonksiyon kullanılmalıdır.</p>
 
-  <p><code>memset</code> <em>baytları</em> ayarlar; bu yüzden yalnızca 0 ve tek baytlık değerler için işe yarar. Bir <code>int</code> dizisi üzerinde <code>memset(arr, 1, sizeof arr)</code> diziyi birlerle doldurmaz; her baytı 1 yapar ve elemanlar <code>0x01010101</code> olur.</p>
+  <p><code>memset</code> <em>baytları</em> ayarlar; bu yüzden yalnızca 0 ve tek baytlık değerler için işe yarar. Bir <code>int</code> dizisi üzerinde <code>memset(arr, 1, sizeof arr)</code> diziyi birlerle doldurmaz; her baytı 1 yapar ve öğeler <code>0x01010101</code> olur.</p>
 </section>
 
 <section>
@@ -195,7 +195,9 @@ isalpha(c)  isdigit(c)  isalnum(c)  isspace(c)
 isupper(c)  islower(c)  ispunct(c)
 toupper(c)  tolower(c)</code></pre>
 
-  <p>Burada önemli bir ayrıntı var: bu fonksiyonlar, değeri <code>unsigned char</code> olarak gösterilebilen ya da <code>EOF</code> olan bir <code>int</code> bekler. Negatif bir düz <code>char</code> geçirmek tanımsız davranıştır. <code>char</code>'ın işaretli olduğu sistemlerde 127'nin üzerindeki bayt değerleri negatiftir (4. haftada anlatıldığı gibi). Bu yüzden dönüşüm yapılmalıdır:</p>
+  <p><code>isalpha</code> harfleri, <code>isdigit</code> rakamları, <code>isalnum</code> ikisini, <code>isspace</code> boşluk, sekme ve satır sonu gibi boşluk karakterlerini, <code>isupper</code> ile <code>islower</code> büyük ve küçük harfleri, <code>ispunct</code> noktalama işaretlerini sınar. Hepsi evet için sıfırdan farklı bir değer (1 olması gerekmez), hayır için 0 döndürür. <code>toupper</code> ile <code>tolower</code> harfi büyük ya da küçük harfe çevirip döndürür, harf olmayan karaktere dokunmaz.</p>
+
+  <p>Burada önemli bir ayrıntı var: bu fonksiyonlar, değeri <code>unsigned char</code> olarak gösterilebilen ya da <code>EOF</code> olan bir <code>int</code> bekler. Negatif bir yalın <code>char</code> geçirmek tanımsız davranıştır. <code>char</code>'ın işaretli olduğu sistemlerde 127'nin üzerindeki bayt değerleri negatiftir (4. haftada anlatıldığı gibi). Bu yüzden dönüşüm yapılmalıdır:</p>
 
 <pre><code>if (isalpha((unsigned char)s[i])) { … }</code></pre>
 
@@ -211,11 +213,11 @@ if (needed &lt; 0) {
     /* truncated: needed bytes were required */
 }</code></pre>
 
-  <p>Çoğu kişinin gözden kaçırdığı kısım bu dönüş değeridir. Onu yok sayan bir program kesilmiş çıktıyı sessizce üretir. Bir dosya adında ya da bir komutta bu durum güvenlik sorunu olur; görünüşteki bir kusurla sınırlı kalmaz.</p>
+  <p>Çoğu kişinin gözden kaçırdığı kısım bu dönüş değeridir. Onu yok sayan bir program kesilmiş çıktıyı fark etmeden üretir. Bir dosya adında ya da bir komutta bu durum güvenlik sorunu olur; görünüşteki bir kusurla sınırlı kalmaz.</p>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">6</span>Çalışılmış örnek: elle ve kütüphaneyle bir dizgi araç takımı</h2>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: elle ve kütüphaneyle bir dizgi araç takımı</h2>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -346,11 +348,13 @@ int main(void)
     return EXIT_SUCCESS;
 }</code></pre>
 
+<p><code>my_strcpy</code> içindeki <code>*dst++ = *src++</code> ifadesinde sonek <code>++</code> önceliklidir ve işaretçiye uygulanır (6. hafta), ama ifadenin değeri işaretçinin eski değeridir. Bu yüzden önce <code>*dst = *src</code> kopyası yapılmış, sonra iki işaretçi de bir ilerletilmiş gibi olur. Atamanın değeri kopyalanan karakterdir; döngü bu değer <code>'\0'</code> olunca, yani sonlandırıcı da kopyalandıktan sonra durur.</p>
+
 <pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o strings strings.c
 ./strings</code></pre>
 
   <h3>Çökme deneyi</h3>
-  <p>Şu iki satırı ekleyip programı çalıştırın:</p>
+  <p>Şu iki satırı ekleyin, programı bu kez <code>-fsanitize=address</code> olmadan derleyip çalıştırın (sanitizer açıkken aynı hata bir AddressSanitizer raporu olarak görünür):</p>
 
 <pre><code>char *literal = "hello";      /* no const — the compiler allows it */
 literal[0] = 'H';             /* undefined behavior */</code></pre>

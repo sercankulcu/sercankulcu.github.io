@@ -213,7 +213,7 @@ stosb</pre>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>1: In a far pointer the offset is stored first, then the segment (little-endian): DI = <strong>0050h</strong>, ES = <strong>B800h</strong>.</p><p>2: STOSB's destination is always ES:DI: B800h × 10h + 0050h = <strong>B8050h</strong> (row 0, character 40 in text memory).</p><p>3: since DF = 0, DI increases by one: <strong>0051h</strong>. LDS does the same job with DS.</p>
+<p>1: In a far pointer the offset is stored first, then the segment (little-endian): DI = <strong>0050h</strong>, ES = <strong>B800h</strong>.</p><p>2: STOSB's destination is always ES:DI: B800h × 10h + 0050h = <strong>B8050h</strong> (row 0, column 40 in text memory, both counted from 0).</p><p>3: since DF = 0, DI increases by one: <strong>0051h</strong>. LDS does the same job with DS.</p>
             </details>
           </div>
         </section>
@@ -244,9 +244,33 @@ rep stosw</pre>
           </div>
         </section>
 
-<section class="ds-deck__slide" data-title="Question 11: REPE CMPSB" data-section="String Processing">
+        <section class="ds-deck__slide" data-title="Question 11: Hiding a Password" data-section="String Processing">
+          <p class="ds-deck__kicker">Coding Question · String Processing</p>
+          <h2>Question 11: Hiding a Password</h2>
+          <div class="ds-deck__two dsq-two dsq-two--ans">
+            <div>
+<p class="dsq-q">Write a .COM program that turns the six characters of <code>pass db 'secret', '$'</code> into <code>*</code> with REP STOSB and then prints the string with INT 21h/09h. Do not use a loop instruction.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>ORG 100h
+cld
+lea di, pass
+mov cx, 6        <span class="cm">; number of characters</span>
+mov al, '*'
+rep stosb        <span class="cm">; 6 stars to ES:DI</span>
+lea dx, pass
+mov ah, 09h
+int 21h
+ret
+pass db 'secret', '$'</pre><p>The screen shows <code>******</code>. In a .COM program ES = DS, so there is no need to set ES. With CX = 7 the <code>$</code> would be overwritten too, and service 09h would not know where to stop.</p>
+            </details>
+          </div>
+        </section>
+
+<section class="ds-deck__slide" data-id="question-11-repe-cmpsb" data-title="Question 12: REPE CMPSB" data-section="String Processing">
           <p class="ds-deck__kicker">Step-by-Step Trace · String Processing</p>
-          <h2>Question 11: REPE CMPSB</h2>
+          <h2>Question 12: REPE CMPSB</h2>
           <p class="dsq-q">Two strings are compared with REPE CMPSB. What are CX, SI, DI and ZF when the instruction ends? At which index is the first difference?</p>
           <div class="ds-trace dsq-tr">
             <div class="ds-deck__steps">
@@ -272,9 +296,9 @@ s2 db 'MICSA'</pre>
           </div>
         </section>
 
-<section class="ds-deck__slide" data-title="Question 12: Overlapping Copy" data-section="String Processing">
+<section class="ds-deck__slide" data-id="question-12-overlapping-copy" data-title="Question 13: Overlapping Copy" data-section="String Processing">
           <p class="ds-deck__kicker">Output Question · String Processing</p>
-          <h2>Question 12: Overlapping Copy</h2>
+          <h2>Question 13: Overlapping Copy</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q">The string is to be shifted one byte to the right. What is the text when the program ends? What would happen if <code>cld</code> were used instead of <code>std</code>, with SI = msg and DI = msg+1?</p>
@@ -293,9 +317,33 @@ msg db 'ABCD', '.'</pre>
           </div>
         </section>
 
-<section class="ds-deck__slide" data-title="Question 13: Jump Distance" data-section="Control Transfer">
+        <section class="ds-deck__slide" data-title="Question 14: String Length" data-section="String Processing">
+          <p class="ds-deck__kicker">Coding Question · String Processing</p>
+          <h2>Question 14: String Length</h2>
+          <div class="ds-deck__two dsq-two dsq-two--ans">
+            <div>
+<p class="dsq-q">The string <code>msg</code> ends with a 0 byte. Write a program that finds its length with REPNE SCASB and puts it in BX. Do not count the 0 byte.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>ORG 100h
+cld
+lea di, msg
+mov al, 0        <span class="cm">; target: the end byte</span>
+mov cx, 0FFFFh   <span class="cm">; length not known</span>
+repne scasb
+dec di           <span class="cm">; address of the 0 byte</span>
+sub di, offset msg
+mov bx, di       <span class="cm">; length</span>
+ret
+msg db 'microprocessor', 0</pre><p>BX = 000Eh = 14. When SCASB finds the 0 byte, DI points one past it, and DEC DI corrects this. Subtracting the start address from the address of the 0 byte leaves the number of characters. CX starts at the largest possible value because the length is not known yet.</p>
+            </details>
+          </div>
+        </section>
+
+<section class="ds-deck__slide" data-id="question-13-jump-distance" data-title="Question 15: Jump Distance" data-section="Control Transfer">
           <p class="ds-deck__kicker">Classic Question · Control Transfer</p>
-          <h2>Question 13: Jump Distance</h2>
+          <h2>Question 15: Jump Distance</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q">In a relative jump the target = address of the next instruction + displacement. Short JMP: EB d8 (2 bytes), near JMP: E9 d16 (3 bytes).</p>
@@ -308,15 +356,15 @@ msg db 'ABCD', '.'</pre>
           </div>
         </section>
 
-<section class="ds-deck__slide" data-title="Question 14: The HLT Instruction" data-section="Processor Control">
+<section class="ds-deck__slide" data-id="question-14-the-hlt-instruction" data-title="Question 16: The HLT Instruction" data-section="Processor Control">
           <p class="ds-deck__kicker">Multiple Choice · Processor Control</p>
-          <h2>Question 14: The HLT Instruction</h2>
+          <h2>Question 16: The HLT Instruction</h2>
           <div class="dsq-mc"><p class="dsq-q">Which of the following is <strong>not true</strong> about the HLT instruction?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>It is a processor control (machine control) instruction.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The processor waits until an interrupt or RESET arrives.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>It is used to start the execution of a program.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>It is used to stop the processor at the end of a program.</span></button></div><p class="dsq-why">C: HLT puts the processor into the halt state; it does not start a program. Leaving that state requires a hardware interrupt (INTR, NMI) or RESET. Other processor control instructions: NOP, WAIT, ESC, LOCK, CLC/STC/CMC, CLD/STD, CLI/STI.</p></div>
         </section>
 
-<section class="ds-deck__slide" data-title="Question 15: The Vanishing ZF" data-section="Flag Effects">
+<section class="ds-deck__slide" data-id="question-15-the-vanishing-zf" data-title="Question 17: The Vanishing ZF" data-section="Flag Effects">
           <p class="ds-deck__kicker">Spot the Bug · Flag Effects</p>
-          <h2>Question 15: The Vanishing ZF</h2>
+          <h2>Question 17: The Vanishing ZF</h2>
           <div class="ds-deck__two dsq-two dsq-two--ans">
             <div>
 <p class="dsq-q">With AX = BX = 5, DX is expected to be 2. What is DX when the program ends? Where is the bug, and how is it fixed?</p>

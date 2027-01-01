@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
     excerpt='Chapter 38 lecture notes, AI in Cybersecurity: base rates and false alarms, anomaly-based detection, robustness to adversarial examples, with worked examples.',
-    lead=('Every day a million connections pass through an organization\'s gateway, and only a few hundred of them are '
+    lead=('Every day a million connections pass through an organization\'s gateway, and only about a thousand of them are '
           'attacks. No one can inspect every connection, so a model does the inspecting and passes anything suspicious on '
           'to an analyst. If the model raises too many false alarms, the analyst stops reading them, and an attacker who '
           'learns what the model looks for can adjust their behavior to slip past it. These notes introduce the course '
@@ -47,7 +47,9 @@ NOT = dict(
             'that an alarm is a real attack, which is the precision.',
             ('tanim', 'False alarm rate and precision', '<p><strong>False alarm rate</strong> = FP / (FP + TN), the fraction '
              'of normal events that trigger an alarm. <strong>Precision</strong> = TP / (TP + FP), the fraction of alarms '
-             'that are real attacks. When the base rate is low, even a false alarm rate that looks small makes most alarms '
+             'that are real attacks. Here TP (true positives) counts attacks that trigger an alarm, FP (false positives) normal '
+             'events that do, TN (true negatives) normal events that do not, and FN (false negatives) the attacks that are '
+             'missed. When the base rate is low, even a false alarm rate that looks small makes most alarms '
              'false. By Bayes\' rule, <span class="m">P(attack | alarm) = R·p / (R·p + F·(1 − p))</span>, where '
              '<span class="m">p</span> is the base rate, <span class="m">R</span> the recall and <span class="m">F</span> '
              'the false alarm rate.</p>'),
@@ -110,14 +112,16 @@ NOT = dict(
              'threshold to <span class="m">2.5</span> adds 8 as well: more deviations are caught, but more of the normal '
              'fluctuation turns into alarms too.</li></ol>'
              '<p>The threshold is the dial that sets the balance between false alarms and misses. A quick calculation shows '
-             'the scale of the load: with <span class="m">|z| &gt; 3</span>, a single series can be expected to produce about '
-             '<span class="m">0.0027 · 8760 ≈ 24</span> false alarms a year, and if 1000 series are monitored, that comes to '
+             'the scale of the load: with <span class="m">|z| &gt; 3</span>, one quantity measured every hour (8760 hours a year) can be expected to '
+             'produce about <span class="m">0.0027 · 8760 ≈ 24</span> false alarms a year, and if 1000 such quantities are '
+             'monitored, that comes to '
              'about 65 false alarms a day.</p>'),
             'Because the model is simple, its limitations are easy to see. If normal behavior is not bell-shaped, or if it '
             'changes over the day (night differs from day), the z-score is misleading. An attacker can also choose a "low '
             'and slow" pattern that stays within the normal range; in the example above, activity kept below 800 connections per hour '
             'never triggers an alarm. Real systems therefore add context such as the hour of the day, work with many '
-            'features, and retrain the model regularly on fresh data (concept drift).',
+            'features, and retrain the model regularly on fresh data; when the data changes over time and makes a model out of '
+            'date, this is called <em>concept drift</em>.',
             ('hata', '<p>Equating anomalous with malicious. A software update, a new marketing campaign or a busy working '
              'day is unusual too. An anomaly model answers "how unusual is this?", not "how harmful is this?", and the gap '
              'between the two questions has to be closed by an analyst or a second model.</p>'),

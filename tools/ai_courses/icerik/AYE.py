@@ -17,10 +17,10 @@ ICERIK = dict(
         ('Kara kutu model', 'İç işleyişi insan tarafından izlenemeyen model.'),
         ('Yorumlanabilirlik', 'Doğası gereği okunabilen model: karar ağacı, doğrusal model.'),
         ('Yerel açıklama', 'Tek bir tahmini açıklamak: LIME, SHAP değerleri.'),
-        ('Genel açıklama', 'Modelin bütün davranışı: öznitelik önemi, PDP.'),
+        ('Genel açıklama', 'Modelin bütün davranışı: öznitelik önemi, kısmi bağımlılık (PDP).'),
         ('Karşı olgusal', '"Gelirin şu kadar olsaydı kredi onaylanırdı."'),
         ('Veri yanlılığı', 'Eğitim verisindeki dengesizliğin karara taşınması.'),
-        ('Adalet ölçütleri', 'Demografik eşitlik, eşit fırsat, kalibrasyon.'),
+        ('Adalet ölçütleri', 'Demografik eşitlik (onay oranı), eşit fırsat (duyarlılık), kalibrasyon.'),
         ('Hesap verebilirlik', 'Kararın denetlenmesi, kaydı ve sorumlusu.'),
     ],
     akis=[('Bağlamı\nbelirle', 'kim etkilenir,\nrisk ne?'), ('Veriyi\ndenetle', 'temsil,\nyanlılık'),
@@ -28,7 +28,7 @@ ICERIK = dict(
           ('Belgele ve\nizle', 'model kartı,\ndenetim')],
     akis_ornek=('<b>Örnek:</b> Bir bankanın kredi modeli başvuru reddeder. SHAP değerleri reddin en çok borç oranından '
                 'kaynaklandığını gösterir; gruplar arası karşılaştırma bazı semtlerde ret oranının belirgin biçimde yüksek olduğunu '
-                'ortaya çıkarır. Ekip semti dolaylı yoldan temsil eden özniteliği çıkarır ve kararı model kartında belgeler.'),
+                'ortaya çıkarır. Ekip semti dolaylı yoldan temsil eden özniteliği çıkarır, farkı yeniden ölçer ve kararı model kartında belgeler.'),
     onkosul_ek=[
         ('Programlama', 'Python ile model eğitme ve sonuçları çözümleme', '/teaching/computer-and-introduction-to-programming/'),
         ('Algoritmik Oyun Kuramı', 'Shapley değeri: SHAP açıklamalarının kuramsal kökeni', '/teaching/algorithmic-game-theory/'),
@@ -46,7 +46,7 @@ ICERIK = dict(
         ('İşe alım', 'Özgeçmiş elemede cinsiyet ve yaş yanlılığı.'),
         ('Yargı ve kamu', 'Risk puanlarının adil olup olmadığını denetlemek.'),
         ('Yüz tanıma', 'Gruplar arası hata farklarını ölçmek.'),
-        ('Mevzuata uyum', 'AB YZ Yasası ve KVKK için belgeleme.'),
+        ('Mevzuata uyum', 'AB YZ Yasası ve kişisel verileri koruma (KVKK) için belgeleme.'),
     ],
     araclar=['SHAP', 'LIME', 'Captum', 'InterpretML', 'Fairlearn', 'AI Fairness 360', 'What-If Tool'],
     veriler=['COMPAS (ProPublica)', 'Adult (gelir)', 'German Credit', 'CelebA', 'Pilot Parliaments Benchmark'],

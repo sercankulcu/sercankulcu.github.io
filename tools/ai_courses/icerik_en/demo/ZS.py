@@ -64,7 +64,7 @@ DEMO = {
       svg.appendChild(mk("path", { d: "M" + X0 + " " + py(v) + " H" + (X0 + PW), "class": "grid" }));
       svg.appendChild(mk("text", { x: X0 - 5, y: py(v) + 4, "class": "lbl", "text-anchor": "end" }, v));
     });
-    for (var yy = 0; yy < 4; yy++) svg.appendChild(mk("text", { x: px(yy * 12 + 5.5), y: Y0 + PH + 16, "class": "lbl", "text-anchor": "middle" }, (2022 + yy) + ""));
+    for (var yy = 0; yy < 4; yy++) svg.appendChild(mk("text", { x: px(yy * 12 + 5.5), y: Y0 + PH + 16, "class": "lbl", "text-anchor": "middle" }, "Year " + (yy + 1)));
     svg.appendChild(mk("path", { d: "M" + X0 + " " + Y0 + " V" + (Y0 + PH) + " H" + (X0 + PW), "class": "axis" }));
     svg.appendChild(mk("text", { x: px(T0 + 0.5), y: Y0 + 14, "class": "lbl" }, "held-out year"));
     svg.appendChild(mk("text", { x: X0 + 4, y: Y0 + PH + 34, "class": "lbl" }, "Sales (thousand boxes), monthly"));
@@ -94,5 +94,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('Naive and moving average forecasts cannot see the season: they draw a flat line through summer. Seasonal methods carry '
-            "last year's shape forward; Holt-Winters also adds the growth trend."),
+            "last year's shape forward; Holt-Winters also adds the growth trend. At 1–2 months the naive method does best. MAE is the mean absolute error."),
 }

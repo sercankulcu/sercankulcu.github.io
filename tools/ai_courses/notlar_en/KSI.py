@@ -83,15 +83,17 @@ NOT = dict(
              'therefore removed with a low-pass filter before sampling; once aliasing has happened, it cannot be undone.</p>'),
         ]),
         dict(baslik='The mel scale and MFCC', govde=[
-            'A spectrogram gives one number per bin, which for a 512-point DFT means 257 numbers. Most of them are not '
+            'A spectrogram gives one number per bin in each frame, which for a 512-point DFT means 257 numbers (bins 0 to 256; '
+            'the rest mirror them). Most of them are not '
             'needed to tell speech sounds apart, and neighboring bins are strongly correlated. On top of that, our ears do '
             'not perceive frequency linearly: the step from 1000 to 2000 Hz sounds much larger to us than the step from '
             '7000 to 8000 Hz. The <em>mel scale</em> models this perception.',
             ('tanim', 'Mel scale', '<span class="m">mel(f) = 2595 · log<sub>10</sub>(1 + f / 700)</span>, with '
              '<span class="m">f</span> in Hz. In this form, 1000 Hz comes out at about 1000 mel. (Versions with other '
              'constants also exist.)'),
-            'MFCCs (mel-frequency cepstral coefficients) are computed in four steps: (1) compute the power spectrum of the '
-            'frame; (2) pass it through triangular filters spaced evenly on the mel scale and add up the energy in each '
+            'MFCCs (mel-frequency cepstral coefficients) are computed in four steps; the cepstrum is what you get by applying a '
+            'second transform to the logarithm of a spectrum. (1) Compute the power spectrum of the frame, the squared DFT '
+            'magnitudes; (2) pass it through triangular filters spaced evenly on the mel scale and add up the energy in each '
             'filter; (3) take the logarithm of these energies, since our perception of loudness is also logarithmic; and '
             '(4) apply the cosine transform (DCT) to the logarithms and keep the first 12–13 coefficients. The DCT removes '
             'the correlation between neighboring filters.',
@@ -129,12 +131,14 @@ NOT = dict(
         ]),
         dict(baslik='Acoustic model, language model and word error rate', govde=[
             'Given a sequence of acoustic features <span class="m">X</span>, we want the most likely word sequence '
-            '<span class="m">W</span>. By Bayes\' rule, <span class="m">P(W | X) ∝ P(X | W) · P(W)</span>, where '
+            '<span class="m">W</span>. By Bayes\' rule, <span class="m">P(W | X) ∝ P(X | W) · P(W)</span> (∝ means "is proportional to"; '
+            '<span class="m">P(X)</span> is the same for every candidate and is left out). Here '
             '<span class="m">P(X | W)</span> comes from the acoustic model and <span class="m">P(W)</span> from the '
             'language model. In practice the log probabilities are added, with a weight <span class="m">λ</span> on the '
             'language model: '
             '<span class="m">score(W) = log P(X | W) + λ · log P(W)</span>. Trying every possible sentence is out of the '
-            'question; the Viterbi algorithm and beam search find the best candidates cheaply.',
+            'question; the Viterbi algorithm and beam search find the best candidates cheaply. The first computes shared partial '
+            'results only once (dynamic programming), and the second keeps only the few highest-scoring candidates at each step.',
             ('ornek', 'Two candidate sentences', '<p>The same audio yields two candidates: "recognize speech" and the '
              'similar-sounding "wreck a nice beach". The acoustic model rates the second as slightly more likely, while the '
              'language model rates the first as much more likely. The log<sub>10</sub> values (illustrative) are:</p>'
@@ -162,8 +166,8 @@ NOT = dict(
              '<li><strong>Counting.</strong> <span class="m">S = 1, D = 1, I = 1</span>; the minimum edit distance '
              '(Levenshtein distance) confirms the total of 3.</li>'
              '<li><strong>Rate.</strong> <span class="m">WER = 3 / 5 = 0.6</span>, or 60%.</li></ol>'
-             '<p>Most of the words are in place, yet <em>was</em> and <em>please</em> change the meaning; WER is a stricter '
-             'measure than word accuracy.</p>'),
+             '<p>Most of the words are in place, yet <em>was</em> and <em>please</em> change the meaning. Because it also counts '
+             'extra words, WER is a stricter measure than word accuracy.</p>'),
             ('hata', '<p>Reading WER as a percentage of correct words. A WER of 60% does not simply mean that 40% of the '
              'words are right, and WER can even exceed 1. If the reference has five words and the system outputs eight, '
              'none of them correct, the minimum number of edits is 5 substitutions plus 3 insertions, 8 in all, so '

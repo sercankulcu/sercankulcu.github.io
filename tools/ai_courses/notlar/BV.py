@@ -30,13 +30,13 @@ NOT = dict(
         ('h3', 'Dikey ve yatay ölçekleme'),
         'Büyüyen yüke iki yoldan karşılık verilebilir. <strong>Dikey ölçekleme</strong> makineyi güçlendirmektir (daha çok '
         'bellek, daha hızlı disk); basittir ama bir tavanı vardır ve fiyat doğrusal artmaz. <strong>Yatay '
-        'ölçekleme</strong> makine sayısını artırmaktır; tavanı yoktur ama veriyi bölme, parçaları bir araya getirme ve '
+        'ölçekleme</strong> makine sayısını artırmaktır; tek makinenin tavanına takılmaz ama veriyi bölme, parçaları bir araya getirme ve '
         'arızayı yönetme işini yazılıma yükler. Ders, ikinci yolun yazılımını inceler.',
     ],
     cekirdek=[
         dict(baslik='Bölümleme ve kopyalama', govde=[
             'Veri bir makineye sığmıyorsa onu parçalara ayırmak zorundayız. Bunun iki ayrı biçimi vardır. Dağıtık dosya '
-            'sistemlerinde (GFS, HDFS) büyük bir dosya sabit boyutlu <em>bloklara</em> bölünür. Veri depolarında ise '
+            'sistemlerinde (Google\'ın GFS\'i ve açık kaynak karşılığı olan Hadoop\'un HDFS\'i) büyük bir dosya sabit boyutlu <em>bloklara</em> bölünür. Veri depolarında ise '
             'kayıtlar bir anahtara göre <em>bölümlere</em> dağıtılır. İki durumda da her parça, makine bozulunca '
             'kaybolmasın diye birden çok makinede <em>kopyalanır</em>.',
             ('tanim', 'Kopyalama çarpanı', 'Her bloğun kaç makinede saklandığını gösteren sayıdır. Çarpan '
@@ -55,7 +55,8 @@ NOT = dict(
              'durur; iki makine birden bozulsa bile blok okunur.</li></ol>'
              '<p>Sekizinci bloğun yalnızca 104 MB tutması bir sorun değildir: yarım dolu blok için ayrıca yer ayrılmaz.</p>'),
             'Veri depolarındaki bölümlemede en basit kural, anahtarın özetini (hash) bölüm sayısına bölüp kalanı almaktır: '
-            '<span class="m">bölüm = anahtar mod P</span>. Kural kolaydır ve anahtarları genelde dengeli dağıtır; ama '
+            '<span class="m">bölüm = özet(anahtar) mod P</span>. Aşağıdaki örneklerde kolaylık olsun diye anahtarın kendisi '
+            'özet sayılır: <span class="m">bölüm = anahtar mod P</span>. Kural kolaydır ve anahtarları genelde dengeli dağıtır; ama '
             'bölüm sayısı değişince sorun çıkar.',
             ('ornek', 'Düğüm eklemek anahtarları oynatır', '<p>Kullanıcı numaraları '
              '<span class="m">17, 22, 35, 40, 51, 64, 78, 90</span>; önce <span class="m">P = 4</span> bölüm var.</p>'
@@ -74,9 +75,9 @@ NOT = dict(
              'değerlendirmek gerekir.</p>'),
         ]),
         dict(baslik='MapReduce ve ölçeklenmenin sınırı', govde=[
-            'MapReduce, binlerce makineye yayılmış veriyi işlemek için iki işlevli basit bir model sunar. Programcı yalnızca '
-            '<strong>eşle</strong> (map) ve <strong>indirge</strong> (reduce) işlevlerini yazar; veriyi bölmek, işleri '
-            'dağıtmak, bozulan görevi yeniden çalıştırmak çerçevenin işidir. Eşleme her girdi kaydından '
+            'MapReduce, binlerce makineye yayılmış veriyi işlemek için iki fonksiyonlu basit bir model sunar. Programcı yalnızca '
+            '<strong>eşle</strong> (map) ve <strong>indirge</strong> (reduce) fonksiyonlarını yazar; veriyi bölmek, işleri '
+            'dağıtmak, bozulan görevi yeniden çalıştırmak MapReduce yazılımının (çerçevenin) işidir. Eşleme her girdi kaydından '
             '<span class="m">(anahtar, değer)</span> çiftleri üretir. Araya giren <strong>karıştırma</strong> (shuffle) '
             'adımı aynı anahtarlı çiftleri aynı indirgeyiciye toplar. İndirgeme her anahtarın değerlerini tek sonuca '
             'indirir.',
@@ -102,9 +103,13 @@ NOT = dict(
             'MapReduce\'ta her adımın ara sonucu diske yazılır; bu hata toleransını kolaylaştırır ama yinelemeli işlerde '
             'yavaştır. Spark aynı eşle-indirge fikrini korur, ara sonuçları bellekte tutar ve bozulan bir parçayı '
             'kaynağından yeniden hesaplar. Sonuç olarak yinelemeli işler çoğu zaman belirgin biçimde daha hızlıdır.',
+            'Bu iki sistem birikmiş veriyi topluca işlemek için kuruldu. <em>Akış işleme</em> ise hiç bitmeyen olay akışını geldikçe işler ve '
+            'sonuçları <em>pencere</em> denen zaman dilimleri için üretir. Burada iki zaman ayırt edilir: olayın gerçekleştiği an '
+            '(<em>olay zamanı</em>) ve kaydın sisteme ulaşıp işlendiği an (<em>işleme zamanı</em>). Ağ gecikmesi yüzünden ikisi '
+            'farklı pencerelere düşebilir; 6. soru bu farkı gösterir.',
             ('h3', 'Daha çok makine ne kadar hızlandırır?'),
             'Bir işin <span class="m">f</span> kesri paralelleştirilebiliyor, kalan <span class="m">1 − f</span> kesri '
-            'seri kalıyorsa (veriyi okumak, karıştırmak, en yavaş görevi beklemek) <span class="m">n</span> makineyle '
+            'seri kalıyorsa (işi başlatmak, görevleri dağıtmak, son sonucu toplamak) <span class="m">n</span> makineyle '
             'hızlanma <span class="m">1 / ((1 − f) + f / n)</span> olur; bu bağıntıya Amdahl yasası denir.',
             ('ornek', 'Hızlanmanın tavanı', '<p>Bir iş tek makinede 100 dakika sürüyor; %90\'ı paralelleştirilebiliyor '
              '(<span class="m">f = 0,9</span>).</p>'
@@ -117,19 +122,22 @@ NOT = dict(
              '<p>Makine sayısı ne kadar artarsa artsın hızlanma <span class="m">1 / 0,1 = 10</span> katı geçemez; '
              'seri kalan 10 dakika tavanı belirler.</p>'),
             ('hata', '<p>"Makineyi iki katına çıkarırsam süre yarıya iner" demek. Yukarıdaki örnekte iki makine süreyi '
-             '100\'den 55 dakikaya indirir, 50\'ye değil. Üstelik gerçek kümelerde karıştırma ve en yavaş görev '
-             '(en geç biten makine) seri kesri daha da büyütür.</p>'),
+             '100\'den 55 dakikaya indirir, 50\'ye değil. Üstelik gerçek kümelerde karıştırmanın ağ trafiği ve en yavaş görevi '
+             '(en geç biten makineyi) beklemek, bu hesapta olmayan bir ek süre getirir.</p>'),
         ]),
         dict(baslik='Kopyalar ve tutarlılık: çoğunluk oyu', govde=[
             'Bir veri üç makinede kopyalıysa ve yazma bu üç kopyanın hepsine ulaşmadan biterse, kopyalar bir süre '
-            'birbirinden farklı olur. Okuyan kişi hangi kopyayı görecektir? Bu soruya verilen yanıt, sistemin '
-            '<em>tutarlılık modelidir</em>. <strong>CAP teoremi</strong> bir sınır koyar: ağ iki parçaya bölündüğünde '
+            'birbirinden farklı olur. Okuyan kişi hangi kopyayı görecektir? Eski değeri görmesine '
+            '<em>bayat okuma</em> denir. Bu soruya verilen yanıt, sistemin '
+            '<em>tutarlılık modelidir</em>. <strong>CAP teoremi</strong> (consistency, availability, partition tolerance) bir sınır koyar: ağ iki parçaya bölündüğünde '
             'sistem ya tutarlılığı (her okuma en son yazılanı görür) ya erişilebilirliği (her istek yanıt alır) '
             'seçmek zorundadır; ikisini birden veremez.',
             ('tanim', 'Çoğunluk oyu', '<p><span class="m">N</span> kopya olsun. Bir yazma en az <span class="m">W</span> '
              'kopya onayladığında başarılı, bir okuma <span class="m">R</span> kopyadan yanıt aldığında tamamlanmış '
              'sayılır. Koşul <span class="m">W + R &gt; N</span> ise her okuma kümesi her yazma kümesiyle en az bir kopyada '
-             'kesişir; bu yüzden okuma en son yazılan değeri görür.</p>'),
+             'kesişir. Her kopya değerin sürüm numarasını da tuttuğu için okuyucu gelen yanıtların en yenisini seçer ve en son '
+             'başarıyla yazılan değeri görür. Yaygın seçim <span class="m">W</span> ve <span class="m">R</span> için '
+             'yarıdan fazla kopyadır; ad (İngilizcesi <em>quorum</em>) buradan gelir.</p>'),
             ('ornek', 'N = 3 için W ve R seçmek', '<p>Üç kopya A, B, C var; hepsinde başlangıçta <span class="m">x = 1</span> '
              '(sürüm 1). <span class="m">x</span> değeri 5 (sürüm 2) olarak yazılıyor, ama C bu sırada ulaşılamıyor.</p>'
              '<ol class="nt-steps">'
@@ -159,12 +167,12 @@ NOT = dict(
         'Büyük veri sistemleri, tek makineye sığmayan veriyi bloklara ve bölümlere ayırıp çok makinede saklar ve işler; '
         'hata bu ortamda olağan sayılır.',
         'Her blok <span class="m">r</span> makinede kopyalanır: depolama maliyeti <span class="m">r</span> kat artar, '
-        'en fazla <span class="m">r − 1</span> makine kaybına dayanılır. "Anahtar mod P" bölümlemesinde düğüm eklemek '
+        'en fazla <span class="m">r − 1</span> makine kaybına dayanılır. "Özet mod P" bölümlemesinde düğüm eklemek '
         'çok sayıda anahtarı taşır; tutarlı özetleme bunu azaltır.',
         'MapReduce eşle, karıştır, indirge adımlarıyla çalışır; birleştirici ağ trafiğini azaltır, Spark ara sonuçları '
         'bellekte tutarak yinelemeli işleri hızlandırır.',
         'Seri kalan bir kesir hızlanmayı sınırlar (Amdahl): %10 seri kalan iş en fazla 10 kat hızlanır.',
-        '<span class="m">W + R &gt; N</span> koşulu bayat okumayı engeller; CAP teoremi ağ bölündüğünde tutarlılık ile '
+        '<span class="m">W + R &gt; N</span> koşulu, başarılı yazmalardan sonra bayat okumayı engeller; CAP teoremi ağ bölündüğünde tutarlılık ile '
         'erişilebilirlik arasında seçim yapmayı gerektirir.',
     ],
     sorular=[
@@ -176,7 +184,7 @@ NOT = dict(
          'kalır? Bunun sakıncası nedir?',
          'Kalanlar hepsi 2\'dir: bölüm 2\'de 6 kayıt, bölüm 0 ve 1\'de hiç. Anahtarların ortak bir örüntüsü '
          '(burada 3 farkla artmaları) bölümlemeyi tamamen dengesiz yapar; tek makine bütün yükü alır. Bölüm sayısını '
-         'ya da özet işlevini bu tür örüntüleri bozacak biçimde seçmek gerekir.'),
+         'ya da özet fonksiyonunu bu tür örüntüleri bozacak biçimde seçmek gerekir.'),
         ('İki satırlı girdi "a b a" ve "b a c" için sözcük sayma işini yürütün. Birleştirici olmadan ve birleştiriciyle ağa kaç '
          'çift gider? Sonuç nedir?',
          'Birleştirici olmadan <span class="m">3 + 3 = 6</span> çift gider. Birleştiriciyle birinci eşleyici '
@@ -202,7 +210,7 @@ NOT = dict(
     ],
     ileri=[
         'M. Kleppmann, <em>Designing Data-Intensive Applications</em> (2017): bölümleme, kopyalama, tutarlılık ve akış '
-        'işlemeyi ilkelerle birlikte anlatır; dersin en iyi tek kaynağıdır.',
+        'işlemeyi ilkelerle birlikte anlatır; ilk okunacak kaynaktır.',
         'T. White, <em>Hadoop: The Definitive Guide</em> (4. baskı, 2015): HDFS ve MapReduce\'u ayrıntısıyla, örnek '
         'programlarla işler.',
         'B. Chambers ve M. Zaharia, <em>Spark: The Definitive Guide</em> (2018): DataFrame, Spark SQL ve akış '

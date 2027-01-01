@@ -3,7 +3,7 @@ NOT = dict(
     excerpt='Bölüm 9 ders notu, Bulanık Mantık ve Bulanık Sistemler: bulanık kümeler ve işlemler, Mamdani çıkarımı ve durulaştırma, Sugeno çıkarımı ve bulanık denetim.',
     lead=('Bir klimayı kuran mühendise ustanın tarifi şöyledir: "Oda sıcak ve nemliyse fanı hızlı çalıştır, ılıksa orta '
           'çalıştır." Bu cümlede hiçbir sayı yoktur; yine de iyi bir klima bu tarife uyar. Peki 27 °C "sıcak" mıdır? '
-          'Tam olarak değil, ama "ılık" da sayılmaz. Bulanık mantık, bu ara durumları 0 ile 1 arasında derecelerle '
+          'Tam olarak değil, ama yalnızca "ılık" da değildir. Bulanık mantık, bu ara durumları 0 ile 1 arasında derecelerle '
           'ifade ederek sözel kuralları çalışan bir denetleyiciye çevirmenin dersidir. Bu not dersi tanıtır ve '
           'çekirdek fikirlerini küçük, elle hesaplanabilen örneklerle gösterir.'),
     ciktilar=[
@@ -19,7 +19,7 @@ NOT = dict(
                         'ayıran noktaları söylemek.'),
     ],
     giris=[
-        'Klasik kümede bir öge ya vardır ya yoktur: 27 °C ya "sıcak"tır ya değildir. Bu keskin ayrım, insanın '
+        'Klasik kümede bir öğe ya vardır ya yoktur: 27 °C ya "sıcak"tır ya değildir. Bu keskin ayrım, insanın '
         'kavramları kullanış biçimine uymaz. "Sıcak" kavramının keskin bir sınırı yoktur; 28 °C biraz sıcak, 30 °C epey '
         'sıcak, 38 °C kesinlikle sıcaktır. Bulanık mantık bu kısmi üyeliği ciddiye alır ve sınırı keskin bir çizgi '
         'yerine yumuşak bir geçişle gösterir.',
@@ -35,9 +35,9 @@ NOT = dict(
     ],
     cekirdek=[
         dict(baslik='Bulanık kümeler ve üyelik fonksiyonları', govde=[
-            'Klasik bir küme, her öge için "evet" ya da "hayır" diyen bir fonksiyonla tanımlanır (0 ya da 1). Bulanık küme '
+            'Klasik bir küme, her öğe için "evet" ya da "hayır" diyen bir fonksiyonla tanımlanır (0 ya da 1). Bulanık küme '
             'bu fonksiyonun değerini 0 ile 1 arasındaki her sayıya genişletir: <span class="m">µ<sub>A</sub>(x)</span>, '
-            '<span class="m">x</span> ögesinin <span class="m">A</span> kümesine üyelik derecesidir. Pratikte bu '
+            '<span class="m">x</span> öğesinin <span class="m">A</span> kümesine üyelik derecesidir. Pratikte bu '
             'fonksiyon çoğunlukla parçalı doğrudur: köşeleri <span class="m">a ≤ b ≤ c ≤ d</span> olan yamuk '
             '(<span class="m">b = c</span> ise üçgen).',
             ('tanim', 'Yamuk üyelik fonksiyonu', '<span class="m">µ(x) = 0</span> (<span class="m">x &lt; a</span> '
@@ -50,6 +50,8 @@ NOT = dict(
              [['soğuk', '(10, 10, 16, 22)', 'sol omuz'],
               ['ılık', '(18, 24, 24, 30)', 'üçgen'],
               ['sıcak', '(26, 32, 40, 40)', 'sağ omuz']]),
+            'Değişkenin aralığı 10 ile 40 °C arasıdır. Omuz biçiminde aralığın ucundaki kenar dik durur: sol omuzda '
+            '<span class="m">a = b</span>, sağ omuzda <span class="m">c = d</span> olur ve derece uca kadar 1 kalır.',
             ('ornek', 'Üyelik dereceleri ve işlemler', '<p>Oda <span class="m">27 °C</span> ve bağıl nem '
              '<span class="m">%50</span>. Nem için "kuru" <span class="m">(20, 20, 40, 60)</span> ve "nemli" '
              '<span class="m">(40, 60, 100, 100)</span> terimlerini kullanıyoruz.</p>'
@@ -69,7 +71,7 @@ NOT = dict(
              'Bir olasılık dağılımında böyle olamazdı; üyelik dereceleri ise birbirinden bağımsız ölçülür.</p>'),
             'Bulanık işlemler klasik işlemleri 0 ve 1 değerlerinde aynen korur: <span class="m">min(1, 0) = 0</span>, '
             '<span class="m">max(1, 0) = 1</span>, <span class="m">1 − 1 = 0</span>. Aradaki değerlerde en küçük ve '
-            'en büyük tek seçenek değildir. VE için çarpım, VEYA için olasılıksal toplam gibi başka işlem çiftleri de '
+            'en büyük tek seçenek değildir. VE için çarpım, VEYA için olasılıksal toplam (<span class="m">a + b − ab</span>) gibi başka işlem çiftleri de '
             'vardır (t-norm ve t-konorm ailesi). Bu not en küçük ve en büyüğü kullanır; ders bütün aileyi inceler.',
             ('hata', '<p>Klasik mantıktaki "bir şey ile tümleyeni birleşince her şey olur, kesişince boş küme kalır" '
              'kuralını bulanık kümelere de uygulamak. Yukarıdaki örnekte "ılık VEYA DEĞİL ılık" = '
@@ -96,7 +98,7 @@ NOT = dict(
              'Σ µ(y<sub>j</sub>)</span>; burada <span class="m">µ</span>, birleştirilmiş sonuç kümesinin '
              '<span class="m">y<sub>j</sub></span> noktalarındaki değeridir. Noktalar sıklaştıkça oran, şeklin '
              'ağırlık merkezine yaklaşır.'),
-            ('ornek', 'Klima: 27 °C ve %50 nem', '<p>Önceki bölümden dereceler: ılık 0,5; sıcak 1/6; kuru 0,5; nemli 0,5; '
+            ('ornek', 'Klima: 27 °C ve %50 nem', '<p>Önceki kesimden dereceler: ılık 0,5; sıcak 1/6; kuru 0,5; nemli 0,5; '
              'soğuk 0.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Tetiklenme dereceleri.</strong> K1 = 0; K2 = min(0,5; 0,5) = 0,5; K3 = min(0,5; 0,5) = 0,5; '
@@ -129,7 +131,7 @@ NOT = dict(
              'sık seçilir.'),
             'Aynı klima için sonuçları <span class="m">z</span> = 10 (düşük), 50 (orta), 90 (yüksek) alalım '
             '(değerler temsilidir): K1 → 10, K2 → 10, K3 → 50, K4 → 50, K5 → 90.',
-            ('ornek', 'Sugeno ile fan hızı', '<p>27 °C ve %50 nem için tetiklenme dereceleri önceki bölümdeki gibi: '
+            ('ornek', 'Sugeno ile fan hızı', '<p>27 °C ve %50 nem için tetiklenme dereceleri önceki kesimdeki gibi: '
              'K1 = 0, K2 = 0,5, K3 = 0,5, K4 = 1/6, K5 = 1/6.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Pay.</strong> <span class="m">0,5·10 + 0,5·50 + (1/6)·50 + (1/6)·90 = 5 + 25 + 8,33 + 15 = 53,33</span>.</li>'
@@ -152,7 +154,8 @@ NOT = dict(
             'Tasarımda ayarlanan şeyler üyelik fonksiyonlarının köşeleri, terim sayısı, kural sonuçları ve işlem '
             'seçimidir. Bunlar çoğunlukla deneme yanılmayla ya da veriyle (ANFIS gibi sinir-bulanık yöntemlerle) '
             'ayarlanır. Üyelik fonksiyonlarının komşu terimlerle örtüşmesi önemlidir: örtüşme olmazsa bazı girdilerde '
-            'hiçbir kural tetiklenmez ve payda sıfır olur.',
+            'hiçbir kural tetiklenmez ve payda sıfır olur. Ayarlanan denetleyicinin <em>kararlı</em> olup olmadığı, yani '
+            'sistemi salınıma sokmadan istenen değere yerleştirip yerleştirmediği ayrıca sınanır.',
             ('hata', '<p>Kural sayısının kendiliğinden küçük kalacağını sanmak. Girdi başına terim sayıları çarpılarak '
              'tam kural tabanı bulunur: üç girdi ve her birinde 5 terim varsa <span class="m">5 × 5 × 5 = 125</span> '
              'kural, dört girdide <span class="m">625</span> kural gerekir. Atlanan bir kombinasyonda denetleyici '
@@ -160,7 +163,7 @@ NOT = dict(
         ]),
     ],
     ozet=[
-        'Bulanık küme, her ögeye 0 ile 1 arasında bir üyelik derecesi verir; derece bir olasılık değildir ve dereceler '
+        'Bulanık küme, her öğeye 0 ile 1 arasında bir üyelik derecesi verir; derece bir olasılık değildir ve dereceler '
         'toplamı 1 olmak zorunda değildir.',
         'Üyelik fonksiyonu (üçgen, yamuk, Gauss) bir sayıyı dereceye çevirir; bulanık işlemlerde VE en küçük, VEYA en '
         'büyük, DEĞİL 1 − µ alınır.',

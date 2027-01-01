@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 27: Error Handling Strategies — Study Questions"
 permalink: /files/c/slides/Week_27_Error_Handling_Study_Questions.html
-excerpt: "Programming with C, Week 27 study questions: checking return values, errno with perror and strerror, assert and static_assert, the goto cleanup idiom."
+excerpt: "Programming with C, Week 27 study questions: checking return values, errno with perror and strerror, assert and static_assert, the goto cleanup pattern."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_27_Hata_Yonetimi_Calisma_Sorulari.html
@@ -135,24 +135,11 @@ course:
         <section class="ds-deck__slide" data-title="Question 1: Assert Or Real Check" data-section="Week 27">
           <p class="ds-deck__kicker">Multiple Choice · Week 27: Error Handling Strategies</p>
           <h2>Question 1: Assert Or Real Check</h2>
-          <div class="dsq-mc"><p class="dsq-q">Which of these conditions belongs in a real runtime check that stays in the release build, not in an <code>assert</code>?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The caller passed NULL although the header forbids it</span></button><button type="button" class="dsq-opt"><b>B)</b><span>An internal invariant: count never exceeds capacity</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>The result of fopen for a path typed by the user</span></button><button type="button" class="dsq-opt"><b>D)</b><span>An index that your own loop keeps below the array size</span></button></div><p class="dsq-why">C: a missing file is a legitimate state of the world, not a bug, and assertions vanish under <code>NDEBUG</code>, so the release build would silently continue with a NULL stream. A, B and D are programmer errors or invariants that should be impossible if the code is correct; those are what <code>assert</code> documents.</p></div>
+          <div class="dsq-mc"><p class="dsq-q">Which of these conditions belongs in a real runtime check that stays in the release build, not in an <code>assert</code>?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The caller passed NULL although the header forbids it</span></button><button type="button" class="dsq-opt"><b>B)</b><span>An internal invariant: count never exceeds capacity</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>The result of fopen for a path typed by the user</span></button><button type="button" class="dsq-opt"><b>D)</b><span>An index that your own loop keeps below the array size</span></button></div><p class="dsq-why">C: a missing file is an ordinary situation, not a bug, and assertions vanish under <code>NDEBUG</code>, so the release build would carry on with a NULL stream. A, B and D are programmer errors or invariants that should be impossible if the code is correct; those are what <code>assert</code> documents.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 2: The goto Cleanup Idiom" data-section="Week 27">
-          <p class="ds-deck__kicker">Classic Question · Week 27: Error Handling Strategies</p>
-          <h2>Question 2: The goto Cleanup Idiom</h2>
-          <div class="ds-deck__two dsq-two">
-            <div>
-<p class="dsq-q">A function opens an input file, opens an output file, and allocates a buffer, and each step can fail. Describe the <code>goto cleanup</code> structure that releases exactly what was acquired on every path, and say why it is better than releasing in each early return.</p>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<p>Declare every resource at the top, initialized to a null value (<code>FILE *in = NULL, *out = NULL; char *buffer = NULL; bool ok = false;</code>). Acquire each one in turn and on failure report and <code>goto cleanup;</code>. After the last step set <code>ok = true;</code> and fall into a single <code>cleanup:</code> block that releases everything: <code>free(buffer);</code> (safe on NULL), <code>if (out != NULL) fclose(out);</code>, <code>if (in != NULL) fclose(in);</code>, then <code>return ok;</code>. Check <code>fclose</code> on the written file, since the final flush can fail.</p><p>With a release in every early return, each new resource must be added to every branch, and the error paths are the least tested, so one branch eventually forgets a release. One exit makes correctness structural: adding a resource means one acquisition and one release.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 3: Testing errno Alone" data-section="Week 27">
+        <section class="ds-deck__slide" data-id="question-3-testing-errno-alone" data-title="Question 2: Testing errno Alone" data-section="Week 27">
           <p class="ds-deck__kicker">Multiple Choice · Week 27: Error Handling Strategies</p>
-          <h2>Question 3: Testing errno Alone</h2>
+          <h2>Question 2: Testing errno Alone</h2>
           <div class="dsq-mc dsq-mc--one">
             <div><p class="dsq-q">What is wrong with this check?</p><pre>errno = 0;
 FILE *f = fopen(path, <span class="st">"r"</span>);
@@ -163,39 +150,46 @@ FILE *f = fopen(path, <span class="st">"r"</span>);
             <div><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Nothing; clearing errno first makes the test completely reliable</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>errno may be set even when fopen succeeds; test f == NULL first</span></button><button type="button" class="dsq-opt"><b>C)</b><span>perror clears errno, so the message would always say "Success"</span></button><button type="button" class="dsq-opt"><b>D)</b><span>fopen never sets errno, so the test can never become true here</span></button></div><p class="dsq-why">B: <code>errno</code> is meaningful only after a function has reported failure through its return value. A successful call may still leave a non-zero value in it (for example from an internal attempt that failed and was retried), so this code can reject a file that opened fine and leak the stream. Test <code>f == NULL</code>, and only then read <code>errno</code>. <code>fopen</code> does set errno on failure on POSIX systems, and perror does not clear it.</p></div>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 4: When To Save errno" data-section="Week 27">
+        <section class="ds-deck__slide" data-id="question-4-when-to-save-errno" data-title="Question 3: When To Save errno" data-section="Week 27">
           <p class="ds-deck__kicker">Multiple Choice · Week 27: Error Handling Strategies</p>
-          <h2>Question 4: When To Save errno</h2>
+          <h2>Question 3: When To Save errno</h2>
           <div class="dsq-mc dsq-mc--one">
             <div><p class="dsq-q">Why does the code below copy <code>errno</code> into <code>saved</code> before doing anything else?</p><pre>FILE *f = fopen(path, <span class="st">"r"</span>);
 <span class="kw">if</span> (f == NULL) {
     <span class="kw">int</span> saved = errno;
-    fprintf(stderr, <span class="st">"opening %s: %s\n"</span>, path, strerror(saved));
+    fprintf(stderr, <span class="st">"opening %s: %s\n"</span>,
+            path, strerror(saved));
     <span class="kw">return</span> saved;
 }</pre></div>
             <div><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Because reading errno twice in a row is undefined behavior</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Because strerror only accepts a local variable as its argument</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>Because any later library call, even fprintf, may overwrite it</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Because errno is reset to 0 automatically when the if begins</span></button></div><p class="dsq-why">C: <code>errno</code> is a single shared location, and every library call is allowed to change it, including the <code>fprintf</code> that reports the problem. By the time the code returns, errno could describe something unrelated. Copying it immediately preserves the cause. Reading errno is harmless, strerror takes any int, and nothing resets errno automatically.</p></div>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 5: What static_assert Checks" data-section="Week 27">
+        <section class="ds-deck__slide" data-id="question-5-what-static-assert-checks" data-title="Question 4: What static_assert Checks" data-section="Week 27">
           <p class="ds-deck__kicker">Multiple Choice · Week 27: Error Handling Strategies</p>
-          <h2>Question 5: What static_assert Checks</h2>
+          <h2>Question 4: What static_assert Checks</h2>
           <div class="dsq-mc"><p class="dsq-q">Which statement about <code>static_assert(sizeof(Record) == 48, "Record layout changed");</code> is true?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>It is checked when the program starts, before main is called</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>It is checked at compile time and cannot be turned off by NDEBUG</span></button><button type="button" class="dsq-opt"><b>C)</b><span>It is removed from release builds, exactly like an ordinary assert</span></button><button type="button" class="dsq-opt"><b>D)</b><span>It checks the condition at run time each time a Record is created</span></button></div><p class="dsq-why">B: <code>static_assert</code> is evaluated by the compiler; if the constant expression is false, compilation fails with the message. It costs nothing at run time and <code>NDEBUG</code> does not affect it, which makes it the right tool for assumptions about sizes, alignments and enumeration counts. Before C23 the keyword is <code>_Static_assert</code>, and <code>&lt;assert.h&gt;</code> provides the name static_assert.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 6: One Status, Untouched Output" data-section="Week 27">
+        <section class="ds-deck__slide" data-id="question-6-one-status-untouched-output" data-title="Question 5: One Status, Untouched Output" data-section="Week 27">
           <p class="ds-deck__kicker">Output Question · Week 27: Error Handling Strategies</p>
-          <h2>Question 6: One Status, Untouched Output</h2>
+          <h2>Question 5: One Status, Untouched Output</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">The parser follows a module error contract: it returns a status, and on failure it does not write its output parameter. What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
 <span class="kw">#include</span> &lt;stdlib.h&gt;
-<span class="kw">typedef</span> <span class="kw">enum</span> { ST_OK = 0, ST_BAD_FORMAT, ST_RANGE } Status;
-<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> *<span class="kw">const</span> NAMES[] = { <span class="st">"ok"</span>, <span class="st">"bad format"</span>, <span class="st">"range"</span> };
+<span class="kw">typedef</span> <span class="kw">enum</span> {
+    ST_OK = 0, ST_BAD_FORMAT, ST_RANGE
+} Status;
+<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> *<span class="kw">const</span> NAMES[] = {
+    <span class="st">"ok"</span>, <span class="st">"bad format"</span>, <span class="st">"range"</span>
+};
 
-<span class="kw">static</span> Status parse_percent(<span class="kw">const</span> <span class="kw">char</span> *t, <span class="kw">int</span> *out)
+<span class="kw">static</span> Status
+parse_percent(<span class="kw">const</span> <span class="kw">char</span> *t, <span class="kw">int</span> *out)
 {
     <span class="kw">char</span> *end;
     <span class="kw">long</span> v = strtol(t, &amp;end, 10);
-    <span class="kw">if</span> (end == t || *end != <span class="st">'\0'</span>) <span class="kw">return</span> ST_BAD_FORMAT;
+    <span class="kw">if</span> (end == t || *end != <span class="st">'\0'</span>)
+        <span class="kw">return</span> ST_BAD_FORMAT;
     <span class="kw">if</span> (v &lt; 0 || v &gt; 100) <span class="kw">return</span> ST_RANGE;
     *out = (<span class="kw">int</span>)v;
     <span class="kw">return</span> ST_OK;
@@ -203,11 +197,14 @@ FILE *f = fopen(path, <span class="st">"r"</span>);
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">const</span> <span class="kw">char</span> *in[] = { <span class="st">"42"</span>, <span class="st">""</span>, <span class="st">"4x"</span>, <span class="st">"250"</span>, <span class="st">"100"</span> };
+    <span class="kw">const</span> <span class="kw">char</span> *in[] = {
+        <span class="st">"42"</span>, <span class="st">""</span>, <span class="st">"4x"</span>, <span class="st">"250"</span>, <span class="st">"100"</span>
+    };
     <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 5; i++) {
         <span class="kw">int</span> v = -1;
         Status s = parse_percent(in[i], &amp;v);
-        printf(<span class="st">"[%s] %s v=%d\n"</span>, in[i], NAMES[s], v);
+        printf(<span class="st">"[%s] %s v=%d\n"</span>,
+               in[i], NAMES[s], v);
     }
     <span class="kw">return</span> 0;
 }</pre>
@@ -223,9 +220,9 @@ FILE *f = fopen(path, <span class="st">"r"</span>);
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 7: A Stale errno" data-section="Week 27">
+        <section class="ds-deck__slide" data-id="question-7-a-stale-errno" data-title="Question 6: An errno Left From An Earlier Call" data-section="Week 27">
           <p class="ds-deck__kicker">Output Question · Week 27: Error Handling Strategies</p>
-          <h2>Question 7: A Stale errno</h2>
+          <h2>Question 6: An errno Left From An Earlier Call</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">What does this program print? (The long digit strings are outside the range of <code>long</code> on every platform.)</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -239,12 +236,14 @@ FILE *f = fopen(path, <span class="st">"r"</span>);
 
     errno = 0;
     v = strtol(<span class="st">"99999999999999999999"</span>, <span class="kw">NULL</span>, 10);
-    printf(<span class="st">"%d %d\n"</span>, errno == ERANGE, v == LONG_MAX);
+    printf(<span class="st">"%d %d\n"</span>, errno == ERANGE,
+           v == LONG_MAX);
     v = strtol(<span class="st">"5"</span>, <span class="kw">NULL</span>, 10);
     printf(<span class="st">"%ld %d\n"</span>, v, errno == ERANGE);
     errno = 0;
     v = strtol(<span class="st">"-99999999999999999999"</span>, <span class="kw">NULL</span>, 10);
-    printf(<span class="st">"%d %d\n"</span>, errno == ERANGE, v == LONG_MIN);
+    printf(<span class="st">"%d %d\n"</span>, errno == ERANGE,
+           v == LONG_MIN);
     errno = 0;
     v = strtol(<span class="st">"5"</span>, <span class="kw">NULL</span>, 10);
     printf(<span class="st">"%ld %d\n"</span>, v, errno == ERANGE);
@@ -261,9 +260,9 @@ FILE *f = fopen(path, <span class="st">"r"</span>);
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 8: Work Inside assert" data-section="Week 27">
+        <section class="ds-deck__slide" data-id="question-8-work-inside-assert" data-title="Question 7: Work Inside assert" data-section="Week 27">
           <p class="ds-deck__kicker">Output Question · Week 27: Error Handling Strategies</p>
-          <h2>Question 8: Work Inside assert</h2>
+          <h2>Question 7: Work Inside assert</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">This file defines <code>NDEBUG</code> before including <code>&lt;assert.h&gt;</code>, as a release build does with <code>-DNDEBUG</code>. What does it print?</p><pre><span class="kw">#define</span> NDEBUG
@@ -280,10 +279,13 @@ FILE *f = fopen(path, <span class="st">"r"</span>);
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    assert(push(1));             <span class="cm">/* wrong: work inside assert */</span>
-    <span class="kw">int</span> ok = push(2);            <span class="cm">/* right: work outside */</span>
+    <span class="cm">/* wrong: work inside assert */</span>
+    assert(push(1));
+    <span class="cm">/* right: work outside */</span>
+    <span class="kw">int</span> ok = push(2);
     assert(ok);
-    assert(1 + 1 == 3);          <span class="cm">/* would abort in a debug build */</span>
+    <span class="cm">/* would abort in a debug build */</span>
+    assert(1 + 1 == 3);
     printf(<span class="st">"pushes = %d, ok = %d\n"</span>, pushes, ok);
     <span class="kw">return</span> 0;
 }</pre>
@@ -291,20 +293,33 @@ FILE *f = fopen(path, <span class="st">"r"</span>);
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
 <pre>pushes = 1, ok = 1
-</pre><p>With <code>NDEBUG</code> defined, every <code>assert(...)</code> expands to nothing, so the expression is not evaluated at all. The first <code>push</code> silently disappears, and even the false assertion does not abort. Only the call written outside an assertion runs. In a debug build this program would stop at the third assertion; never put a side effect in an assertion, because release and debug builds would then do different work.</p>
+</pre><p>With <code>NDEBUG</code> defined, every <code>assert(...)</code> expands to nothing, so the expression is not evaluated at all. The first <code>push</code> never runs, and even the false assertion does not abort. Only the call written outside an assertion runs. In a debug build this program would stop at the third assertion; never put a side effect in an assertion, because release and debug builds would then do different work.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 9: Four Kinds Of Error" data-section="Week 27">
+        <section class="ds-deck__slide" data-id="question-9-four-kinds-of-error" data-title="Question 8: Four Kinds Of Error" data-section="Week 27">
           <p class="ds-deck__kicker">Classic Question · Week 27: Error Handling Strategies</p>
-          <h2>Question 9: Four Kinds Of Error</h2>
+          <h2>Question 8: Four Kinds Of Error</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">Name the four kinds of error from the notes and the tool for each. Then classify: (a) <code>malloc</code> returns NULL, (b) a function documented "s must not be NULL" receives NULL, (c) <code>undefined reference to `sqrt'</code>, (d) a user types "abc" where a number is expected.</p>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p><b>Compile-time</b> errors (syntax, type mismatches) and <b>link-time</b> errors (missing definitions) are fixed in the code or the build command. At run time, a <b>programmer error</b> is a broken precondition or invariant: a bug, documented and caught with <code>assert</code>. An <b>environmental</b> error is a legitimate state of the world (a missing file, a full disk, bad input): it is handled with a real check and a returned status, and the caller decides what to do.</p><p>(a) environmental: check and report, never assert. (b) programmer error: <code>assert(s != NULL)</code>; the bug is in the caller. (c) link time: add <code>-lm</code>. (d) environmental: validate with <code>strtol</code> and report it to the user, since a release build must reject bad input too.</p>
+<p><b>Compile-time</b> errors (syntax, type mismatches) and <b>link-time</b> errors (missing definitions) are fixed in the code or the build command. At run time, a <b>programmer error</b> is a broken precondition or invariant: a bug, documented and caught with <code>assert</code>. An <b>environmental</b> error is an ordinary situation the program can meet (a missing file, a full disk, bad input): it is handled with a real check and a returned status, and the caller decides what to do.</p><p>(a) environmental: check and report, never assert. (b) programmer error: <code>assert(s != NULL)</code>; the bug is in the caller. (c) link time: add <code>-lm</code>. (d) environmental: validate with <code>strtol</code> and report it to the user, since a release build must reject bad input too.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-2-the-goto-cleanup-idiom" data-title="Question 9: The goto Cleanup Pattern" data-section="Week 27">
+          <p class="ds-deck__kicker">Classic Question · Week 27: Error Handling Strategies</p>
+          <h2>Question 9: The goto Cleanup Pattern</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">A function opens an input file, opens an output file, and allocates a buffer, and each step can fail. Describe the <code>goto cleanup</code> structure that releases exactly what was acquired on every path, and say why it is better than releasing in each early return.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<p>Declare every resource at the top, initialized to a null value (<code>FILE *in = NULL, *out = NULL; char *buffer = NULL; bool ok = false;</code>). Acquire each one in turn and on failure report and <code>goto cleanup;</code>. After the last step set <code>ok = true;</code> and fall into a single <code>cleanup:</code> block that releases everything: <code>free(buffer);</code> (safe on NULL), <code>if (out != NULL) fclose(out);</code>, <code>if (in != NULL) fclose(in);</code>, then <code>return ok;</code>. Check <code>fclose</code> on the written file, since the final flush can fail.</p><p>With a release in every early return, each new resource must be added to every branch, and the error paths are the least tested, so one branch eventually forgets a release. With one exit, each release is written once: a new resource needs one acquisition and one release.</p>
             </details>
           </div>
         </section>
@@ -320,8 +335,10 @@ FILE *f = fopen(path, <span class="st">"r"</span>);
     out-&gt;count = 0;
     <span class="kw">char</span> line[128];
     <span class="kw">while</span> (fgets(line, <span class="kw">sizeof</span> line, f) != <span class="kw">NULL</span>) {
-        <span class="kw">if</span> (!parse_entry(line, &amp;out-&gt;items[out-&gt;count])) {
-            fprintf(stderr, <span class="st">"bad line: %s\n"</span>, strerror(errno));
+        <span class="kw">if</span> (!parse_entry(line,
+                    &amp;out-&gt;items[out-&gt;count])) {
+            fprintf(stderr, <span class="st">"bad line: %s\n"</span>,
+                    strerror(errno));
             <span class="kw">return</span> false;
         }
         out-&gt;count++;
@@ -332,7 +349,112 @@ FILE *f = fopen(path, <span class="st">"r"</span>);
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>1. <code>assert</code> on <code>fopen</code>: a missing file is an environmental error, and under <code>NDEBUG</code> the check disappears, leaving a NULL stream. 2. <code>out</code> is modified before success is known, so a caller sees a half-filled result after a failure. 3. The early <code>return false</code> leaks <code>f</code>. 4. <code>strerror(errno)</code> after a parse failure reports a stale or meaningless errno, since parsing is not a system call. 5. After the loop, <code>ferror(f)</code> is not checked, so a read error looks like a normal end. 6. Nothing stops <code>count</code> from passing the capacity of <code>items</code>.</p><p>Corrected structure: fill a local <code>Config tmp</code>; <code>f = fopen(...)</code>, and on NULL save errno, report and <code>goto cleanup</code>; in the loop check capacity and the parse result and report the line number, then <code>goto cleanup</code>; after the loop <code>if (ferror(f)) goto cleanup;</code>; then <code>*out = tmp; ok = true;</code>, and a single <code>cleanup:</code> block closes <code>f</code> if it is not NULL and returns <code>ok</code>.</p>
+<p>1. <code>assert</code> on <code>fopen</code>: a missing file is an environmental error, and under <code>NDEBUG</code> the check disappears, leaving a NULL stream. 2. <code>out</code> is modified before success is known, so a caller sees a half-filled result after a failure. 3. The early <code>return false</code> leaks <code>f</code>. 4. <code>strerror(errno)</code> after a parse failure reports an old or meaningless errno, since parsing is not a system call. 5. After the loop, <code>ferror(f)</code> is not checked, so a read error looks like a normal end. 6. Nothing stops <code>count</code> from passing the capacity of <code>items</code>.</p><p>Corrected structure: fill a local <code>Config tmp</code>; <code>f = fopen(...)</code>, and on NULL save errno, report and <code>goto cleanup</code>; in the loop check capacity and the parse result and report the line number, then <code>goto cleanup</code>; after the loop <code>if (ferror(f)) goto cleanup;</code>; then <code>*out = tmp; ok = true;</code>, and a single <code>cleanup:</code> block closes <code>f</code> if it is not NULL and returns <code>ok</code>.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-title="Question 11: Returning The Status Of A Division" data-section="Week 27">
+          <p class="ds-deck__kicker">Coding Question · Week 27: Error Handling Strategies</p>
+          <h2>Question 11: Returning The Status Of A Division</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Define an enumeration <code>DivStatus</code> and write <code>safe_div(a, b, out)</code>. It should store <code>a / b</code> in <code>*out</code> and return <code>DIV_OK</code>. If the divisor is 0 it should return <code>DIV_BY_ZERO</code>, and if the result does not fit in an <code>int</code> it should return <code>DIV_OVERFLOW</code>; in both cases it must leave <code>*out</code> alone. Try all three cases.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">#include</span> &lt;limits.h&gt;
+<span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">typedef</span> <span class="kw">enum</span> {
+    DIV_OK = 0, DIV_BY_ZERO, DIV_OVERFLOW
+} DivStatus;
+
+DivStatus
+safe_div(<span class="kw">int</span> a, <span class="kw">int</span> b, <span class="kw">int</span> *out)
+{
+    <span class="kw">if</span> (b == 0) {
+        <span class="kw">return</span> DIV_BY_ZERO;
+    }
+    <span class="kw">if</span> (a == INT_MIN &amp;&amp; b == -1) {
+        <span class="kw">return</span> DIV_OVERFLOW;
+    }
+    *out = a / b;
+    <span class="kw">return</span> DIV_OK;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">int</span> q = -1;
+    DivStatus s = safe_div(7, 0, &amp;q);
+    printf(<span class="st">"%d %d\n"</span>, s, q);
+    s = safe_div(INT_MIN, -1, &amp;q);
+    printf(<span class="st">"%d %d\n"</span>, s, q);
+    s = safe_div(17, 5, &amp;q);
+    printf(<span class="st">"%d %d\n"</span>, s, q);
+    <span class="kw">return</span> 0;
+}</pre><pre>1 -1
+2 -1
+0 3
+</pre><p>The checks come before the division, because dividing by zero and <code>INT_MIN / -1</code> are both undefined behavior. The result of the second division would be one more than <code>INT_MAX</code>, so it does not fit in an <code>int</code>. Since <code>*out</code> is written only on the success path, <code>q</code> is still -1 on the first two lines.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-title="Question 12: Copying A File With One Cleanup Block" data-section="Week 27">
+          <p class="ds-deck__kicker">Coding Question · Week 27: Error Handling Strategies</p>
+          <h2>Question 12: Copying A File With One Cleanup Block</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Write <code>copy_text(from, to)</code>, which copies a text file. It should return <code>true</code> on success and <code>false</code> if any step fails. Send every failure to a single <code>cleanup</code> label and close every file that was opened.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">#include</span> &lt;stdbool.h&gt;
+<span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">bool</span> copy_text(<span class="kw">const</span> <span class="kw">char</span> *from,
+               <span class="kw">const</span> <span class="kw">char</span> *to)
+{
+    <span class="kw">bool</span>  ok  = false;
+    FILE *in  = <span class="kw">NULL</span>;
+    FILE *out = <span class="kw">NULL</span>;
+    <span class="kw">int</span>   c;
+
+    in = fopen(from, <span class="st">"r"</span>);
+    <span class="kw">if</span> (in == <span class="kw">NULL</span>) goto cleanup;
+    out = fopen(to, <span class="st">"w"</span>);
+    <span class="kw">if</span> (out == <span class="kw">NULL</span>) goto cleanup;
+
+    <span class="kw">while</span> ((c = fgetc(in)) != EOF) {
+        <span class="kw">if</span> (fputc(c, out) == EOF) {
+            goto cleanup;
+        }
+    }
+    ok = !ferror(in);
+
+cleanup:
+    <span class="kw">if</span> (out != <span class="kw">NULL</span>
+        &amp;&amp; fclose(out) != 0) {
+        ok = false;
+    }
+    <span class="kw">if</span> (in != <span class="kw">NULL</span>) fclose(in);
+    <span class="kw">return</span> ok;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    FILE *f = fopen(<span class="st">"a.txt"</span>, <span class="st">"w"</span>);
+    <span class="kw">if</span> (f == <span class="kw">NULL</span>) <span class="kw">return</span> 1;
+    fputs(<span class="st">"one\ntwo\n"</span>, f);
+    <span class="kw">if</span> (fclose(f) != 0) <span class="kw">return</span> 1;
+
+    <span class="kw">bool</span> r1, r2, r3;
+    r1 = copy_text(<span class="st">"a.txt"</span>, <span class="st">"b.txt"</span>);
+    r2 = copy_text(<span class="st">"x.txt"</span>, <span class="st">"b.txt"</span>);
+    r3 = copy_text(<span class="st">"a.txt"</span>, <span class="st">"no/b.txt"</span>);
+    printf(<span class="st">"%d %d %d\n"</span>, r1, r2, r3);
+    <span class="kw">return</span> 0;
+}</pre><pre>1 0 0
+</pre><p>Both file pointers start as <code>NULL</code>, so the cleanup block closes only the files that were opened. <code>fgetc</code> returns <code>EOF</code> both at the end of the file and on a read error, so <code>ferror(in)</code> is checked after the loop. For the output file the result of <code>fclose</code> matters too, because the last bytes are written then. In the second call the source file is missing, and in the third the target directory does not exist.</p>
             </details>
           </div>
         </section>

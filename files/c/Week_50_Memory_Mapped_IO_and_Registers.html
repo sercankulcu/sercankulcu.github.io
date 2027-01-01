@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Professional · Week 50</div>
   <h1>Memory-Mapped I/O and Hardware Registers</h1>
-  <p class="c-wk-lead">On a microcontroller, hardware is an address. Writing to <code>0x4000C000</code> transmits a character; reading it receives one. That is the entire interface — and it is also where <code>volatile</code> stops being a curiosity from week 38 and becomes the difference between a working driver and one that hangs.</p>
+  <p class="c-wk-lead">On a microcontroller, hardware is accessed through an address. Writing to <code>0x4000C000</code> transmits a character; reading it receives one. That is the entire interface. Here the <code>volatile</code> qualifier from week 38 is required; without it a driver can hang.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -75,6 +75,8 @@ course:
     </tbody>
   </table>
 
+  <p><em>GPIO</em> stands for general-purpose input/output: pins that software reads and writes one by one. An <em>ADC</em> converts a voltage to a number. <em>Systick</em> is a timer inside the processor that raises an interrupt at regular intervals; interrupts are the subject of week 51.</p>
+
   <p>Three properties distinguish a register from a variable, and each has a consequence in C:</p>
 
   <ul>
@@ -83,7 +85,7 @@ course:
     <li><strong>Writing can have an effect beyond storing.</strong> A bit may be write-one-to-clear, or trigger a transmission.</li>
   </ul>
 
-  <p>Every one of those violates an assumption the optimizer is otherwise entitled to make.</p>
+  <p>Each of these breaks an assumption that the optimizer may otherwise make safely.</p>
 </section>
 
 <section>
@@ -97,7 +99,7 @@ while (UART_FR &amp; (1u &lt;&lt; 5)) { }                /* wait while FIFO full
 
 <pre><code>#define UART_FR (*(volatile uint32_t *)0x4000C018)   /* correct */</code></pre>
 
-  <p>With <code>volatile</code>, every read in the source is a read of memory, every write is a write, and their order is preserved. That is exactly the guarantee hardware needs — and exactly what week 38 said <code>volatile</code> does and does not provide.</p>
+  <p>With <code>volatile</code>, every read in the source is a read of memory, every write is a write, and their order is preserved. That is the guarantee hardware needs. Week 38 also covered what <code>volatile</code> does not provide; the warning after the table repeats the part that matters for hardware.</p>
 
   <table>
     <thead><tr><th>Without <code>volatile</code>, the compiler may</th><th>Consequence</th></tr></thead>
@@ -110,7 +112,7 @@ while (UART_FR &amp; (1u &lt;&lt; 5)) { }                /* wait while FIFO full
   </table>
 
   <div class="c-wk-trap">
-    <p><strong><code>volatile</code> is necessary, not sufficient.</strong> It orders accesses as the compiler sees them; it does not prevent the <em>processor</em> reordering them, which matters on a chip with a write buffer or out-of-order execution. Cortex-M is mostly strongly ordered, but where a peripheral requires a completed write before the next access, a memory barrier — <code>__DSB()</code> — is required in addition.</p>
+    <p><strong><code>volatile</code> is necessary, not sufficient.</strong> It orders accesses as the compiler sees them; it does not prevent the <em>processor</em> reordering them, which matters on a chip that holds writes for a while in a write buffer, or that executes instructions in an order other than the program's (out-of-order execution). Cortex-M is mostly strongly ordered, but where a peripheral requires a completed write before the next access, a memory barrier is required as well: an instruction that makes the processor wait until earlier memory accesses have finished, written <code>__DSB()</code> on a Cortex-M.</p>
   </div>
 </section>
 
@@ -125,6 +127,8 @@ while (UART_FR &amp; (1u &lt;&lt; 5)) { }                /* wait while FIFO full
 
 #define UART_FR_RXFE (1u &lt;&lt; 4)      /* receive FIFO empty */
 #define UART_FR_TXFF (1u &lt;&lt; 5)      /* transmit FIFO full */</code></pre>
+
+  <p>Each macro converts a fixed address to a <code>volatile uint32_t *</code> and uses <code>*</code> to reach the register at that address, so <code>UART_FR</code> reads like a variable.</p>
 
   <p>Simple, and common in older vendor headers. The drawbacks are week 28's: no type checking, no scope, and invisible in a debugger.</p>
 
@@ -147,7 +151,7 @@ while (UART_FR &amp; (1u &lt;&lt; 5)) { }                /* wait while FIFO full
 UART0-&gt;DR = 'A';
 while (UART0-&gt;FR &amp; UART_FR_TXFF) { }</code></pre>
 
-  <p>This is what CMSIS and every modern vendor header do. It is type-checked, groups related registers, and shows up in a debugger as a structure whose fields you can inspect. The <code>reserved</code> members are load-bearing: they place each register at the offset the manual specifies, and week 22's padding rules are why they must be written explicitly rather than assumed.</p>
+  <p>CMSIS, the standard header files Arm publishes for Cortex-M, uses this style, and so do most vendor headers today. It is type-checked, groups related registers, and shows up in a debugger as a structure whose fields you can inspect. The <code>reserved</code> members place each register at the offset the manual specifies. The compiler follows only week 22's padding rules and knows nothing about the hardware map, so the gaps must be written explicitly.</p>
 
   <p>Note also that <code>volatile</code> goes on each member, not on the pointer. <code>volatile UART_Type *</code> would also work, but marking the members documents that every one of them is hardware.</p>
 </section>
@@ -158,7 +162,7 @@ while (UART0-&gt;FR &amp; UART_FR_TXFF) { }</code></pre>
   <p>A register is documented as a table of bit fields:</p>
 
 <div class="c-wk-fig" data-gen="1"><svg viewBox="0 0 640 168" role="img" aria-label="the UART control register drawn as bit fields the way a reference manual does: RXE is bit 9, TXE bit 8, UARTEN bit 0, the other bits are reserved" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w50fig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="40" y="60" width="560" height="34" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="75" y1="60" x2="75" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="110" y1="60" x2="110" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="145" y1="60" x2="145" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="180" y1="60" x2="180" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="215" y1="60" x2="215" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="250" y1="60" x2="250" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="285" y1="60" x2="285" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="320" y1="60" x2="320" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="355" y1="60" x2="355" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="390" y1="60" x2="390" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="425" y1="60" x2="425" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="460" y1="60" x2="460" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="495" y1="60" x2="495" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="530" y1="60" x2="530" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><line x1="565" y1="60" x2="565" y2="94" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="57.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">15</text><text x="92.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">14</text><text x="127.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">13</text><text x="162.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">12</text><text x="197.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">11</text><text x="232.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">10</text><text x="267.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">9</text><text x="302.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">8</text><text x="337.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">7</text><text x="372.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">6</text><text x="407.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">5</text><text x="442.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">4</text><text x="477.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">3</text><text x="512.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">2</text><text x="547.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">1</text><text x="582.5" y="50" fill="currentColor" font-size="9.5" text-anchor="middle" font-family="inherit" opacity=".5">0</text><rect x="41" y="61" width="208" height="32" fill="currentColor" fill-opacity=".05"/><text x="145" y="112" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".45">reserved</text><rect x="251" y="61" width="33" height="32" fill="currentColor" fill-opacity=".14"/><text x="267.5" y="112" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".8">RXE</text><rect x="286" y="61" width="33" height="32" fill="currentColor" fill-opacity=".14"/><text x="302.5" y="112" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".8">TXE</text><rect x="321" y="61" width="243" height="32" fill="currentColor" fill-opacity=".05"/><text x="442.5" y="112" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".45">reserved</text><rect x="566" y="61" width="33" height="32" fill="currentColor" fill-opacity=".14"/><text x="582.5" y="112" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".8">UARTEN</text><text x="40" y="30" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".7">UARTCTL &mdash; offset 0x30</text><text x="40" y="140" fill="currentColor" font-size="11" text-anchor="start" font-family="inherit" opacity=".6">Write reserved bits back as you found them; a future part may define them.</text></svg></div>
-<p class="c-wk-cap">A register is fields, not a number. The manual draws it like this, and so should your header.</p>
+<p class="c-wk-cap">A register is made up of fields. The manual draws it like this, and your header should give each field a name.</p>
 
 <pre><code>UARTFR — UART Flag Register        offset 0x018, reset 0x90
 
@@ -198,7 +202,9 @@ UART0-&gt;ICR = ICR_RXIC;          /* clears only this flag; ICR (0x044) is past
 <section>
   <h2><span class="c-wk-num">5</span>Worked example: a UART driver, and <code>volatile</code> removed</h2>
 
-  <p>Building on week 49's QEMU setup. Same linker script and startup code; only the program changes: <code>uart.c</code> is new and <code>main.c</code> is rewritten.</p>
+  <p>This section builds on week 49's QEMU setup. The linker script and startup code are the same; only the program changes: <code>uart.c</code> is new and <code>main.c</code> is rewritten.</p>
+
+  <p>A few registers are new. <code>IBRD</code> and <code>FBRD</code> hold the integer and fractional parts of the divisor that sets the baud rate, the number of bits sent per second. With a 20 MHz clock, 20,000,000 / (16 × 115,200) ≈ 10.85, so the integer part is 10 and the fraction is 0.85 × 64 ≈ 54. <code>LCRH</code> is the line control register: its <code>WLEN</code> field selects the number of data bits, and its <code>FEN</code> bit turns the FIFOs on.</p>
 
 <pre><code>/* uart.c — a driver written against the register map */
 #include &lt;stdint.h&gt;
@@ -353,8 +359,8 @@ int main(void)
     for (;;) { }
 }</code></pre>
 
-<pre><code>arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb \
-    -ffreestanding -nostdlib -O2 -Wall -Wextra -g \
+<pre><code>arm-none-eabi-gcc -mcpu=cortex-m3 -mthumb -ffreestanding \
+    -nostdlib -O2 -Wall -Wextra -g -fno-tree-loop-distribute-patterns \
     -T firmware.ld -o firmware.elf startup.c uart.c main.c -lgcc
 
 qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
@@ -363,7 +369,7 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 
   <h3>Prove that <code>volatile</code> changes the generated code</h3>
 
-  <p>This is the experiment that makes the rule concrete rather than memorized.</p>
+  <p>This experiment shows what the rule above does to the generated machine code.</p>
 
 <pre><code>arm-none-eabi-objdump -d firmware.elf \
     | sed -n '/&lt;demonstrate_without_volatile&gt;:/,/^$/p'</code></pre>
@@ -386,7 +392,7 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 <pre><code>arm-none-eabi-gcc … -O0 … &amp;&amp; qemu-system-arm …   # usually still works
 arm-none-eabi-gcc … -O2 … &amp;&amp; qemu-system-arm …   # hangs on real hardware; QEMU may not show it</code></pre>
 
-  <p>At <code>-O0</code> every access goes to memory anyway, so the bug is invisible. At <code>-O2</code> the load is hoisted out of the loop and the driver waits forever on a stale value. This is the single most common embedded bug, and the reason it is so confusing is that the debug build is fine.</p>
+  <p>At <code>-O0</code> every access goes to memory anyway, so the bug is invisible. At <code>-O2</code> the load is hoisted out of the loop and the driver waits forever on a stale value. This is a common bug in embedded code, and it is hard to track down because the debug build works.</p>
 
   <h3>Inspect the peripheral from the debugger</h3>
 
@@ -404,18 +410,18 @@ gdb-multiarch firmware.elf
 (gdb) set var ((UART_Type *)0x4000C000)-&gt;DR = 0x41              # write 'A' by hand
 </code></pre>
 
-  <p>The struct overlay pays for itself here: GDB prints the peripheral as a named structure rather than a block of hex. Setting <code>DR</code> from the debugger transmits a character — the hardware responds to a write from any source, which is the clearest possible demonstration that a register is not a variable.</p>
+  <p>The struct overlay is useful here: GDB prints the peripheral as a named structure rather than a block of hex. Setting <code>DR</code> from the debugger transmits a character; the hardware responds to a write from any source. For the same reason, displaying <code>DR</code> in the debugger is also a read, and on real hardware it can remove a byte from the receive FIFO.</p>
 
   <h3>Check the offsets are right</h3>
 
-  <p>An overlay with a wrong <code>reserved</code> array silently addresses the wrong registers. Verify it rather than trusting it:</p>
+  <p>An overlay with a wrong <code>reserved</code> array addresses the wrong registers without any warning, so verify it:</p>
 
 <pre><code>/* add temporarily, in a file that sees UART_Type and includes &lt;stddef.h&gt; */
 uart_puts("offsetof FR  : "); put_hex((uint32_t)offsetof(UART_Type, FR));
 uart_puts("\noffsetof CTL : "); put_hex((uint32_t)offsetof(UART_Type, CTL));
 uart_puts("\nsizeof        : "); put_hex((uint32_t)sizeof(UART_Type));</code></pre>
 
-  <p>FR must be <code>0x018</code> and CTL <code>0x030</code>, exactly as the manual states. Week 22's <code>offsetof</code>, used as a correctness check rather than a curiosity — and a <code>static_assert</code> on each offset, as week 27 suggested, turns this into something the compiler verifies on every build.</p>
+  <p>FR must be <code>0x018</code> and CTL <code>0x030</code>, exactly as the manual states. This uses week 22's <code>offsetof</code> as a correctness check. With a <code>static_assert</code> on each offset, as week 27 suggested, the compiler repeats the check on every build.</p>
 </section>
 
 <section>
@@ -445,7 +451,7 @@ uart_puts("\nsizeof        : "); put_hex((uint32_t)sizeof(UART_Type));</code></p
 
   <details>
     <summary>Why must a write-one-to-clear register not be read-modify-written?</summary>
-    <p>Because the read returns every pending flag, and writing that value back writes a 1 to each of them — clearing flags you never intended to acknowledge. W1C registers are written directly with only the bit being cleared; the usual preserve-the-others reasoning is exactly backwards for them.</p>
+    <p>Because the read returns every pending flag, and writing that value back writes a 1 to each of them — clearing flags you never intended to acknowledge. W1C registers are written directly with only the bit being cleared; the usual habit of preserving the other bits has the wrong effect here.</p>
   </details>
 
   <details>
@@ -466,7 +472,7 @@ uart_puts("\nsizeof        : "); put_hex((uint32_t)sizeof(UART_Type));</code></p
 
 <section>
   <h2><span class="c-wk-num">8</span>Where this leads</h2>
-  <p>Polling a flag in a loop wastes the whole processor waiting. Week 51 replaces it with interrupts — the hardware tells you when it is ready — which brings back week 39's async-signal-safety problem in a harsher form, because an ISR can interrupt any instruction and <code>volatile sig_atomic_t</code> is no longer sufficient.</p>
+  <p>Polling a flag in a loop wastes the whole processor waiting. Week 51 replaces it with interrupts — the hardware tells you when it is ready — which brings back week 39's async-signal-safety problem in a harsher form, because an interrupt handler (ISR) can interrupt any instruction and <code>volatile sig_atomic_t</code> is no longer sufficient.</p>
 </section>
 
 <div class="c-wk-next">

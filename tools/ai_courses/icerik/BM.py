@@ -2,7 +2,7 @@
 ICERIK = dict(
     excerpt='Bölüm 9 sunumu, Bulanık Mantık ve Bulanık Sistemler: bulanık küme, üyelik fonksiyonu, dilsel kurallar, bulanık denetim, tarihçe ve komşu dersler.',
     gundem=['Bulanık kümeler', 'Üyelik fonksiyonu', 'Dilsel kurallar', 'Bulanık çıkarım', 'Bulanık denetim', 'Komşu dersler'],
-    tanim=('Bulanık mantık, bir ögenin bir kümeye ya ait olduğu ya da olmadığı keskin ayrımı bırakır; ögeye 0 ile 1 '
+    tanim=('Bulanık mantık, bir öğenin bir kümeye ya ait olduğu ya da olmadığı keskin ayrımı bırakır; öğeye 0 ile 1 '
            'arasında bir <b>üyelik derecesi</b> verir. Böylece "sıcak", "biraz hızlı" gibi dilsel kavramlarla kurallar '
            'yazılır ve bu kurallardan sayısal bir karar ya da denetim sinyali üretilir.'),
     tarihce=[
@@ -14,13 +14,13 @@ ICERIK = dict(
         ('1993', 'Jang, bulanık kuralları sinir ağı gibi eğiten ANFIS\'i yayımlar.'),
     ],
     kavramlar=[
-        ('Bulanık küme', 'Her ögenin 0 ile 1 arasında bir üyelik derecesi vardır.'),
+        ('Bulanık küme', 'Her öğenin 0 ile 1 arasında bir üyelik derecesi vardır.'),
         ('Üyelik fonksiyonu', 'Üçgen, yamuk, Gauss: değeri dereceye çevirir.'),
         ('Dilsel değişken', 'Değerleri sözcük olan değişken: düşük, orta, yüksek.'),
-        ('Bulanık işlemler', 'VE için en küçük, VEYA için en büyük, DEĞİL için 1-µ.'),
+        ('Bulanık işlemler', 'VE için en küçük, VEYA için en büyük, DEĞİL için 1 − µ.'),
         ('Kural tabanı', 'EĞER sıcaklık yüksek İSE fan hızlı biçiminde kurallar.'),
         ('Mamdani çıkarımı', 'Kural sonuçları bulanık küme; sonra durulaştırılır.'),
-        ('Sugeno çıkarımı', 'Kural sonuçları girdilerin fonksiyonu; hesabı hızlı.'),
+        ('Sugeno çıkarımı', 'Kural sonuçları sabit sayı ya da girdilerin fonksiyonu; hesabı hızlı.'),
         ('Durulaştırma', 'Bulanık sonucu tek sayıya indirmek: ağırlık merkezi.'),
     ],
     akis=[('Ölç', 'keskin girdi'), ('Üyeliğe\nçevir', 'bulanıklaştırma'), ('Kuralları\nuygula', 'EĞER-İSE\ntabanı'),
@@ -30,8 +30,8 @@ ICERIK = dict(
                 'çalışır, sonuçlar birleşir ve ağırlık merkezi kompresöre tek bir güç değeri verir.'),
     onkosul_ek=[
         ('Ayrık Matematik', 'kümeler, bağıntılar ve önermeler mantığı', None),
-        ('Programlama', 'fonksiyon yazma ve basit benzetim kurma', '/teaching/computer-and-introduction-to-programming/'),
-        ('Denetim Sistemleri', 'geri besleme ve PID denetleyici kavramı', None),
+        ('Programlama', 'fonksiyon yazma ve basit simülasyon kurma', '/teaching/computer-and-introduction-to-programming/'),
+        ('Denetim Sistemleri', 'geri besleme; hataya, birikimine ve değişim hızına bakan PID denetleyici', None),
     ],
     ayrisma=[
         ('OI', 'Olasılık bir olayın olup olmayacağındaki belirsizliği ölçer; bu ders bir kavramın ne ölçüde geçerli olduğunu, yani belirsiz sınırı ölçer.'),
@@ -87,7 +87,7 @@ ICERIK = dict(
         ('Kümelerde birleşim, kesişim ve tümleyeni açıklayabiliyor musun?', 'Ayrık matematikteki kümeler ve önermeler mantığı'),
         ('Parçalı tanımlı bir fonksiyonun altındaki alanı hesaplayabiliyor musun?', 'Analiz dersindeki integral ve ağırlık merkezi'),
         ('Geri besleme döngüsünü ve PID denetleyicinin işini açıklayabiliyor musun?', 'Denetim sistemlerine giriş: geri besleme ve PID'),
-        ("Python'da fonksiyon yazıp basit bir benzetimi adım adım çalıştırabiliyor musun?", "Programlamaya giriş, ardından NumPy'a kısa bir giriş"),
+        ("Python'da fonksiyon yazıp basit bir simülasyonu adım adım çalıştırabiliyor musun?", "Programlamaya giriş, ardından NumPy'a kısa bir giriş"),
     ],
     riskler=[
         ('Keyfî üyelik fonksiyonları', 'Üçgenin köşelerinin kimce, neye göre seçildiği çoğu zaman belgelenmez; başka biçimlerle aynı kurallar farklı karar verir.'),

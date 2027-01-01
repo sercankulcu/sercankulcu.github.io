@@ -27,7 +27,7 @@ NOT = dict(
         'to that score.',
         'This design separates two different questions. In <em>verification</em> (1:1) the person claims an identity and '
         'the system checks it against a single template, as in a phone lock or a banking app. In '
-        '<em>identification</em> (1:N) the person makes no claim and the system searches every template in the gallery, '
+        '<em>identification</em> (1:N) the person makes no claim and the system searches every template in the <em>gallery</em>, the collection of all enrolled people, '
         'as when a fingerprint found at a crime scene is run against a database. Both can use the same matcher, yet '
         'their errors behave very differently, as the numbers in the third core section will show.',
         ('h3', 'Security and privacy are part of the decision'),
@@ -46,7 +46,7 @@ NOT = dict(
             ('tanim', 'FAR and FRR', '<p><strong>FAR</strong> (false accept rate) is the fraction of impostor attempts '
              'that pass the threshold, and <strong>FRR</strong> (false reject rate) is the fraction of genuine attempts '
              'that fail it. Raising the threshold lowers FAR and raises FRR; lowering it does the reverse. The rate at '
-             'which the two become equal is the <strong>EER</strong>.</p>'),
+             'which the two become equal is the <strong>EER</strong> (equal error rate).</p>'),
             ('ornek', 'Moving the threshold', '<p>Here are the scores of ten genuine and ten impostor attempts (made up '
              'for illustration). An attempt is accepted if its score is greater than or equal to the threshold.</p>'
              '<ul><li>Genuine: <span class="m">0.91 0.84 0.77 0.95 0.62 0.88 0.71 0.80 0.93 0.55</span></li>'
@@ -67,7 +67,7 @@ NOT = dict(
               ['Bank transaction approval', 'Accepting a stranger (FAR)', 'high'],
               ['Border gate', 'Letting a stranger through (FAR)', 'high; rejected travelers are sent to an officer']]),
             'To compare systems, one threshold\'s figures are not enough. Sweeping the threshold and plotting FAR against '
-            'FRR gives a <em>DET curve</em>, and the closer the curve lies to the origin, the better the system. The EER '
+            'FRR gives a <em>DET curve</em> (detection error trade-off), and the closer the curve lies to the origin, the better the system. The EER '
             'condenses that curve into a single number.',
             ('hata', '<p>Claiming that "this system is 98% accurate". That leaves open which threshold, which data set '
              'and which error was counted. With the data above, a threshold of 0.8 gives zero FAR but rejects 40% of '
@@ -82,7 +82,9 @@ NOT = dict(
             'chosen to suit the template.',
             ('h3', 'Cosine similarity for embeddings'),
             'When a face or voice template is a vector, the most common measure of similarity is the cosine of the angle '
-            'between two vectors, <span class="m">cos(a, b) = a·b / (‖a‖ ‖b‖)</span>. Vectors pointing in the same '
+            'between two vectors, <span class="m">cos(a, b) = a·b / (‖a‖ ‖b‖)</span>. Here '
+            '<span class="m">a·b</span> is the dot product (multiply matching components and add) and '
+            '<span class="m">‖a‖</span> is the norm, the length of the vector. Vectors pointing in the same '
             'direction give 1, and perpendicular vectors give 0.',
             ('ornek', 'Comparing two faces', '<p>To keep things simple, take two-dimensional embeddings (made up for '
              'illustration). The enrolled template is <span class="m">a = (3, 4)</span>, the new samples are '
@@ -136,7 +138,8 @@ NOT = dict(
              '10%.</li></ol>'
              '<p>This is why large-scale identification systems run their matchers at a very low FAR, pass the list of '
              'results to a human examiner, and rely on indexing and pre-filtering.</p>'),
-            'One way to bring error rates down is to combine several modalities. Their scores may be on different '
+            'One way to bring error rates down is to combine several <em>modalities</em>, that is, different traits such as '
+            'face and voice. Their scores may be on different '
             'scales, so they are first mapped to a common range (for instance with min-max normalization, '
             '<span class="m">(s − min)/(max − min)</span>) and then summed or averaged.',
             ('ornek', 'Combining face and voice', '<p>The face score, already between 0 and 1, is 0.80. The speaker score '
@@ -184,7 +187,7 @@ NOT = dict(
         ('Two 8-bit iris codes are a = 10110010 and b = 10010110. The mask marks only the first 6 bits from the left as '
          'valid (in both codes). What is the masked Hamming distance, and what would it be if the mask were ignored?',
          'Counting from the left, the codes differ in the 3rd and 6th bits, both within the first 6, so the masked '
-         'distance is 2/6 ≈ 0.33. Ignoring the mask gives 2/8 = 0.25: counting the unreliable bits as well makes the '
+         'distance is 2/6 ≈ 0.33. Ignoring the mask gives 2/8 = 0.25: in this example, counting the unreliable bits as well makes the '
          'distance look smaller than it really is.'),
         ('An identification system has a FAR of <span class="m">10<sup>−4</sup></span> and a gallery of 2,000 people. '
          'Roughly what is the probability of at least one false match in a single search?',

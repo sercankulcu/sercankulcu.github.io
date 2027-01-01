@@ -148,6 +148,6 @@ DEMO = {
   range.addEventListener("input", ciz);
   ciz();
 ''',
-    'not': ('Remote sensing turns bands the eye cannot see into a <b>physical indicator</b>. The course teaches band ratios, '
+    'not': ('Remote sensing turns bands the eye cannot see into a <b>physical indicator</b>. The course teaches band indices, '
             'masking disturbances such as clouds, and measuring change as area.'),
 }

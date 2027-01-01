@@ -44,27 +44,27 @@ NOT = dict(
              '<a href="Bolum_03_Makine_Ogrenmesi.html">Makine Öğrenmesi</a>.</li>'
              '<li><strong>Görüntünün kendisi.</strong> Gürültü giderme, bölütleme gibi işlemler: '
              '<a href="Bolum_17_Goruntu_Isleme.html">Görüntü İşleme</a>.</li>'
-             '<li><strong>Alanın kuralları.</strong> Tıbbi görüntülerin biçimi, etiketleme ve tanıdaki sorumluluk: '
+             '<li><strong>Görüntüde ne olduğu.</strong> Zatürreli bölgeyi bulup adlandırmak: <a href="Bolum_18_Bilgisayarli_Goru.html">Bilgisayarlı Görü</a>.</li><li><strong>Alanın kuralları.</strong> Tıbbi görüntülerin biçimi, etiketleme ve tanıdaki sorumluluk: '
              '<a href="Bolum_20_Tibbi_Goruntu_Isleme.html">Tıbbi Görüntü İşleme</a>.</li>'
-             '<li><strong>Karar.</strong> Rehberin ilişki tablosunda Tıbbi Görüntü İşleme, Görüntü İşleme ile Bilgisayarlı '
-             'Görü\'nün uygulama alanıdır; yani önce ikisini tanımak gerekir.</li></ol>'
+             '</ol><p>Rehberin ilişki tablosunda Tıbbi Görüntü İşleme, Görüntü İşleme ile Bilgisayarlı '
+             'Görü\'nün uygulama alanıdır; yani önce ikisini tanımak gerekir.</p>'
              '<p>Harita, "hangi dersi alayım?" sorusunu "bu problemin hangi parçası hangi dersin işi?" sorusuna çevirir.</p>'),
         ]),
         dict(baslik='Terimler iç içe: YZ ⊃ MÖ ⊃ YSA ⊃ DÖ', govde=[
             'Gündelik dilde "yapay zekâ", "makine öğrenmesi" ve "derin öğrenme" çoğu zaman aynı şeymiş gibi kullanılır. '
-            'Oysa bunlar iç içe geçmiş dört halkadır ve her halka bir öncekinin alt alanıdır.',
+            'Oysa bunlar iç içe geçmiş dört halkadır ve her halka bir öncekinin alt alanıdır. Başlıktaki ⊃ işareti "kapsar" diye okunur: YZ ⊃ MÖ, yapay zekâ makine öğrenmesini kapsar demektir.',
             ('tablo', ['Halka', 'Kapsadığı yöntemlerden örnekler', 'Rehberdeki ders'],
              [['Yapay Zekâ (YZ)', 'arama, planlama, mantık, uzman sistem', 'Bölüm 2'],
               ['Makine Öğrenmesi (MÖ)', 'karar ağacı, destek vektör makinesi, k-ortalama', 'Bölüm 3'],
               ['Yapay Sinir Ağları (YSA)', 'algılayıcı, çok katmanlı ağ', 'Bölüm 4'],
               ['Derin Öğrenme (DÖ)', 'evrişimli ağlar, dönüştürücü (transformer)', 'Bölüm 5']]),
-            'Bu iç içelik rehberin ilişki tablosunda da görülür: Makine Öğrenmesi Yapay Zekâ\'nın, Yapay Sinir Ağları '
+            'Tablodaki yöntem adlarını şimdiden bilmek gerekmez; her biri kendi bölümünde anlatılır. Bu iç içelik rehberin ilişki tablosunda da görülür: Makine Öğrenmesi Yapay Zekâ\'nın, Yapay Sinir Ağları '
             'Makine Öğrenmesi\'nin, Derin Öğrenme de Yapay Sinir Ağları\'nın alt alanı olarak kayıtlıdır. Her derin öğrenme '
             'modeli bir sinir ağıdır, her sinir ağı bir öğrenme yöntemidir, her öğrenme yöntemi de yapay zekâya girer. '
             'Tersi doğru değildir: her yapay zekâ sistemi öğrenmez.',
             ('ornek', 'Dört sistemi halkalara yerleştirmek', '<p>Sistemin hangi halkaya kadar girdiğini bulmak için '
              'sırayla üç soru sorarız: (1) Kural ya da arama kullanıyor mu, yoksa örneklerden mi öğreniyor? (2) Öğreniyorsa '
-             'model sinir ağı mı? (3) Sinir ağı birkaç katmandan fazla ve ham veriden temsil mi öğreniyor?</p>'
+             'model sinir ağı mı? (3) Sinir ağı çok katmanlı mı ve verinin işe yarar özelliklerini (temsilini) ham veriden kendisi mi öğreniyor?</p>'
              '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Sistem</th><th>Soru 1</th><th>Soru 2</th>'
              '<th>Soru 3</th><th>En içteki halka</th></tr></thead><tbody>'
              '<tr><td>Hamleleri arayarak en iyisini seçen satranç programı</td><td>arama</td><td>—</td><td>—</td>'
@@ -97,12 +97,12 @@ NOT = dict(
                'zaman serisi (29), sosyal ağ analizi (30)'],
               ['V. Matematik Temeli', '4', 'Doğrusal cebir (31), olasılık ve istatistik (32), optimizasyon (33), bilgi '
                'kuramı (34)'],
-              ['VI. Sistem ve Uygulama', '5', 'MLOps (35), gömülü YZ (36), GPU ve paralel hesaplama (37), siber güvenlikte '
+              ['VI. Sistem ve Uygulama', '5', 'MLOps, yani makine öğrenmesi modellerini kullanıma alıp işletme (35), gömülü YZ (36), GPU (grafik işlemci) ve paralel hesaplama (37), siber güvenlikte '
                'YZ (38), biyoenformatik (39)'],
               ['<strong>Toplam</strong>', '<strong>38</strong>', '']]),
             'Dağılımın toplamı 4 + 10 + 9 + 6 + 4 + 5 = 38\'dir. En kalabalık kısım Yapay Zekânın Dalları\'dır, çünkü '
             'yapay zekâ çok farklı soru soran birçok alt alana ayrılır. En küçükleri, sayıca eşit olan Çekirdek ve '
-            'Matematik Temeli\'dir; ama bu kısımlar küçük olduğu kadar kalabalık bağlantılıdır (aşağıya bakın).',
+            'Matematik Temeli\'dir; ama ders başına en çok ilişkisi olan kısımlar da bunlardır (aşağıya bakın).',
             ('ornek', 'Bir problemi bir kısma atamak', '<p>Altı kısım bir yerleştirme kılavuzu olarak da kullanılır. '
              'Şu üç problemi düşünelim.</p>'
              '<ul><li><strong>"Bir filmin izleyiciye önerilmesi."</strong> Girdi kullanıcıların geçmiş davranışlarıdır, '
@@ -112,7 +112,7 @@ NOT = dict(
              'Konuşma ve Ses İşleme. Sayısal Sinyal İşleme önkoşuldur.</li>'
              '<li><strong>"Eğitilmiş modeli bir saatin içindeki çipe sığdırmak."</strong> Sorun modelin kendisi değil '
              'onu çalıştırmaktır: VI. kısım, Gömülü Yapay Zekâ. Rehberde bu ders Derin Öğrenme\'nin uygulama alanıdır '
-             '(nicemleme, budama, küçük modeller).</li></ul>'
+             '(sayıları daha az bitle saklamak, önemsiz ağırlıkları atmak, küçük modeller kurmak).</li></ul>'
              '<p>Ayırt edici soru "girdi ne?" ve "ders neyi ele alıyor: yöntemi mi, veriyi mi, sistemi mi?" sorusudur. '
              'Bir problem sık sık birden çok kısmı ilgilendirir; harita bunu saklamaz, ilişki tablosunda gösterir.</p>'),
         ]),
@@ -144,10 +144,9 @@ NOT = dict(
              'İki ilişkiyi iki yönden okuyalım.</p>'
              '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Kayıt</th><th>Birinci dersin sunumunda</th>'
              '<th>İkinci dersin sunumunda</th></tr></thead><tbody>'
-             '<tr><td>Derin Öğrenme — alt — Yapay Sinir Ağları</td><td>Derin Öğrenme, Yapay Sinir Ağları dersinin alt '
+             '<tr><td>Derin Öğrenme — alt — Yapay Sinir Ağları</td><td>Bu ders, Yapay Sinir Ağları dersinin alt '
              'alanıdır</td><td>Derin Öğrenme, bu dersin alt alanıdır</td></tr>'
-             '<tr><td>Tıbbi Görüntü İşleme — uygulama — Görüntü İşleme</td><td>Tıbbi Görüntü İşleme, Görüntü İşleme '
-             'dersinin uygulama alanıdır</td><td>Tıbbi Görüntü İşleme bu dersin yöntemlerini uygular</td></tr>'
+             '<tr><td>Tıbbi Görüntü İşleme — uygulama — Görüntü İşleme</td><td>Bu ders Görüntü İşleme yöntemlerini uygular</td><td>Tıbbi Görüntü İşleme bu dersin yöntemlerini uygular</td></tr>'
              '</tbody></table></div>'
              '<p>Cümle her seferinde okuyanın bulunduğu derse göre kurulur, ama anlattığı şey aynıdır. İlişkinin '
              'yönü önemlidir: "alt alan", "temel alma" ve "uygulama" asimetriktir (Yapay Sinir Ağları\'nın Derin Öğrenme\'nin alt '
@@ -158,7 +157,7 @@ NOT = dict(
         ]),
         dict(baslik='Karşılaştırma ölçütleri', govde=[
             'Birbirine benzeyen iki dersi ayırmak için rehber her derse aynı altı soruyu sorar ve cevaplarını '
-            'her bölümün "kısa profil" kutusunda gösterir. Önce dersin tek cümlelik temel sorusu gelir; sonra şu altı '
+            'her bölümün "Bir bakışta" tablosunda gösterir. Önce dersin tek cümlelik temel sorusu gelir; sonra şu altı '
             'ölçüt.',
             ('tablo', ['Ölçüt', 'Sorduğu şey'],
              [['Yaklaşım', 'Problemi hangi düşünce biçimiyle ele alır: arama, istatistik, mantık, dönüşüm…'],
@@ -178,13 +177,13 @@ NOT = dict(
              '<tr><td>Başarı ölçütü</td><td>görülmemiş veride hata</td><td>ilginçlik, destek, güven</td></tr>'
              '<tr><td>Matematik yükü</td><td>yüksek: doğrusal cebir, olasılık, optimizasyon</td><td>orta</td></tr>'
              '<tr><td>Veri ihtiyacı</td><td>orta ve çok</td><td>çok</td></tr></tbody></table></div>'
-             '<p>Altı satırın hepsinde cevap farklıdır; ayrımı en çok yaklaşım, çıktı ve başarı ölçütü taşır. İki ders '
+             '<p>Destek ve güven, bulunan bir kuralın veride ne sıklıkta geçtiğini ve ne sıklıkta doğru çıktığını ölçer (Bölüm 25). Altı satırın hepsinde cevap farklıdır; ayrımı en çok yaklaşım, çıktı ve başarı ölçütü taşır. İki ders '
              'aynı algoritmaları kullanabilir, ama biri yeni örnekte tahmin, öteki veride örüntü keşfi için kullanır. '
              'Aynı kümeleme '
              'algoritması müşterileri gruplayan bir veri madenciliği çalışmasında da, etiketsiz öğrenme '
              'bölümünde de çıkabilir; ayırıcı olan "başarı nasıl ölçülür?" sorusudur.</p>'),
             'Bu altı ölçüt, rehberin son bölümündeki karşılaştırma tablolarının da temelidir. İki dersi karıştırdığımızda '
-            'yapılacak en kısa iş, onların profil kutularını yan yana koyup hangi ölçütte ayrıldıklarına bakmaktır.',
+            'yapılacak en kısa iş, onların "Bir bakışta" tablolarını yan yana koyup hangi ölçütte ayrıldıklarına bakmaktır.',
         ]),
         dict(baslik='Bağlar, kavşaklar ve rehberi okumak', govde=[
             'Haritanın sayılarla özeti, hangi derslerin çok yere dokunduğunu gösterir. Aşağıdaki tablo iki kısım arasında '
@@ -227,13 +226,13 @@ NOT = dict(
              'Veri Madenciliği, Veri Bilimi ve Bilgi Kuramı.</li>'
              '<li><strong>Uygulama (3).</strong> MLOps, Siber Güvenlikte YZ ve Biyoenformatik makine öğrenmesinin '
              'yöntemlerini uygular.</li></ul>'
-             '<p>Makine öğrenmesi bu sebeple haritada hem bir bölge hem bir kavşaktır: üstüne bir şey kurulur (YSA, PO), '
+             '<p>Makine öğrenmesi bu sebeple haritada hem bir bölge hem bir kavşaktır: üstüne dersler kurulur (Yapay Sinir Ağları, Pekiştirmeli Öğrenme), '
              'altında temeller yatar, yanında yöntem paylaşan komşular durur, ötesinde uygulamalar vardır.</p>'),
             ('h3', 'Rehberi nasıl okumalı?'),
             'Rehber dört biçimde okunabilir. <strong>Baştan sona</strong> okuyanlar için çekirdek dersler (Bölüm 2–5) '
             'bütün haritanın ortak dilidir; önce onlar okunur. <strong>İlgi alanından</strong> başlayanlar (görüntü, dil, '
             'veri, robotik) ilgilerini çeken kısımdan girer ve ön koşul tablolarını geriye doğru izler. '
-            '<strong>Karşılaştırarak</strong> okuyanlar karıştırdıkları iki dersin "Ayrıştığı Noktalar" kutularını yan '
+            '<strong>Karşılaştırarak</strong> okuyanlar karıştırdıkları iki dersin "Ayrıştığı Noktalar" slaytlarını yan '
             'yana açar. <strong>Seçmeli ders seçerken</strong> son bölümdeki '
             '<a href="Bolum_40_Karsilastirma_ve_Yol_Haritalari.html">yol haritalarına</a> bakılır; orada birlikte '
             'alındığında anlamlı olan ders grupları önerilir. Bölümlerdeki ilişki rozetleri ve etkileşimli harita (bir '
@@ -252,8 +251,7 @@ NOT = dict(
         '96 ilişkinin yaklaşık %70\'i (67) iki kısım arasında köprü kurar.',
     ],
     sorular=[
-        ('Şu üç sistem YZ ⊃ MÖ ⊃ YSA ⊃ DÖ halkalarının hangisine kadar girer? (a) Harita üzerinde en kısa yolu A* '
-         'algoritmasıyla bulan navigasyon. (b) Etiketli verilerle eğitilmiş ve kararını çok sayıda "eğer–ise" kuralı olarak '
+        ('Şu üç sistem YZ ⊃ MÖ ⊃ YSA ⊃ DÖ halkalarının hangisine kadar girer? (a) Harita üzerinde en kısa yolu A* arama algoritmasıyla bulan navigasyon. (b) Etiketli verilerle eğitilmiş ve kararını çok sayıda "eğer–ise" kuralı olarak '
          'gösteren karar ağacı. (c) Yüz tanıma için onlarca katmanlı evrişimli ağ.',
          '(a) Yalnız YZ: arama kullanır, öğrenmez. (b) MÖ: öğrenir ama sinir ağı değildir. (c) DÖ: çok katmanlı bir sinir '
          'ağıdır; dolayısıyla aynı zamanda YSA, MÖ ve YZ örneğidir.'),
@@ -267,7 +265,7 @@ NOT = dict(
         ('Bir kayıt şöyle: "Biyoenformatik — uygulama — Veri Madenciliği". Bu ilişkiyi Veri Madenciliği dersinin '
          'gözünden bir cümleyle yazın. Hangi türler yönlüdür (iki taraftan farklı okunur)?',
          'Veri Madenciliği sunumunda: "Biyoenformatik bu dersin yöntemlerini uygular." Biyoenformatik sunumunda: '
-         '"Biyoenformatik, Veri Madenciliği dersinin uygulama alanıdır." Alt alan, temel alma ve uygulama yönlüdür; '
+         '"Bu ders Veri Madenciliği yöntemlerini uygular." Alt alan, temel alma ve uygulama yönlüdür; '
          'yöntem paylaşma iki taraftan aynı okunur.'),
         ('Kısımlar arası tablonun I. satırı 3, 13, 2, 3, 8, 5\'tir. Çekirdek kısmın başka kısımlarla kurduğu ilişki '
          'sayısı kaçtır? Bu, kısımlar arası 67 ilişkinin yüzde kaçıdır?',

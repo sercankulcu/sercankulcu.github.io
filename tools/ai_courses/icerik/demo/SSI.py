@@ -10,7 +10,7 @@ DEMO = {
   <input type="range" min="1" max="30" value="4" aria-label="Pencere boyu">
   <div class="ai-ctl"><button type="button" data-n="hum" class="is-on">50 Hz uğultu</button><button type="button" data-n="kas" class="is-on">Kas gürültüsü</button></div>
   <div class="ai-out"></div>
-  <div class="ai-out" style="font-size:13px">Kesik çizgi süzgecin frekans yanıtı: M = 4 iken sıfırı tam 50 Hz’e düşer. M büyüdükçe gürültü azalır ama sivri <b>R tepesi</b> de ezilir.</div>
+  <div class="ai-out" style="font-size:13px">Kesik çizgi süzgecin frekans yanıtı: M = 4 iken sıfırı tam 50 Hz’e düşer. Daha büyük M gürültüyle birlikte sivri <b>R tepesini</b> de ezer; oran bu yüzden yeniden düşer.</div>
 </div>''',
     'js': r'''
   var svg = root.querySelector("svg"), out = root.querySelector(".ai-out");

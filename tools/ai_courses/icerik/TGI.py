@@ -2,7 +2,7 @@
 ICERIK = dict(
     excerpt='Bölüm 20 sunumu, Tıbbi Görüntü İşleme: görüntüleme yöntemleri, DICOM, bölütleme, çakıştırma, tanı desteği, tarihçe ve komşu dersler.',
     gundem=['Görüntüleme türleri', 'DICOM ve 3B hacim', 'Bölütleme', 'Çakıştırma', 'Tanı desteği', 'Komşu dersler'],
-    tanim=('Tıbbi görüntü işleme, röntgen, BT, MR ve ultrason görüntülerini <b>tanı ve tedaviye</b> yardım edecek biçimde '
+    tanim=('Tıbbi görüntü işleme, röntgen, bilgisayarlı tomografi (BT), manyetik rezonans (MR) ve ultrason görüntülerini <b>tanı ve tedaviye</b> yardım edecek biçimde '
            'iyileştirir, bölütler, ölçer ve karşılaştırır. Görüntü işleme ve bilgisayarlı görü yöntemlerini, az veri, '
            'pahalı etiket ve hasta güvenliği kısıtları altında uygular.'),
     tarihce=[
@@ -21,7 +21,7 @@ ICERIK = dict(
         ('Bölütleme', 'Organ, tümör ya da damarın sınırını çizmek.'),
         ('Çakıştırma', 'İki görüntüyü (önce/sonra, BT/MR) üst üste getirmek.'),
         ('Destekli tanı (CAD)', 'Bilgisayarın şüpheli bölgeyi hekime işaretlemesi.'),
-        ('Klinik değerlendirme', 'Duyarlılık, özgüllük, Dice; hekimle kıyas.'),
+        ('Klinik değerlendirme', 'Sonucu hekiminkiyle kıyaslamak: duyarlılık, özgüllük, Dice.'),
     ],
     akis=[('Görüntüle', 'BT, MR,\nröntgen'), ('Ön işle', 'gürültü,\nnormalleştirme'), ('Bölütle', 'organ,\nlezyon'),
           ('Ölç ve\nsınıfla', 'hacim,\nrisk'), ('Hekime\nsun', 'rapor,\nişaret')],

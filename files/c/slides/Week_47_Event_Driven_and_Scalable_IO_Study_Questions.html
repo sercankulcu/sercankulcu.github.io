@@ -132,14 +132,154 @@ course:
           <div class="ds-deck__subtitle">Programming with C · Event-Driven and Scalable I/O</div>
           <small>Sercan KÜLCÜ · Giresun University · Computer Engineering</small>
         </section>
-        <section class="ds-deck__slide" data-title="Question 1: The Idle Server At 100 Percent" data-section="Week 47">
+        <section class="ds-deck__slide" data-id="question-3-recv-returned-eagain" data-title="Question 1: recv Returned EAGAIN" data-section="Week 47">
           <p class="ds-deck__kicker">Multiple Choice · Week 47: Event-Driven and Scalable I/O</p>
-          <h2>Question 1: The Idle Server At 100 Percent</h2>
-          <div class="dsq-mc"><p class="dsq-q">A single-threaded <code>epoll</code> server with one connected, idle client uses 100% of a core. Every client socket was registered with <code>EPOLLIN | EPOLLOUT</code> and the registration is never changed. What is the most likely cause?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>The socket is nearly always writable, so epoll_wait returns at once.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Edge-triggered mode is on and the loop did not read until EAGAIN.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>epoll_wait scans every registered descriptor, which costs O(n) per call.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>recv returned EAGAIN and the loop treated that as a fatal error.</span></button></div><p class="dsq-why">A: a socket with room in its send buffer is writable nearly all the time, so <code>epoll_wait</code> keeps returning immediately and the loop spins. Ask for writability only while output is pending. An undrained edge-triggered socket makes a connection hang, not spin, and epoll is O(ready), not O(n).</p></div>
+          <h2>Question 1: recv Returned EAGAIN</h2>
+          <div class="dsq-mc"><p class="dsq-q">In the event loop, <code>recv</code> on a non-blocking client socket returns -1 and <code>errno</code> is <code>EAGAIN</code>. What should the handler do?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Close the connection, because recv has reported an error.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Call recv again at once, in a loop, until data finally arrives.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>Return to the loop and wait until epoll reports the socket ready.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Switch the socket back to blocking mode and call recv once more.</span></button></div><p class="dsq-why">C: on a non-blocking descriptor <code>EAGAIN</code> means "nothing right now", not failure. The handler goes back to <code>epoll_wait</code>, which reports the socket when data arrives. Closing drops a healthy client, an immediate retry loop keeps the CPU busy for nothing, and blocking mode would stall every other connection.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 2: Framing Lines From A Stream" data-section="Week 47">
+        <section class="ds-deck__slide" data-id="question-6-the-five-cases-of-recv" data-title="Question 2: The Five Cases Of recv" data-section="Week 47">
           <p class="ds-deck__kicker">Output Question · Week 47: Event-Driven and Scalable I/O</p>
-          <h2>Question 2: Framing Lines From A Stream</h2>
+          <h2>Question 2: The Five Cases Of recv</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q">This program applies the five-way classification of a non-blocking <code>recv</code> result to a sequence of simulated returns. What does it print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">enum</span> err { NONE, AGAIN, INTR, RESET };
+
+<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> *action(<span class="kw">long</span> n, <span class="kw">enum</span> err e)
+{
+    <span class="kw">if</span> (n &gt; 0) <span class="kw">return</span> <span class="st">"got data, read again"</span>;
+    <span class="kw">if</span> (n == 0) <span class="kw">return</span> <span class="st">"peer closed, close"</span>;
+    <span class="kw">if</span> (e == AGAIN)
+        <span class="kw">return</span> <span class="st">"not ready, back to loop"</span>;
+    <span class="kw">if</span> (e == INTR)
+        <span class="kw">return</span> <span class="st">"interrupted, retry"</span>;
+    <span class="kw">return</span> <span class="st">"real error, close"</span>;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">const</span> <span class="kw">long</span> n[] = {
+        120, -1, 40, -1, 0, -1
+    };
+    <span class="kw">const</span> <span class="kw">enum</span> err e[] = {
+        NONE, INTR, NONE, AGAIN, NONE, RESET
+    };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 6; i++)
+        printf(<span class="st">"recv=%ld: %s\n"</span>, n[i],
+               action(n[i], e[i]));
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>recv=120: got data, read again
+recv=-1: interrupted, retry
+recv=40: got data, read again
+recv=-1: not ready, back to loop
+recv=0: peer closed, close
+recv=-1: real error, close</pre><p>A positive result is data, and the handler reads again because more may be waiting. Zero is an orderly close by the peer. A result of -1 means three different things depending on <code>errno</code>: <code>EAGAIN</code> (or <code>EWOULDBLOCK</code>) is the normal end of a drain, <code>EINTR</code> is retried, and only the rest are real errors.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-1-the-idle-server-at-100-percent" data-title="Question 3: The Idle Server At 100 Percent" data-section="Week 47">
+          <p class="ds-deck__kicker">Multiple Choice · Week 47: Event-Driven and Scalable I/O</p>
+          <h2>Question 3: The Idle Server At 100 Percent</h2>
+          <div class="dsq-mc"><p class="dsq-q">A single-threaded <code>epoll</code> server with one connected, idle client uses 100% of a core. Every client socket was registered with <code>EPOLLIN | EPOLLOUT</code> and the registration is never changed. What is the most likely cause?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>The socket is nearly always writable, so epoll_wait returns at once.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Edge-triggered mode is on and the loop did not read until EAGAIN.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>epoll_wait scans every registered descriptor, which costs O(n) per call.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>recv returned EAGAIN and the loop treated that as a real error.</span></button></div><p class="dsq-why">A: a socket with room in its send buffer is writable nearly all the time, so <code>epoll_wait</code> keeps returning immediately and the loop spins. Ask for writability only while output is pending. An undrained edge-triggered socket makes a connection hang, not spin, and epoll is O(ready), not O(n).</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-7-asking-for-writability" data-title="Question 4: Asking For Writability" data-section="Week 47">
+          <p class="ds-deck__kicker">Output Question · Week 47: Event-Driven and Scalable I/O</p>
+          <h2>Question 4: Asking For Writability</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q">This program follows the rule from the notes: request <code>EPOLLOUT</code> only while output is pending, and refuse to queue more than the buffer holds. What does it print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">#define</span> BUF_SIZE 8
+<span class="kw">static</span> <span class="kw">size_t</span> out_used, out_sent;
+
+<span class="kw">static</span> <span class="kw">void</span> show(<span class="kw">const</span> <span class="kw">char</span> *what)
+{
+    printf(<span class="st">"%-8s used=%zu sent=%zu "</span>
+           <span class="st">"interest=%s\n"</span>,
+           what, out_used, out_sent,
+           out_used &gt; out_sent ? <span class="st">"IN|OUT"</span> : <span class="st">"IN"</span>);
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    show(<span class="st">"start"</span>);
+    out_used += 6;   show(<span class="st">"queue 6"</span>);
+    out_sent += 4;   show(<span class="st">"send 4"</span>);
+    out_sent += 2;   show(<span class="st">"send 2"</span>);
+    <span class="kw">if</span> (out_sent == out_used)
+        out_used = out_sent = 0;
+    show(<span class="st">"drained"</span>);
+    <span class="kw">size_t</span> n = 9;
+    printf(<span class="st">"queue %zu: %s\n"</span>, n,
+           out_used + n &gt; BUF_SIZE
+               ? <span class="st">"too much, close"</span> : <span class="st">"ok"</span>);
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>start    used=0 sent=0 interest=IN
+queue 6  used=6 sent=0 interest=IN|OUT
+send 4   used=6 sent=4 interest=IN|OUT
+send 2   used=6 sent=6 interest=IN
+drained  used=0 sent=0 interest=IN
+queue 9: too much, close</pre><p>Writability is requested only while <code>out_used &gt; out_sent</code>; a partial send keeps it, and the moment the buffer is empty it is dropped, so an idle connection does not make <code>epoll_wait</code> spin. After a full drain both counters return to zero. A reply that does not fit means the client is not reading; the server closes it instead of buffering without limit.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-4-one-recv-under-epollet" data-title="Question 5: One recv Under EPOLLET" data-section="Week 47">
+          <p class="ds-deck__kicker">Multiple Choice · Week 47: Event-Driven and Scalable I/O</p>
+          <h2>Question 5: One recv Under EPOLLET</h2>
+          <div class="dsq-mc"><p class="dsq-q">A socket is registered with <code>EPOLLIN | EPOLLET</code>. 10,000 bytes arrive; the handler calls <code>recv</code> once with a 4096-byte buffer and returns to the loop. What happens to the remaining bytes?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>They stay in the socket, and no event comes until more data arrives.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>epoll_wait reports the socket again at once, so they are read next.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The kernel discards the bytes that did not fit into the buffer.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>recv blocks until the caller passes a buffer large enough for all.</span></button></div><p class="dsq-why">A: edge-triggered mode reports a transition, not a state: you are told once when data arrives. The unread bytes wait in the socket with no further notification, so the connection appears to hang. Under EPOLLET, read in a loop until <code>EAGAIN</code>. Option B describes the default level-triggered mode.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-5-why-the-handler-writes-one-byte" data-title="Question 6: Why The Handler Writes One Byte" data-section="Week 47">
+          <p class="ds-deck__kicker">Multiple Choice · Week 47: Event-Driven and Scalable I/O</p>
+          <h2>Question 6: Why The Handler Writes One Byte</h2>
+          <div class="dsq-mc"><p class="dsq-q">In the worked example the <code>SIGINT</code> handler only writes one byte to <code>wake[1]</code>, and the loop watches <code>wake[0]</code>. Why is the shutdown done this way?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>A handler may not return until the signal is fully processed.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>write is async-signal-safe, and the loop then handles it normally.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Pipes are the only descriptors that epoll can watch for signals.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The byte makes the kernel restart the interrupted epoll_wait call.</span></button></div><p class="dsq-why">B: a signal handler may call only async-signal-safe functions, and <code>write</code> is one of them. The self-pipe turns the signal into an ordinary readable event, so the shutdown (closing connections, printing statistics) runs in the loop with the full library available. Linux <code>signalfd</code> does the same without a pipe, so pipes are not the only way.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-11-the-nearest-timer" data-title="Question 7: The Nearest Timer" data-section="Week 47">
+          <p class="ds-deck__kicker">Coding Question · Week 47: Event-Driven and Scalable I/O</p>
+          <h2>Question 7: The Nearest Timer</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">An event loop computes the timeout to pass to <code>epoll_wait</code>. All times are in milliseconds. Write <code>next_timeout</code>, which returns the time left until the nearest deadline. It returns 0 if that deadline has passed and -1 if there are no timers; to <code>epoll_wait</code>, 0 means "do not wait" and -1 means "wait without a limit".</p><pre><span class="cm">/* deadline[i]: expiry of timer i, ms */</span>
+<span class="kw">int</span> next_timeout(<span class="kw">const</span> <span class="kw">long</span> *deadline,
+                 <span class="kw">size_t</span> n, <span class="kw">long</span> now);
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">long</span> d[] = { 5200, 3500, 9000 };
+    <span class="kw">int</span> a = next_timeout(d, 3, 3000);
+    <span class="kw">int</span> b = next_timeout(d, 3, 4000);
+    <span class="kw">int</span> c = next_timeout(d, 0, 4000);
+    printf(<span class="st">"%d %d %d\n"</span>, a, b, c);
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">int</span> next_timeout(<span class="kw">const</span> <span class="kw">long</span> *deadline,
+                 <span class="kw">size_t</span> n, <span class="kw">long</span> now)
+{
+    <span class="kw">if</span> (n == 0) <span class="kw">return</span> -1;
+    <span class="kw">long</span> first = deadline[0];
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 1; i &lt; n; i++)
+        <span class="kw">if</span> (deadline[i] &lt; first)
+            first = deadline[i];
+    <span class="kw">if</span> (first &lt;= now) <span class="kw">return</span> 0;
+    <span class="kw">return</span> (<span class="kw">int</span>)(first - now);
+}</pre><pre>500 0 -1</pre><p>The smallest deadline is 3500. At time 3000, 500 ms are left. At time 4000 it has passed; the difference would be negative, so this case is checked separately and gives 0. Otherwise a value such as -500 would reach <code>epoll_wait</code>, and the loop could wait without a limit. n is checked first so that <code>deadline[0]</code> is not read from an empty array.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-2-framing-lines-from-a-stream" data-title="Question 8: Framing Lines From A Stream" data-section="Week 47">
+          <p class="ds-deck__kicker">Output Question · Week 47: Event-Driven and Scalable I/O</p>
+          <h2>Question 8: Framing Lines From A Stream</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">A stream has no message boundaries, so the event-loop server keeps leftover bytes between reads. What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -158,11 +298,16 @@ course:
 
     <span class="kw">char</span> *start = in;
     <span class="kw">char</span> *nl;
-    <span class="kw">while</span> ((nl = memchr(start, <span class="st">'\n'</span>, (<span class="kw">size_t</span>)(in + in_used - start))) != <span class="kw">NULL</span>) {
-        printf(<span class="st">"line: %.*s\n"</span>, (<span class="kw">int</span>)(nl - start), start);
+    <span class="kw">while</span> ((nl = memchr(start, '\n',
+                        (<span class="kw">size_t</span>)(in + in_used
+                                 - start)))
+           != <span class="kw">NULL</span>) {
+        printf(<span class="st">"line: %.*s\n"</span>,
+               (<span class="kw">int</span>)(nl - start), start);
         start = nl + 1;
     }
-    <span class="kw">size_t</span> leftover = (<span class="kw">size_t</span>)(in + in_used - start);
+    <span class="kw">size_t</span> leftover =
+        (<span class="kw">size_t</span>)(in + in_used - start);
     memmove(in, start, leftover);
     in_used = leftover;
     printf(<span class="st">"kept %zu byte(s)\n"</span>, in_used);
@@ -189,103 +334,60 @@ kept 0 byte(s)</pre><p>A line may arrive in pieces, so incomplete data stays in 
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 3: recv Returned EAGAIN" data-section="Week 47">
-          <p class="ds-deck__kicker">Multiple Choice · Week 47: Event-Driven and Scalable I/O</p>
-          <h2>Question 3: recv Returned EAGAIN</h2>
-          <div class="dsq-mc"><p class="dsq-q">In the event loop, <code>recv</code> on a non-blocking client socket returns -1 and <code>errno</code> is <code>EAGAIN</code>. What should the handler do?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Close the connection, because recv has reported an error.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Call recv again at once, in a loop, until data finally arrives.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>Return to the loop and wait until epoll reports the socket ready.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Switch the socket back to blocking mode and call recv once more.</span></button></div><p class="dsq-why">C: on a non-blocking descriptor <code>EAGAIN</code> means "nothing right now", not failure. The handler goes back to <code>epoll_wait</code>, which reports the socket when data arrives. Closing drops a healthy client (the most common beginner error), a tight retry loop burns the CPU, and blocking mode would stall every other connection.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 4: One recv Under EPOLLET" data-section="Week 47">
-          <p class="ds-deck__kicker">Multiple Choice · Week 47: Event-Driven and Scalable I/O</p>
-          <h2>Question 4: One recv Under EPOLLET</h2>
-          <div class="dsq-mc"><p class="dsq-q">A socket is registered with <code>EPOLLIN | EPOLLET</code>. 10,000 bytes arrive; the handler calls <code>recv</code> once with a 4096-byte buffer and returns to the loop. What happens to the remaining bytes?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>They stay in the socket, and no event comes until more data arrives.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>epoll_wait reports the socket again at once, so they are read next.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The kernel discards the bytes that did not fit into the buffer.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>recv blocks until the caller passes a buffer large enough for all.</span></button></div><p class="dsq-why">A: edge-triggered mode reports a transition, not a state: you are told once when data arrives. The unread bytes wait in the socket with no further notification, so the connection appears to hang. Under EPOLLET, read in a loop until <code>EAGAIN</code>. Option B describes the default level-triggered mode.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 5: Why The Handler Writes One Byte" data-section="Week 47">
-          <p class="ds-deck__kicker">Multiple Choice · Week 47: Event-Driven and Scalable I/O</p>
-          <h2>Question 5: Why The Handler Writes One Byte</h2>
-          <div class="dsq-mc"><p class="dsq-q">In the worked example the <code>SIGINT</code> handler only writes one byte to <code>wake[1]</code>, and the loop watches <code>wake[0]</code>. Why is the shutdown done this way?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>A handler may not return until the signal is fully processed.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>write is async-signal-safe, and the loop then handles it normally.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Pipes are the only descriptors that epoll can watch for signals.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The byte makes the kernel restart the interrupted epoll_wait call.</span></button></div><p class="dsq-why">B: a signal handler may call only async-signal-safe functions, and <code>write</code> is one of them. The self-pipe turns the signal into an ordinary readable event, so the shutdown (closing connections, printing statistics) runs in the loop with the full library available. Linux <code>signalfd</code> does the same without a pipe, so pipes are not the only way.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 6: The Five Cases Of recv" data-section="Week 47">
-          <p class="ds-deck__kicker">Output Question · Week 47: Event-Driven and Scalable I/O</p>
-          <h2>Question 6: The Five Cases Of recv</h2>
-          <div class="ds-deck__two dsq-two dsq-two--code">
+        <section class="ds-deck__slide" data-id="question-12-sending-in-pieces" data-title="Question 9: Sending in Pieces" data-section="Week 47">
+          <p class="ds-deck__kicker">Coding Question · Week 47: Event-Driven and Scalable I/O</p>
+          <h2>Question 9: Sending in Pieces</h2>
+          <div class="ds-deck__two dsq-two">
             <div>
-<p class="dsq-q">This program applies the five-way classification of a non-blocking <code>recv</code> result to a sequence of simulated returns. What does it print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+<p class="dsq-q"><code>fake_send</code> imitates <code>send</code> on a non-blocking socket: it may accept only part of the data, or report that it is not ready. Write <code>flush</code>, which sends the pending output. It returns <code>true</code> when the buffer is empty and <code>false</code> when <code>fake_send</code> is not ready. What does the program print?</p><pre><span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">char</span>   out[32];
+    <span class="kw">size_t</span> used, sent;
+} Conn;
 
-<span class="kw">enum</span> err { NONE, AGAIN, INTR, RESET };
-
-<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> *action(<span class="kw">long</span> n, <span class="kw">enum</span> err e)
+<span class="cm">/* takes up to 3 bytes; -1: not ready */</span>
+<span class="kw">static</span> <span class="kw">long</span> fake_send(<span class="kw">const</span> <span class="kw">char</span> *p,
+                      <span class="kw">size_t</span> n)
 {
-    <span class="kw">if</span> (n &gt; 0) <span class="kw">return</span> <span class="st">"got data, read again"</span>;
-    <span class="kw">if</span> (n == 0) <span class="kw">return</span> <span class="st">"peer closed, close"</span>;
-    <span class="kw">if</span> (e == AGAIN) <span class="kw">return</span> <span class="st">"not ready, back to loop"</span>;
-    <span class="kw">if</span> (e == INTR) <span class="kw">return</span> <span class="st">"interrupted, retry"</span>;
-    <span class="kw">return</span> <span class="st">"real error, close"</span>;
+    <span class="kw">static</span> <span class="kw">int</span> calls;
+    <span class="kw">if</span> (++calls % 3 == 0) <span class="kw">return</span> -1;
+    <span class="kw">if</span> (n &gt; 3) n = 3;
+    printf(<span class="st">"[%.*s]\n"</span>, (<span class="kw">int</span>)n, p);
+    <span class="kw">return</span> (<span class="kw">long</span>)n;
 }
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">const</span> <span class="kw">long</span> n[] = { 120, -1, 40, -1, 0, -1 };
-    <span class="kw">const</span> <span class="kw">enum</span> err e[] = { NONE, INTR, NONE, AGAIN, NONE, RESET };
-    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 6; i++)
-        printf(<span class="st">"recv=%ld: %s\n"</span>, n[i], action(n[i], e[i]));
+    Conn c = { <span class="st">"HELLOWORLD"</span>, 10, 0 };
+    <span class="kw">while</span> (!flush(&amp;c)) puts(<span class="st">"wait"</span>);
+    puts(<span class="st">"done"</span>);
     <span class="kw">return</span> 0;
 }</pre>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<pre>recv=120: got data, read again
-recv=-1: interrupted, retry
-recv=40: got data, read again
-recv=-1: not ready, back to loop
-recv=0: peer closed, close
-recv=-1: real error, close</pre><p>A positive result is data, and the handler reads again because more may be waiting. Zero is an orderly close by the peer. A result of -1 means three different things depending on <code>errno</code>: <code>EAGAIN</code> (or <code>EWOULDBLOCK</code>) is the normal end of a drain, <code>EINTR</code> is retried, and only the rest are real errors.</p>
+<pre><span class="kw">static</span> <span class="kw">bool</span> flush(Conn *c)
+{
+    <span class="kw">while</span> (c-&gt;sent &lt; c-&gt;used) {
+        <span class="kw">long</span> n = fake_send(
+            c-&gt;out + c-&gt;sent,
+            c-&gt;used - c-&gt;sent);
+        <span class="kw">if</span> (n &lt; 0) <span class="kw">return</span> false;
+        c-&gt;sent += (<span class="kw">size_t</span>)n;
+    }
+    c-&gt;used = c-&gt;sent = 0;
+    <span class="kw">return</span> true;
+}</pre><pre>[HEL]
+[LOW]
+wait
+[ORL]
+[D]
+done</pre><p><code>sent</code> is kept in the struct, so the second call continues where the first stopped; with a local variable the sending would start again from the beginning. In a real server, <code>false</code> means going back to <code>epoll_wait</code> and waiting for <code>EPOLLOUT</code>. The <code>while</code> loop here stands in for that wait. When the buffer is empty, both counters return to zero.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 7: Asking For Writability" data-section="Week 47">
-          <p class="ds-deck__kicker">Output Question · Week 47: Event-Driven and Scalable I/O</p>
-          <h2>Question 7: Asking For Writability</h2>
-          <div class="ds-deck__two dsq-two dsq-two--code">
-            <div>
-<p class="dsq-q">This program follows the rule from the notes: request <code>EPOLLOUT</code> only while output is pending, and refuse to queue more than the buffer holds. What does it print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
-
-<span class="kw">#define</span> BUF_SIZE 8
-<span class="kw">static</span> <span class="kw">size_t</span> out_used, out_sent;
-
-<span class="kw">static</span> <span class="kw">void</span> show(<span class="kw">const</span> <span class="kw">char</span> *what)
-{
-    printf(<span class="st">"%-8s used=%zu sent=%zu interest=%s\n"</span>, what, out_used,
-           out_sent, out_used &gt; out_sent ? <span class="st">"IN|OUT"</span> : <span class="st">"IN"</span>);
-}
-
-<span class="kw">int</span> main(<span class="kw">void</span>)
-{
-    show(<span class="st">"start"</span>);
-    out_used += 6;   show(<span class="st">"queue 6"</span>);
-    out_sent += 4;   show(<span class="st">"send 4"</span>);
-    out_sent += 2;   show(<span class="st">"send 2"</span>);
-    <span class="kw">if</span> (out_sent == out_used) out_used = out_sent = 0;
-    show(<span class="st">"drained"</span>);
-    <span class="kw">size_t</span> n = 9;
-    printf(<span class="st">"queue %zu: %s\n"</span>, n,
-           out_used + n &gt; BUF_SIZE ? <span class="st">"too much, close"</span> : <span class="st">"ok"</span>);
-    <span class="kw">return</span> 0;
-}</pre>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<pre>start    used=0 sent=0 interest=IN
-queue 6  used=6 sent=0 interest=IN|OUT
-send 4   used=6 sent=4 interest=IN|OUT
-send 2   used=6 sent=6 interest=IN
-drained  used=0 sent=0 interest=IN
-queue 9: too much, close</pre><p>Writability is requested only while <code>out_used &gt; out_sent</code>; a partial send keeps it, and the moment the buffer is empty it is dropped, so an idle connection does not make <code>epoll_wait</code> spin. After a full drain both counters return to zero. A reply that does not fit means the client is not reading; the server closes it instead of buffering without limit.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 8: Where The Local Variables Went" data-section="Week 47">
+        <section class="ds-deck__slide" data-id="question-8-where-the-local-variables-went" data-title="Question 10: Where The Local Variables Went" data-section="Week 47">
           <p class="ds-deck__kicker">Classic Question · Week 47: Event-Driven and Scalable I/O</p>
-          <h2>Question 8: Where The Local Variables Went</h2>
+          <h2>Question 10: Where The Local Variables Went</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">A blocking, one-thread-per-connection server keeps a connection's progress in local variables. Why can an event loop not do that, what replaces them, and what does the model gain in exchange?</p>
@@ -296,27 +398,27 @@ queue 9: too much, close</pre><p>Writability is requested only while <code>out_u
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 9: Event Loop Or Thread Pool" data-section="Week 47">
+        <section class="ds-deck__slide" data-id="question-9-event-loop-or-thread-pool" data-title="Question 11: Event Loop Or Thread Pool" data-section="Week 47">
           <p class="ds-deck__kicker">Classic Question · Week 47: Event-Driven and Scalable I/O</p>
-          <h2>Question 9: Event Loop Or Thread Pool</h2>
+          <h2>Question 11: Event Loop Or Thread Pool</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">When is an event loop the right design and when is a thread pool better? How do production servers such as nginx or Redis combine the two?</p>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>An event loop suits many connections that each need little work: I/O-bound servers such as proxies, chat or caches. It needs no locks and little memory per connection, but it is one thread, so it uses one core, and a single blocking call (a synchronous DNS lookup, a disk read, a slow hash) stalls every connection.</p><p>A thread pool suits fewer connections with heavy or unavoidably blocking work: CPU-bound processing, disk I/O, password hashing, a synchronous third-party library. It uses every core and keeps straight-line code, at the price of locks and per-thread stacks.</p><p>Real servers combine them: one event loop per core, each owning its own connections, plus a separate pool for the genuinely blocking work, whose results come back to the loop as events.</p>
+<p>An event loop suits many connections that each need little work: I/O-bound servers such as proxies (servers that pass requests on to other servers), chat or caches. It needs no locks and little memory per connection, but it is one thread, so it uses one core, and a single blocking call (a synchronous DNS lookup, a disk read, a slow hash) stalls every connection.</p><p>A thread pool suits fewer connections with heavy or unavoidably blocking work: CPU-bound processing, disk I/O, password hashing, a synchronous third-party library. It uses every core and keeps straight-line code, at the price of locks and per-thread stacks.</p><p>Real servers combine them: one event loop per core, each owning its own connections, plus a separate pool for the genuinely blocking work, whose results come back to the loop as events.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 10: The Lost Goodbye" data-section="Week 47">
+        <section class="ds-deck__slide" data-id="question-10-the-lost-goodbye" data-title="Question 12: The Lost Goodbye" data-section="Week 47">
           <p class="ds-deck__kicker">Classic Question · Week 47: Event-Driven and Scalable I/O</p>
-          <h2>Question 10: The Lost Goodbye</h2>
+          <h2>Question 12: The Lost Goodbye</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">A student changes the "quit" handling in <code>conn_process_input</code> as below. Clients now often never receive "bye", and the server sometimes crashes. Explain both problems and give the fix.</p><pre><span class="kw">if</span> (len == 4 &amp;&amp; memcmp(start, <span class="st">"quit"</span>, 4) == 0) {
     conn_queue(c, <span class="st">"bye\n"</span>, 4);
-    conn_close(c);              <span class="cm">/* done with this client */</span>
+    conn_close(c);   <span class="cm">/* done with it */</span>
     <span class="kw">return</span>;
 }</pre>
             </div>
@@ -328,7 +430,8 @@ queue 9: too much, close</pre><p>Writability is requested only while <code>out_u
     break;
 }
 /* in the loop: */
-if (c-&gt;closing &amp;&amp; c-&gt;out_sent &gt;= c-&gt;out_used) conn_close(c);</pre><p>Only one place closes connections, after the last use of <code>c</code> in that iteration, and <code>conn_close</code> removes the descriptor from epoll before freeing.</p>
+if (c-&gt;closing &amp;&amp; c-&gt;out_sent &gt;= c-&gt;out_used)
+    conn_close(c);</pre><p>Only one place closes connections, after the last use of <code>c</code> in that iteration, and <code>conn_close</code> removes the descriptor from epoll before freeing.</p>
             </details>
           </div>
         </section>

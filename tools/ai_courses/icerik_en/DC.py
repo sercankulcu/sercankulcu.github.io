@@ -14,10 +14,10 @@ ICERIK = dict(
         ('1979', 'BLAS is published: the basic matrix operations beneath today\'s scientific and AI libraries.'),
     ],
     kavramlar=[
-        ('Vectors and spaces', 'Turning data into a point in many dimensions.'),
+        ('Vectors and spaces', 'Writing data as ordered numbers, a point in many dimensions.'),
         ('Matrix multiplication', 'Applying a transformation or a network layer.'),
         ('Inner product and norm', 'Measuring similarity (cosine) and distance.'),
-        ('Rank and basis', 'How many independent directions the data really spans.'),
+        ('Rank and basis', 'The number of independent directions the data spans, and the directions themselves.'),
         ('Linear systems', 'Ax = b; the least squares solution.'),
         ('Eigenvalues, eigenvectors', 'Vectors whose direction a map leaves unchanged.'),
         ('SVD', 'Splitting any matrix into rotate, scale, rotate.'),
@@ -33,7 +33,7 @@ ICERIK = dict(
         ('Programming', 'arrays and loops: trying matrix operations in code', '/teaching/computer-and-introduction-to-programming/?lang=en'),
     ],
     ayrisma=[
-        ('OPT', 'Optimization searches for the best values; linear algebra supplies the gradients, Hessians and system solves used in that search.'),
+        ('OPT', 'Optimization searches for the best values; linear algebra supplies the gradients (first derivatives), Hessians (second derivatives) and system solves used in that search.'),
         ('OI', 'Probability measures uncertainty; linear algebra represents and decomposes the data and the covariance matrix.'),
         ('MO', 'ML learns a model from data; linear algebra is the language of the computation inside that model and learns nothing itself.'),
         ('BGR', 'Computer graphics applies 3D transformation matrices; this course gives the general theory of those matrices.'),
@@ -50,7 +50,7 @@ ICERIK = dict(
     veri_baslik='Classic example problems',
     veriler=['Line fitting by least squares', 'Eigenfaces', 'PageRank eigenvector', 'Image compression with SVD',
              'Netflix Prize matrix factorization', 'Markov chain steady state'],
-    araclar_not='Matrix operations are not coded by hand: they run on <b>LAPACK and BLAS</b>, the product of decades of work, which NumPy and PyTorch also call.',
+    araclar_not='Matrix operations are not coded by hand: they run on the <b>LAPACK and BLAS</b> libraries, the product of decades of work, which NumPy and PyTorch also call.',
     yanilgilar=[
         ('Linear algebra is just solving equations.', 'Its real power is understanding transformations and decompositions: PCA, SVD and embeddings are built on them.'),
         ('Computing the inverse and multiplying is the right way.', 'In practice you do not invert; you solve with LU, QR or Cholesky, which is faster and more stable.'),

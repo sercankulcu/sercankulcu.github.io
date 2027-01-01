@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Intermediate · Week 20</div>
   <h1>Memory Errors and Their Diagnosis</h1>
-  <p class="c-wk-lead">C will not stop you making any of these mistakes, and none of them reliably crashes at the point of the error. What makes heap programming tractable is not care alone but tooling — and the tools are good enough that not using them is the real mistake.</p>
+  <p class="c-wk-lead">C will not stop you making any of these mistakes, and none of them reliably crashes at the point of the error. Careful coding alone is therefore not enough. This week uses two tools that show an error at the line where it happens: AddressSanitizer and Valgrind.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -71,14 +71,14 @@ course:
       <tr><td>Leak</td><td>Allocated, never freed</td><td>Memory grows over hours; eventual failure</td></tr>
       <tr><td>Use after free</td><td>Access through a pointer after <code>free</code></td><td>Corrupt data, or a crash much later</td></tr>
       <tr><td>Double free</td><td><code>free</code> called twice on one block</td><td>Allocator abort, or heap corruption</td></tr>
-      <tr><td>Overrun</td><td>Read or write past the end of a block</td><td>A neighboring value changes silently</td></tr>
+      <tr><td>Overrun</td><td>Read or write past the end of a block</td><td>A neighboring value changes unnoticed</td></tr>
       <tr><td>Invalid free</td><td><code>free</code> on a stack or interior pointer</td><td>Immediate abort</td></tr>
     </tbody>
   </table>
 
-  <p>What unites them is <strong>action at a distance</strong>. The line that does the damage and the line that fails are usually far apart, often in unrelated code. A program can write past a buffer for months before a slightly different allocation pattern makes the corruption land somewhere fatal.</p>
+  <p>What unites them is <strong>action at a distance</strong>. The line that does the damage and the line that fails are usually far apart, often in unrelated code. A program can write past a buffer for months before a slightly different allocation pattern makes the corruption reach something important.</p>
 
-  <p>This is why debugging memory errors by reading code and adding <code>printf</code> is so unproductive, and why the tools in section 3 are not optional extras.</p>
+  <p>Looking for memory errors by reading code and adding <code>printf</code> therefore takes a long time. Always use the tools in section 3.</p>
 </section>
 
 <section>
@@ -94,13 +94,13 @@ course:
     free(buffer);
 }</code></pre>
 
-  <p>Leaks on the error path are by far the most common kind, because the happy path gets tested and the error path does not. A short-lived program can survive leaking — the operating system reclaims everything at exit — but a server or a long-running tool cannot. Week 27's <code>goto</code> cleanup idiom exists precisely to give every path one exit.</p>
+  <p>The most common leaks are on the error path, the code that runs when an operation fails, because tests usually run only the path where nothing fails. In a program that runs for a short time a leak does little harm, because the operating system takes back all the memory when the program ends. In a server that runs for weeks the leaked memory builds up. The <code>goto</code> cleanup idiom of week 27 gives a function a single exit point.</p>
 
   <h3>Use after free</h3>
 <pre><code>free(node);
 printf("%d\n", node-&gt;value);       /* the block may already be reused */</code></pre>
 
-  <p>After <code>free</code>, the block belongs to the allocator, which may hand it to the next <code>malloc</code>. Reading gives stale or foreign data; writing corrupts whatever now lives there. It frequently appears to work, because the allocator has not yet reused the block — which is why it survives testing.</p>
+  <p>Here <code>node</code> points to a structure on the heap, and <code>node-&gt;value</code> is the member <code>value</code> of that structure (week 19). After <code>free</code>, the block belongs to the allocator, which may hand it to the next <code>malloc</code>. Reading gives stale or foreign data; writing corrupts whatever is stored there now. The program often appears to work, because the allocator has not yet reused the block; this is why tests may not show the bug.</p>
 
 <div class="c-wk-step" role="group" aria-label="Use after free, from the moment it happens, step by step">
   <input type="radio" name="w20uaf" id="w20uaf-1" checked>
@@ -112,26 +112,26 @@ printf("%d\n", node-&gt;value);       /* the block may already be reused */</cod
   <div class="c-wk-step-panes">
     <figure><svg viewBox="0 0 640 168" role="img" aria-label="node points at a live block holding forty-two" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">42</text><text x="415" y="80.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">next</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">your Node</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><circle cx="77" cy="76" r="3" fill="currentColor" stroke="none"/><line x1="120" y1="76" x2="246" y2="76" stroke="currentColor" stroke-width="1.5" marker-end="url(#w20uaf1)"/></svg><figcaption>A live <code>Node</code> on the heap. <code>node</code> holds its address.</figcaption></figure>
     <figure><svg viewBox="0 0 640 168" role="img" aria-label="the block has been freed but node still holds its address" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3" stroke-dasharray="5 4"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" opacity=".3">42</text><text x="415" y="80.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".3">next</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".5">owned by the allocator</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><circle cx="77" cy="76" r="3" fill="currentColor" stroke="none"/><line x1="120" y1="76" x2="246" y2="76" stroke="currentColor" stroke-width="1.5" marker-end="url(#w20uaf2)" opacity=".45" stroke-dasharray="4 3"/></svg><figcaption><code>free(node)</code>. The block belongs to the allocator again &mdash; but <code>node</code> was not changed, so it still holds the address. It is now dangling.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 168" role="img" aria-label="reading through the dangling pointer still returns forty-two" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3" stroke-dasharray="5 4"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" opacity=".3">42</text><text x="415" y="80.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".3">next</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".5">owned by the allocator</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><circle cx="77" cy="76" r="3" fill="currentColor" stroke="none"/><line x1="120" y1="76" x2="246" y2="76" stroke="currentColor" stroke-width="1.5" marker-end="url(#w20uaf3)" opacity=".45" stroke-dasharray="4 3"/><text x="355" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">reads 42 &mdash; and looks fine</text></svg><figcaption><code>node-&gt;value</code> reads 42 and everything appears to work, because the allocator has not handed the block out yet. This is exactly why the bug survives testing.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 168" role="img" aria-label="reading through the dangling pointer still returns forty-two" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3" stroke-dasharray="5 4"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".3"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit" opacity=".3">42</text><text x="415" y="80.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".3">next</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".5">owned by the allocator</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><circle cx="77" cy="76" r="3" fill="currentColor" stroke="none"/><line x1="120" y1="76" x2="246" y2="76" stroke="currentColor" stroke-width="1.5" marker-end="url(#w20uaf3)" opacity=".45" stroke-dasharray="4 3"/><text x="355" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">reads 42 &mdash; and looks fine</text></svg><figcaption><code>node-&gt;value</code> reads 42 and everything appears to work, because the allocator has not handed the block out yet. This is why tests may not show the bug.</figcaption></figure>
     <figure><svg viewBox="0 0 640 168" role="img" aria-label="the allocator has reused the block and the read returns foreign data" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">0x5f3a</text><text x="415" y="80.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".6">&#8230;</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">somebody else's object</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><circle cx="77" cy="76" r="3" fill="currentColor" stroke="none"/><line x1="120" y1="76" x2="246" y2="76" stroke="currentColor" stroke-width="1.5" marker-end="url(#w20uaf4)" opacity=".45" stroke-dasharray="4 3"/><text x="355" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">reads 0x5f3a</text></svg><figcaption>A later <code>malloc</code> hands the same block to something else. Now the read returns somebody else's data, and a write corrupts it &mdash; far from the line that is at fault.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 168" role="img" aria-label="node has been set to null so a later use fails immediately" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">0x5f3a</text><text x="415" y="80.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".6">&#8230;</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">somebody else's object</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><text x="77" y="80.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">NULL</text><text x="355" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">a later use crashes here, not somewhere else</text></svg><figcaption>The habit that prevents all of this: <code>node = NULL;</code> immediately after <code>free</code>. A later use then crashes instantly, at the guilty line.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 168" role="img" aria-label="node has been set to null so a later use fails immediately" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w20uaf5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="250" y="56" width="210" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="370" y1="56" x2="370" y2="96" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="310" y="80.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">0x5f3a</text><text x="415" y="80.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".6">&#8230;</text><text x="355" y="46" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">somebody else's object</text><rect x="34" y="56" width="86" height="40" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="77" y="111" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">node</text><text x="77" y="80.5" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit">NULL</text><text x="355" y="124" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".8">a later use crashes here, not somewhere else</text></svg><figcaption>The habit that prevents all of this: <code>node = NULL;</code> immediately after <code>free</code>. A later use then crashes at once, at the faulty line.</figcaption></figure>
   </div>
 </div>
 
-  <p>The defense is a habit: <strong>set the pointer to <code>NULL</code> immediately after freeing</strong>. A later use then crashes instantly at the guilty line instead of corrupting something.</p>
+  <p>The defense is a habit: <strong>set the pointer to <code>NULL</code> immediately after freeing</strong>. A later use then crashes at once, at the faulty line, instead of corrupting something. This protects only that variable: other pointers that hold the same address are still dangling.</p>
 
   <h3>Double free</h3>
 <pre><code>free(p);
 …
 free(p);                           /* corrupts the allocator's bookkeeping */</code></pre>
 
-  <p>Usually arises when two pieces of code each believe they own a block — the ownership question from week 19, left unanswered. Modern allocators detect the simple case and abort with a message; the subtle cases silently corrupt the heap. The <code>NULL</code> habit fixes this too, since <code>free(NULL)</code> is defined to do nothing.</p>
+  <p>This usually happens when two pieces of code each believe they own a block — the ownership question from week 19, left unanswered. Modern allocators detect the simple case and abort with a message; in less simple cases the heap is corrupted without any message. The <code>NULL</code> habit fixes this too, since <code>free(NULL)</code> is defined to do nothing.</p>
 
   <h3>Overrun</h3>
 <pre><code>int *a = malloc(10 * sizeof *a);
 a[10] = 0;                         /* one past the end */</code></pre>
 
-  <p>Identical in nature to week 12's array overflow, but on the heap the neighbor is usually the allocator's own metadata — the block header recording sizes and links. Corrupting it means the <em>next</em> unrelated <code>malloc</code> or <code>free</code> crashes, with a backtrace pointing at innocent code.</p>
+  <p>Identical in nature to week 12's array overflow, but on the heap the neighbor is usually the allocator's own metadata — the block header recording sizes and links. Corrupting it means the <em>next</em> unrelated <code>malloc</code> or <code>free</code> crashes, with a backtrace that points at correct code.</p>
 
   <h3>Invalid free</h3>
 <pre><code>int local = 5;
@@ -140,7 +140,7 @@ free(&amp;local);                      /* not from malloc */
 char *p = malloc(100);
 free(p + 10);                      /* not the start of the block */</code></pre>
 
-  <p>Only a pointer returned by <code>malloc</code>, <code>calloc</code>, or <code>realloc</code> may be freed, and only the exact value returned. Keep the original pointer; walk a copy.</p>
+  <p>Only a pointer returned by <code>malloc</code>, <code>calloc</code>, or <code>realloc</code> may be freed, and only the exact value returned. Keep the original pointer and use a copy to move through the block.</p>
 </section>
 
 <section>
@@ -150,14 +150,14 @@ free(p + 10);                      /* not the start of the block */</code></pre>
 <pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o prog prog.c
 ./prog</code></pre>
 
-  <p>A compiler instrumentation that checks every memory access. It catches overruns, use-after-free, double free, invalid free, and — with LeakSanitizer, which is on by default on Linux — leaks at exit. Costs roughly 2× in speed and 3× in memory, which is irrelevant during development.</p>
+  <p>With <code>-fsanitize=address</code>, the compiler adds code to the program that checks every memory access (instrumentation). When it finds an error, the program stops at that line and prints a report. It catches overruns, use-after-free, double free, invalid free, and — with LeakSanitizer, which is on by default on Linux — leaks at exit. The program runs about 2× slower and uses about 3× as much memory, which does not matter during development.</p>
 
-  <p>Use it for every build while you are writing code. It is the single highest-value flag in this course.</p>
+  <p>Use it for every build while you are writing code.</p>
 
   <h3>Valgrind</h3>
 <pre><code>valgrind --leak-check=full --track-origins=yes ./prog</code></pre>
 
-  <p>Runs an unmodified binary under emulation, so no recompilation is needed — which matters when you did not build the program. It also detects <em>uninitialized</em> reads, which AddressSanitizer does not; <code>--track-origins=yes</code> then tells you where the uninitialized value came from. The cost is 10–50× slowdown.</p>
+  <p>Valgrind runs a compiled program unchanged, carrying out its instructions itself (emulation), so you do not have to recompile. This matters when you did not build the program. It also detects <em>uninitialized</em> reads, which AddressSanitizer does not; <code>--track-origins=yes</code> then tells you where the uninitialized value came from. The cost is 10–50× slowdown.</p>
 
   <table>
     <thead><tr><td></td><th>AddressSanitizer</th><th>Valgrind</th></tr></thead>
@@ -166,7 +166,7 @@ free(p + 10);                      /* not the start of the block */</code></pre>
       <tr><td>Slowdown</td><td>~2×</td><td>10–50×</td></tr>
       <tr><td>Overruns, use-after-free</td><td>Yes</td><td>Yes</td></tr>
       <tr><td>Leaks</td><td>Yes</td><td>Yes, in more detail</td></tr>
-      <tr><td>Uninitialized reads</td><td>No (use MemorySanitizer)</td><td>Yes</td></tr>
+      <tr><td>Uninitialized reads</td><td>No (Clang has MemorySanitizer for this)</td><td>Yes</td></tr>
       <tr><td>Stack errors</td><td>Yes</td><td>Limited</td></tr>
     </tbody>
   </table>
@@ -174,7 +174,7 @@ free(p + 10);                      /* not the start of the block */</code></pre>
   <p>They are complements. Develop under AddressSanitizer; run Valgrind before a release, and when you need to inspect a binary you cannot rebuild.</p>
 
   <div class="c-wk-note">
-    <p><strong>Sanitizers do not combine freely.</strong> <code>-fsanitize=address</code> and <code>-fsanitize=memory</code> cannot be used together. <code>-fsanitize=address,undefined</code> does work, and is a good default — the undefined-behavior sanitizer catches the signed overflow and shift errors from weeks 4 and 7. Week 35 puts both into a continuous integration configuration.</p>
+    <p><strong>Sanitizers do not combine freely.</strong> <code>-fsanitize=address</code> and <code>-fsanitize=memory</code> cannot be used together. <code>-fsanitize=address,undefined</code> does work, and is a good default — the undefined-behavior sanitizer catches the signed overflow and shift errors from weeks 4 and 7. Week 35 adds both to a continuous integration setup, where the program is built and tested automatically every time the code changes.</p>
   </div>
 </section>
 
@@ -195,20 +195,20 @@ previously allocated by thread T0 here:
     #0 0x7f9 in malloc
     #1 0x55c in main leaky.c:36                     &lt;- where it was ALLOCATED</code></pre>
 
-  <p>Read it in four parts:</p>
+  <p>The lines that begin with <code>#0</code> and <code>#1</code> are a backtrace like the one in week 18: <code>#0</code> is the innermost call, and the line in your own code is below it. <code>thread T0</code> is the main thread; the programs in this course have only one thread. Read the report in four parts:</p>
 
   <ol>
     <li><strong>The error type.</strong> <code>heap-use-after-free</code>, <code>heap-buffer-overflow</code>, <code>stack-buffer-overflow</code>, <code>double-free</code> — each names the class from section 1.</li>
     <li><strong>The access.</strong> <code>READ of size 4</code> tells you what the program was doing.</li>
-    <li><strong>Three stack traces.</strong> Where it was used, where it was freed, where it was allocated. Those three lines are usually the entire diagnosis.</li>
-    <li><strong>The offset.</strong> <code>0 bytes inside of 40-byte region</code> is the start of the block; <code>0 bytes to the right of</code> pinpoints an off-by-one immediately. Newer versions (LLVM 16, GCC 13 and later) print <code>after</code> instead of <code>to the right of</code>.</li>
+    <li><strong>Three stack traces.</strong> Where it was used, where it was freed, where it was allocated. Those three lines are usually enough to find the cause.</li>
+    <li><strong>The offset.</strong> <code>0 bytes inside of 40-byte region</code> is the start of the block; <code>0 bytes to the right of</code> shows an off-by-one error, going one element past the end of the array. Newer versions (LLVM 16, GCC 13 and later) print <code>after</code> instead of <code>to the right of</code>.</li>
   </ol>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Worked example: five bugs, seeded and found</h2>
 
-  <p>This takes the growable array from week 19 and introduces each defect behind a compile-time switch, so you can enable exactly one and watch the tool describe it.</p>
+  <p>This takes the growable array from week 19 and puts five errors into it; you choose at compile time which one is included. The lines between <code>#if BUG == 1</code> and <code>#elif</code> are compiled only if <code>BUG</code> is 1. You set the value on the command line with <code>-DBUG=1</code>, which has the same effect as writing <code>#define BUG 1</code> at the top of the file. This way you can switch on one error at a time and see how the tool reports it.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -325,25 +325,25 @@ done
 
   <h3>What each reports</h3>
 
-  <p><strong>BUG=1 — leak.</strong> The program finishes normally, then:</p>
+  <p><strong>BUG=1 — leak.</strong> The program finishes normally, and then prints this (<code>Direct leak</code> means that no pointer to the block is left):</p>
 <pre><code>==1234==ERROR: LeakSanitizer: detected memory leaks
 Direct leak of 64 byte(s) in 1 object(s) allocated from:
     #1 0x... in main bugs.c:68
 SUMMARY: AddressSanitizer: 64 byte(s) leaked in 1 allocation(s).</code></pre>
   <p>Note that the output appears only at exit and the exit status becomes non-zero — which is how a leak fails a build in week 35's continuous integration.</p>
 
-  <p><strong>BUG=2 — use after free.</strong> Three traces: used at line 76, freed at line 75, allocated at line 40. Without the sanitizer this program prints a value quite happily — often not even <code>10</code>, because the allocator stores its own bookkeeping in the first bytes of a freed block.</p>
+  <p><strong>BUG=2 — use after free.</strong> Three traces: used at line 76, freed at line 75, allocated at line 40. Without the sanitizer this program prints a value and shows no error. The value is often not even <code>10</code>, because the allocator stores its own bookkeeping in the first bytes of a freed block.</p>
 
-  <p><strong>BUG=3 — double free.</strong> <code>attempting double-free on 0x...</code>, with the free site and the original allocation both named. Without the sanitizer, glibc prints <code>free(): double free detected in tcache 2</code> and aborts — useful, but with no indication of where.</p>
+  <p><strong>BUG=3 — double free.</strong> <code>attempting double-free on 0x...</code>, with the free site and the original allocation both named. Without the sanitizer, the C library on Linux (glibc) prints <code>free(): double free detected in tcache 2</code> and aborts. This is useful, but it does not say where the error is. (<code>tcache</code> is the list in which glibc keeps small freed blocks so that it can hand them out again.)</p>
 
-  <p><strong>BUG=4 — overrun.</strong> The most instructive one:</p>
+  <p><strong>BUG=4 — overrun.</strong> The report also shows how far past the block the write went:</p>
 <pre><code>==1234==ERROR: AddressSanitizer: heap-buffer-overflow
 WRITE of size 4 at 0x602000000030 thread T0
     #0 0x... in main bugs.c:88
 0x602000000030 is located 0 bytes to the right of 32-byte region
 allocated by thread T0 here:
     #1 0x... in array_push bugs.c:40</code></pre>
-  <p>"0 bytes to the right of a 32-byte region" is an off-by-one stated in the clearest possible terms. Compare with the unsanitized build, which prints <code>finished</code> and exits successfully although it wrote outside the block. On 64-bit glibc the write happens to land in unused bytes; with another size it could have corrupted the allocator's metadata.</p>
+  <p>"0 bytes to the right of a 32-byte region" clearly describes an off-by-one error. The build without the sanitizer prints <code>finished</code> and exits successfully although it wrote outside the block. On 64-bit glibc the write lands in unused bytes; with another size it could have corrupted the allocator's metadata.</p>
 
   <p><strong>BUG=5 — invalid free.</strong> <code>attempting free on address which was not malloc()-ed</code>, plus the allocation site of the real block.</p>
 
@@ -360,7 +360,7 @@ valgrind --leak-check=full ./bug2_plain</code></pre>
 ==9876==  Block was alloc'd at
 ==9876==    by 0x...: array_push (bugs.c:40)</code></pre>
 
-  <p>The same three facts in different words — and obtained without rebuilding with a special flag, which is what makes Valgrind valuable on binaries you did not compile.</p>
+  <p>The report gives the same three facts in different words, and you did not need to rebuild with a special flag. This makes Valgrind useful for programs you did not compile.</p>
 
   <h3>One bug that Valgrind catches and AddressSanitizer does not</h3>
 
@@ -372,7 +372,7 @@ free(p);</code></pre>
 ==9876==  Uninitialised value was created by a heap allocation
 ==9876==    at 0x...: malloc</code></pre>
 
-  <p>AddressSanitizer reports nothing here — the memory is legitimately owned, merely unwritten. This is why the two tools are complements rather than alternatives, and why <code>calloc</code> is worth preferring when you cannot guarantee every byte gets written.</p>
+  <p>AddressSanitizer reports nothing here, because the memory lies inside a block that the program has allocated; it has just not been written yet. This is why you need both tools. It is also a reason to use <code>calloc</code> when you cannot be sure that every byte will be written.</p>
 </section>
 
 <section>
@@ -400,9 +400,9 @@ free(p);</code></pre>
       <tr><td>Early <code>return</code> before the <code>free</code></td><td>Leak on the error path only</td><td>Single cleanup path — week 27.</td></tr>
       <tr><td>Using a pointer after freeing it</td><td>Stale data, or corruption</td><td>Assign <code>NULL</code> immediately after <code>free</code>.</td></tr>
       <tr><td>Two owners of one block</td><td>Double free</td><td>Decide ownership once; document it.</td></tr>
-      <tr><td>Freeing an interior pointer</td><td>Immediate abort</td><td>Keep the original; walk a copy.</td></tr>
-      <tr><td>Assuming no crash means no bug</td><td>Corruption survives into production</td><td>Run under a sanitizer before believing it works.</td></tr>
-      <tr><td>Testing only the happy path</td><td>Error-path leaks never exercised</td><td>Test failure injection — week 35.</td></tr>
+      <tr><td>Freeing an interior pointer</td><td>Immediate abort</td><td>Keep the original; move through the block with a copy.</td></tr>
+      <tr><td>Assuming no crash means no bug</td><td>Corruption goes unnoticed until the program reaches its users</td><td>Run under a sanitizer before believing it works.</td></tr>
+      <tr><td>Testing only the path where nothing fails</td><td>Error-path leaks never exercised</td><td>Make a call fail on purpose (failure injection) — week 35.</td></tr>
       <tr><td>Using a pointer into a block after <code>realloc</code></td><td>Dangling — the block may have moved</td><td>Recompute from the new base pointer.</td></tr>
       <tr><td>Shipping a release build never run under Valgrind</td><td>Leaks found by users</td><td>Make it part of the release checklist.</td></tr>
     </tbody>
@@ -418,13 +418,13 @@ free(p);</code></pre>
   </details>
 
   <details>
-    <summary>What does setting a pointer to <code>NULL</code> after <code>free</code> buy you?</summary>
-    <p>It converts two silent bugs into immediate, obvious ones. A later use dereferences <code>NULL</code> and crashes at the guilty line instead of reading a reused block; a later <code>free</code> becomes <code>free(NULL)</code>, which is defined to do nothing. It costs one assignment.</p>
+    <summary>What does setting a pointer to <code>NULL</code> after <code>free</code> do for you?</summary>
+    <p>It makes two errors that could go unnoticed visible at once. A later use dereferences <code>NULL</code> and crashes at the faulty line instead of reading a reused block; a later <code>free</code> becomes <code>free(NULL)</code>, which is defined to do nothing. It costs one assignment.</p>
   </details>
 
   <details>
-    <summary>When would you reach for Valgrind rather than AddressSanitizer?</summary>
-    <p>When you cannot rebuild the binary, and when you need to detect reads of uninitialized memory — which AddressSanitizer does not catch, because the memory is legitimately owned. Valgrind's <code>--track-origins=yes</code> also reports where an uninitialized value came from. The trade-off is a slowdown of 10–50× instead of about 2×.</p>
+    <summary>When would you use Valgrind rather than AddressSanitizer?</summary>
+    <p>When you cannot rebuild the binary, or when you need to detect reads of uninitialized memory. AddressSanitizer does not catch these, because the memory lies inside an allocated block. Valgrind's <code>--track-origins=yes</code> also reports where an uninitialized value came from. The trade-off is a slowdown of 10–50× instead of about 2×.</p>
   </details>
 
   <details>
@@ -440,7 +440,7 @@ free(p);</code></pre>
 
 <section>
   <h2><span class="c-wk-num">9</span>Where this leads</h2>
-  <p>Week 21 turns to structures, which let you group related data into one object — and which immediately raise a harder version of this week's question, because a structure can own allocations of its own. The create/destroy pattern from week 19 becomes the standard answer, and week 33 makes it an opaque handle where the caller cannot see, or corrupt, the internals at all.</p>
+  <p>Week 21 covers structures, which group related data into one object. A structure can hold pointers to memory on the heap, so you must also decide who frees that memory and when. The usual solution is the create/destroy pair from week 19. Week 33 turns the pair into an opaque handle, where the caller cannot see or corrupt the internals.</p>
 </section>
 
 <div class="c-wk-next">

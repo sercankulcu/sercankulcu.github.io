@@ -145,7 +145,8 @@ course:
           <h2>Question 2: The Loop That Hangs Only At -O2</h2>
           <div class="dsq-mc dsq-mc--one">
             <div><p class="dsq-q">A driver polls the flag register through the macro below. The debug build at <code>-O0</code> works, but the release build at <code>-O2</code> hangs the first time the transmit FIFO is full. Why?</p><pre><span class="kw">#define</span> UART_FR (*(uint32_t *)0x4000C018)
-<span class="kw">while</span> (UART_FR &amp; (1u &lt;&lt; 5)) { }   <span class="cm">/* wait while TXFF */</span></pre></div>
+<span class="cm">/* wait while TXFF */</span>
+<span class="kw">while</span> (UART_FR &amp; (1u &lt;&lt; 5)) { }</pre></div>
             <div><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>At -O2 the loop is moved after the next write to the data register.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>The load is hoisted out of the empty loop and a stale copy is tested.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>At -O2 the cast from an integer to a pointer is dropped as undefined.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The hardware clears bit 5 too quickly for an optimized loop to see.</span></button></div><p class="dsq-why">B: without <code>volatile</code> the compiler may assume that nothing in the empty loop body changes the object, so it loads the register once and tests the copy in a CPU register forever. At <code>-O0</code> every access goes to memory anyway, which hides the bug. The fix is <code>*(volatile uint32_t *)</code>. Reordering is not the problem here, and if the bit really cleared, a real read would see it.</p></div>
           </div>
         </section>
@@ -173,15 +174,18 @@ course:
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    uint32_t lcrh = 0x4Bu;              <span class="cm">/* value read from LCRH */</span>
+    uint32_t lcrh = 0x4Bu;   <span class="cm">/* read from LCRH */</span>
     uint32_t rmw = lcrh;
-    rmw &amp;= ~WLEN_MASK;                  <span class="cm">/* clear the field */</span>
-    rmw |= WLEN_8 | FEN;                <span class="cm">/* set the new value */</span>
-    uint32_t assigned = WLEN_8 | FEN;   <span class="cm">/* plain assignment */</span>
+    rmw &amp;= ~WLEN_MASK;   <span class="cm">/* clear the field */</span>
+    rmw |= WLEN_8 | FEN; <span class="cm">/* set the new value */</span>
+    <span class="cm">/* plain assignment */</span>
+    uint32_t assigned = WLEN_8 | FEN;
     printf(<span class="st">"before   0x%02X\n"</span>, (<span class="kw">unsigned</span>)lcrh);
     printf(<span class="st">"rmw      0x%02X\n"</span>, (<span class="kw">unsigned</span>)rmw);
-    printf(<span class="st">"assigned 0x%02X\n"</span>, (<span class="kw">unsigned</span>)assigned);
-    printf(<span class="st">"lost     0x%02X\n"</span>, (<span class="kw">unsigned</span>)(rmw &amp; ~assigned));
+    printf(<span class="st">"assigned 0x%02X\n"</span>,
+           (<span class="kw">unsigned</span>)assigned);
+    printf(<span class="st">"lost     0x%02X\n"</span>,
+           (<span class="kw">unsigned</span>)(rmw &amp; ~assigned));
     <span class="kw">return</span> 0;
 }</pre>
             </div>
@@ -194,9 +198,41 @@ lost     0x0B</pre><p>0x4B is 0100 1011, so bits 0, 1, 3 and 6 are set. Clearing
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 6: Checking An Overlay With offsetof" data-section="Week 50">
+        <section class="ds-deck__slide" data-id="question-11-reading-a-bit-field" data-title="Question 6: Reading a Bit Field" data-section="Week 50">
+          <p class="ds-deck__kicker">Coding Question · Week 50: Memory-Mapped I/O and Hardware Registers</p>
+          <h2>Question 6: Reading a Bit Field</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Write <code>get_field</code>, which returns the field of <code>width</code> bits that starts at bit <code>pos</code> of a register (<code>width</code> is less than 32). When LCRH is 0x72, what are FEN (bit 4) and WLEN (bits 6:5)?</p><pre>uint32_t get_field(uint32_t reg,
+                   <span class="kw">unsigned</span> pos,
+                   <span class="kw">unsigned</span> width);
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    uint32_t lcrh = 0x72;
+    printf(<span class="st">"FEN  %u\n"</span>, (<span class="kw">unsigned</span>)
+           get_field(lcrh, 4, 1));
+    printf(<span class="st">"WLEN %u\n"</span>, (<span class="kw">unsigned</span>)
+           get_field(lcrh, 5, 2));
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>uint32_t get_field(uint32_t reg,
+                   <span class="kw">unsigned</span> pos,
+                   <span class="kw">unsigned</span> width)
+{
+    uint32_t mask = (1u &lt;&lt; width) - 1u;
+    <span class="kw">return</span> (reg &gt;&gt; pos) &amp; mask;
+}</pre><pre>FEN  1
+WLEN 3</pre><p>The right shift brings the field down to bit 0. <code>(1u &lt;&lt; width) - 1u</code> is a mask with the low <code>width</code> bits set; it removes the fields above. WLEN = 3, or 11 in binary, means 8 data bits. The register is read once into a variable, and the fields are taken from that copy.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-6-checking-an-overlay-with-offsetof" data-title="Question 7: Checking An Overlay With offsetof" data-section="Week 50">
           <p class="ds-deck__kicker">Output Question · Week 50: Memory-Mapped I/O and Hardware Registers</p>
-          <h2>Question 6: Checking An Overlay With offsetof</h2>
+          <h2>Question 7: Checking An Overlay With offsetof</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">Two register overlays differ only in the reserved array after <code>RSR</code>. What does the program print? (<code>%#x</code> prints a hexadecimal number with a <code>0x</code> prefix.)</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -205,14 +241,14 @@ lost     0x0B</pre><p>0x4B is 0100 1011, so bits 0, 1, 3 and 6 are set. Clearing
 <span class="kw">#define</span> OFF(T, m) ((<span class="kw">unsigned</span>)offsetof(T, m))
 <span class="kw">typedef</span> <span class="kw">struct</span> {
     <span class="kw">volatile</span> uint32_t DR, RSR;
-    uint32_t reserved0[4];          <span class="cm">/* 0x008-0x014 */</span>
-    <span class="kw">volatile</span> uint32_t FR;           <span class="cm">/* 0x018 */</span>
-    uint32_t reserved1;             <span class="cm">/* 0x01C */</span>
-    <span class="kw">volatile</span> uint32_t ILPR, IBRD;   <span class="cm">/* 0x020, 0x024 */</span>
+    uint32_t reserved0[4];   <span class="cm">/* 0x008-0x014 */</span>
+    <span class="kw">volatile</span> uint32_t FR;    <span class="cm">/* 0x018 */</span>
+    uint32_t reserved1;      <span class="cm">/* 0x01C */</span>
+    <span class="kw">volatile</span> uint32_t ILPR, IBRD; <span class="cm">/* 0x020 */</span>
 } Good;
 <span class="kw">typedef</span> <span class="kw">struct</span> {
     <span class="kw">volatile</span> uint32_t DR, RSR;
-    uint32_t reserved0[3];          <span class="cm">/* one word short */</span>
+    uint32_t reserved0[3];   <span class="cm">/* one word short */</span>
     <span class="kw">volatile</span> uint32_t FR;
     uint32_t reserved1;
     <span class="kw">volatile</span> uint32_t ILPR, IBRD;
@@ -220,8 +256,10 @@ lost     0x0B</pre><p>0x4B is 0100 1011, so bits 0, 1, 3 and 6 are set. Clearing
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    printf(<span class="st">"good FR=%#x IBRD=%#x\n"</span>, OFF(Good, FR), OFF(Good, IBRD));
-    printf(<span class="st">"bad  FR=%#x IBRD=%#x\n"</span>, OFF(Bad, FR), OFF(Bad, IBRD));
+    printf(<span class="st">"good FR=%#x IBRD=%#x\n"</span>,
+           OFF(Good, FR), OFF(Good, IBRD));
+    printf(<span class="st">"bad  FR=%#x IBRD=%#x\n"</span>,
+           OFF(Bad, FR), OFF(Bad, IBRD));
     <span class="kw">return</span> 0;
 }</pre>
             </div>
@@ -232,17 +270,18 @@ bad  FR=0x14 IBRD=0x20</pre><p>In <code>Good</code>, DR is at 0, RSR at 4, the f
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 7: A Read That Removes The Byte" data-section="Week 50">
+        <section class="ds-deck__slide" data-id="question-7-a-read-that-removes-the-byte" data-title="Question 8: A Read That Removes The Byte" data-section="Week 50">
           <p class="ds-deck__kicker">Output Question · Week 50: Memory-Mapped I/O and Hardware Registers</p>
-          <h2>Question 7: A Read That Removes The Byte</h2>
+          <h2>Question 8: A Read That Removes The Byte</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q"><code>read_dr</code> models a UART data register: each read takes one byte out of the receive FIFO, and it returns -1 when the FIFO is empty. What does the program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
 
-<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> fifo[] = <span class="st">"ABCDEF"</span>;   <span class="cm">/* bytes waiting */</span>
+<span class="cm">/* bytes waiting */</span>
+<span class="kw">static</span> <span class="kw">const</span> <span class="kw">char</span> fifo[] = <span class="st">"ABCDEF"</span>;
 <span class="kw">static</span> <span class="kw">int</span> pos;
 
-<span class="kw">static</span> <span class="kw">int</span> read_dr(<span class="kw">void</span>)               <span class="cm">/* each read pops a byte */</span>
+<span class="kw">static</span> <span class="kw">int</span> read_dr(<span class="kw">void</span>)   <span class="cm">/* pops a byte */</span>
 {
     <span class="kw">return</span> fifo[pos] ? fifo[pos++] : -1;
 }
@@ -255,9 +294,10 @@ bad  FR=0x14 IBRD=0x20</pre><p>In <code>Good</code>, DR is at 0, RSR at 4, the f
         c = read_dr();
         printf(<span class="st">" %c"</span>, c);
     }
-    pos = 0;                           <span class="cm">/* refill the FIFO */</span>
+    pos = 0;               <span class="cm">/* refill the FIFO */</span>
     printf(<span class="st">"\nfixed:"</span>);
-    <span class="kw">while</span> ((c = read_dr()) != -1) printf(<span class="st">" %c"</span>, c);
+    <span class="kw">while</span> ((c = read_dr()) != -1)
+        printf(<span class="st">" %c"</span>, c);
     printf(<span class="st">"\n"</span>);
     <span class="kw">return</span> 0;
 }</pre>
@@ -269,9 +309,9 @@ fixed: A B C D E F</pre><p>In the buggy loop the condition reads a byte and thro
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 8: From A Register Table To C" data-section="Week 50">
+        <section class="ds-deck__slide" data-id="question-8-from-a-register-table-to-c" data-title="Question 9: From A Register Table To C" data-section="Week 50">
           <p class="ds-deck__kicker">Classic Question · Week 50: Memory-Mapped I/O and Hardware Registers</p>
-          <h2>Question 8: From A Register Table To C</h2>
+          <h2>Question 9: From A Register Table To C</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">The manual says: <code>UARTFR</code> is at offset 0x018 of the UART at 0x4000C000; bit 7 is TXFE, bit 5 TXFF, bit 4 RXFE and bit 3 BUSY, all read-only. Write macro definitions for the register and its bits, and a function <code>bool uart_tx_full(void)</code>. Say what makes each part correct.</p>
@@ -279,7 +319,9 @@ fixed: A B C D E F</pre><p>In the buggy loop the condition reads a byte and thro
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
 <pre>#define UART0_BASE 0x4000C000u
-#define UART_FR (*(volatile uint32_t *)(UART0_BASE + 0x018u))
+#define UART_FR \
+    (*(volatile uint32_t *) \
+     (UART0_BASE + 0x018u))
 #define FR_BUSY (1u &lt;&lt; 3)
 #define FR_RXFE (1u &lt;&lt; 4)
 #define FR_TXFF (1u &lt;&lt; 5)
@@ -292,9 +334,9 @@ bool uart_tx_full(void)
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 9: Review This Driver" data-section="Week 50">
+        <section class="ds-deck__slide" data-id="question-9-review-this-driver" data-title="Question 10: Review This Driver" data-section="Week 50">
           <p class="ds-deck__kicker">Classic Question · Week 50: Memory-Mapped I/O and Hardware Registers</p>
-          <h2>Question 9: Review This Driver</h2>
+          <h2>Question 10: Review This Driver</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">The overlay members below are all <code>volatile</code>. Find three defects in this driver code and give the corrected version.</p><pre><span class="kw">void</span> uart_init(<span class="kw">void</span>)
@@ -316,28 +358,32 @@ bool uart_tx_full(void)
               <summary>Show answer</summary>
 <p>(1) The UART is enabled first and configured afterwards, so it runs for a while with the old settings. Disable, configure, enable last. (2) <code>LCRH</code> is assigned, which writes zeros into every other field and into the reserved bits; change one field with read-modify-write. (3) <code>uart_getc</code> reads <code>DR</code> twice. The first read already removes a byte from the FIFO, so every other byte is lost, and a received zero byte is taken as "nothing there". Test the RXFE flag instead and read <code>DR</code> once.</p><pre>void uart_init(void)
 {
-    UART0-&gt;CTL = 0;                       /* disable */
+    UART0-&gt;CTL = 0;           /* disable */
     UART0-&gt;IBRD = 10;
     UART0-&gt;FBRD = 54;
     uint32_t v = UART0-&gt;LCRH;
     v &amp;= ~LCRH_WLEN_MASK;
     v |= LCRH_WLEN_8;
     UART0-&gt;LCRH = v;
-    UART0-&gt;CTL = CTL_UARTEN | CTL_TXE | CTL_RXE;   /* enable last */
+    /* enable last */
+    UART0-&gt;CTL = CTL_UARTEN
+               | CTL_TXE | CTL_RXE;
 }
 
 bool uart_getc(char *out)
 {
-    if (UART0-&gt;FR &amp; FR_RXFE) return false;     /* FIFO empty */
-    *out = (char)(UART0-&gt;DR &amp; 0xFFu);        /* one read */
+    if (UART0-&gt;FR &amp; FR_RXFE)
+        return false;     /* FIFO empty */
+    /* one read */
+    *out = (char)(UART0-&gt;DR &amp; 0xFFu);
     return true;
 }</pre>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 10: Macros Or A Struct Overlay" data-section="Week 50">
+        <section class="ds-deck__slide" data-id="question-10-macros-or-a-struct-overlay" data-title="Question 11: Macros Or A Struct Overlay" data-section="Week 50">
           <p class="ds-deck__kicker">Classic Question · Week 50: Memory-Mapped I/O and Hardware Registers</p>
-          <h2>Question 10: Macros Or A Struct Overlay</h2>
+          <h2>Question 11: Macros Or A Struct Overlay</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">Compare the two styles of register definition from the notes. Give two advantages of the struct overlay, one risk that comes with it, and say where <code>volatile</code> goes.</p>

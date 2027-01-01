@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 DEMO = {
     'baslik': 'Fit the Model on a Microcontroller',
-    'problem': ('A vibration sensor on a motor must recognize faults by itself, but its processor has 512 KB of memory. '
+    'problem': ('A vibration sensor on a motor must recognize faults by itself, but its processor has 512 KB of flash memory. '
                 'Choose how many bits to store each weight in; size, speed and accuracy change together.'),
     'html': '''
 <svg viewBox="0 0 390 286" width="390" height="286" role="img" aria-label="Quantized weights, decision regions and memory gauge"></svg>
@@ -128,5 +128,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('Embedded AI treats shrinking the model as part of the job: 8-bit <b>quantization</b> usually keeps accuracy and cuts memory '
-            'to a quarter. At 2 bits the decision boundaries fall apart.'),
+            'to a quarter. The tiny gain at 4 bits is a single test example out of 240, a matter of chance. At 2 bits the decision boundaries fall apart.'),
 }

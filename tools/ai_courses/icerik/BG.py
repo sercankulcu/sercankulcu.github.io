@@ -6,7 +6,7 @@ ICERIK = dict(
            'sahne nasıl bir üç boyutlu yapıya sahip. Girdi görüntüdür ama çıktı görüntü değildir: etiket, kutu, maske ya da '
            'derinliktir. Görüntüyü dönüştürmek görüntü işlemenin işidir.'),
     tarihce=[
-        ('1963', 'Larry Roberts\'ın doktora tezi, çizgi çizimlerinden üç boyutlu blokları çıkarır: alanın ilk çalışması.'),
+        ('1963', 'Larry Roberts\'ın doktora tezi, fotoğraftan çıkardığı çizgilerle üç boyutlu blokları kurar; alanın ilk çalışmalarındandır.'),
         ('1966', 'MIT\'de "Summer Vision Project": görünün bir yaz projesiyle çözülebileceği düşünülür; çözülmez.'),
         ('1982', 'Marr\'ın Vision kitabı yayımlanır: görüyü katmanlı bir hesaplama süreci olarak tanımlar.'),
         ('1999', 'Lowe SIFT özniteliklerini tanıtır: ölçek ve dönmeden etkilenmeyen yerel nokta eşleme.'),
@@ -18,10 +18,10 @@ ICERIK = dict(
         ('Sınıflandırma', 'Görüntünün bütününe etiket vermek: "kedi".'),
         ('Nesne bulma', 'Her nesneye kutu ve etiket: YOLO, Faster R-CNN.'),
         ('Anlamsal bölütleme', 'Her piksele bir sınıf: yol, yaya, araç.'),
-        ('Kamera modeli', 'İğne deliği modeli, kalibrasyon, iç ve dış parametre.'),
-        ('Çoklu görüş', 'Stereo, epipolar geometri, hareketten yapı.'),
+        ('Kamera modeli', 'Üç boyutlu noktanın hangi piksele düştüğü: iğne deliği modeli.'),
+        ('Çoklu görüş', 'Birden çok görüntüden derinlik ve 3B yapı çıkarmak: stereo.'),
         ('Hareket ve izleme', 'Optik akış; videoda nesneyi kareden kareye izleme.'),
-        ('Evrişimli ağlar', 'CNN; görüntü dönüştürücüsü (ViT) evrişimsiz seçenektir.'),
+        ('Evrişimli ağlar', 'Süzgeçlerini veriden öğrenen ağlar (CNN); ViT evrişimsiz seçenektir.'),
     ],
     akis=[('Görüntü\nal', 'kamera,\nvideo'), ('Ön işle', 'görüntü işleme\nadımları'), ('Temsil\nçıkar', 'öznitelik,\nCNN'),
           ('Yorumla', 'sınıf, kutu,\nderinlik'), ('Karar ver', 'fren, alarm,\nsayım')],
@@ -34,7 +34,7 @@ ICERIK = dict(
         ('Algoritmalar', 'arama, eşleme ve karmaşıklık: öznitelik eşleme ve izleme', '/teaching/algorithms/'),
     ],
     ayrisma=[
-        ('GI', 'Görüntü işlemede girdi de çıktı da görüntüdür; bilgisayarlı görüde girdi görüntü, çıktı anlamdır: etiket, kutu, derinlik.'),
+        ('GI', 'Görüntü işlemede girdi de çıktı da çoğunlukla görüntüdür; bilgisayarlı görüde girdi görüntü, çıktı anlamdır: etiket, kutu, derinlik.'),
         ('DO', 'Derin öğrenme genel bir araçtır; görü onu kamera geometrisi, çoklu görüş ve hareket bilgisiyle birlikte kullanır.'),
         ('BGR', 'Grafik sahne tanımından görüntü üretir; görü tersini yapar, görüntüden sahneyi kurmaya çalışır.'),
         ('OT', 'Örüntü tanıma her tür ölçümü sınıflandırır; görü sınıflandırmayı uzamsal yapı, konum ve 3B ile birlikte ele alır.'),
@@ -53,7 +53,7 @@ ICERIK = dict(
     yanilgilar=[
         ('Bilgisayarlı görü, görüntü işlemenin başka adıdır.', 'Görüntü işleme görüntüyü dönüştürür; görü görüntüden anlam çıkarır. Görü, görüntü işlemeyi ön adım olarak kullanır.'),
         ('Görü artık çözülmüş bir problemdir.', 'Ağlar, eğitim verisinden farklı ışık, hava ya da kamerada hâlâ belirgin biçimde yanılabilir.'),
-        ('Görü yalnızca derin öğrenmedir.', 'Kalibrasyon, stereo, SLAM ve 3B yeniden yapılandırma büyük ölçüde geometriye dayanır.'),
+        ('Görü yalnızca derin öğrenmedir.', 'Kalibrasyon, stereo, SLAM (konumlama ve haritalama) ve 3B yeniden yapılandırma büyük ölçüde geometriye dayanır.'),
         ('Model nesneyi insan gibi "görür".', 'Ağlar dokuya ve bağlama aşırı güvenebilir; küçük bir piksel değişikliği kararı çevirebilir.'),
     ],
     meslekler=['Bilgisayarlı görü mühendisi', 'Otonom sistemler mühendisi', 'AR/VR geliştiricisi', 'Robotik algı mühendisi', 'Araştırmacı'],
@@ -91,7 +91,7 @@ ICERIK = dict(
     riskler=[
         ('Yüz tanıma ve gözetim', 'Kalabalıkta kişi tanıma, rıza olmadan izlemeye dönüşebilir; birçok ülke kamusal alanda kullanımını sınırlıyor.'),
         ('Eşit olmayan başarım', 'Eğitim verisinde az temsil edilen ten renklerinde ve yaş gruplarında hata oranı belirgin biçimde yüksek çıkabilir.'),
-        ('Saldırgan örnekler', 'İnsanın önemsemeyeceği küçük bir çıkartma, bir dur levhasını model için başka bir levhaya çevirebilir.'),
+        ('Düşmanca örnekler', 'İnsanın önemsemeyeceği küçük bir çıkartma, bir dur levhasını model için başka bir levhaya çevirebilir.'),
         ('Güvenlik açısından kritik hatalar', 'Otonom sürüşte kaçırılan tek bir yaya, ortalama doğruluğun anlatmadığı bir bedeldir.'),
     ],
 )

@@ -42,16 +42,15 @@ NOT = dict(
             '<em>actuators</em>. Its behavior is described by an <em>agent function</em>, which maps the sequence of percepts received so '
             'far to an action. A common template for describing an agent is PEAS: performance measure, '
             'environment, actuators, sensors.',
-            ('tanim', 'Rational agent', 'For each percept sequence, a rational agent selects the action that is expected to '
-             '<strong>maximize the expected value of its performance measure</strong>, given everything it has perceived so far. '
+            ('tanim', 'Rational agent', 'For each percept sequence, a rational agent selects the action that <strong>maximizes the expected value of its performance measure</strong>, given everything it has perceived so far. '
              'Rationality does not mean being omniscient or never making mistakes; it means making the best use of the '
              'information available.'),
             ('tablo', ['Element', 'Robot vacuum example'],
-             [['Performance measure', 'number of clean squares at each time step'],
+             [['Performance measure', 'number of clean squares at the end of each step'],
               ['Environment', 'a two-square room (A and B), each square dirty or clean'],
               ['Actuators', 'suck, move to the other square'],
               ['Sensors', 'which square it is in and whether that square is dirty']]),
-            ('ornek', 'Comparing two agents by a measure', '<p>The room has two squares. The robot starts in '
+            ('ornek', 'Comparing three agents by a measure', '<p>The room has two squares. The robot starts in '
              '<strong>A</strong>, and both squares are dirty. The run lasts four time steps, and at the end of each step we count '
              'the clean squares. We try three agents:</p>'
              '<ol class="nt-steps">'
@@ -82,8 +81,7 @@ NOT = dict(
             'When the environment is fully observable and actions have certain outcomes, the agent can work out the result in its '
             'head before acting. The problem is formulated as a <em>state space</em>: an initial state, the actions available in each state '
             'together with their costs, and a goal test. A solution is a sequence of actions leading from the start to the goal, and search '
-            'finds it by expanding states systematically. Uninformed search looks only at cost: breadth-first search (BFS) '
-            'finds the path with the fewest actions, and uniform-cost search finds the cheapest path. <strong>A*</strong> additionally '
+            'finds it by expanding states systematically. Uninformed search has no idea how far away the goal is. Breadth-first search (BFS) looks at the states one action from the start, then those two actions away, then three, and so finds the path with the fewest actions. Uniform-cost search always expands the state that is cheapest to reach from the start, and finds the cheapest path. <strong>A*</strong> additionally '
             'uses a heuristic function that estimates how far away the goal still is.',
             ('tanim', 'A* search', 'For each node we compute <span class="m">f(n) = g(n) + h(n)</span>, where '
              '<span class="m">g(n)</span> is the cost of the path so far from the start to n and <span class="m">h(n)</span> is an '
@@ -105,13 +103,11 @@ NOT = dict(
              '<li><strong>Expand G</strong> (<span class="m">f = 8</span>): the goal has been reached. The path is '
              'S → A → B → G, with cost <span class="m">8</span>.</li></ol>'
              '<p>Compare the alternatives. BFS looks for the fewest actions: S → A → G (cost 13) and S → B → G (cost 9) have two '
-             'actions each, while the cheapest path (8) has three, so BFS prefers the others. Greedy search, which looks only '
+             'actions each, while the cheapest path (8) has three, so BFS prefers the others; if it expands A before B, it returns the path of cost 13. Greedy search, which looks only '
              'at <span class="m">h</span>, chooses B after S because its h is smaller, and reaches G at cost 9. A* adds g '
              'and h together and finds the cheapest path, of cost 8.</p>'),
             ('h3', 'How is a heuristic chosen?'),
-            'A good h is close to the true cost but never above it. For a robot moving one cell at a time in four directions on a grid, the Manhattan distance is an '
-            'admissible estimate, because obstacles can only make the path longer. The same idea works for the 8-puzzle: add up '
-            'each tile\'s distance from its goal square (row difference + column difference). The closer h is to the true cost, '
+            'A good h is close to the true cost but never above it. For a robot moving one cell at a time in four directions on a grid, the Manhattan distance (row difference + column difference) is an admissible estimate, because obstacles can only make the path longer. In the 8-puzzle, eight tiles on a 3 × 3 board are slid into the empty square until they reach a target arrangement; there we add up each tile\'s Manhattan distance from its goal square. The closer h is to the true cost, '
             'the fewer nodes A* has to expand; if h is always 0, A* reduces to uniform-cost search.',
             ('hata', '<p>Choosing a generous heuristic in the hope that it is "a better estimate". In the graph above, if '
              '<span class="m">h(B)</span> is set to 12 instead of 5, B\'s f becomes 15. After A is expanded, G, with '
@@ -139,10 +135,9 @@ NOT = dict(
              '<li><strong>Utilities.</strong> Braking costs 1 unit if there is no obstacle (an unnecessary stop) and 0 if '
              'there is one. Carrying on costs 100 units if there is an obstacle (a collision) and 0 if there is none.</li>'
              '<li><strong>Expected utilities.</strong> <span class="m">EU(brake) = −1 · 0.31 ≈ −0.31</span> and '
-             '<span class="m">EU(continue) = −100 · 0.69 ≈ −69.2</span>, so the robot brakes.</li>'
-             '<li><strong>A second alarm.</strong> If the sensor errors are independent, a second alarm multiplies the '
-             'odds by the likelihood ratio (90/10 = 9): the odds become 2.25 × 9 = 20.25, so <span class="m">P(O) ≈ 0.95</span>.</li></ol>'
-             '<p>Braking is the right decision even when the belief is low: carrying on is better only if '
+             '<span class="m">EU(continue) = −100 · 0.692 ≈ −69.2</span>, so the robot brakes.</li>'
+             '<li><strong>A second alarm.</strong> After the first alarm the odds (the probability of an obstacle divided by the probability of none) are 0.18/0.08 = 2.25. An alarm is 90/10 = 9 times as likely with an obstacle as without one, so if the errors of the two alarms are independent, the second alarm multiplies the odds by 9: 2.25 × 9 = 20.25, and <span class="m">P(O) = 20.25/21.25 ≈ 0.95</span>.</li></ol>'
+             '<p>Braking is the right decision even when the belief is low. The two losses are equal when <span class="m">100p = 1 − p</span>; carrying on is better only if '
              '<span class="m">P(O) &lt; 1/101 ≈ 0.01</span>. Because a collision is so costly, the robot slows down even '
              'when it is unsure whether there is an obstacle.</p>'),
             'Three ideas come together here: an observation changes the belief, utility evaluates the outcomes, and a rational '
@@ -179,7 +174,7 @@ NOT = dict(
         ('In a tree where every state has 3 actions, the goal lies at depth 4. In the worst case, how many nodes does BFS generate?',
          'The numbers of nodes at depths 0 to 4 are 1, 3, 9, 27 and 81, for a total of <span class="m">1 + 3 + 9 + 27 + 81 = 121</span>. '
          'This grows exponentially with depth: at depth 8 the total is 9841, which is why heuristic search is needed.'),
-        ('In the 8-puzzle, the start state is "2 8 3 / 1 6 4 / 7 _ 5" and the goal is "1 2 3 / 8 _ 4 / 7 6 5". Find the '
+        ('In the 8-puzzle, the start state is "2 8 3 / 1 6 4 / 7 _ 5" (rows are separated by /, and _ is the empty square) and the goal is "1 2 3 / 8 _ 4 / 7 6 5". Find the '
          'number of misplaced tiles and the Manhattan sum.',
          'The misplaced tiles are 2, 8, 1 and 6, so the count is 4. For the Manhattan sum, 2 is one column away (1), 8 is two squares away (2), '
          '1 is one square away (1) and 6 is one square away (1), while 3, 4, 5 and 7 are already in place. The total is '

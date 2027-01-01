@@ -54,7 +54,7 @@ PROFIL = {
         veri='çok metin (derlem)')),
     'PO': ('Pekiştirmeli Öğrenme', dict(
         yaklasim='ödülle deneme yanılma',
-        girdi='ortamla etkileşim: durum ve ödül',
+        girdi='çevreyle etkileşim: durum ve ödül',
         cikti='politika: durumdan eyleme kural',
         olcut='toplam beklenen ödül',
         matematik='yüksek: olasılık, dinamik programlama',
@@ -107,7 +107,7 @@ PROFIL = {
         cikti='ortak davranış, denge, anlaşma',
         olcut='toplam fayda, kararlılık',
         matematik='orta: oyun kuramı',
-        veri='az; benzetim')),
+        veri='az; simülasyon')),
     'AYE': ('Açıklanabilir YZ ve Etik', dict(
         yaklasim='insan merkezli değerlendirme',
         girdi='model, verisi ve kullanım bağlamı',
@@ -126,7 +126,7 @@ PROFIL = {
         yaklasim='piksel düzeyinde dönüşüm',
         girdi='görüntü',
         cikti='işlenmiş görüntü ya da bölgeler',
-        olcut='görsel kalite, PSNR',
+        olcut='görsel kalite, PSNR (tepe sinyal-gürültü oranı)',
         matematik='orta: evrişim, Fourier',
         veri='az; öğrenme şart değil')),
     'BG': ('Bilgisayarlı Görü', dict(
@@ -158,7 +158,7 @@ PROFIL = {
         matematik='orta',
         veri='çok; etiket sınırlı')),
     'BGR': ('Bilgisayar Grafiği', dict(
-        yaklasim='geometri ve ışık benzetimi',
+        yaklasim='geometri ve ışık simülasyonu',
         girdi='sahne: model, ışık, kamera',
         cikti='görüntü ya da animasyon',
         olcut='gerçekçilik, kare hızı',
@@ -170,7 +170,7 @@ PROFIL = {
         cikti='motor komutları, yol',
         olcut='görev başarısı, güvenlik',
         matematik='yüksek: dönüşümler, denetim',
-        veri='fiziksel deney ve benzetim')),
+        veri='fiziksel deney ve simülasyon')),
     'BIO': ('Biyometri', dict(
         yaklasim='eşleme ve doğrulama',
         girdi='yüz, parmak izi, iris, ses',

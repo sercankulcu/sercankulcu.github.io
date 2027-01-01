@@ -18,7 +18,7 @@ ICERIK = dict(
         ('Conditional entropy', 'Uncertainty left in one variable once the other is known.'),
         ('Mutual information', 'How much two variables tell about each other.'),
         ('KL divergence', 'Extra cost of coding one distribution with a code built for another.'),
-        ('Cross-entropy', 'The most common loss function in classification.'),
+        ('Cross-entropy', 'Average cost of coding for the wrong distribution; the classification loss.'),
         ('Source coding', 'Lossless compression: Huffman, arithmetic coding, LZ.'),
         ('Channel capacity', 'Highest rate that can pass reliably through a noisy channel.'),
         ('Error-correcting codes', 'Adding redundancy to detect and correct errors.'),
@@ -59,7 +59,7 @@ ICERIK = dict(
     ],
     meslekler=['Communications engineer', 'Compression and codec developer', 'Machine learning researcher',
                'Cryptography specialist', 'Data storage engineer'],
-    sonra=('Information theory is the mathematical gateway to ML: cross-entropy, KL divergence and mutual information '
+    sonra=('Information theory is one of the mathematical foundations of ML: cross-entropy, KL divergence and mutual information '
            'reappear in generative models, decision trees and representation learning. On the communications side, '
            'continue with digital signal processing and coding theory.'),
     kaynaklar=[
@@ -72,7 +72,7 @@ ICERIK = dict(
         'Entropy, joint and conditional entropy',
         'Mutual information and KL divergence',
         "Jensen's and the data processing inequalities",
-        'Typical sets and the AEP',
+        'Typical sets and asymptotic equipartition (AEP)',
         'Source coding theorem and Kraft inequality',
         'Huffman codes and arithmetic coding',
         'Universal compression: Lempel-Ziv',
@@ -97,8 +97,8 @@ ICERIK = dict(
     ],
     riskler=[
         ('Mutual information from little data', 'Histogram estimates of mutual information are biased upward on small samples; an irrelevant feature looks informative.'),
-        ('The wrong KL direction', 'KL(p‖q) and KL(q‖p) give different models: one pushes to cover every mode, the other to lock onto a single mode.'),
-        ('Secrets leaked by compression', 'Compressing secret data together with attacker-chosen text lets the size reveal the secret; the CRIME attack on TLS did this.'),
+        ('The wrong KL direction', 'KL(p‖q) and KL(q‖p) give different models: one pushes to cover every mode (peak) of the distribution, the other to lock onto a single one.'),
+        ('Secrets leaked by compression', 'Compressing secret data together with attacker-chosen text lets the size reveal the secret; the CRIME attack on web encryption (TLS) did this.'),
         ('Assuming independence', 'Treating symbols as independent overstates entropy; compression estimates and randomness assessments go wrong.'),
     ],
 )

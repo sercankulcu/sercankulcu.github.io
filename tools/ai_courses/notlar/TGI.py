@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
     excerpt='Bölüm 20 ders notu, Tıbbi Görüntü İşleme: Hounsfield birimi ve pencereleme, bölge büyütme ve Dice katsayısı, görüntü çakıştırma, çözümlü örnekler.',
-    lead=('Bir radyolog akciğer BT taramasında bir nodül görür ve üç ay sonraki taramada onun büyüyüp büyümediğini sormak '
-          'ister. Bunun için nodülün sınırını çizmesi, hacmini ölçmesi ve iki taramayı aynı hizaya getirmesi gerekir. '
+    lead=('Bir radyolog akciğerin bilgisayarlı tomografi (BT) taramasında bir nodül görür ve üç ay sonraki taramada onun büyüyüp '
+          'büyümediğini anlamak ister. Bunun için nodülün sınırını çizmesi, hacmini ölçmesi ve iki taramayı aynı hizaya getirmesi gerekir. '
           'Tıbbi görüntü işleme bu üç işin, yani görüntüyü doğru göstermenin, yapıyı ayırmanın ve görüntüleri '
           'karşılaştırmanın dersidir. Bu not dersi tanıtır ve çekirdek fikirlerini küçük, elle hesaplanabilen sayılarla '
           'gösterir.'),
@@ -13,7 +13,7 @@ NOT = dict(
                       'göstermek.'),
         ('Ölçme', 'Dice ve kesişim/birleşim oranını hesaplamak; voksel sayısını ve voksel boyutunu kullanarak hacim '
                   'bulmak.'),
-        ('Çakıştırma', 'Benzerlik ölçütünü en küçük yapan ötelemeyi aramak; yer işaretlerine katı dönüşüm uygulamak ve '
+        ('Çakıştırma', 'Kare farklarını en küçük yapan ötelemeyi aramak; yer işaretlerine katı dönüşüm uygulamak ve '
                        'hedef çakıştırma hatasını bulmak.'),
         ('Dersin yeri', 'Tıbbi görüntü işlemeyi görüntü işleme, bilgisayarlı görü, açıklanabilir yapay zekâ ve '
                         'biyoenformatikten ayıran noktaları söylemek.'),
@@ -21,9 +21,10 @@ NOT = dict(
     giris=[
         'Sıradan bir fotoğrafta piksel, ışığın parlaklığını anlatır ve parlaklığı biraz değiştirmek görüntüyü bozmaz. '
         'Tıbbi görüntüde ise değerlerin fiziksel anlamı vardır: BT\'de bir piksel dokunun X ışınını ne kadar soğurduğunu, '
-        'MR\'da dokunun manyetik özelliklerini gösterir. Bu yüzden her işlem şu soruyu da sorar: ölçümün anlamını koruyor '
+        'manyetik rezonansta (MR) dokunun manyetik özelliklerini gösterir. Bu yüzden her işlem şu soruyu da sorar: ölçümün anlamını koruyor '
         'muyum?',
-        'Dersin sorusu üç adımda özetlenebilir. Önce görüntü doğru okunur ve gösterilir (DICOM, pencereleme). Sonra '
+        'Dersin sorusu üç adımda özetlenebilir. Önce görüntü doğru okunur ve gösterilir (tıbbi görüntülerin '
+        'standart dosya biçimi DICOM ve pencereleme). Sonra '
         'ilgilenilen yapı, örneğin organ ya da tümör ayrılır ve ölçülür (bölütleme). Son olarak aynı hastanın farklı '
         'zamanlardaki ya da farklı cihazlardaki görüntüleri aynı koordinat sistemine oturtulur (çakıştırma). '
         'Başarı da sıradan görüntü işlemeden farklı ölçülür: sonuç bir hekimin çizdiği sınırla ve klinik karar '
@@ -66,7 +67,7 @@ NOT = dict(
              'penceresinde yalnız 24 gri düzeyle gösterilir. Dar pencere küçük farkları büyütür, geniş pencere '
              'çok farklı dokuları aynı görüntüde tutar.</p>'),
             'Radyolog bu yüzden aynı kesite akciğer, yumuşak doku ve kemik pencerelerinden bakar. Pencere yalnız '
-            '<em>gösterimi</em> değiştirir; veri 12 bitlik haliyle durur. Ölçüm ve model eğitimi için ise ilk HU değerleri '
+            '<em>gösterimi</em> değiştirir; veri 12 bitlik hâliyle durur. Ölçüm ve model eğitimi için ise ilk HU değerleri '
             'ya da bilinçle seçilmiş bir pencere kullanılır.',
             ('hata', '<p>Pencerelenmiş, 8 bitlik bir görüntüyü kaydedip sonra "HU değerleri" gibi kullanmak. Pencere '
              'dışındaki her değer 0 ya da 255\'e kırpılmıştır ve geri getirilemez: yukarıdaki yumuşak doku penceresinde '
@@ -79,7 +80,7 @@ NOT = dict(
             '<strong>bölge büyütmedir</strong>: kullanıcı tümörün içine bir tohum koyar; tohumun komşuları, değeri '
             'tohumdan en çok <span class="m">T</span> farklıysa bölgeye katılır, katılanların komşuları da aynı kuralla '
             'incelenir ve katılacak komşu kalmayınca durulur.',
-            ('ornek', 'Beşe beş bir kesitte bölge büyütme', '<p>Kontrastlı bir kesitin küçük bir bölümü (değerler '
+            ('ornek', 'Beşe beş bir kesitte bölge büyütme', '<p>Kontrast madde verilerek alınmış bir kesitin küçük bir bölümü (değerler '
              'temsilidir). Tümör parlak, çevresi koyu:</p>'
              '<div class="nt-tablewrap"><table class="nt-table"><tbody>'
              '<tr><td>40</td><td>42</td><td>45</td><td>41</td><td>38</td></tr>'
@@ -91,11 +92,13 @@ NOT = dict(
              'katılma aralığı <span class="m">82–102</span>.</p>'
              '<ol class="nt-steps">'
              '<li>Tohumun komşuları 90 (üst), 88 (sol), 87 (sağ) ve 86 (alt). Dördü de aralıktadır, hepsi katılır.</li>'
-             '<li>90\'ın yeni komşuları 42 (üst) ve 44 (sağ); 88\'in 41 ve 43; 87\'nin 44, 43 ve 41; 86\'nın 43, 41 '
-             've 41. Bunların hepsi 45\'in altındadır, 82\'ye ulaşmaz, katılmaz. Tek istisna 90\'ın ve 88\'in ortak '
+             '<li>90\'ın yeni komşuları 45 (üst) ve 44 (sağ); 88\'in 41 ve 43; 87\'nin 44, 43 ve 41; 86\'nın 43, 41 '
+             've 41. Bunların hiçbiri 45\'i geçmez, 82\'ye ulaşmaz, katılmaz. Tek istisna 90\'ın ve 88\'in ortak '
              'komşusu olan sol üstteki 85\'tir: aralıktadır, katılır.</li>'
              '<li>85\'in komşuları 42, 39, 88 ve 90: yeni katılan yok, büyütme durur.</li>'
              '<li>Bölge 6 pikseldir: 85, 90, 88, 92, 87, 86.</li></ol>'
+             '<p>Bazı sürümler komşuyu tohumla değil, bölgenin o andaki ortalamasıyla karşılaştırır; sunumdaki Dene slaytı '
+             'böyle çalışır.</p>'
              '<p>Uzmanın çizdiği maske bu 6 pikselin tümünü ve 90\'ın sağındaki 44\'lük pikseli, yani 7 pikseli içersin. '
              'İki maskenin kesişimi 6 pikseldir.</p>'),
             ('tanim', 'Dice katsayısı ve IoU', '<p>İki maske <span class="m">A</span> (algoritma) ve <span class="m">B</span> '
@@ -150,7 +153,7 @@ NOT = dict(
             'yer işaretlerinden (iki görüntüde elle ya da otomatik işaretlenen aynı anatomik noktalar) bulmak da '
             'mümkündür. Sonucun kalitesi <strong>hedef çakıştırma hatası</strong> (TRE) ile ölçülür: çakıştırmada '
             'kullanılmamış bir noktanın dönüşüm sonrası konumu ile gerçek konumu arasındaki uzaklık.',
-            ('hata', '<p>Benzerlik ölçütü küçüldü diye çakıştırmanın doğru olduğunu varsaymak. İki görüntüde '
+            ('hata', '<p>Benzerlik ölçütü iyileşti diye çakıştırmanın doğru olduğunu varsaymak. İki görüntüde '
              'ortak yapı azsa ya da ölçüt birden çok iyi çözüm veriyorsa eniyileme yanlış bir yerde durabilir. '
              'Sonuç, çakıştırmada kullanılmamış yer işaretlerinde TRE ile ve gözle denetlenir.</p>'),
         ]),

@@ -45,14 +45,14 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">C ile Programlama · Profesyonel · Hafta 48</div>
   <h1>Fuzzing ve Güvenlik Testi</h1>
-  <p class="c-wk-lead">Yazdığınız testler aklınıza gelen girdileri denetler. Fuzzer ise aklınıza gelmeyen milyonlarca girdi üretir ve hangi girdilerin yeni koda ulaştığına bakarak yönünü bulur. Bozuk bir girdinin uzaktan kod yürütmeye yol açabildiği C'de bu, en etkili test tekniklerinden biridir.</p>
+  <p class="c-wk-lead">Yazdığınız testler aklınıza gelen girdileri denetler. Fuzzer ise aklınıza gelmeyen milyonlarca girdi üretir ve hangi girdilerin yeni koda ulaştığına bakarak yeni girdilerini seçer. C'de bozuk bir girdi, saldırganın başka bir bilgisayardan kendi kodunu çalıştırmasına (uzaktan kod yürütme) kadar varabilir; bu yüzden fuzzing, dışarıdan veri okuyan C programlarında çok yararlı bir test tekniğidir. Bu tür girdi üreten araca <em>fuzzer</em>, yapılan işe <em>fuzzing</em> denir.</p>
   <div class="c-wk-goals">
     <strong>Bu haftanın sonunda şunları yapabilirsiniz</strong>
     <ul>
       <li>Bir libFuzzer hedefi (fuzz target) yazmak ve kendi ayrıştırıcınıza karşı çalıştırmak.</li>
       <li>Kapsama güdümünün fuzzing'i neden rastgele girdi üretmekten daha etkili kıldığını açıklamak.</li>
-      <li>Hatalar sessizce geçmesin, saptansın diye fuzzer'ı sanitizer'larla birlikte kullanmak.</li>
-      <li>Bir çökmeyi ayıklamak ve ona yol açan girdiyi küçültmek.</li>
+      <li>Hatalar gözden kaçmasın diye fuzzer'ı sanitizer'larla birlikte kullanmak.</li>
+      <li>Bir çökmeyi incelemek ve ona yol açan girdiyi küçültmek.</li>
       <li>Bir C programı için tehdit modeli (threat model) çıkarmak ve programı bu modele göre gözden geçirmek.</li>
     </ul>
   </div>
@@ -65,7 +65,7 @@ course:
 
   <p>Yalnızca rastgele girdi üretmenin neredeyse hiç yararı yoktur: geçerli bir dosya başlığının rastgele üretilme olasılığı yok sayılacak kadar küçüktür. Bu yüzden saf bir fuzzer'ın girdilerinin neredeyse tamamı ilk denetimde reddedilir.</p>
 
-  <p><strong>Kapsama güdümlü (coverage-guided)</strong> fuzzing bu durumu değiştirir. Program araçlandırılır (instrumentation); böylece fuzzer bir girdinin hangi dallara ulaştığını görebilir. Yeni koda ulaşan girdi saklanır ve üzerinde daha çok değişiklik yapılır; ulaşamayan girdi atılır. Sonuçta fuzzer, girdi biçimini kimse söylemeden öğrenen bir arama yürütür.</p>
+  <p><strong>Kapsama güdümlü (coverage-guided)</strong> fuzzing bu durumu değiştirir. Derleyici programa, hangi dalın çalıştığını sayan ek kod koyar. Buna <em>araçlandırma</em> (instrumentation) denir; sanitizer'lar da denetimlerini aynı yolla ekler. Böylece fuzzer bir girdinin hangi dallara ulaştığını görebilir. Yeni koda ulaşan girdi saklanır ve üzerinde rastgele küçük değişiklikler yapılır; ulaşamayan girdi atılır. Bir girdide yapılan küçük değişikliğe <em>mutasyon</em>, saklanan girdilerin tümüne <em>girdi kümesi</em> (corpus) denir. Sonuçta fuzzer, girdi biçimini kimse söylemeden öğrenen bir arama yürütür.</p>
 
 <div class="c-wk-step" role="group" aria-label="Kapsamanın rastgele baytları bir aramaya nasıl dönüştürdüğü, adım adım">
   <input type="radio" name="w48cov" id="w48cov-1" checked>
@@ -86,7 +86,7 @@ input "CREC"      → reached the version check (new!)     → KEEP, mutate
 input "CREC\x01"  → reached the length field (new!)      → KEEP, mutate
 input "CREC\x01\xff\xff\xff\xff" → allocation overflow   → CRASH</code></pre>
 
-  <p>Her adım, işe yaramış bir girdinin küçük bir mutasyonudur. Bir insanın tarif etmesi bir öğleden sonra sürecek bir dosya biçimini fuzzer dakikalar içinde keşfedebilir. Sonra da biçimin uç durumlarını bir insandan çok daha uzun süre sınar.</p>
+  <p>Her adım, işe yaramış bir girdinin küçük bir mutasyonudur. Örnekteki <code>CREC</code>, 37. haftadaki gibi dosyanın başına konan bir sihirli sayıdır; sürüm ve uzunluk alanları biçimi göstermek için yalınlaştırılmıştır. Basit bir dosya biçimini fuzzer dakikalar içinde keşfedebilir, sonra da uç durumlarını saatlerce sınar.</p>
 
   <p>Fuzzing'in, kapsamlı test takımları olan OpenSSL'de, SQLite'ta ve Linux çekirdeğinde binlerce hata bulmasının nedeni budur. Testler yazarın beklediği durumları kodlar; fuzzer ise yazarın beklemediği durumları arar.</p>
 </section>
@@ -110,12 +110,12 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
       -o fuzz_parser fuzz_parser.c parser.c
 ./fuzz_parser corpus/ -max_len=4096</code></pre>
 
-  <p>Bu tek komut programı araçlandırarak derler, fuzzing motorunu bağlar ve çalıştırır. Hedefte <code>main</code> fonksiyonu yoktur.</p>
+  <p>İlk komut programı araçlandırarak derler ve fuzzing motorunu bağlar; ikincisi çalıştırır. Sizin yazdığınız bu fonksiyona <em>fuzz hedefi</em> denir. Hedefte <code>main</code> yoktur: <code>main</code> libFuzzer'ın içindedir ve hedefi her girdi için bir kez çağırır. <code>data</code> bir C dizgisi değildir, sonunda <code>'\0'</code> bulunmaz; okunabilecek bayt sayısı <code>size</code>'dır.</p>
 
   <table>
     <thead><tr><th>İyi bir hedef</th><th>Neden</th></tr></thead>
     <tbody>
-      <tr><td>Belirlenimcidir</td><td>Aynı girdi aynı sonucu vermelidir; yoksa çökmeler yeniden üretilemez</td></tr>
+      <tr><td>Belirlenimcidir (deterministic)</td><td>Aynı girdi aynı sonucu vermelidir; yoksa çökmeler yeniden üretilemez</td></tr>
       <tr><td>Hızlıdır</td><td>Verim çok önemlidir; saniyede binlerce çalıştırma hedeflenmelidir</td></tr>
       <tr><td>Genel duruma dokunmaz</td><td>Bir yineleme bir sonrakini etkilememelidir</td></tr>
       <tr><td>Ayırdığını serbest bırakır</td><td>Yoksa sızıntı algılayıcısı her girdide tetiklenir</td></tr>
@@ -123,7 +123,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
     </tbody>
   </table>
 
-  <p>Hedefin içinde zamana, rastgeleliğe, ağa ya da dosya sistemine dayanan her şeyden kaçının. Sınanan kod bunlara ihtiyaç duyuyorsa fuzz derlemesinde yerlerine taslak (stub) koyun.</p>
+  <p>Hedefin içinde zamana, rastgeleliğe, ağa ya da dosya sistemine dayanan her şeyden kaçının. Sınanan kod bunlara ihtiyaç duyuyorsa fuzz derlemesinde yerlerine her zaman aynı değeri döndüren basit fonksiyonlar (stub) koyun.</p>
 
   <h3>Başlangıç girdi kümesi (seed corpus)</h3>
 
@@ -146,80 +146,81 @@ kw3="="
 <section>
   <h2><span class="c-wk-num">3</span>Sanitizer'larla fuzzing</h2>
 
-  <p>Bu nokta sık sık gözden kaçar. Fuzzer çökmeleri, takılmaları ve onaylama (assertion) hatalarını saptar. C'deki bellek hatalarının çoğu ise bunların hiçbirine yol açmaz; 20. haftadaki sessiz bozulmada program yanlış bir sonuç üreterek sonuna kadar çalışır.</p>
+  <p>Fuzzer yalnızca çökmeleri, takılmaları ve <code>abort</code> çağrılarını (örneğin yanlış çıkan bir <code>assert</code>) saptar. C'deki bellek hatalarının çoğu ise bunların hiçbirine yol açmaz; 20. haftadaki bellek bozulmasında program hiçbir ileti vermeden sonuna kadar çalışır ve yanlış bir sonuç üretir.</p>
 
-  <p>Sanitizer'lar bu sessiz kusurları anında görülen hatalara dönüştürür:</p>
+  <p>Sanitizer'lar bu kusurların oluştuğu anda programı bir raporla durdurur:</p>
 
   <table>
     <thead><tr><th>Bayrak</th><th>Çökmeye dönüştürdüğü</th></tr></thead>
     <tbody>
       <tr><td><code>-fsanitize=address</code></td><td>Taşmalar, serbest bırakıldıktan sonra kullanım, çift serbest bırakma, sızıntılar</td></tr>
       <tr><td><code>-fsanitize=undefined</code></td><td>İşaretli taşma, hatalı kaydırmalar, hizasız erişim</td></tr>
-      <tr><td><code>-fsanitize=memory</code></td><td>Başlatılmamış okumalar (ayrı derleme)</td></tr>
+      <tr><td><code>-fsanitize=memory</code></td><td>Değer atanmamış belleğin okunması (ASan ile birlikte kullanılamaz, ayrı derleme gerekir)</td></tr>
     </tbody>
   </table>
 
-  <p>UBSan varsayılan olarak raporunu yazar ve programı sürdürür; <code>-fno-sanitize-recover=undefined</code> programı durdurur, böylece fuzzer bunu bir çökme olarak kaydeder. <strong>Sanitizer olmadan yapılan fuzzing, var olan hataların yalnızca bir kısmını bulur.</strong> Girdileri fuzzer üretir, hataları sanitizer'lar saptar. İkisi de tek başına yetmez.</p>
+  <p>UBSan varsayılan olarak raporunu yazar ve programı sürdürür; <code>-fno-sanitize-recover=undefined</code> programı durdurur, böylece fuzzer bunu bir çökme olarak kaydeder. <strong>Sanitizer olmadan yapılan fuzzing, var olan hataların yalnızca bir kısmını bulur.</strong> Girdileri fuzzer üretir, hataları sanitizer'lar saptar.</p>
 
-  <p>Onaylamalar da yararlıdır, çünkü fuzzer bir abort'u bulgu sayar. Bir değişmezi ifade eden <code>assert</code>, bir mantık hatasını fuzzer'ın saptayabileceği bir duruma dönüştürür. Fuzz hedefinin <code>NDEBUG</code> <em>tanımlanmadan</em> derlenmesinin nedeni budur.</p>
+  <p><code>assert</code> de yararlıdır, çünkü fuzzer bir <code>abort</code>'u bulgu sayar. Program doğruysa her zaman geçerli olan koşula <em>değişmez</em> (invariant) denir. Bir değişmezi denetleyen <code>assert</code>, bir mantık hatasını fuzzer'ın saptayabileceği bir duruma dönüştürür. Fuzz hedefinin <code>NDEBUG</code> <em>tanımlanmadan</em> derlenmesinin nedeni budur.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Ayıklama ve küçültme</h2>
+<p>Bulunan çökmeleri tek tek yeniden üretip nedenlerine göre ayırma işine <em>ayıklama</em> (triage) denir.</p>
 
   <p>Bir çökme bulunduğunda libFuzzer girdiyi <code>crash-&lt;hash&gt;</code> dosyasına yazar. Çökmeyi bu dosyayla doğrudan yeniden üretebilirsiniz:</p>
 
 <pre><code>./fuzz_parser crash-a1b2c3d4              # replays that one input
 xxd crash-a1b2c3d4 | head</code></pre>
 
-  <p>Sonra girdiyi küçültün, çünkü 4000 baytlık bir girdi hatanın nedeni hakkında pek bir şey söylemez:</p>
+  <p>Sonra girdiyi küçültün, çünkü 4000 baytlık bir girdide hangi baytın hataya yol açtığı görülmez:</p>
 
 <pre><code>./fuzz_parser -minimize_crash=1 -runs=100000 crash-a1b2c3d4</code></pre>
 
-  <p>Küçültücü baytları tek tek çıkarır ve her seferinde çökmenin hâlâ olup olmadığını denetler. Bu, 43. haftadaki ikili aramanın sürüm geçmişi yerine girdi verisine uygulanmasıdır. Dört bin bayt genellikle birkaç düzine bayta iner ve o noktada kusur çoğu zaman açıkça görülür.</p>
+  <p>Küçültücü girdiden bayt çıkarır ve her seferinde çökmenin sürüp sürmediğini denetler. 43. haftada <code>git bisect</code> hatalı commit'i sürüm geçmişini daraltarak buluyordu; burada daraltılan şey girdidir. Dört bin bayt çoğunlukla birkaç düzine bayta iner ve kusuru görmek kolaylaşır.</p>
 
   <p>Ardından bu girdiyi kalıcı bir teste dönüştürün:</p>
 
 <pre><code>cp crash-a1b2c3d4 tests/regressions/overflow-in-length-field
 # the test suite replays every file in that directory</code></pre>
 
-  <p>Fuzzer'ın aynı hatayı ikinci kez bulması, makine zamanını boşa harcamak demektir. Geçmiş çökmelerden oluşan girdi kümesi, o hataları düzelten kod kadar değerlidir.</p>
+  <p>Böylece aynı hata geri dönerse fuzzer'ın onu yeniden bulması beklenmez; test hemen başarısız olur.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Tehdit modelleme</h2>
 
-  <p>Fuzzing bellek güvenliği hatalarını bulur, ama saldırganın neyin peşinde olduğunu söylemez. Kod yazılmadan önce yanıtlanması gereken dört soru vardır:</p>
+  <p>Fuzzing bellek hatalarını bulur, ama saldırganın neyi amaçlayabileceğini göstermez. <em>Tehdit modeli</em>, bir programda neyin korunduğunu, saldırının nereden gelebileceğini ve buna karşı ne yapıldığını yazan kısa bir listedir. Kod yazılmadan önce şu dört soruyla hazırlanır:</p>
 
   <ol>
     <li><strong>Neyin korunması gerekiyor?</strong> Kimlik bilgileri, kullanıcı verisi, kod yürütme yeteneği, erişilebilirlik.</li>
     <li><strong>Güvenilmeyen girdi nereden giriyor?</strong> Komut satırı argümanlarından, dosyalardan, ağdan ve 31. haftada belirtildiği gibi ortamdan.</li>
-    <li><strong>Ne ters gidebilir?</strong> C'de özellikle bellek bozulması, tamsayı taşması, enjeksiyon ve kaynak tükenmesi.</li>
+    <li><strong>Ne ters gidebilir?</strong> C'de özellikle bellek bozulması, tam sayı taşması, enjeksiyon (girdinin komut ya da biçim dizgisi olarak yorumlanması) ve belleğin ya da CPU'nun tükenmesi.</li>
     <li><strong>Bunu ne durdurur?</strong> Sınırda doğrulama, sınırlı kopyalar, denetlenen aritmetik, bellek ayırmada üst sınırlar.</li>
   </ol>
 
-  <p>Temel kavram <em>güven sınırıdır</em> (trust boundary). Sınırı geçen veri, geçtiği anda ve yalnızca bir kez doğrulanmalıdır; sınırın içindeki kod verinin iyi biçimli olduğunu varsayabilir. Her yerde yeniden doğrulama yapılırsa, denetimin daha önce yapılıp yapılmadığı belli olmayan bir kod ortaya çıkar.</p>
+  <p>Temel kavram, dışarıdan gelen verinin programın içine geçtiği yer olan <em>güven sınırıdır</em> (trust boundary). Sınırı geçen veri, geçtiği anda ve yalnızca bir kez doğrulanmalıdır; sınırın içindeki kod verinin iyi biçimli olduğunu varsayabilir. Her yerde yeniden doğrulama yapılırsa, denetimin daha önce yapılıp yapılmadığı belli olmayan bir kod ortaya çıkar.</p>
 
   <table>
     <thead><tr><th>C'ye özgü tehdit</th><th>Savunma</th><th>Hafta</th></tr></thead>
     <tbody>
       <tr><td>Tampon taşması</td><td>Sınırlı kopyalar, <code>snprintf</code>, ASan</td><td>14, 20</td></tr>
-      <tr><td>Bir boyutta tamsayı taşması</td><td><code>calloc</code>, açık aralık denetimi</td><td>36</td></tr>
+      <tr><td>Bir boyutta tam sayı taşması</td><td><code>calloc</code>, açık aralık denetimi</td><td>36</td></tr>
       <tr><td>Biçim dizgisi</td><td><code>printf("%s", user)</code>, <code>-Wformat-security</code></td><td>36</td></tr>
       <tr><td>Serbest bıraktıktan sonra kullanım</td><td><code>free</code> sonrası <code>NULL</code>, açık sahiplik</td><td>19, 20</td></tr>
       <tr><td>Sınırsız bellek ayırma</td><td>Güvenilmeyen kaynaklardan gelen boyutlara üst sınır koyun</td><td>40</td></tr>
-      <tr><td>Yol aşma (path traversal)</td><td>Önce kanonikleştirin, sonra öneki doğrulayın</td><td>—</td></tr>
+      <tr><td>Yol aşma (path traversal): <code>../</code> ile izin verilen dizinin dışına çıkmak</td><td>Yolu <code>realpath</code> ile mutlak hâle getirin, sonra izin verilen dizinle başladığını denetleyin</td><td>—</td></tr>
       <tr><td>Hash çakışmasıyla hizmet reddi</td><td>Rastgele hash tohumu</td><td>33</td></tr>
     </tbody>
   </table>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">6</span>Çözümlü örnek: 23. hafta ayrıştırıcısını fuzzlamak</h2>
+  <h2><span class="c-wk-num">6</span>Çözümlü örnek: yapılandırma ayrıştırıcısını fuzzlamak</h2>
 
-  <p>Yapılandırma ayrıştırıcısını alın ve fuzzer ile sınayın. Aşağıdaki sürümde bilerek bırakılmış üç kusur var; her biri gerçek programlarda görülen bir kalıptır.</p>
+  <p>Bu bölümde, 44. haftada incelenen koda benzeyen ve <code>anahtar = değer</code> satırları okuyan bir ayrıştırıcı fuzzer ile sınanıyor. Aşağıdaki sürümde bilerek bırakılmış üç kusur var; her biri gerçek programlarda görülen bir kalıptır.</p>
 
-  <p>Önce arayüze bakalım. <code>Config</code> opak olduğu için fuzzer bu koda yalnızca gerçek bir çağıranın kullanacağı giriş noktasından ulaşabilir. Bu, 28. haftadaki yöntemdir ve burada başka bir işe de yarar: fuzzer yalnızca gerçek arayüz üzerinden çalışır.</p>
+  <p>Önce arayüze bakalım. <code>Config</code> opak olduğu için fuzzer bu koda yalnızca gerçek bir çağıranın kullanacağı giriş noktasından ulaşabilir. Bu, 28. haftadaki yöntemdir; burada yararı, bulunan her çökmenin gerçek bir programda da oluşabilmesidir.</p>
 
 <pre><code>/* parser.h */
 #ifndef PARSER_H
@@ -354,16 +355,16 @@ allocated by thread T0 here:
     #1 0x… in config_parse parser.c:31
 artifact_written: crash-3f2a1b…</code></pre>
 
-  <p>Kusur, <code>char name[32]</code> dizisine sınırsız <code>strcpy</code> yapılmasıdır. Bu, 14. haftada anlatılan kusurdur ve fuzzer uzun bir satır üretir üretmez bulunmuştur. Klasik bir heap taşmasıdır: üzerine yazılan bir sonraki alan <code>values</code> işaretçisidir ve <code>config_free</code> daha sonra bu işaretçiyi <code>free</code>'ye geçirir.</p>
+  <p>Kusur, <code>char name[32]</code> dizisine sınırsız <code>strcpy</code> yapılmasıdır. Bu, 14. haftada anlatılan kusurdur ve fuzzer uzun bir satır üretir üretmez bulunmuştur. Bu bir heap taşmasıdır: üzerine yazılan bir sonraki alan <code>values</code> işaretçisidir ve <code>config_free</code> daha sonra bu işaretçiyi <code>free</code>'ye geçirir.</p>
 
   <p><strong>Bir dakika içinde: bellek ayırma boyutunda taşma.</strong></p>
 
 <pre><code>==12346==ERROR: AddressSanitizer: requested allocation size 0x…
 exceeds maximum supported size</code></pre>
 
-  <p>Bazı platformlarda daha kötüsü olur: hiçbir hata bildirilmez. <code>atoi</code> negatif bir sayı döndürür, <code>size_t</code>'ye dönüşüm bu sayıyı çok büyük bir değere çevirir, çarpma sarar (wraps), <code>malloc</code> küçük bir blokla başarılı olur ve döngü bu bloğun ötesine yazar. 36. haftadaki tamsayı taşmasından heap taşmasına giden zincirin tamamı, kimse aramadan bulunmuş olur.</p>
+  <p><code>size_t</code>'nin 32 bit olduğu platformlarda hiçbir hata bildirilmeyebilir. <code>atoi</code> negatif bir sayı döndürür, <code>size_t</code>'ye dönüşüm bu sayıyı çok büyük bir değere çevirir, çarpımın sonucu 32 bite sığmayıp başa sarar (wraps), <code>malloc</code> küçük bir blokla başarılı olur ve döngü bu bloğun ötesine yazar. 36. haftada tam sayı taşmasının heap taşmasına nasıl yol açtığı anlatılmıştı; fuzzer bu zinciri kendiliğinden bulur.</p>
 
-  <p><strong>Sessiz kusur.</strong> <code>atoi</code> başarısızlığı bildiremez, bu yüzden <code>timeout = abc</code> 0 değerini alır. Çökme olmadığı için fuzzer bunu fark edemez. Bu, fuzzing'in bilinmesi gereken bir sınırıdır. Bir onaylama eklenirse aralık dışı değerler saptanabilir (<code>abc</code> → 0 yine de onaylamadan geçer):</p>
+  <p><strong>Bulunamayan kusur.</strong> <code>atoi</code> başarısızlığı bildiremez, bu yüzden <code>timeout = abc</code> 0 değerini alır. Çökme olmadığı için fuzzer bunu fark edemez. Fuzzing yanlış sonuçları görmez. <code>config_parse</code>'ın sonuna, fuzz derlemesi için bir <code>assert</code> eklenirse aralık dışı değerler saptanabilir (<code>abc</code> → 0 yine de bu denetimden geçer). Dışarıdan gelen girdiyi yayın derlemesinde <code>assert</code> ile denetlemek yanlıştır (27. hafta); asıl çözüm aşağıdaki düzeltilmiş ayrıştırıcıdadır:</p>
 
 <pre><code>assert(c-&gt;timeout &gt;= 0 &amp;&amp; c-&gt;timeout &lt;= 3600);</code></pre>
 
@@ -377,7 +378,7 @@ xxd minimized-from-3f2a1b…</code></pre>
 00000020: 4141 4141 4141 4141 4141 4141 4141 4141  AAAAAAAAAAAAAAAA
 00000030: 4141 4141 41                             AAAAA</code></pre>
 
-  <p>Girdi elli üç bayta inmiştir ve kusur yalnızca girdiye bakarak bile anlaşılır.</p>
+  <p>Girdi 53 bayta inmiştir: <code>name=</code> ve 48 tane <code>A</code>. Kusurun uzun bir addan kaynaklandığı girdiden anlaşılır.</p>
 
   <h3>Düzeltilmiş ayrıştırıcı</h3>
 
@@ -405,7 +406,7 @@ xxd minimized-from-3f2a1b…</code></pre>
     c-&gt;value_count = (size_t)n;
 }</code></pre>
 
-  <p>Üç değişiklik yapıldı ve her biri daha önceki bir haftanın konusu: aralık denetimli <code>strtol</code> (23), kesilmeyi fark eden <code>snprintf</code> (14) ve <code>calloc</code>'tan önce bir üst sınır (36). Programı yeniden derleyin ve fuzzer'ı on dakika daha çalıştırın; hiçbir hata bulunmamalıdır.</p>
+  <p>Üç kusurun düzeltmesi önceki haftalardan gelir: aralık denetimli <code>strtol</code> (23; <code>parse_long</code>, 31. haftadaki fonksiyondur), kesilmeyi fark eden <code>snprintf</code> (14) ve <code>calloc</code>'tan önce bir üst sınır (36; <code>MAX_VALUES</code> sizin seçtiğiniz bir sabittir). <code>free(c-&gt;values)</code> satırı da gereklidir: <code>values</code> anahtarı iki kez geçerse ilk blok sızar ve fuzzer bunu da bildirir. <code>invalid</code> etiketinde <code>text</code> ve <code>c</code> serbest bırakılır ve <code>NULL</code> döndürülür. Programı yeniden derleyin ve fuzzer'ı on dakika daha çalıştırın; hiçbir hata bulunmamalıdır.</p>
 
   <h3>Çökmeleri test olarak saklayın</h3>
 
@@ -414,7 +415,7 @@ cp minimized-* tests/regressions/
 # and in CI:
 for f in tests/regressions/*; do ./fuzz_parser "$f" || exit 1; done</code></pre>
 
-  <p>Geçmişteki her çökme, her derlemede milisaniyeler içinde yeniden oynatılır. Bir fuzzing oturumunun en değerli çıktısı budur, düzeltmenin kendisinden bile değerlidir. Düzeltme bir gün geri alınabilir, ama test varsa bu fark edilir.</p>
+  <p>Geçmişteki her çökme, CI'da (29. hafta) her derlemeden sonra milisaniyeler içinde yeniden denenir. Düzeltme bir gün yanlışlıkla geri alınırsa bu testler başarısız olur ve durum fark edilir.</p>
 
   <h3>Sürekli çalıştırın</h3>
 
@@ -425,7 +426,7 @@ for f in tests/regressions/*; do ./fuzz_parser "$f" || exit 1; done</code></pre>
 afl-clang-fast -fsanitize=address -o parser_afl parser_afl.c parser.c
 afl-fuzz -i corpus -o findings -- ./parser_afl</code></pre>
 
-  <p>Fuzzing tek seferlik bir çalışma olarak yapılmamalıdır. Fuzzing'i ciddiye alan projeler onu sürekli çalıştırır; OSS-Fuzz bunu yüzlerce açık kaynaklı C projesi için yapıyor. Nedeni şudur: yeni kod yeni yollar getirir ve aylar boyunca büyümüş bir girdi kümesi, dakikalar içinde büyümüş olandan çok daha derine ulaşır.</p>
+  <p>AFL++ aynı işi yapan başka bir fuzzer'dır. <code>parser_afl.c</code>, girdiyi standart girdiden okuyup <code>config_parse</code>'a veren ve sizin yazacağınız kısa bir <code>main</code> programıdır. Fuzzing bir kez yapılıp bırakılmamalıdır; Google'ın OSS-Fuzz hizmeti yüzlerce açık kaynaklı projeyi sürekli sınar. Yeni kod yeni yollar getirir ve aylar boyunca büyümüş bir girdi kümesi, dakikalar içinde büyümüş olandan çok daha derine ulaşır.</p>
 </section>
 
 <section>
@@ -433,15 +434,15 @@ afl-fuzz -i corpus -o findings -- ./parser_afl</code></pre>
   <table>
     <thead><tr><th>Hata</th><th>Ne olur</th><th>Çözüm</th></tr></thead>
     <tbody>
-      <tr><td>Sanitizer olmadan fuzzing</td><td>Sessiz bozulma saptanmaz</td><td>Her zaman <code>-fsanitize=address,undefined</code>.</td></tr>
+      <tr><td>Sanitizer olmadan fuzzing</td><td>Çökmeye yol açmayan bozulma saptanmaz</td><td>Her zaman <code>-fsanitize=address,undefined</code>.</td></tr>
       <tr><td>Yavaş bir hedef</td><td>Saniyede binlerce yerine yüzlerce çalıştırma</td><td>G/Ç'yi kaldırın, girdi boyutuna üst sınır koyun.</td></tr>
       <tr><td>Belirlenimci olmayan hedef</td><td>Çökmeler yeniden üretilemez</td><td>Zaman, rastgelelik ve ağ kullanılmasın.</td></tr>
       <tr><td>Hedefte sızıntı</td><td>Her girdi bir sızıntı bildirir</td><td>Her yinelemede her şeyi serbest bırakın.</td></tr>
       <tr><td>Başlangıç girdi kümesi yok</td><td>İlk denetimden hiç geçemez</td><td>Geçerli örnekler ve bir sözlük verin.</td></tr>
       <tr><td>Bir çökmeyi küçültmemek</td><td>Okunacak 4000 bayt ilgisiz veri</td><td><code>-minimize_crash=1</code>.</td></tr>
-      <tr><td>Düzeltmeden sonra çöken girdileri atmak</td><td>Hata fark edilmeden geri döner</td><td>Onları regresyon testi olarak saklayın.</td></tr>
+      <tr><td>Düzeltmeden sonra çöken girdileri atmak</td><td>Hata fark edilmeden geri döner</td><td>Onları gerileme testi olarak saklayın.</td></tr>
       <tr><td>Sürümden önce yalnızca bir kez fuzzlamak</td><td>Yeni kod hiç taranmaz</td><td>Sürekli çalıştırın.</td></tr>
-      <tr><td>Mantık hatalarını bulmasını beklemek</td><td>Yanlış yanıt bir çökme sayılmaz</td><td>Değişmezlere onaylama ekleyin.</td></tr>
+      <tr><td>Mantık hatalarını bulmasını beklemek</td><td>Yanlış yanıt bir çökme sayılmaz</td><td>Değişmezleri <code>assert</code> ile denetleyin.</td></tr>
     </tbody>
   </table>
 </section>
@@ -455,8 +456,8 @@ afl-fuzz -i corpus -o findings -- ./parser_afl</code></pre>
   </details>
 
   <details>
-    <summary>C'de sanitizer olmadan fuzzing neden neredeyse işe yaramaz?</summary>
-    <p>Çünkü fuzzer yalnızca çökmeleri, takılmaları ve abort'ları görebilir; C'deki bellek hatalarının çoğu ise bunların hiçbirine yol açmaz. Bir taşma komşu belleği sessizce bozar ve program normal biçimde sona erer. Sanitizer'lar bu sessiz kusurları anında hataya dönüştürür. Böylece girdileri fuzzer üretir, hataları sanitizer saptar.</p>
+    <summary>C'de sanitizer olmadan fuzzing neden hataların çoğunu kaçırır?</summary>
+    <p>Çünkü fuzzer yalnızca çökmeleri, takılmaları ve <code>abort</code>'ları görebilir; C'deki bellek hatalarının çoğu ise bunların hiçbirine yol açmaz. Bir taşma komşu belleği bozar, ama program normal biçimde sona erer. Sanitizer'lar kusurun oluştuğu anda programı durdurur. Böylece girdileri fuzzer üretir, hataları sanitizer saptar.</p>
   </details>
 
   <details>
@@ -466,18 +467,18 @@ afl-fuzz -i corpus -o findings -- ./parser_afl</code></pre>
 
   <details>
     <summary>Çöken bir girdiyi hata ayıklamadan önce neden küçültürsünüz?</summary>
-    <p>Çünkü dört bin baytlık bir girdide çoğunlukla ilgisiz baytlar vardır ve nedeni bu girdiyle bulmak yavaştır. Küçültücü, çökmenin sürüp sürmediğini denetleyerek baytları çıkarır ve girdiyi genellikle birkaç düzine bayta indirir. O noktada kusur çoğu zaman yalnızca girdiye bakarak anlaşılır. Bu, 43. haftadaki ikili aramanın veriye uygulanmasıdır.</p>
+    <p>Çünkü dört bin baytlık bir girdide çoğunlukla ilgisiz baytlar vardır ve nedeni bu girdiyle bulmak yavaştır. Küçültücü, çökmenin sürüp sürmediğini denetleyerek baytları çıkarır ve girdiyi genellikle birkaç düzine bayta indirir. O noktada kusur çoğu zaman yalnızca girdiye bakarak anlaşılır.</p>
   </details>
 
   <details>
     <summary>Hata düzeltildikten sonra çöken girdiler neden saklanır?</summary>
-    <p>Çünkü bu girdiler hazır regresyon testleridir: milisaniyeler içinde yeniden oynatılır ve düzeltmenin yerinde durduğunu doğrular. Bu testler olmazsa sonraki bir yeniden düzenleme (refactor) kusuru sessizce geri getirebilir ve fuzzer zaten bilinen bir hatayı yeniden bulmak için saatlerce çalışır. Saklanan girdi kümesi çoğu zaman düzeltmenin kendisinden daha kalıcı bir değer taşır.</p>
+    <p>Çünkü bu girdiler hazır gerileme testleridir: milisaniyeler içinde yeniden oynatılır ve düzeltmenin yerinde durduğunu doğrular. Bu testler olmazsa sonraki bir yeniden düzenleme (refactor) kusuru kimse fark etmeden geri getirebilir ve fuzzer zaten bilinen bir hatayı yeniden bulmak için saatlerce çalışır.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Bundan sonrası</h2>
-  <p>49. hafta gömülü sistemler bloğunu başlatıyor. Bu blokta ortam tamamen değişir: işletim sistemi yoktur, <code>malloc</code> yoktur, RAM birkaç kilobayttır ve derleyici, üzerinde çalıştığı işlemciden farklı bir işlemci için kod üretir. Son kırk sekiz haftada edindiğiniz çalışma disiplini, böyle bir ortamda çalışmayı mümkün kılar.</p>
+  <p>49. hafta gömülü sistemler bloğunu başlatıyor. Bu blokta ortam tamamen değişir: işletim sistemi yoktur, <code>malloc</code> yoktur, RAM birkaç kilobayttır ve derleyici, üzerinde çalıştığı işlemciden farklı bir işlemci için kod üretir. Bugüne kadar öğrendiğiniz bellek, tür ve bit işlemleri orada da aynı biçimde kullanılır.</p>
 </section>
 
 <div class="c-wk-next">

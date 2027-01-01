@@ -77,9 +77,10 @@ DEMO = {
       var k2 = KANIT.slice(); k2[1] = null;
       var o = sorgula(k2).p[2];
       outs[1].innerHTML = "Fıskiye kanıtı olmadan P(Yağmur) = %" + f(100 * o, 1) + "; kanıtla %" + f(100 * q.p[2], 1) + ". " +
-        (KANIT[3] === 1 && KANIT[1] === 1 ? "Islaklığı fıskiye zaten açıklıyor: yağmur <b>açıklanarak dışlandı</b>." : "Bir düğüm ötekinin inancını ağ üzerinden değiştirdi.");
+        (KANIT[3] === 1 && KANIT[1] === 1 ? "Islaklığı fıskiye zaten açıklıyor: buna <b>açıklayarak eleme</b> denir." :
+        Math.abs(o - q.p[2]) < 1e-9 ? "Değişmedi: bulut durumu bilinince fıskiye yağmur hakkında yeni bilgi vermez." : "Fıskiye kanıtı yağmurun olasılığını ağ üzerinden değiştirdi.");
     } else {
-      outs[1].innerHTML = "Okların yönü nedenselliği gösterir ama çıkarım iki yöne de akar: ıslak çimden geriye, yağmura ve buluta doğru. Önce çimi ıslak yapın, sonra fıskiyeyi açın.";
+      outs[1].innerHTML = "Bu ağda oklar nedenden sonuca çizildi, ama çıkarım iki yöne de akar: ıslak çimden geriye, yağmura ve buluta doğru. Önce çimi ıslak yapın, sonra fıskiyeyi açın.";
     }
   }
   var ORN = [[null, null, null, null], [null, null, null, 1], [null, 1, null, 1]];
@@ -90,5 +91,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('Dört değişkenin 16 birleşik durumu tablo olarak tutulmadı; ağ yalnız <b>yerel koşullu olasılıkları</b> saklar. '
-            'Kanıt gelince numaralandırma bu küçük tablolardan istenen sonsal olasılığı hesaplar.'),
+            'Kanıt gelince, kanıta uyan durumların olasılıkları bu küçük tablolardan hesaplanıp toplanır.'),
 }

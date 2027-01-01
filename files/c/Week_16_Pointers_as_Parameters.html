@@ -45,13 +45,13 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Intermediate · Week 16</div>
   <h1>Pointers as Function Parameters</h1>
-  <p class="c-wk-lead">Pointers stop being a mechanism this week and become a design tool. How a function reports failure, what it promises not to modify, who owns the memory it returns — all of that is expressed in its parameter list, and the compiler will enforce most of it if you let it.</p>
+  <p class="c-wk-lead">This week uses pointers to design functions. How a function reports failure, what it promises not to modify and who owns the memory it returns can all be written in its parameter list, and the compiler then checks most of it.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
       <li>Design a function that returns a status and writes its result through an output parameter.</li>
       <li>Distinguish <code>const char *</code>, <code>char * const</code>, and <code>const char * const</code>, and use the right one.</li>
-      <li>Apply <code>const</code> correctness as a discipline rather than decoration.</li>
+      <li>Apply <code>const</code> correctness as a consistent rule.</li>
       <li>Return a pointer safely, and recognize every way of doing it unsafely.</li>
       <li>Read any C declaration using the right-left rule, without guessing.</li>
     </ul>
@@ -78,12 +78,12 @@ if (!parse_int(input, &amp;value)) {
 
   <p>This is the convention to use when <em>every</em> value is a legitimate result. A function returning a temperature cannot use −1 as a failure code, and cannot use 0 either. Separating "did it work" from "what is the answer" removes the problem entirely.</p>
 
-  <h3>Rules that make output parameters pleasant</h3>
+  <h3>Rules for output parameters</h3>
   <ul>
-    <li>Put output parameters that return a single value last, after the inputs, as <code>frexp</code> and <code>modf</code> do. A buffer to be filled goes first, as in <code>snprintf</code> and <code>strcpy</code>.</li>
+    <li>Put output parameters that return a single value last, after the inputs. In <code>&lt;math.h&gt;</code>, <code>modf</code> (which splits a number into its whole and fractional parts) and <code>frexp</code> (which splits it into a fraction and a power of 2) work this way. A buffer to be filled goes first, as in <code>snprintf</code> and <code>strcpy</code>.</li>
     <li>Do not write to <code>*out</code> on the failure path. Leaving the caller's variable untouched is easier to reason about than partially filling it.</li>
-    <li>Document whether <code>out</code> may be <code>NULL</code>. If it may, check it. If it may not, say so — and consider <code>assert</code>, which week 27 introduces.</li>
-    <li>One output parameter is fine; three is a signal that the results belong together in a structure, which is week 21.</li>
+    <li>Document whether <code>out</code> may be <code>NULL</code>. If it may, check it. If it may not, say so. You can then also use <code>assert</code>, a check that stops the program when its condition is false; week 27 covers it.</li>
+    <li>One output parameter is fine; three is a signal that the results belong together in a structure, a type that groups several values under one name (week 21).</li>
   </ul>
 </section>
 
@@ -114,14 +114,14 @@ q = other;         /* error: the pointer is const */</code></pre>
 
   <p>By far the most common and most useful is <code>const char *</code>, and more generally <code>const T *</code> for any parameter the function only reads.</p>
 
-  <h3><code>const</code> correctness as a discipline</h3>
-  <p>The rule is simple: <strong>every pointer parameter that the function does not modify should be <code>const</code></strong>. The benefits compound.</p>
+  <h3><code>const</code> correctness as a consistent rule</h3>
+  <p>The rule is simple: <strong>every pointer parameter that the function does not modify should be <code>const</code></strong>. This has three benefits.</p>
 
   <p>It <em>documents</em> the interface. <code>void process(const char *in, char *out)</code> tells you which way data flows before you read a line of the body.</p>
 
-  <p>It is <em>enforced</em>. An accidental write is a compile error, not a bug. Contrast with a comment saying "does not modify src", which is unchecked and rots.</p>
+  <p>It is <em>enforced</em>. An accidental write is a compile error, not a bug. A comment saying "does not modify src" gives no such guarantee: nobody checks it, and it goes out of date.</p>
 
-  <p>It <em>propagates</em>. A caller holding a <code>const char *</code> cannot pass it to a function taking <code>char *</code>. If you omit <code>const</code> in one place, callers are forced to omit it too, or to cast it away — and a codebase with casts scattered through it has lost the benefit entirely. Add <code>const</code> from the start; retrofitting it is genuinely painful.</p>
+  <p>It <em>propagates</em>. A caller holding a <code>const char *</code> cannot pass it to a function taking <code>char *</code>. If you omit <code>const</code> in one place, callers are forced to omit it too, or to cast it away — and a codebase with casts scattered through it has lost the benefit entirely. Add <code>const</code> from the start; adding it later means changing many functions at once.</p>
 
   <div class="c-wk-trap">
     <p><strong>Casting <code>const</code> away.</strong> <code>char *bad = (char *)some_const_pointer;</code> compiles. If the object really is constant — a string literal, for instance — writing through the result is undefined behavior and typically crashes. A cast that removes <code>const</code> is a claim that you know the object is actually writable; if you cannot justify that claim, the cast is a bug.</p>
@@ -167,7 +167,7 @@ bool format_into(char *dst, size_t dst_size, int code)
 /* Fine, but the caller must free it — say so in the name or a comment */
 char *duplicate(const char *s);   /* caller frees the result */</code></pre>
 
-  <p>The third form is worth adopting as a default. It puts the caller in control of where the memory comes from, it cannot leak, and it works identically whether the buffer is on the stack, in a static, or on the heap. Week 19 covers the fourth, where ownership becomes an explicit part of every interface.</p>
+  <p>The third form is worth adopting as a default. It puts the caller in control of where the memory comes from, it cannot leak (lose memory that nobody gives back), and it works identically whether the buffer is on the stack, in a static, or on the heap. Week 19 covers the fourth, where ownership becomes an explicit part of every interface.</p>
 </section>
 
 <section>
@@ -196,13 +196,13 @@ void print_grid(const int *flat, size_t rows, size_t cols); /* manual   */</code
 <section>
   <h2><span class="c-wk-num">5</span>Reading declarations: the right-left rule</h2>
 
-  <p>C declarations are notoriously hard to read because the syntax mirrors <em>use</em> rather than structure. There is a mechanical procedure, and once you know it nothing is ambiguous.</p>
+  <p>C declarations are hard to read because the syntax mirrors <em>use</em> rather than structure. There is a mechanical procedure, and once you know it nothing is ambiguous.</p>
 
   <div class="c-wk-note">
     <p><strong>The rule.</strong> Start at the identifier. Move right as far as you can, then left, alternating, obeying parentheses. Read <code>[]</code> as "array of", <code>()</code> as "function returning", and <code>*</code> as "pointer to".</p>
   </div>
 
-  <p>Worked through, from easy to unpleasant:</p>
+  <p>Here are worked examples, from easy to hard. The last two rows contain a <em>function pointer</em>: a pointer that holds the address of a function and can be used to call it. Week 30 covers these; here you only need to read the declaration.</p>
 
   <table>
     <thead><tr><th>Declaration</th><th>Reads as</th></tr></thead>
@@ -218,7 +218,7 @@ void print_grid(const int *flat, size_t rows, size_t cols); /* manual   */</code
 
   <p>Take the last one step by step. Start at <code>f</code>. To the right is <code>[3]</code> — array of 3. Parentheses close, so go left: <code>*</code> — of pointers to. Now outside the parentheses, right again: <code>(int)</code> — functions taking <code>int</code>. Then left: <code>char *</code> — returning a pointer to <code>char</code>. Done, and nothing was guessed.</p>
 
-  <p>Two practical notes. The <code>cdecl</code> tool, available online and as a package, translates declarations in both directions and is worth using while the rule is still new. And in your own code, a <code>typedef</code> usually beats a virtuoso declaration:</p>
+  <p>Two practical notes. The <code>cdecl</code> tool, available online and as a package, translates declarations in both directions and is worth using while the rule is still new. And in your own code, a <code>typedef</code>, which gives a type a new name, is usually easier to read than a complicated declaration:</p>
 
 <pre><code>typedef char *(*string_maker)(int);
 string_maker f[3];          /* the same type, comprehensible */</code></pre>
@@ -227,7 +227,7 @@ string_maker f[3];          /* the same type, comprehensible */</code></pre>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">6</span>Worked example: a parser with an honest contract</h2>
+  <h2><span class="c-wk-num">6</span>Worked example: a parser with a clear contract</h2>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -374,9 +374,11 @@ int main(void)
 
   <h3>Why <code>parse_int</code> is written that way</h3>
 
-  <p>Compare it with <code>atoi</code>, which is what most textbooks reach for. <code>atoi("abc")</code> returns 0 — indistinguishable from <code>atoi("0")</code>. It cannot report overflow. It has no way to tell you there was trailing garbage. Every one of those is a real defect, and <code>strtol</code> with a checked <code>endptr</code> and <code>errno</code> closes all three.</p>
+  <p>Compare it with <code>atoi</code>, which is what most textbooks reach for. <code>atoi("abc")</code> returns 0 — indistinguishable from <code>atoi("0")</code>. It cannot report overflow. It has no way to tell you there was trailing garbage. Every one of those is a real defect, and <code>strtol</code> with a checked end pointer (<code>end</code>) and <code>errno</code> fixes all three.</p>
 
-  <p>The <code>char *end</code> argument is itself an output parameter, written by <code>strtol</code> to say where it stopped. Checking <code>end == text</code> detects "no digits"; checking <code>*end != '\0'</code> detects trailing rubbish. That pattern is worth memorizing — week 23 uses it for command-line arguments and week 48 fuzzes it.</p>
+  <p><code>strtol(text, &amp;end, 10)</code> reads the number at the start of the text in base 10 and returns it as a <code>long</code>. <code>errno</code>, from <code>&lt;errno.h&gt;</code>, is an <code>int</code> in which library functions store an error code; when the number does not fit in a <code>long</code>, <code>strtol</code> sets it to <code>ERANGE</code>. A successful call does not reset <code>errno</code>, so you must set it to zero before the call.</p>
+
+  <p>The <code>char *end</code> argument is itself an output parameter, written by <code>strtol</code> to say where it stopped. Checking <code>end == text</code> detects "no digits"; checking <code>*end != '\0'</code> detects trailing rubbish. That pattern is worth memorizing — week 23 uses it for command-line arguments and week 48 tests it with a large number of random inputs (fuzzing).</p>
 
   <h3>Make the compiler enforce <code>const</code></h3>
 
@@ -388,7 +390,7 @@ int main(void)
 
 <pre><code>params.c:71:15: error: assignment of read-only location '*values'</code></pre>
 
-  <p>Not a warning — an error. The contract in the signature is checked by the compiler on every build, for free, forever. That is what distinguishes <code>const</code> from a comment.</p>
+  <p>The compiler reports an error here, so the program is not built at all. It checks the contract in the signature on every build, with no extra work from you. That is what distinguishes <code>const</code> from a comment.</p>
 
   <h3>Watch a dangling return fail</h3>
 
@@ -406,7 +408,7 @@ printf("%s\n", broken());</code></pre>
   <p>After this warning GCC returns <code>NULL</code> in place of the local's address, so the program most likely dies with a segmentation fault. Build it with Clang and -fsanitize=address, run it with <code>ASAN_OPTIONS=detect_stack_use_after_return=1</code> (older versions leave this check off by default), and the diagnosis is exact:</p>
 <pre><code>==1234==ERROR: AddressSanitizer: stack-use-after-return</code></pre>
 
-  <p>Then fix it the right way — by making the caller supply the buffer, as <code>describe_into</code> does — and note that the fix changed the interface, not the body. Lifetime is an interface question.</p>
+  <p>Then fix it the right way — by making the caller supply the buffer, as <code>describe_into</code> does — and note that the fix changed the interface, not the body. How long the returned object lives is decided by the signature.</p>
 </section>
 
 <section>
@@ -415,12 +417,12 @@ printf("%s\n", broken());</code></pre>
     <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
     <tbody>
       <tr><td>Using a sentinel like −1 where every value is valid</td><td>Failure indistinguishable from a result</td><td>Status return plus an output parameter.</td></tr>
-      <tr><td>Writing to <code>*out</code> before validating</td><td>Caller's variable clobbered on failure</td><td>Write only on the success path.</td></tr>
-      <tr><td>Omitting <code>const</code> on read-only parameters</td><td>Contract unstated; <code>const</code> callers forced to cast</td><td>Add it from the start; retrofitting is painful.</td></tr>
+      <tr><td>Writing to <code>*out</code> before validating</td><td>Caller's variable overwritten on failure</td><td>Write only on the success path.</td></tr>
+      <tr><td>Omitting <code>const</code> on read-only parameters</td><td>Contract unstated; <code>const</code> callers forced to cast</td><td>Add it from the start; adding it later is a lot of work.</td></tr>
       <tr><td>Casting <code>const</code> away to silence an error</td><td>Possible write to read-only memory</td><td>Fix the signature instead.</td></tr>
       <tr><td>Returning a pointer to a local</td><td>Dangling pointer</td><td>Caller-supplied buffer, static data, or <code>malloc</code> with documented ownership.</td></tr>
       <tr><td>A destination buffer with no size parameter</td><td>Cannot be used safely — the <code>strcpy</code> defect</td><td>Always pass the size alongside.</td></tr>
-      <tr><td>Using <code>atoi</code> for user input</td><td>Cannot distinguish 0 from failure</td><td><code>strtol</code> with <code>endptr</code> and <code>errno</code> checked.</td></tr>
+      <tr><td>Using <code>atoi</code> for user input</td><td>Cannot distinguish 0 from failure</td><td><code>strtol</code> with <code>end</code> and <code>errno</code> checked.</td></tr>
       <tr><td>Guessing at a declaration's meaning</td><td>Wrong type, confusing errors</td><td>Apply the right-left rule, or introduce a <code>typedef</code>.</td></tr>
     </tbody>
   </table>

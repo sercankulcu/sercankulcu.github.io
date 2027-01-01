@@ -2,7 +2,7 @@
 layout: without-sidebar
 title: "Week 27: Error Handling Strategies"
 permalink: /files/c/slides/Week_27_Error_Handling.html
-excerpt: "Programming with C, Week 27 slides: checking return values, errno with perror and strerror, assert and static_assert, the goto cleanup idiom."
+excerpt: "Programming with C, Week 27 slides: checking return values, errno with perror and strerror, assert and static_assert, the goto cleanup pattern."
 lang: en
 hreflang:
   tr: /files/c/sunumlar/Hafta_27_Hata_Yonetimi.html
@@ -94,7 +94,7 @@ course:
           <div class="ds-deck__subtitle">Programming with C</div>
           <div role="group" class="ds-deck__agenda" aria-label="Contents of the week">
             <span>Four kinds of error</span><span>Return values</span><span>errno</span>
-            <span>Assertions</span><span>The goto cleanup idiom</span><span>Error contracts</span>
+            <span>Assertions</span><span>The goto cleanup pattern</span><span>Error contracts</span>
           </div>
           <small>Sercan KÜLCÜ · Giresun University</small>
         </section>
@@ -129,12 +129,12 @@ course:
           <p class="ds-deck__foot">What separates robust C from fragile C is consistency: one convention, applied everywhere, with exactly one cleanup path per function.</p>
         </section>
 
-        <section class="ds-deck__slide" data-title="A Bug or a State of the World?" data-section="Four Kinds of Error">
+        <section class="ds-deck__slide" data-id="a-bug-or-a-state-of-the-world" data-title="A Bug or an Ordinary Situation?" data-section="Four Kinds of Error">
           <p class="ds-deck__kicker">Four Kinds of Error</p>
-          <h2>A Bug or a State of the World?</h2>
+          <h2>A Bug or an Ordinary Situation?</h2>
           <p>The last two kinds are often confused, and the distinction drives every decision this week.</p>
           <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
-            <div class="ds-deck__card"><span class="ds-deck__tag">Environmental</span><strong>A file that does not exist</strong>Not a bug. It is a legitimate state of the world that the program must handle: report it, return a status, let the caller decide.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Environmental</span><strong>A file that does not exist</strong>Not a bug. It is an ordinary situation that the program must handle: report it, return a status, let the caller decide.</div>
             <div class="ds-deck__card"><span class="ds-deck__tag">Programmer error</span><strong>A null pointer where the documentation forbids one</strong>A bug. No amount of runtime handling makes the program correct; the code that passed it must be fixed.</div>
           </div>
           <div class="ds-deck__callout"><b>Environmental failures get error handling. Programmer errors get assertions.</b></div>
@@ -163,7 +163,7 @@ course:
         <section class="ds-deck__slide" data-title="Making Callers Check" data-section="Checking Return Values">
           <p class="ds-deck__kicker">Checking Return Values</p>
           <h2>Making Callers Check: <code>[[nodiscard]]</code></h2>
-          <p>Nothing tells you that you forgot a check. You can, however, mark your own functions so that a caller who ignores the result is warned.</p>
+          <p>If you forget a check, the compiler usually says nothing. You can, however, mark your own functions so that a caller who ignores the result is warned.</p>
 <pre class="c27-big">[[nodiscard]] <span class="kw">bool</span> buffer_append(Buffer *b, <span class="kw">const</span> <span class="kw">char</span> *text);   <span class="cm">/* C23 */</span></pre>
           <p class="c27-lbl c27-gap">A caller that ignores the result (compiled with <code>-std=c2x</code>)</p>
 <pre class="c27-con">nd.c:7:5: <span class="c27-w">warning</span>: ignoring return value of function declared with 'nodiscard' attribute [-Wunused-result]
@@ -171,7 +171,7 @@ course:
       |     ^~~~~~~~~~~~~ ~~~~~~</pre>
           <ul class="ds-deck__small c27-gap">
             <li>Before C23, GCC and Clang offer the same check as <code>__attribute__((warn_unused_result))</code>.</li>
-            <li>Use it on anything whose result must not be ignored. It is the only mechanism C offers for enforcing that a caller checks.</li>
+            <li>Use it on anything whose result must not be ignored. It only produces a warning; add <code>-Werror</code> to stop the build.</li>
           </ul>
         </section>
 
@@ -225,7 +225,7 @@ fprintf(stderr, "%s: %s\n", path, strerror(errno));
             </ul>
           
 <pre class="c27-gap">gcc -DNDEBUG -O2 …          # assertions compiled out</pre>
-          <div class="ds-deck__callout"><b>Never put a side effect in an assertion.</b> <code>assert(buffer_append(b, "x"));</code> works in a debug build and silently does nothing in a release build, because the whole expression disappears. The program works while you test it and fails when you ship it.</div>
+          <div class="ds-deck__callout"><b>Never put a side effect in an assertion.</b> <code>assert(buffer_append(b, "x"));</code> works in a debug build and does nothing in a release build, because the whole expression disappears. The program works while you test it and fails when you ship it.</div>
         </section>
 
         <section class="ds-deck__slide" data-title="assert or a Real Check?" data-section="Assertions">
@@ -239,7 +239,7 @@ fprintf(stderr, "%s: %s\n", path, strerror(errno));
               <tr><td>Documenting an assumption executably</td><td>Conditions the caller is allowed to hit</td></tr>
             </tbody>
           </table>
-          <p class="ds-deck__foot">An assertion does not make a program correct. It makes a bug obvious at the boundary where it was introduced.</p>
+          <p class="ds-deck__foot">An assertion does not make a program correct. It shows a bug in the place where it was made.</p>
         </section>
 
         <section class="ds-deck__slide" data-title="static_assert" data-section="Assertions">
@@ -255,8 +255,8 @@ fprintf(stderr, "%s: %s\n", path, strerror(errno));
         </section>
 
         <!-- ============ GOTO CLEANUP ============ -->
-        <section class="ds-deck__slide" data-title="Early Returns Multiply the Releases" data-section="The goto Cleanup Idiom">
-          <p class="ds-deck__kicker">The goto Cleanup Idiom</p>
+        <section class="ds-deck__slide" data-title="Early Returns Multiply the Releases" data-section="The goto Cleanup Pattern">
+          <p class="ds-deck__kicker">The goto Cleanup Pattern</p>
           <h2>Early Returns Multiply the Releases</h2>
           <pre class="c27-sm"><span class="cm">/* The version everyone writes first */</span>
 <span class="kw">bool</span> process(<span class="kw">const</span> <span class="kw">char</span> *in_path, <span class="kw">const</span> <span class="kw">char</span> *out_path)
@@ -285,10 +285,10 @@ fprintf(stderr, "%s: %s\n", path, strerror(errno));
           
         </section>
 
-        <section class="ds-deck__slide" data-title="One Exit, One Release Each" data-section="The goto Cleanup Idiom">
-          <p class="ds-deck__kicker">The goto Cleanup Idiom</p>
+        <section class="ds-deck__slide" data-title="One Exit, One Release Each" data-section="The goto Cleanup Pattern">
+          <p class="ds-deck__kicker">The goto Cleanup Pattern</p>
           <h2>One Exit, One Release Each</h2>
-          <p class="ds-deck__small">The idiom used throughout the Linux kernel, SQLite, and most serious C libraries. Top and bottom of the function:</p>
+          <p class="ds-deck__small">The pattern used in the Linux kernel, SQLite, and most serious C libraries. Top and bottom of the function:</p>
           <div class="ds-deck__two c27-two3">
             <div>
               <p class="c27-lbl">Every resource starts as NULL</p>
@@ -303,7 +303,7 @@ fprintf(stderr, "%s: %s\n", path, strerror(errno));
               <p class="ds-deck__small">Each failure in between is <code>goto cleanup;</code>.</p>
               <ul class="ds-deck__small">
             <li><code>free(NULL)</code> is defined to do nothing; the <code>NULL</code> guards handle the file pointers.</li>
-            <li>Adding a fourth resource means one acquisition and one release, nothing more.</li>
+            <li>A fourth resource needs only a variable, one acquisition, and one release.</li>
           </ul>
             </div>
           </div>
@@ -322,8 +322,8 @@ cleanup:
 }</pre>
         </section>
 
-        <section class="ds-deck__slide" data-title="Code Trace: process When out Fails" data-section="The goto Cleanup Idiom">
-          <p class="ds-deck__kicker">The goto Cleanup Idiom · Step through the code</p>
+        <section class="ds-deck__slide" data-title="Code Trace: process When out Fails" data-section="The goto Cleanup Pattern">
+          <p class="ds-deck__kicker">The goto Cleanup Pattern · Step through the code</p>
           <h2>Code Trace: <code>process</code> When <code>out</code> Fails</h2>
           <div class="ds-trace c27-trace c27-side">
             
@@ -365,8 +365,8 @@ cleanup:
           </div>
         </section>
 
-        <section class="ds-deck__slide" data-title="Cascading Labels" data-section="The goto Cleanup Idiom">
-          <p class="ds-deck__kicker">The goto Cleanup Idiom · Step by step</p>
+        <section class="ds-deck__slide" data-title="Cascading Labels" data-section="The goto Cleanup Pattern">
+          <p class="ds-deck__kicker">The goto Cleanup Pattern · Step by step</p>
           <h2>Cascading Labels in Reverse Order</h2>
           <p class="ds-deck__small">For resources with distinct cleanup, each failure jumps to the label that releases only what has been acquired so far. Each step marks the lines that run.</p>
           <div class="ds-trace c27-trace c27-side">
@@ -393,11 +393,11 @@ fail_in:
                 <div class="ds-deck__step" data-line="1,2,3,4,13,14,15,16" data-vars="in=open; out=failed; buffer=—"><p class="ds-deck__stepnote"><b><code>out</code> fails:</b> jump to <code>close_in</code>; only <code>fclose(in)</code> runs.</p></div>
                 <div class="ds-deck__step" data-line="1,2,3,4,5,6,11,12,13,14,15,16" data-vars="in=open; out=open; buffer=failed"><p class="ds-deck__stepnote"><b><code>malloc</code> fails:</b> jump to <code>close_out</code>; both files are closed, newest first.</p></div>
                 <div class="ds-deck__step" data-line="1,2,3,4,5,6,7,9,10,11,12,13,14,15,16" data-vars="in=open; out=open; buffer=allocated"><p class="ds-deck__stepnote"><b>The work fails:</b> jump to <code>free_buf</code>; all three are released and <code>ok</code> stays <code>false</code>.</p></div>
-                <div class="ds-deck__step" data-line="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16" data-vars="in=open; out=open; buffer=allocated"><p class="ds-deck__stepnote"><b>Success:</b> <code>ok = true</code>, then execution falls through every label. Same releases, same door.</p></div>
+                <div class="ds-deck__step" data-line="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16" data-vars="in=open; out=open; buffer=allocated"><p class="ds-deck__stepnote"><b>Success:</b> <code>ok = true</code>, then execution falls through every label. Same releases, same exit.</p></div>
               </div>
             </div>
           </div>
-          <p class="ds-deck__foot">This is the one place where week 10's warning about <code>goto</code> does not apply: C gives no other tool for this problem.</p>
+          <p class="ds-deck__foot">This is the second of the two accepted uses of <code>goto</code> from week 10: C does not release resources automatically.</p>
         </section>
 
         <!-- ============ CONTRACT ============ -->
@@ -432,9 +432,9 @@ fail_in:
           
         </section>
 
-        <section class="ds-deck__slide" data-title="Four Decisions Worth Copying" data-section="An Error Contract">
+        <section class="ds-deck__slide" data-id="four-decisions-worth-copying" data-title="Four Decisions in the Contract" data-section="An Error Contract">
           <p class="ds-deck__kicker">An Error Contract</p>
-          <h2>Four Decisions Worth Copying</h2>
+          <h2>Four Decisions in the Contract</h2>
           <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
             <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>A named enumeration</strong>Not bare integers. Week 22's <code>switch</code> warning then tells every caller when you add a status.</div>
             <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>Success is zero</strong>Matches the rest of C and lets <code>if (status != CSV_OK)</code> read naturally.</div>
@@ -621,13 +621,13 @@ cleanup:
           <p class="ds-deck__foot">Under the leak checker there is no further output: none of these runs leaks, including those that failed after opening two files and allocating a buffer.</p>
         </section>
 
-        <section class="ds-deck__slide" data-title="What the Design Buys" data-section="Worked Example">
+        <section class="ds-deck__slide" data-id="what-the-design-buys" data-title="Looking at the Results" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example</p>
-          <h2>What the Design Buys</h2>
+          <h2>Looking at the Results</h2>
           <div class="ds-deck__grid ds-deck__grid--3">
             <div class="ds-deck__card c27-c"><strong>No path leaks</strong>One case failed before acquiring anything, three after acquiring all three resources; the same cleanup block released exactly what each had acquired.</div>
-            <div class="ds-deck__card c27-c"><strong><code>lines_out</code> untouched</strong><code>-1</code> for every failure except the missing file, which prints the <code>errno</code> message instead. Stale data cannot pass for a result.</div>
-            <div class="ds-deck__card c27-c"><strong>One line in two places</strong>A second buffer: initialize it to <code>NULL</code>, allocate it, add one <code>free</code>. The early-return version needs five edits.</div>
+            <div class="ds-deck__card c27-c"><strong><code>lines_out</code> untouched</strong><code>-1</code> for every failure except the missing file, which prints the <code>errno</code> message instead. Old data cannot pass for a result.</div>
+            <div class="ds-deck__card c27-c"><strong>Three small additions</strong>A second buffer: initialize it to <code>NULL</code>, allocate it, add one <code>free</code>. The early-return version needs five edits.</div>
           </div>
           <p class="c27-lbl c27-gap">The rest of the run: stdout and stderr in a terminal</p>
 <pre class="c27-con">== errno must be saved before reporting ==
@@ -643,11 +643,11 @@ cleanup:
           <h2>Two Experiments</h2>
           <div class="ds-deck__two">
             <div>
-              <p class="c27-lbl">1. Break the assertion</p>
+              <p class="c27-lbl">1. Make the assertion fail</p>
 <pre class="c27-sm">double_numbers(NULL, "out.txt", &amp;lines);</pre>
 <pre class="c27-con">errors: errors.c:41: double_numbers: Assertion `in_path != NULL' failed.
 Aborted (core dumped)</pre>
-              <p class="ds-deck__small c27-gap">Rebuild with <code>-DNDEBUG</code> and the null pointer reaches <code>fopen</code>, which is undefined behavior. With glibc <code>fopen</code> simply fails, and the bug looks like an ordinary system error (Bad address). The assertion made it obvious at the boundary.</p>
+              <p class="ds-deck__small c27-gap">Rebuild with <code>-DNDEBUG</code> and the null pointer reaches <code>fopen</code>, which is undefined behavior. With glibc <code>fopen</code> simply fails, and the bug looks like an ordinary system error (Bad address). The assertion shows the bug where it was made.</p>
             </div>
             <div>
               <p class="c27-lbl">2. Remove the goto</p>
@@ -673,7 +673,7 @@ Aborted (core dumped)</pre>
               <tr><td>Reading <code>errno</code> after other calls</td><td>Overwritten by the reporting code</td><td>Save it immediately</td></tr>
               <tr><td>Testing <code>errno</code> with no failure</td><td>Meaningless: it may be set on success</td><td>Check the return value first</td></tr>
               <tr><td>Side effects inside <code>assert</code></td><td>Disappear under <code>NDEBUG</code></td><td>Never put work in an assertion</td></tr>
-              <tr><td><code>assert</code> on user input</td><td>Release build accepts bad input silently</td><td>Real checks for anything external</td></tr>
+              <tr><td><code>assert</code> on user input</td><td>Release build accepts bad input without a warning</td><td>Real checks for anything external</td></tr>
               <tr><td>Cleanup duplicated per return</td><td>One branch forgets a release</td><td>A single cleanup label</td></tr>
               <tr><td>Uninitialized resource variables</td><td>Cleanup frees garbage</td><td>Initialize all to <code>NULL</code> at the top</td></tr>
               <tr><td>Writing outputs before validating</td><td>Caller sees half-written results</td><td>Write only on the success path</td></tr>
@@ -703,7 +703,7 @@ fail_a:
     <span class="kw">return</span> ok;
 }</pre>
             <div>
-              <p class="ds-deck__small"><code>step</code> prints <code>acquire NAME: ok</code> or <code>acquire NAME: FAILED</code> and returns <code>works</code>.</p>
+              <p class="ds-deck__small"><code>step</code> prints <code>acquire NAME: ok</code> or <code>acquire NAME: FAILED</code> and returns its second argument.</p>
               <ol class="ds-deck__small">
                 <li>What does <code>run(true, true, false)</code> print?</li>
                 <li>What does <code>run(true, false, true)</code> print?</li>
@@ -737,7 +737,7 @@ fail_a:
             <ol>
               <li>Real check: an environmental failure that can happen in any run.</li>
               <li><code>assert</code>: an invariant of your own code; if it breaks, it is a bug.</li>
-              <li>Real check: anything from outside the program is a legitimate input to reject.</li>
+              <li>Real check: data from outside the program can always be wrong.</li>
               <li><code>assert</code>: a violated precondition is a programmer error.</li>
               <li><code>static_assert</code>: a fact about sizes, checked at compile time.</li>
             </ol>
@@ -777,7 +777,7 @@ assert(fclose(f) == 0);</pre>
             <li>Check every call that can fail; the failure convention differs between functions.</li>
             <li><code>errno</code> means something only after a reported failure; set it to 0 when needed and <strong>save it immediately</strong>.</li>
             <li><code>assert</code> vanishes under <code>NDEBUG</code>: no side effects, never for external input. <code>static_assert</code> cannot be disabled.</li>
-            <li>The goto cleanup idiom: resources start as <code>NULL</code>, every failure jumps to one label, one exit.</li>
+            <li>The goto cleanup pattern: resources start as <code>NULL</code>, every failure jumps to one label, one exit.</li>
             <li>A module states one <strong>error contract</strong>: named statuses, zero for success, outputs untouched on failure, ownership stated once.</li>
           </ul>
         </section>

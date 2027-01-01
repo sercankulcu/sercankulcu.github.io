@@ -16,7 +16,7 @@ ICERIK = dict(
     kavramlar=[
         ('Autonomous agent', 'Decides for its own goal without outside control.'),
         ('BDI architecture', 'Agent model that reasons with beliefs, desires and intentions.'),
-        ('Communication language', 'Messages such as propose, request, inform: FIPA ACL.'),
+        ('Communication language', 'Message types such as propose, request, inform; FIPA ACL is a standard.'),
         ('Coordination', 'Making agents\' actions fit together without conflict.'),
         ('Negotiation', 'Agents with different interests reaching agreement: bargaining.'),
         ('Auctions and task allocation', 'Dividing work with Contract Net and auctions.'),

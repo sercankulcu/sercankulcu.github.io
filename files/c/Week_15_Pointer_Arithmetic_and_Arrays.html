@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Intermediate · Week 15</div>
   <h1>Pointer Arithmetic and Arrays</h1>
-  <p class="c-wk-lead">Week 13 established that <code>values[i]</code> means <code>*(values + i)</code>. This week takes that identity seriously and develops the arithmetic behind it — including the rules that say which pointer operations are legal and which are quietly undefined.</p>
+  <p class="c-wk-lead">Week 13 established that <code>values[i]</code> means <code>*(values + i)</code>. This week develops the arithmetic behind that identity — including the rules that say which pointer operations are legal and which are undefined without any warning.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -99,6 +99,8 @@ p + 3      /* twelve bytes further on, pointing at values[3] */</code></pre>
     <p class="c-wk-cap">Each step is <code>sizeof(int)</code> bytes. The pointer's type is what supplies the scale.</p>
   </div>
 
+  <p>A <code>char</code> has size 1, so a <code>char *</code> moves one byte at a time. The expression <code>(char *)(p + 1) - (char *)p</code> in the worked example below converts both addresses to <code>char *</code> and so measures the distance between them in bytes.</p>
+
   <p>Because of this scaling, the two notations are interchangeable:</p>
 
 <pre><code>values[2]      /* 30 */
@@ -143,7 +145,7 @@ ptrdiff_t gap = end - start;     /* 3, not 12 */</code></pre>
 <section>
   <h2><span class="c-wk-num">3</span>The rules you may not break</h2>
 
-  <p>Pointer arithmetic is only defined <strong>within a single array</strong>, plus one position past its end. Outside that, the behavior is undefined — not merely unpredictable.</p>
+  <p>Pointer arithmetic is only defined <strong>within a single array</strong>, plus one position past its end. Outside that, the behavior is undefined: the standard guarantees nothing about the result.</p>
 
   <table>
     <thead><tr><th>Expression</th><th>Legal?</th></tr></thead>
@@ -159,7 +161,7 @@ ptrdiff_t gap = end - start;     /* 3, not 12 */</code></pre>
   <p>The one-past-the-end allowance exists precisely so the loop above can terminate: <code>q &lt; values + n</code> must be able to form <code>values + n</code>. The standard grants that address and nothing beyond it.</p>
 
   <div class="c-wk-trap">
-    <p><strong>Why <code>values - 1</code> matters in practice.</strong> A reverse loop written as <code>for (int *q = values + n - 1; q &gt;= values; q--)</code> forms <code>values - 1</code> on the final decrement, before the comparison fails. That is undefined behavior, and on a segmented or checked implementation it can genuinely misbehave. Moving the decrement into the test, as in <code>for (int *q = values + n; q-- &gt; values; )</code>, does not cure it: when <code>q == values</code> the post-decrement still computes <code>values - 1</code>. The <code>size_t</code> countdown <code>i-- &gt; 0</code> from week 12 is safe only because unsigned arithmetic wraps; pointer arithmetic does not wrap. Compare first and step back inside the body instead: <code>const int *q = values + n; while (q &gt; values) { q--; ... }</code>. Here <code>q</code> is decremented only while it is still above <code>values</code>, so the lowest address it ever holds is <code>values</code> itself.</p>
+    <p><strong>Why <code>values - 1</code> matters in practice.</strong> A reverse loop written as <code>for (int *q = values + n - 1; q &gt;= values; q--)</code> forms <code>values - 1</code> on the final decrement, before the comparison fails. That is undefined behavior, and on a machine that divides memory into segments, or on an implementation that checks pointers, it can genuinely misbehave. Moving the decrement into the test, as in <code>for (int *q = values + n; q-- &gt; values; )</code>, does not cure it: when <code>q == values</code> the post-decrement still computes <code>values - 1</code>. The <code>size_t</code> countdown <code>i-- &gt; 0</code> from week 12 is safe only because unsigned arithmetic wraps; pointer arithmetic does not wrap. Compare first and step back inside the body instead: <code>const int *q = values + n; while (q &gt; values) { q--; ... }</code>. Here <code>q</code> is decremented only while it is still above <code>values</code>, so the lowest address it ever holds is <code>values</code> itself.</p>
   </div>
 </section>
 
@@ -215,7 +217,7 @@ for (size_t i = 0; i &lt; count; i++) {
 
   <p>The array holds three pointers, each pointing at a literal somewhere in read-only memory. The strings need not be the same length, because the array stores addresses rather than the text. This is exactly the shape of <code>argv</code> in week 23.</p>
 
-  <p>And an <em>output parameter that is itself a pointer</em>, which week 19 needs for reallocation:</p>
+  <p>And an <em>output parameter that is itself a pointer</em>, which week 19 needs when allocating memory. In the example, <code>malloc</code> receives a number of bytes, reserves that much memory and returns its address as a <code>void *</code>. Since <code>**out</code> is an <code>int</code>, <code>sizeof **out</code> is the size of one element:</p>
 
 <pre><code>static void allocate(int **out, size_t n)
 {
@@ -363,14 +365,14 @@ int main(void)
 
   <h3>Check that index and pointer style compile to equivalent code</h3>
 
-  <p>Do not take the claim on trust. Generate the assembly at <code>-O2</code> and compare the two functions:</p>
+  <p>You can check this claim. Generate the assembly at <code>-O2</code> and compare the two functions. <code>sed</code> is a shell command that edits text line by line. The first command removes <code>static</code> from the two functions, because otherwise the compiler inlines them into <code>main</code>; the last two show only the lines of the function named:</p>
 
 <pre><code>sed 's/^static long sum_/long sum_/' ptrmath.c &gt; ptrmath_ext.c
 gcc -std=c17 -O2 -S ptrmath_ext.c -o ptrmath.s
 sed -n '/sum_indexed:/,/ret/p' ptrmath.s
 sed -n '/sum_pointer:/,/ret/p' ptrmath.s</code></pre>
 
-  <p>On x86-64 with GCC the two bodies are often identical. Clang keeps scaled addressing in the index loop and a moving pointer in the other, but the work per element is the same. Choose the one that reads better, and let week 34 handle the cases where the generated code really does matter.</p>
+  <p>On x86-64 with GCC the two bodies are often identical. Clang uses scaled addressing (computing start + 4 × index inside one instruction) in the index loop and a moving pointer in the other, but the work per element is the same. Choose the one that reads better, and let week 34 handle the cases where the generated code really does matter.</p>
 
   <h3>Break a rule on purpose</h3>
 
@@ -399,7 +401,7 @@ READ of size 4 at 0x7ffd... 'values' (line 66)</code></pre>
       <tr><td>Comparing pointers into different arrays with <code>&lt;</code></td><td>Undefined behavior</td><td>Only <code>==</code> and <code>!=</code> are meaningful across objects.</td></tr>
       <tr><td><code>int *a[5]</code> when you meant <code>int (*a)[5]</code></td><td>An array of pointers, not a pointer to an array</td><td>Parenthesize; see week 16's reading rule.</td></tr>
       <tr><td>Losing the original pointer by incrementing it</td><td>Cannot free or restart</td><td>Walk a copy, keep the original.</td></tr>
-      <tr><td>Believing pointer style is faster</td><td>Less readable code, no gain in speed</td><td>Compare the assembly and stop worrying.</td></tr>
+      <tr><td>Believing pointer style is faster</td><td>Less readable code, no gain in speed</td><td>Compare the assembly; the work per element is the same.</td></tr>
     </tbody>
   </table>
 </section>

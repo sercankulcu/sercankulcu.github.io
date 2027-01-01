@@ -23,7 +23,7 @@ NOT = dict(
         'An ordinary program takes an input, produces an output and is finished. A robot, by contrast, lives in a closed '
         'loop with its surroundings: it senses, estimates, plans, controls and acts, its actions change the world, and '
         'the changed world determines what it measures next. Every link in this loop is imperfect. Cameras are sensitive '
-        'to lighting and lidars to reflective surfaces, wheels slip, and there is a delay between a motor command and the '
+        'to lighting and lidars (laser range sensors) to reflective surfaces, wheels slip, and there is a delay between a motor command and the '
         'motion it produces. Robotics teaches how a system built from imperfect parts can still get its job done.',
         'The course therefore asks not only "what should the robot do?" but, just as much, "how will the robot know what '
         'is happening?" In an artificial intelligence course a plan is found by searching among abstract states; in '
@@ -74,7 +74,8 @@ NOT = dict(
              '<span class="m">cos θ<sub>2</sub> = (x² + y² − L<sub>1</sub>² − L<sub>2</sub>²) / (2 L<sub>1</sub> L<sub>2</sub>) '
              '= (1 + 1 − 1 − 1) / 2 = 0</span>, so <span class="m">θ<sub>2</sub> = ±90°</span>.</li>'
              '<li><strong>Inverse: first angle.</strong> <span class="m">θ<sub>1</sub> = atan2(y, x) − atan2(L<sub>2</sub> sin θ<sub>2</sub>, '
-             'L<sub>1</sub> + L<sub>2</sub> cos θ<sub>2</sub>)</span>. For <span class="m">θ<sub>2</sub> = +90°</span> this gives '
+             'L<sub>1</sub> + L<sub>2</sub> cos θ<sub>2</sub>)</span>, where <span class="m">atan2(y, x)</span> is the angle of '
+             'the direction from the origin to the point <span class="m">(x, y)</span>. For <span class="m">θ<sub>2</sub> = +90°</span> this gives '
              '<span class="m">45° − atan2(1, 1) = 0°</span>, and for <span class="m">θ<sub>2</sub> = −90°</span> it gives '
              '<span class="m">45° − atan2(−1, 1) = 45° + 45° = 90°</span>.</li>'
              '<li><strong>Check.</strong> For <span class="m">(0°, 90°)</span>, <span class="m">x = 1 + cos 90° = 1</span> and '
@@ -97,7 +98,9 @@ NOT = dict(
             ('tanim', 'PID controller (discrete time)',
              'The error is <span class="m">e<sub>k</sub> = r − x<sub>k</sub></span> and the command is '
              '<span class="m">u<sub>k</sub> = K<sub>p</sub> e<sub>k</sub> + K<sub>i</sub> Σ e<sub>j</sub> + '
-             'K<sub>d</sub> (e<sub>k</sub> − e<sub>k−1</sub>)</span>, where <span class="m">r</span> is the desired value. '
+             'K<sub>d</sub> (e<sub>k</sub> − e<sub>k−1</sub>)</span>, where <span class="m">r</span> is the desired value, '
+             '<span class="m">K<sub>p</sub>, K<sub>i</sub>, K<sub>d</sub></span> are the coefficients of the three terms, '
+             'called <em>gains</em>, and <span class="m">Σ e<sub>j</sub></span> is the sum of all errors so far. '
              'The proportional term reduces the error immediately, the integral term removes any persistent error, and the '
              'derivative term damps sudden changes.'),
             ('ornek', 'Three behaviors of proportional control', '<p>Take a simple model in which the position changes by '
@@ -144,11 +147,18 @@ NOT = dict(
             'The probabilistic approach therefore represents the position not as a single number but as a probability '
             'distribution. In the simplest case this distribution is Gaussian and is described by two numbers, the mean '
             '(the best estimate) and the variance (the uncertainty). The Kalman filter alternates between two steps.',
+            'The robot works out how far it has moved from the turning of its wheels; the sensor that counts the turns is '
+            'called an encoder, and the calculation is <em>odometry</em>. On a robot with two wheels a distance '
+            '<span class="m">b</span> apart, if the left wheel travels <span class="m">s<sub>left</sub></span> and the right '
+            'wheel <span class="m">s<sub>right</sub></span>, the distance moved is '
+            '<span class="m">Δs = (s<sub>left</sub> + s<sub>right</sub>)/2</span> and the change in heading is '
+            '<span class="m">Δθ = (s<sub>right</sub> − s<sub>left</sub>)/b</span> radians. The <span class="m">u</span> below '
+            'is this distance moved.',
             ('tanim', 'One-dimensional Kalman filter',
              '<strong>Predict (motion):</strong> when the robot moves by <span class="m">u</span>, the mean becomes '
              '<span class="m">μ ← μ + u</span> and the variance <span class="m">σ² ← σ² + q</span>, so the motion noise '
              '<span class="m">q</span> increases the uncertainty. <strong>Update (measurement):</strong> given a measurement '
-             '<span class="m">z</span> with variance <span class="m">r</span>, the gain is '
+             '<span class="m">z</span> with variance <span class="m">r</span> (not the desired value of the control section), the gain is '
              '<span class="m">K = σ² / (σ² + r)</span>, the mean becomes <span class="m">μ ← μ + K (z − μ)</span> and the '
              'variance <span class="m">σ² ← (1 − K) σ²</span>.'),
             ('ornek', 'Position in a corridor', '<p>A robot moves along a corridor in one dimension. Its initial belief has '
@@ -167,11 +177,11 @@ NOT = dict(
              'determines how far to trust the measurement; in the first step the estimate was quite uncertain, so the '
              'measurement received a weight of <span class="m">0.8</span>. The resulting mean lies between the measurement '
              'and the prediction, closer to whichever is more reliable.</p>'),
-            'The Kalman filter is optimal for linear models with Gaussian noise. When the robot could be in several places '
+            'For linear models with Gaussian noise, the Kalman filter gives the estimate with the smallest mean squared error. When the robot could be in several places '
             'at once (in a symmetric corridor, say), a single-peaked Gaussian is no longer enough, and the <strong>particle '
             'filter</strong> instead represents the position by many weighted samples. Particles that agree with a '
             'measurement gain weight and those that do not are discarded. When a robot in an unfamiliar place has to '
-            'estimate its position while building a map at the same time, the problem is called <strong>SLAM</strong>, and '
+            'estimate its position while building a map at the same time, the problem is called <strong>SLAM</strong> (simultaneous localization and mapping), and '
             'the course extends these ideas to mapping.',
             ('hata', '<p>Trusting the measurement and ignoring the prediction, or the other way round. If only measurements '
              'are used, their noise passes straight into the estimate; if only the motion model is used, the uncertainty '

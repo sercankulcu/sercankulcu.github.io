@@ -140,14 +140,16 @@ course:
 <p class="dsq-q">C code offers a visitor callback with a <code>void *</code> context, the pattern recommended for foreign callers. What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
 <span class="kw">#include</span> &lt;stddef.h&gt;
 
-<span class="kw">typedef</span> <span class="kw">int</span> (*Visitor)(<span class="kw">double</span> value, <span class="kw">void</span> *context);
+<span class="kw">typedef</span> <span class="kw">int</span> (*Visitor)(<span class="kw">double</span> value,
+                       <span class="kw">void</span> *context);
 
 <span class="kw">typedef</span> <span class="kw">struct</span> {
     <span class="kw">double</span> total;
     <span class="kw">int</span>    seen;
 } Acc;
 
-<span class="kw">static</span> <span class="kw">int</span> add_until_negative(<span class="kw">double</span> value, <span class="kw">void</span> *context)
+<span class="kw">static</span> <span class="kw">int</span> add_until_negative(<span class="kw">double</span> value,
+                              <span class="kw">void</span> *context)
 {
     Acc *a = context;
     <span class="kw">if</span> (value &lt; 0.0) <span class="kw">return</span> 1;
@@ -156,19 +158,25 @@ course:
     <span class="kw">return</span> 0;
 }
 
-<span class="kw">static</span> <span class="kw">void</span> each(<span class="kw">const</span> <span class="kw">double</span> *values, <span class="kw">size_t</span> count, Visitor visit, <span class="kw">void</span> *context)
+<span class="kw">static</span> <span class="kw">void</span> each(<span class="kw">const</span> <span class="kw">double</span> *values,
+                 <span class="kw">size_t</span> count, Visitor visit,
+                 <span class="kw">void</span> *context)
 {
     <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; count; i++) {
-        <span class="kw">if</span> (visit(values[i], context) != 0) <span class="kw">break</span>;
+        <span class="kw">if</span> (visit(values[i], context) != 0)
+            <span class="kw">break</span>;
     }
 }
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">const</span> <span class="kw">double</span> data[] = { 1.5, 2.5, 4.0, -1.0, 8.0 };
+    <span class="kw">const</span> <span class="kw">double</span> data[] = {
+        1.5, 2.5, 4.0, -1.0, 8.0
+    };
     Acc acc = { 0.0, 0 };
     each(data, 5, add_until_negative, &amp;acc);
-    printf(<span class="st">"seen=%d total=%.1f\n"</span>, acc.seen, acc.total);
+    printf(<span class="st">"seen=%d total=%.1f\n"</span>,
+           acc.seen, acc.total);
     <span class="kw">return</span> 0;
 }</pre>
             </div>
@@ -193,10 +201,48 @@ course:
           <h2>Question 4: ctypes Without A restype</h2>
           <div class="dsq-mc"><p class="dsq-q">A Python script loads the library with ctypes and calls <code>lib.ml_mean(data, 5, None)</code>, but it never sets <code>lib.ml_mean.restype</code>. What happens?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>ctypes raises an exception because the return type is unknown.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>ctypes assumes int, so the double result is silently wrong.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>ctypes reads the debug information and finds the double type.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>It works, because a Python number converts to double anyway.</span></button></div><p class="dsq-why">B: ctypes cannot see the C prototype, so it assumes every function returns int. On x86-64 a double comes back in xmm0, while ctypes reads rax, so the script prints a meaningless integer with no error. That is why the worked example declares <code>argtypes</code> and <code>restype</code> for every function.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 5: Checking Overflow Correctly" data-section="Week 46">
-          <p class="ds-deck__kicker">Multiple Choice · Week 46: ABI and Interfacing with Other Languages</p>
-          <h2>Question 5: Checking Overflow Correctly</h2>
-          <div class="dsq-mc"><p class="dsq-q">Why is <code>if (__builtin_add_overflow(a, b, &amp;sum))</code> a better test for signed <code>int</code> overflow than computing <code>a + b</code> and then checking whether the sum went negative?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>It adds without undefined behavior, so it cannot be optimized away.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>It uses a 128-bit addition internally, so it is always faster.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>It also catches overflow in unsigned types, which the check cannot.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>It traps at run time instead of returning a wrong sum to the caller.</span></button></div><p class="dsq-why">A: signed overflow is undefined, so the compiler may assume <code>a + b</code> never overflows and delete the after-the-fact check. The builtin performs the addition and reports overflow without ever executing the undefined operation, and it returns a flag rather than trapping. C23 standardizes the same idea in <code>&lt;stdckdint.h&gt;</code>.</p></div>
+        <section class="ds-deck__slide" data-id="question-11-a-function-that-returns-a-status-code" data-title="Question 5: A Function That Returns a Status Code" data-section="Week 46">
+          <p class="ds-deck__kicker">Coding Question · Week 46: ABI and Interfacing with Other Languages</p>
+          <h2>Question 5: A Function That Returns a Status Code</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Write <code>ml_max</code>, which stores the largest value of an array in <code>*out</code>. It returns <code>ML_ERR_NULL</code> for a <code>NULL</code> pointer, <code>ML_ERR_EMPTY</code> for an empty array, and <code>ML_OK</code> on success. What does the program print?</p><pre><span class="kw">typedef</span> <span class="kw">enum</span> {
+    ML_OK, ML_ERR_NULL, ML_ERR_EMPTY
+} MlStatus;
+
+MlStatus ml_max(<span class="kw">const</span> <span class="kw">double</span> *v,
+                <span class="kw">size_t</span> n, <span class="kw">double</span> *out);
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">double</span> a[] = { 2.5, 7.0, -1.0 };
+    <span class="kw">double</span> m = 0.0;
+    <span class="kw">int</span> s = ml_max(a, 3, &amp;m);
+    printf(<span class="st">"%d %.1f\n"</span>, s, m);
+    printf(<span class="st">"%d\n"</span>, ml_max(a, 0, &amp;m));
+    printf(<span class="st">"%d\n"</span>, ml_max(<span class="kw">NULL</span>, 3, &amp;m));
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>MlStatus ml_max(<span class="kw">const</span> <span class="kw">double</span> *v,
+                <span class="kw">size_t</span> n, <span class="kw">double</span> *out)
+{
+    <span class="kw">if</span> (v == <span class="kw">NULL</span> || out == <span class="kw">NULL</span>)
+        <span class="kw">return</span> ML_ERR_NULL;
+    <span class="kw">if</span> (n == 0)
+        <span class="kw">return</span> ML_ERR_EMPTY;
+    <span class="kw">double</span> best = v[0];
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 1; i &lt; n; i++)
+        <span class="kw">if</span> (v[i] &gt; best) best = v[i];
+    *out = best;
+    <span class="kw">return</span> ML_OK;
+}</pre><pre>0 7.0
+2
+1</pre><p>The return value carries only the status and <code>*out</code> only the result, so no <code>double</code> value has to be reserved as an error mark. Because <code>errno</code> is not used, Python or Rust can also read the error from the return value. On an error, <code>*out</code> does not change.</p>
+            </details>
+          </div>
         </section>
         <section class="ds-deck__slide" data-title="Question 6: A Caller-Supplied Buffer" data-section="Week 46">
           <p class="ds-deck__kicker">Output Question · Week 46: ABI and Interfacing with Other Languages</p>
@@ -206,14 +252,17 @@ course:
 <p class="dsq-q">For foreign callers the notes prefer a caller-supplied buffer to returning a pointer to static data. This function copies what fits and returns the length it needed, like <code>snprintf</code>. What does the program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
 <span class="kw">#include</span> &lt;string.h&gt;
 
-<span class="kw">static</span> <span class="kw">size_t</span> ml_describe(<span class="kw">int</span> code, <span class="kw">char</span> *buf, <span class="kw">size_t</span> size)
+<span class="kw">static</span> <span class="kw">size_t</span> ml_describe(<span class="kw">int</span> code, <span class="kw">char</span> *buf,
+                          <span class="kw">size_t</span> size)
 {
-    <span class="kw">const</span> <span class="kw">char</span> *text = code == 0 ? <span class="st">"ok"</span> : <span class="st">"empty input"</span>;
+    <span class="kw">const</span> <span class="kw">char</span> *text =
+        code == 0 ? <span class="st">"ok"</span> : <span class="st">"empty input"</span>;
     <span class="kw">size_t</span> len = strlen(text);
     <span class="kw">if</span> (size &gt; 0) {
-        <span class="kw">size_t</span> n = len &lt; size - 1 ? len : size - 1;
+        <span class="kw">size_t</span> n = len &lt; size - 1
+                 ? len : size - 1;
         memcpy(buf, text, n);
-        buf[n] = <span class="st">'\0'</span>;
+        buf[n] = '\0';
     }
     <span class="kw">return</span> len;
 }
@@ -221,11 +270,15 @@ course:
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
     <span class="kw">char</span> small[6], big[32];
-    <span class="kw">size_t</span> need = ml_describe(2, small, <span class="kw">sizeof</span> small);
-    printf(<span class="st">"need %zu, got \"%s\"\n"</span>, need, small);
+    <span class="kw">size_t</span> need =
+        ml_describe(2, small, <span class="kw">sizeof</span> small);
+    printf(<span class="st">"need %zu, got \"%s\"\n"</span>,
+           need, small);
     need = ml_describe(2, big, <span class="kw">sizeof</span> big);
-    printf(<span class="st">"need %zu, got \"%s\"\n"</span>, need, big);
-    printf(<span class="st">"need %zu\n"</span>, ml_describe(0, <span class="kw">NULL</span>, 0));
+    printf(<span class="st">"need %zu, got \"%s\"\n"</span>,
+           need, big);
+    printf(<span class="st">"need %zu\n"</span>,
+           ml_describe(0, <span class="kw">NULL</span>, 0));
     <span class="kw">return</span> 0;
 }</pre>
             </div>
@@ -237,9 +290,14 @@ need 2</pre><p>The six-byte buffer receives five characters and the terminator, 
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 7: __builtin_add_overflow At The Edge" data-section="Week 46">
+        <section class="ds-deck__slide" data-id="question-5-checking-overflow-correctly" data-title="Question 7: Checking Overflow Correctly" data-section="Week 46">
+          <p class="ds-deck__kicker">Multiple Choice · Week 46: ABI and Interfacing with Other Languages</p>
+          <h2>Question 7: Checking Overflow Correctly</h2>
+          <div class="dsq-mc"><p class="dsq-q">Why is <code>if (__builtin_add_overflow(a, b, &amp;sum))</code> a better test for signed <code>int</code> overflow than computing <code>a + b</code> and then checking whether the sum went negative?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>It adds without undefined behavior, so it cannot be optimized away.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>It uses a 128-bit addition internally, so it is always faster.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>It also catches overflow in unsigned types, which the check cannot.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>It stops the program at run time instead of returning a wrong sum.</span></button></div><p class="dsq-why">A: signed overflow is undefined, so the compiler may assume <code>a + b</code> never overflows and delete the after-the-fact check. The builtin performs the addition and reports overflow without ever executing the undefined operation, and it returns a flag; it does not stop the program. C23 standardizes the same idea in <code>&lt;stdckdint.h&gt;</code>.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-7-builtin-add-overflow-at-the-edge" data-title="Question 8: __builtin_add_overflow At The Edge" data-section="Week 46">
           <p class="ds-deck__kicker">Output Question · Week 46: ABI and Interfacing with Other Languages</p>
-          <h2>Question 7: __builtin_add_overflow At The Edge</h2>
+          <h2>Question 8: __builtin_add_overflow At The Edge</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">What does this program print? (It prints distances from <code>INT_MAX</code> so the output does not depend on the width of int.)</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -250,11 +308,13 @@ need 2</pre><p>The six-byte buffer receives five characters and the terminator, 
     <span class="kw">const</span> <span class="kw">int</span> b[] = { 1, 2, -5 };
     <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3; i++) {
         <span class="kw">int</span> sum;
-        <span class="kw">if</span> (__builtin_add_overflow(INT_MAX - 1, b[i], &amp;sum))
-            printf(<span class="st">"INT_MAX - 1 + %d: overflow\n"</span>, b[i]);
+        printf(<span class="st">"INT_MAX - 1 + %d"</span>, b[i]);
+        <span class="kw">if</span> (__builtin_add_overflow(
+                INT_MAX - 1, b[i], &amp;sum))
+            printf(<span class="st">": overflow\n"</span>);
         <span class="kw">else</span>
-            printf(<span class="st">"INT_MAX - 1 + %d = INT_MAX - %d\n"</span>,
-                   b[i], INT_MAX - sum);
+            printf(<span class="st">" = INT_MAX - %d\n"</span>,
+                   INT_MAX - sum);
     }
     <span class="kw">return</span> 0;
 }</pre>
@@ -267,34 +327,46 @@ INT_MAX - 1 + -5 = INT_MAX - 6</pre><p>The builtin returns true exactly when the
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 8: A Callback That Outlives Its Call" data-section="Week 46">
-          <p class="ds-deck__kicker">Classic Question · Week 46: ABI and Interfacing with Other Languages</p>
-          <h2>Question 8: A Callback That Outlives Its Call</h2>
+        <section class="ds-deck__slide" data-id="question-12-counting-with-a-context" data-title="Question 9: Counting With a Context" data-section="Week 46">
+          <p class="ds-deck__kicker">Coding Question · Week 46: ABI and Interfacing with Other Languages</p>
+          <h2>Question 9: Counting With a Context</h2>
           <div class="ds-deck__two dsq-two">
             <div>
-<p class="dsq-q">In the ctypes script, <code>lib.ml_each(data, 5, VISITOR(on_value), None)</code> with the callback created inline works. A different C library stores the callback with <code>set_logger(VISITOR(log_fn))</code> and calls it later; that program crashes at random. Explain why, and give the fix.</p>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<p><code>VISITOR(log_fn)</code> creates a small piece of executable code (a thunk) owned by a Python object. While a call is in progress, ctypes keeps its arguments alive, so <code>ml_each</code> is safe. After <code>set_logger</code> returns, nothing references the temporary object, the garbage collector frees it, and C keeps a raw function pointer into freed memory. The next log call jumps into it: week 13's dangling pointer, across a language boundary.</p><p>Keep a reference for as long as C may call back, for example <code>logger = VISITOR(log_fn)</code> at module level or as an attribute of the object that owns the registration, and clear it only after an explicit unregister call. A C API meant for such callers should make that lifetime explicit with a register and an unregister function.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 9: Make This API Foreign-Friendly" data-section="Week 46">
-          <p class="ds-deck__kicker">Classic Question · Week 46: ABI and Interfacing with Other Languages</p>
-          <h2>Question 9: Make This API Foreign-Friendly</h2>
-          <div class="ds-deck__two dsq-two dsq-two--code">
-            <div>
-<p class="dsq-q">This header is pleasant to use from C. Explain why each declaration is hard to call from Python or Rust, and propose a replacement.</p><pre><span class="kw">typedef</span> <span class="kw">struct</span> { <span class="kw">double</span> x, y; } Point;
+<p class="dsq-q">Without changing <code>each</code>, write a callback that counts the values above a limit. Pass the limit and the counter through the context pointer, with no global variables. How many of the values 12.5, 30, 18, and 25 are above 20?</p><pre><span class="kw">typedef</span> <span class="kw">int</span> (*Visitor)(<span class="kw">double</span> value,
+                       <span class="kw">void</span> *context);
 
-Point       centroid(Point pts[], <span class="kw">int</span> n);
-<span class="kw">int</span>         log_msg(<span class="kw">const</span> <span class="kw">char</span> *fmt, ...);
-<span class="kw">const</span> <span class="kw">char</span> *last_error(<span class="kw">void</span>);
-<span class="kw">#define</span>     AREA(w, h) ((w) * (h))</pre>
+<span class="kw">static</span> <span class="kw">void</span> each(<span class="kw">const</span> <span class="kw">double</span> *v,
+                 <span class="kw">size_t</span> n, Visitor visit,
+                 <span class="kw">void</span> *ctx)
+{
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; n; i++)
+        <span class="kw">if</span> (visit(v[i], ctx) != 0)
+            <span class="kw">break</span>;
+}</pre>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p><b>Struct by value</b> (<code>Point</code> returned and laid out in an array): every binding must replicate the layout, padding and the ABI rule for returning small structs exactly, and any change breaks them silently. Take output pointers, <code>int centroid(const double *xs, const double *ys, size_t n, double *cx, double *cy)</code>, or use an opaque handle.</p><p><b>Variadic</b> <code>log_msg</code>: most FFIs cannot call variadic functions portably. Offer <code>log_text(const char *msg)</code> and let the caller format.</p><p><b>Pointer to static data</b> from <code>last_error</code>: its lifetime is unclear and it is not thread-safe. Return a status code and offer <code>size_t error_text(int code, char *buf, size_t size)</code> with a caller-supplied buffer.</p><p><b>Function-like macro</b> <code>AREA</code>: it does not exist in the library at all, so no other language can see it. Make it a real exported function.</p><p>The rule is a narrow, opaque, explicit surface: handles, arrays plus counts, explicit return codes, and one free function per allocating function.</p>
+<pre><span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">double</span> limit;
+    <span class="kw">int</span>    count;
+} Above;
+
+<span class="kw">static</span> <span class="kw">int</span> count_above(<span class="kw">double</span> value,
+                       <span class="kw">void</span> *context)
+{
+    Above *a = context;
+    <span class="kw">if</span> (value &gt; a-&gt;limit) a-&gt;count++;
+    <span class="kw">return</span> 0;               <span class="cm">/* go on */</span>
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">double</span> t[] = { 12.5, 30, 18, 25 };
+    Above a = { 20.0, 0 };
+    each(t, 4, count_above, &amp;a);
+    printf(<span class="st">"%d\n"</span>, a.count);
+    <span class="kw">return</span> 0;
+}</pre><pre>2</pre><p>The callback receives a single <code>void *</code>. When it needs more than one value, they are put in a struct and the address of the struct is passed. The struct is in <code>main</code>, so the result is read there after the call. The callback returns 0, so every value is visited.</p>
             </details>
           </div>
         </section>
@@ -308,6 +380,37 @@ Point       centroid(Point pts[], <span class="kw">int</span> n);
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
 <p>The caller's allocator is not necessarily the library's. On Windows a library and its host can be linked against different C runtimes, each with its own heap, so a block from one passed to the other's <code>free</code> corrupts both heaps. Rust and Python have their own allocators too. Exporting <code>ml_free</code> keeps allocation and deallocation in the same runtime, and the caller never needs to know which allocator produced the block.</p><p><b>C allocates, C frees</b>: every allocating function has a matching release function (<code>ml_make_range</code> and <code>ml_free</code>, <code>ml_acc_create</code> and <code>ml_acc_destroy</code>), and the documentation says which one to use. <b>Caller allocates, caller frees</b>: the function takes a buffer and its size, as <code>ml_scale</code> does, so no ownership crosses the boundary at all. The second is simpler and safer whenever the caller can know the size in advance.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-8-a-callback-that-outlives-its-call" data-title="Question 11: A Callback That Outlives Its Call" data-section="Week 46">
+          <p class="ds-deck__kicker">Classic Question · Week 46: ABI and Interfacing with Other Languages</p>
+          <h2>Question 11: A Callback That Outlives Its Call</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">In the ctypes script, <code>lib.ml_each(data, 5, VISITOR(on_value), None)</code> with the callback created inline works. A different C library stores the callback with <code>set_logger(VISITOR(log_fn))</code> and calls it later; that program crashes at random. Explain why, and give the fix.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<p><code>VISITOR(log_fn)</code> creates a small piece of executable code owned by a Python object. While a call is in progress, ctypes keeps its arguments alive, so <code>ml_each</code> is safe. After <code>set_logger</code> returns, nothing references the temporary object, the garbage collector frees it, and C keeps a raw function pointer into freed memory. The next log call jumps into it: week 13's dangling pointer, across a language boundary.</p><p>Keep a reference for as long as C may call back, for example <code>logger = VISITOR(log_fn)</code> at module level or as an attribute of the object that owns the registration, and clear it only after an explicit unregister call. A C API meant for such callers should make that lifetime explicit with a register and an unregister function.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-9-make-this-api-foreign-friendly" data-title="Question 12: Make This API Foreign-Friendly" data-section="Week 46">
+          <p class="ds-deck__kicker">Classic Question · Week 46: ABI and Interfacing with Other Languages</p>
+          <h2>Question 12: Make This API Foreign-Friendly</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q">This header is convenient to use from C. Explain why each declaration is hard to call from Python or Rust, and propose a replacement.</p><pre><span class="kw">typedef</span> <span class="kw">struct</span> { <span class="kw">double</span> x, y; } Point;
+
+Point       centroid(Point pts[], <span class="kw">int</span> n);
+<span class="kw">int</span>         log_msg(<span class="kw">const</span> <span class="kw">char</span> *fmt, ...);
+<span class="kw">const</span> <span class="kw">char</span> *last_error(<span class="kw">void</span>);
+<span class="kw">#define</span>     AREA(w, h) ((w) * (h))</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<p><b>Struct by value</b> (<code>Point</code> returned and laid out in an array): every binding must replicate the layout, padding and the ABI rule for returning small structs exactly, and any change breaks them silently. Take output pointers, <code>int centroid(const double *xs, const double *ys, size_t n, double *cx, double *cy)</code>, or use an opaque handle.</p><p><b>Variadic</b> <code>log_msg</code>: most FFIs cannot call variadic functions portably. Offer <code>log_text(const char *msg)</code> and let the caller format.</p><p><b>Pointer to static data</b> from <code>last_error</code>: its lifetime is unclear and it is not thread-safe. Return a status code and offer <code>size_t error_text(int code, char *buf, size_t size)</code> with a caller-supplied buffer.</p><p><b>Function-like macro</b> <code>AREA</code>: it does not exist in the library at all, so no other language can see it. Make it a real exported function.</p><p>The rule is a narrow, opaque, explicit surface: handles, arrays plus counts, explicit return codes, and one free function per allocating function.</p>
             </details>
           </div>
         </section>

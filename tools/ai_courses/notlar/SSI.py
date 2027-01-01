@@ -67,10 +67,13 @@ NOT = dict(
             'Örneklemeden sonra bir kez örtüşme olmuşsa onu geri almanın yolu yoktur. Örnekleme hızını yükseltmek her zaman '
             'daha iyi değildir: Nyquist sınırı aşıldıktan sonra yeni bilgi gelmez, yalnız veri ve hesap yükü büyür.',
             ('h3', 'Nicemleme: ikinci kayıp'),
-            'Örnekleme zamanı ayrıklaştırır, <em>nicemleme</em> (quantization) genliği. B bitlik bir dönüştürücü genliği '
+            'Örnekleme zamanı ayrıklaştırır, <em>nicemleme</em> (quantization) genliği. Ölçümü yapan devreye analog-sayısal '
+            'dönüştürücü (ADC) denir. B bitlik bir ADC genliği '
             '<span class="m">2<sup>B</sup></span> düzeye yuvarlar. ±1 aralığında 8 bit için adım '
             '<span class="m">2/256 = 0,0078125</span>\'tir; en fazla yarım adım kadar hata yapılır. Her ek bit hatayı '
-            'yarıya indirir, yani sinyal-gürültü oranını yaklaşık 6 dB artırır.',
+            'yarıya indirir, yani sinyal-gürültü oranını yaklaşık 6 dB artırır. Desibel (dB), iki gücün oranını logaritmayla '
+            'anlatan birimdir: <span class="m">10 · log<sub>10</sub>(oran)</span>. Hata yarıya inince gürültü gücü dörtte '
+            'birine iner ve <span class="m">10 · log<sub>10</sub> 4 ≈ 6 dB</span> eder.',
             ('hata', '<p>"Sinyalin en yüksek frekansı 4 kHz ise 4 kHz ile örneklemek yeter" sanmak. Ölçüt iki katını ister: '
              '<span class="m">f<sub>s</sub> &gt; 8 kHz</span>. Örneğin <span class="m">sin(2π · 4000 · t)</span> tam 8 kHz '
              'ile örneklenirse bütün örnekler sıfır çıkar: sinyal hiç yokmuş gibi görünür.</p>'),
@@ -78,13 +81,15 @@ NOT = dict(
         dict(baslik='Evrişim ve süzgeç', govde=[
             'Bir sistemin <em>doğrusal</em> ve <em>zamanla değişmeyen</em> (DZD) olması şu demektir: girdileri toplar ya da '
             'ölçeklersek çıktılar da toplanır ya da ölçeklenir, girdiyi kaydırırsak çıktı aynı miktarda kayar. Böyle bir sistem tek bir diziyle tamamen '
-            'belirlenir: tek bir birim darbeye verdiği yanıt <span class="m">h[n]</span>. Her girdi, ölçeklenmiş ve '
+            'belirlenir: birim darbeye, yani <span class="m">n = 0</span>\'da 1, başka her yerde 0 olan diziye verdiği yanıt '
+            '<span class="m">h[n]</span> (darbe yanıtı). Her girdi, ölçeklenmiş ve '
             'kaydırılmış darbelerin toplamı olduğundan çıktı, girdinin <span class="m">h</span> ile '
             '<strong>evrişimidir</strong>.',
-            ('tanim', 'Evrişim', '<span class="m">y[n] = Σ<sub>k</sub> h[k] · x[n − k]</span>. '
+            ('tanim', 'Evrişim', '<span class="m">y[n] = Σ<sub>k</sub> h[k] · x[n − k]</span>; dizilerin dışında kalan değerler 0 sayılır. '
              'Uzunlukları <span class="m">N</span> ve <span class="m">M</span> olan iki dizinin evrişiminin '
              'uzunluğu <span class="m">N + M − 1</span>\'dir. <span class="m">h</span> sonlu uzunlukta ise sisteme '
-             'FIR (sonlu darbe yanıtlı) süzgeç denir.'),
+             'FIR (sonlu darbe yanıtlı) süzgeç denir. Kendi eski çıktılarını da kullanan süzgecin yanıtı ise kuramda hiç '
+             'bitmez; ona IIR (sonsuz darbe yanıtlı) süzgeç denir.'),
             ('ornek', 'Üç noktalı toplam ve iki noktalı ortalama', '<p>Önce küçük bir evrişim: '
              '<span class="m">x = [1, 2, 3]</span>, <span class="m">h = [1, 1, 1]</span>.</p>'
              '<ol class="nt-steps">'
@@ -103,11 +108,15 @@ NOT = dict(
             'Bu örnek, süzgecin <em>frekans</em> düzeyinde ne yaptığını gösterir. Her sinyal sinüs toplamı olduğundan, '
             'bir süzgeci anlamak için her sinüsün ondan geçerken ne kadar büyütüldüğüne bakarız; buna '
             '<strong>frekans yanıtı</strong> <span class="m">H(ω)</span> denir. <span class="m">ω = 2πf/f<sub>s</sub></span> '
-            'radyan/örnektir; Nyquist frekansı <span class="m">ω = π</span>\'ye karşılık gelir.',
+            'radyan/örnektir; Nyquist frekansı <span class="m">ω = π</span>\'ye karşılık gelir. Hesapta sinüs ile kosinüs tek bir '
+            'karmaşık sayıda birleştirilir: <span class="m">j = √(−1)</span> olmak üzere Euler formülü '
+            '<span class="m">e<sup>jθ</sup> = cos θ + j sin θ</span> der ve bu sayının büyüklüğü her zaman 1\'dir.',
             ('ornek', 'Hareketli ortalamanın frekans yanıtı', '<p><span class="m">h = [0,5; 0,5]</span> için '
              '<span class="m">H(ω) = 0,5 + 0,5 e<sup>−jω</sup></span>.</p>'
              '<ol class="nt-steps">'
-             '<li>Genlik <span class="m">|H(ω)| = |cos(ω/2)|</span>.</li>'
+             '<li>Ortak çarpanı dışarı alalım: <span class="m">H(ω) = e<sup>−jω/2</sup> · (e<sup>jω/2</sup> + '
+             'e<sup>−jω/2</sup>)/2 = e<sup>−jω/2</sup> cos(ω/2)</span>. Üstel çarpanın büyüklüğü 1 olduğundan genlik '
+             '<span class="m">|H(ω)| = |cos(ω/2)|</span>.</li>'
              '<li><span class="m">ω = 0</span> (sabit sinyal): <span class="m">|H| = 1</span>; olduğu gibi geçer.</li>'
              '<li><span class="m">ω = π/2</span> (<span class="m">f<sub>s</sub>/4</span>): '
              '<span class="m">|H| = cos(π/4) ≈ 0,71</span>.</li>'
@@ -119,7 +128,7 @@ NOT = dict(
              'sabit değeri keser (yüksek geçiren).</p>'),
             ('hata', '<p>Süzgecin gürültüyü "tanıyıp" sildiğini sanmak. Süzgeç yalnız frekansa bakar. Gürültü sinyalle '
              'aynı frekans bandındaysa hiçbir doğrusal süzgeç onları ayıramaz; pencereyi uzatmak gürültüyü azaltır ama '
-             'sinyalin keskin ayrıntısını da, örneğin EKG\'deki R tepesini, ezer.</p>'),
+             'sinyalin keskin ayrıntısını da, örneğin EKG\'de her vuruşun sivri noktası olan R tepesini, ezer.</p>'),
         ]),
         dict(baslik='Ayrık Fourier dönüşümü ve FFT', govde=[
             'Frekans gözüyle bakmak için, <span class="m">N</span> örnekten oluşan bir diziyi '
@@ -137,7 +146,7 @@ NOT = dict(
              '<li><span class="m">X[1] = 1 + 2(−j) + 3(−1) + 4(j) = −2 + 2j</span>.</li>'
              '<li><span class="m">X[2] = 1 − 2 + 3 − 4 = −2</span>.</li>'
              '<li><span class="m">X[3] = 1 + 2(j) + 3(−1) + 4(−j) = −2 − 2j</span>.</li>'
-             '<li><strong>Doğrulama.</strong> Parseval: <span class="m">Σ|x|<sup>2</sup> = 1 + 4 + 9 + 16 = 30</span> ve '
+             '<li><strong>Doğrulama.</strong> Parseval eşitliğine göre enerji iki gösterimde aynıdır: <span class="m">Σ|x|<sup>2</sup> = 1 + 4 + 9 + 16 = 30</span> ve '
              '<span class="m">(1/N) Σ|X|<sup>2</sup> = (100 + 8 + 4 + 8)/4 = 30</span>. İki taraf eşit.</li></ol>'
              '<p>Daha anlaşılır bir örnek: <span class="m">x = [1, 0, −1, 0]</span>, bir kosinüsün '
              '<span class="m">f<sub>s</sub>/4</span> frekansında bir periyotudur. DFT: '
@@ -147,7 +156,7 @@ NOT = dict(
             'toplam yaklaşık <span class="m">N<sup>2</sup></span> işlem. Cooley ve Tukey\'nin 1965 algoritması, '
             'diziyi çift ve tek numaralı örneklere bölüp aynı işlemi özyinelemeli uygulayarak sayıyı '
             '<span class="m">N log<sub>2</sub> N</span> mertebesine indirir. <span class="m">N = 1024</span> için '
-            '<span class="m">N<sup>2</sup> = 1.048.576</span> iken <span class="m">N log<sub>2</sub> N = 10.240</span>: '
+            '<span class="m">N<sup>2</sup> = 1 048 576</span> iken <span class="m">N log<sub>2</sub> N = 10 240</span>: '
             'yaklaşık 100 kat az işlem. Sonuç aynıdır; bu yüzden FFT ayrı bir dönüşüm değil, DFT\'yi hızlı hesaplamanın '
             'bir yoludur.',
             ('h3', 'Çözünürlük ve sızıntı'),
@@ -169,7 +178,7 @@ NOT = dict(
         'Doğrusal zamanla değişmeyen bir sistemin çıktısı, girdinin darbe yanıtıyla evrişimidir; evrişimin uzunluğu '
         '<span class="m">N + M − 1</span>\'dir.',
         'Süzgeç frekansa göre çalışır: <span class="m">[0,5; 0,5]</span> alçak geçirir '
-        '(<span class="m">|H| = cos(ω/2)</span>), <span class="m">[1, −1]</span> yüksek geçirir.',
+        '(<span class="m">|H| = |cos(ω/2)|</span>), <span class="m">[1, −1]</span> yüksek geçirir.',
         'DFT zamanı frekansa çevirir; FFT aynı sonucu <span class="m">N<sup>2</sup></span> yerine '
         '<span class="m">N log<sub>2</sub> N</span> işlemle verir. Çözünürlük <span class="m">f<sub>s</sub>/N</span>\'dir; '
         'sızıntıya karşı pencere kullanılır.',
@@ -179,7 +188,7 @@ NOT = dict(
          'sinüs hangi frekansta görünür?',
          'Nyquist ölçütüyle <span class="m">f<sub>s</sub> &gt; 2 · 3 = 6 kHz</span>. 5 kHz, Nyquist frekansı '
          '<span class="m">4 kHz</span>\'in üstündedir; <span class="m">|5 − 8| = 3 kHz</span> olarak görünür. '
-         '(Örnekler 3 kHz\'lik sinüsle aynıdır: 1; −0,71; 0; 0,71; −1; 0,71; 0; −0,71.)'),
+         '(Kosinüsle denersek örnekler 3 kHz\'lik kosinüsünkilerle aynıdır: 1; −0,71; 0; 0,71; −1; 0,71; 0; −0,71.)'),
         ('<span class="m">x = [1, 2, 1]</span> ve <span class="m">h = [1, 3]</span> dizilerini evriştirin.',
          'Uzunluk <span class="m">3 + 2 − 1 = 4</span>. <span class="m">y[0] = 1·1 = 1</span>; '
          '<span class="m">y[1] = 1·3 + 2·1 = 5</span>; <span class="m">y[2] = 2·3 + 1·1 = 7</span>; '

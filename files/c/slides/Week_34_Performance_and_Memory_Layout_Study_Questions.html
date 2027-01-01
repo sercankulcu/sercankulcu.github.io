@@ -137,48 +137,38 @@ course:
           <h2>Question 1: Loop Order and Cache Lines</h2>
           <div class="dsq-mc"><p class="dsq-q">A program sums every element of a large <code>int m[ROWS][COLS]</code> twice, once with the row index in the outer loop and once with the column index in the outer loop. Both give the same sum. Which statement is correct?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The two loops cost the same, because the number of additions and the big-O are identical.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The column-outer loop is faster, because the compiler turns it into a vectorized loop.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>The row-outer loop is faster, because it reads memory sequentially and reuses each cache line.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The row-outer loop is faster, because it executes fewer additions than the other loop.</span></button></div><p class="dsq-why">C: C stores arrays row by row, and the hardware fetches whole cache lines of about 64 bytes. The row-outer loop uses every int of each fetched line and lets the prefetcher help; the column-outer loop jumps a whole row at each step. The operation count is the same, but the number of cache misses is not.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 2: Which Build to Benchmark" data-section="Week 34">
-          <p class="ds-deck__kicker">Multiple Choice · Week 34: Performance and Memory Layout</p>
-          <h2>Question 2: Which Build to Benchmark</h2>
-          <div class="dsq-mc"><p class="dsq-q">A student times two versions of a function in the default debug build (<code>-O0 -g</code>) and finds version B 30% faster. What is the problem with this result?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>None; the relative difference between two versions is the same at every level.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The <code>-g</code> flag adds timing code that slows down whichever version runs first.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>It measures unoptimized code, whose bottlenecks differ from those of the <code>-O2</code> build.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Debug builds are faster than release builds, so the gain will be larger at <code>-O2</code>.</span></button></div><p class="dsq-why">C: at <code>-O0</code> every variable lives in memory and nothing is inlined or vectorized, so the code is typically three to ten times slower and spends its time in different places. A change that helps there may vanish or reverse at <code>-O2</code>. <code>-g</code> adds debugging information only and does not change the generated instructions; benchmarks belong in the release configuration.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 3: A Loop That Takes No Time" data-section="Week 34">
-          <p class="ds-deck__kicker">Multiple Choice · Week 34: Performance and Memory Layout</p>
-          <h2>Question 3: A Loop That Takes No Time</h2>
-          <div class="dsq-mc"><p class="dsq-q">A benchmark sums a large array in a timed loop, but the sum is never used afterwards. At <code>-O2</code> it reports 0.0000 s. What is the most likely explanation?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The loop was vectorized, which makes it too fast to be measured.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>The result was unused, so the compiler deleted the whole loop.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The clock was adjusted by the system while the loop was running.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The array fitted in L1 cache, so no memory access took any time.</span></button></div><p class="dsq-why">B: the optimizer may remove any computation whose result has no observable effect. Printing the sum, or storing it in a <code>volatile</code> variable, keeps the work. Vectorization and a warm cache make a loop faster, not free; and a monotonic clock does not jump when the system time is set, which is why benchmarks use <code>CLOCK_MONOTONIC</code>.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 4: Reading perf stat" data-section="Week 34">
-          <p class="ds-deck__kicker">Multiple Choice · Week 34: Performance and Memory Layout</p>
-          <h2>Question 4: Reading perf stat</h2>
-          <div class="dsq-mc"><p class="dsq-q"><code>perf stat</code> on a slow program shows very few instructions per cycle and a high cache-miss rate. What kind of problem does that indicate, and what is a sensible next step?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>A memory problem: look at data layout and access order in the hottest code.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>A computation problem: replace the arithmetic with cheaper operations.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>A compiler problem: rebuild everything at <code>-O3 -march=native</code>.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>A disk problem: move the input files to a faster solid-state drive.</span></button></div><p class="dsq-why">A: few instructions per cycle means the processor spends most cycles waiting, and the cache-miss count says what it waits for: memory. The fix is locality: loop order, structure of arrays, fewer pointer chases, found with <code>perf record</code>. Cheaper arithmetic does not help a program that is not limited by arithmetic, and <code>-march=native</code> produces binaries that may not run on other CPUs.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 5: Counting Line Fetches" data-section="Week 34">
+        <section class="ds-deck__slide" data-id="question-5-counting-line-fetches" data-title="Question 2: Counting Line Fetches" data-section="Week 34">
           <p class="ds-deck__kicker">Output Question · Week 34: Performance and Memory Layout</p>
-          <h2>Question 5: Counting Line Fetches</h2>
+          <h2>Question 2: Counting Line Fetches</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">This program models a tiny cache that holds a single 64-byte line, and counts how many lines must be fetched when a 4 x 16 matrix of 4-byte elements is walked in two orders. What does it print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
 
 <span class="kw">#define</span> ROWS 4
 <span class="kw">#define</span> COLS 16
-<span class="kw">#define</span> LINE 64           <span class="cm">/* bytes per cache line */</span>
-<span class="kw">#define</span> ELEM 4            <span class="cm">/* bytes per element */</span>
+<span class="kw">#define</span> LINE 64    <span class="cm">/* bytes per cache line */</span>
+<span class="kw">#define</span> ELEM 4     <span class="cm">/* bytes per element */</span>
 <span class="kw">static</span> <span class="kw">int</span> fetches = 0;
-<span class="kw">static</span> <span class="kw">long</span> last = -1;    <span class="cm">/* the one line this "cache" holds */</span>
+<span class="kw">static</span> <span class="kw">long</span> last = -1;  <span class="cm">/* the only cached line */</span>
 <span class="kw">static</span> <span class="kw">void</span> touch(<span class="kw">int</span> r, <span class="kw">int</span> c)
 {
     <span class="kw">long</span> line = (<span class="kw">long</span>)(r * COLS + c) * ELEM / LINE;
-    <span class="kw">if</span> (line != last) { fetches++; last = line; }
+    <span class="kw">if</span> (line != last) {
+        fetches++;
+        last = line;
+    }
 }
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
     <span class="kw">for</span> (<span class="kw">int</span> r = 0; r &lt; ROWS; r++)
-        <span class="kw">for</span> (<span class="kw">int</span> c = 0; c &lt; COLS; c++) touch(r, c);
+        <span class="kw">for</span> (<span class="kw">int</span> c = 0; c &lt; COLS; c++)
+            touch(r, c);
     printf(<span class="st">"row-outer:    %d fetches\n"</span>, fetches);
     fetches = 0;  last = -1;
     <span class="kw">for</span> (<span class="kw">int</span> c = 0; c &lt; COLS; c++)
-        <span class="kw">for</span> (<span class="kw">int</span> r = 0; r &lt; ROWS; r++) touch(r, c);
+        <span class="kw">for</span> (<span class="kw">int</span> r = 0; r &lt; ROWS; r++)
+            touch(r, c);
     printf(<span class="st">"column-outer: %d fetches\n"</span>, fetches);
     <span class="kw">return</span> 0;
 }</pre>
@@ -186,13 +176,154 @@ course:
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
 <pre>row-outer:    4 fetches
-column-outer: 64 fetches</pre><p>A row is 16 elements of 4 bytes, exactly one 64-byte line. Walking row by row uses each fetched line 16 times, so 64 accesses need only 4 fetches. Walking column by column jumps a whole row at every step, so each access lands in a different line from the previous one: 64 fetches for the same 64 additions. A real cache holds more than one line, but on a large matrix the rows no longer fit, and the effect is the same.</p>
+column-outer: 64 fetches</pre><p>A matrix row is 16 elements of 4 bytes, exactly one 64-byte cache line. Walking row by row uses each fetched line 16 times, so 64 accesses need only 4 fetches. Walking column by column jumps a whole row at every step, so each access lands in a different line from the previous one: 64 fetches for the same 64 additions. A real cache holds thousands of lines, but on a large matrix the fetched lines leave the cache before they are used again, and the effect is the same.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 6: Amdahl&#x27;s Law" data-section="Week 34">
+        <section class="ds-deck__slide" data-title="Question 3: Column Sums" data-section="Week 34">
+          <p class="ds-deck__kicker">Coding Question · Week 34: Performance and Memory Layout</p>
+          <h2>Question 3: Column Sums</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">The loop below adds up each column of the matrix <code>int m[ROWS][COLS]</code>, but it walks memory column by column. Write <code>void col_sums(int m[ROWS][COLS], long sum[COLS])</code>, which computes the same sums while reading memory in order. What are the sums for <code>{ { 1, 2, 3 }, { 4, 5, 6 } }</code>?</p><pre><span class="kw">for</span> (<span class="kw">int</span> c = 0; c &lt; COLS; c++) {
+    sum[c] = 0;
+    <span class="kw">for</span> (<span class="kw">int</span> r = 0; r &lt; ROWS; r++)
+        sum[c] += m[r][c];
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">void</span> col_sums(<span class="kw">int</span> m[ROWS][COLS],
+              <span class="kw">long</span> sum[COLS])
+{
+    <span class="kw">for</span> (<span class="kw">int</span> c = 0; c &lt; COLS; c++)
+        sum[c] = 0;
+    <span class="kw">for</span> (<span class="kw">int</span> r = 0; r &lt; ROWS; r++)
+        <span class="kw">for</span> (<span class="kw">int</span> c = 0; c &lt; COLS; c++)
+            sum[c] += m[r][c];
+}</pre><pre>5 7 9</pre><p>The additions are the same; only their order has changed. With the rows in the outer loop, <code>m</code> is read from beginning to end and every fetched cache line is used completely. The loop now moves on to the next column before the previous one is finished, so all the sums are set to zero first. On a large matrix the two versions can differ in time by a factor of several.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-title="Question 4: Making a Record Smaller" data-section="Week 34">
+          <p class="ds-deck__kicker">Coding Question · Week 34: Performance and Memory Layout</p>
+          <h2>Question 4: Making a Record Smaller</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">This structure takes 24 bytes on x86-64. Reorder its members to make it smaller. Also write the <code>printf</code> call that prints the new size and how many records fit in a 64-byte cache line.</p><pre><span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">char</span>   grade;
+    <span class="kw">double</span> score;
+    <span class="kw">char</span>   group;
+    <span class="kw">int</span>    id;
+} Row;</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">typedef</span> <span class="kw">struct</span> {
+    <span class="kw">double</span> score;
+    <span class="kw">int</span>    id;
+    <span class="kw">char</span>   grade;
+    <span class="kw">char</span>   group;
+} Row;
+
+printf(<span class="st">"%zu bytes, %zu per line\n"</span>,
+       <span class="kw">sizeof</span>(Row), 64 / <span class="kw">sizeof</span>(Row));</pre><pre>16 bytes, 4 per line</pre><p>The first layout has 7 padding bytes after <code>grade</code> and 3 after <code>group</code>: 1 + 7 + 8 + 1 + 3 + 4 = 24. With the members ordered from largest to smallest, only 2 padding bytes remain, at the end: 8 + 4 + 1 + 1 + 2 = 16. A cache line now holds 4 records instead of 2, so a loop that walks the records fetches less data.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-8-from-records-to-columns" data-title="Question 5: From Records to Columns" data-section="Week 34">
+          <p class="ds-deck__kicker">Classic Question · Week 34: Performance and Memory Layout</p>
+          <h2>Question 5: From Records to Columns</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">A loop sums one field of two million records: <code>typedef struct { int id; char name[32]; double score; } Record;</code> and <code>for (i...) total += r[i].score;</code>. Explain why it wastes memory bandwidth, show the structure-of-arrays version, and say when the change is worth making.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<p>Each record is about 48 bytes, but the loop needs only the 8-byte <code>score</code>. Of every 48-byte record fetched, 40 bytes are never read by the loop, so a 64-byte line brings little more than one score.</p><pre>typedef struct {
+    int    *id;
+    char  (*name)[32];
+    double *score;
+} Columns;
+
+for (size_t i = 0; i &lt; n; i++)
+    total += c.score[i];</pre><p>Now the scores are contiguous, so every line carries eight of them and the loop is sequential over exactly the data it uses; typical gains are two to four times. The layout is harder to read and maintain (one record is spread over several arrays), so it is worth it only for a loop that takes much of the run time and reads a few fields of many large records, as shown by a profiler.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-2-which-build-to-benchmark" data-title="Question 6: Which Build to Benchmark" data-section="Week 34">
+          <p class="ds-deck__kicker">Multiple Choice · Week 34: Performance and Memory Layout</p>
+          <h2>Question 6: Which Build to Benchmark</h2>
+          <div class="dsq-mc"><p class="dsq-q">A student times two versions of a function in the default debug build (<code>-O0 -g</code>) and finds version B 30% faster. What is the problem with this result?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>None; the relative difference between two versions is the same at every level.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The <code>-g</code> flag adds timing code that slows down whichever version runs first.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>It measures unoptimized code, whose bottlenecks differ from those of the <code>-O2</code> build.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Debug builds are faster than release builds, so the gain will be larger at <code>-O2</code>.</span></button></div><p class="dsq-why">C: at <code>-O0</code> every variable lives in memory and nothing is inlined or vectorized, so the code is typically three to ten times slower and spends its time in different places. A change that helps there may vanish or reverse at <code>-O2</code>. <code>-g</code> adds debugging information only and does not change the generated instructions; benchmarks belong in the release configuration.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-9-correct-at-o0-wrong-at-o2" data-title="Question 7: Correct at -O0, Wrong at -O2" data-section="Week 34">
+          <p class="ds-deck__kicker">Classic Question · Week 34: Performance and Memory Layout</p>
+          <h2>Question 7: Correct at -O0, Wrong at -O2</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">A program gives the right answers in the debug build and wrong answers in the release build at <code>-O2</code>. A colleague says it must be a compiler bug. What is the more likely cause, and how would you find it?</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<p>Far more likely, the program contains undefined behavior: a signed overflow, a strict-aliasing violation, an out-of-bounds access or an uninitialized read. The optimizer may assume that none of these happens and draw conclusions from that, for example removing an overflow check it can prove is "impossible". At <code>-O0</code> the code happens to do the obvious thing, so the bug stays hidden.</p><p>To find it: build with <code>-fsanitize=address,undefined</code> and run the failing case, turn on more warnings (<code>-Wall -Wextra</code>, perhaps <code>-fanalyzer</code>), and if needed compare <code>-O1</code> with <code>-O2</code> or reduce the failing input until the faulty line is obvious. Real compiler bugs exist but are rare; the language rules are the usual explanation.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-10-what-to-look-for-in-the-assembly" data-title="Question 8: What to Look For in the Assembly" data-section="Week 34">
+          <p class="ds-deck__kicker">Classic Question · Week 34: Performance and Memory Layout</p>
+          <h2>Question 8: What to Look For in the Assembly</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">You compile a file with <code>gcc -O2 -S</code> to check whether the compiler did what you hoped with a small helper function and a summing loop. Name four things you can look for in the output and what each one tells you.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<p>1. <b>No <code>call</code> to the helper:</b> it was inlined, so the call overhead is gone and the optimizer can work on the body together with the surrounding code.</p><p>2. <b>A constant <code>mov</code> where you wrote arithmetic:</b> the value was computed at compile time.</p><p>3. <b>Packed instructions</b> such as <code>addpd</code>, <code>addps</code> or <code>vpaddd</code>: the loop was vectorized and handles several elements per instruction.</p><p>4. <b>The loop body repeated several times:</b> the loop was unrolled.</p><p>Comparing with the <code>-O0</code> output, where every variable is loaded and stored around each operation, shows how much the optimizer changed. Compiler Explorer shows source and assembly side by side, which makes the correspondence easy to see.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-4-reading-perf-stat" data-title="Question 9: Reading perf stat" data-section="Week 34">
+          <p class="ds-deck__kicker">Multiple Choice · Week 34: Performance and Memory Layout</p>
+          <h2>Question 9: Reading perf stat</h2>
+          <div class="dsq-mc"><p class="dsq-q"><code>perf stat</code> on a slow program shows very few instructions per cycle and a high cache-miss rate. What kind of problem does that indicate, and what is a sensible next step?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>A memory problem: look at data layout and access order in the slowest code.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>A computation problem: replace the arithmetic with cheaper operations.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>A compiler problem: rebuild everything at <code>-O3 -march=native</code>.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>A disk problem: move the input files to a faster solid-state drive.</span></button></div><p class="dsq-why">A: few instructions per cycle means the processor spends most cycles waiting, and the cache-miss count says what it waits for: memory. The fix is locality: loop order, structure of arrays, less pointer following, with the places found by <code>perf record</code>. Cheaper arithmetic does not help a program that is not limited by arithmetic, and <code>-march=native</code> produces binaries that may not run on other CPUs.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-7-mean-or-minimum" data-title="Question 10: Mean or Minimum?" data-section="Week 34">
           <p class="ds-deck__kicker">Output Question · Week 34: Performance and Memory Layout</p>
-          <h2>Question 6: Amdahl&#x27;s Law</h2>
+          <h2>Question 10: Mean or Minimum?</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q">What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="cm">/* five timings of one function, in ms */</span>
+    <span class="kw">double</span> t[] = { 131.0, 118.0, 122.0,
+                   240.0, 119.0 };
+    <span class="kw">double</span> min = t[0], sum = 0.0;
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 5; i++) {
+        sum += t[i];
+        <span class="kw">if</span> (t[i] &lt; min) min = t[i];
+    }
+    printf(<span class="st">"mean %.1f ms\n"</span>, sum / 5);
+    printf(<span class="st">"min  %.1f ms\n"</span>, min);
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>mean 146.0 ms
+min  118.0 ms</pre><p>The sum is 730, so the mean is 146.0, pulled up by one run of 240 ms that was disturbed by other activity on the machine. Other programs can only make a run slower, never faster than the code allows, so the minimum (118 ms) is the run closest to the true cost and is much more stable between repetitions. That is why measurements are repeated and the minimum is reported.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-3-a-loop-that-takes-no-time" data-title="Question 11: A Loop That Takes No Time" data-section="Week 34">
+          <p class="ds-deck__kicker">Multiple Choice · Week 34: Performance and Memory Layout</p>
+          <h2>Question 11: A Loop That Takes No Time</h2>
+          <div class="dsq-mc"><p class="dsq-q">A benchmark sums a large array in a timed loop, but the sum is never used afterwards. At <code>-O2</code> it reports 0.0000 s. What is the most likely explanation?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The loop was vectorized, which makes it too fast to be measured.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>The result was unused, so the compiler deleted the whole loop.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The clock was adjusted by the system while the loop was running.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The array fitted in L1 cache, so no memory access took any time.</span></button></div><p class="dsq-why">B: the optimizer may remove any computation whose result has no observable effect. Printing the sum, or storing it in a <code>volatile</code> variable, keeps the work. Vectorization and finding the data in the cache make a loop faster, but do not reduce its time to zero. A monotonic clock does not jump when the system time is set, so benchmarks use <code>CLOCK_MONOTONIC</code>.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-6-amdahl-s-law" data-title="Question 12: Amdahl&#x27;s Law" data-section="Week 34">
+          <p class="ds-deck__kicker">Output Question · Week 34: Performance and Memory Layout</p>
+          <h2>Question 12: Amdahl&#x27;s Law</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -218,80 +349,7 @@ column-outer: 64 fetches</pre><p>A row is 16 elements of 4 bytes, exactly one 64
 <pre>1.03
 1.67
 2.50
-5.00</pre><p>Making 5% of the run time twice as fast saves only 2.5% overall. When 80% is sped up, the untouched 20% quickly dominates: even making that 80% essentially free (the last line) can never give more than 1 / 0.2 = 5 times. This is why the profiler's top entry is where optimization effort belongs.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 7: Mean or Minimum?" data-section="Week 34">
-          <p class="ds-deck__kicker">Output Question · Week 34: Performance and Memory Layout</p>
-          <h2>Question 7: Mean or Minimum?</h2>
-          <div class="ds-deck__two dsq-two dsq-two--code">
-            <div>
-<p class="dsq-q">What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
-
-<span class="kw">int</span> main(<span class="kw">void</span>)
-{
-    <span class="cm">/* five timings of the same function, in milliseconds */</span>
-    <span class="kw">double</span> t[] = { 131.0, 118.0, 122.0, 240.0, 119.0 };
-    <span class="kw">double</span> min = t[0], sum = 0.0;
-    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 5; i++) {
-        sum += t[i];
-        <span class="kw">if</span> (t[i] &lt; min) min = t[i];
-    }
-    printf(<span class="st">"mean %.1f ms\n"</span>, sum / 5);
-    printf(<span class="st">"min  %.1f ms\n"</span>, min);
-    <span class="kw">return</span> 0;
-}</pre>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<pre>mean 146.0 ms
-min  118.0 ms</pre><p>The sum is 730, so the mean is 146.0, pulled up by one run of 240 ms that was disturbed by other activity on the machine. Noise can only make a run slower, never faster than the code allows, so the minimum (118 ms) is the run closest to the true cost and is much more stable between repetitions. That is why measurements are repeated and the minimum is reported.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 8: From Records to Columns" data-section="Week 34">
-          <p class="ds-deck__kicker">Classic Question · Week 34: Performance and Memory Layout</p>
-          <h2>Question 8: From Records to Columns</h2>
-          <div class="ds-deck__two dsq-two">
-            <div>
-<p class="dsq-q">A loop sums one field of two million records: <code>typedef struct { int id; char name[32]; double score; } Record;</code> and <code>for (i...) total += r[i].score;</code>. Explain why it wastes memory bandwidth, show the structure-of-arrays version, and say when the change is worth making.</p>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<p>Each record is about 48 bytes, but the loop needs only the 8-byte <code>score</code>. Of every 48-byte record fetched, 40 bytes are never read by the loop, so a 64-byte line brings little more than one score.</p><pre>typedef struct {
-    int    *id;
-    char  (*name)[32];
-    double *score;
-} Columns;
-
-for (size_t i = 0; i &lt; n; i++) total += c.score[i];</pre><p>Now the scores are contiguous, so every line carries eight of them and the loop is sequential over exactly the data it uses; typical gains are two to four times. The layout is harder to read and maintain (one record is spread over several arrays), so it is worth it only for a hot loop that reads a few fields of many large records, as shown by a profiler.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 9: Correct at -O0, Wrong at -O2" data-section="Week 34">
-          <p class="ds-deck__kicker">Classic Question · Week 34: Performance and Memory Layout</p>
-          <h2>Question 9: Correct at -O0, Wrong at -O2</h2>
-          <div class="ds-deck__two dsq-two">
-            <div>
-<p class="dsq-q">A program gives the right answers in the debug build and wrong answers in the release build at <code>-O2</code>. A colleague says it must be a compiler bug. What is the much more likely cause, and how would you find it?</p>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<p>Far more likely, the program contains undefined behaviour: a signed overflow, a strict-aliasing violation, an out-of-bounds access or an uninitialized read. The optimizer is entitled to assume none of these happens and reasons from that assumption, for example removing an overflow check it can prove is "impossible". At <code>-O0</code> the code happens to do the obvious thing, so the bug stays hidden.</p><p>To find it: build with <code>-fsanitize=address,undefined</code> and run the failing case, turn on more warnings (<code>-Wall -Wextra</code>, perhaps <code>-fanalyzer</code>), and if needed compare <code>-O1</code> with <code>-O2</code> or reduce the failing input until the faulty line is obvious. Real compiler bugs exist but are rare; the language rules are the usual explanation.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 10: What to Look For in the Assembly" data-section="Week 34">
-          <p class="ds-deck__kicker">Classic Question · Week 34: Performance and Memory Layout</p>
-          <h2>Question 10: What to Look For in the Assembly</h2>
-          <div class="ds-deck__two dsq-two">
-            <div>
-<p class="dsq-q">You compile a file with <code>gcc -O2 -S</code> to check whether the compiler did what you hoped with a small helper function and a summing loop. Name four things you can look for in the output and what each one tells you.</p>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<p>1. <b>No <code>call</code> to the helper:</b> it was inlined, so the call overhead is gone and the optimizer can see through it.</p><p>2. <b>A constant <code>mov</code> where you wrote arithmetic:</b> the value was computed at compile time.</p><p>3. <b>Packed instructions</b> such as <code>addpd</code>, <code>addps</code> or <code>vpaddd</code>: the loop was vectorized and handles several elements per instruction.</p><p>4. <b>The loop body repeated several times:</b> the loop was unrolled.</p><p>Comparing with the <code>-O0</code> output, where every variable is loaded and stored around each operation, shows how much the optimizer changed. Compiler Explorer shows source and assembly side by side, which makes the correspondence easy to see.</p>
+5.00</pre><p>Making 5% of the run time twice as fast saves only 2.5% overall. When 80% is sped up, the remaining 20% sets the limit: even cutting the time of that 80% to almost zero (the last line) can never give more than 1 / 0.2 = 5 times. So optimize the function at the top of the profiler's list first.</p>
             </details>
           </div>
         </section>

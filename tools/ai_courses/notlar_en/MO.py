@@ -66,12 +66,10 @@ NOT = dict(
              '<li><strong>Update.</strong> <span class="m">w ← 1 − 0.1 · (−7.33) ≈ 1.73</span>.</li>'
              '<li><strong>New loss.</strong> The errors are now roughly <span class="m">−0.27, −0.53, +0.20</span>, giving '
              '<span class="m">L(1.73) ≈ 0.13</span>.</li></ol>'
-             '<p>A single step has cut the loss from 3 to 0.13. For a model this simple we can also find the best value in '
-             'closed form, <span class="m">w* = Σxy / Σx<sup>2</sup> = 25/14 ≈ 1.79</span> with '
+             '<p>A single step has cut the loss from 3 to 0.13. For a model this simple we can also find the best value in closed form, that is, directly from a formula, <span class="m">w* = Σxy / Σx<sup>2</sup> = 25/14 ≈ 1.79</span> with '
              '<span class="m">L(w*) ≈ 0.12</span>, and a few more gradient steps bring us close to it.</p>'),
             'Real models have anywhere from thousands to billions of parameters and rarely have a closed-form solution, '
-            'yet gradient descent still works on the same principle. Logistic regression, neural networks and deep learning '
-            'models are all trained with the same loop: predict, compute the loss, find the gradient, update the parameters.',
+            'yet gradient descent still works on the same principle. Logistic regression (a simple model that gives the probability that an example belongs to a class), neural networks and deep learning models are all trained with the same loop: predict, compute the loss, find the gradient, update the parameters.',
             ('hata', '<p>Assuming that a larger learning rate always means faster learning. In the example above, '
              '<span class="m">η = 0.5</span> gives <span class="m">w ≈ 4.67</span> after the first step, and the loss jumps from 3 to about 39: the step overshoots the bottom of the valley and lands '
              'high on the opposite slope. A very small <span class="m">η</span>, on the other hand, just makes training '
@@ -124,7 +122,7 @@ NOT = dict(
               ['<strong>Predicted negative</strong>', 'FN (false negative)', 'TN (true negative)']]),
             ('tanim', 'Precision and recall', '<p><strong>Precision</strong> = TP / (TP + FP): of the examples we labeled '
              'positive, how many really are positive? <strong>Recall</strong> = TP / (TP + FN): of the actual positives, how '
-             'many did we catch? Their harmonic mean is called <strong>F1</strong>: F1 = 2 · P · R / (P + R).</p>'),
+             'many did we catch? Their harmonic mean is called <strong>F1</strong>: F1 = 2 · P · R / (P + R), where P is precision and R is recall.</p>'),
             ('ornek', '95 percent accurate but useless', '<p>Of 1000 messages, 50 are spam, and we try two filters.</p>'
              '<ul><li><strong>Filter A</strong> labels every message "normal". With TP = 0, FN = 50 and TN = 950, its '
              'accuracy is <span class="m">950/1000 = 95%</span> but its recall is 0: it does not catch a single spam '

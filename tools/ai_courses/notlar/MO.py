@@ -62,12 +62,11 @@ NOT = dict(
              '<li><strong>Güncelleme.</strong> <span class="m">w ← 1 − 0,1 · (−7,33) ≈ 1,73</span>.</li>'
              '<li><strong>Yeni kayıp.</strong> Hatalar yaklaşık <span class="m">−0,27, −0,53, +0,20</span>; '
              '<span class="m">L(1,73) ≈ 0,13</span>.</li></ol>'
-             '<p>Tek adımda kayıp 3\'ten 0,13\'e indi. Bu basit modelde en iyi değer kapalı biçimde de bulunabilir: '
+             '<p>Tek adımda kayıp 3\'ten 0,13\'e indi. Bu basit modelde en iyi değer kapalı biçimde, yani doğrudan bir formülle de bulunabilir: '
              '<span class="m">w* = Σxy / Σx<sup>2</sup> = 25/14 ≈ 1,79</span>, <span class="m">L(w*) ≈ 0,12</span>. '
              'Birkaç adım daha atılırsa gradyan inişi bu değere yaklaşır.</p>'),
             'Gerçek modellerde parametre sayısı binlerden milyarlara çıkar ve kapalı çözüm çoğu zaman yoktur; gradyan '
-            'inişi ise aynı fikirle çalışmaya devam eder. Lojistik regresyon, sinir ağları ve derin öğrenme modellerinin '
-            'hepsi bu döngüyle eğitilir: tahmin et, kaybı hesapla, gradyanı bul, parametreyi güncelle.',
+            'inişi ise aynı fikirle çalışmaya devam eder. Lojistik regresyon (bir örneğin sınıfa ait olma olasılığını veren basit bir model), sinir ağları ve derin öğrenme modelleri bu döngüyle eğitilir: tahmin et, kaybı hesapla, gradyanı bul, parametreyi güncelle.',
             ('hata', '<p>Öğrenme hızını ne kadar büyük seçersek o kadar hızlı öğreniriz sanmak. Yukarıdaki örnekte '
              '<span class="m">η = 0,5</span> alınırsa ilk adım <span class="m">w ≈ 4,67</span> verir ve kayıp 3\'ten '
              'yaklaşık 39\'a fırlar: adım vadiyi aşıp karşı yamaca düşer. Çok küçük <span class="m">η</span> ise '
@@ -117,7 +116,7 @@ NOT = dict(
               ['<strong>Negatif tahmin</strong>', 'YN (yanlış negatif)', 'DN (doğru negatif)']]),
             ('tanim', 'Kesinlik ve duyarlılık', '<p><strong>Kesinlik</strong> = DP / (DP + YP): "pozitif" dediklerimizin '
              'ne kadarı gerçekten pozitif? <strong>Duyarlılık</strong> = DP / (DP + YN): gerçek pozitiflerin ne kadarını '
-             'yakaladık? İkisinin harmonik ortalamasına <strong>F1</strong> denir: F1 = 2 · K · D / (K + D).</p>'),
+             'yakaladık? İkisinin harmonik ortalamasına <strong>F1</strong> denir: F1 = 2 · K · D / (K + D); burada K kesinlik, D duyarlılıktır.</p>'),
             ('ornek', 'Yüzde 95 doğru ama işe yaramaz', '<p>1000 iletinin 50\'si istenmeyen. İki süzgeç deneniyor.</p>'
              '<ul><li><strong>Süzgeç A</strong> her iletiye "normal" der. DP = 0, YN = 50, DN = 950: doğruluk '
              '<span class="m">950/1000 = %95</span>, duyarlılık 0. Tek bir istenmeyen iletiyi yakalamıyor.</li>'
@@ -126,8 +125,7 @@ NOT = dict(
              '<span class="m">40/50 = 0,80</span>; F1 <span class="m">≈ 0,67</span>.</li></ul>'
              '<p>İki süzgecin doğruluğu neredeyse aynı, ama yalnızca B iş görüyor. Dengesiz veride doğruluk tek başına '
              'raporlanmaz.</p>'),
-            'Hangi ölçütün önemli olduğu uygulamaya bağlıdır. Kanser taramasında hastayı kaçırmak (YN) çok pahalıdır, '
-            'duyarlılık öne çıkar. E-posta süzgecinde önemli bir iletiyi çöpe atmak (YP) daha can sıkıcıdır, kesinlik öne '
+            'Hangi ölçütün önemli olduğu uygulamaya bağlıdır. Kanser taramasında hastayı kaçırmanın (YN) bedeli çok ağırdır, duyarlılık öne çıkar. E-posta süzgecinde önemli bir iletiyi çöpe atmak (YP) daha can sıkıcıdır, kesinlik öne '
             'çıkar. Dersin önemli becerilerinden biri, problemi tanımlarken başarım ölçütünü (Mitchell\'in P\'si) bu '
             'maliyetlere göre seçmektir. Regresyonda ise ortalama kare hatası ya da ortalama mutlak hata kullanılır.',
         ]),

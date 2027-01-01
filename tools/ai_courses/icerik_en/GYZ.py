@@ -17,16 +17,16 @@ ICERIK = dict(
         ('Quantization', '8-bit or smaller integers instead of 32-bit floats.'),
         ('Pruning', 'Removing unimportant weights, channels or layers.'),
         ('Knowledge distillation', 'A small student model mimics a large teacher.'),
-        ('Efficient architectures', 'MobileNet, depthwise separable convolution.'),
+        ('Efficient architectures', 'Networks that need little compute: MobileNet, depthwise separable convolution.'),
         ('Inference engine', 'The thin software layer that runs the model on the device.'),
-        ('Accelerators', 'NPU, DSP, Edge TPU: hardware built for neural networks.'),
+        ('Accelerators', 'Chips that speed up neural networks: NPU (neural processor), DSP (signal processor), Edge TPU.'),
         ('Memory budget', 'A few hundred KB of SRAM and flash for weights and activations.'),
         ('Latency and energy', 'Two performance metrics as important as accuracy.'),
     ],
     akis=[('Train', 'on a server,\nfull precision'), ('Shrink', 'quantize,\nprune'), ('Convert', 'TFLite, ONNX'),
           ('Deploy', 'MCU, phone,\ncamera'), ('Run and\nmeasure', 'latency,\nenergy')],
     akis_ornek=('<b>Example:</b> A small keyword-spotting network is trained on a computer with 32-bit floats, quantized '
-                'to 8-bit integers and loaded onto a microcontroller with a few hundred kilobytes of memory. The device '
+                'to 8-bit integers and loaded onto a microcontroller (MCU) with a few hundred kilobytes of memory. The device '
                 'listens all the time, never sends audio to the cloud and uses very little power.'),
     onkosul_ek=[
         ('Microprocessors', 'memory, registers, interrupts and peripherals: understanding device limits', '/teaching/microprocessors/?lang=en'),
@@ -34,7 +34,7 @@ ICERIK = dict(
     ],
     ayrisma=[
         ('DO', 'Deep learning grows the model for accuracy; this course shrinks the same model while losing little accuracy.'),
-        ('GPU', 'GPU programming gets peak performance from large accelerators; this course runs inference on devices drawing a few milliwatts.'),
+        ('GPU', 'GPU programming gets peak performance from large accelerators; this course runs inference on devices drawing milliwatts or a few watts.'),
         ('MLOPS', 'MLOps deploys and monitors models on servers; this course embeds the model in devices that may have no connection.'),
         ('ROB', 'Robotics treats perception, localization and motion as a whole; this course makes the robot\'s model run in real time.'),
     ],
@@ -68,7 +68,7 @@ ICERIK = dict(
         'Hinton, Vinyals and Dean, "Distilling the Knowledge in a Neural Network", <em>arXiv:1503.02531</em>, 2015.',
     ],
     islenenler=[
-        'Embedded hardware: MCUs, memory and energy budgets',
+        'Embedded hardware: microcontrollers (MCUs), memory, energy',
         'Sensor data collection and preprocessing',
         'Small neural networks and efficient architectures',
         'Post-training quantization',

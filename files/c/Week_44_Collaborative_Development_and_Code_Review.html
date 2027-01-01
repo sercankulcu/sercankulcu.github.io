@@ -45,12 +45,12 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Professional · Week 44</div>
   <h1>Collaborative Development and Code Review</h1>
-  <p class="c-wk-lead">Reviewing C is a different job from reviewing most languages. The compiler catches less, the runtime catches nothing, and the defects that matter — ownership, lifetime, bounds — are invisible in a diff unless you know to look. This week is a checklist and a workflow.</p>
+  <p class="c-wk-lead">Reviewing C is different from reviewing code in most other languages. The compiler catches fewer errors, and a running program does not check array bounds or pointers for you. The defects that matter most concern ownership, lifetime, and bounds, and they are easy to miss in a diff unless you know where to look. This week gives you a checklist and a workflow.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
       <li>Work on a branch, keep it current, and choose between merge and rebase.</li>
-      <li>Submit a change that a reviewer can evaluate without reconstructing your reasoning.</li>
+      <li>Submit a change that a reviewer can evaluate without having to work out your reasoning.</li>
       <li>Review C for memory safety, ownership, and undefined behavior systematically.</li>
       <li>Write commit messages and version numbers that mean something.</li>
       <li>Write a changelog entry that tells users what they must do.</li>
@@ -67,9 +67,13 @@ course:
 # … work, commit …
 git push -u origin fix-config-leak</code></pre>
 
-  <p>One branch per change, named after the change. Keep it short-lived: a branch open for three weeks diverges until merging it is its own project.</p>
+  <p>One branch per change, named after the change. Keep it short-lived: a branch that stays open for three weeks drifts so far from the main branch that merging it becomes a job of its own.</p>
+
+  <p>In these commands <code>origin</code> is the usual name of the remote repository. <code>git push</code> sends your commits there; <code>git fetch</code> gets the new commits from there but does not change your branch.</p>
 
   <h3>Merge or rebase</h3>
+
+  <p>While you work on your branch, the main branch moves on too. There are two ways to bring its changes into your branch. A merge joins the two histories in a new commit. A rebase applies your commits again, one by one, on top of the latest state of the main branch. If both branches changed the same lines, Git cannot tell which version to keep; this is a conflict, and you resolve it by hand.</p>
 
 <pre><code>git switch fix-config-leak
 git fetch origin
@@ -81,26 +85,26 @@ git rebase origin/main            # replays your commits; linear history</code><
     <thead><tr><th>Merge</th><th>Rebase</th></tr></thead>
     <tbody>
       <tr><td>True history, including the messy parts</td><td>Linear, readable history</td></tr>
-      <tr><td>Safe on a shared branch</td><td><strong>Never on a shared branch</strong> — it rewrites commits</td></tr>
+      <tr><td>Safe on a shared branch</td><td><strong>Never on a shared branch</strong>, because it rewrites commits</td></tr>
       <tr><td>Conflicts resolved once</td><td>Conflicts possibly once per commit</td></tr>
-      <tr><td>Bisection sees the merge</td><td>Bisection is cleaner</td></tr>
+      <tr><td>Bisection also goes through merge commits</td><td>Bisection follows a straight line</td></tr>
     </tbody>
   </table>
 
-  <p>The workable rule: <strong>rebase your own unpushed work, merge everything else.</strong> Rebasing commits that someone else has pulled rewrites history they already have, and the recovery is unpleasant.</p>
+  <p>A rule that works in practice: <strong>rebase your own unpushed work and merge everything else.</strong> Rebasing commits that someone else has pulled rewrites history they already have, and the mess is hard to clean up.</p>
 
-  <p>Before submitting, tidy your own branch:</p>
+  <p>Before submitting, tidy your own branch. <code>git rebase -i</code> lets you reorder commits and combine several of them into one (squash):</p>
 
 <pre><code>git rebase -i origin/main         # squash "fix typo" into its parent
 git log --oneline origin/main..   # review what you are about to submit</code></pre>
 
-  <p>Nobody needs to see "wip", "fix typo", and "actually fix it". They need to see one coherent commit per idea.</p>
+  <p>Nobody else needs to see messages like "wip", "fix typo", and "actually fix it". Reviewers want one coherent commit per idea.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">2</span>Submitting a change</h2>
 
-  <p>A pull request has three parts a reviewer reads in order: the title, the description, and the diff. Most of the review's quality is decided before the diff.</p>
+  <p>A pull request has three parts a reviewer reads in order: the title, the description, and the diff. How good the review will be depends largely on what the reviewer reads before the diff.</p>
 
 <pre><code>Title:  Fix use-after-free when config reload fails
 
@@ -122,16 +126,16 @@ Risk
   The swap takes no lock: a concurrent reader may still use the old
   config after it is freed. Already true before; out of scope (#1240).</code></pre>
 
-  <p>The <em>Risk</em> section is the one people omit and reviewers value most. Stating what you did not fix, and why, prevents the review spending its attention rediscovering it.</p>
+  <p>The <em>Risk</em> section is the one authors often leave out and reviewers value most. If you say what you did not fix, and why, the reviewer does not spend time finding it again.</p>
 
   <table>
     <thead><tr><th>Do</th><th>Do not</th></tr></thead>
     <tbody>
-      <tr><td>One logical change per request</td><td>Bundle a fix with a refactor</td></tr>
+      <tr><td>One logical change per request</td><td>Bundle a fix with a refactor (a change to the structure of the code that keeps its behavior)</td></tr>
       <tr><td>Under about 400 lines</td><td>Submit 2000 and expect a real review</td></tr>
       <tr><td>Say how you tested it</td><td>Leave the reviewer to guess</td></tr>
       <tr><td>Answer every comment</td><td>Silently push a change instead of replying</td></tr>
-      <tr><td>Push fixes as new commits during review</td><td>Force-push mid-review; the reviewer loses their place</td></tr>
+      <tr><td>Push fixes as new commits during review</td><td>Force-push mid-review, which overwrites the history of the remote branch; the reviewer loses their place</td></tr>
     </tbody>
   </table>
 </section>
@@ -139,12 +143,12 @@ Risk
 <section>
   <h2><span class="c-wk-num">3</span>Reviewing C</h2>
 
-  <p>Read the diff twice. Once for what it does, once against this list — in order, because the early items cause the expensive failures.</p>
+  <p>Read the diff twice: once to see what it does, and once against this list. Work through the list in order, because the early items cause the most expensive failures.</p>
 
   <h3>Memory</h3>
   <ul>
     <li>Every allocation checked for <code>NULL</code>?</li>
-    <li>Every path — including every early return — frees what it allocated?</li>
+    <li>Every path, including every early return, frees what it allocated?</li>
     <li>Any pointer used after <code>free</code>? Set to <code>NULL</code> afterwards?</li>
     <li><code>realloc</code> assigned to a temporary, not to the original pointer?</li>
     <li>Ownership stated: who frees the result, and is it documented?</li>
@@ -155,7 +159,7 @@ Risk
     <li>Every array index provably within range?</li>
     <li>Every buffer write bounded, with the size passed alongside the pointer?</li>
     <li><code>strcpy</code>, <code>strcat</code>, <code>sprintf</code>, or <code>gets</code> anywhere? Each is a finding.</li>
-    <li>Room for the terminator — length + 1?</li>
+    <li>Room for the terminator: length + 1?</li>
     <li>Loop bounds <code>&lt;</code> rather than <code>&lt;=</code>?</li>
   </ul>
 
@@ -173,18 +177,18 @@ Risk
     <li>Every return value that can fail actually checked?</li>
     <li><code>errno</code> saved before any intervening call?</li>
     <li>Shared state accessed without a lock? Locks taken in a consistent order?</li>
-    <li>Any non-reentrant function — <code>strtok</code>, <code>localtime</code> — in threaded code?</li>
+    <li>Any non-reentrant function, such as <code>strtok</code> or <code>localtime</code>, in threaded code?</li>
   </ul>
 
   <div class="c-wk-note">
-    <p><strong>Review the deleted lines too.</strong> A diff draws the eye to additions, but removing a bounds check, a <code>free</code>, or a <code>NULL</code> guard is a defect that appears only in the red half. Read what left as carefully as what arrived.</p>
+    <p><strong>Review the deleted lines too.</strong> A diff draws the eye to the added lines. Removing a bounds check, a <code>free</code>, or a <code>NULL</code> check is also a defect, and it shows only in the deleted (red) lines. Read the deleted code as carefully as the added code.</p>
   </div>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>How to write a review comment</h2>
 
-  <p>Review the code, never the person. Two formulations of the same finding:</p>
+  <p>A review comment is about the code and never about the person who wrote it. Here is the same finding written in two ways:</p>
 
 <pre><code>Poor:  You forgot to free buf on the error path.
 
@@ -192,9 +196,9 @@ Good:  Line 47: if parse() fails we return without freeing buf.
        A goto cleanup here would match the pattern used in
        load_index() and cover both exits.</code></pre>
 
-  <p>The second names the location, states the consequence, proposes a fix, and cites a precedent in the same codebase. It is also shorter to act on.</p>
+  <p>The second names the location, states the consequence, proposes a fix, and points to an example in the same codebase. The author knows at once what to do.</p>
 
-  <p>Mark the severity, because not everything is equal:</p>
+  <p>Mark how serious each finding is, because they do not all matter equally:</p>
 
   <table>
     <thead><tr><th>Prefix</th><th>Means</th></tr></thead>
@@ -208,16 +212,16 @@ Good:  Line 47: if parse() fails we return without freeing buf.
 
   <p>Without the labels, a reviewer's typo comment and their use-after-free comment look identical, and the author has to guess which blocks the merge.</p>
 
-  <p>Two further habits: approve when it is good enough rather than perfect — a review that demands perfection stalls everything — and say what you liked, because a review consisting only of complaints teaches nothing about what to repeat.</p>
+  <p>Two more habits help. First, approve a change when it is good enough; a review that demands perfection holds everything up. Second, say what you liked as well. A review made up only of complaints does not show the author what to keep doing.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Versions and changelogs</h2>
 
-  <p>Semantic versioning — <code>MAJOR.MINOR.PATCH</code> — states what a consumer must do:</p>
+  <p>Semantic versioning (<code>MAJOR.MINOR.PATCH</code>) tells the users of a library what they must do:</p>
 
   <table>
-    <thead><tr><th>Bump</th><th>When</th><th>Consumer must</th></tr></thead>
+    <thead><tr><th>Bump</th><th>When</th><th>The user must</th></tr></thead>
     <tbody>
       <tr><td>PATCH</td><td>A bug fix, no interface change</td><td>Nothing</td></tr>
       <tr><td>MINOR</td><td>New functionality, backwards compatible</td><td>Nothing</td></tr>
@@ -225,9 +229,9 @@ Good:  Line 47: if parse() fails we return without freeing buf.
     </tbody>
   </table>
 
-  <p>For a C library the rule is stricter than for most languages, because compatibility has two levels. <strong>API</strong> compatibility means existing source still compiles. <strong>ABI</strong> compatibility means an already-compiled program still links and runs — and that breaks on changes invisible in the header's text, such as adding a member to a struct the caller can see, or reordering enumerators. Week 45 covers the mechanics; here, note only that "I just added a field" can be a major version.</p>
+  <p>For a C library the rule is stricter than for most languages, because compatibility has two levels. <strong>API</strong> compatibility means existing source still compiles. <strong>ABI</strong> compatibility means an already-compiled program still links and runs. ABI compatibility can be broken by changes that look harmless in the header, such as adding a member to a struct the caller can see, or reordering the constants of an <code>enum</code>. Week 45 covers the details; for now, remember that even adding one field can require a major version.</p>
 
-  <p>A changelog is written for users, not from <code>git log</code>. The last entry below breaks some of them, so the version is a major one:</p>
+  <p>A changelog is written for users; it is not a copy of <code>git log</code>. The last entry below breaks some of them, so the version is a major one:</p>
 
 <pre><code>## 3.0.0 — 2026-09-20
 
@@ -246,7 +250,7 @@ Good:  Line 47: if parse() fails we return without freeing buf.
 <section>
   <h2><span class="c-wk-num">6</span>Worked example: a review, in full</h2>
 
-  <p>Here is a patch as submitted. Review it before reading on.</p>
+  <p>Here is a patch as submitted. Review it yourself before reading on. The line <code>@@ -39,0 +40,28 @@</code> says that the 28 added lines start at line 40 of the new file; the line numbers in the review follow from that.</p>
 
 <pre><code>--- a/src/config.c
 +++ b/src/config.c
@@ -297,21 +301,21 @@ Config *old = global_config;
 global_config = fresh;
 free(old);</code></pre>
 
-  <p><strong>blocking — line 57: <code>strcmp</code> used backwards.</strong> <code>if (strcmp(key, "timeout"))</code> is true when the strings <em>differ</em>. Every non-timeout key sets the timeout. Week 14's trap, and the compiler cannot help.</p>
+  <p><strong>blocking — line 57: <code>strcmp</code> used backwards.</strong> <code>if (strcmp(key, "timeout"))</code> is true when the strings <em>differ</em>. Every non-timeout key sets the timeout. This is the mistake from week 14, and the compiler gives no warning because the code is valid.</p>
 
-  <p><strong>blocking — line 55: unbounded <code>sscanf</code>.</strong> <code>%s</code> into <code>char key[32]</code> with no width is a stack buffer overflow from a config file. Use <code>%31s</code> and <code>%63s</code>, and check the return value — a malformed line currently leaves both buffers uninitialized and they are used anyway.</p>
+  <p><strong>blocking — line 55: unbounded <code>sscanf</code>.</strong> <code>%s</code> into <code>char key[32]</code> with no width is a stack buffer overflow from a config file. Use <code>%31s</code> and <code>%63s</code>, and check the return value. At the moment a malformed line leaves both buffers uninitialized, and they are used anyway.</p>
 
-  <p><strong>blocking — line 60: <code>strcpy</code> into a fixed buffer.</strong> Unbounded copy of attacker-controlled text. <code>snprintf(global_config-&gt;name, sizeof global_config-&gt;name, "%s", value)</code>.</p>
+  <p><strong>blocking — line 60: <code>strcpy</code> into a fixed buffer.</strong> This copies text that an attacker may control, with no limit. Use this instead: <code>snprintf(global_config-&gt;name, sizeof global_config-&gt;name, "%s", value)</code>.</p>
 
-  <p><strong>blocking — <code>buf</code> is leaked.</strong> Allocated on line 46, never freed on any path.</p>
+  <p><strong>blocking — <code>buf</code> is leaked.</strong> It is allocated on line 46 and never freed on any path.</p>
 
-  <p><strong>blocking — <code>f</code> is leaked on the early return</strong> at line 44? No — the return precedes the <code>fopen</code> succeeding. But if the <code>malloc</code> check is added as suggested, that new path must close <code>f</code>. This is exactly why week 27 prefers one cleanup label over scattered returns.</p>
+  <p><strong>question — line 44: is <code>f</code> leaked on the early return?</strong> No; that return happens when <code>fopen</code> failed, so there is no file to close. But if the <code>malloc</code> check is added as suggested, that new path must close <code>f</code>. This is why week 27 prefers one cleanup label over scattered returns.</p>
 
-  <p><strong>question — is this called from more than one thread?</strong> <code>strtok</code> keeps hidden static state and <code>global_config</code> is swapped without synchronization. If reloads can be concurrent with requests, both are races. <code>strtok_r</code> at minimum.</p>
+  <p><strong>question — is this called from more than one thread?</strong> <code>strtok</code> keeps hidden static state and <code>global_config</code> is swapped without synchronization. If reloads can be concurrent with requests, both are races. <code>strtok_r</code> is the minimum here.</p>
 
-  <p><strong>suggestion — <code>atoi</code> cannot report failure.</strong> A malformed timeout becomes 0 silently. <code>strtol</code> with <code>endptr</code>, as in <code>parse_port()</code> two files over.</p>
+  <p><strong>suggestion — <code>atoi</code> cannot report failure.</strong> A malformed timeout silently becomes 0. Use <code>strtol</code> with <code>endptr</code>, as <code>parse_port()</code> does two files away.</p>
 
-  <p><strong>nit — the comment says what the function does; the interesting part is the ownership.</strong> Worth stating that the caller does not own the result and that the previous config is freed.</p>
+  <p><strong>nit — the comment says what the function does; what matters is the ownership.</strong> It would help to say that the caller does not own the result and that the previous config is freed.</p>
 
   <h3>The revised version</h3>
 
@@ -387,6 +391,8 @@ cleanup:
     return status;
 }</code></pre>
 
+  <p><code>Config</code>, <code>CONFIG_MAX</code>, <code>global_config</code>, and <code>parse_long</code> are declared in <code>config.h</code>. <code>parse_long</code> is a checked conversion with <code>strtol</code>, as in week 23: if the number is valid, it stores the number and returns <code>true</code>. <code>strtok_r</code> is a POSIX function, so add <code>-D_POSIX_C_SOURCE=200809L</code> when you compile with strict <code>-std=c17</code> (week 31).</p>
+
   <h3>What changed, and which week it came from</h3>
 
   <table>
@@ -394,7 +400,7 @@ cleanup:
     <tbody>
       <tr><td>Every allocation checked</td><td>Week 19</td></tr>
       <tr><td>One cleanup label, no leaks on any path</td><td>Week 27</td></tr>
-      <tr><td>Validate before replacing the old config</td><td>Week 20 — use after free</td></tr>
+      <tr><td>Validate before replacing the old config</td><td>Week 20: use after free</td></tr>
       <tr><td><code>%31s</code>, <code>snprintf</code> instead of <code>strcpy</code></td><td>Weeks 8, 14</td></tr>
       <tr><td><code>strcmp(...) == 0</code></td><td>Week 14</td></tr>
       <tr><td><code>strtol</code> instead of <code>atoi</code></td><td>Week 23</td></tr>
@@ -403,11 +409,11 @@ cleanup:
     </tbody>
   </table>
 
-  <p>Eight blocking findings in twenty-eight lines, and every one is a topic from earlier in this course. That is what makes a checklist worth having: the defects are not exotic, and a reviewer working from memory will miss two or three of them on a Friday afternoon.</p>
+  <p>There are eight blocking defects in twenty-eight lines (counting the allocations on lines 46 and 50 separately), and every one is a topic from earlier in this course. These are common defects in C code, yet a reviewer without a checklist can easily miss two or three of them.</p>
 
   <h3>Practice it</h3>
 
-  <p>Find an open pull request in a C project on GitHub and review it against section 3's list. Write the comments out, even if you do not post them, and then read what the actual reviewers said. The gap between your list and theirs is the most direct feedback available on how you read C.</p>
+  <p>Find an open pull request in a C project on GitHub and review it against section 3's list. Write the comments out, even if you do not post them, and then read what the actual reviewers said. The points they found and you missed show you what to look at more carefully when you read code.</p>
 </section>
 
 <section>
@@ -418,9 +424,9 @@ cleanup:
       <tr><td>Rebasing a shared branch</td><td>Rewrites history others have</td><td>Rebase only your own unpushed work.</td></tr>
       <tr><td>A 2000-line pull request</td><td>Approved without being read</td><td>Split it.</td></tr>
       <tr><td>Bundling a fix with a refactor</td><td>Cannot be reviewed, reverted, or backported</td><td>Separate commits, separate requests.</td></tr>
-      <tr><td>Reviewing only added lines</td><td>A deleted bounds check slips through</td><td>Read the red half too.</td></tr>
+      <tr><td>Reviewing only added lines</td><td>A deleted bounds check slips through</td><td>Read the deleted lines too.</td></tr>
       <tr><td>Unlabeled review comments</td><td>Author cannot tell a typo from a defect</td><td>blocking / question / suggestion / nit.</td></tr>
-      <tr><td>Reviewing the person</td><td>Defensiveness; worse outcomes</td><td>Name the line and the consequence.</td></tr>
+      <tr><td>Reviewing the person</td><td>The author becomes defensive; the result is worse</td><td>Name the line and the consequence.</td></tr>
       <tr><td>Force-pushing mid-review</td><td>Reviewer loses their place</td><td>Add commits; squash at the end.</td></tr>
       <tr><td>Bumping MINOR for an ABI break</td><td>Installed programs crash</td><td>An ABI break is MAJOR.</td></tr>
     </tbody>
@@ -437,28 +443,28 @@ cleanup:
 
   <details>
     <summary>Why review the deleted lines in a diff?</summary>
-    <p>Because removing code is as capable of introducing a defect as adding it. A deleted bounds check, <code>free</code>, or null guard leaves no trace in the added half, and the eye is drawn to additions. Reviewing the red lines is how those are caught.</p>
+    <p>Because deleting code can introduce a defect just as adding code can. A deleted bounds check, <code>free</code>, or null check leaves no trace in the added lines, and the added lines are where people look. You catch such defects only by reading the deleted lines.</p>
   </details>
 
   <details>
     <summary>Why label review comments by severity?</summary>
-    <p>Because a typo and a use-after-free look identical as comments, and the author cannot tell which blocks the merge. Labels also let a reviewer raise minor points without implying they are conditions — which makes it easier to mention them at all.</p>
+    <p>Because a typo and a use-after-free look identical as comments, and the author cannot tell which blocks the merge. Labels also let a reviewer raise minor points without making them conditions for the merge, so it is easier to mention them.</p>
   </details>
 
   <details>
     <summary>Why can a C library need a MAJOR bump for adding a struct member?</summary>
-    <p>Because if the struct is visible in a public header, callers compiled against the old definition allocated the old size and indexed the old offsets. A new member changes the layout, so an already-compiled program linking against the new library reads and writes the wrong bytes. That is an ABI break even though the source still compiles.</p>
+    <p>Because if the struct is visible in a public header, callers compiled against the old definition allocated the old size and indexed the old offsets. A new member makes the struct larger, and if it is not at the end it also moves the members after it. An already-compiled program that runs with the new library then reads and writes the wrong bytes, or bytes outside the space it allocated. That is an ABI break even though the source still compiles.</p>
   </details>
 
   <details>
     <summary>Which review finding in the worked example would a compiler have caught?</summary>
-    <p>None of the blocking ones. <code>-Wall</code> might warn about the ignored <code>fread</code> result, and <code>-Wformat</code> about nothing here — but the inverted <code>strcmp</code>, the unbounded <code>%s</code>, the premature <code>free</code>, and the leaked buffer all compile silently. That is precisely why C review needs a checklist rather than a reading.</p>
+    <p>None of the blocking ones. On some systems the compiler warns about the ignored <code>fread</code> result, but the inverted <code>strcmp</code>, the unbounded <code>%s</code>, the premature <code>free</code>, and the leaked buffer all compile without a warning. This is why C code is reviewed against a checklist.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Where this leads</h2>
-  <p>Week 45 turns the module you have been reviewing into something other people can install: versioning, <code>soname</code>, symbol visibility, <code>pkg-config</code>, and the ABI rules that decide whether adding a struct member is a patch or a major release.</p>
+  <p>Week 45 turns the module you have been reviewing into something other people can install: versioning, <code>soname</code>, symbol visibility, <code>pkg-config</code>, and the ABI rules that decide whether adding a struct member is a PATCH or a MAJOR release.</p>
 </section>
 
 <div class="c-wk-next">

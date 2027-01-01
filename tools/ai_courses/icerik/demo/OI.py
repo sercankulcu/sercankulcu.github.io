@@ -46,7 +46,7 @@ DEMO = {
       svg.appendChild(mk("path", { d: "M" + px(v) + " " + (Y0 - 6) + " V" + (Y0 + 12 * RH), "class": "grid" }));
       svg.appendChild(mk("text", { x: px(v), y: Y0 + 12 * RH + 15, "class": "lbl", "text-anchor": "middle" }, (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v)));
     }
-    svg.appendChild(mk("text", { x: 195, y: 278, "class": "lbl", "text-anchor": "middle" }, "B − A farkı (yüzde puan), %95 güven aralığı"));
+    svg.appendChild(mk("text", { x: 195, y: 278, "class": "lbl", "text-anchor": "middle" }, "B − A farkı (yüzde puan), %95 güven aralığı (GA)"));
     var sifir = mk("path", { d: "M" + px(0) + " " + (Y0 - 8) + " V" + (Y0 + 12 * RH) }); sifir.style.stroke = "var(--ds-text)"; sifir.style.strokeWidth = 1.5; svg.appendChild(sifir);
     var gd = +rD.value, gl = mk("path", { d: "M" + px(gd) + " " + (Y0 - 8) + " V" + (Y0 + 12 * RH), "stroke-dasharray": "5 3" });
     gl.style.stroke = "#e9a23b"; gl.style.strokeWidth = 2; svg.appendChild(gl);
@@ -73,6 +73,6 @@ DEMO = {
   kBtn.forEach(function (b) { b.addEventListener("click", function () { yeni(+b.getAttribute("data-k")); }); });
   sifirla();
 ''',
-    'not': ('Küçük örneklemde aralıklar geniştir: gerçek bir iyileşme çoğu deneyde “anlamsız” çıkar. Testi açmadan önce '
+    'not': ('Küçük örneklemde aralıklar geniştir: gerçek bir iyileşme çoğu deneyde “anlamlı değil” çıkar. Testi açmadan önce '
             'yeterli n’yi hesaplamak, modeli boşuna çöpe atmamayı sağlar.'),
 }

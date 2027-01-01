@@ -192,7 +192,7 @@ course:
 
 <ol>
   <li><strong>Union of disjoint sets.</strong> If <span class="m">S<sub>i</sub></span> and <span class="m">S<sub>j</sub></span> are two disjoint sets, their union is the set <span class="m">S<sub>i</sub> ∪ S<sub>j</sub> = {x : x ∈ S<sub>i</sub> ∨ x ∈ S<sub>j</sub>}</span>. After the union, <span class="m">S<sub>i</sub></span> and <span class="m">S<sub>j</sub></span> no longer exist as separate sets; a single set replaces them. For example, <span class="m">S<sub>1</sub> ∪ S<sub>2</sub> = {0, 6, 7, 8, 1, 4, 9}</span>.</li>
-  <li><strong>Find.</strong> <code>find2(i)</code> finds the set containing the element <span class="m">i</span> and returns the root of its tree as the name of the set.</li>
+  <li><strong>Find.</strong> <code>find(i)</code> finds the set containing the element <span class="m">i</span> and returns the root of its tree as the name of the set.</li>
 </ol>
 
 <p>With trees, union is very easy: we make the root of one tree a child of the other root. A single link does the job, since all we have to do is set the parent of one root to the other root. <a href="#sekil-birlesim">Figure 16.2</a> shows two ways of performing the same union. At bottom left, the parent of 4 has been set to 0, so the tree of <span class="m">S<sub>2</sub></span> has become a subtree of 0. At bottom right, the parent of 0 has been set to 4 instead. Both results represent the same set and both are correct, but the trees have different shapes, and the choice between them determines how much later find operations will cost. Most of this chapter is about how to make that choice.</p>
@@ -207,7 +207,7 @@ course:
 
 <h3 id="s16-1-3"><span class="nt-num">16.1.3</span>The name of the set: the root</h3>
 
-<p>Names such as <span class="m">S<sub>1</sub></span> and <span class="m">S<sub>2</sub></span> are for people. Algorithms identify each set with the root of its tree, so instead of “the set <span class="m">S<sub>1</sub></span>” we say “set 0”. This is how the root number returned by <code>find2</code> becomes the name of the set.</p>
+<p>Names such as <span class="m">S<sub>1</sub></span> and <span class="m">S<sub>2</sub></span> are for people. Algorithms identify each set with the root of its tree, so instead of “the set <span class="m">S<sub>1</sub></span>” we say “set 0”. This is how the root number returned by <code>find</code> becomes the name of the set.</p>
 
 <div class="nt-tablewrap" id="tab-ad">
 <table class="nt-table">
@@ -221,13 +221,13 @@ course:
 </table>
 </div>
 
-<p>Using the root as the name has an important consequence: we can decide whether two items are in the same set by comparing their roots. The test <code>find2(8) == find2(6)</code> asks “are 8 and 6 in the same set?” Both calls return 0, so the answer is yes. <code>find2(8) == find2(9)</code> compares 0 with 4, so the answer is no.</p>
+<p>Using the root as the name has an important consequence: we can decide whether two items are in the same set by comparing their roots. The test <code>find(8) == find(6)</code> asks “are 8 and 6 in the same set?” Both calls return 0, so the answer is yes. <code>find(8) == find(9)</code> compares 0 with 4, so the answer is no.</p>
 
-<p>A union can change the name of a set. After the union on the right of <a href="#sekil-birlesim">Figure 16.2</a>, the set of 8 is called 4 rather than 0. You should therefore never store the set of an item in a variable for later use. Answer every question by calling <code>find2</code> again on the trees as they are now.</p>
+<p>A union can change the name of a set. After the union on the right of <a href="#sekil-birlesim">Figure 16.2</a>, the set of 8 is called 4 rather than 0. You should therefore never store the set of an item in a variable for later use. Answer every question by calling <code>find</code> again on the trees as they are now.</p>
 
 <div class="nt-box nt-box--hata">
   <span class="nt-box__title">Common mistake</span>
-  <p>Treating a root number as an item's permanent identity. If you write <code>int k = find2(8);</code> and then use <code>k</code> after a few unions, you may get the wrong answer. Roots change during unions, so 0 may no longer be a root. A root names a set only at the moment you ask for it.</p>
+  <p>Treating a root number as an item's permanent identity. If you write <code>int k = find(8);</code> and then use <code>k</code> after a few unions, you may get the wrong answer. Roots change during unions, so 0 may no longer be a root. A root names a set only at the moment you ask for it.</p>
 </div>
 
 <h2 class="nt-pb" id="s16-2"><span class="nt-num">16.2</span>Array implementation</h2>
@@ -320,7 +320,7 @@ sets *sets_create(<span class="kw">int</span> n) {
 
 <p><code>sets_create</code> allocates two separate blocks. The first is the structure itself, which holds an <code>int</code> and a pointer. On a 64-bit machine <code>sizeof(sets)</code> is 16 bytes: 4 bytes for <code>n</code>, 4 bytes of alignment padding and 8 bytes for the pointer. The second block is the parent array of <span class="m">n</span> integers. In the expression <code>malloc(n * sizeof *k-&gt;parent)</code>, <code>sizeof *k-&gt;parent</code> gives the size of the array's element type, so this line need not change even if the type is later changed to <code>long</code>.</p>
 
-<p>Every <code>malloc</code> call is followed by a <code>NULL</code> check. If the first block cannot be allocated, there is nothing more to do and the routine returns <code>NULL</code>. If the second block cannot be allocated, things are less simple, because a block has already been allocated for the structure. If the routine just returned <code>NULL</code>, nobody would hold that block any more and it could never be released. This is a <strong>memory leak</strong>. The code therefore first frees the half-built structure with <code>free(k)</code> and only then returns <code>NULL</code>. The final loop makes every item a singleton set, so all cells start out as −1.</p>
+<p>Every <code>malloc</code> call is followed by a <code>NULL</code> check. If the first block cannot be allocated, there is nothing more to do and the routine returns <code>NULL</code>. If the second block cannot be allocated, things are less simple, because a block has already been allocated for the structure. If the routine just returned <code>NULL</code>, nobody would hold that block any more and it could never be released. This is a <strong>memory leak</strong>. The code therefore first frees the half-built structure with <code>free(k)</code> and only then returns <code>NULL</code>. The final loop makes every item a singleton set, so all cells start out as −1. The routine assumes <span class="m">n</span> ≥ 1; if <span class="m">n</span> comes from outside the program, check it first, because a negative number converted to <code>size_t</code> becomes an enormous request.</p>
 
 <p><code>sets_free</code> releases the blocks in the reverse of the order in which they were allocated: first the inner array, then the structure. If the order were reversed, that is, if <code>free(*sp)</code> came first, the expression <code>(*sp)-&gt;parent</code> would read from a block that had already been released, which is undefined behavior. The routine takes a <strong>pointer to pointer</strong>, <code>sets **sp</code>, as its parameter, so that its last line can write <code>NULL</code> into the caller's own variable. After the caller writes <code>sets_free(&amp;k)</code>, <code>k</code> is <code>NULL</code>. If <code>sets_free(&amp;k)</code> is accidentally called a second time, the check on the first line makes it do nothing. If the parameter were just <code>sets *k</code>, the routine could only set its own copy to <code>NULL</code>, and the caller's <code>k</code> would go on pointing to the released block. A pointer like that is called a <strong>dangling pointer</strong>.</p>
 
@@ -588,16 +588,16 @@ find1(n-1);</code></pre>
 
 <h3 id="s16-5-1"><span class="nt-num">16.5.1</span>The rule</h3>
 
-<p>In the eight-node tree built with the weighting rule (the bottom part of <a href="#sekil-iz2">Figure 16.7</a>), <code>find2(7)</code> takes three hops to reach the root. If the program calls <code>find2(7)</code> over and over, every call walks the same three steps again and the cost piles up. Attaching the smaller tree to the larger one bounds the depth by <span class="m">lg n</span>, but it cannot stop the depth from growing altogether. Since there is nothing more we can do about depth at union time, we look for another opportunity, and find provides one: it walks the whole path anyway, so it can shorten the path as it goes.</p>
+<p>In the eight-node tree built with the weighting rule (the bottom part of <a href="#sekil-iz2">Figure 16.7</a>), <code>find(7)</code> takes three hops to reach the root. If the program calls <code>find(7)</code> over and over, every call walks the same three steps again and the cost piles up. Attaching the smaller tree to the larger one bounds the depth by <span class="m">lg n</span>, but it cannot stop the depth from growing altogether. Since there is nothing more we can do about depth at union time, we look for another opportunity, and find provides one: it walks the whole path anyway, so it can shorten the path as it goes.</p>
 
 <div class="nt-box nt-box--tanim" id="tanim-azaltma">
   <span class="nt-box__title">Definition 16.4</span>
-  <p><strong>Collapsing rule</strong>: during <code>find2(i)</code>, if <span class="m">i</span> is not a root, attach every node <span class="m">j</span> on the path from <span class="m">i</span> to the root directly to the root. The general name for this idea is <strong>path compression</strong>.</p>
+  <p><strong>Collapsing rule</strong>: during <code>find(i)</code>, if <span class="m">i</span> is not a root, attach every node <span class="m">j</span> on the path from <span class="m">i</span> to the root directly to the root. The general name for this idea is <strong>path compression</strong>.</p>
 </div>
 
 <figure class="nt-fig" id="sekil-azaltma" style="--w:720px">
   <div class="nt-fig__box"><svg class="ds-svg" viewBox="0 0 720 124" role="img" aria-label="disjoint-set forest"><defs><marker id="n16-d12-ah74-s18_00-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z"/></marker><marker id="n16-d12-ah75-s18_00-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0 L10 5 L0 10z" style="fill:var(--ds-accent)"/></marker></defs><path class="line" d="M40.2872 41.5502 L69.3446 24.9459" marker-end="url(#n16-d12-ah74-s18_00-1)"/><path class="line" d="M75.2946 35.7298 L76.8751 31.214" marker-end="url(#n16-d12-ah74-s18_00-1)"/><path class="line" d="M71 65 L71 62" marker-end="url(#n16-d12-ah74-s18_00-1)"/><path class="line" d="M122.713 41.5502 L93.6554 24.9459" style="stroke:var(--ds-accent);stroke-width:2.4;" marker-end="url(#n16-d12-ah75-s18_00-1)"/><path class="line" d="M120.455 67.35 L125.972 59.4692" marker-end="url(#n16-d12-ah74-s18_00-1)"/><path class="line" d="M147.545 67.35 L142.028 59.4692" style="stroke:var(--ds-accent);stroke-width:2.4;" marker-end="url(#n16-d12-ah75-s18_00-1)"/><path class="line" d="M155 95 L155 92" style="stroke:var(--ds-accent);stroke-width:2.4;" marker-end="url(#n16-d12-ah75-s18_00-1)"/><g><circle class="box" cx="81.5" cy="18" r="13"/><text class="txt" x="81.5" y="22.68" text-anchor="middle" style="font-size:13px">0</text></g><g><circle class="box" cx="29" cy="48" r="13"/><text class="txt" x="29" y="52.68" text-anchor="middle" style="font-size:13px">1</text></g><g><circle class="box" cx="71" cy="48" r="13"/><text class="txt" x="71" y="52.68" text-anchor="middle" style="font-size:13px">2</text></g><g><circle class="box" cx="71" cy="78" r="13"/><text class="txt" x="71" y="82.68" text-anchor="middle" style="font-size:13px">3</text></g><g><circle class="box" cx="134" cy="48" r="13" style="fill:var(--ds-hot)"/><text class="txt" x="134" y="52.68" text-anchor="middle" style="font-size:13px">4</text></g><g><circle class="box" cx="113" cy="78" r="13"/><text class="txt" x="113" y="82.68" text-anchor="middle" style="font-size:13px">5</text></g><g><circle class="box" cx="155" cy="78" r="13" style="fill:var(--ds-hot)"/><text class="txt" x="155" y="82.68" text-anchor="middle" style="font-size:13px">6</text></g><g><circle class="box" cx="155" cy="108" r="13" style="fill:var(--ds-hot)"/><text class="txt" x="155" y="112.68" text-anchor="middle" style="font-size:13px">7</text></g><text class="lbl" x="400" y="100" text-anchor="start">every node on the path 7 → 6 → 4 → 0 will be attached to the root</text></svg></div>
-  <figcaption><b>Figure 16.9:</b> During <code>find2(7)</code>, every node on the path 7 → 6 → 4 → 0 will be attached directly to 0.</figcaption>
+  <figcaption><b>Figure 16.9:</b> During <code>find(7)</code>, every node on the path 7 → 6 → 4 → 0 will be attached directly to 0.</figcaption>
 </figure>
 
 <p>The rule exploits the fact that positions within a tree are “meaningless”. Where an item sits in its tree carries no information; all that matters is which root it leads to. Whether 7 hangs under 6 or directly under 0 makes no difference to the sets, only to the cost of later finds. In graph theory the same idea is known as “closure”: an indirect connection is replaced by a direct edge. The problems are different, but the underlying structure is the same, and noticing this kind of similarity often helps with graph problems.</p>
@@ -678,10 +678,10 @@ find1(n-1);</code></pre>
   <caption>Table 16.9: Cost of the two versions of find on the same tree (<code>parent = [−8, 0, 0, 2, 0, 4, 4, 6]</code>). For <code>find2</code> the entries show “hops + linking”.</caption>
   <thead><tr><th scope="col">Call</th><th scope="col"><code>find1</code> (hops)</th><th scope="col"><code>find2</code> (hops + linking)</th></tr></thead>
   <tbody>
-    <tr><td>1st <code>find2(7)</code></td><td>3</td><td>3 + 3</td></tr>
-    <tr><td>2nd <code>find2(7)</code></td><td>3</td><td>1 + 1</td></tr>
-    <tr><td>10 times <code>find2(7)</code></td><td>30</td><td>6 + 9 · 2 = 24</td></tr>
-    <tr><td><code>find2(5)</code> (afterwards)</td><td>2</td><td>2 + 2, then 1 + 1</td></tr>
+    <tr><td>1st <code>find(7)</code></td><td>3</td><td>3 + 3</td></tr>
+    <tr><td>2nd <code>find(7)</code></td><td>3</td><td>1 + 1</td></tr>
+    <tr><td>10 times <code>find(7)</code></td><td>30</td><td>6 + 9 · 2 = 24</td></tr>
+    <tr><td><code>find(5)</code> (afterwards)</td><td>2</td><td>2 + 2, then 1 + 1</td></tr>
   </tbody>
 </table>
 </div>
@@ -760,7 +760,7 @@ A(m, n) = n + 1                  m = 0
   <span class="nt-box__title">Definition 16.6</span>
   <p>The <strong>inverse Ackermann function</strong> is defined for <span class="m">m ≥ n ≥ 1</span> as</p>
   <p class="m">α(m, n) = min{ i ≥ 1 : A(i, ⌊m/n⌋) ≥ lg n }</p>
-  <p>In other words, <span class="m">α</span> is the smallest first argument for which the Ackermann function exceeds <span class="m">lg n</span>.</p>
+  <p>In other words, <span class="m">α</span> is the smallest first argument for which the Ackermann function reaches <span class="m">lg n</span>.</p>
 </div>
 
 <p>Because <span class="m">A</span> grows so fast, only a very small <span class="m">i</span> is needed to push it above any given value, which means that <span class="m">α</span> grows very slowly. Let us work it out. Since <span class="m">m ≥ n</span>, we have <span class="m">⌊m/n⌋ ≥ 1</span> and so <span class="m">A(i, ⌊m/n⌋) ≥ A(i, 1)</span>. From the table, <span class="m">A(1, 1) = 3</span>, <span class="m">A(2, 1) = 5</span>, <span class="m">A(3, 1) = 13</span> and <span class="m">A(4, 1) = 65533</span>. Therefore:</p>
@@ -861,7 +861,7 @@ A(m, n) = n + 1                  m = 0
   <span class="kw">return</span> count;
 }</code></pre>
 
-<p>The routine receives a graph with <span class="m">n</span> vertices and <span class="m">m</span> edges as two arrays, where edge <span class="m">e</span> joins the vertices <code>u[e]</code> and <code>v[e]</code>. The first line builds a fresh parent array in which every vertex is a singleton set. The variable <code>count</code> holds the number of components and starts at <span class="m">n</span>. For each edge, the loop finds the roots of the two endpoints. If the roots differ, the edge connects two separate components, so the roots are united with <code>union2</code> and the count goes down by one. If the roots are the same, both endpoints are already in the same component; the edge closes a cycle and the count stays the same.</p>
+<p>The routine receives a graph with <span class="m">n</span> vertices and <span class="m">m</span> edges as two arrays, where edge <span class="m">e</span> joins the vertices <code>u[e]</code> and <code>v[e]</code>. The global <code>parent</code> array must have at least <span class="m">n</span> cells; for larger graphs, increase <code>N</code> or use the dynamic array of Section 16.2.3. The first line builds a fresh parent array in which every vertex is a singleton set. The variable <code>count</code> holds the number of components and starts at <span class="m">n</span>. For each edge, the loop finds the roots of the two endpoints. If the roots differ, the edge connects two separate components, so the roots are united with <code>union2</code> and the count goes down by one. If the roots are the same, both endpoints are already in the same component; the edge closes a cycle and the count stays the same.</p>
 
 <p>The example graph has 6 vertices and 4 edges: (0, 1), (2, 3), (1, 4) and (3, 2). The last one is a second edge between 2 and 3. <a href="#tab-bilesen">Table 16.13</a> shows the trace.</p>
 
@@ -890,7 +890,7 @@ A(m, n) = n + 1                  m = 0
 
 <h3 id="s16-7-2"><span class="nt-num">16.7.2</span>Equivalence classes</h3>
 
-<p>A relation is an equivalence relation if it is reflexive (<span class="m">x ≡ x</span>), symmetric (if <span class="m">x ≡ y</span> then <span class="m">y ≡ x</span>) and transitive (if <span class="m">x ≡ y</span> and <span class="m">y ≡ z</span> then <span class="m">x ≡ z</span>). An equivalence relation partitions the items into disjoint sets called <strong>equivalence classes</strong>. The classic problem in Horowitz's book is this: given a series of declarations of the form <span class="m">i ≡ j</span>, find the classes. The <code>EQUIVALENCE</code> declarations that tell a compiler which variables share the same memory area, for example, are processed in exactly this way.</p>
+<p>A relation is an equivalence relation if it is reflexive (<span class="m">x ≡ x</span>), symmetric (if <span class="m">x ≡ y</span> then <span class="m">y ≡ x</span>) and transitive (if <span class="m">x ≡ y</span> and <span class="m">y ≡ z</span> then <span class="m">x ≡ z</span>). An equivalence relation partitions the items into disjoint sets called <strong>equivalence classes</strong>. The classic problem in Horowitz's book is this: given a series of declarations of the form <span class="m">i ≡ j</span>, find the classes. The <code>EQUIVALENCE</code> declarations that tell a Fortran compiler which variables share the same memory area, for example, are processed in exactly this way.</p>
 
 <p>Because of transitivity, declarations have indirect consequences: if <span class="m">7 ≡ 4</span> and <span class="m">0 ≡ 4</span>, then <span class="m">7 ≡ 0</span>, even though nobody declared it. Union-find picks up these indirect consequences automatically, since each declaration simply unites the sets of two items:</p>
 
@@ -907,7 +907,7 @@ A(m, n) = n + 1                  m = 0
   }
 }</code></pre>
 
-<p>Let us try it with 12 items and nine declarations: <span class="m">0 ≡ 4, 3 ≡ 1, 6 ≡ 10, 8 ≡ 9, 7 ≡ 4, 6 ≡ 8, 3 ≡ 5, 2 ≡ 11, 11 ≡ 0</span>. <a href="#tab-esdeger">Table 16.14</a> shows the roots found for each declaration and the classes after it.</p>
+<p>Let us try it with 12 items and nine declarations (<code>N</code> must be at least 12 for <code>parent</code>): <span class="m">0 ≡ 4, 3 ≡ 1, 6 ≡ 10, 8 ≡ 9, 7 ≡ 4, 6 ≡ 8, 3 ≡ 5, 2 ≡ 11, 11 ≡ 0</span>. <a href="#tab-esdeger">Table 16.14</a> shows the roots found for each declaration and the classes after it.</p>
 
 <div class="nt-tablewrap" id="tab-esdeger">
 <table class="nt-table">
@@ -933,7 +933,7 @@ A(m, n) = n + 1                  m = 0
 
 <h3 id="s16-7-3"><span class="nt-num">16.7.3</span>Kruskal's algorithm</h3>
 
-<p>Of all the trees that span every vertex of a connected weighted graph, the one whose edge weights have the smallest sum is called the <strong>minimum spanning tree</strong>. Kruskal's algorithm builds this tree greedily. It sorts the edges by weight from smallest to largest and examines them in that order. If <code>find2</code> gives different roots for the two endpoints of an edge, the edge is added to the tree and the two sets are united. If it gives the same root, the edge would close a cycle and is rejected.</p>
+<p>Of all the trees that span every vertex of a connected weighted graph, the one whose edge weights have the smallest sum is called the <strong>minimum spanning tree</strong>. Kruskal's algorithm builds this tree greedily: at every step it makes the choice that looks best at that moment and never takes it back. Chapter 17 gives the details. It sorts the edges by weight from smallest to largest and examines them in that order. If <code>find2</code> gives different roots for the two endpoints of an edge, the edge is added to the tree and the two sets are united. If it gives the same root, the edge would close a cycle and is rejected.</p>
 
 <p>The reason for the rejection rule is as follows. If the two endpoints are already in the same set, there is a path between them made up of edges chosen earlier, and the new edge would close that path into a cycle. A tree cannot contain a cycle, so the edge cannot be added. Union-find answers the question “is there a path of chosen edges between these two endpoints?” in almost constant time, without any need to search the graph for a path.</p>
 
@@ -1046,7 +1046,7 @@ A(m, n) = n + 1                  m = 0
 
 <p>All the versions need the same memory: just the parent array of <span class="m">n</span> integers. The weighting rule keeps the node count in the negative value at the root, so it needs no extra array. Because <span class="m">α ≤ 4</span>, the last row is linear in practice.</p>
 
-<p>The table can be summed up in one sentence: union on its own is always <span class="m">O(1)</span>, and what determines the cost is the depth of the tree, that is, find. The weighting rule bounds the depth, and the collapsing rule shortens the paths. The constant cost of union is misleading, though, because <code>union</code> needs roots and finding a root means calling <code>find2</code>. In practice, a request to “unite two items” therefore costs two finds plus one union.</p>
+<p>The table can be summed up in one sentence: union on its own is always <span class="m">O(1)</span>, and what determines the cost is the depth of the tree, that is, find. The weighting rule bounds the depth, and the collapsing rule shortens the paths. The constant cost of union is misleading, though, because <code>union</code> needs roots and finding a root means calling <code>find</code>. In practice, a request to “unite two items” therefore costs two finds plus one union.</p>
 
 <h2 class="nt-pb" id="s16-10"><span class="nt-num">16.10</span>Common mistakes</h2>
 
@@ -1076,9 +1076,9 @@ A(m, n) = n + 1                  m = 0
 
 <pre class="nt-code"><code><span class="kw">void</span> union3(<span class="kw">int</span> i, <span class="kw">int</span> j) {
   <span class="cm">/* height rule; i and j are roots; at a root -(number of levels) */</span>
-  <span class="kw">if</span> (parent[i] &gt; parent[j]) {        <span class="cm">/* the tree of i is lower */</span>
+  <span class="kw">if</span> (parent[i] &gt; parent[j]) {        <span class="cm">/* the tree of i is shorter */</span>
     parent[i] = j;
-  } <span class="kw">else</span> <span class="kw">if</span> (parent[i] &lt; parent[j]) { <span class="cm">/* the tree of j is lower */</span>
+  } <span class="kw">else</span> <span class="kw">if</span> (parent[i] &lt; parent[j]) { <span class="cm">/* the tree of j is shorter */</span>
     parent[j] = i;
   } <span class="kw">else</span> {                      <span class="cm">/* equal heights */</span>
     parent[j] = i;
@@ -1196,7 +1196,7 @@ A(m, n) = n + 1                  m = 0
 <h2 id="s16-15"><span class="nt-num">16.15</span>Further reading</h2>
 
 <ul>
-  <li>E. Horowitz, S. Sahni, S. Anderson-Freed, <em>Fundamentals of Data Structures in C</em>, 2nd ed., Section 5.10. Presents the parent array, the weighting rule and the collapsing rule, with their lemmas, in the same order as this chapter.</li>
+  <li>E. Horowitz, S. Sahni, S. Anderson-Freed, <em>Fundamentals of Data Structures in C</em>, 2nd ed., Chapter 5. Presents the parent array, the weighting rule and the collapsing rule, with their lemmas, in the same order as this chapter.</li>
   <li>T. H. Cormen et al., <em>Introduction to Algorithms</em>, chapter “Data Structures for Disjoint Sets”. Gives a detailed proof of the <span class="m">α</span> bound for union by rank with path compression.</li>
   <li>R. Sedgewick, <em>Algorithms in C</em>, Chapter 1. Develops union-find step by step through the network connectivity example and compares the versions by measurement.</li>
   <li>R. E. Tarjan, J. van Leeuwen, “Worst-case analysis of set union algorithms”, <em>Journal of the ACM</em> 31(2), 1984. The source of <a href="#teorem-tarjan">Theorem 16.3</a>; it analyzes many variants of path compression together.</li>
@@ -1205,13 +1205,13 @@ A(m, n) = n + 1                  m = 0
 <h2 id="s16-16"><span class="nt-num">16.16</span>References</h2>
 
 <ol class="nt-refs">
-  <li>E. Horowitz, S. Sahni, S. Anderson-Freed, <em>Fundamentals of Data Structures in C</em>, Section 5.10.</li>
+  <li>E. Horowitz, S. Sahni, S. Anderson-Freed, <em>Fundamentals of Data Structures in C</em>, Chapter 5.</li>
   <li>T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, <em>Introduction to Algorithms</em> (CLRS), the chapter “Data Structures for Disjoint Sets”.</li>
   <li>R. Sedgewick, <em>Algorithms in C</em>, Chapter 1 (connectivity with union-find).</li>
   <li>R. E. Tarjan, J. van Leeuwen, “Worst-case analysis of set union algorithms”, <em>J. ACM</em> 31(2), 1984.</li>
 </ol>
 
-<p class="nt-foot">Related pages: <a href="../slides/Chapter_16_Sets_and_Union_Find.html">Chapter 16 slides</a> · © Sercan Külcü. All rights reserved.</p>
+<p class="nt-foot">Related pages: <a href="../slides/Chapter_16_Sets_and_Union_Find.html">Chapter 16 slides</a> · <a href="../slides/Chapter_16_Sets_and_Union_Find_Study_Questions.html">Study questions</a> · <a href="../Dictionary.html">Glossary</a> · © Sercan Külcü. All rights reserved.</p>
 </article>
 
 <script>

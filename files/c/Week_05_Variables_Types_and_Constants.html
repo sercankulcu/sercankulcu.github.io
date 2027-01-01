@@ -77,7 +77,7 @@ char  grade = 'B';</code></pre>
   <h3>Identifiers</h3>
   <p>A name may contain letters, digits, and underscores, and may not begin with a digit. C is case-sensitive: <code>total</code>, <code>Total</code>, and <code>TOTAL</code> are three different names. Keywords such as <code>int</code>, <code>return</code>, and <code>while</code> are reserved.</p>
 
-  <p>Two conventions worth respecting. Names beginning with an underscore followed by a capital letter, and names beginning with a double underscore, are reserved for the implementation — do not invent your own. And the standard library has already taken a great many ordinary words, so a global variable called <code>remove</code> or <code>time</code> can collide in surprising ways.</p>
+  <p>Two conventions worth respecting. Names beginning with an underscore followed by a capital letter, and names beginning with a double underscore, are reserved for the implementation (the compiler and its standard library) — do not invent your own. And the standard library has already taken a great many ordinary words, so a global variable called <code>remove</code> or <code>time</code> can collide in surprising ways.</p>
 
   <h3>The uninitialized variable</h3>
   <p>This is the first genuinely dangerous thing in C:</p>
@@ -88,7 +88,7 @@ printf("%d\n", count);   /* undefined behavior */</code></pre>
   <p>C does not zero your local variables. A local variable that you do not initialize contains whatever bytes happened to be at that memory location — leftovers from a previous function call. The value is not random in any useful sense; it is arbitrary, it may be different on each run, and reading it is undefined behavior.</p>
 
   <div class="c-wk-trap">
-    <p><strong>Why this bites so hard.</strong> Uninitialized memory is often zero by accident during early development, so the bug hides. It surfaces later, on a different machine or after an unrelated change, as behavior nobody can reproduce. <code>-Wall</code> catches many cases (<code>-Wmaybe-uninitialized</code>), and week 20 shows how a sanitizer catches the rest. The cheap defense is to initialize every variable at the point of declaration.</p>
+    <p><strong>Why this bites so hard.</strong> Uninitialized memory is often zero by accident during early development, so the bug hides. It surfaces later, on a different machine or after an unrelated change, as behavior nobody can reproduce. <code>-Wall</code> catches many cases (<code>-Wmaybe-uninitialized</code>), and week 20 shows how a sanitizer, a check that looks for errors while the program runs, catches the rest. The cheap defense is to initialize every variable at the point of declaration.</p>
   </div>
 </section>
 
@@ -96,7 +96,7 @@ printf("%d\n", count);   /* undefined behavior */</code></pre>
   <h2><span class="c-wk-num">2</span>The basic types</h2>
 
   <h3>Integers</h3>
-  <p>C has one integer type, <code>int</code>, plus modifiers that adjust its size and signedness.</p>
+  <p>The basic integer type in C is <code>int</code>; modifiers adjust its size and signedness.</p>
 
   <table>
     <thead><tr><th>Declaration</th><th>Meaning</th><th>Guaranteed minimum range</th></tr></thead>
@@ -148,7 +148,7 @@ bool done  = false;</code></pre>
 <pre><code>printf("%zu\n", sizeof(int));    /* parentheses required for a type */
 printf("%zu\n", sizeof count);   /* optional for an expression      */</code></pre>
 
-  <p><code>sizeof(char)</code> is 1 by definition, and every other size is a multiple of it. So <code>sizeof</code> answers "how many <code>char</code>-sized units", which on all mainstream machines means bytes.</p>
+  <p><code>sizeof(char)</code> is 1 by definition, and every other size is a multiple of it. So <code>sizeof</code> answers "how many <code>char</code>-sized units". C calls that unit a byte, and on all mainstream machines it is 8 bits.</p>
 
   <h3>Why <code>%zu</code> and not <code>%d</code></h3>
   <p><code>sizeof</code> yields a value of type <code>size_t</code> — an unsigned integer type large enough to hold the size of any object. On a 64-bit machine it is typically 64 bits wide, whereas <code>int</code> is 32. Printing it with <code>%d</code> is a mismatch, which is undefined behavior; <code>%zu</code> is the correct specifier.</p>
@@ -173,7 +173,7 @@ printf("%zu\n", sizeof count);   /* optional for an expression      */</code></p
       <tr><td><code>UINT_MAX</code></td><td>largest <code>unsigned int</code></td></tr>
       <tr><td><code>LONG_MIN</code>, <code>LONG_MAX</code></td><td>range of <code>long</code></td></tr>
       <tr><td><code>LLONG_MAX</code></td><td>largest <code>long long</code></td></tr>
-      <tr><td><code>FLT_DIG</code>, <code>DBL_DIG</code></td><td>decimal digits of precision</td></tr>
+      <tr><td><code>FLT_DIG</code>, <code>DBL_DIG</code></td><td>decimal digits guaranteed to survive being stored</td></tr>
       <tr><td><code>FLT_EPSILON</code>, <code>DBL_EPSILON</code></td><td>gap between 1.0 and the next larger representable value</td></tr>
     </tbody>
   </table>
@@ -245,10 +245,10 @@ printf("%zu\n", sizeof count);   /* optional for an expression      */</code></p
     </tbody>
   </table>
 
-  <p>Prefer <code>const</code> for values with a type, and <code>enum</code> for a family of related integers. Reserve <code>#define</code> for things the other two cannot do — which, before week 28, is mostly array sizes in C89-style code.</p>
+  <p>Prefer <code>const</code> for values with a type, and <code>enum</code> for a family of related integers. Reserve <code>#define</code> for things the other two cannot do, such as <code>#if</code> conditions (week 28). Older code often uses <code>#define</code> for array sizes too; an <code>enum</code> does that job just as well.</p>
 
   <div class="c-wk-trap">
-    <p><strong>A <code>#define</code> is text, and text has no arithmetic.</strong> <code>#define HALF 1/2</code> followed by <code>double x = HALF;</code> gives 0, not 0.5, because the substitution produces integer division. Worse, <code>#define SQUARE(x) x*x</code> makes <code>SQUARE(2+3)</code> expand to <code>2+3*2+3</code> = 11. Week 28 explains the parentheses that fix this and why a function is usually better.</p>
+    <p><strong>A <code>#define</code> is text, and text has no arithmetic.</strong> <code>#define HALF 1/2</code> followed by <code>double x = HALF;</code> gives 0, not 0.5, because the substitution produces integer division. A macro can also take a parameter, and that is text too: <code>#define SQUARE(x) x*x</code> makes <code>SQUARE(2+3)</code> expand to <code>2+3*2+3</code> = 11. Week 28 explains the parentheses that fix this and why a function is usually better.</p>
   </div>
 </section>
 
@@ -311,15 +311,19 @@ int main(void)
 <pre><code>gcc -std=c17 -Wall -Wextra -g -o types types.c
 ./types</code></pre>
 
+  <p>A few specifiers here are new. <code>%ld</code> prints a <code>long</code> and <code>%lld</code> a <code>long long</code>; <code>%g</code> prints a <code>double</code> in a short form without trailing zeros. The numbers in <code>%-20s</code> and <code>%6zu</code> are field widths: the first prints text left-aligned in 20 columns, the second a number right-aligned in 6 columns, which is what lines the table up. Week 8 has the details.</p>
+
   <h3>What to notice</h3>
 
-  <p><strong><code>int</code> is 4 bytes but only 2 are guaranteed.</strong> The gap between the two halves of the output is the entire subject of week 37. Code that assumes the left column instead of the right is code that breaks when it moves.</p>
+  <p><strong><code>int</code> is 4 bytes but only 2 are guaranteed.</strong> The gap between the two halves of the output is the entire subject of week 37. Code that relies on the measured value instead of the guaranteed one can break when it moves to another platform.</p>
 
   <p><strong><code>long</code> is where portability goes wrong.</strong> On 64-bit Linux and macOS it is 8 bytes; on 64-bit Windows it is 4. A great deal of otherwise-correct code has failed on exactly this.</p>
 
-  <p><strong><code>sizeof(void *)</code> tells you the word size.</strong> 8 on a 64-bit machine, 4 on a 32-bit one. This is the number that decides how much memory a process can address.</p>
+  <p><strong><code>sizeof(void *)</code> tells you the word size.</strong> <code>void *</code> is a type that holds a memory address (a pointer, week 13). Its size is 8 on a 64-bit machine, 4 on a 32-bit one. This is the number that decides how much memory a process can address.</p>
 
   <p><strong><code>1 / 2</code> is 0.</strong> Both operands are <code>int</code>, so C performs integer division and discards the remainder. Writing <code>1.0 / 2</code> makes one operand a <code>double</code> and the whole expression follows. Remember this the next time an average comes out wrong.</p>
+
+  <p><strong><code>float</code> reports 6 digits.</strong> The table in section 2 said about 7. <code>FLT_DIG</code> counts only the digits that are guaranteed to survive being stored; a seventh digit is right for many numbers, but not for all of them.</p>
 
   <h3>An experiment worth running</h3>
   <p>Add these two lines and rebuild:</p>
@@ -363,17 +367,17 @@ int main(void)
 
   <details>
     <summary>Why does <code>for (size_t i = n - 1; i &gt;= 0; i--)</code> never end?</summary>
-    <p><code>size_t</code> is unsigned, so <code>i &gt;= 0</code> is always true. When <code>i</code> reaches 0 and is decremented it wraps to the largest representable value rather than becoming −1. Either loop upward, or write the condition as <code>i-- &gt; 0</code> using the value before the decrement.</p>
+    <p><code>size_t</code> is unsigned, so <code>i &gt;= 0</code> is always true. When <code>i</code> reaches 0 and is decremented it wraps to the largest representable value rather than becoming −1. Either loop upward, or write the loop as <code>for (size_t i = n; i-- &gt; 0; )</code>. The test <code>i-- &gt; 0</code> looks at the value before the decrement, which is why <code>i</code> now starts at <code>n</code>.</p>
   </details>
 
   <details>
     <summary>Give one thing <code>const</code> does that <code>#define</code> cannot, and one thing <code>#define</code> does that <code>const</code> cannot.</summary>
-    <p><code>const</code> has a type, so the compiler type-checks its use, it obeys scope, and a debugger can show it. <code>#define</code> produces a compile-time constant expression usable as a fixed array size in standard C89, where a <code>const int</code> cannot be. That is essentially the only remaining reason to prefer it for plain values.</p>
+    <p><code>const</code> has a type, so the compiler type-checks its use, it obeys scope, and a debugger can show it. <code>#define</code> produces a compile-time constant expression usable as a fixed array size in standard C89, where a <code>const int</code> cannot be. A name defined with <code>#define</code> can also be used in an <code>#if</code> condition.</p>
   </details>
 
   <details>
     <summary>Your program computes an average as <code>int total / int count</code> and gets 3 instead of 3.5. Why, and what is the minimal fix?</summary>
-    <p>Both operands are integers, so C performs integer division and truncates. The minimal fix is to make one operand floating point — <code>(double)total / count</code>. Casting the <em>result</em> instead, as in <code>(double)(total / count)</code>, is too late: the truncation has already happened.</p>
+    <p>Both operands are integers, so C performs integer division and truncates. The minimal fix is to make one operand floating point — <code>(double)total / count</code>. Writing <code>(double)</code> in front of a value converts it to <code>double</code>; this is called a cast (week 7). Casting the <em>result</em> instead, as in <code>(double)(total / count)</code>, is too late: the truncation has already happened.</p>
   </details>
 </section>
 

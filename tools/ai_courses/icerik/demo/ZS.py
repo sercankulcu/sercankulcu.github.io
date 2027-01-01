@@ -64,7 +64,7 @@ DEMO = {
       svg.appendChild(mk("path", { d: "M" + X0 + " " + py(v) + " H" + (X0 + PW), "class": "grid" }));
       svg.appendChild(mk("text", { x: X0 - 5, y: py(v) + 4, "class": "lbl", "text-anchor": "end" }, v));
     });
-    for (var yy = 0; yy < 4; yy++) svg.appendChild(mk("text", { x: px(yy * 12 + 5.5), y: Y0 + PH + 16, "class": "lbl", "text-anchor": "middle" }, (2022 + yy) + ""));
+    for (var yy = 0; yy < 4; yy++) svg.appendChild(mk("text", { x: px(yy * 12 + 5.5), y: Y0 + PH + 16, "class": "lbl", "text-anchor": "middle" }, (yy + 1) + ". yıl"));
     svg.appendChild(mk("path", { d: "M" + X0 + " " + Y0 + " V" + (Y0 + PH) + " H" + (X0 + PW), "class": "axis" }));
     svg.appendChild(mk("text", { x: px(T0 + 0.5), y: Y0 + 14, "class": "lbl" }, "saklanan yıl"));
     svg.appendChild(mk("text", { x: X0 + 4, y: Y0 + PH + 34, "class": "lbl" }, "Satış (bin kutu), aylık"));
@@ -94,5 +94,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('Naif ve hareketli ortalama mevsimi göremez: yazın düz bir çizgi çizerler. Mevsimsel yöntemler geçen yılın biçimini taşır; '
-            'Holt-Winters buna büyüme eğilimini de ekler.'),
+            'Holt-Winters buna büyüme eğilimini de ekler. Ufku 1–2 aya indirin: naif yöntem en iyi çıkar. MAE, ortalama mutlak hatadır.'),
 }

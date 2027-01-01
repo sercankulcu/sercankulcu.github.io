@@ -89,7 +89,9 @@ MAX(f(), g())   /* one of the calls happens twice */</code></pre>
 
   <p>There is no general fix in standard C. This is the strongest argument for using a function: a function evaluates each argument exactly once, and any compiler will inline a small one at <code>-O2</code>.</p>
 
-  <p><strong>Prefer the alternatives.</strong> For a constant, <code>const</code> or an <code>enum</code> — week 5. For a small operation, a <code>static inline</code> function — week 38. Macros remain necessary for conditional compilation, for header guards, for stringification, and for generic code that must work across types (week 30).</p>
+  <p><strong>Prefer the alternatives.</strong> For a constant, use <code>const</code> or an <code>enum</code> (week 5). For a small operation, write a <code>static inline</code> function (week 38). Macros remain necessary for conditional compilation, for header guards, for stringification, and for generic code that must work across types (week 30).</p>
+
+  <p><strong>Wrap several statements in <code>do { … } while (0)</code>.</strong> The macro <code>#define RESET(a, b) a = 0; b = 0</code> expands to two statements in <code>if (flag) RESET(x, y);</code>, so the <code>if</code> controls only the first and the second always runs. With the body written as <code>do { a = 0; b = 0; } while (0)</code>, the macro is a single statement.</p>
 
   <h3>Stringify and paste</h3>
 <pre><code>#define STRINGIFY(x) #x
@@ -98,7 +100,7 @@ MAX(f(), g())   /* one of the calls happens twice */</code></pre>
 STRINGIFY(hello)     /* becomes "hello" */
 CONCAT(my_, var)     /* becomes my_var  */</code></pre>
 
-  <p>The common practical use is a debug macro that reports the expression it evaluated:</p>
+  <p>The <code>#</code> operator turns the text of an argument into a string literal, and <code>##</code> joins two tokens into one. A common use is a debug macro that reports the expression it evaluated. The <code>\</code> at the end of the first line means that the definition continues on the next line:</p>
 <pre><code>#define TRACE(expr) \
     fprintf(stderr, "%s:%d: %s = %d\n", __FILE__, __LINE__, #expr, (expr))</code></pre>
 
@@ -129,7 +131,9 @@ CONCAT(my_, var)     /* becomes my_var  */</code></pre>
 #   error "unsupported platform"
 #endif</code></pre>
 
-  <p>Enable from the command line with <code>-DDEBUG</code> or <code>-DDEBUG=1</code>. This is how a debug build differs from a release build without maintaining two copies of the source.</p>
+  <p><code>#ifdef DEBUG</code> passes the lines below it to the compiler only if a macro named <code>DEBUG</code> is defined. <code>#if</code> tests an integer expression, and <code>defined(…)</code> gives 1 if the macro is defined and 0 if it is not. Compilers define <code>__linux__</code> and <code>_WIN32</code> themselves on those platforms. <code>#error</code> stops the compilation with the message you give.</p>
+
+  <p>Define <code>DEBUG</code> on the command line with <code>-DDEBUG</code> or <code>-DDEBUG=1</code>. This is how a debug build differs from a release build without maintaining two copies of the source.</p>
 
   <p>One caution: heavily conditional code is compiled in only one configuration at a time, so the branches you are not building are never checked by the compiler. A block inside <code>#ifdef _WIN32</code> can contain syntax errors that a Linux build never reports. Keep the conditional regions small, and prefer a runtime <code>if</code> when the cost allows it — an <code>if (debug_enabled)</code> is type-checked in every build.</p>
 </section>
@@ -161,7 +165,7 @@ CONCAT(my_, var)     /* becomes my_var  */</code></pre>
     </tbody>
   </table>
 
-  <p>A header should include only what its own declarations require, and a source file should include what it uses. Headers that include other headers "just in case" create build-time coupling that is painful to unpick later.</p>
+  <p>A header should include only what its own declarations require, and a source file should include what it uses. Headers that include other headers without needing them create build dependencies that are hard to remove later.</p>
 </section>
 
 <section>
@@ -193,13 +197,13 @@ extern int verbose;         /* declaration: this exists somewhere */
 /* config.c */
 int verbose = 0;            /* the single definition */</code></pre>
 
-  <p><strong>Mark everything <code>static</code> that is not part of the interface.</strong> It prevents accidental name collisions at link time, lets the compiler optimize more aggressively, and documents intent. A source file whose only non-<code>static</code> names are the ones in its header is a well-formed module.</p>
+  <p><strong>Mark everything <code>static</code> that is not part of the interface.</strong> It prevents accidental name collisions at link time, lets the compiler optimize better, and shows that the name is private to the file. A source file whose only non-<code>static</code> names are the ones in its header is a well-formed module.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Information hiding and opaque pointers</h2>
 
-  <p>A header that exposes a struct definition lets callers reach inside it — and once they do, you can never change the layout. The opaque pointer prevents that entirely:</p>
+  <p>A header that exposes a struct definition lets callers use its members directly, and once they do, you can no longer change the layout freely. The opaque pointer prevents that entirely:</p>
 
 <pre><code>/* buffer.h — the caller sees a name, not a layout */
 #include &lt;stddef.h&gt;
@@ -219,7 +223,7 @@ struct Buffer {
     size_t  capacity;
 };</code></pre>
 
-  <p>Callers can hold a <code>Buffer *</code> and pass it around, but cannot declare a <code>Buffer</code>, cannot see the members, and cannot depend on the size. You may change the implementation freely — add a field, switch to a linked structure — and every caller still compiles without modification.</p>
+  <p>A type whose name is declared but whose members are unknown is called an incomplete type. Callers can hold a <code>Buffer *</code> and pass it around, but cannot declare a <code>Buffer</code>, cannot see the members, and cannot depend on the size. You may change the implementation freely — add a field, switch to a linked structure — and callers need no change; they do not even have to be recompiled.</p>
 
 <div class="c-wk-fig" data-gen="1"><svg viewBox="0 0 640 196" role="img" aria-label="the header shows a name while the definition stays in the source file" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w28fig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><line x1="320" y1="26" x2="320" y2="178" stroke="currentColor" stroke-width="1.5" opacity=".25" stroke-dasharray="6 5"/><text x="160" y="34" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">what the caller sees</text><text x="480" y="34" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".7" font-weight="700">what the library knows</text><text x="320" y="190" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">buffer.h</text><rect x="40" y="52" width="240" height="34" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="160" y="74" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">typedef struct Buffer Buffer;</text><text x="160" y="104" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">a name, no layout</text><text x="160" y="126" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".75">buffer_create(...)</text><text x="160" y="143" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".75">buffer_append(...)</text><text x="160" y="160" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".75">buffer_destroy(...)</text><rect x="360" y="52" width="240" height="96" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="480" y="72" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">struct Buffer {</text><text x="480" y="90" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".75">int *data;</text><text x="480" y="107" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".75">size_t count;</text><text x="480" y="124" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" opacity=".75">size_t capacity;</text><text x="480" y="142" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">};</text><text x="480" y="168" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">change it freely &mdash; nobody can depend on it</text></svg></div>
 <p class="c-wk-cap" data-gen="1">The header is the boundary. Everything to its right can change without recompiling anything to its left.</p>
@@ -234,7 +238,7 @@ struct Buffer {
     </tbody>
   </table>
 
-  <p>Use the opaque form for anything with an invariant to protect or a future you cannot predict — which week 33 turns into the standard way to build an abstract data type, and week 45 shows is essential for a library whose ABI must stay stable.</p>
+  <p>Use the opaque form for any struct that has an invariant to protect or that may change later. In week 33 it becomes the standard way to build an abstract data type, and week 45 shows that it is essential for a library that must keep working with existing programs when it is updated.</p>
 </section>
 
 <section>
@@ -415,9 +419,9 @@ gcc -std=c17 -Wall -Wextra -g -fsanitize=address -c main.c     -o main.o
 gcc -fsanitize=address intarray.o main.o -o app
 ./app</code></pre>
 
-  <p>Two compilations, then a link — week 2's model, now with something to link. Change only <code>main.c</code> and you recompile one file instead of the whole program, which is the practical reason projects are split at all. Week 29 automates this with a Makefile.</p>
+  <p>There are two compilations and then a link: the model from week 2, now with more than one file. Change only <code>main.c</code> and you recompile one file instead of the whole program, which is the practical reason projects are split at all. Week 29 automates this with Make, a tool that runs the build steps listed in a <code>Makefile</code>.</p>
 
-  <h3>Prove the encapsulation</h3>
+  <h3>Check the encapsulation</h3>
 
   <p>Add either of the commented lines in <code>main.c</code>:</p>
 
@@ -427,9 +431,9 @@ gcc -fsanitize=address intarray.o main.o -o app
 <pre><code>printf("%zu", a-&gt;count);</code></pre>
 <pre><code>error: invalid use of incomplete typedef 'IntArray'</code></pre>
 
-  <p>The caller genuinely cannot reach inside. Now change the implementation — replace the array with a linked list, or add a field — and rebuild <code>intarray.c</code> only. <code>main.o</code> does not even need recompiling, because nothing it depends on changed.</p>
+  <p>The caller really cannot reach inside. Now change the implementation — replace the array with a linked list, or add a field — and rebuild <code>intarray.c</code> only. <code>main.o</code> does not even need recompiling, because nothing it depends on changed.</p>
 
-  <h3>Provoke the multiple-definition error</h3>
+  <h3>Cause the multiple-definition error</h3>
 
   <p>Add <code>int shared_counter = 0;</code> to <code>intarray.h</code> and rebuild:</p>
 
@@ -464,7 +468,7 @@ printf("i is now %d\n", i);                /* often 5, but the behavior is undef
       <tr><td>A definition in a header</td><td><code>multiple definition</code> at link time</td><td><code>extern</code> in the header, definition in one <code>.c</code>.</td></tr>
       <tr><td>Missing include guard</td><td>Redefinition errors</td><td><code>#ifndef</code>/<code>#define</code>/<code>#endif</code>, or <code>#pragma once</code>.</td></tr>
       <tr><td>No <code>static</code> on helpers</td><td>Names leak; collisions across files</td><td>Anything not in the header is <code>static</code>.</td></tr>
-      <tr><td>Exposing a struct that callers then depend on</td><td>Layout frozen; every change recompiles the world</td><td>Opaque pointer.</td></tr>
+      <tr><td>Exposing a struct that callers then depend on</td><td>Layout frozen; every change recompiles all callers</td><td>Opaque pointer.</td></tr>
       <tr><td>Semicolon after a macro definition</td><td>It becomes part of the expansion</td><td><code>#define N 10</code>, not <code>#define N 10;</code>.</td></tr>
       <tr><td>Large <code>#ifdef</code> blocks</td><td>Unbuilt branches never compile-checked</td><td>Keep them small; prefer runtime <code>if</code>.</td></tr>
     </tbody>
@@ -486,17 +490,17 @@ printf("i is now %d\n", i);                /* often 5, but the behavior is undef
 
   <details>
     <summary>What does <code>static</code> do to a file-scope function, and why use it?</summary>
-    <p>It gives the name internal linkage, so no other translation unit can refer to it. That prevents accidental collisions at link time, documents that the function is an implementation detail, and lets the compiler optimize more aggressively because it can see every call. Everything not in the header should be <code>static</code>.</p>
+    <p>It gives the name internal linkage, so no other translation unit can refer to it. That prevents accidental collisions at link time, documents that the function is an implementation detail, and lets the compiler optimize better because it can see every call. Everything not in the header should be <code>static</code>.</p>
   </details>
 
   <details>
-    <summary>What does an opaque pointer buy you, and what does it cost?</summary>
+    <summary>What do you gain with an opaque pointer, and what does it cost?</summary>
     <p>It hides the structure's layout completely, so callers cannot depend on it and you may change the implementation without recompiling them — essential for a library with a stable interface. The costs are that callers must allocate through a create function rather than on the stack, and that every access goes through an accessor rather than reading a member directly.</p>
   </details>
 
   <details>
     <summary>Why keep <code>#ifdef</code> regions small?</summary>
-    <p>Because only one configuration is compiled at a time, so code inside a branch you are not building is never seen by the compiler — it can contain syntax errors, unused variables, or stale API calls that surface only on another platform. Small regions limit the exposure, and a runtime <code>if</code> is type-checked in every build.</p>
+    <p>Because only one configuration is compiled at a time, so code inside a branch you are not building is never seen by the compiler — it can contain syntax errors, unused variables, or outdated function calls that surface only on another platform. Small regions limit this risk, and a runtime <code>if</code> is type-checked in every build.</p>
   </details>
 </section>
 

@@ -2,7 +2,7 @@
 DEMO = {
     'baslik': 'Arama Kayıtlarında Sözcük Sayımı',
     'problem': ('Bir sitenin arama kayıtları tek makineye sığmıyor; hangi sözcüğün kaç kez arandığını işçi makineler birlikte saymalı. '
-                'Adım adım ilerleyin: Map → Karıştır → Reduce. İşçi sayısını ve birleştiriciyi değiştirip süreye bakın.'),
+                'Adım adım ilerleyin: Map (eşle) → Karıştır → Reduce (indirge). İşçi sayısını ve birleştiriciyi değiştirip temsilî sürelere bakın.'),
     'html': '''
 <svg viewBox="0 0 390 290" width="390" height="290" role="img" aria-label="Map ve Reduce işçileri arasında veri akışı"></svg>
 <div class="ai-side">

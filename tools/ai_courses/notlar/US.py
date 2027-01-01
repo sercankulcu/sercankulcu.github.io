@@ -29,7 +29,7 @@ NOT = dict(
         ('h3', 'Bilginin yazılması neden zor?'),
         'Bir uzman, bildiğinin çoğunu söyleyemez: deneyimli bir teknisyen "bu ses bana yanlış geliyor" der ama kuralı '
         'yazamaz. Bilgiyi uzmandan çıkarıp kurala dökmeye <em>bilgi edinme</em> denir ve sistemlerin darboğazı olarak '
-        'bilinir. Kural sayısı arttıkça kurallar birbirini gölgeler ya da çelişir. Bu yüzden ders, çıkarım '
+        'bilinir. Kural sayısı arttıkça bir kural ötekinin ateşlenmesini engelleyebilir (gölgeleme) ya da onunla çelişebilir. Bu yüzden ders, çıkarım '
         'yöntemlerinin yanında bilgi tabanını nasıl denetleyip bakımda tutacağımızı da ele alır. Bilgi yalnız '
         'kurallarla da yazılmaz: nesneler, sınıflar ve ilişkiler ontolojiyle temsil edilir (üçüncü çekirdek bölüm).',
     ],
@@ -44,7 +44,7 @@ NOT = dict(
              'ateşlenmemiş kuralları bul (çatışma kümesi). <strong>2. Seç:</strong> çatışma çözümüyle birini seç '
              '(örneğin en çok koşullu, yani en özel olanı). <strong>3. Ateşle:</strong> sonucu olgulara ekle. Küme '
              'boşalınca dur.</p>'),
-            ('ornek', 'Akü arızasının izlenmesi', '<p>Kural tabanı (arıza teşhisi örneğinin küçük bir parçası):</p>'
+            ('ornek', 'Akü arızasının izlenmesi', '<p>Kural tabanı (arıza teşhisi örneğinin küçük bir parçası; ∧ işareti "ve" demektir):</p>'
              '<ul><li><span class="m">K1:</span> far sönük → akü zayıf</li>'
              '<li><span class="m">K2:</span> motor dönmüyor ∧ akü zayıf → akü boşalmış</li>'
              '<li><span class="m">K3:</span> akü boşalmış ∧ akü eski → aküyü değiştir</li>'
@@ -66,7 +66,7 @@ NOT = dict(
             'daha özel bir durumu anlatır), <strong>öncelik</strong> (kurala elle verilen sayı), <strong>yenilik</strong> '
             '(en son eklenen olguyu kullanan kural önce) ve kural sırası. Büyük sistemlerde her turda bütün kuralları '
             'olgularla baştan karşılaştırmak yavaştır; Rete algoritması eşleşmeleri saklayıp yalnızca değişen olgulara '
-            'bağlı olanları yeniden hesaplar. CLIPS bunu, Drools ise ondan türeyen Phreak algoritmasını kullanır.',
+            'bağlı olanları yeniden hesaplar. Yaygın kural motorlarından CLIPS bunu, Drools ise ondan türeyen Phreak algoritmasını kullanır.',
             ('hata', '<p>Bir kuralı aynı olgularla sonsuza kadar ateşlemek. Koşulları sağlanan kural her turda yeniden '
              'eşleşirse sistem hiç durmaz. Motorlar bunu, bir kuralın aynı olgu kümesiyle yalnız bir kez ateşlenmesiyle '
              've ateşlenmiş kuralları çatışma kümesinden çıkararak önler (yukarıdaki "henüz ateşlenmemiş" koşulu). Ayrıca '
@@ -75,8 +75,8 @@ NOT = dict(
         dict(baslik='Geri zincirleme, açıklama ve güven çarpanları', govde=[
             '<em>Geri zincirleme</em> (backward chaining) hedeften başlar. Hedefi sonuç olarak veren bir kural bulunur ve '
             'kuralın koşulları alt hedefler olur. Bir alt hedef olguysa kanıtlanmıştır; başka bir kuralın sonucuysa '
-            'onun koşullarına inilir; ne olgudur ne de bir kuralın sonucudur ise kullanıcıya sorulur. Bu yöntem '
-            'Prolog\'un çalışma biçimidir ve tanı sistemlerinde doğaldır: yalnız hedefle ilgili soruları sorar.',
+            'onun koşullarına inilir; ne olgu ne de bir kuralın sonucuysa kullanıcıya sorulur. Bu yöntem, '
+            'mantık programlama dili Prolog\'un çalışma biçimidir ve tanı sistemlerinde doğaldır: yalnız hedefle ilgili soruları sorar.',
             ('ornek', 'Hedeften geriye doğru', '<p>Yukarıdaki kural tabanı kullanılıyor, başlangıçta hiçbir olgu bilinmiyor. '
              'Hedef: <em>aküyü şarj et</em>. Koşullar soldan sağa, derinlik öncelikli denenir; kullanıcının cevapları '
              'parantez içinde.</p>'
@@ -97,13 +97,13 @@ NOT = dict(
               ['<strong>Uygun iş</strong>', 'izleme, yapılandırma: çok sonuç çıkar', 'tanı, soru-cevap: belirli bir hipotezi sınar'],
               ['<strong>Ders aracı</strong>', 'CLIPS, Drools', 'Prolog']]),
             ('h3', 'Açıklama birimi'),
-            'Uzman sistemlerin güveni kazanmasının nedeni açıklamadır. Kullanıcı iki soru sorar. <em>Neden?</em> sistem '
-            'bir soru sorduğunda "bu bilgiye şu kuralı denemek için ihtiyacım var" cevabını alır; yukarıdaki '
-            'örnekte "motor dönmüyor mu?" sorusunun nedeni K2\'dir. <em>Nasıl?</em> sonuç çıkınca "bu sonuca şu kural '
+            'Uzman sistemlerin güveni kazanmasının nedeni açıklamadır. Kullanıcı iki soru sorabilir. Sistem '
+            'ona bir soru yöneltince <em>Neden?</em> diye sorar ve "bu bilgiye şu kuralı denemek için ihtiyacım var" cevabını alır; yukarıdaki '
+            'örnekte "motor dönmüyor mu?" sorusunun nedeni K2\'dir. Sonuç çıkınca <em>Nasıl?</em> diye sorar ve "bu sonuca şu kural '
             've şu olgularla vardım" cevabını alır: kuralların zinciri açıklamadır. Öğrenilmiş modellerde bu açıklamayı '
             'sonradan aramak gerekir (bkz. <a href="Bolum_15_Aciklanabilir_YZ_ve_Etik.html">Açıklanabilir YZ ve Etik</a>).',
             ('h3', 'Belirsizlik: güven çarpanları'),
-            'Gerçek kurallar kesin değildir. MYCIN kurallara <em>güven çarpanı</em> (certainty factor, GÇ) ekler. '
+            'Gerçek kurallar kesin değildir. 1970\'lerde kan enfeksiyonları için geliştirilen uzman sistem MYCIN, kurallara <em>güven çarpanı</em> (certainty factor, GÇ) ekler. '
             'Çarpan −1 ile 1 arasında bir sayıdır; bu bölümde yalnız olumlu değerler ele alınır. Bir kuralın sonucunun '
             'güveni, koşullarının güveninin en küçüğü ile kuralın kendi çarpanının çarpımıdır. Aynı sonucu destekleyen '
             'iki kuralın güvenleri <span class="m">g₁</span> ve <span class="m">g₂</span> ise birleşik güven '
@@ -119,8 +119,8 @@ NOT = dict(
              '<p>İki zayıf kanıt birlikte daha güçlü bir sonuç verdi (0,77), ama güven hiçbir zaman 1\'i aşmaz. '
              'Birleştirme sırası sonucu değiştirmez: <span class="m">0,50 + 0,54 · 0,50 = 0,77</span>.</p>'),
             ('hata', '<p>Güven çarpanını olasılık sanmak. Çarpanlar kuralların uzman tarafından yazılan inanç '
-             'derecelerinden hesaplanır; olasılık aksiyomlarına uymak zorunda değildir ve koşullar birbirinden bağımsız '
-             'varsayılır. Belirsizliği tutarlı biçimde ele almak için '
+             'derecelerinden hesaplanır; olasılık kurallarına uymak zorunda değildir ve aynı sonucu destekleyen kanıtlar birbirinden '
+             'bağımsız varsayılır. Belirsizliği tutarlı biçimde ele almak için '
              '<a href="Bolum_12_Olasiliksal_Grafik_Modeller.html">Olasılıksal Grafik Modeller</a> kullanılır; kısmi '
              'doğruluk ise <a href="Bolum_09_Bulanik_Mantik.html">Bulanık Mantık</a> konusudur.</p>'),
         ]),
@@ -128,8 +128,8 @@ NOT = dict(
             'Kurallar "ne yapmalı" bilgisini iyi yazar, ama bir alanın <em>neleri</em> içerdiğini yazmak için ayrı '
             'bir dile ihtiyaç vardır. Köpek bir memelidir, memeli bir hayvandır: bu tür sınıf ilişkileri '
             '<strong>ontolojide</strong> tutulur. Bilgi, <em>üçlüler</em> (özne, ilişki, nesne) biçiminde yazılırsa, '
-            'bütün bilgi tabanı bir çizge olur: düğümler kavramlar ya da nesneler, kenarlar ilişkilerdir. Bu çizge, '
-            'RDF\'nin ve Google\'ın bilgi çizgesi gibi uygulamaların temel veri modelidir. OWL ise üçlülere sınıf, '
+            'bütün bilgi tabanı bir <em>bilgi çizgesi</em> olur: düğümler kavramlar ya da nesneler, kenarlar ilişkilerdir. Üçlü, '
+            'web\'de bilgi yazma standardı RDF\'nin ve Google\'ın bilgi çizgesi gibi uygulamaların temel veri modelidir. Ontoloji dili OWL ise üçlülere sınıf, '
             'alt sınıf ve kısıtlama gibi anlamlar katar.',
             ('tanim', 'Üçlü ve alt sınıf kuralı', '<p>Bir üçlü <span class="m">(özne, ilişki, nesne)</span> biçimindedir, '
              'örneğin <span class="m">(Rex, tür, Köpek)</span>. İki temel çıkarım yeterlidir: '
@@ -153,7 +153,7 @@ NOT = dict(
              '<li><strong>Kural 2\'yi uygula.</strong> Rex: Memeli ve Hayvan (2 üçlü). Minnoş: Memeli ve Hayvan '
              '(2 üçlü). Maviş: Hayvan (1 üçlü). Beş yeni üçlü.</li>'
              '<li><strong>Toplam.</strong> 7 açık + 2 + 5 = 14 üçlü; 7\'si çıkarımla bulundu.</li>'
-             '<li><strong>Sorgu.</strong> "Hayvan olan bütün nesneler" (SPARQL\'de <span class="m">?x tür Hayvan</span> '
+             '<li><strong>Sorgu.</strong> "Hayvan olan bütün nesneler" (bilgi çizgelerinin sorgu dili SPARQL\'de <span class="m">?x tür Hayvan</span> '
              'örüntüsü) üç sonuç verir: Rex, Minnoş, Maviş. "Memeli olanlar" ise ikisini verir: Rex ve Minnoş.</li></ol>'
              '<p>Maviş için "Hayvan" olduğunu kimse yazmadı; ontoloji bunu alt sınıf zincirinden türetti. Çıkarım '
              'olmadan sorgu yalnız açık yazılanı bulurdu ve hayvan sorgusu boş dönerdi.</p>'),
@@ -162,11 +162,11 @@ NOT = dict(
             'tutar: Rex çerçevesinin "tür" yuvası Köpek, "sahibi" yuvası bir kişidir. Yuva değeri yoksa üst sınıfın '
             'varsayılan değeri kullanılır; bu, sınıf hiyerarşisinde kalıtımdır ve Java\'daki kalıtıma benzer. '
             '<em>Anlamsal ağ</em> ise aynı bilgiyi düğüm ve etiketli kenarlarla çizer; üçlüler bunun ve çerçevenin '
-            'sade biçimidir. Betimleme mantıkları bu yapılara tutarlı, karar verilebilir bir mantıksal temel sağlar.',
+            'sade biçimidir. Betimleme mantıkları bu yapılara tutarlı, karar verilebilir (her sorunun sonlu adımda cevaplanabildiği) bir mantıksal temel sağlar.',
             ('hata', '<p>Ontolojide yazılmayan bir olguyu yanlış saymak. OWL açık dünya varsayımıyla çalışır: '
              '"Maviş bir köpek değildir" yazılmamışsa sistem bunu bilmez, yanlış da saymaz. Prolog ve CLIPS ise '
-             'kapalı dünya varsayımıyla çalışır: kanıtlanamayan şey yanlış sayılır. Yukarıdaki K4\'ün "akü yeni" '
-             'olgusu yazılmadığı için eşleşmemesi buna örnektir. İki dünya varsayımını karıştırmak mantıksız sonuçlara '
+             'kapalı dünya varsayımıyla çalışır: kanıtlanamayan şey yanlış sayılır. Örneğin koşulu "akü yeni değil" olan '
+             'bir kural, "akü yeni" olgusu yazılmadığı sürece bu koşulu doğru sayar. İki dünya varsayımını karıştırmak mantıksız sonuçlara '
              'götürür.</p>'),
         ]),
     ],

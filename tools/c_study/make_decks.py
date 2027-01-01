@@ -71,7 +71,9 @@ def slide(q, num, W):
     wk = q['week']
     sec = 'Week %d' % wk
     title = 'Question %d: %s' % (num, q['title'])
-    head = ('        <section class="ds-deck__slide" data-title="%s" data-section="%s">\n'
+    # 'id': soru numarasi ya da basligi degisince eski adresi koruyan data-id
+    did = ' data-id="%s"' % q['id'] if q.get('id') else ''
+    head = ('        <section class="ds-deck__slide"' + did + ' data-title="%s" data-section="%s">\n'
             '          <p class="ds-deck__kicker">%s · Week %d: %s</p>\n          <h2>%s</h2>\n'
             % (html.escape(title), sec, KIND[q['kind']], wk, html.escape(W[wk][1]), html.escape(title)))
     code = q.get('code')
@@ -199,6 +201,13 @@ def weekly_deck(wk, W, WT, tpl_en, tpl_tr):
             out_dir = TR_OUT
         head = head.replace('</style>', CSS + '</style>', 1)
         s = '\n'.join(fm) + head + '\n' + ''.join(S) + '\n' + tpl[k:]
+        # 2026-12-31: yayimdaki desteler artik HTML'de elle duzeltiliyor, weekly/*.py geride kaldi.
+        # Var olan destenin uzerine yazmak o duzeltmeleri siler; yalniz --yeniden ile yazilir.
+        hedef = os.path.join(out_dir, fname)
+        if os.path.exists(hedef) and '--yeniden' not in sys.argv:
+            print('atlandi (HTML asil kaynak):', fname)
+            res.append((fname, Q))
+            continue
         assert '{{' not in s and '{%' not in s, fname
         io.open(os.path.join(out_dir, fname), 'w', encoding='utf-8', newline='\n').write(s)
         res.append((fname, Q))

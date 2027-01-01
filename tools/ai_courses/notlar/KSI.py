@@ -79,14 +79,16 @@ NOT = dict(
              'örnekleme yapılır; örtüşme sonradan düzeltilemez.</p>'),
         ]),
         dict(baslik='Mel ölçeği ve MFCC', govde=[
-            'Spektrogram bir kutu başına bir sayı verir; 512 noktalı DFT\'de 257 sayı eder. Bunların çoğu ses birimini '
+            'Spektrogram her çerçevede kutu başına bir sayı verir; 512 noktalı DFT\'de bu 257 sayı eder (0–256 arası kutular; '
+            'ötekiler bunların aynasıdır). Bunların çoğu ses birimini '
             'ayırt etmek için gereksizdir ve komşu kutular birbirine çok bağımlıdır. Üstelik kulağımız frekansı doğrusal '
             'algılamaz: 1000 ile 2000 Hz arasındaki farkı, 7000 ile 8000 Hz arasındakinden çok daha belirgin duyarız. '
             '<em>Mel ölçeği</em> bu algıyı modeller.',
             ('tanim', 'Mel ölçeği', '<span class="m">mel(f) = 2595 · log<sub>10</sub>(1 + f / 700)</span>; '
              '<span class="m">f</span> Hz cinsindendir. Bu biçim, ölçeği 1000 Hz\'te yaklaşık 1000 mel olacak şekilde '
              'ayarlar. (Başka sabitlerle yazılmış sürümleri de vardır.)'),
-            'MFCC (mel frekansı kepstrum katsayıları) dört adımda üretilir: (1) çerçevenin güç spektrumu hesaplanır; '
+            'MFCC (mel frekansı kepstrum katsayıları) dört adımda üretilir; kepstrum, spektrumun logaritmasına yeniden dönüşüm '
+            'uygulanarak bulunan katsayı dizisidir. (1) Çerçevenin güç spektrumu, yani DFT büyüklüklerinin karesi hesaplanır; '
             '(2) spektrum, mel ölçeğinde eşit aralıklı üçgen süzgeçlerden geçirilir ve her süzgeçte enerji toplanır; '
             '(3) enerjilerin logaritması alınır (kulağın şiddet algısı da logaritmiktir); (4) logaritmalara kosinüs '
             'dönüşümü (DCT) uygulanır ve ilk 12–13 katsayı tutulur. DCT, komşu süzgeçlerin birbirine bağımlılığını '
@@ -126,13 +128,15 @@ NOT = dict(
         dict(baslik='Akustik model, dil modeli ve sözcük hata oranı', govde=[
             'Akustik öznitelik dizisi <span class="m">X</span> verildiğinde en olası sözcük dizisi '
             '<span class="m">W</span> aranır. Bayes kuralından <span class="m">P(W | X) ∝ P(X | W) · P(W)</span> '
-            'çıkar: <span class="m">P(X | W)</span> akustik modelin, <span class="m">P(W)</span> dil modelinin '
+            'çıkar (∝, "orantılıdır" demektir; <span class="m">P(X)</span> bütün adaylarda aynı olduğu için yazılmaz): '
+            '<span class="m">P(X | W)</span> akustik modelin, <span class="m">P(W)</span> dil modelinin '
             'verdiği olasılıktır. Pratikte olasılıkların logaritmaları toplanır ve dil modeline bir ağırlık '
             '<span class="m">λ</span> verilir: '
             '<span class="m">puan(W) = log P(X | W) + λ · log P(W)</span>. Tüm aday cümleleri denemek imkânsızdır; '
-            'Viterbi algoritması ve ışın araması en iyi adayları ucuz biçimde bulur.',
-            ('ornek', 'İki aday cümle', '<p>Aynı ses için iki aday var: "recognize speech" ve kulağa benzeyen '
-             '"wreck a nice beach". Akustik model ikincisini biraz daha olası bulur; dil modeli ise ilkini çok '
+            'Viterbi algoritması ve ışın araması en iyi adayları ucuz biçimde bulur: ilki ortak ara sonuçları bir kez '
+            'hesaplar (dinamik programlama), ikincisi her adımda yalnız en yüksek puanlı birkaç adayı tutar.',
+            ('ornek', 'İki aday cümle', '<p>Aynı ses için İngilizce iki aday var: "recognize speech" (konuşmayı tanı) ve kulağa benzer gelen '
+             '"wreck a nice beach" (güzel bir kumsalı mahvet). Akustik model ikincisini biraz daha olası bulur; dil modeli ise ilkini çok '
              'daha olası bulur. Log<sub>10</sub> değerleri (temsilidir):</p>'
              '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Aday</th><th>log P(X | W)</th>'
              '<th>log P(W)</th><th>Puan, λ = 0</th><th>Puan, λ = 1</th></tr></thead><tbody>'
@@ -155,10 +159,11 @@ NOT = dict(
              '<li><strong>Hizalama.</strong> yarın = yarın, hava = hava, <em>çok</em> silinmiş, '
              '<em>güzel</em> yerine <em>güzeldi</em> gelmiş, olacak = olacak, sonda fazladan <em>mı</em> var.</li>'
              '<li><strong>Sayım.</strong> <span class="m">S = 1, D = 1, I = 1</span>; en az düzenleme sayısı '
-             '(Levenshtein uzaklığı) bunun 3 olduğunu doğrular.</li>'
+             '(Levenshtein uzaklığı) bunun 3 olduğunu doğrular. Üç değiştirmeyle yapılan başka bir hizalama da 3 verir; '
+             'WER değişmez.</li>'
              '<li><strong>Oran.</strong> <span class="m">WER = 3 / 5 = 0,6</span>, yani %60.</li></ol>'
-             '<p>Sözcüklerin çoğu yerinde olsa da <em>güzeldi</em> ve <em>mı</em> anlamı bozar; WER sözcük '
-             'doğruluğundan daha sert bir ölçüttür.</p>'),
+             '<p>Sözcüklerin çoğu yerinde olsa da <em>güzeldi</em> ve <em>mı</em> anlamı bozar. WER fazladan '
+             'sözcükleri de saydığı için sözcük doğruluğundan daha sert bir ölçüttür.</p>'),
             ('hata', '<p>WER\'i "yüzde doğruluk" gibi okumak. WER = %60 demek sözcüklerin %40\'ı doğru demek değildir; '
              'WER 1\'i de aşabilir. Referans beş sözcükse ve sistem sekiz sözcük üretip hiçbirini tutturamazsa en az '
              'düzenleme 5 değiştirme ve 3 ekleme, yani 8 olur: WER = 8/5 = %160. Ayrıca eklemeli Türkçede tek bir ek '
@@ -175,8 +180,8 @@ NOT = dict(
         'frekans ve şiddet algısına uyar.',
         'Tanıma, akustik modelin ve dil modelinin puanlarını birleştirerek en olası cümleyi arar: '
         '<span class="m">log P(X | W) + λ log P(W)</span>.',
-        'Başarı sözcük hata oranıyla ölçülür: <span class="m">(S + D + I) / N</span>; 1\'i aşabilir ve doğrulukla birebir '
-        'ilişkili değildir.',
+        'Başarı sözcük hata oranıyla ölçülür: <span class="m">(S + D + I) / N</span>; 1\'i aşabilir ve "1 eksi doğruluk" '
+        'demek değildir.',
     ],
     sorular=[
         ('Telefon hattı 8 kHz\'te örnekleniyor. Dizide temsil edilebilen en yüksek frekans nedir? 5 kHz\'lik bir ton '

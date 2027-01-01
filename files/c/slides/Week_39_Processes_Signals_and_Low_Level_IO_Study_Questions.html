@@ -132,29 +132,65 @@ course:
           <div class="ds-deck__subtitle">Programming with C · Processes, Signals, and Low-Level I/O</div>
           <small>Sercan KÜLCÜ · Giresun University · Computer Engineering</small>
         </section>
-        <section class="ds-deck__slide" data-title="Question 1: The Silent Pipe Reader" data-section="Week 39">
+        <section class="ds-deck__slide" data-id="question-2-parent-or-child" data-title="Question 1: Parent or Child" data-section="Week 39">
           <p class="ds-deck__kicker">Multiple Choice · Week 39: Processes, Signals, and Low-Level I/O</p>
-          <h2>Question 1: The Silent Pipe Reader</h2>
-          <div class="dsq-mc"><p class="dsq-q">A parent creates a pipe, forks, and the child reads from the pipe until end of file. The parent writes its data, then waits for the child, but the child never finishes. What is the most likely cause?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The child should have called <code>exit</code> instead of <code>_exit</code> after reading.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The pipe buffer is full, because a pipe can hold at most one byte at a time.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>The parent still has the write end open, so the reader never sees end of file.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The child must call <code>waitpid</code> on the parent before it may read.</span></button></div><p class="dsq-why">C: the reader sees end of file only when every copy of the write end is closed, including the parent's own. Each process must close the pipe ends it does not use, so the parent has to close its write end before it waits.</p></div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 2: Parent or Child" data-section="Week 39">
-          <p class="ds-deck__kicker">Multiple Choice · Week 39: Processes, Signals, and Low-Level I/O</p>
-          <h2>Question 2: Parent or Child</h2>
+          <h2>Question 1: Parent or Child</h2>
           <div class="dsq-mc"><p class="dsq-q">After <code>pid_t pid = fork();</code> succeeds, how does the code tell which of the two processes it is running in?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span><code>pid</code> is the parent's process id in the child and 0 in the parent</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span><code>pid</code> is 0 in the child and the child's process id in the parent</span></button><button type="button" class="dsq-opt"><b>C)</b><span><code>getpid()</code> returns 0 in the child until the child calls <code>exec</code></span></button><button type="button" class="dsq-opt"><b>D)</b><span>Only the parent returns from <code>fork</code>; the child starts again at <code>main</code></span></button></div><p class="dsq-why">B: both processes continue from the same instruction with identical copies of memory, so the return value is the only difference: 0 in the child, the new child's id in the parent, and a negative value if no child was created. The child can find its parent with <code>getppid()</code>; its own <code>getpid()</code> is never 0.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-11-the-child-s-exit-code" data-title="Question 2: The Child&#x27;s Exit Code" data-section="Week 39">
+          <p class="ds-deck__kicker">Coding Question · Week 39: Processes, Signals, and Low-Level I/O</p>
+          <h2>Question 2: The Child's Exit Code</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Write a program that starts a child process with <code>fork</code>. The child only ends with exit code 7; the parent waits for it and prints the code.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;unistd.h&gt;
+<span class="kw">#include</span> &lt;sys/wait.h&gt;
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    pid_t pid = fork();
+    <span class="kw">if</span> (pid &lt; 0) {
+        perror(<span class="st">"fork"</span>);
+        <span class="kw">return</span> 1;
+    }
+    <span class="kw">if</span> (pid == 0)
+        _exit(7);        <span class="cm">/* the child */</span>
+
+    <span class="kw">int</span> status;
+    <span class="kw">if</span> (waitpid(pid, &amp;status, 0) &lt; 0) {
+        perror(<span class="st">"waitpid"</span>);
+        <span class="kw">return</span> 1;
+    }
+    <span class="kw">if</span> (WIFEXITED(status))
+        printf(<span class="st">"child exited with %d\n"</span>,
+               WEXITSTATUS(status));
+    <span class="kw">return</span> 0;
+}</pre><pre>child exited with 7</pre><p><code>fork</code> returns 0 in the child, so <code>if (pid == 0)</code> is true only there. <code>waitpid</code> waits until the child has finished and stores its status in <code>status</code>. The exit code is encoded inside that integer: first check with <code>WIFEXITED</code> that the child exited normally, then take the code out with <code>WEXITSTATUS</code>. The program needs Linux, macOS, or WSL.</p>
+            </details>
+          </div>
         </section>
         <section class="ds-deck__slide" data-title="Question 3: Zombies Under a Server" data-section="Week 39">
           <p class="ds-deck__kicker">Multiple Choice · Week 39: Processes, Signals, and Low-Level I/O</p>
           <h2>Question 3: Zombies Under a Server</h2>
-          <div class="dsq-mc"><p class="dsq-q"><code>ps</code> shows many processes in state <code>Z</code> (defunct) under a long-running server that forks a child per request. What is the cause?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>The children exited, but the server never collected their status with <code>waitpid</code></span></button><button type="button" class="dsq-opt"><b>B)</b><span>The children are stuck in a loop and no longer respond to any signal at all</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The server has exited, so its children have no parent left to report to</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The children called <code>_exit</code> instead of <code>exit</code> and skipped cleanup</span></button></div><p class="dsq-why">A: a zombie is a child that has finished but whose exit status has not been collected; the kernel keeps its process-table entry until the parent calls <code>wait</code> or <code>waitpid</code>. The cure is to reap every child, for example with <code>waitpid(-1, &amp;st, WNOHANG)</code> in a loop, or to set <code>SIGCHLD</code> to <code>SIG_IGN</code>. Children whose parent has died are adopted and reaped by init, so option C does not produce zombies.</p></div>
+          <div class="dsq-mc"><p class="dsq-q"><code>ps</code> shows many processes in state <code>Z</code> (defunct) under a long-running server that forks a child per request. What is the cause?</p><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>The children exited, but the server never collected their status with <code>waitpid</code></span></button><button type="button" class="dsq-opt"><b>B)</b><span>The children are stuck in a loop and no longer respond to any signal at all</span></button><button type="button" class="dsq-opt"><b>C)</b><span>The server has exited, so its children have no parent left to report to</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The children called <code>_exit</code> instead of <code>exit</code> and skipped cleanup</span></button></div><p class="dsq-why">A: a zombie is a child that has finished but whose exit status has not been collected; the kernel keeps its process-table entry until the parent calls <code>wait</code> or <code>waitpid</code>. The cure is to reap every child, for example with <code>waitpid(-1, &amp;st, WNOHANG)</code> in a loop (<code>-1</code> means any child, <code>WNOHANG</code> means do not wait if none has finished), or to set <code>SIGCHLD</code> to <code>SIG_IGN</code>. Children whose parent has died are adopted and reaped by init, the first process of the system, so option C does not produce zombies.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 4: Inside a Signal Handler" data-section="Week 39">
+        <section class="ds-deck__slide" data-id="question-1-the-silent-pipe-reader" data-title="Question 4: The Silent Pipe Reader" data-section="Week 39">
           <p class="ds-deck__kicker">Multiple Choice · Week 39: Processes, Signals, and Low-Level I/O</p>
-          <h2>Question 4: Inside a Signal Handler</h2>
-          <div class="dsq-mc"><p class="dsq-q">Which of these is safe to do inside a <code>SIGINT</code> handler?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Call <code>printf</code> to report which signal has arrived</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Call <code>malloc</code> to save a copy of the current state</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Lock the mutex that protects the program's shared data</span></button><button type="button" class="dsq-opt" data-ok><b>D)</b><span>Set a <code>volatile sig_atomic_t</code> flag and return</span></button></div><p class="dsq-why">D: a handler can interrupt the program anywhere, even inside <code>printf</code> or <code>malloc</code> while their internal state is half updated; calling them again corrupts that state or deadlocks. Locking a mutex that the interrupted code already holds deadlocks too. Only async-signal-safe functions may be called, and the safe pattern is to set a flag and do the real work in the main loop.</p></div>
+          <h2>Question 4: The Silent Pipe Reader</h2>
+          <div class="dsq-mc"><p class="dsq-q">A parent creates a pipe, forks, and the child reads from the pipe until end of file. The parent writes its data, then waits for the child, but the child never finishes. What is the most likely cause?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The child should have called <code>exit</code> instead of <code>_exit</code> after reading.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The pipe buffer is full, because a pipe can hold at most one byte at a time.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>The parent still has the write end open, so the reader never sees end of file.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The child must call <code>waitpid</code> on the parent before it may read.</span></button></div><p class="dsq-why">C: the reader sees end of file only when every copy of the write end is closed, including the parent's own. Each process must close the pipe ends it does not use, so the parent has to close its write end before it waits.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 5: The Flag Pattern" data-section="Week 39">
+        <section class="ds-deck__slide" data-id="question-4-inside-a-signal-handler" data-title="Question 5: Inside a Signal Handler" data-section="Week 39">
+          <p class="ds-deck__kicker">Multiple Choice · Week 39: Processes, Signals, and Low-Level I/O</p>
+          <h2>Question 5: Inside a Signal Handler</h2>
+          <div class="dsq-mc"><p class="dsq-q">Which of these is safe to do inside a <code>SIGINT</code> handler?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Call <code>printf</code> to report which signal has arrived</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Call <code>malloc</code> to save a copy of the current state</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Lock the mutex that protects the program's shared data</span></button><button type="button" class="dsq-opt" data-ok><b>D)</b><span>Set a <code>volatile sig_atomic_t</code> flag and return</span></button></div><p class="dsq-why">D: a handler can interrupt the program anywhere, even inside <code>printf</code> or <code>malloc</code> while their internal state is half updated; calling them again corrupts that state or deadlocks. Locking a mutex (the lock of week 41) that the interrupted code already holds deadlocks too. Only async-signal-safe functions may be called, and the safe pattern is to set a flag and do the real work in the main loop.</p></div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-5-the-flag-pattern" data-title="Question 6: The Flag Pattern" data-section="Week 39">
           <p class="ds-deck__kicker">Output Question · Week 39: Processes, Signals, and Low-Level I/O</p>
-          <h2>Question 5: The Flag Pattern</h2>
+          <h2>Question 6: The Flag Pattern</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">What does this program print? (<code>signal</code> and <code>raise</code> are part of standard C.)</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -162,7 +198,11 @@ course:
 
 <span class="kw">static</span> <span class="kw">volatile</span> sig_atomic_t stop = 0;
 
-<span class="kw">static</span> <span class="kw">void</span> on_int(<span class="kw">int</span> sig) { (<span class="kw">void</span>)sig; stop = 1; }
+<span class="kw">static</span> <span class="kw">void</span> on_int(<span class="kw">int</span> sig)
+{
+    (<span class="kw">void</span>)sig;
+    stop = 1;
+}
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
@@ -183,51 +223,44 @@ course:
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
 <pre>stopped after 3 steps
-stop = 1</pre><p><code>raise</code> delivers the signal before it returns, so the handler runs during the third step and only sets the flag; the loop sees it at its next test and ends. The handler does no printing, which is the safe discipline. The handler is installed again before the second <code>raise</code> because with <code>signal</code> some systems reset the action to the default after one delivery; <code>sigaction</code> avoids this difference.</p>
+stop = 1</pre><p><code>raise</code> delivers the signal before it returns, so the handler runs during the third step and only sets the flag; the loop sees it at its next test and ends. The handler does no printing, which is the safe way. The handler is installed again before the second <code>raise</code> because with <code>signal</code> some systems reset the action to the default after one delivery; <code>sigaction</code> avoids this difference.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 6: Writing Everything" data-section="Week 39">
-          <p class="ds-deck__kicker">Output Question · Week 39: Processes, Signals, and Low-Level I/O</p>
-          <h2>Question 6: Writing Everything</h2>
-          <div class="ds-deck__two dsq-two dsq-two--code">
+        <section class="ds-deck__slide" data-id="question-12-counting-signals" data-title="Question 7: Counting Signals" data-section="Week 39">
+          <p class="ds-deck__kicker">Coding Question · Week 39: Processes, Signals, and Low-Level I/O</p>
+          <h2>Question 7: Counting Signals</h2>
+          <div class="ds-deck__two dsq-two">
             <div>
-<p class="dsq-q"><code>fake_write</code> imitates a <code>write</code> on a pipe that accepts at most 5 bytes per call. What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+<p class="dsq-q">Write a handler that counts how many times <code>SIGINT</code> arrives. Let <code>main</code> send the signal three times with <code>raise</code> and then print the count.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;signal.h&gt;
 
-<span class="kw">static</span> <span class="kw">long</span> fake_write(<span class="kw">const</span> <span class="kw">char</span> *buf, <span class="kw">size_t</span> len)
-{
-    <span class="kw">size_t</span> n = len &lt; 5 ? len : 5;
-    printf(<span class="st">"[%.*s]"</span>, (<span class="kw">int</span>)n, buf);
-    <span class="kw">return</span> (<span class="kw">long</span>)n;
-}
+<span class="kw">static</span> <span class="kw">volatile</span> sig_atomic_t count = 0;
 
-<span class="kw">static</span> <span class="kw">int</span> write_all(<span class="kw">const</span> <span class="kw">char</span> *buf, <span class="kw">size_t</span> len)
+<span class="kw">static</span> <span class="kw">void</span> on_int(<span class="kw">int</span> sig)
 {
-    <span class="kw">while</span> (len &gt; 0) {
-        <span class="kw">long</span> n = fake_write(buf, len);
-        <span class="kw">if</span> (n &lt; 0) <span class="kw">return</span> -1;
-        buf += n;
-        len -= (<span class="kw">size_t</span>)n;
-    }
-    <span class="kw">return</span> 0;
+    signal(sig, on_int);
+    count++;
 }
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">if</span> (write_all(<span class="st">"hello, pipe!"</span>, 12) == 0) puts(<span class="st">"\nall sent"</span>);
+    signal(SIGINT, on_int);
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3; i++)
+        raise(SIGINT);
+    printf(<span class="st">"%d signals\n"</span>, (<span class="kw">int</span>)count);
     <span class="kw">return</span> 0;
-}</pre>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<pre>[hello][, pip][e!]
-all sent</pre><p>A short write is not an error: the call reports how much it accepted, and the caller must advance the pointer and try again with the rest. The twelve bytes go out in three calls, as 5 + 5 + 2. A program that calls <code>write</code> once and ignores the return value silently loses data on pipes and sockets. A real <code>write_all</code> also retries when the call fails with <code>EINTR</code>.</p>
+}</pre><pre>3 signals</pre><p>The handler only increments the counter; the printing is done in <code>main</code>, where <code>printf</code> is safe. On some systems a handler installed with <code>signal</code> is used once and then the default action returns, so the handler installs itself again. With <code>sigaction</code>, where it is available, this is not needed.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 7: exit Versus _Exit" data-section="Week 39">
+        <section class="ds-deck__slide" data-id="question-7-exit-versus-exit" data-title="Question 8: exit Versus _Exit" data-section="Week 39">
           <p class="ds-deck__kicker">Output Question · Week 39: Processes, Signals, and Low-Level I/O</p>
-          <h2>Question 7: exit Versus _Exit</h2>
+          <h2>Question 8: exit Versus _Exit</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">What does this program print? What would it print if <code>main</code> called <code>finish(1)</code> instead?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -259,9 +292,50 @@ handler 1</pre><p><code>exit</code> runs the functions registered with <code>ate
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 8: Printed Twice" data-section="Week 39">
+        <section class="ds-deck__slide" data-id="question-6-writing-everything" data-title="Question 9: Writing Everything" data-section="Week 39">
+          <p class="ds-deck__kicker">Output Question · Week 39: Processes, Signals, and Low-Level I/O</p>
+          <h2>Question 9: Writing Everything</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q"><code>fake_write</code> imitates a <code>write</code> on a pipe that accepts at most 5 bytes per call. What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">static</span> <span class="kw">long</span> fake_write(<span class="kw">const</span> <span class="kw">char</span> *buf,
+                       <span class="kw">size_t</span> len)
+{
+    <span class="kw">size_t</span> n = len &lt; 5 ? len : 5;
+    printf(<span class="st">"[%.*s]"</span>, (<span class="kw">int</span>)n, buf);
+    <span class="kw">return</span> (<span class="kw">long</span>)n;
+}
+
+<span class="kw">static</span> <span class="kw">int</span> write_all(<span class="kw">const</span> <span class="kw">char</span> *buf,
+                     <span class="kw">size_t</span> len)
+{
+    <span class="kw">while</span> (len &gt; 0) {
+        <span class="kw">long</span> n = fake_write(buf, len);
+        <span class="kw">if</span> (n &lt; 0) <span class="kw">return</span> -1;
+        buf += n;
+        len -= (<span class="kw">size_t</span>)n;
+    }
+    <span class="kw">return</span> 0;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">if</span> (write_all(<span class="st">"hello, pipe!"</span>, 12) == 0)
+        puts(<span class="st">"\nall sent"</span>);
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>[hello][, pip][e!]
+all sent</pre><p>A short write is not an error: the call reports how much it accepted, and the caller must advance the pointer and try again with the rest. The twelve bytes go out in three calls, as 5 + 5 + 2. A program that calls <code>write</code> once and ignores the return value loses data on pipes and sockets and never notices. A real <code>write_all</code> also retries when the call fails with <code>EINTR</code>.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-8-printed-twice" data-title="Question 10: Printed Twice" data-section="Week 39">
           <p class="ds-deck__kicker">Classic Question · Week 39: Processes, Signals, and Low-Level I/O</p>
-          <h2>Question 8: Printed Twice</h2>
+          <h2>Question 10: Printed Twice</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">Run as <code>./prog &gt; out.txt</code>, this program writes <code>start end</code> twice. Explain why <code>start</code> appears twice although it is printed before <code>fork</code>, and fix it.</p><pre>printf(<span class="st">"start "</span>);
@@ -274,35 +348,9 @@ printf(<span class="st">"end\n"</span>);</pre>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 9: Running ls &gt; out.txt" data-section="Week 39">
+        <section class="ds-deck__slide" data-id="question-10-why-the-child-uses-exit" data-title="Question 11: Why the Child Uses _exit" data-section="Week 39">
           <p class="ds-deck__kicker">Classic Question · Week 39: Processes, Signals, and Low-Level I/O</p>
-          <h2>Question 9: Running ls &gt; out.txt</h2>
-          <div class="ds-deck__two dsq-two">
-            <div>
-<p class="dsq-q">Write the code a shell runs for the command <code>ls -l &gt; out.txt</code>: start <code>ls</code> with its standard output going to the file, and wait for it. Check the errors.</p>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<pre>pid_t pid = fork();
-if (pid &lt; 0) { perror("fork"); return -1; }
-if (pid == 0) {
-    int fd = open("out.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    if (fd &lt; 0) { perror("open"); _exit(127); }
-    if (dup2(fd, STDOUT_FILENO) &lt; 0) { perror("dup2"); _exit(127); }
-    close(fd);
-    char *argv[] = { "ls", "-l", NULL };
-    execvp("ls", argv);
-    perror("execvp");
-    _exit(127);
-}
-int status;
-if (waitpid(pid, &amp;status, 0) &lt; 0) { perror("waitpid"); return -1; }</pre><p>The redirection happens in the child, between <code>fork</code> and <code>exec</code>, so the shell's own output is not affected. <code>dup2</code> makes descriptor 1 refer to the file, and the original descriptor is closed because it is no longer needed. <code>exec</code> keeps open descriptors, so <code>ls</code> writes to the file without knowing it. If <code>exec</code> returns, it failed, and the child ends with <code>_exit</code>. The parent reaps the child with <code>waitpid</code>, so no zombie is left.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 10: Why the Child Uses _exit" data-section="Week 39">
-          <p class="ds-deck__kicker">Classic Question · Week 39: Processes, Signals, and Low-Level I/O</p>
-          <h2>Question 10: Why the Child Uses _exit</h2>
+          <h2>Question 11: Why the Child Uses _exit</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">After a failed <code>execvp</code>, the child process calls <code>_exit(127)</code>, not <code>exit(127)</code>. What would go wrong with <code>exit</code>?</p>
@@ -310,6 +358,46 @@ if (waitpid(pid, &amp;status, 0) &lt; 0) { perror("waitpid"); return -1; }</pre>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
 <p>After <code>fork</code> the child has a copy of everything in the parent: the unwritten stdio buffers and the list of <code>atexit</code> handlers. <code>exit</code> flushes those buffers and runs those handlers, so text the parent had printed but not yet flushed would be written twice, once by the child and once later by the parent. Handlers that delete temporary files, write a log line or send a goodbye message on a connection would also run twice.</p><p><code>_exit</code> ends the process at once and does neither. The status 127 is the shell convention for "command not found", so the parent can tell a failed <code>exec</code> from the command's own failure.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-9-running-ls-out-txt" data-title="Question 12: Running ls &gt; out.txt" data-section="Week 39">
+          <p class="ds-deck__kicker">Classic Question · Week 39: Processes, Signals, and Low-Level I/O</p>
+          <h2>Question 12: Running ls &gt; out.txt</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Write the code a shell runs for the command <code>ls -l &gt; out.txt</code>: start <code>ls</code> with its standard output going to the file, and wait for it. Check the errors.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>pid_t pid = fork();
+if (pid &lt; 0) {
+    perror("fork");
+    return -1;
+}
+if (pid == 0) {
+    int opts = O_WRONLY | O_CREAT
+             | O_TRUNC;
+    int fd = open("out.txt", opts, 0644);
+    if (fd &lt; 0) {
+        perror("out.txt");
+        _exit(126);
+    }
+    if (dup2(fd, STDOUT_FILENO) &lt; 0) {
+        perror("dup2");
+        _exit(126);
+    }
+    close(fd);
+    char *argv[] = { "ls", "-l", NULL };
+    execvp("ls", argv);
+    perror("ls");
+    _exit(127);
+}
+int status;
+if (waitpid(pid, &amp;status, 0) &lt; 0) {
+    perror("waitpid");
+    return -1;
+}</pre><p>The redirection happens in the child, between <code>fork</code> and <code>exec</code>, so the shell's own output is not affected. <code>dup2</code> makes descriptor 1 refer to the file, and the original descriptor is closed because it is no longer needed. <code>exec</code> keeps open descriptors, so <code>ls</code> writes to the file with no change to its own code. If <code>exec</code> returns, it failed, and the child ends with <code>_exit</code>. The parent reaps the child with <code>waitpid</code>, so no zombie is left.</p>
             </details>
           </div>
         </section>

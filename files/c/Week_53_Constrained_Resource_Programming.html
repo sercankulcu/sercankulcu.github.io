@@ -45,15 +45,15 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Professional · Week 53</div>
   <h1>Constrained-Resource Programming</h1>
-  <p class="c-wk-lead">Eight kilobytes of RAM, sixty-four of flash, and a device that must run for a year on a battery without being reset. Every technique this week trades flexibility for predictability — which is the correct trade when failure is not recoverable.</p>
+  <p class="c-wk-lead">Eight kilobytes of RAM, sixty-four of flash, and a device that must run for a year on a battery without being reset. The programs this week are less flexible, but you know in advance how much memory they use and how long they take. That is worth having when a failure cannot be repaired later.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
       <li>Say why <code>malloc</code> is banned in most embedded standards, and what replaces it.</li>
-      <li>Implement a fixed-block pool allocator with deterministic timing.</li>
+      <li>Implement a fixed-block pool allocator whose calls always take the same time.</li>
       <li>Do arithmetic in fixed point and know when it is preferable to floating point.</li>
       <li>Reduce code size deliberately and measure the result.</li>
-      <li>Use a watchdog and write a fault handler that survives a crash usefully.</li>
+      <li>Use a watchdog and write a fault handler that leaves useful information behind after a crash.</li>
     </ul>
   </div>
 </header>
@@ -63,7 +63,7 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>Why <code>malloc</code> is banned</h2>
 
-  <p>MISRA C forbids dynamic allocation altogether; JPL's flight rules forbid it after initialization, and many automotive and medical projects follow the same rules. Four reasons, each a problem that week 19's desktop allocator gets away with and an embedded one does not.</p>
+  <p>The MISRA C rules, mentioned in week 9, forbid dynamic allocation altogether. The rules of JPL, the laboratory that builds spacecraft for NASA, forbid it after initialization. Many automotive and medical projects follow the same rules. There are four reasons. On a desktop, week 19's <code>malloc</code> is usable in spite of these problems; on a small device it is not.</p>
 
   <table>
     <thead><tr><th>Problem</th><th>On a desktop</th><th>On a microcontroller</th></tr></thead>
@@ -71,13 +71,13 @@ course:
       <tr><td><strong>Fragmentation</strong></td><td>Gigabytes absorb it</td><td>8 KB does not; a 100-byte request fails with 3 KB free</td></tr>
       <tr><td><strong>Non-determinism</strong></td><td>Occasional slow <code>malloc</code> is fine</td><td>A 50-microsecond outlier misses a deadline</td></tr>
       <tr><td><strong>Failure handling</strong></td><td>Report and exit</td><td>There is nowhere to exit to</td></tr>
-      <tr><td><strong>Proof</strong></td><td>Test and ship</td><td>Must show it cannot run out — impossible with a general heap</td></tr>
+      <tr><td><strong>Proof</strong></td><td>Test and ship</td><td>You must show that memory cannot run out, which is impossible with a general heap</td></tr>
     </tbody>
   </table>
 
-  <p>Fragmentation is the decisive one. A long-running device allocating and freeing different sizes eventually has plenty of free memory in pieces too small to use. On a desktop the process restarts; a device in the field does not.</p>
+  <p>Fragmentation is the most important one. A long-running device allocating and freeing different sizes eventually has plenty of free memory in pieces too small to use. On a desktop the process can be restarted; a device in the field has to run for months without a stop.</p>
 
-  <p>The replacement is to <strong>allocate everything at startup and never release it</strong> — or to use fixed-size pools, where fragmentation is impossible by construction.</p>
+  <p>The replacement is to <strong>allocate everything at startup and never release it</strong> — or to use pools of fixed-size blocks, which cannot fragment.</p>
 </section>
 
 <section>
@@ -88,11 +88,11 @@ course:
 static Sensor sensors[MAX_SENSORS];     /* .bss: exists from power-on */
 static size_t sensor_count = 0;</code></pre>
 
-  <p>Simple, provably bounded, and visible in the <code>size</code> output of week 52. The limit becomes a compile-time constant you can reason about, which is exactly the property the standards require.</p>
+  <p>This is simple, the memory use has a provable limit, and it is visible in the <code>size</code> output of week 52. The limit becomes a compile-time constant you can reason about, which is what the standards ask for.</p>
 
   <h3>A fixed-block pool</h3>
 
-  <p>When objects come and go, a pool gives you allocation without fragmentation: every block is the same size, so any free block satisfies any request.</p>
+  <p>When objects come and go, a pool gives you allocation without fragmentation: every block is the same size, so any free block satisfies any request that fits in a block.</p>
 
 <div class="c-wk-step" role="group" aria-label="A fixed-block pool, allocation by allocation, step by step">
   <input type="radio" name="w53pool" id="w53pool-1" checked>
@@ -102,11 +102,11 @@ static size_t sensor_count = 0;</code></pre>
   <input type="radio" name="w53pool" id="w53pool-5">
   <div class="c-wk-step-tabs"><b>Step</b><label for="w53pool-1">1</label><label for="w53pool-2">2</label><label for="w53pool-3">3</label><label for="w53pool-4">4</label><label for="w53pool-5">5</label></div>
   <div class="c-wk-step-panes">
-    <figure><svg viewBox="0 0 640 190" role="img" aria-label="all four blocks are on the free list" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w53pool1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="150" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="198" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="198" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 0</text><rect x="262" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="310" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="310" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 1</text><rect x="374" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="422" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="422" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 2</text><rect x="486" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="534" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="534" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 3</text><text x="76" y="78.5" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".75" font-weight="700">free_list</text><line x1="138" y1="74" x2="482" y2="74" stroke="currentColor" stroke-width="1.5" marker-end="url(#w53pool1)" opacity=".7"/><path d="M534,54 C 534,28 422,28 422,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool1)"/><path d="M422,54 C 422,28 310,28 310,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool1)"/><path d="M310,54 C 310,28 198,28 198,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool1)"/><text x="320" y="168" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">4 free, 0 in use &mdash; every block the same size</text></svg><figcaption><code>pool_init</code> threads every block onto a free list, using the first bytes of each block to hold the link. No extra bookkeeping memory at all.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 190" role="img" aria-label="one block has been handed out" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w53pool2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="150" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="198" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="198" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 0</text><rect x="262" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="310" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="310" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 1</text><rect x="374" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="422" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="422" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 2</text><rect x="486" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="534" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="534" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 3</text><text x="76" y="78.5" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".75" font-weight="700">free_list</text><line x1="138" y1="74" x2="370" y2="74" stroke="currentColor" stroke-width="1.5" marker-end="url(#w53pool2)" opacity=".7"/><path d="M422,54 C 422,28 310,28 310,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool2)"/><path d="M310,54 C 310,28 198,28 198,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool2)"/><text x="320" y="168" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">3 free, 1 in use &mdash; every block the same size</text></svg><figcaption><code>pool_alloc</code> pops the head and returns it. Constant time, always &mdash; there is no search, because every block fits every request.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 190" role="img" aria-label="two blocks are in use" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w53pool3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="150" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="198" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="198" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 0</text><rect x="262" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="310" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="310" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 1</text><rect x="374" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="422" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="422" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 2</text><rect x="486" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="534" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="534" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 3</text><text x="76" y="78.5" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".75" font-weight="700">free_list</text><line x1="138" y1="74" x2="258" y2="74" stroke="currentColor" stroke-width="1.5" marker-end="url(#w53pool3)" opacity=".7"/><path d="M310,54 C 310,28 198,28 198,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool3)"/><text x="320" y="168" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">2 free, 2 in use &mdash; every block the same size</text></svg><figcaption>Another allocation pops the next one. Note what cannot happen here: two different sizes leaving an unusable gap between them.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 190" role="img" aria-label="all four blocks are on the free list" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w53pool1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="150" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="198" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="198" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 0</text><rect x="262" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="310" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="310" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 1</text><rect x="374" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="422" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="422" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 2</text><rect x="486" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="534" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="534" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 3</text><text x="76" y="78.5" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".75" font-weight="700">free_list</text><line x1="138" y1="74" x2="482" y2="74" stroke="currentColor" stroke-width="1.5" marker-end="url(#w53pool1)" opacity=".7"/><path d="M534,54 C 534,28 422,28 422,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool1)"/><path d="M422,54 C 422,28 310,28 310,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool1)"/><path d="M310,54 C 310,28 198,28 198,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool1)"/><text x="320" y="168" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">4 free, 0 in use &mdash; every block the same size</text></svg><figcaption><code>pool_init</code> threads every block onto a free list, using the first bytes of each block to hold the link. It needs no extra memory for bookkeeping.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 190" role="img" aria-label="one block has been handed out" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w53pool2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="150" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="198" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="198" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 0</text><rect x="262" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="310" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="310" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 1</text><rect x="374" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="422" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="422" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 2</text><rect x="486" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="534" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="534" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 3</text><text x="76" y="78.5" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".75" font-weight="700">free_list</text><line x1="138" y1="74" x2="370" y2="74" stroke="currentColor" stroke-width="1.5" marker-end="url(#w53pool2)" opacity=".7"/><path d="M422,54 C 422,28 310,28 310,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool2)"/><path d="M310,54 C 310,28 198,28 198,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool2)"/><text x="320" y="168" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">3 free, 1 in use &mdash; every block the same size</text></svg><figcaption><code>pool_alloc</code> pops the head and returns it. There is no search, so it always takes the same time.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 190" role="img" aria-label="two blocks are in use" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w53pool3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="150" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="198" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="198" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 0</text><rect x="262" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="310" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="310" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 1</text><rect x="374" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="422" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="422" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 2</text><rect x="486" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="534" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="534" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 3</text><text x="76" y="78.5" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".75" font-weight="700">free_list</text><line x1="138" y1="74" x2="258" y2="74" stroke="currentColor" stroke-width="1.5" marker-end="url(#w53pool3)" opacity=".7"/><path d="M310,54 C 310,28 198,28 198,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool3)"/><text x="320" y="168" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">2 free, 2 in use &mdash; every block the same size</text></svg><figcaption>Another allocation pops the next one. All blocks are the same size, so no gap that is too small to use can appear between them.</figcaption></figure>
     <figure><svg viewBox="0 0 640 190" role="img" aria-label="a freed block is pushed back onto the head of the list" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w53pool4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="150" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="198" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="198" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 0</text><rect x="262" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="310" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="310" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 1</text><rect x="374" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="422" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="422" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 2</text><rect x="486" y="54" width="96" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="534" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".55">free</text><text x="534" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 3</text><text x="76" y="78.5" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".75" font-weight="700">free_list</text><line x1="138" y1="74" x2="258" y2="74" stroke="currentColor" stroke-width="1.5" marker-end="url(#w53pool4)" opacity=".7"/><path d="M310,54 C 310,28 198,28 198,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool4)"/><path d="M198,54 C 198,28 534,28 534,50" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" marker-end="url(#w53pool4)"/><text x="320" y="168" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".6">3 free, 1 in use &mdash; every block the same size</text></svg><figcaption><code>pool_free</code> pushes the block back onto the <em>head</em>. It does not matter which block it was or where it sits in the array.</figcaption></figure>
-    <figure><svg viewBox="0 0 640 190" role="img" aria-label="every block is in use and the free list is empty" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w53pool5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="150" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="198" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="198" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 0</text><rect x="262" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="310" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="310" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 1</text><rect x="374" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="422" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="422" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 2</text><rect x="486" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="534" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="534" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 3</text><text x="76" y="78.5" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".75" font-weight="700">free_list</text><text x="198" y="30" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".8">NULL</text><line x1="138" y1="70" x2="180" y2="34" stroke="currentColor" stroke-width="1.5" marker-end="url(#w53pool5)" opacity=".6"/><text x="320" y="168" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".85">pool_alloc returns NULL &mdash; but nothing is fragmented</text></svg><figcaption>Exhaustion is the one failure mode, and it is honest: <code>pool_alloc</code> returns <code>NULL</code> and you handle it. Compare that with <code>malloc</code> on a device, where fragmentation can make a request fail while plenty of memory is free.</figcaption></figure>
+    <figure><svg viewBox="0 0 640 190" role="img" aria-label="every block is in use and the free list is empty" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w53pool5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><rect x="150" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="198" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="198" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 0</text><rect x="262" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="310" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="310" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 1</text><rect x="374" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="422" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="422" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 2</text><rect x="486" y="54" width="96" height="40" rx="6" fill="currentColor" fill-opacity=".10" stroke="currentColor" stroke-width="1.5"/><text x="534" y="78.5" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit">in use</text><text x="534" y="111" fill="currentColor" font-size="10.5" text-anchor="middle" font-family="inherit" opacity=".5">block 3</text><text x="76" y="78.5" fill="currentColor" font-size="11.5" text-anchor="start" font-family="inherit" opacity=".75" font-weight="700">free_list</text><text x="198" y="30" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".8">NULL</text><line x1="138" y1="70" x2="180" y2="34" stroke="currentColor" stroke-width="1.5" marker-end="url(#w53pool5)" opacity=".6"/><text x="320" y="168" fill="currentColor" font-size="12" text-anchor="middle" font-family="inherit" opacity=".85">pool_alloc returns NULL &mdash; but nothing is fragmented</text></svg><figcaption>A pool fails only when every block is in use. Then <code>pool_alloc</code> returns <code>NULL</code> and the caller must handle it. With <code>malloc</code>, fragmentation can make a request fail while plenty of memory is free.</figcaption></figure>
   </div>
 </div>
 
@@ -141,23 +141,23 @@ void pool_free(void *p)                      /* O(1), always */
     free_list = b;
 }</code></pre>
 
-  <p>The free list lives <em>inside</em> the free blocks — a block is either in use or holding a <code>next</code> pointer, never both. That costs no extra memory and is the standard trick.</p>
+  <p>The free list lives <em>inside</em> the free blocks — a block is either in use or holding a <code>next</code> pointer, never both. That costs no extra memory. The block size must be at least the size of a pointer and a multiple of the alignment of <code>max_align_t</code> (week 37); the program in section 6 has 8 blocks of 32 bytes.</p>
 
-  <p>Both operations are a handful of instructions with no loop, so the timing is identical every call. That determinism is worth as much as the absence of fragmentation.</p>
+  <p>Both operations are a handful of instructions with no loop, so every call takes the same time. In a real-time system this matters as much as the absence of fragmentation.</p>
 
   <p>If an interrupt can allocate, the list manipulation needs week 51's critical section — it is a read-modify-write on a shared pointer.</p>
 
   <h3>The ring buffer</h3>
 
-  <p>For streams rather than objects, a ring buffer allocates nothing at all. Week 51 used one between an ISR and the main loop; it is the general answer for bounded queues on a device.</p>
+  <p>When bytes or measurements arrive one after another and are read in the same order, use a ring buffer instead of a pool. It is one fixed-size array, so it allocates nothing. Week 51 used one between an ISR and the main loop.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">3</span>Fixed-point arithmetic</h2>
 
-  <p>Many microcontrollers have no floating-point unit, so a single <code>float</code> multiplication becomes a library call of around a hundred cycles and several kilobytes of linked code.</p>
+  <p>Many microcontrollers have no floating-point unit (FPU), so a single <code>float</code> multiplication becomes a library call of around a hundred cycles and several kilobytes of linked code.</p>
 
-  <p>Fixed point represents a fraction as an integer with an implied binary point. <em>Q16.16</em> uses 32 bits: 16 for the integer part, 16 for the fraction.</p>
+  <p>Fixed point stores a fractional number as an integer. The position of the binary point is not stored in the variable; you decide it when you choose the format. <em>Q16.16</em> uses 32 bits: 16 for the integer part, 16 for the fraction. The stored integer is the value times 2<sup>16</sup> = 65536: 3.25 is stored as 212992.</p>
 
 <pre><code>typedef int32_t q16_t;
 
@@ -177,23 +177,23 @@ static inline q16_t q16_mul(q16_t a, q16_t b)
 
 static inline q16_t q16_div(q16_t a, q16_t b)
 {
-    return (q16_t)((((int64_t)a) &lt;&lt; Q16_SHIFT) / b);
+    return (q16_t)((int64_t)a * Q16_ONE / b);
 }</code></pre>
 
-  <p>Addition and subtraction are plain integer operations. Multiplication needs the 64-bit intermediate: two Q16.16 values multiply to Q32.32, and the shift brings it back. Omit the cast and the product overflows 32 bits as soon as the true product reaches 0.5, that is, for operands above about 0.7.</p>
+  <p>Addition and subtraction are plain integer operations. Multiplication needs the 64-bit intermediate: two Q16.16 values multiply to Q32.32, and the shift brings it back. Omit the cast and the product overflows 32 bits as soon as the true product reaches 0.5, for example when both operands are above about 0.7. In division, the dividend is multiplied by 65536 first; shifting a negative value left is undefined (week 25), so <code>&lt;&lt;</code> is not used there.</p>
 
   <table>
     <thead><tr><td></td><th>Fixed point</th><th><code>float</code> without an FPU</th></tr></thead>
     <tbody>
       <tr><td>Multiply</td><td>~3 cycles</td><td>~100 cycles</td></tr>
-      <tr><td>Code size</td><td>Nothing extra</td><td>2–6 KB of library</td></tr>
+      <tr><td>Code size</td><td>Nothing extra</td><td>1–6 KB of library</td></tr>
       <tr><td>Timing</td><td>Constant, except division</td><td>Varies with the operands</td></tr>
       <tr><td>Range</td><td>Fixed; overflows silently</td><td>Enormous</td></tr>
       <tr><td>Precision</td><td>Uniform: 1/65536 everywhere</td><td>Relative: better near zero</td></tr>
     </tbody>
   </table>
 
-  <p>Use fixed point when the range of your values is known — sensor readings, percentages, PID coefficients — and floating point when it is not. The uniform precision is often an advantage: a Q16.16 value has the same absolute resolution at 1000 as at 0.001, which a <code>float</code> does not.</p>
+  <p>Use fixed point when the range of your values is known — sensor readings, percentages, control coefficients — and floating point when it is not. The uniform precision is often an advantage: a Q16.16 value has the same absolute resolution at 1000 as at 0.001, which a <code>float</code> does not.</p>
 </section>
 
 <section>
@@ -204,12 +204,12 @@ static inline q16_t q16_div(q16_t a, q16_t b)
 -Wl,--gc-sections        # discard anything unreferenced
 -flto                    # link-time optimization, across files</code></pre>
 
-  <p>The section flags matter more than they look: without them the linker's unit of granularity is the whole object file, so one used function drags in every other function in that file.</p>
+  <p>The linker keeps or discards a section as a whole. Without the flags on the second line, all the code of an object file is in one <code>.text</code> section, so one used function brings in every other function in that file. The flags put each function and each variable in a section of its own.</p>
 
   <table>
     <thead><tr><th>Costs a lot</th><th>Cheaper alternative</th></tr></thead>
     <tbody>
-      <tr><td><code>printf</code> with floating point</td><td>An integer-only formatter, or your own</td></tr>
+      <tr><td><code>printf</code> with floating point</td><td>A small function that prints only integers</td></tr>
       <tr><td><code>malloc</code> and the heap</td><td>Static allocation</td></tr>
       <tr><td><code>double</code> arithmetic</td><td><code>float</code>, or fixed point</td></tr>
       <tr><td>Computing <code>sin</code> at run time</td><td>A <code>const</code> lookup table in flash</td></tr>
@@ -217,7 +217,7 @@ static inline q16_t q16_div(q16_t a, q16_t b)
     </tbody>
   </table>
 
-  <p>Trading flash for RAM and cycles is the characteristic embedded move: a 256-entry sine table with 16-bit values costs 512 bytes of flash and turns a library call into an array index.</p>
+  <p>Embedded programs often spend flash to save RAM and cycles: a 256-entry sine table with 16-bit values costs 512 bytes of flash and turns a library call into an array index.</p>
 
   <p>Measure rather than guess — week 52's map file and <code>nm --size-sort</code> will usually show one or two symbols dominating.</p>
 </section>
@@ -234,11 +234,11 @@ static inline q16_t q16_div(q16_t a, q16_t b)
     if (work_pending) { do_work(); }
 }</code></pre>
 
-  <p><code>wfi</code> halts the core until an interrupt arrives. On a battery device this is the difference between weeks and years — a busy-wait loop draws full current doing nothing. Week 51's interrupt-driven design is what makes it possible.</p>
+  <p><code>wfi</code> halts the core until an interrupt arrives. A busy-wait loop draws full current doing nothing; on a battery the difference can be weeks against years. <code>work_pending</code> is a <code>volatile</code> flag that an ISR sets to 1, as in week 51, and <code>do_work</code> sets it back to 0. Without <code>cpsid</code>, the interrupt could arrive between the test and the <code>wfi</code>, and the core would go to sleep with work waiting.</p>
 
   <h3>The watchdog</h3>
 
-  <p>A hardware timer that resets the device unless the software periodically tells it not to. If the program hangs, the watchdog restarts it.</p>
+  <p>A watchdog is a hardware timer that counts down and resets the device when it reaches zero. A running program sets the counter back to its start value at regular intervals; this is called <em>feeding</em> the watchdog. If the program hangs, the feeding stops and the device restarts.</p>
 
 <pre><code>watchdog_enable(2000);              /* reset if not fed within 2 s */
 
@@ -248,12 +248,12 @@ for (;;) {
 }</code></pre>
 
   <div class="c-wk-trap">
-    <p><strong>Never feed the watchdog from a timer interrupt.</strong> It then keeps being fed while the main loop is deadlocked, which defeats the entire mechanism — the device appears alive and does nothing. Feed it from the main loop, only after confirming the real work happened.</p>
+    <p><strong>Never feed the watchdog from a timer interrupt.</strong> It then keeps being fed while the main loop is deadlocked, so it no longer helps: the device appears alive and does nothing. Feed it from the main loop, only after the real work is done.</p>
   </div>
 
   <h3>Fault handlers</h3>
 
-  <p>Week 49's default handler was an infinite loop. On a real product it should record what happened, because a device in the field cannot be attached to a debugger.</p>
+  <p>On an error such as an access to an invalid address, the processor raises the <em>hard fault</em> exception. In week 49 its handler was an infinite loop. On a real product it should record what happened, because you usually cannot attach a debugger to a device in the field. When the processor enters an exception it pushes eight registers onto the stack: R0–R3, R12, LR, PC and xPSR. So <code>frame[6]</code> below is the address of the faulting instruction (PC), <code>frame[5]</code> is the return address (LR), and <code>frame[7]</code> is the status register.</p>
 
 <pre><code>void hard_fault_handler(void)
 {
@@ -270,11 +270,12 @@ for (;;) {
     system_reset();
 }</code></pre>
 
-  <p>Place <code>crash_log</code> in a region the linker script marks <code>NOLOAD</code> and the startup code does <em>not</em> clear, and it survives the reset. On the next boot the program can report the faulting address — often enough to identify the bug from the map file alone.</p>
+  <p>Place <code>crash_log</code> in a region the linker script marks <code>NOLOAD</code> and the startup code does <em>not</em> clear, and it survives the reset. <code>magic</code> is a magic number as in week 37: if this value is there at the next boot, the record is valid and the program can report the faulting address. That address and the map file are often enough to find the bug. The comment in the code states a limitation: a C function may push registers when it starts, and then <code>frame</code> points to the wrong place. Real code reads the stack pointer in a short assembly function to which the compiler adds no entry code (<code>naked</code>).</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">6</span>Worked example: pool, fixed point, and measurement</h2>
+  <p>The program tries this week's tools one after another and writes the results to the UART. The last part is a <em>PID controller</em>. PID is used to bring a measured value, such as a temperature, to a target value. In each step the output is the sum of three terms: the error (P), the sum of the errors so far (I), and the change of the error since the previous step (D). <code>kp</code>, <code>ki</code> and <code>kd</code> are the coefficients of these terms.</p>
 
 <pre><code>/* constrained.c */
 #include &lt;stdint.h&gt;
@@ -316,7 +317,7 @@ static inline q16_t q16_mul(q16_t a, q16_t b)
 }
 static inline q16_t q16_div(q16_t a, q16_t b)
 {
-    return (q16_t)((((int64_t)a) &lt;&lt; Q16_SHIFT) / b);
+    return (q16_t)((int64_t)a * Q16_ONE / b);
 }
 
 /* Print a Q16.16 with three decimal places, no floating point. */
@@ -543,7 +544,7 @@ qemu-system-arm -M lm3s6965evb -nographic -kernel firmware.elf</code></pre>
 <pre><code>arm-none-eabi-size firmware.elf
 arm-none-eabi-nm --size-sort -S firmware.elf | tail -15</code></pre>
 
-  <p>The image typically grows by two to six kilobytes, and the largest new symbols are <code>__aeabi_fmul</code>, <code>__aeabi_fdiv</code>, and friends — the soft-float library, linked in because the Cortex-M3 has no FPU. On a part with 32 KB of flash that is a fifth of the budget for arithmetic you did not need.</p>
+  <p>The image grows by one or two kilobytes with <code>float</code> operations, and by up to six if <code>double</code> operations and conversions are used too. Here the largest new symbols are <code>__aeabi_fmul</code>, <code>__aeabi_fdiv</code>, and similar names: the soft-float library, linked in because the Cortex-M3 has no FPU. On a part with 32 KB of flash, 6 KB is about a fifth of the flash.</p>
 
   <p><strong>Optimization level.</strong></p>
 <pre><code>for opt in -O0 -O1 -O2 -O3 -Os; do
@@ -553,22 +554,22 @@ arm-none-eabi-nm --size-sort -S firmware.elf | tail -15</code></pre>
     printf "%-4s " $opt; arm-none-eabi-size /tmp/f.elf | tail -1
 done</code></pre>
 
-  <p><code>-Os</code> is usually smallest and <code>-O3</code> largest, sometimes by a factor of two. On a desktop the difference is irrelevant; here it decides whether the firmware fits.</p>
+  <p><code>-Os</code> usually gives the smallest image. Among the levels that optimize for speed, <code>-O3</code> usually gives the largest; the difference can be more than a factor of two. On a desktop this rarely matters; here it decides whether the firmware fits.</p>
 
-  <p><strong>Section garbage collection.</strong> Drop <code>-ffunction-sections -fdata-sections -Wl,--gc-sections</code> and compare. Unused functions that were previously discarded now remain, because the linker's granularity fell back to whole object files.</p>
+  <p><strong>Section garbage collection.</strong> Drop <code>-ffunction-sections -fdata-sections -Wl,--gc-sections</code> and compare. Unused functions that were previously discarded now remain, because the code of each object file is again in one section.</p>
 
   <h3>Exhaust the pool deliberately</h3>
 
-  <p>The program requests ten blocks from a pool of eight. The ninth and tenth are refused — a <code>NULL</code> return the caller must handle, exactly as <code>malloc</code> would, but with a bound you can state at compile time. Raising <code>POOL_BLOCKS</code> changes a number in <code>.bss</code> that <code>size</code> will report; there is no scenario in which the device runs out unexpectedly.</p>
+  <p>The program requests ten blocks from a pool of eight. The ninth and tenth are refused — a <code>NULL</code> return the caller must handle, as with <code>malloc</code>, but here the limit is known at compile time. If you raise <code>POOL_BLOCKS</code>, the <code>.bss</code> value that <code>size</code> reports grows, so you know how much memory the pool uses before the program runs.</p>
 
   <h3>Check the fixed-point overflow</h3>
 
 <pre><code>q16_t big = INT_TO_Q16(200);
 puts_raw("200 * 200 = "); put_q16(q16_mul(big, big));</code></pre>
 
-  <p>40,000 does not fit in the 16-bit integer part, so the result is wrong. Fixed point has a fixed range and overflows silently — the price of its speed. Know your value range before choosing the format, and consider Q8.24 or Q24.8 when the balance differs.</p>
+  <p>40,000 does not fit in the 16-bit integer part, so the result is wrong. Fixed point has a fixed range and overflows with no warning. Know your value range before choosing the format. Q8.24 (narrow range, fine steps) or Q24.8 (wide range, coarse steps) may fit better.</p>
 
-  <p>Then remove the <code>(int64_t)</code> cast from <code>q16_mul</code> and try <code>3 * 0.25</code> again: the 32-bit product overflows before the shift, and the answer is nonsense for operands far smaller than the format's stated range.</p>
+  <p>Then remove the <code>(int64_t)</code> cast from <code>q16_mul</code> and try <code>3 * 0.25</code> again: the 32-bit product overflows before the shift. The answer is wrong although the operands are far below the limits of the format. Signed overflow is undefined behavior (week 36), so the result may change with the optimization level.</p>
 </section>
 
 <section>
@@ -580,11 +581,11 @@ puts_raw("200 * 200 = "); put_q16(q16_mul(big, big));</code></pre>
       <tr><td>Pool operations without a critical section</td><td>Free-list corruption if an ISR allocates</td><td>Guard the list — week 51.</td></tr>
       <tr><td>No 64-bit intermediate in fixed-point multiply</td><td>Silent overflow at small values</td><td>Cast to <code>int64_t</code> before shifting.</td></tr>
       <tr><td>Ignoring fixed-point range</td><td>Wraps with no indication</td><td>Choose the Q format from the known range.</td></tr>
-      <tr><td>Non-<code>const</code> lookup tables</td><td>Copied into RAM at startup</td><td><code>const</code> keeps them in flash.</td></tr>
-      <tr><td>Feeding the watchdog from a timer ISR</td><td>Defeats it entirely</td><td>Feed from the main loop, after real work.</td></tr>
+      <tr><td>Non-<code>const</code> lookup tables</td><td>Copied into RAM at startup, wasting it</td><td><code>const</code> keeps them in flash.</td></tr>
+      <tr><td>Feeding the watchdog from a timer ISR</td><td>No reset even when the main loop hangs</td><td>Feed from the main loop, after real work.</td></tr>
       <tr><td>Busy-waiting instead of <code>wfi</code></td><td>Full current draw doing nothing</td><td>Sleep between interrupts.</td></tr>
       <tr><td>A fault handler that only spins</td><td>No diagnosis possible from the field</td><td>Record the fault address in retained RAM.</td></tr>
-      <tr><td>Optimizing for size without measuring</td><td>Effort on the wrong symbol</td><td><code>nm --size-sort</code> and the map file.</td></tr>
+      <tr><td>Optimizing for size without measuring</td><td>Time goes into a symbol that takes little space</td><td><code>nm --size-sort</code> and the map file.</td></tr>
     </tbody>
   </table>
 </section>
@@ -609,18 +610,18 @@ puts_raw("200 * 200 = "); put_q16(q16_mul(big, big));</code></pre>
 
   <details>
     <summary>When is fixed point preferable to floating point?</summary>
-    <p>When the processor has no FPU and the range of values is known in advance. It avoids a soft-float library of several kilobytes, runs in a few cycles instead of a hundred, and has constant timing. Its uniform absolute precision is also an advantage for sensor and control values, where a float's extra precision near zero is not needed and its precision at large magnitudes is coarser.</p>
+    <p>When the processor has no FPU and the range of values is known in advance. It avoids a soft-float library of several kilobytes, and a multiplication takes a few cycles instead of a hundred, always the same number. Its uniform absolute precision is also an advantage for sensor and control values, where a float's extra precision near zero is not needed and its precision at large magnitudes is coarser.</p>
   </details>
 
   <details>
     <summary>Why must a watchdog not be fed from a timer interrupt?</summary>
-    <p>Because the interrupt keeps firing even when the main loop has deadlocked, so the watchdog is satisfied by a device that is doing nothing. The point of the mechanism is to detect that useful work has stopped, which requires feeding it from the code path that performs that work, after it has completed.</p>
+    <p>Because the interrupt keeps firing even when the main loop has deadlocked, so a device that is doing nothing still feeds the watchdog. The purpose of the watchdog is to detect that useful work has stopped, which requires feeding it from the code path that performs that work, after it has completed.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Where this leads</h2>
-  <p>Week 54 introduces an RTOS, which offers tasks, queues, and semaphores — the general versions of this week's pool and ring buffer — and asks when the superloop you have been writing should be replaced by a scheduler.</p>
+  <p>Week 54 introduces an RTOS, which offers tasks, queues, and semaphores. An RTOS queue is this week's ring buffer used between tasks. The week also asks when the endless main loop you have been writing (the superloop) should be replaced by a scheduler.</p>
 </section>
 
 <div class="c-wk-next">

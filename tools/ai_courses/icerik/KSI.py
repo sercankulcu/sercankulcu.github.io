@@ -11,7 +11,7 @@ ICERIK = dict(
         ('1970\'ler', 'DARPA destekli projelerde Carnegie Mellon\'ın Harpy sistemi yaklaşık bin sözcük tanır.'),
         ('1980\'ler', 'Saklı Markov modelleri (HMM) konuşma tanımanın standart yöntemi olur.'),
         ('2012', 'Derin sinir ağları akustik modellemede Gauss karışımlarının yerini almaya başlar.'),
-        ('2022', 'OpenAI\'ın Whisper modeli yaklaşık 680 bin saatlik çok dilli veriyle uçtan uca eğitilir.'),
+        ('2022', 'OpenAI\'ın Whisper modeli yaklaşık 680 bin saatlik veriyle uçtan uca, sesten metne tek ağ olarak eğitilir.'),
     ],
     kavramlar=[
         ('Örnekleme', 'Ses dalgasını saniyede binlerce kez ölçüp sayıya çevirmek.'),
@@ -27,7 +27,7 @@ ICERIK = dict(
           ('Kod çöz', 'dil modeli,\nışın araması'), ('Metin', 'WER ile\nölç')],
     akis_ornek=('<b>Örnek:</b> Bir sesli asistan "yarın hava nasıl" sorusunu 16 kHz\'te kaydeder, 25 ms\'lik çerçevelerden '
                 'spektrogram çıkarır, akustik model her çerçeve için ses birimi olasılıkları verir ve dil modeli bunları '
-                'en olası cümleye dönüştürür. Metin, anlam için NLP\'ye aktarılır.'),
+                'en olası cümleye dönüştürür. Metin, anlam için doğal dil işlemeye (NLP) aktarılır.'),
     onkosul_ek=[
         ('Analiz (Kalkülüs)', 'karmaşık sayılar, integral ve Fourier serilerine giriş', None),
         ('Programlama', 'Python ile dizi işlemleri ve dosyadan ses okuma', '/teaching/computer-and-introduction-to-programming/'),

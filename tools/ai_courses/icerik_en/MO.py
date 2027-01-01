@@ -2,7 +2,7 @@
 ICERIK = dict(
     excerpt='Chapter 3 slides, Machine Learning: supervised and unsupervised learning, models and loss, generalization, evaluation, history and neighboring courses.',
     gundem=['Types of learning', 'Model and loss', 'Generalization', 'Evaluation', 'Core algorithms', 'Neighboring courses'],
-    tanim=('Machine learning studies algorithms that <b>learn from examples</b> without being explicitly programmed and '
+    tanim=('Machine learning (ML) studies algorithms that <b>learn from examples</b> without being explicitly programmed and '
            'generalize what they learn to new examples. In Mitchell\'s definition, a program learns if its performance on '
            'task T, measured by P, improves with experience E.'),
     tarihce=[
@@ -26,7 +26,7 @@ ICERIK = dict(
     akis=[('Collect\ndata', 'sample,\nlabels'), ('Prepare', 'cleaning,\nfeatures'), ('Train', 'minimize\nthe loss'),
           ('Evaluate', 'held-out\ntest set'), ('Deploy and\nmonitor', 'production,\ndata drift')],
     akis_ornek=('<b>Example:</b> A spam filter collects past messages and their labels, turns word counts into features, '
-                'trains a logistic regression, measures accuracy on held-out test messages and classifies new incoming '
+                'trains a logistic regression, measures how well it does on held-out test messages and classifies new incoming '
                 'mail. No rules are written by hand; they are learned from data.'),
     onkosul_ek=[
         ('Programming', 'reading data, loops and functions in Python or Java', '/teaching/computer-and-introduction-to-programming/?lang=en'),
@@ -76,7 +76,7 @@ ICERIK = dict(
         'Support vector machines and kernels',
         'k-nearest neighbors and naive Bayes',
         'Clustering: k-means, hierarchical clustering',
-        'Dimensionality reduction: PCA',
+        'Dimensionality reduction: principal component analysis (PCA)',
         'Feature engineering and model selection',
     ],
     beceriler=['Python and NumPy', 'data preparation with pandas', 'scikit-learn', 'cross-validation', 'choosing the right metric',
@@ -90,7 +90,7 @@ ICERIK = dict(
     riskler=[
         ('Biased data, biased decisions', 'Discrimination in historical data passes straight into the model: hiring or credit models can systematically exclude some groups.'),
         ('Data leakage', 'When test information leaks into training, a model looks flawless on paper and fails in the field.'),
-        ('Privacy', 'Personal information in the training data can be extracted from the model; GDPR and similar laws limit how data may be used.'),
+        ('Privacy', 'Personal information in the training data can be extracted from the model; data protection laws such as the GDPR limit how data may be used.'),
         ('Misplaced confidence', 'High accuracy collapses when the data distribution shifts, and the model looks just as confident on cases it does not know.'),
     ],
 )

@@ -137,12 +137,12 @@ course:
           <h2>Soru 1: Yırtılmış 64 Bitlik Okuma</h2>
           <div class="dsq-mc dsq-mc--one">
             <div><p class="dsq-q">32 bitlik bir çekirdekte bir kesme işleyicisi (ISR) aşağıdaki sayacı her milisaniye artırıyor. Ana kod, kesmeler açıkken <code>uint64_t now = micros;</code> çalıştırıyor. Ne ters gidebilir?</p><pre><span class="kw">static</span> <span class="kw">volatile</span> uint64_t micros;</pre></div>
-            <div><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>volatile olmadığı için derleyici yüklemeyi döngü dışına çekebilir.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>ISR'nin 64 bit genişliğinde bir değişkene yazmasına izin verilmez.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>Okuma iki yüklemedir; arada gelen kesme karışık değer verir.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Hiçbir şey, çünkü volatile değişkene her erişimi atomik yapar.</span></button></div><p class="dsq-why">C: volatile yalnızca her erişimin gerçekten belleğe dokunmasını zorlar. Atomiklik vermez ve 32 bitlik çekirdekte 64 bitlik okuma iki komuttur. Değişkeni kritik bölge içinde okuyun ya da atomik bir tür kullanın.</p></div>
+            <div><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>volatile olmadığı için derleyici yüklemeyi döngü dışına çekebilir.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>ISR'nin 64 bit genişliğinde bir değişkene yazmasına izin verilmez.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>Okuma iki yüklemedir; arada gelen kesme karışık değer verir.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Hiçbir şey, çünkü volatile değişkene her erişimi atomik yapar.</span></button></div><p class="dsq-why">C: volatile yalnızca her erişimin gerçekten belleğe dokunmasını zorlar. Atomiklik vermez ve 32 bitlik çekirdekte 64 bitlik okuma iki ayrı yüklemedir. Değişkeni kritik bölge içinde okuyun ya da atomik bir tür kullanın.</p></div>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Soru 2: Halka Arabellek Bir Eksik Tutar" data-section="Hafta 51">
+        <section class="ds-deck__slide" data-id="soru-2-halka-arabellek-bir-eksik-tutar" data-title="Soru 2: Halka Tampon Bir Eksik Tutar" data-section="Hafta 51">
           <p class="ds-deck__kicker">Çıktı Sorusu · Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış</p>
-          <h2>Soru 2: Halka Arabellek Bir Eksik Tutar</h2>
+          <h2>Soru 2: Halka Tampon Bir Eksik Tutar</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">Bu tek üreticili, tek tüketicili halka tamponun 8 yuvası var ve head tail'e eşit olunca boş sayıyor. Program ne yazdırır?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -156,7 +156,8 @@ course:
 
 <span class="kw">static</span> <span class="kw">bool</span> push(uint8_t v)
 {
-    uint8_t next = (uint8_t)((head + 1u) % RING_SIZE);
+    uint8_t next =
+        (uint8_t)((head + 1u) % RING_SIZE);
     <span class="kw">if</span> (next == tail) <span class="kw">return</span> false;
     data[head] = v;
     head = next;
@@ -180,11 +181,13 @@ course:
     printf(<span class="st">"accepted %d of 10\n"</span>, accepted);
 
     uint8_t x;
-    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3 &amp;&amp; pop(&amp;x); i++) printf(<span class="st">"%d "</span>, x);
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3 &amp;&amp; pop(&amp;x); i++)
+        printf(<span class="st">"%d "</span>, x);
     printf(<span class="st">"\n"</span>);
 
     <span class="kw">for</span> (uint8_t v = 11; v &lt;= 14; v++) {
-        printf(<span class="st">"push %d: %s\n"</span>, v, push(v) ? <span class="st">"ok"</span> : <span class="st">"refused"</span>);
+        printf(<span class="st">"push %d: %s\n"</span>, v,
+               push(v) ? <span class="st">"ok"</span> : <span class="st">"refused"</span>);
     }
     <span class="kw">while</span> (pop(&amp;x)) printf(<span class="st">"%d "</span>, x);
     printf(<span class="st">"\n"</span>);
@@ -199,7 +202,7 @@ push 11: ok
 push 12: ok
 push 13: ok
 push 14: refused
-4 5 6 7 11 12 13 </pre><p>Arabellek dolu ile boşu ayırt etmek için bir yuvayı boş tutmalıdır; bu yüzden 8 yuva 7 değer alır. Üç pop'tan sonra üç değerlik yer açılır, dolayısıyla 14 geri çevrilir. İndeksler modülo ile döner ve en eski değerler önce çıkar. Her satır, son sayıdan sonra bir boşlukla biter.</p>
+4 5 6 7 11 12 13 </pre><p>Tampon dolu ile boşu ayırt etmek için bir yuvayı boş tutmalıdır; bu yüzden 8 yuva 7 değer alır. Üç pop'tan sonra üç değerlik yer açılır, dolayısıyla 14 geri çevrilir. İndisler modülo ile döner ve en eski değerler önce çıkar. Her satır, son sayıdan sonra bir boşlukla biter.</p>
             </details>
           </div>
         </section>
@@ -211,21 +214,52 @@ push 14: refused
         <section class="ds-deck__slide" data-title="Soru 4: Çökmesiz Bir Takılma" data-section="Hafta 51">
           <p class="ds-deck__kicker">Çoktan Seçmeli · Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış</p>
           <h2>Soru 4: Çökmesiz Bir Takılma</h2>
-          <div class="dsq-mc"><p class="dsq-q">UART alma kesmesi etkinleştirildikten sonra aygıt ilk bayt geldiği anda donuyor. Bir izleme noktası <code>isr_entries</code>'in saniyede milyonlarca arttığını gösteriyor ve <code>main</code> bir daha hiç çalışmıyor. En olası neden nedir?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Halka tampon dolu olduğu için işleyici her yeni baytı atıyor.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>UART kesmesinin vektör tablosu girişi hâlâ sıfır duruyor.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b>İşleyici <code>DR</code>'yi okumadan ve <code>ICR</code>'ye yazmadan dönüyor.</button><button type="button" class="dsq-opt"><b>D)</b><span>İşleyicide <code>__attribute__((interrupt))</code> işareti eksik.</span></button></div><p class="dsq-why">C: çevre birimi, olay onaylanana kadar isteğini etkin tutar; bu yüzden işleyici döner dönmez yeniden girilir ve bu sonsuza dek sürer. Bu UART'ta baytı okumak alma isteğini temizler; silme bitini yazmak da (<code>UART0-&gt;ICR = ICR_RXIC;</code>) aynı işi görür. Dolu bir tampon bayt kaybettirir, ama döngü yine çalışır. Sıfır bir vektör girişi 0 adresine atlar ve hard fault oluşur; işleyiciye hiç girilmezdi. Cortex-M işleyicileri sıradan C fonksiyonlarıdır ve bir özniteliğe gerek duymaz.</p></div>
+          <div class="dsq-mc"><p class="dsq-q">UART alma kesmesi etkinleştirildikten sonra aygıt ilk bayt geldiği anda donuyor. Program hata ayıklayıcıda her durdurulduğunda <code>isr_entries</code> çok büyümüş oluyor ve <code>main</code> bir daha hiç çalışmıyor. En olası neden nedir?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Halka tampon dolu olduğu için işleyici her yeni baytı atıyor.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>UART kesmesinin vektör tablosu girişi hâlâ sıfır duruyor.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b>İşleyici <code>DR</code>'yi okumadan ve <code>ICR</code>'ye yazmadan dönüyor.</button><button type="button" class="dsq-opt"><b>D)</b><span>İşleyicide <code>__attribute__((interrupt))</code> işareti eksik.</span></button></div><p class="dsq-why">C: çevre birimi, olay onaylanana kadar isteğini etkin tutar; bu yüzden işleyici döner dönmez yeniden girilir ve bu sonsuza dek sürer. Bu UART'ta baytı okumak alma isteğini temizler; silme bitini yazmak da (<code>UART0-&gt;ICR = ICR_RXIC;</code>) aynı işi görür. Dolu bir tampon bayt kaybettirir, ama döngü yine çalışır. Sıfır bir vektör girişi 0 adresine atlar ve hard fault oluşur; işleyiciye hiç girilmezdi. Cortex-M işleyicileri sıradan C fonksiyonlarıdır ve bir özniteliğe gerek duymaz.</p></div>
         </section>
         <section class="ds-deck__slide" data-title="Soru 5: Kesmeleri Yeniden Açmak" data-section="Hafta 51">
           <p class="ds-deck__kicker">Çoktan Seçmeli · Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış</p>
           <h2>Soru 5: Kesmeleri Yeniden Açmak</h2>
           <div class="dsq-mc dsq-mc--one">
-            <div><p class="dsq-q">Hem <code>main</code>'den hem de işleyicilerin içinden çağrılan bir yardımcı fonksiyon, paylaşılan bir sayacı aşağıdaki gibi koruyor. Bunda yanlış olan nedir?</p><pre>__asm__ <span class="kw">volatile</span> (<span class="st">"cpsid i"</span> ::: <span class="st">"memory"</span>);   <span class="cm">/* disable */</span>
+            <div><p class="dsq-q">Hem <code>main</code>'den hem de işleyicilerin içinden çağrılan bir yardımcı fonksiyon, paylaşılan bir sayacı aşağıdaki gibi koruyor. Bunda yanlış olan nedir?</p><pre>__asm__ <span class="kw">volatile</span> (<span class="st">"cpsid i"</span> ::: <span class="st">"memory"</span>);
 shared_counter++;
-__asm__ <span class="kw">volatile</span> (<span class="st">"cpsie i"</span> ::: <span class="st">"memory"</span>);   <span class="cm">/* enable */</span></pre></div>
+__asm__ <span class="kw">volatile</span> (<span class="st">"cpsie i"</span> ::: <span class="st">"memory"</span>);</pre></div>
             <div><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Bir işleyicinin içinden çağrılınca kesmeleri orada açar.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Bellek bildirimi, derleyicinin artırmayı dışarı taşımasına izin verir.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>cpsid yalnızca çağıranınkinden düşük öncelikli kesmeleri maskeler.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Kesmeleri kapatmak 32 bitlik bir sayacı hiçbir durumda korumaz.</span></button></div><p class="dsq-why">A: açma koşulsuzdur. Yardımcı çağrıldığında kesmeler zaten kapalıysa, örneğin başka bir kritik bölgenin içinde, onları o kodun ortasında açar. Girişte PRIMASK'ı kaydedin ve yalnızca daha önce açıksa yeniden açın; <code>enter_critical</code> ile <code>exit_critical</code> bunu yapar. Derleyicinin erişimleri sınırın öbür yanına taşımasını engelleyen şey <code>"memory"</code> bildirimidir; <code>cpsid i</code> de ayarlanabilir bütün kesmeleri maskeler.</p></div>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Soru 6: İşleyicide Sıçrama Giderme" data-section="Hafta 51">
+        <section class="ds-deck__slide" data-id="soru-11-tamponda-kac-bayt-var" data-title="Soru 6: Tamponda Kaç Bayt Var?" data-section="Hafta 51">
+          <p class="ds-deck__kicker">Kod Yazma · Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış</p>
+          <h2>Soru 6: Tamponda Kaç Bayt Var?</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Haftanın halka tamponunda ISR <code>rx_head</code>'i, ana döngü <code>rx_tail</code>'i ilerletir. Tamponda okunmayı bekleyen bayt sayısını döndüren <code>ring_count</code> fonksiyonunu yazın.</p><pre><span class="kw">#define</span> RX_SIZE 64u
+
+<span class="kw">unsigned</span> ring_count(uint8_t head,
+                    uint8_t tail);
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    printf(<span class="st">"%u\n"</span>, ring_count(4, 1));
+    printf(<span class="st">"%u\n"</span>, ring_count(9, 9));
+    printf(<span class="st">"%u\n"</span>, ring_count(2, 60));
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Cevabı göster</summary>
+<pre><span class="kw">unsigned</span> ring_count(uint8_t head,
+                    uint8_t tail)
+{
+    <span class="kw">return</span> (head + RX_SIZE - tail)
+           % RX_SIZE;
+}</pre><pre>3
+0
+6</pre><p>Baş, sonun önündeyse sonuç doğrudan farktır: 4 - 1 = 3. Baş diziyi dolanıp geride kalmışsa fark negatif olurdu; <code>RX_SIZE</code> eklemek bunu önler: 2 + 64 - 60 = 6. Toplam 64 ya da daha büyük olabileceği için son adımda kalan alınır; indisler eşitse sonuç 0'dır.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="soru-6-isleyicide-sicrama-giderme" data-title="Soru 7: İşleyicide Sıçrama Giderme" data-section="Hafta 51">
           <p class="ds-deck__kicker">Çıktı Sorusu · Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış</p>
-          <h2>Soru 6: İşleyicide Sıçrama Giderme</h2>
+          <h2>Soru 7: İşleyicide Sıçrama Giderme</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">Sıçrayan (bounce) bir düğme, <code>edges</code> dizisindeki kenarları üretiyor; zamanlar tik cinsindendir. İşleyici, son kabul edilen kenardan sonraki 20 tik içinde gelen her kenarı yok sayıyor. Program ne yazdırır?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -236,7 +270,8 @@ __asm__ <span class="kw">volatile</span> (<span class="st">"cpsie i"</span> ::: 
 <span class="kw">static</span> uint32_t last_press;
 <span class="kw">static</span> <span class="kw">unsigned</span> button_events;
 
-<span class="kw">static</span> <span class="kw">void</span> gpio_isr(uint32_t now)     <span class="cm">/* one call per edge */</span>
+<span class="cm">/* one call per edge */</span>
+<span class="kw">static</span> <span class="kw">void</span> gpio_isr(uint32_t now)
 {
     <span class="kw">if</span> (now - last_press &gt;= DEBOUNCE_TICKS) {
         last_press = now;
@@ -247,10 +282,13 @@ __asm__ <span class="kw">volatile</span> (<span class="st">"cpsie i"</span> ::: 
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">const</span> uint32_t edges[] = { 100, 101, 103, 108, 130,
-                               131, 135, 170, 190, 191 };
-    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 10; i++) gpio_isr(edges[i]);
-    printf(<span class="st">"%u events from 10 edges\n"</span>, button_events);
+    <span class="kw">const</span> uint32_t edges[] = {
+        100, 101, 103, 108, 130,
+        131, 135, 170, 190, 191 };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 10; i++)
+        gpio_isr(edges[i]);
+    printf(<span class="st">"%u events from 10 edges\n"</span>,
+           button_events);
     <span class="kw">return</span> 0;
 }</pre>
             </div>
@@ -264,9 +302,9 @@ press at 190
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Soru 7: Taşma Boyunca Geçen Süre" data-section="Hafta 51">
+        <section class="ds-deck__slide" data-id="soru-7-tasma-boyunca-gecen-sure" data-title="Soru 8: Taşma Boyunca Geçen Süre" data-section="Hafta 51">
           <p class="ds-deck__kicker">Çıktı Sorusu · Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış</p>
-          <h2>Soru 7: Taşma Boyunca Geçen Süre</h2>
+          <h2>Soru 8: Taşma Boyunca Geçen Süre</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">32 bitlik bir tik sayacı 0xFFFFFFFF'ten sonra 0'a döner. Program, "<code>start</code>'tan beri 20 tik geçti mi?" sorusunu sormanın iki yolunu karşılaştırıyor. Ne yazdırır?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -286,11 +324,15 @@ press at 190
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">const</span> uint32_t start[] = { 100u, 0xFFFFFFF0u, 0xFFFFFFE0u };
-    <span class="kw">const</span> uint32_t now[]   = { 125u, 0xFFFFFFFAu, 0x00000005u };
+    <span class="kw">const</span> uint32_t start[] = {
+        100u, 0xFFFFFFF0u, 0xFFFFFFE0u };
+    <span class="kw">const</span> uint32_t now[] = {
+        125u, 0xFFFFFFFAu, 0x00000005u };
     <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3; i++)
-        printf(<span class="st">"%08lX %08lX sub=%d add=%d\n"</span>, (<span class="kw">unsigned</span> <span class="kw">long</span>)start[i],
-               (<span class="kw">unsigned</span> <span class="kw">long</span>)now[i], by_sub(now[i], start[i]),
+        printf(<span class="st">"%08lX %08lX sub=%d add=%d\n"</span>,
+               (<span class="kw">unsigned</span> <span class="kw">long</span>)start[i],
+               (<span class="kw">unsigned</span> <span class="kw">long</span>)now[i],
+               by_sub(now[i], start[i]),
                by_add(now[i], start[i]));
     <span class="kw">return</span> 0;
 }</pre>
@@ -303,9 +345,44 @@ FFFFFFE0 00000005 sub=1 add=0</pre><p>İşaretsiz çıkarma 2<sup>32</sup> modü
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Soru 8: Olaydan İşleyiciye" data-section="Hafta 51">
+        <section class="ds-deck__slide" data-id="soru-12-donemli-bir-is" data-title="Soru 9: Dönemli Bir İş" data-section="Hafta 51">
+          <p class="ds-deck__kicker">Kod Yazma · Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış</p>
+          <h2>Soru 9: Dönemli Bir İş</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">Ana döngü bir işi en az <code>period</code> tik arayla yapacak. Zamanı geldiyse <code>*last</code>'ı güncelleyip <code>true</code>, gelmediyse <code>false</code> döndüren <code>due</code> fonksiyonunu yazın. Döngü beklememeli, sayaç taştığında da doğru çalışmalıdır.</p><pre><span class="kw">bool</span> due(uint32_t now, uint32_t *last,
+         uint32_t period);
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    uint32_t last = 0;
+    <span class="kw">const</span> uint32_t t[] = {
+        40, 100, 101, 250, 320, 360 };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 6; i++)
+        <span class="kw">if</span> (due(t[i], &amp;last, 100))
+            printf(<span class="st">"run at %u\n"</span>,
+                   (<span class="kw">unsigned</span>)t[i]);
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Cevabı göster</summary>
+<pre><span class="kw">bool</span> due(uint32_t now, uint32_t *last,
+         uint32_t period)
+{
+    <span class="kw">if</span> (now - *last &lt; period)
+        <span class="kw">return</span> false;
+    *last = now;
+    <span class="kw">return</span> true;
+}</pre><pre>run at 100
+run at 250
+run at 360</pre><p>Süre, işaretsiz çıkarmayla bulunur; sayaç 0'a dönse de sonuç doğrudur (Soru 8). 101 ve 320 son çalışmadan 100 tikten az sonradır. Gerçek programda <code>now</code>, <code>tick_count</code>'tan bir kez okunur. İşi ISR'nin içinde yapmak yerine ana döngüde yapmak, öteki kesmeleri geciktirmez.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="soru-8-olaydan-isleyiciye" data-title="Soru 10: Olaydan İşleyiciye" data-section="Hafta 51">
           <p class="ds-deck__kicker">Klasik Soru · Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış</p>
-          <h2>Soru 8: Olaydan İşleyiciye</h2>
+          <h2>Soru 10: Olaydan İşleyiciye</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">Bir çevre birimi kesme isteği oluşturduğu andan işleyicinin ilk komutu çalışana kadar Cortex-M işlemcinin ne yaptığını anlatın. Gecikmenin hangi parçaları sabittir, hangileri programcının elindedir?</p>
@@ -316,9 +393,9 @@ FFFFFFE0 00000005 sub=1 add=0</pre><p>İşaretsiz çıkarma 2<sup>32</sup> modü
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Soru 9: Bu İşleyiciyi Düzeltin" data-section="Hafta 51">
+        <section class="ds-deck__slide" data-id="soru-9-bu-isleyiciyi-duzeltin" data-title="Soru 11: Bu İşleyiciyi Düzeltin" data-section="Hafta 51">
           <p class="ds-deck__kicker">Klasik Soru · Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış</p>
-          <h2>Soru 9: Bu İşleyiciyi Düzeltin</h2>
+          <h2>Soru 11: Bu İşleyiciyi Düzeltin</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">Bu UART alma işleyicisindeki sorunları sayın ve işleyiciyi notların önerdiği biçimde yeniden yazın.</p><pre><span class="kw">void</span> uart0_handler(<span class="kw">void</span>)
@@ -336,31 +413,33 @@ FFFFFFE0 00000005 sub=1 add=0</pre><p>İşaretsiz çıkarma 2<sup>32</sup> modü
               <summary>Cevabı göster</summary>
 <p>(1) Kesmeyi hiç onaylamıyor. Bu UART'ta FIFO'yu boşaltmak alma isteğini de temizler; ama başka kaynakların çoğunda işleyiciye sonsuza dek yeniden girilirdi. (2) <code>printf</code> işleyicide güvenli değildir: yeniden girilebilir değildir ve UART üzerinden milisaniyeler sürer; sinyal işleyicilerindeki kuralın aynısı. (3) Komutu işleyicinin içinde işlemek onu uzatır ve öbür bütün kesmeleri geciktirir. (4) <code>line[n++]</code> sınırsızdır; uzun bir veri patlaması diziyi taşırır. Ayrıca iki kesmeye bölünerek gelen bir komut parça parça işlenir.</p><p>İşleyici yalnızca baytları tek üreticili, tek tüketicili bir halka tampona taşımalı, attıklarını saymalı ve okumaya başlamadan önce kesmeyi onaylamalıdır:</p><pre>void uart0_handler(void)
 {
-    UART0-&gt;ICR = ICR_RXIC;             /* acknowledge first */
+    UART0-&gt;ICR = ICR_RXIC;  /* acknowledge */
     while ((UART0-&gt;FR &amp; FR_RXFE) == 0) {
-        uint8_t byte = (uint8_t)(UART0-&gt;DR &amp; 0xFFu);
-        uint8_t next = (uint8_t)((rx_head + 1u) % RX_SIZE);
+        uint8_t byte =
+            (uint8_t)(UART0-&gt;DR &amp; 0xFFu);
+        uint8_t next = (uint8_t)
+            ((rx_head + 1u) % RX_SIZE);
         if (next == rx_tail) {
-            rx_dropped++;                 /* full: drop, never block */
+            rx_dropped++; /* full */
         } else {
             rx_buf[rx_head] = byte;
-            rx_head = next;               /* publish after the data */
+            rx_head = next; /* last */
         }
     }
 }</pre><p>Ana döngü baytları <code>rx_get</code> ile alır, sınır denetimiyle bir satırda toplar ve satır sonu gelince <code>handle_command</code>'ı çağırır.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Soru 10: Yoklama mı Kesme mi" data-section="Hafta 51">
+        <section class="ds-deck__slide" data-id="soru-10-yoklama-mi-kesme-mi" data-title="Soru 12: Yoklama mı Kesme mi" data-section="Hafta 51">
           <p class="ds-deck__kicker">Klasik Soru · Hafta 51: Kesmeler ve Gerçek Zamanlı Davranış</p>
-          <h2>Soru 10: Yoklama mı Kesme mi</h2>
+          <h2>Soru 12: Yoklama mı Kesme mi</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">Her durum için yoklamayı ya da kesmeyi seçin ve nedenini söyleyin. (a) Başka işi olmayan bir döngü, bir sıcaklık sensörünü her 100 ms'de okuyor. (b) Pille çalışan bir aygıttaki acil durdurma düğmesine belki yılda bir basılıyor. (c) Ana döngü bir denetim algoritması çalıştırırken bir UART 115200 baud hızında bayt patlamaları alıyor.</p>
             </div>
             <details class="ds-deck__answers">
               <summary>Cevabı göster</summary>
-<p>(a) Yoklama. Olay düzenli ve öngörülebilirdir; sensörü bilinen bir hızda okuyan döngüde eşzamanlılık ve paylaşılan durum yoktur, zamanlama belirlenimcidir. Kesme boşuna karmaşıklık getirirdi.</p><p>(b) Kesme. Olay seyrek ve acildir; olaylar arasında çekirdek pili korumak için <code>wfi</code> ile uyumalıdır. Yoklama döngüsü bir yıl boyunca tam akım çekerdi. İşleyici düğmenin sıçramasını gidermeli ve kaynağı onaylamalıdır.</p><p>(c) Halka tamponu dolduran bir kesme. 115200 baud'da yaklaşık her 87 µs'de bir bayt gelir (bayt başına 10 bit) ve donanım FIFO'su yalnızca birkaç bayt tutar; UART'a her denetim adımında bir kez bakan döngü veri kaybeder. İşleyici FIFO'yu tampona boşaltır; ana döngü baytları vakti olduğunda alır.</p>
+<p>(a) Yoklama. Olay düzenli ve öngörülebilirdir; sensörü bilinen bir hızda okuyan döngüde eş zamanlılık ve paylaşılan durum yoktur, zamanlama belirlenimcidir. Kesme burada yarar sağlamadan karmaşıklık getirirdi.</p><p>(b) Kesme. Olay seyrek ve acildir; olaylar arasında çekirdek pili korumak için <code>wfi</code> ile uyumalıdır. Yoklama döngüsü bir yıl boyunca tam akım çekerdi. İşleyici düğmenin sıçramasını gidermeli ve kaynağı onaylamalıdır.</p><p>(c) Halka tamponu dolduran bir kesme. 115200 baud'da yaklaşık her 87 µs'de bir bayt gelir (bayt başına 10 bit) ve 16 baytlık donanım FIFO'su yaklaşık 1,4 ms'de dolar; UART'a her denetim adımında bir kez bakan bir döngü, adım bundan uzunsa veri kaybeder. İşleyici FIFO'yu tampona boşaltır; ana döngü baytları vakti olduğunda alır.</p>
             </details>
           </div>
         </section>

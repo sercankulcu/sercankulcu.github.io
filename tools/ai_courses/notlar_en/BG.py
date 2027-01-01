@@ -77,8 +77,8 @@ NOT = dict(
              '<li><strong>A one-pixel error.</strong> If 15 is measured instead of <span class="m">d = 16</span>, then '
              '<span class="m">Z = 6.4</span> m, an error of 0.4 m. If 3 is measured instead of <span class="m">d = 4</span>, '
              'then <span class="m">Z = 32</span> m, an error of 8 m.</li></ol>'
-             '<p>The same one-pixel error produces a 0.4 m mistake at 6 meters but an 8 m mistake at 24 meters. Depth error '
-             'grows with the square of the distance, which is why stereo cameras are reliable at short range, while long '
+             '<p>The same one-pixel error produces a 0.4 m mistake at 6 meters but an 8 m mistake at 24 meters. For small '
+             'disparity errors, the depth error grows roughly with the square of the distance, which is why stereo cameras are reliable at short range, while long '
              'range calls for a wider baseline or other sensors.</p>'),
             ('hata', '<p>Believing that the geometry of a single image is enough to compute depth. With the camera above, the point '
              '<span class="m">(0.5, 0.25, 5)</span> and the point twice as far away, <span class="m">(1, 0.5, 10)</span>, '
@@ -95,11 +95,13 @@ NOT = dict(
             ('tanim', 'Structure tensor and the Harris measure', '<p>Over a window, form the matrix '
              '<span class="m">M = [ ΣI<sub>x</sub><sup>2</sup>&nbsp;&nbsp;ΣI<sub>x</sub>I<sub>y</sub> ; '
              'ΣI<sub>x</sub>I<sub>y</sub>&nbsp;&nbsp;ΣI<sub>y</sub><sup>2</sup> ]</span>, '
-             'where <span class="m">I<sub>x</sub>, I<sub>y</sub></span> are the horizontal and vertical gradients. The '
-             '<strong>Harris response</strong> is <span class="m">R = det(M) − k · trace(M)<sup>2</sup></span>, with '
-             '<span class="m">k</span> typically between 0.04 and 0.06. A large positive <span class="m">R</span> indicates '
+             'where <span class="m">I<sub>x</sub>, I<sub>y</sub></span> are the horizontal and vertical gradients, that is, how fast '
+             'brightness changes in the two directions. The '
+             '<strong>Harris response</strong> is <span class="m">R = det(M) − k · trace(M)<sup>2</sup></span>, where det is the '
+             'determinant, trace is the sum of the diagonal entries and <span class="m">k</span> is typically between 0.04 and 0.06. A large positive <span class="m">R</span> indicates '
              'a corner, a large negative <span class="m">R</span> an edge, and an <span class="m">R</span> near zero a flat '
-             'region. Equivalently, if both eigenvalues of the matrix are large the window is a corner, and if only one is '
+             'region. The two eigenvalues of the matrix measure the change along the two perpendicular directions in which '
+             'brightness varies most and least: if both are large the window is a corner, and if only one is '
              'large it is an edge.</p>'),
             ('ornek', 'Harris response in three windows', '<p>Take <span class="m">k = 0.05</span> and suppose three windows '
              'have the following structure tensors (the values are illustrative).</p>'
@@ -126,9 +128,10 @@ NOT = dict(
             'almost equally good, so the choice between them cannot be trusted.',
             ('h3', 'RANSAC'),
             'Some of the matches that pass the test will still be wrong. <strong>RANSAC</strong> deals with such outliers. '
-            'It draws the smallest possible random sample from the data (4 matches for a homography), fits a model to it, '
+            'It draws the smallest possible random sample from the data, fits a model to it, '
             'counts how many matches agree with that model, and repeats the process, keeping the model with the most '
-            'support. If the fraction of correct matches is <span class="m">w</span>, the sample size is '
+            'support. The model is often a <em>homography</em>, the transformation that carries one view of a flat surface onto '
+            'another; 4 matches are enough to determine it. If the fraction of correct matches is <span class="m">w</span>, the sample size is '
             '<span class="m">s</span> and the desired probability of success is <span class="m">p</span>, the number of '
             'iterations needed is <span class="m">N = log(1 − p) / log(1 − w<sup>s</sup>)</span>. When half the matches are '
             'correct (<span class="m">w = 0.5</span>), with <span class="m">s = 4</span> and <span class="m">p = 0.99</span>, '
@@ -154,7 +157,7 @@ NOT = dict(
              '<ol class="nt-steps">'
              '<li><strong>A and B.</strong> The intersection is <span class="m">9 × 9 = 81</span> and the union is '
              '<span class="m">100 + 100 − 81 = 119</span>, so <span class="m">IoU = 81 / 119 ≈ 0.68</span>.</li>'
-             '<li><strong>Suppression (NMS).</strong> The boxes are sorted by confidence. A has the highest and is kept. B '
+             '<li><strong>Non-maximum suppression (NMS).</strong> The boxes are sorted by confidence. A has the highest and is kept. B '
              'overlaps A by 0.68, above the 0.5 threshold, so it is treated as a second guess for the same object and '
              'discarded. C does not overlap A at all (IoU = 0) and is kept.</li>'
              '<li><strong>Result.</strong> Two boxes remain: A, which has IoU = 1 with the true box and is correct, and C, '
@@ -186,8 +189,8 @@ NOT = dict(
         'Computer vision extracts meaning from images, producing a label, a box, a mask or a depth value; transforming the '
         'image itself is the job of image processing.',
         'The pinhole model projects a point to a pixel by <span class="m">u = f · X / Z + c</span>. Depth is lost in the '
-        'process and is recovered in stereo through <span class="m">Z = f · B / d</span>, with an error that grows with the '
-        'square of the distance.',
+        'process and is recovered in stereo through <span class="m">Z = f · B / d</span>, with an error that grows roughly with '
+        'the square of the distance.',
         'A good feature is a corner, and the Harris measure finds windows in which both eigenvalues of the structure tensor '
         'are large.',
         'Matches are filtered with the ratio test, and RANSAC keeps those that are geometrically consistent; the number of '

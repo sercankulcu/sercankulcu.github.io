@@ -2,9 +2,8 @@
 ICERIK = dict(
     excerpt='Bölüm 3 sunumu, Makine Öğrenmesi: denetimli ve denetimsiz öğrenme, model ve kayıp, genelleme, değerlendirme, tarihçe ve komşu dersler.',
     gundem=['Öğrenme türleri', 'Model ve kayıp', 'Genelleme', 'Değerlendirme', 'Temel algoritmalar', 'Komşu dersler'],
-    tanim=('Makine öğrenmesi, açıkça programlanmadan <b>örneklerden öğrenen</b> ve öğrendiğini yeni örneklere genelleyen '
-           'algoritmaları inceler. Mitchell\'in tanımıyla bir program, T görevindeki P ile ölçülen başarımı E deneyimiyle '
-           'artıyorsa öğreniyordur.'),
+    tanim=('Makine öğrenmesi (MÖ), açıkça programlanmadan <b>örneklerden öğrenen</b> ve öğrendiğini yeni örneklere genelleyen '
+           'algoritmaları inceler. Mitchell\'in tanımıyla bir programın T görevinde P ölçütüyle ölçülen başarımı E deneyimiyle artıyorsa o program öğreniyordur.'),
     tarihce=[
         ('1957', 'Rosenblatt algılayıcıyı (perceptron) tanıtır: ağırlıklarını örneklerden ayarlayan ilk modellerden.'),
         ('1959', 'Samuel\'in dama programı kendi kendine oynayarak gelişir; "makine öğrenmesi" adı yaygınlaşır.'),
@@ -26,14 +25,14 @@ ICERIK = dict(
     akis=[('Veri topla', 'örneklem,\netiketler'), ('Hazırla', 'temizleme,\nöznitelik'), ('Eğit', 'kaybı\nen küçükle'),
           ('Değerlendir', 'ayrı test\nkümesi'), ('Dağıt ve\nizle', 'üretim,\nveri kayması')],
     akis_ornek=('<b>Örnek:</b> İstenmeyen e-posta süzgeci geçmiş iletileri ve etiketlerini toplar, sözcük sayılarını '
-                'öznitelik yapar, lojistik regresyon eğitir, ayrılmış test iletilerinde doğruluğu ölçer ve gelen yeni '
+                'öznitelik yapar, lojistik regresyon eğitir, ayrılmış test iletilerinde başarısını ölçer ve gelen yeni '
                 'iletileri sınıflandırır. Kurallar elle yazılmaz, veriden öğrenilir.'),
     onkosul_ek=[
         ('Programlama', 'Python ya da Java ile veri okuma, döngü ve fonksiyonlar', '/teaching/computer-and-introduction-to-programming/'),
         ('Analiz (Kalkülüs)', 'türev, kısmi türev ve zincir kuralı: gradyan inişinin dili', None),
     ],
     ayrisma=[
-        ('YZ', 'YZ çerçevedir; MÖ bu çerçevede yalnızca veriden öğrenmeye odaklanır.'),
+        ('YZ', 'Yapay zekâ (YZ) çerçevedir; MÖ bu çerçevede yalnızca veriden öğrenmeye odaklanır.'),
         ('VM', 'Aynı algoritmaları kullanırlar; MÖ yeni örnekte tahmini, veri madenciliği veride keşfi amaçlar.'),
         ('OI', 'İstatistik modelin anlamını ve belirsizliğini, MÖ tahmin başarımını öne çıkarır.'),
         ('DO', 'Derin öğrenme MÖ\'nün bir koludur; öznitelikleri elle tasarlamak yerine ham veriden öğrenir.'),
@@ -76,7 +75,7 @@ ICERIK = dict(
         'Destek vektör makineleri ve çekirdekler',
         'k-en yakın komşu ve Naive Bayes',
         'Kümeleme: k-ortalama, hiyerarşik kümeleme',
-        'Boyut indirgeme: PCA',
+        'Boyut indirgeme: temel bileşen analizi (PCA)',
         'Öznitelik mühendisliği ve model seçimi',
     ],
     beceriler=['Python ve NumPy', 'pandas ile veri hazırlama', 'scikit-learn', 'çapraz doğrulama', 'doğru metriği seçmek',
@@ -90,7 +89,7 @@ ICERIK = dict(
     riskler=[
         ('Yanlı veri, yanlı karar', 'Geçmiş verideki ayrımcılık modele aynen geçer: işe alım ya da kredi modelleri bazı grupları sistematik olarak dışlayabilir.'),
         ('Veri sızıntısı', 'Test bilgisinin eğitime karışması modeli kâğıt üzerinde kusursuz, sahada işe yaramaz gösterir.'),
-        ('Mahremiyet', 'Eğitim verisindeki kişisel bilgiler modelden geri çıkarılabilir; KVKK ve GDPR verinin nasıl kullanılacağını sınırlar.'),
+        ('Mahremiyet', 'Eğitim verisindeki kişisel bilgiler modelden geri çıkarılabilir; KVKK ve GDPR gibi kişisel veri yasaları verinin nasıl kullanılacağını sınırlar.'),
         ('Yersiz güven', 'Yüksek doğruluk, veri dağılımı değişince çöker; model bilmediği durumda da kendinden emin görünür.'),
     ],
 )

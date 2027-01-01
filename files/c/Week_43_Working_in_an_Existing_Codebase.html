@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Professional · Week 43</div>
   <h1>Working in an Existing Codebase</h1>
-  <p class="c-wk-lead">Almost no professional work starts from an empty file. It starts from a bug report against two hundred thousand lines nobody currently understands in full. This week is the workflow for that — locating the defect, understanding enough to be confident, and changing as little as possible.</p>
+  <p class="c-wk-lead">Almost no professional work starts from an empty file. It usually starts from a bug report about two hundred thousand lines of code that nobody fully understands any more. This week covers how to work in that situation: find the defect, understand enough to be confident, and change as little as possible.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -63,13 +63,13 @@ course:
 <section>
   <h2><span class="c-wk-num">1</span>The first hour</h2>
 
-  <p>Resist the urge to open the file named in the bug report. Spend the first hour on orientation; it pays for itself immediately.</p>
+  <p>It is tempting to open the file named in the bug report straight away. Spend the first hour finding your way around instead; once you know the overall structure, the bug is quicker to find.</p>
 
   <ol>
-    <li><strong>Build it.</strong> Before anything else. A codebase you cannot compile is one you cannot test a hypothesis against.</li>
-    <li><strong>Run the tests.</strong> Note which already fail — otherwise you will spend an afternoon on a failure you did not cause.</li>
-    <li><strong>Read the directory structure.</strong> Five minutes with <code>ls</code> and <code>cloc</code> reveals the architecture.</li>
-    <li><strong>Read the public headers.</strong> They are the intended summary of what the code does.</li>
+    <li><strong>Build it.</strong> This comes before anything else, because you cannot test any idea about the bug in a codebase you cannot compile.</li>
+    <li><strong>Run the tests.</strong> Note which ones already fail. Otherwise you may spend an afternoon on a failure you did not cause.</li>
+    <li><strong>Read the directory structure.</strong> Five minutes with <code>ls</code> and <code>cloc</code> shows the overall architecture.</li>
+    <li><strong>Read the public headers.</strong> They summarize what the code is meant to do.</li>
     <li><strong>Find the entry point</strong> and follow one path end to end.</li>
   </ol>
 
@@ -96,7 +96,7 @@ vim -t parse_config                        # or Ctrl-] on the identifier
 bear -- make                               # produce compile_commands.json
 # then clangd in any editor: go to definition, find all references</code></pre>
 
-  <p>The difference matters. <code>grep</code> finds the text <code>count</code> in comments, in other identifiers, and in strings. A language server knows which <code>count</code> you mean, follows it through macros, and finds every reference and no others. On a large codebase that is the difference between a list of four hundred hits and a list of six.</p>
+  <p>The difference matters. <code>grep</code> finds the text <code>count</code> in comments, in other identifiers, and in strings. A language server knows which <code>count</code> you mean, follows it through macros, and lists only the references to that one. To do this it must know how the project is compiled; <code>bear</code> records the build commands in <code>compile_commands.json</code> (week 42). On a large codebase you may get a list of six lines instead of four hundred.</p>
 
   <table>
     <thead><tr><th>Question</th><th>Command</th></tr></thead>
@@ -110,7 +110,7 @@ bear -- make                               # produce compile_commands.json
     </tbody>
   </table>
 
-  <p>The fourth row deserves emphasis. Static analysis of C is limited by function pointers, macros, and conditional compilation. A breakpoint and a backtrace answer "who calls this" definitively, in one run.</p>
+  <p>The pattern in the third row selects lines that start with a letter and contain <code>(</code>, which covers most function declarations in a header. The fourth row is for cases where reading the source is not enough: with function pointers, macros, and conditional compilation, a call may not appear under the function's own name. A breakpoint and a backtrace answer "who calls this" definitively, in one run.</p>
 </section>
 
 <section>
@@ -121,24 +121,24 @@ bear -- make                               # produce compile_commands.json
   <table>
     <thead><tr><th>Find out</th><th>How</th></tr></thead>
     <tbody>
-      <tr><td><strong>Preconditions</strong> — what must be true on entry</td><td>Read three call sites. What do they all check first?</td></tr>
-      <tr><td><strong>Postconditions</strong> — what callers rely on</td><td>What do callers do with the result without checking?</td></tr>
-      <tr><td><strong>Ownership</strong> — who frees what</td><td>Follow one allocation from creation to <code>free</code></td></tr>
-      <tr><td><strong>Error convention</strong> — how failure travels</td><td>The return type, and what the callers test</td></tr>
+      <tr><td><strong>Preconditions</strong>: what must be true on entry</td><td>Read three call sites. What do they all check first?</td></tr>
+      <tr><td><strong>Postconditions</strong>: what callers rely on</td><td>What do callers do with the result without checking?</td></tr>
+      <tr><td><strong>Ownership</strong>: who frees what</td><td>Follow one allocation from creation to <code>free</code></td></tr>
+      <tr><td><strong>Error convention</strong>: how failure travels</td><td>The return type, and what the callers test</td></tr>
     </tbody>
   </table>
 
-  <p>Three call sites is a rule of thumb worth following literally. One tells you what is possible; three tell you what is normal.</p>
+  <p>Reading three call sites is a useful rule of thumb. One call site shows only what is possible; three also show what is normal.</p>
 
   <div class="c-wk-note">
-    <p><strong>Chesterton's fence.</strong> Code that looks unnecessary usually is not. Before deleting an apparently redundant check, run <code>git log -S</code> on it — a one-line guard often has a commit message naming the bug it fixed. If the history is silent and you still cannot explain it, that is a reason to be careful, not a license to remove it.</p>
+    <p><strong>Chesterton's fence.</strong> Code that looks unnecessary often has a purpose. The name comes from an example by G. K. Chesterton: do not take down a fence until you know why it was put up. Before deleting an apparently redundant check, run <code>git log -S</code> on it; the commit message of a one-line guard often names the bug it fixed. If the history gives no explanation and you cannot explain the code either, leave it in place and be careful.</p>
   </div>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span><code>git bisect</code></h2>
 
-  <p>"It worked in version 2.1 and fails in 2.4" — with four hundred commits in between. Bisection finds the guilty one in about nine steps by binary search over history.</p>
+  <p>Suppose a feature worked in version 2.1 and fails in 2.4, with four hundred commits in between. Bisection searches the history with a binary search and finds the commit that caused the bug in about nine steps.</p>
 
 <pre><code>git bisect start
 git bisect bad                  # the current commit is broken
@@ -149,7 +149,7 @@ git bisect good                 # or: git bisect bad
 # repeat until git names the commit
 git bisect reset                # return to where you started</code></pre>
 
-  <p>Automate it and the whole search takes one command:</p>
+  <p>These steps can be automated, so that one command does the whole search:</p>
 
 <pre><code>git bisect start HEAD v2.1
 git bisect run ./check.sh       # exit 0 = good, non-zero = bad</code></pre>
@@ -159,15 +159,15 @@ git bisect run ./check.sh       # exit 0 = good, non-zero = bad</code></pre>
 make clean &amp;&amp; make &gt;/dev/null 2&gt;&amp;1 || exit 125   # 125 = skip, untestable
 ./prog test_input | grep -q "expected output"</code></pre>
 
-  <p>Exit code 125 marks a commit as <em>untestable</em> — it does not build, so it is skipped rather than blamed. Without it, a broken intermediate commit derails the search.</p>
+  <p>Exit code 125 marks a commit as <em>untestable</em>: a commit that does not build is skipped and is not counted as bad. Without this code, one broken commit in the middle can send the search the wrong way.</p>
 
-  <p>Bisection is the single highest-leverage technique in this session. Nine builds against reading four hundred diffs, and the result is a specific commit with a message and an author.</p>
+  <p>Of this week's techniques, bisection saves the most time. You do nine builds instead of reading four hundred diffs, and you end up with one specific commit, with a message and an author.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>The minimal change</h2>
 
-  <p>Once you know the cause, the temptation is to fix everything nearby. Resist it, for reasons that are practical rather than aesthetic.</p>
+  <p>Once you know the cause, it is tempting to fix everything nearby as well. There are practical reasons not to:</p>
 
   <table>
     <thead><tr><th>Small change</th><th>Large change</th></tr></thead>
@@ -179,13 +179,13 @@ make clean &amp;&amp; make &gt;/dev/null 2&gt;&amp;1 || exit 125   # 125 = skip,
     </tbody>
   </table>
 
-  <p>The rules that follow:</p>
+  <p>These reasons lead to the following rules:</p>
 
   <ul>
     <li><strong>One change per commit.</strong> A fix and a cleanup are two commits even if they touch one line each.</li>
-    <li><strong>No drive-by reformatting.</strong> A whitespace change across a file turns a one-line diff into an unreviewable one. If the file needs reformatting, that is a separate commit, ideally its own pull request.</li>
-    <li><strong>Match the local style even where you dislike it.</strong> Consistency within a file beats correctness of style.</li>
-    <li><strong>Add a regression test.</strong> A fix without one will be undone within a year.</li>
+    <li><strong>Do not reformat while you fix.</strong> A whitespace change across a whole file hides a one-line fix, and nobody can review it. If the file needs reformatting, do it in a separate commit, ideally in its own pull request (a change sent for review; see week 44).</li>
+    <li><strong>Match the local style even where you dislike it.</strong> Consistency within a file matters more than the style you prefer.</li>
+    <li><strong>Add a regression test.</strong> Without one, a later change can break the fix without anyone noticing.</li>
     <li><strong>Explain the why in the commit message.</strong> The diff shows what changed; only you know why.</li>
   </ul>
 
@@ -204,11 +204,11 @@ Fixes: #1234</code></pre>
 <section>
   <h2><span class="c-wk-num">6</span>Worked example: a regression, found and fixed</h2>
 
-  <p>Build a small repository with a bug buried in its history, then find it the way you would at work.</p>
+  <p>Build a small repository with a bug somewhere in its history, then find the bug the way you would at work.</p>
 
 <pre><code>mkdir -p bisect-demo &amp;&amp; cd bisect-demo &amp;&amp; git init -q</code></pre>
 
-  <p>Commit 1 — a working version:</p>
+  <p>Commit 1 is a working version:</p>
 
 <pre><code>cat &gt; stats.c &lt;&lt;'EOF'
 #include &lt;stdio.h&gt;
@@ -252,7 +252,7 @@ EOF
 chmod +x check.sh
 git add . &amp;&amp; git commit -qm "Add stats tool"</code></pre>
 
-  <p>Now seven commits of ordinary churn, with the bug introduced in the middle:</p>
+  <p>Now add seven commits. Six of them are ordinary changes; the bug comes in somewhere in the middle:</p>
 
 <pre><code>for i in 1 2 3; do
   echo "/* comment $i */" &gt;&gt; stats.c
@@ -268,7 +268,7 @@ for i in 4 5 6; do
   git commit -qam "Document internals, part $i"
 done</code></pre>
 
-  <p>Confirm it is broken, then bisect (with the sanitizer check from the next subsection; the plain check usually passes):</p>
+  <p>Confirm that the program is broken, then bisect. Before you run these commands, replace <code>check.sh</code> with the sanitizer version from the next subsection; the plain check above usually misses this bug:</p>
 
 <pre><code>./check.sh; echo "check says $?"      # non-zero under a sanitizer build
 
@@ -283,13 +283,13 @@ git bisect run ./check.sh</code></pre>
 
   <p>The hash <code>a1b2c3d</code> is only an example. A commit hash depends on the author, the time and the contents, so your run names a different hash; use yours in <code>git show</code> below and in the commit message.</p>
 
-  <p>Seven commits, three builds, and the answer is a specific commit with its diff. Reading seven diffs by hand would have worked here; reading four hundred would not, and the procedure is identical.</p>
+  <p>Three builds were enough for seven commits, and the answer is a specific commit with its diff. Reading seven diffs by hand would have worked here; reading four hundred would not. The procedure is the same in both cases.</p>
 
 <pre><code>git bisect reset</code></pre>
 
   <h3>Make the sanitizer do the detecting</h3>
 
-  <p>The bug reads one element past the end. Without instrumentation the output is often still correct, because the <code>int</code> past the array happens to be small — the silent case from week 12. Strengthen the check:</p>
+  <p>The bug reads one element past the end. Without a sanitizer the output is often still correct, because the <code>int</code> past the array happens to be small. This is the silent case from week 12. Strengthen the check:</p>
 
 <pre><code>cat &gt; check.sh &lt;&lt;'EOF'
 #!/bin/sh
@@ -300,7 +300,7 @@ gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o stats stats.c 2>/dev/null \
 exit 0
 EOF</code></pre>
 
-  <p>Now the check fails on the memory error rather than on the visible output, so it catches the commit even when the wrong answer happens to look right. A bisect script is only as good as its test — which is the same point week 35 made about CI.</p>
+  <p>Now the check fails on the memory error even when the output looks right, so it catches the bad commit. <code>check.sh</code> is the same in all these commits, so Git leaves your modified copy alone while it moves between them. A bisect script is only as good as its test, the same point week 35 made about CI.</p>
 
   <h3>Investigate before fixing</h3>
 
@@ -309,13 +309,13 @@ git log -S "i &lt;= n" --oneline          # was this pattern used elsewhere?
 grep -rn "maximum(" .                  # who calls it
 git blame -L 12,20 stats.c             # who wrote the surrounding lines</code></pre>
 
-  <p>Answer the four questions from section 3 before touching anything. <code>maximum</code>'s precondition is <code>n &gt; 0</code> — visible from <code>v[0]</code> in the first line, and from the single caller checking <code>argc &lt; 2</code>. Its postcondition is an element of the array. That is enough to know the fix is the bound and nothing else.</p>
+  <p>Answer the four questions from section 3 before you change anything. <code>maximum</code>'s precondition is <code>n &gt; 0</code>, which you can see from <code>v[0]</code> in the first line, and from the single caller checking <code>argc &lt; 2</code>. Its postcondition is that the result is an element of the array. As for ownership, <code>maximum</code> only reads the array; <code>main</code> allocates and frees it. There is no error convention: the function reports no failure, and the caller must meet the precondition. This is enough to know that only the loop bound needs fixing.</p>
 
   <h3>The minimal change</h3>
 
 <pre><code>sed -i 's/i &lt;= n; i++) if (v\[i\]/i &lt; n; i++) if (v[i]/' stats.c</code></pre>
 
-  <p>One character. Now resist the four other things you noticed: <code>atoi</code> should be <code>strtol</code> (week 23), <code>maximum</code>'s precondition is undocumented, the allocation failure is reported silently, and the comments are noise. Every one is a real improvement and none belongs in this commit.</p>
+  <p>The change is one character. Keep the four other things you noticed out of this commit: <code>atoi</code> should be <code>strtol</code> (week 23), <code>maximum</code>'s precondition is undocumented, the program exits without a message when the allocation fails, and the comments are useless. Each of these is a real improvement, but none of them belongs in this commit.</p>
 
 <pre><code>git add stats.c check.sh
 git commit -q -F - &lt;&lt;'EOF'
@@ -331,7 +331,7 @@ Restore the half-open bound. Adds the sanitizer build to check.sh
 so this class of defect fails the check rather than passing it.
 EOF</code></pre>
 
-  <p>The message says what broke, when, why it was missed, and what prevents a recurrence. A reviewer can approve it without reconstructing any of that.</p>
+  <p>The message says what broke, when it broke, why it was missed, and what keeps it from happening again. A reviewer can approve it without having to work any of that out.</p>
 
   <h3>Then open a separate issue for the rest</h3>
 
@@ -339,7 +339,7 @@ EOF</code></pre>
 # atoi → strtol with error checking, document the preconditions
 git commit -qam "Validate numeric arguments with strtol"</code></pre>
 
-  <p>A separate branch and a separate review. The fix can be merged and backported today; the cleanup can be discussed at leisure. Coupling them delays the fix for the sake of the cleanup, which is the wrong trade every time.</p>
+  <p>The cleanup goes on a separate branch and gets a separate review. The fix can be merged and backported today, and the cleanup can be discussed without hurry. If you tie them together, the cleanup delays the fix.</p>
 </section>
 
 <section>
@@ -354,7 +354,7 @@ git commit -qam "Validate numeric arguments with strtol"</code></pre>
       <tr><td>Deleting code you do not understand</td><td>Reintroduces an old bug</td><td><code>git log -S</code> first.</td></tr>
       <tr><td>Reformatting while fixing</td><td>The real change is invisible in the diff</td><td>Separate commits.</td></tr>
       <tr><td>Fixing without a regression test</td><td>The bug returns</td><td>Add the test in the same commit.</td></tr>
-      <tr><td>A commit message that restates the diff</td><td>The reason is lost forever</td><td>Explain why, not what.</td></tr>
+      <tr><td>A commit message that restates the diff</td><td>The reason is not recorded anywhere</td><td>Explain the reason for the change.</td></tr>
     </tbody>
   </table>
 </section>
@@ -369,7 +369,7 @@ git commit -qam "Validate numeric arguments with strtol"</code></pre>
 
   <details>
     <summary>What does exit code 125 mean to <code>git bisect run</code>?</summary>
-    <p>That this commit cannot be tested — typically it does not build — so it should be skipped rather than judged. Without it, a commit that fails to compile is recorded as bad and the search converges on the wrong change. Any bisect script should return 125 when the build fails.</p>
+    <p>It means that this commit cannot be tested, usually because it does not build, so Git skips it instead of marking it good or bad. Without it, a commit that fails to compile is recorded as bad and the search converges on the wrong change. Any bisect script should return 125 when the build fails.</p>
   </details>
 
   <details>
@@ -383,14 +383,14 @@ git commit -qam "Validate numeric arguments with strtol"</code></pre>
   </details>
 
   <details>
-    <summary>Why does a commit message explain why rather than what?</summary>
-    <p>Because the diff already shows what changed, and shows it more precisely than prose can. What no tool can recover is the reasoning: which bug this fixes, what was tried first, why the obvious alternative was rejected. That is what the next person — often you — needs in two years.</p>
+    <summary>Why should a commit message give the reason for the change?</summary>
+    <p>Because the diff already shows what changed, and shows it more precisely than prose can. What no tool can recover is the reasoning: which bug this fixes, what was tried first, why the obvious alternative was rejected. Two years later someone will need that information, and that person is often you.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Where this leads</h2>
-  <p>Week 44 submits this change: branching, the review workflow, and reviewing someone else's C against a memory-safety checklist. The regression test added here is what makes the change reviewable, and the small scope is what makes the review possible at all.</p>
+  <p>Week 44 submits this change: branching, the review workflow, and reviewing someone else's C against a memory-safety checklist. The regression test and the small scope of the change are what make it easy to review.</p>
 </section>
 
 <div class="c-wk-next">

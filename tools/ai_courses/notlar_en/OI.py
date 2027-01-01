@@ -23,13 +23,14 @@ NOT = dict(
         'sample we happen to have. Faced with this, the course asks two questions. The first is a question of '
         '<em>probability</em>: if we know the process, which outcomes should we expect, and how often? The second is a '
         'question of <em>statistics</em>: having observed the outcomes, what can we say about the process? Probability '
-        'reasons from cause to effect, statistics from effect back to cause.',
-        'Confusing these two directions is the most common error in reasoning. "Does a sick person test positive?" and '
+        'reasons from the process to its outcomes, statistics from the outcomes back to the process.',
+        'Confusing these two directions is a common error in reasoning. "Does a sick person test positive?" and '
         '"Is a person who tests positive sick?" are different questions with very different answers, and Bayes\' rule is '
         'the bridge between them. The first core section builds that bridge.',
         ('h3', 'Sample and population'),
         'The fundamental distinction in statistics is between the <em>sample</em> we observe and the <em>population</em> '
-        'we care about. In an A/B test, the 4000 users who saw the new screen form the sample, while the population is '
+        'we care about. An A/B test splits users at random into two groups and compares two versions of a product. In such '
+        'a test, the 4000 users who saw the new screen form the sample, while the population is '
         'everyone who will use the system in the future. When the sample is drawn at random, any number computed from it '
         '(a mean, a proportion) is itself a random variable, since a different sample would have produced a different '
         'value. How much it varies determines how far we can trust the result, and estimation and hypothesis testing are '
@@ -42,11 +43,13 @@ NOT = dict(
             'probability of event A given that event B has occurred. Bayes\' rule reverses the direction: from the '
             'probability of the evidence given a hypothesis, it gives the probability of the hypothesis given the evidence.',
             ('tanim', 'Conditional probability and Bayes\' rule', '<p><span class="m">P(A | B) = P(A ∩ B) / P(B)</span> '
-             '(provided <span class="m">P(B) &gt; 0</span>). Bayes\' rule states that '
+             '(provided <span class="m">P(B) &gt; 0</span>), where <span class="m">A ∩ B</span> means that both events '
+             'occur. Bayes\' rule states that '
              '<span class="m">P(H | E) = P(E | H) · P(H) / P(E)</span>, where '
              '<span class="m">P(H)</span> is the prior, <span class="m">P(E | H)</span> the likelihood and '
              '<span class="m">P(H | E)</span> the posterior. The denominator comes from the law of total probability: '
-             '<span class="m">P(E) = P(E | H) P(H) + P(E | H<sup>c</sup>) P(H<sup>c</sup>)</span>.</p>'),
+             '<span class="m">P(E) = P(E | H) P(H) + P(E | H<sup>c</sup>) P(H<sup>c</sup>)</span>, where <span class="m">H<sup>c</sup></span> means that '
+             'the hypothesis is false.</p>'),
             ('ornek', 'What does a positive test tell us?', '<p>Suppose a disease affects <span class="m">1%</span> of the '
              'population (the base rate). The test is positive for <span class="m">90%</span> of people who have the disease '
              '(sensitivity 0.90) and negative for <span class="m">95%</span> of those who do not (specificity 0.95, so the '
@@ -65,7 +68,8 @@ NOT = dict(
              'a 15% chance of being sick, because the disease is rare and healthy people vastly outnumber sick ones. '
              '(The values are illustrative.)</p>'
              '<p>Now suppose the same person takes the test again and is positive a second time (treating the two tests as '
-             'independent). The prior is now 0.154, which in odds form is '
+             'independent). The prior is now 0.154. The calculation is shorter with <em>odds</em>, a probability divided '
+             'by its complement: '
              '<span class="m">0.154 / 0.846 ≈ 0.182</span>. Each positive result multiplies the odds by '
              '<span class="m">0.90 / 0.05 = 18</span>, giving <span class="m">0.182 · 18 ≈ 3.27</span>, '
              'so the probability becomes <span class="m">3.27 / 4.27 ≈ 0.77</span>. After a second positive result, the '
@@ -103,7 +107,8 @@ NOT = dict(
              '<span class="m">n</span> independent observations has <span class="m">E[X̄] = 3.5</span> and '
              '<span class="m">Var(X̄) = σ<sup>2</sup>/n</span>, so its standard deviation (the standard error) is '
              '<span class="m">σ/√n = 1.708 / 6 ≈ 0.285</span>.</li>'
-             '<li><strong>Central limit theorem.</strong> <span class="m">X̄</span> is approximately normal. To find the '
+             '<li><strong>Central limit theorem.</strong> <span class="m">X̄</span> is approximately normal, that is, '
+             'bell-shaped. The z value says how many standard deviations a result lies from the center. To find the '
              'probability that the average exceeds 4, we compute <span class="m">z = (4 − 3.5) / 0.285 ≈ 1.76</span>, and the '
              'normal distribution gives <span class="m">P(X̄ &gt; 4) ≈ 0.039</span>.</li></ol>'
              '<p>A single roll can land as far as 2.5 from 3.5, but the average of 36 rolls stays within a narrow band '
@@ -123,11 +128,17 @@ NOT = dict(
         ]),
         dict(baslik='Estimation, confidence intervals and hypothesis testing', govde=[
             'When we sample from a distribution with an unknown parameter, the first step is to <em>estimate</em> it (a '
-            'point estimate). In a Bernoulli or binomial model, such as one for a click rate <span class="m">p</span>, '
-            'the maximum likelihood estimate is the observed proportion <span class="m">p̂ = k / n</span>. The second step '
+            'point estimate). If <span class="m">k</span> of <span class="m">n</span> users click, the <em>maximum '
+            'likelihood</em> estimate of the click probability <span class="m">p</span>, the value that makes the observed '
+            'data most likely, is the observed proportion <span class="m">p̂ = k / n</span> (read "p hat"). The second step '
             'is to quantify the uncertainty of that estimate. The standard error of a proportion is '
             '<span class="m">√(p̂(1 − p̂)/n)</span>, and an approximate 95% confidence interval is '
-            '<span class="m">p̂ ± 1.96 · SE</span>.',
+            '<span class="m">p̂ ± 1.96 · SE</span>, where SE is the standard error. The factor 1.96 comes from the normal '
+            'distribution, in which 95% of values lie within 1.96 standard deviations of the center. If the sampling were '
+            'repeated many times, about 95% of the intervals built this way would contain the true '
+            '<span class="m">p</span>. The third step is a <em>hypothesis test</em>: we assume a null hypothesis of "no '
+            'difference" and ask how well the observed result fits it. The measure of fit is the p-value, defined after '
+            'the example; if it is small, usually below 0.05 (the 5% significance level), the null hypothesis is rejected.',
             ('ornek', 'A/B test: is the new model really better?', '<p>We want to know whether a new recommendation model '
              'increases clicks, so users are randomly split into two groups. The old model (A) gets 200 clicks from 2000 '
              'users and the new model (B) gets 250 clicks from 2000 users (the values are illustrative).</p>'

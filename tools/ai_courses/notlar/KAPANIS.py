@@ -15,15 +15,15 @@ NOT = dict(
         ('Problemi derse yerleştirme', 'Bir problemi parçalarına bölüp her parçanın hangi dersin işi olduğunu '
                                        'gerekçesiyle söylemek.'),
         ('Yol haritaları', 'Altı yol haritasını sıralarıyla anlatmak ve bir hedef için uygun yolu seçmek.'),
-        ('Dersin yeri', 'İlgi alanlarından başlayarak seçmeli dersleri kaç alana dokunduklarına göre sıralamak.'),
+        ('İlgi alanından seçim', 'İlgi alanlarından başlayarak seçmeli dersleri kaç alana dokunduklarına göre sıralamak.'),
     ],
     bolumler=[
         dict(baslik='Dersleri altı ölçütle karşılaştırmak', govde=[
             'İki ders aynı algoritmayı kullanabilir; bu yüzden algoritma listesine bakarak ders ayırt edilmez. Rehber, '
             'her dersi aynı altı soruyla tanımlar: <strong>yaklaşım</strong> (ders problemi nasıl ele alır), '
             '<strong>girdi</strong>, <strong>çıktı</strong>, <strong>başarı ölçütü</strong>, <strong>matematik '
-            'yükü</strong> ve <strong>veri ihtiyacı</strong>. Bölüm 40\'taki büyük tablo, derslerin bu altı sütunluk '
-            'profilidir. Aşağıda dört dersin profili, tablodan olduğu gibi alınmıştır.',
+            'yükü</strong> ve <strong>veri ihtiyacı</strong>. Bu bölümün sunumundaki büyük tablo, bütün derslerin bu '
+            'altı ölçütlük profilidir; son iki ölçüt ayrı slaytlardadır. Aşağıda dört dersin profili, tablodan olduğu gibi alınmıştır.',
             ('tablo', ['Ölçüt', 'Görüntü İşleme', 'Bilgisayarlı Görü', 'Makine Öğrenmesi', 'Veri Madenciliği'],
              [['<strong>Yaklaşım</strong>', 'piksel düzeyinde dönüşüm', 'görüntüden anlam çıkarma',
                'istatistiksel öğrenme', 'keşfe dayalı çözümleme'],
@@ -31,7 +31,7 @@ NOT = dict(
                'büyük tablo ya da işlem verisi'],
               ['<strong>Çıktı</strong>', 'işlenmiş görüntü ya da bölgeler', 'etiket, kutu, derinlik, 3B yapı',
                'tahmin yapan model', 'kural, küme, aykırı değer'],
-              ['<strong>Başarı ölçütü</strong>', 'görsel kalite, PSNR', 'doğruluk, mAP, IoU',
+              ['<strong>Başarı ölçütü</strong>', 'görsel kalite, PSNR (tepe sinyal-gürültü oranı)', 'doğruluk, mAP, IoU',
                'görülmemiş veride hata', 'ilginçlik, destek, güven'],
               ['<strong>Matematik yükü</strong>', 'orta: evrişim, Fourier', 'yüksek: geometri, doğrusal cebir',
                'yüksek: doğrusal cebir, olasılık, optimizasyon', 'orta'],
@@ -41,7 +41,8 @@ NOT = dict(
              '<ol class="nt-steps">'
              '<li><strong>Görüntü İşleme ve Bilgisayarlı Görü.</strong> Girdi aynıdır (görüntü), çıktı farklıdır: '
              'biri işlenmiş görüntü, öbürü etiket ya da kutu verir. Başarı ölçütü de buna göre değişir: görsel kalite '
-             '(PSNR) ile doğruluk, mAP ve IoU. Veri ihtiyacı da farklıdır: görüntü işleme için az veri yeter, '
+             '(PSNR) ile doğruluk, IoU (bulunan kutu ile gerçek kutunun kesişiminin birleşimine oranı) ve mAP (sınıflar '
+             'üzerinden ortalaması alınmış ortalama kesinlik). Veri ihtiyacı da farklıdır: görüntü işleme için az veri yeter, '
              'bilgisayarlı görü çok etiketli görüntü ister.</li>'
              '<li><strong>Makine Öğrenmesi ve Veri Madenciliği.</strong> Girdileri birbirine yakındır (örnekler, '
              'tablo); çıktıları ve ölçütleri ayrılır. Makine öğrenmesi görülmemiş veride hatayı küçültmek ister, veri '
@@ -62,11 +63,11 @@ NOT = dict(
             'çiftleri tek tek ele alır. Çiftlerin çoğunda ayrımı belirleyen şey algoritma değil, '
             '<em>sorulan sorudur</em>. Dört örnek:',
             ('tablo', ['Çift', 'Fark'],
-             [['Görüntü İşleme ↔ Bilgisayarlı Görü', 'Görüntü işlemede girdi de çıktı da görüntüdür; bilgisayarlı '
+             [['Görüntü İşleme ↔ Bilgisayarlı Görü', 'Görüntü işlemede girdi de çıktı da çoğunlukla görüntüdür; bilgisayarlı '
                                                       'görüde girdi görüntü, çıktı anlamdır: etiket, kutu, derinlik.'],
-              ['Makine Öğrenmesi ↔ Veri Madenciliği', 'Aynı algoritmaları kullanırlar; MÖ yeni örnekte tahmini, veri '
+              ['Makine Öğrenmesi ↔ Veri Madenciliği', 'Aynı algoritmaları kullanırlar; makine öğrenmesi (MÖ) yeni örnekte tahmini, veri '
                                                        'madenciliği veride keşfi amaçlar.'],
-              ['Yapay Zekâ ↔ Makine Öğrenmesi', 'YZ çerçevedir; MÖ bu çerçevede yalnızca veriden öğrenmeye '
+              ['Yapay Zekâ ↔ Makine Öğrenmesi', 'Yapay zekâ (YZ) çerçevedir; MÖ bu çerçevede yalnızca veriden öğrenmeye '
                                                 'odaklanır.'],
               ['Veri Bilimi ↔ Veri Madenciliği', 'Veri bilimi sorudan karara bütün süreci kapsar; veri madenciliği bu '
                                                   'süreçteki örüntü bulma adımına odaklanır.']]),
@@ -100,7 +101,8 @@ NOT = dict(
              '<li><strong>Girdi ve çıktı.</strong> Girdi görüntü, çıktı bölgeler: bölütleme. Bu, görüntü işlemenin ve '
              'bilgisayarlı görünün temel işidir.</li>'
              '<li><strong>Bağlam.</strong> Veri klinik, etiketler az, karar sağlıkla ilgili ve sorumluluk '
-             'taşıyor. Bunlar problemi genel bir bölütleme olmaktan çıkarıp tıbbi görüntü işleme yapar.</li>'
+             'taşıyor. Başarı, çizilen sınırın uzmanın çizdiğiyle ne kadar örtüştüğüyle ölçülür. Bunlar problemi genel bir '
+             'bölütleme olmaktan çıkarıp tıbbi görüntü işleme yapar.</li>'
              '<li><strong>Cevap.</strong> Tıbbi Görüntü İşleme, Bilgisayarlı Görü ve Görüntü İşleme.</li></ol>'),
             ('ornek', 'Birlikte alınanlar listesi', '<p><em>Problem:</em> Bir e-ticaret sitesinde "bunu alanlar şunları '
              'da aldı" listesini kurmak.</p>'
@@ -108,13 +110,14 @@ NOT = dict(
              '<li><strong>Parça 1.</strong> Hangi ürünlerin birlikte alındığını bulmak, işlem verisinde örüntü '
              'aramaktır: birliktelik kuralları, veri madenciliğinden gelir.</li>'
              '<li><strong>Parça 2.</strong> Bulunan ilişkiyi kullanıcıya sıralı bir liste olarak sunmak, bilgi '
-             'erişimi ve öneri sistemlerinin işidir.</li>'
+             'erişimi ve öneri sistemlerinin işidir. Başarı, kullanıcının aldığı ürünlerin listenin üst sıralarında '
+             'çıkmasıyla ölçülür.</li>'
              '<li><strong>Cevap.</strong> Bilgi Erişimi ve Öneri Sistemleri ile Veri Madenciliği.</li></ol>'),
             ('ornek', 'Rüzgârda dengelenen dron', '<p><em>Problem:</em> Bir insansız hava aracının rüzgârda dengede '
              'kalmayı deneyerek öğrenmesi.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Etiket var mı?</strong> Yok. Doğru hareketi söyleyen bir öğretmen yoktur; yalnızca '
-             'dengede kalınca bir ödül vardır. Ödülle deneme yanılma, '
+             'dengede kalınca bir ödül vardır ve başarı toplanan ödülle ölçülür. Ödülle deneme yanılma, '
              '<a href="Bolum_07_Pekistirmeli_Ogrenme.html">Pekiştirmeli Öğrenme</a> dersinin sorusudur.</li>'
              '<li><strong>Gövde ve algılayıcılar.</strong> Araç fiziksel bir sistemdir; algılama ve eyleme geçirme '
              'robotiğin konusudur.</li>'
@@ -124,7 +127,7 @@ NOT = dict(
         ]),
         dict(baslik='Yol haritaları', govde=[
             'Bir dersi seçmek bir karardır; bir <em>yol</em> seçmek ise bir dizi karardır. Rehber altı yol önerir. '
-            'Her yol, ön koşuldan uzmanlığa doğru sıralanmış altı dersten oluşur. Yollar kesişir: örneğin '
+            'Her yol, temel derslerden uzmanlığa doğru sıralanmış altı dersten oluşur. Yollar kesişir: örneğin '
             'Doğrusal Cebir üç yolun başındadır, Derin Öğrenme üç yolun içindedir.',
             ('tablo', ['Yol', 'Amaç', 'Sıra'],
              [['<strong>Görü yolu</strong>', 'Görüntüden anlam çıkaran sistemler',
@@ -189,7 +192,7 @@ NOT = dict(
         'Sık karıştırılan çiftler üç türdendir: girdisi aynı çıktısı farklı, yöntemi ortak amacı farklı, çerçeve ve '
         'parça.',
         'Bir problem girdi, çıktı ve başarı ölçütüyle parçalara bölünür; çoğu problem birden çok dersin birleşimidir.',
-        'Altı yol haritası (görü, dil, veri, robotik, kuram, üretim) ön koşuldan uzmanlığa sıralanmıştır ve kesişir.',
+        'Altı yol haritası (görü, dil, veri, robotik, kuram, üretim) temel derslerden uzmanlığa doğru sıralanmıştır ve kesişir.',
         'İlgi alanından seçimde dersler kaç alana dokunduklarına göre sıralanır; sıralama başlangıç noktasıdır, '
         'ön koşulların yerine geçmez.',
     ],
@@ -204,7 +207,7 @@ NOT = dict(
          'kalan 6 ders 1 alana dokunur.'),
         ('Bir yol 6 dersten oluşuyor. Bir öğrenci iki yolu izliyor ve yolların 2 ortak dersi var. Kaç ders alır?',
          '<span class="m">6 + 6 − 2 = 10</span> ders. Ortak dersler bir kez alınır; ikinci yol 4 ek ders getirir.'),
-        ('Üç yolun listelerinde bir ders sırasıyla 5., 4. ve 2. sırada yer alıyor. Bu hangi dersin için doğrudur '
+        ('Üç yolun listelerinde bir ders sırasıyla 5., 4. ve 2. sırada yer alıyor. Bu hangi derstir '
          've hangi yollardır?',
          'Derin Öğrenme: Görü yolunda 5., Dil yolunda 4., Üretim yolunda 2. sıradadır (yolların sıralarına '
          'bakarak sayılır).'),

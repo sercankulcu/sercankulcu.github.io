@@ -18,14 +18,14 @@ ICERIK = dict(
         ('Model-görüş-izdüşüm', 'Nesne uzayından ekran uzayına giden dönüşüm zinciri.'),
         ('Üçgen ağı', 'Yüzeyleri köşe ve üçgenlerle temsil etmek.'),
         ('Rasterleştirme', 'Üçgenin kapladığı pikselleri bulmak.'),
-        ('Z-tampon', 'Her piksel için en yakın yüzeyi tutarak görünürlük.'),
-        ('Aydınlatma modeli', 'Ortam, yayınık ve parlak yansıma: Phong, Blinn-Phong.'),
+        ('Z-tampon', 'Her pikselde o ana kadarki en yakın derinliği tutan bellek.'),
+        ('Aydınlatma modeli', 'Rengi ortam, yayınık ve parlak yansımanın toplamı olarak hesaplamak: Phong.'),
         ('Doku kaplama', 'Yüzeye resim ya da desen giydirmek; UV koordinatları.'),
         ('Işın izleme', 'Kameradan ışın gönderip ışığın yolunu geriye izlemek.'),
     ],
     akis=[('Sahne', 'model, ışık,\nkamera'), ('Köşe\nişleme', 'dönüşüm\nmatrisleri'), ('Raster', 'üçgenden\npiksele'),
           ('Parça\ngölgelendir', 'ışık, doku,\nmalzeme'), ('Görüntü', 'çerçeve\ntamponu')],
-    akis_ornek=('<b>Örnek:</b> Bir oyunda karakterin üçgen ağı dünya ve kamera matrisleriyle ekrana izdüşürülür, '
+    akis_ornek=('<b>Örnek:</b> Bir oyunda karakterin üçgen ağı model, görüş ve izdüşüm matrisleriyle ekrana düşürülür, '
                 'rasterleştirme her üçgenin kapladığı pikselleri bulur, gölgelendirici her pikselin rengini ışık ve '
                 'dokuya göre hesaplar. Bu iş saniyede 60 kez yinelenir.'),
     onkosul_ek=[
@@ -42,7 +42,7 @@ ICERIK = dict(
         ('Oyunlar', 'Saniyede onlarca kare üreten gerçek zamanlı grafik.'),
         ('Film ve animasyon', 'Fiziğe dayalı, kare başına dakikalar süren görüntüleme.'),
         ('CAD ve mimari', 'Tasarımı üretmeden önce görmek.'),
-        ('Benzetim', 'Uçuş ve sürüş benzetimcileri.'),
+        ('Simülasyon', 'Uçuş ve sürüş simülatörleri.'),
         ('Sanal gerçeklik', 'İki göz için düşük gecikmeli görüntü.'),
         ('Bilimsel görselleme', 'Tıbbi hacim verisi, akış ve hava modelleri.'),
     ],
@@ -51,12 +51,12 @@ ICERIK = dict(
     veriler=['Utah çaydanlığı', 'Stanford tavşanı', 'Cornell kutusu', 'Sponza atriyumu', 'Suzanne (Blender)'],
     araclar_not='Grafik dersinde veri seti yerine <b>sahne</b> verilir: geometri, malzeme, ışık ve kamera bilindiğinde görüntü hesaplanır.',
     yanilgilar=[
-        ('Bilgisayar grafiği yalnızca oyun yapmaktır.', 'Film, mimari, tıp, benzetim ve bilimsel görselleme de grafiğin uygulamalarıdır.'),
+        ('Bilgisayar grafiği yalnızca oyun yapmaktır.', 'Film, mimari, tıp, simülasyon ve bilimsel görselleme de grafiğin uygulamalarıdır.'),
         ('Işın izleme yeni bir buluştur.', 'Kökeni 1968\'e, yinelemeli biçimi 1980\'e uzanır; yeni olan, onu gerçek zamanda çalıştıran donanımdır.'),
         ('Grafik ile bilgisayarlı görü aynıdır.', 'Her biri ötekinin tersidir; kamera modelini paylaşırlar ama yönleri zıttır.'),
         ('Gerçekçilik için daha çok üçgen yeter.', 'Işık, gölge ve malzeme çoğu zaman geometrinin ayrıntısından daha belirleyicidir.'),
     ],
-    meslekler=['Grafik programcısı', 'Oyun motoru geliştiricisi', 'Teknik sanatçı', 'XR geliştiricisi', 'Görselleme mühendisi'],
+    meslekler=['Grafik programcısı', 'Oyun motoru geliştiricisi', 'Teknik sanatçı', 'Sanal gerçeklik geliştiricisi', 'Görselleme mühendisi'],
     sonra=('Grafik, doğrusal cebiri ve GPU programlamayı en somut biçimde kullanan derstir. Buradan gerçek zamanlı '
            'görüntülemeye, fiziğe dayalı görüntülemeye ya da ters yönde bilgisayarlı görüye geçilebilir; üretken '
            'modeller ve nöral görüntüleme iki alanı giderek birleştirmektedir.'),
@@ -78,7 +78,7 @@ ICERIK = dict(
         'Işın izleme ve hızlandırma yapıları (BVH)',
         'Eğriler ve yüzeyler: Bézier, B-spline',
         'Görüntüleme denklemi ve Monte Carlo yol izleme',
-        'Animasyon: anahtar kare, iskelet, fizik benzetimi',
+        'Animasyon: anahtar kare, iskelet, fizik simülasyonu',
     ],
     beceriler=['OpenGL ya da WebGL ile çizim', 'GLSL gölgelendirici yazmak', 'three.js ile 3B sahne kurmak',
                'basit bir ışın izleyici yazmak', 'Blender\'da model ve sahne hazırlamak'],
@@ -91,7 +91,7 @@ ICERIK = dict(
     riskler=[
         ('Fotogerçekçi sahte görüntü', 'Gerçekçi görüntüleme, hiç yaşanmamış bir olayın fotoğrafını ya da videosunu inandırıcı biçimde üretmeyi kolaylaştırır.'),
         ('Işığa duyarlı epilepsi', 'Hızlı yanıp sönen parlak desenler nöbet tetikleyebilir; 1997\'de Japonya\'da bir Pokémon bölümü yüzlerce çocuğu hastaneye taşıdı.'),
-        ('Sanal gerçeklik tutması', 'Yüksek gecikme ya da düşük kare hızı VR\'da baş dönmesi ve bulantı yapar; zamanlama da görüntü kadar güvenlik konusudur.'),
+        ('Sanal gerçeklik tutması', 'Yüksek gecikme ya da düşük kare hızı baş dönmesi ve bulantı yapar; zamanlama da görüntü kadar güvenlik konusudur.'),
         ('İkna edici ama yanlış', 'Mimari ya da bilimsel görsellemede ışık ve malzeme yaklaşık hesaplanır; güzel bir görüntü yanlış bir kararı haklı gösterebilir.'),
     ],
 )

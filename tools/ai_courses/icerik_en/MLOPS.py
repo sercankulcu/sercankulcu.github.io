@@ -2,7 +2,7 @@
 ICERIK = dict(
     excerpt='Chapter 35 slides, Machine Learning Systems and MLOps: model lifecycle, versioning, deployment, monitoring, history and neighboring courses.',
     gundem=['Lifecycle', 'Versioning', 'Deployment', 'Monitoring and drift', 'Automation', 'Neighboring courses'],
-    tanim=('MLOps applies software engineering and DevOps practice to ML so that models reach production and run '
+    tanim=('MLOps applies software engineering and DevOps (joint development and operations) practice to ML so that models reach production and run '
            'reliably there. The course covers versioning data, code and models together, automating the '
            '<b>pipeline</b>, deploying, and monitoring the model in production.'),
     tarihce=[

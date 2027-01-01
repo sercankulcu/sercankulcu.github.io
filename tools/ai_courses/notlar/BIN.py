@@ -12,7 +12,7 @@ NOT = dict(
         ('Dizi hizalama', 'İki kısa diziyi Needleman-Wunsch ile hizalamak; puan tablosunu doldurup geriye izlemek.'),
         ('Genom birleştirme', 'Kısa okumalardan k-mer\'leri çıkarıp de Bruijn çizgesini kurmak ve tekrarların neden '
                               'belirsizlik yarattığını açıklamak.'),
-        ('Çoklu test', 'Bonferroni ve Benjamini-Hochberg düzeltmelerini küçük bir p-değeri listesine uygulamak.'),
+        ('Çoklu test', 'Bonferroni ve Benjamini-Hochberg düzeltmelerini küçük bir p değeri listesine uygulamak.'),
         ('Dersin yeri', 'Biyoenformatiği makine öğrenmesi, veri madenciliği, olasılıksal modeller ve tıbbi görüntü '
                         'işlemeden ayıran noktaları söylemek.'),
     ],
@@ -28,7 +28,8 @@ NOT = dict(
         'uzanan tek bir iş akışında birleştirir.',
         ('h3', 'Önce biyoloji, sonra bilgisayar'),
         'Bilgi DNA\'dan RNA\'ya, oradan proteine akar: bir genin DNA dizisi RNA\'ya yazılır, RNA\'nın her üç harfi bir '
-        'amino asidi belirler. Ders için bu özet yeter; asıl iş, bu dizilerin bilgisayarda nasıl karşılaştırıldığı ve '
+        'amino asidi belirler. Bir genden ne kadar RNA üretildiğine <em>gen ifadesi</em> denir; genin o hücrede ne kadar '
+        'çalıştığını gösterir. Ders için bu özet yeter; asıl iş, bu dizilerin bilgisayarda nasıl karşılaştırıldığı ve '
         'sayıldığıdır. Biyoloji bilgisi bir ön koşuldur, ama dersin ağırlığı algoritmada ve istatistiktedir.',
     ],
     cekirdek=[
@@ -63,8 +64,8 @@ NOT = dict(
              '<li><strong>Geriye izleme.</strong> Sağ alttan, her hücrede değerin hangi komşudan geldiğine bakarak '
              'başa dönülür. Yol şu hizalamayı verir:<br><span class="m">GACTA<br>GA-TA</span><br>'
              'Dört eşleşme <span class="m">+4</span>, bir boşluk <span class="m">−2</span>: toplam 2.</li></ol>'
-             '<p>C harfi ikinci dizide karşılıksız kaldı; biyolojide bu, evrim sırasında bir harfin silinmesi '
-             '(delesyon) olarak yorumlanabilir.</p>'),
+             '<p>C harfi ikinci dizide karşılıksız kaldı; biyolojide bu, evrim sırasında bir dizide bir harfin silinmesi '
+             '(delesyon) ya da öbürüne bir harf eklenmesi olarak yorumlanabilir.</p>'),
             'İki dizi <span class="m">n</span> ve <span class="m">m</span> uzunluğundaysa tabloda '
             '<span class="m">n · m</span> hücre doldurulur. Bu küçük tabloyu elle doldurmak dersin ilk '
             'alıştırmasıdır; Biopython gibi araçlar aynı işi çok daha uzun dizilerde yapar.',
@@ -121,21 +122,23 @@ NOT = dict(
              'elenir.</p>'),
         ]),
         dict(baslik='Binlerce gen sınanınca: çoklu test', govde=[
-            'RNA-seq deneyinde her gen için iki grup arasında (örneğin hasta ve sağlıklı) ifade farkını sınarız ve her '
-            'gen için bir p-değeri elde ederiz. Tek bir testte <span class="m">p &lt; 0,05</span> alışılmış eşiktir: '
+            'RNA-seq, hücredeki RNA\'ları dizileyip sayarak bütün genlerin ifadesini birden ölçer. Böyle bir deneyde her gen için iki grup arasında (örneğin hasta ve sağlıklı) ifade farkını sınarız ve her '
+            'gen için bir p değeri elde ederiz: gerçekte fark yokken en az bu kadar büyük bir farkın görülme olasılığı '
+            '(<a href="Bolum_32_Olasilik_ve_Istatistik.html">Olasılık ve İstatistik</a>). Tek bir testte <span class="m">p &lt; 0,05</span> alışılmış eşiktir: '
             'fark yokken bile %5 yanlış alarmı kabul ederiz. Ama deneyde yaklaşık 20 000 gen sınanır. Hiçbir gen '
-            'gerçekte değişmese bile <span class="m">20 000 × 0,05 = 1000</span> gen "anlamlı" çıkar. Çoklu test '
+            'gerçekte değişmese bile ortalama <span class="m">20 000 × 0,05 = 1000</span> gen "anlamlı" çıkar. Çoklu test '
             'problemi budur.',
             'Küçük sayılarda da etki görülür: birbirinden bağımsız 20 testin hepsinde fark yoksa bile en az bir '
             'yanlış alarm olasılığı <span class="m">1 − 0,95<sup>20</sup> ≈ 0,64</span>\'tür.',
-            ('tanim', 'İki düzeltme', '<p><strong>Bonferroni</strong>: <span class="m">m</span> test varsa eşik '
-             '<span class="m">α / m</span> alınır; böylece <em>hiç</em> yanlış keşif olmama olasılığı korunur. '
-             '<strong>Benjamini-Hochberg (BH)</strong>: p-değerleri küçükten büyüğe sıralanır '
+            ('tanim', 'İki düzeltme', '<p><strong>Bonferroni</strong>: <span class="m">m</span> test varsa yalnız '
+             '<span class="m">p ≤ α / m</span> olanlar anlamlı sayılır; böylece <em>en az bir</em> yanlış keşif yapma '
+             'olasılığı en çok <span class="m">α</span> olur. '
+             '<strong>Benjamini-Hochberg (BH)</strong>: p değerleri küçükten büyüğe sıralanır '
              '(<span class="m">p<sub>(1)</sub> ≤ … ≤ p<sub>(m)</sub></span>); '
              '<span class="m">p<sub>(i)</sub> ≤ (i / m) · q</span> koşulunu sağlayan en büyük <span class="m">i</span> '
-             'bulunur ve ilk <span class="m">i</span> gen ilan edilir. Bu, testler bağımsızsa <em>yanlış keşif oranını</em> (FDR) '
-             '<span class="m">q</span> düzeyinde tutar.</p>'),
-            ('ornek', 'On gen, iki düzeltme', '<p><span class="m">m = 10</span> gen, sıralı p-değerleri (değerler '
+             'bulunur ve ilk <span class="m">i</span> gen ilan edilir. Bu, testler bağımsızsa <em>yanlış keşif oranını</em> (FDR: ilan '
+             'edilen genler içinde yanlış olanların beklenen payı) en çok <span class="m">q</span> düzeyinde tutar.</p>'),
+            ('ornek', 'On gen, iki düzeltme', '<p><span class="m">m = 10</span> gen, sıralı p değerleri (değerler '
              'temsilidir): <span class="m">0,001, 0,008, 0,012, 0,021, 0,034, 0,041, 0,20, 0,35, 0,62, 0,90</span>. '
              '<span class="m">α = q = 0,05</span>.</p>'
              '<ol class="nt-steps">'
@@ -152,9 +155,9 @@ NOT = dict(
              '<p>Altı, üç ve bir: düzeltmesiz yöntem en çok keşfi ama en çok yanlış alarmı verir; Bonferroni en '
              'temkinlisidir; BH ikisinin arasındadır. Genomikte BH çok yaygındır, çünkü birkaç yanlış keşfi göze alıp '
              'daha çok gerçek bulguyu yakalamak ister.</p>'),
-            ('hata', '<p>"p-değeri 0,03, yani bulgunun gerçek olma olasılığı %97" demek. p-değeri, fark olmadığı '
+            ('hata', '<p>"p değeri 0,03, yani bulgunun gerçek olma olasılığı %97" demek. p değeri, fark olmadığı '
              'durumda bu kadar uç bir sonucun görülme olasılığıdır; bulgunun doğru olma olasılığı değildir. '
-             'Binlerce testte küçük p-değerlerinin bir kısmı tesadüfle de çıkar; düzeltme bu yüzden gerekir.</p>'),
+             'Binlerce testte küçük p değerlerinin bir kısmı tesadüfle de çıkar; düzeltme bu yüzden gerekir.</p>'),
         ]),
     ],
     ozet=[
@@ -164,7 +167,7 @@ NOT = dict(
         'Uzunluğu <span class="m">L</span> olan bir dizide <span class="m">L − k + 1</span> k-mer vardır; genom '
         'birleştirmede k-mer\'ler de Bruijn çizgesinin kenarları, genom ise bir Euler yoludur.',
         'Tekrarlar ve okuma hataları birleştirmeyi belirsiz kılar; sonuç çoğu zaman tek bir genom değil kontigler olur.',
-        'Binlerce gen sınanınca düzeltmesiz p-değerleri çok yanlış alarm üretir; Bonferroni ve Benjamini-Hochberg '
+        'Binlerce gen sınanınca düzeltmesiz p değerleri çok yanlış alarm üretir; Bonferroni ve Benjamini-Hochberg '
         'bunu denetler.',
     ],
     sorular=[
@@ -185,10 +188,10 @@ NOT = dict(
          'ATT, TTA ve TAC\'tir (ikinci, üçüncü ve dördüncü konumdan başlayanlar); yani üç k-mer etkilenir '
          '(<span class="m">k = 3</span>).'),
         ('Bir RNA-seq deneyinde 5000 gen sınanıyor, <span class="m">α = 0,05</span>. Bonferroni eşiği nedir? Hiçbir gen '
-         'gerçekten değişmiyorsa düzeltmesiz yöntemle kaç gen "anlamlı" çıkması beklenir?',
+         'gerçekten değişmiyorsa düzeltmesiz yöntemle kaç genin "anlamlı" çıkması beklenir?',
          'Eşik <span class="m">0,05 / 5000 = 0,00001 (10<sup>−5</sup>)</span>. Düzeltmesiz beklenen yanlış alarm '
          '<span class="m">5000 × 0,05 = 250</span> gendir.'),
-        ('Beş genin sıralı p-değerleri <span class="m">0,004, 0,010, 0,030, 0,040, 0,300</span>; '
+        ('Beş genin sıralı p değerleri <span class="m">0,004, 0,010, 0,030, 0,040, 0,300</span>; '
          '<span class="m">q = α = 0,05</span>. Bonferroni ve BH kaç gen ilan eder?',
          'Bonferroni eşiği <span class="m">0,05 / 5 = 0,01</span>: <span class="m">0,004</span> ve '
          '<span class="m">0,010</span> eşiğin altında ya da eşittir, yani iki gen. BH eşikleri '

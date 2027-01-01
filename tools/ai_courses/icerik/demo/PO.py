@@ -2,7 +2,7 @@
 DEMO = {
     'baslik': 'Süpürge Şarjı Kendi Buluyor',
     'problem': ('Robot süpürgeye harita verilmedi; her adım −1, şarj istasyonu +10, merdivenden düşmek −10 puan. '
-                'Bölümler boyunca deneyerek öğrensin: eğitin, sonra robotu sol üst köşeden gönderin.'),
+                'Bölüm bölüm deneyerek öğrensin (her bölüm baştan bir deneme): eğitin, sonra robotu sol üst köşeden gönderin.'),
     'html': '''
 <svg viewBox="0 0 400 290" width="400" height="290" role="img" aria-label="Ev ızgarası, öğrenilen politika okları ve bölüm uzunluğu eğrisi"></svg>
 <div class="ai-side">

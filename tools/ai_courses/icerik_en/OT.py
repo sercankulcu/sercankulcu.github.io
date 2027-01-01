@@ -6,7 +6,7 @@ ICERIK = dict(
            'extracted from measurements. The course treats the chain from sensor to decision as a whole: preprocessing, '
            'feature selection, classifier design and error analysis.'),
     tarihce=[
-        ('1936', 'Fisher publishes linear discriminant analysis; the Iris data from that paper is still the first example.'),
+        ('1936', 'Fisher publishes linear discriminant analysis; the Iris data from that paper is still a standard first example.'),
         ('1962', 'Hu introduces moment features invariant to translation, scale and rotation.'),
         ('1967', 'Cover and Hart show that with unlimited samples the nearest neighbor error is at most twice the Bayes error.'),
         ('1973', 'Duda and Hart publish the field\'s core textbook, "Pattern Classification and Scene Analysis".'),
@@ -18,22 +18,22 @@ ICERIK = dict(
         ('Feature space', 'Each example is a point; classes are regions in this space.'),
         ('Bayesian decision theory', 'Choose the class with the largest posterior; minimum error.'),
         ('Decision boundary', 'The surface that splits feature space into class regions.'),
-        ('Density estimation', 'Parametric (Gaussian) or nonparametric (Parzen).'),
+        ('Density estimation', 'Finding a class\'s distribution from examples (Gaussian, Parzen).'),
         ('Nearest neighbor', 'Assign a new example to the class of the nearest labeled ones.'),
-        ('Dimensionality reduction', 'Fewer features: PCA keeps variance, LDA separates classes.'),
+        ('Dimensionality reduction', 'Using fewer features: principal components (PCA) keep variance, LDA keeps classes apart.'),
         ('Confusion matrix', 'Shows which class is confused with which.'),
     ],
     akis=[('Sense', 'camera,\nmicrophone'), ('Preprocess', 'noise,\nnormalization'),
           ('Extract\nfeatures', 'discriminative\nmeasures'), ('Classify', 'decision rule'), ('Evaluate', 'error rate,\nconfusion')],
     akis_ornek=('<b>Example:</b> A mail sorting machine scans the postcode on an envelope, binarizes the image and splits it '
-                'into digits, extracts shape features from each digit, decides which digit it is with nearest neighbor or an '
-                'SVM, and sends unreadable envelopes to manual sorting.'),
+                'into digits, extracts shape features from each digit, decides which digit it is with nearest neighbor or a '
+                'support vector machine (SVM), and sends unreadable envelopes to manual sorting.'),
     onkosul_ek=[
         ('Programming', 'arrays, loops and functions in Python or Java', '/teaching/computer-and-introduction-to-programming/?lang=en'),
         ('Linear Algebra', 'vectors, distances, eigenvalues: the language of PCA and LDA', None),
     ],
     ayrisma=[
-        ('MO', 'ML studies learning algorithms in general; this course focuses on the design from measurement to class decision and on the Bayes error.'),
+        ('MO', 'Machine learning studies learning algorithms in general; this course focuses on the design from measurement to class decision and on the Bayes error.'),
         ('BG', 'Computer vision tries to understand the scene in an image; this course treats class decisions from any kind of measurement.'),
         ('GI', 'Image processing enhances and transforms images, and the result is still an image; this course outputs a class label.'),
         ('BIO', 'Biometrics is an application of pattern recognition; this course teaches general decision methods, not person-specific ones.'),

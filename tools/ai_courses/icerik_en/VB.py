@@ -84,12 +84,12 @@ ICERIK = dict(
         ('Can you explain the mean, median, standard deviation and the normal distribution?', '@OI'),
         ('Can you read a table in Python or R and group it by a column?', 'An intro programming course, then a short pandas or dplyr tutorial'),
         ('Can you write a simple SQL query with SELECT, WHERE and GROUP BY?', 'The SQL part of a database course, or online SQL exercises'),
-        ('Can you tell when a chart is misleading?', 'Not required; the course teaches it. If curious, see Tufte\'s book'),
+        ('Can you tell when a chart is misleading?', 'Not required; the course teaches it. If curious, see Tufte\'s book on data graphics'),
     ],
     riskler=[
         ('Confusing correlation with causation', 'Reading causes into correlations leads to wrong decisions: ice cream sales and drownings rise together because both happen in summer.'),
-        ('p-hacking', 'Run enough tests and something will come out "significant"; the hypothesis must be fixed before looking at the data.'),
-        ('Re-identification', 'In data with names removed, ZIP code, birth date and sex are enough to re-identify most people.'),
+        ('p-hacking', 'Run enough tests and something will almost certainly come out "significant"; the hypothesis must be fixed before looking at the data.'),
+        ('Re-identification', 'US studies found that even with names removed, ZIP code, birth date and sex are enough to re-identify most people.'),
         ('Misleading charts', 'A truncated axis or a cherry-picked time window can tell the opposite story with the same data.'),
     ],
 )

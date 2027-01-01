@@ -18,14 +18,14 @@ ICERIK = dict(
         ('Model-view-projection', 'The chain of transforms from object space to screen space.'),
         ('Triangle mesh', 'Representing surfaces with vertices and triangles.'),
         ('Rasterization', 'Finding the pixels a triangle covers.'),
-        ('Z-buffer', 'Visibility by keeping the nearest surface per pixel.'),
-        ('Lighting model', 'Ambient, diffuse and specular: Phong, Blinn-Phong.'),
+        ('Z-buffer', 'Memory that keeps the nearest depth seen so far at each pixel.'),
+        ('Lighting model', 'Computing color as ambient plus diffuse plus specular light: Phong.'),
         ('Texture mapping', 'Wrapping an image or pattern on a surface; UV coordinates.'),
         ('Ray tracing', 'Shooting rays from the camera and tracing light paths backward.'),
     ],
     akis=[('Scene', 'models, lights,\ncamera'), ('Vertex\nprocessing', 'transform\nmatrices'), ('Raster', 'triangles\nto pixels'),
           ('Fragment\nshading', 'light, texture,\nmaterial'), ('Image', 'frame\nbuffer')],
-    akis_ornek=('<b>Example:</b> In a game, a character\'s triangle mesh is projected to the screen by the world and camera '
+    akis_ornek=('<b>Example:</b> In a game, a character\'s triangle mesh is projected to the screen by the model, view and projection '
                 'matrices, rasterization finds the pixels each triangle covers, and a shader computes each pixel\'s '
                 'color from light and texture. This repeats 60 times a second.'),
     onkosul_ek=[
@@ -56,7 +56,7 @@ ICERIK = dict(
         ('Graphics and computer vision are the same.', 'Each is the inverse of the other; they share the camera model but go opposite ways.'),
         ('More triangles are enough for realism.', 'Light, shadow and material often matter more than geometric detail.'),
     ],
-    meslekler=['Graphics programmer', 'Game engine developer', 'Technical artist', 'XR developer', 'Visualization engineer'],
+    meslekler=['Graphics programmer', 'Game engine developer', 'Technical artist', 'Virtual reality developer', 'Visualization engineer'],
     sonra=('Graphics uses linear algebra and GPU programming more concretely than any other course. From here you can '
            'move to real-time rendering, physically based rendering, or in the other direction to computer vision; '
            'generative models and neural rendering are steadily merging the two fields.'),
@@ -91,7 +91,7 @@ ICERIK = dict(
     riskler=[
         ('Photorealistic fakes', 'Realistic rendering makes it easy to produce a convincing photo or video of an event that never happened.'),
         ('Photosensitive epilepsy', 'Fast flashing patterns can trigger seizures; in 1997 a Pokémon episode sent hundreds of children in Japan to hospital.'),
-        ('VR sickness', 'High latency or a low frame rate causes dizziness and nausea in VR; timing is as much a safety issue as the image.'),
+        ('VR sickness', 'High latency or a low frame rate causes dizziness and nausea; timing is as much a safety issue as the image.'),
         ('Convincing but wrong', 'Architectural and scientific visualization approximate light and materials; a beautiful image can justify a wrong decision.'),
     ],
 )

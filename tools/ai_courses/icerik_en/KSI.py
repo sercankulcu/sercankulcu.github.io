@@ -11,7 +11,7 @@ ICERIK = dict(
         ('1970s', 'In DARPA-funded projects, Carnegie Mellon\'s Harpy system recognizes about a thousand words.'),
         ('1980s', 'Hidden Markov models (HMMs) become the standard method of speech recognition.'),
         ('2012', 'Deep neural networks begin replacing Gaussian mixtures in acoustic modeling.'),
-        ('2022', 'OpenAI\'s Whisper is trained end to end on about 680,000 hours of multilingual data.'),
+        ('2022', 'OpenAI\'s Whisper is trained end to end, one network from audio to text, on about 680,000 hours of data.'),
     ],
     kavramlar=[
         ('Sampling', 'Measuring the sound wave thousands of times per second.'),
@@ -27,7 +27,7 @@ ICERIK = dict(
           ('Decode', 'lang. model,\nbeam search'), ('Text', 'measured\nby WER')],
     akis_ornek=('<b>Example:</b> A voice assistant records the question "what\'s the weather tomorrow" at 16 kHz, computes a '
                 'spectrogram from 25 ms frames, the acoustic model gives phoneme probabilities for each frame, and the language '
-                'model turns them into the most likely sentence. The text is passed to NLP for meaning.'),
+                'model turns them into the most likely sentence. The text goes to natural language processing (NLP) for meaning.'),
     onkosul_ek=[
         ('Calculus', 'complex numbers, integrals and an introduction to Fourier series', None),
         ('Programming', 'array operations and reading audio from files in Python', '/teaching/computer-and-introduction-to-programming/?lang=en'),

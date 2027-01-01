@@ -29,7 +29,8 @@ NOT = dict(
         'İkinci soru teknik olduğu kadar toplumsaldır. Ölçülebilen bir şeyi ölçmek (gruplar arası hata oranları) ile '
         'neyin adil sayılacağına karar vermek (hangi ölçüt, hangi eşik) aynı iş değildir. Ders, birincisini sayılarla '
         'yapmayı öğretir; ikincisinde seçimin bir değer yargısı olduğunu açıkça söyler. İyi bir inceleme iki '
-        'soruyu birlikte yanıtlar: açıklama, adalet ölçümü ve belgeleme (model kartı) tek bir çalışmanın parçalarıdır.',
+        'soruyu birlikte yanıtlar: açıklama, adalet ölçümü ve belgeleme tek bir çalışmanın parçalarıdır. Belge genellikle bir '
+        '<em>model kartıdır</em>: modelin amacını, verisini, ölçüm sonuçlarını ve sınırlarını özetler.',
         ('h3', 'Bu dersin makine öğrenmesinden farkı'),
         'Modeli eğitmek ve değerlendirmek <a href="Bolum_03_Makine_Ogrenmesi.html">Makine Öğrenmesi</a> dersinde '
         'öğrenilir. Burada model hazır kabul edilir ve ona dışarıdan bir mercekle bakılır: karar neye dayanıyor, '
@@ -47,7 +48,8 @@ NOT = dict(
              'özniteliklerin başvurucunun değerinde sabitlendiği, kalanların veriden alındığı tahminlerin ortalamasıdır. '
              '<span class="m">i</span> özniteliğinin Shapley değeri, bütün sıralamalarda onu öncesindekilere '
              'eklediğimizde yarattığı değişimin ortalamasıdır: '
-             '<span class="m">φ<sub>i</sub> = ortalama [ v(S ∪ {i}) − v(S) ]</span>. Toplam özelliği: '
+             '<span class="m">φ<sub>i</sub> = ortalama [ v(S ∪ {i}) − v(S) ]</span>; burada <span class="m">S</span>, '
+             'sıralamada <span class="m">i</span>\'den önce gelenlerin kümesi, <span class="m">∅</span> boş kümedir. Toplam özelliği: '
              '<span class="m">Σ φ<sub>i</sub> = v(tümü) − v(∅)</span>.'),
             ('ornek', 'Üç özniteliğin payı', '<p>Öznitelikler: borç oranı (B), gelir (G), kredi geçmişi (K). Başvurucunun '
              'tahmini <span class="m">v(B,G,K) = 0,35</span>; hiçbiri bilinmezken ortalama '
@@ -78,7 +80,7 @@ NOT = dict(
              'geçmişi 4 puan aşağı çekiyor. Başvurucuya "ret nedeniniz ağırlıklı olarak borç oranınız" demek böyle '
              'temellendirilir.</p>'),
             'Öznitelik sayısı <span class="m">n</span> iken sıra sayısı <span class="m">n!</span> olduğundan tam hesap '
-            'hızla imkânsızlaşır; SHAP bu yüzden ağaç modellerinde hızlı ve kesin bir algoritma kullanır, '
+            'hızla imkânsızlaşır. Model açıklamada yaygın kullanılan SHAP yöntemi bu yüzden ağaç modellerinde hızlı ve kesin bir algoritma kullanır, '
             'genel modellerde ise değerleri örnekleyerek yaklaşık hesaplar. Bu ikinci durumda sonuç bir kestirimdir.',
             ('h3', 'Karşı olgusal açıklama'),
             'Başvurucu için asıl yararlı soru çoğu zaman "ne değişseydi kabul edilirdim?" sorusudur. '
@@ -111,7 +113,8 @@ NOT = dict(
              '<strong>Kalibrasyon (burada karar düzeyindeki biçimi, kesinlik eşitliği):</strong> "onay" denenlerin gerçekten hak eden oranı gruplar '
              'arasında eşit olmalı.</p>'),
             ('ornek', 'İki grubun karışıklık matrisi', '<p>İki grup, her birinde 200 başvurucu (değerler temsilidir). '
-             '"Pozitif" kredisini geri ödeyecek olandır; model onay verirse tahmin pozitiftir.</p>'
+             '"Pozitif" kredisini geri ödeyecek olandır; model onay verirse tahmin pozitiftir. DP ve DN doğru '
+             'pozitif ve doğru negatif, YP ve YN yanlış pozitif ve yanlış negatif sayılarıdır.</p>'
              '<div class="nt-tablewrap"><table class="nt-table"><thead><tr><th>Grup</th><th>DP</th><th>YP</th><th>YN</th>'
              '<th>DN</th></tr></thead><tbody>'
              '<tr><td>A</td><td>80</td><td>20</td><td>40</td><td>60</td></tr>'
@@ -148,9 +151,9 @@ NOT = dict(
         dict(baslik='Adalet ölçütleri neden çatışır', govde=[
             'Önceki bölümde üç ölçüt vardı. Hepsini aynı anda sağlamak güzel olurdu, ama çoğu zaman mümkün değildir. '
             'Neden, taban oranlarla ilgilidir. <strong>Taban oranı</strong>, bir gruptaki gerçek pozitiflerin payıdır '
-            '(örneğin kredisini ödeyecek olanların oranı). Gruplar arasında taban oranı farklıysa, kusursuz olmayan bir '
-            'model için kalibrasyon ve eşit hata oranları birlikte sağlanamaz. COMPAS tartışması tam bu çatışmaydı: '
-            'ProPublica yanlış pozitif oranlarındaki farka, risk puanını üreten şirket ise kalibrasyona dayanıyordu.',
+            '(örneğin kredisini ödeyecek olanların oranı). Gruplar arasında taban oranı farklıysa, yanlış onay da veren bir '
+            'model için kalibrasyon ve eşit hata oranları birlikte sağlanamaz. ABD mahkemelerinde kullanılan yeniden suç '
+            'işleme riski puanı COMPAS üzerine tartışma tam bu çatışmaydı: haber kuruluşu ProPublica yanlış pozitif oranlarındaki farka, risk puanını üreten şirket ise kalibrasyona dayanıyordu.',
             ('tanim', 'Taban oranı ile hata oranları arasındaki bağıntı', '<p>Taban oranı <span class="m">p</span>, '
              'kesinlik <span class="m">K</span>, yanlış negatif oranı <span class="m">YNO</span> ise yanlış pozitif oranı '
              '<span class="m">YPO = p/(1 − p) · (1 − K)/K · (1 − YNO)</span> olur. İki grupta <span class="m">K</span> ve '
@@ -220,7 +223,7 @@ NOT = dict(
          '0,15. Hak eden X başvurucuları daha sık reddediliyor, X dezavantajlıdır.'),
         ('Bir ekip işe alım modelinden cinsiyet sütununu çıkarıyor ve modelin artık cinsiyet açısından adil olduğunu '
          'söylüyor. Neden yeterli değildir, ne yapılmalıdır?',
-         'Okul, hobi, özgeçmişteki kelimeler gibi öznitelikler cinsiyeti vekil olarak taşıyabilir; model geçmiş '
+         'Okul, hobi, özgeçmişteki sözcükler gibi öznitelikler cinsiyeti vekil olarak taşıyabilir; model geçmiş '
          'işe alımlardaki yanlılığı yine öğrenir. Adalet, kararların kadın ve erkek adaylar arasındaki dağılımına '
          'bakarak ölçülmelidir (seçim oranı, duyarlılık, yanlış pozitif oranı); bunun için cinsiyet bilgisi '
          'değerlendirme verisinde tutulmalıdır.'),
@@ -231,7 +234,7 @@ NOT = dict(
          'oranları farklıyken kalibrasyon ve eşit hata oranları birlikte sağlanamaz.'),
     ],
     ileri=[
-        'C. Molnar, <em>Interpretable Machine Learning</em> (2. baskı, 2022; çevrim içi): Shapley değerleri, LIME ve '
+        'C. Molnar, <em>Interpretable Machine Learning</em> (2. baskı, 2022; çevrim içi): Shapley değerleri, tek bir tahmini basit bir yerel modelle açıklayan LIME ve '
         'karşı olgusal açıklamalar için kullanımı kolay, örnekli bir başvuru kitabıdır.',
         'S. Barocas, M. Hardt ve A. Narayanan, <em>Fairness and Machine Learning</em> (MIT Press, 2023): adalet ölçütlerini '
         've aralarındaki çatışmaları titiz bir dille anlatır.',

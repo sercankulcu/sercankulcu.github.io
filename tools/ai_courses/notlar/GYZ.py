@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
     excerpt='Bölüm 36 ders notu, Gömülü Yapay Zekâ: bellek ve hesap bütçesi, nicemleme, budama ve bilgi damıtma, çözümlü örnekler.',
-    lead=('Bir akıllı saat, bileğindeki hareketten düştüğümüzü birkaç milisaniyede ve pili tüketmeden anlamak zorundadır; '
-          'veriyi buluta gönderip yanıt beklemek ne yeterince hızlıdır ne de yeterince ucuz. Oysa modelleri sunucuda '
+    lead=('Bir akıllı saat, bilek hareketinden düştüğümüzü hemen ve pili tüketmeden anlamak zorundadır; veriyi sürekli '
+          'buluta göndermek pili bitirir, bağlantı kesildiğinde ise hiç yanıt gelmez. Oysa modelleri sunucuda '
           'eğitirken bellek ve enerji aklımıza bile gelmez. Gömülü yapay zekâ bu iki dünya arasındaki köprü dersidir: '
           'eğitilmiş bir modeli birkaç yüz kilobayt belleği olan bir cihaza sığdırmak, hızlı çalıştırmak ve ne kadar '
           'enerji harcadığını ölçmek. Bu not dersi tanıtır ve üç çekirdek fikrini küçük, elle hesaplanabilen örneklerle '
@@ -29,19 +29,26 @@ NOT = dict(
         'çalışabiliyorsa kullanılamaz.',
         ('h3', 'Eğitim sunucuda, çıkarım cihazda'),
         'Dersin çoğu yanılgısı bu ayrımda çözülür. Eğitim çoğunlukla sunucuda, 32 bitlik kayan noktayla yapılır; cihaza '
-        'giden şey eğitilmiş, dondurulmuş bir modeldir ve cihaz yalnızca <em>çıkarım</em> yapar. Küçültme adımları '
+        'giden şey eğitilmiş, ağırlıkları artık değişmeyen bir modeldir ve cihaz yalnızca <em>çıkarım</em> yapar, yani bu '
+        'modele yeni veri verip sonucunu hesaplar. Küçültme adımları '
         '(nicemleme, budama, damıtma) bu iki aşama arasına girer. Bu notun üç çekirdek bölümü, bir modelin cihaza '
         'sığıp sığmadığını nasıl ölçeceğimizi ve onu nasıl küçülteceğimizi sırayla anlatır.',
     ],
     cekirdek=[
         dict(baslik='Bellek ve hesap bütçesi: verimli evrişim', govde=[
-            'Bir mikrodenetleyicide iki ayrı bellek vardır. Ağırlıklar, program gibi <em>flash</em> belleğe yazılır; '
-            'ara sonuçlar (etkinleştirmeler) ise çıkarım sırasında <em>SRAM</em>\'de tutulur ve SRAM çoğu zaman yalnızca '
+            'Mikrodenetleyici, işlemcisi ve belleği tek yongada olan küçük, ucuz bir bilgisayardır. İki ayrı belleği vardır. '
+            'Ağırlıklar, program gibi, güç kesilince silinmeyen <em>flash</em> belleğe yazılır; ara sonuçlar '
+            '(katmanların çıktıları, yani etkinleştirmeler) ise çıkarım sırasında <em>SRAM</em>\'de tutulur ve SRAM çoğu zaman yalnızca '
             'birkaç yüz kilobayttır. Bu yüzden bir katmanın üç şeyini sayarız: parametre sayısı (flash), çarpma-toplama '
             'sayısı (hesap, gecikme ve enerjiyle ilişkili) ve etkinleştirme belleği (SRAM).',
+            'Kısa bir hatırlatma: evrişim katmanı, <em>çekirdek</em> denen küçük bir ağırlık karesini görüntü üzerinde '
+            'kaydırır ve her konumda altındaki sayılarla çarpıp toplar. Renkli bir görüntünün üç kanalı (kırmızı, yeşil, '
+            'mavi) olduğu gibi katmanların girişi ve çıkışı da kanallardan oluşur. Ayrıntısı '
+            '<a href="Bolum_05_Derin_Ogrenme.html">Derin Öğrenme</a> bölümündedir.',
             ('tanim', 'Evrişim katmanının maliyeti', '<p>Giriş <span class="m">C<sub>g</sub></span> kanallı, çıkış '
              '<span class="m">C<sub>ç</sub></span> kanallı, çekirdek <span class="m">k × k</span> ise parametre sayısı '
-             '<span class="m">k<sup>2</sup> · C<sub>g</sub> · C<sub>ç</sub></span>\'dir. Çıkış haritası '
+             '<span class="m">k<sup>2</sup> · C<sub>g</sub> · C<sub>ç</sub></span>\'dir (çıkış kanalı başına birer '
+             'tane olan eşik (bias) terimleri az olduğu için sayılmaz). Çıkış haritası '
              '<span class="m">H × H</span> ise çarpma-toplama sayısı parametre sayısının <span class="m">H<sup>2</sup>'
              '</span> katıdır, çünkü aynı ağırlıklar her konumda yeniden kullanılır.</p>'),
             'MobileNet ailesinin hilesi <strong>derinlemesine ayrılabilir evrişimdir</strong> (depthwise separable '
@@ -49,8 +56,8 @@ NOT = dict(
             'yöntem işi ikiye böler: önce her kanal kendi başına <span class="m">k × k</span> çekirdekle süzülür '
             '(derinlemesine), sonra <span class="m">1 × 1</span> evrişim kanalları karıştırır (noktasal).',
             ('ornek', 'Standart ve ayrılabilir evrişim', '<p>Giriş <span class="m">32 × 32 × 16</span>, çıkış '
-             '<span class="m">32 × 32 × 32</span>, çekirdek <span class="m">3 × 3</span>, dolgu eşit (çıkış '
-             'haritası da <span class="m">32 × 32</span>).</p>'
+             '<span class="m">32 × 32 × 32</span>, çekirdek <span class="m">3 × 3</span>; kenarlara sıfır '
+             'eklendiği için çıkış haritası da <span class="m">32 × 32</span> kalır.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Standart evrişim.</strong> Parametre: <span class="m">3 · 3 · 16 · 32 = 4608</span>. '
              'Çarpma-toplama: <span class="m">4608 · 1024 = 4 718 592</span>.</li>'
@@ -90,7 +97,7 @@ NOT = dict(
              '</li>'
              '<li><strong>Nicemleme.</strong> <span class="m">q = (80, −127, 35, 0, −50)</span>; '
              '0,004/0,01 = 0,4 sıfıra, −0,503/0,01 = −50,3 ise −50\'ye yuvarlanır.</li>'
-             '<li><strong>Hata.</strong> <span class="m">ŵ = (0,80; −1,27; 0,35; 0; −0,50)</span>; hatalar '
+             '<li><strong>Hata.</strong> <span class="m">ŵ = (0,80; −1,27; 0,35; 0; −0,50)</span>; mutlak hatalar '
              '<span class="m">0, 0, 0, 0,004, 0,003</span>, hepsi <span class="m">s/2 = 0,005</span>\'in altında.</li>'
              '<li><strong>Çıkış.</strong> Gerçek nokta çarpımı <span class="m">w · x = 0,8 − 2,54 − 0,35 + 0,012 − '
              '0,2515 = −2,3295</span>. Nicemlenmişi <span class="m">ŵ · x = 0,8 − 2,54 − 0,35 + 0 − 0,25 = −2,34</span>. '
@@ -123,20 +130,20 @@ NOT = dict(
              '<li><strong>Yorum.</strong> Ağırlıkların yarısı gitti, çıkış 0,62\'den 0,5\'e kaydı. Kalan ağırlıklar '
              'yeniden eğitilirse bu fark çoğunlukla kapanır.</li></ol>'),
             ('hata', '<p>Ağırlıkların yarısı sıfır olunca modelin yarı boyutta ve iki kat hızlı olacağını sanmak. '
-             'Sıfırlar dağınıksa (yapısız budama) yoğun bir donanım yine de hepsini çarpar ve dosya aynı boyutta kalır; '
+             'Sıfırlar dağınıksa (yapısız budama) donanım yine de hepsini çarpar ve dosya aynı boyutta kalır; '
              'kazanç için seyrek biçim ve onu destekleyen donanım gerekir. Bütün kanalları ya da filtreleri atan '
              '<em>yapısal budama</em> daha az sıfır üretir ama gerçek hızlanma sağlar.</p>'),
             'Üçüncü yol <strong>bilgi damıtmadır</strong>: küçük bir öğrenci model, büyük bir öğretmen modelin '
             'çıktılarını taklit edecek biçimde eğitilir. Öğretmenin yalnızca doğru sınıfı değil, sınıflar arasındaki '
             'olasılık dağılımını da vermesi önemlidir; bu dağılım sınıfların birbirine benzerliğini taşır. Bu bilgiyi '
-            'görünür kılmak için softmax\'a <em>sıcaklık</em> <span class="m">T</span> eklenir: '
+            'görünür kılmak için, ham çıktıları toplamı 1 olan olasılıklara çeviren softmax\'a <em>sıcaklık</em> <span class="m">T</span> eklenir: '
             '<span class="m">p<sub>i</sub> = exp(z<sub>i</sub>/T) / Σ exp(z<sub>j</sub>/T)</span>.',
             ('ornek', 'Sıcaklığın etkisi', '<p>Öğretmenin üç sınıf için ham çıktıları (logitler) '
              '<span class="m">z = (5, 2, 1)</span>.</p>'
              '<ol class="nt-steps">'
              '<li><strong>T = 1.</strong> <span class="m">exp(5), exp(2), exp(1) ≈ 148,4; 7,39; 2,72</span>, toplam '
-             '158,5. Olasılıklar <span class="m">≈ (0,936; 0,047; 0,017)</span>: neredeyse tek sınıf, öteki ikisi '
-             'hakkında bilgi yok.</li>'
+             '158,5. Olasılıklar <span class="m">≈ (0,936; 0,047; 0,017)</span>: olasılığın neredeyse tamamı tek '
+             'sınıfta, öteki ikisi zor görülüyor.</li>'
              '<li><strong>T = 4.</strong> Logitler <span class="m">z/T = (1,25; 0,5; 0,25)</span>; üstelleri '
              '<span class="m">≈ 3,49; 1,65; 1,28</span>, toplam 6,42. Olasılıklar '
              '<span class="m">≈ (0,543; 0,257; 0,200)</span>.</li>'
@@ -175,12 +182,12 @@ NOT = dict(
          '<span class="m">−0,2/0,00709 ≈ −28,2 → −28</span>; <span class="m">0,9/0,00709 = 127</span>. Yani '
          '<span class="m">q = (85, −28, 127)</span>.'),
         ('Ağırlıklar <span class="m">(1,27; 0,46; −0,234; 0,007)</span>. (a) <span class="m">s = 0,01</span> ile '
-         'nicemleyip hataları bulun. (b) Aynı ağırlıklara 12,7 değerli bir ağırlık eklenirse ölçek 0,1 olur; yeni '
+         'nicemleyip mutlak hataları bulun. (b) Aynı ağırlıklara 12,7 değerli bir ağırlık eklenirse ölçek 0,1 olur; yeni '
          'nicemlenmiş değerleri ve hataları bulun.',
          '(a) <span class="m">q = (127, 46, −23, 1)</span>; geri çevrilince <span class="m">(1,27; 0,46; −0,23; 0,01)'
          '</span>, hatalar <span class="m">0, 0, 0,004, 0,003</span>. (b) <span class="m">s = 0,1</span> ile '
          '<span class="m">q = (13, 5, −2, 0)</span>; geri çevrilince <span class="m">(1,3; 0,5; −0,2; 0)</span>, hatalar '
-         '<span class="m">0,03; 0,04; 0,034; −0,007</span>. Tek uç değer hatayı yaklaşık on kat büyüttü.'),
+         '<span class="m">0,03; 0,04; 0,034; 0,007</span>. Tek uç değer hatayı yaklaşık on kat büyüttü.'),
         ('Yarıya budamayı (mutlak değeri en küçük dört ağırlığı sıfırlamak) <span class="m">w = (0,5; −0,1; 0,3; 0,05; '
          '−0,4; 0,2; −0,02; 0,6)</span> ve <span class="m">x = (1, 1, 1, 1, 1, 1, 1, 1)</span> için uygulayın; tam ve '
          'budanmış çıkışı bulun.',

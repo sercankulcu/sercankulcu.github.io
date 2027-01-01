@@ -810,7 +810,7 @@
       if (c === 9) return tx(" Kafa sonraki sekme durağına, " + (pa.col + 1) + ". sütuna atlar (HT).", " The head jumps to the next tab stop, column " + (pa.col + 1) + " (HT).");
       if (c === 12) return pb.lines.join("").trim() ? tx(" Sayfa yazıcıdan çıkar (FF); yeni sayfa başlar.", " The page is ejected from the printer (FF); a new page begins.") :
         tx(" Kâğıt boş olduğu için yalnız yeni sayfanın başına geçilir (FF).", " The paper is blank, so the head only moves to the top of a new page (FF).");
-      if (c < 32) return tx(" Bu denetim karakteri kâğıtta iz bırakmaz.", " This control character leaves no mark on the paper.");
+      if (c < 32) return tx(" Bu kontrol karakteri kâğıtta iz bırakmaz.", " This control character leaves no mark on the paper.");
       var old = (pb.lines[pb.row] || "").charAt(pb.col);
       if (EN) return " It is printed on the paper at line " + (pb.row + 1) + ", column " + (pb.col + 1) +
         (old && old !== " " ? "; '" + old + "' was already there, so the new character is printed over it" : "") + ".";

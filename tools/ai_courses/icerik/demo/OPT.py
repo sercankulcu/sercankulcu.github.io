@@ -84,7 +84,7 @@ DEMO = {
       "Adım <b>" + (pts.length - 1) + "</b>: kayıp <b>" + f2(L) + "</b> (en düşük " + f2(an.L) + ")<br>w = " + f2(son[0]) + ", b = " + f2(son[1]);
     var lmax = 1 / an.l1;
     outs[1].innerHTML = "Vadinin basıklığı (koşul sayısı) <b>" + Math.round(an.l1 / an.l2) + "</b>; kararlı kalmak için η &lt; " + f2(lmax) + ". " +
-      (+range.value > lmax ? "Seçilen hız bunu aşıyor." : (an.l1 / an.l2 > 5 ? "Dar yönde salınıp uzun yönde ağır ilerler." : "Daire biçimli vadide hızla iner."));
+      (+range.value > lmax ? "Seçilen hız bunu aşıyor." : (an.l1 / an.l2 > 5 ? (+range.value > lmax / 2 ? "Dar yönde salınıp uzun yönde ağır ilerler." : "Uzun yönde ağır ilerler.") : "Daire biçimli vadide doğrudan çukura iner."));
   }
   function dur() { if (timer) { clearInterval(timer); timer = null; } aBtn[1].classList.remove("is-on"); }
   svg.addEventListener("click", function (ev) {
@@ -101,6 +101,6 @@ DEMO = {
   }); });
   ciz();
 ''',
-    'not': ('Öğrenme hızı küçükse model ağır ilerler, büyükse dar vadide sekip ıraksar. Özellikleri ölçeklemek vadiyi yuvarlar; '
-            'sinir ağlarında normalleştirme bu yüzden eğitimi hızlandırır.'),
+    'not': ('Öğrenme hızı küçükse model ağır ilerler, büyükse dar vadide sekip ıraksar. Öznitelikleri ölçeklemek vadiyi yuvarlar; '
+            'sinir ağlarında girdileri normalleştirmek bu yüzden eğitimi hızlandırır.'),
 }

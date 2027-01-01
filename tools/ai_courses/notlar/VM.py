@@ -25,7 +25,7 @@ NOT = dict(
         'çıktıyı farklı okur. Biri tahmin ister, öteki bulunan örüntüyü bir insana anlatmak ister.',
         'Keşfin kendine özgü bir tehlikesi vardır: yeterince çok şey aranırsa tesadüfler de örüntü gibi görünür. Bu '
         'yüzden dersin gündeminde yalnızca bulmak yok, bulunanı <em>ölçmek</em> de var. Kural için destek, güven ve '
-        'kaldıraç; küme için toplam kare hata; aykırılık için eşik kuralları. Bu ölçütlerin hiçbiri tek başına '
+        'kaldıraç; küme için kümeler içi kareler toplamı; aykırılık için eşik kuralları. Bu ölçütlerin hiçbiri tek başına '
         '"bu bilgi değerlidir" demez; son söz, süreci anlatan <em>bilgi keşfi</em> (KDD) zincirinin son halkasında, alanı '
         'bilen insandadır.',
         ('h3', 'Veri bilgiye nasıl dönüşür'),
@@ -39,7 +39,8 @@ NOT = dict(
             'bulmak ve bunlardan "X varsa Y de var" biçiminde kurallar çıkarmaktır. Üç sayı yeterlidir.',
             ('tanim', 'Destek, güven, kaldıraç', '<p><span class="m">destek(X) = X\'i içeren işlem sayısı / toplam işlem '
              'sayısı</span>. Kural <span class="m">X → Y</span> için: <span class="m">güven = destek(X ∪ Y) / destek(X)</span>, '
-             'yani X\'i alanların kaçta kaçı Y\'yi de alıyor. <span class="m">kaldıraç = güven / destek(Y)</span>: '
+             'yani X\'i alanların kaçta kaçı Y\'yi de alıyor. Burada <span class="m">X ∪ Y</span>, iki kümenin bütün '
+             'öğelerini birden içeren sepetler demektir. <span class="m">kaldıraç = güven / destek(Y)</span>: '
              'birlikteliğin, bağımsızlık durumuna göre kaç kat sık olduğu. Kaldıraç 1\'e yakınsa X ile Y arasında bir ilişki '
              'yoktur; 1\'den küçükse ürünler birlikte beklenenden seyrek görülür.</p>'),
             'Kaba kuvvetle her öğe kümesini saymak olanaksızdır: <span class="m">m</span> öğeden '
@@ -52,7 +53,7 @@ NOT = dict(
              'En küçük destek sayısı 2 (yani 2/8 = 0,25).</p>'
              '<ol class="nt-steps">'
              '<li><strong>Tek öğeler.</strong> makarna 5, sos 5, ekmek 4, peynir 3, süt 3. Hepsi ≥ 2, hepsi sık.</li>'
-             '<li><strong>Aday ikililer.</strong> 5 öğeden <span class="m">C(5,2) = 10</span> aday. Sayılar: '
+             '<li><strong>Aday ikililer.</strong> 5 öğeden <span class="m">C(5,2) = 5·4/2 = 10</span> aday. Sayılar: '
              'makarna-sos 4; ekmek-makarna 2; ekmek-süt 2; peynir-sos 2; ekmek-peynir 1; ekmek-sos 1; makarna-peynir 1; '
              'makarna-süt 1; peynir-süt 1; sos-süt 1. Sık olanlar dört tanedir.</li>'
              '<li><strong>Aday üçlüler.</strong> Örneğin {ekmek, makarna, süt}: alt kümesi {makarna, süt} seyrek '
@@ -77,7 +78,7 @@ NOT = dict(
         dict(baslik='k-ortalamalar ile kümeleme', govde=[
             'Kümelemede etiket yoktur; amaç benzer kayıtları aynı gruba koymaktır. En yaygın yöntem '
             '<strong>k-ortalamalardır</strong>. Küme sayısı <span class="m">k</span> önceden seçilir ve şu döngü '
-            'kümeler değişmeyene dek tekrarlanır: (1) her noktayı en yakın merkeze ata; (2) her merkezi, kendi kümesindeki '
+            'kümeler değişmeyene dek tekrarlanır: (1) her noktayı Öklid uzaklığına göre en yakın merkeze ata; (2) her merkezi, kendi kümesindeki '
             'noktaların ortalamasına taşı. Başarı, <em>kümeler içi kareler toplamıyla</em> (KKT) ölçülür: her noktanın '
             'kendi merkezine uzaklığının karesinin toplamı. Küçük KKT, sıkı kümeler demektir.',
             ('ornek', 'Altı noktada iki adım', '<p>Altı nokta: A(1,1), B(2,1), C(4,3), D(5,4), E(7,5), F(8,6); '
@@ -95,7 +96,7 @@ NOT = dict(
              '<p>Şimdi başlangıçta A ve F seçilseydi: ilk atamada {A, B, C} ile {D, E, F} çıkar, merkezler '
              '(7/3; 5/3) ve (6,67; 5), KKT = 14 ve algoritma orada durur. Aynı veri, aynı algoritma, iki ayrı sonuç; ikincisi '
              'daha iyidir.</p>'),
-            'k-ortalamalar KKT\'yi yalnızca <em>yerel</em> olarak azaltır; her adım kaybı artırmaz ama başlangıç kötüyse '
+            'k-ortalamalar KKT\'yi yalnızca <em>yerel</em> olarak azaltır; hiçbir adım KKT\'yi artırmaz ama başlangıç kötüyse '
             'kötü bir çözümde takılabilir. Bu yüzden algoritma birkaç farklı başlangıçla çalıştırılır ve en küçük KKT\'li '
             'sonuç seçilir; k-means++ gibi başlangıç düzenleri merkezleri birbirinden uzak seçerek işi kolaylaştırır.',
             ('h3', 'k nasıl seçilir?'),
@@ -112,8 +113,8 @@ NOT = dict(
             'Ön işleme sıkıcı görünür ama sonucu algoritma seçiminden çok etkileyebilir. İki klasik örnek ölçeklemeyle '
             'aykırı değerdir.',
             ('h3', 'Ölçekleme'),
-            'Uzaklığa dayanan yöntemler (k-ortalamalar, en yakın komşu) öznitelikleri toplar. Bir öznitelik binlerle, ötekisi '
-            'onlarla ölçülüyorsa ilki her şeye hükmeder. <strong>Min-maks ölçekleme</strong> değeri <span class="m">[0, 1]</span> '
+            'Uzaklığa dayanan yöntemler (k-ortalamalar, en yakın komşu) bütün özniteliklerin farklarını tek bir uzaklıkta '
+            'birleştirir. Bir öznitelik binlerle, öteki onlarla ölçülüyorsa ilki her şeye hükmeder. <strong>Min-maks ölçekleme</strong> değeri <span class="m">[0, 1]</span> '
             'aralığına çeker: <span class="m">x\' = (x − min) / (maks − min)</span>.',
             ('ornek', 'Yaş ve gelir birlikte', '<p>Beş müşteri (yaş, aylık gelir TL): P(25; 30 000), Q(55; 31 000), '
              'R(26; 40 000), S(40; 35 000), T(34; 38 000). Soru: P kime daha yakın, Q\'ya mı, R\'ye mi?</p>'
@@ -128,16 +129,19 @@ NOT = dict(
              '<p>Ölçeklemeden sonra P, R\'ye (hafifçe) daha yakın: sıralama tersine döndü. Ölçekleme, iki özniteliğe eşit söz '
              'hakkı verir; bunun doğru olup olmadığı alan bilgisiyle karar verilecek bir şeydir.</p>'),
             ('h3', 'Aykırı değer'),
-            'Aykırı değer, verinin geri kalanına uymayan kayıttır: bir giriş hatası olabilir, bir sahtekârlık da. Basit bir '
+            'Aykırı değer, verinin geri kalanına uymayan kayıttır: bir giriş hatası olabilir, bir sahtekârlık da. Sıralı verinin dörtte '
+            'biri birinci çeyreğin (Ç1), dörtte üçü üçüncü çeyreğin (Ç3) altında kalır. Basit bir '
             'kural <strong>çeyrekler açıklığıdır</strong> (IQR): <span class="m">K = Ç3 − Ç1</span>; '
             '<span class="m">Ç1 − 1,5K</span>\'nin altı ya da <span class="m">Ç3 + 1,5K</span>\'nin üstü aykırı sayılır.',
             ('ornek', 'Sekiz gelir değeri', '<p>Gelirler (bin TL): 30, 32, 33, 35, 36, 38, 40, 95.</p>'
              '<ol class="nt-steps">'
-             '<li><strong>Çeyrekler.</strong> Sıralı 8 değerde Ç1 = 32 + 0,75 · (33 − 32) = 32,75 ve '
+             '<li><strong>Çeyrekler.</strong> Değerlere 0\'dan 7\'ye sıra numarası verelim. Ç1\'in sırası 0,25 · 7 = 1,75, '
+             'Ç3\'ün sırası 0,75 · 7 = 5,25 olur; komşu iki değerin arası buna göre bölünür: Ç1 = 32 + 0,75 · (33 − 32) = 32,75 ve '
              'Ç3 = 38 + 0,25 · (40 − 38) = 38,5; <span class="m">K = 5,75</span>.</li>'
              '<li><strong>Sınırlar.</strong> Alt <span class="m">32,75 − 8,625 = 24,125</span>, üst '
              '<span class="m">38,5 + 8,625 = 47,125</span>. 95 üst sınırın çok üstünde: aykırı.</li>'
-             '<li><strong>z-puanıyla karşılaştırma.</strong> Ortalama 42,375, standart sapma (anakütle) ≈ 20,12. '
+             '<li><strong>z-puanıyla karşılaştırma.</strong> z-puanı, bir değerin ortalamadan kaç standart sapma uzakta '
+             'olduğudur. Ortalama 42,375, standart sapma (kareler toplamı 8\'e bölünerek) ≈ 20,12. '
              '95 için <span class="m">z = (95 − 42,375)/20,12 ≈ 2,62</span>, yani yaygın 3 eşiğinin altında; z-puanı '
              'aykırılığı <em>kaçırır</em>.</li></ol>'
              '<p>Neden? Aykırı değer ortalamayı da standart sapmayı da kendine doğru şişirir ve kendi z-puanını küçültür. '
@@ -181,10 +185,10 @@ NOT = dict(
         ('Bir kuralın güveni 0,90. Hedef öğe sepetlerin %90\'ında var. Kaldıraç kaçtır, kural ilginç midir?',
          '<span class="m">0,90 / 0,90 = 1</span>: öğe zaten bu sıklıkta alınıyor, X onu artırmıyor. Güven yüksek ama kural '
          'ilginç değil.'),
-        ('Bir analist 1000 rastgele oluşturulmuş "kural"ı %5 anlamlılık düzeyinde sınıyor; hiçbirinde gerçek bir ilişki '
+        ('Bir analist 1000 rastgele oluşturulmuş "kural"ı %5 anlamlılık düzeyinde sınıyor, yani ilişki yokken "var" deme olasılığı her sınamada %5; hiçbirinde gerçek bir ilişki '
          'yok. Yaklaşık kaç kural "anlamlı" çıkar? Bu veri madenciliği için ne anlama gelir?',
          '<span class="m">1000 × 0,05 = 50</span> kural tesadüfen anlamlı görünür. Çok sayıda örüntü aranınca yanlış '
-         'bulgular kaçınılmazdır; çoklu karşılaştırma düzeltmesi ve bulguyu yeni veride sınamak gerekir.'),
+         'bulgular kaçınılmazdır; sınama sayısı arttıkça eşiği sıkılaştırmak (çoklu karşılaştırma düzeltmesi) ve bulguyu yeni veride sınamak gerekir.'),
     ],
     ileri=[
         'J. Han, M. Kamber, J. Pei, <em>Data Mining: Concepts and Techniques</em> (3. baskı, 2011): Apriori, FP-growth, '

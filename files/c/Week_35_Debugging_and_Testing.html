@@ -45,13 +45,13 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Advanced · Week 35</div>
   <h1>Debugging, Testing, and Analysis</h1>
-  <p class="c-wk-lead">Every tool in this session exists because C will not tell you what is wrong on its own. Used together — warnings, a debugger, static analysis, tests, sanitizers, and a gate that runs them all — they turn C from a language where bugs hide into one where they are found on the day they are written.</p>
+  <p class="c-wk-lead">When a C program goes wrong, it usually does not tell you why. The tools of this week help you find the reason. If you use warnings, a debugger, static analysis, tests, and sanitizers together, and run them all automatically on every change, you can find most bugs on the day they are written.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
       <li>Drive GDB: breakpoints, stepping, inspection, watchpoints, and backtraces.</li>
-      <li>Read a core dump from a crash that happened without you.</li>
-      <li>Write unit tests in C and measure which lines they actually exercise.</li>
+      <li>Read the core dump that a crashed program left behind.</li>
+      <li>Write unit tests in C and measure which lines they run.</li>
       <li>Reduce a failing input to the smallest case that still fails.</li>
       <li>Configure a build that fails on a warning, a test failure, or a sanitizer report.</li>
     </ul>
@@ -66,20 +66,22 @@ course:
   <table>
     <thead><tr><th>Stage</th><th>Tool</th><th>Catches</th></tr></thead>
     <tbody>
-      <tr><td>Typing</td><td>Compiler warnings</td><td>Type errors, obvious mistakes — free</td></tr>
+      <tr><td>Typing</td><td>Compiler warnings</td><td>Type errors, obvious mistakes; no extra cost</td></tr>
       <tr><td>Before running</td><td>Static analysis</td><td>Null dereferences, leaks on some paths</td></tr>
       <tr><td>While running</td><td>Sanitizers</td><td>Memory errors, undefined behavior</td></tr>
-      <tr><td>Repeatedly</td><td>Unit tests</td><td>Logic errors; regressions</td></tr>
+      <tr><td>Repeatedly</td><td>Unit tests</td><td>Logic errors; regressions (something that used to work breaks)</td></tr>
       <tr><td>When something fails</td><td>GDB</td><td>Everything else</td></tr>
       <tr><td>Continuously</td><td>CI</td><td>All of the above, on every change</td></tr>
     </tbody>
   </table>
 
-  <p>Cheapest first. A warning costs nothing and is delivered instantly; a debugging session costs an hour. Most of what a beginner debugs with <code>printf</code> would have been a warning under <code>-Wall -Wextra</code>.</p>
+  <p>Start with the cheapest tool. A warning costs nothing and appears at once; a session with the debugger can take an hour. Many of the bugs a beginner looks for with <code>printf</code> would have been a warning under <code>-Wall -Wextra</code>.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">2</span>GDB</h2>
+
+  <p>GDB is the debugger mentioned in week 2: it stops the program where you want, moves through it line by line, and shows the current values of the variables. A place where the program is made to stop is a <em>breakpoint</em>. The list of the function calls that are active at that moment is the <em>backtrace</em>; each call in the list has its own stack frame, as week 11 explained.</p>
 
 <pre><code>gcc -std=c17 -Wall -Wextra -g -O0 prog.c -o prog     # -g, and -O0 for sanity
 gdb ./prog</code></pre>
@@ -106,7 +108,7 @@ gdb ./prog</code></pre>
 
   <h3>The watchpoint</h3>
 
-  <p>This is the command worth learning specifically, because it solves a problem nothing else does: <em>who changed this variable?</em></p>
+  <p>The <code>watch</code> command answers a question that is hard to answer with the other commands: <strong>which line changed this variable?</strong></p>
 
 <pre><code>(gdb) watch total
 Hardware watchpoint 2: total
@@ -116,11 +118,11 @@ Old value = 100
 New value = 0
 update_totals (…) at report.c:88</code></pre>
 
-  <p>The debugger stops at the exact instruction that modified it and shows you the stack. For a variable being corrupted by unrelated code — week 12's out-of-range write, for instance — this is often the only practical approach.</p>
+  <p>The debugger stops at the exact instruction that modified it and shows you the stack. When unrelated code corrupts a variable, as in week 12's out-of-range write, this is often the only practical approach.</p>
 
   <h3>Core dumps</h3>
 
-  <p>When a program crashes on a machine you were not watching, the kernel can write its memory image to a file:</p>
+  <p>When a program crashes, the kernel of the operating system can write the program's memory to a file. This file is called a <em>core dump</em>, and you can examine it later with GDB:</p>
 
 <pre><code>ulimit -c unlimited        # enable core dumps for this shell
 ./prog                     # crashes
@@ -128,28 +130,30 @@ gdb ./prog core            # examine the corpse
 (gdb) bt
 (gdb) info locals</code></pre>
 
-  <p>The backtrace shows exactly where it died and with what values, without reproducing anything. On systemd systems the file is managed by <code>coredumpctl</code>.</p>
+  <p>The backtrace shows exactly where the program stopped and with what values, so you do not have to reproduce the crash. On systemd systems the file is managed by <code>coredumpctl</code>.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">3</span>Static analysis</h2>
 
-  <p>Analysis without running the program, so it reaches paths your tests never take.</p>
+  <p>Static analysis examines the program without running it, so it reaches paths your tests never take.</p>
 
 <pre><code>gcc -fanalyzer -Wall -Wextra -c prog.c      # GCC 10+, built in
 clang --analyze prog.c
 cppcheck --enable=all --std=c17 prog.c
 scan-build make                              # clang, whole project</code></pre>
 
-  <p><code>-fanalyzer</code> is the easiest win: it ships with GCC, needs no extra tool, and finds double frees, use-after-free, null dereferences, and leaks along specific paths — reporting the path it followed, which is what makes the report actionable.</p>
+  <p><code>-fanalyzer</code> is the easiest option to use. It comes with GCC, needs no extra tool, and finds double frees, use-after-free, null dereferences, and leaks along specific paths. It also reports the path it followed, so you can see what to fix.</p>
 
-  <p>Expect false positives. A static analyzer reasons about all possible paths, including ones your invariants exclude but the code does not state. Triage them, suppress the ones you have verified, and keep the report at zero so that a new entry means something.</p>
+  <p>Expect false positives, that is, warnings about code that is in fact correct. A static analyzer reasons about all possible paths, including ones your invariants exclude but the code does not state. Check them one by one, suppress the ones you have verified, and keep the report empty so that a new warning is noticed at once.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Unit tests</h2>
 
-  <p>C has no test framework in the standard library. Frameworks exist — Unity, Check, Criterion, µnit — but a usable harness is about twenty lines, and writing it once makes clear what the frameworks add.</p>
+  <p>A <em>unit test</em> is code that calls a small part of the program, usually one function, with known inputs and compares the result with the expected value. The helper code that runs the tests and reports the failures is called a <em>test harness</em>.</p>
+
+  <p>C has no test framework in the standard library. Frameworks such as Unity, Check, Criterion, and µnit exist, but a usable harness is about twenty lines, and writing one yourself helps you see what the frameworks add.</p>
 
 <pre><code>static int tests_run = 0, tests_failed = 0;
 
@@ -162,22 +166,24 @@ scan-build make                              # clang, whole project</code></pre>
     }                                                           \
 } while (0)</code></pre>
 
-  <p>Two details in that macro matter. <code>#cond</code> stringifies the expression so the report shows what was tested — week 28's stringification, earning its place. And <code>do { … } while (0)</code> makes the macro behave as a single statement, so <code>if (x) CHECK(y); else …</code> parses correctly; without it, the semicolon after the closing brace breaks the <code>else</code>.</p>
+  <p>Two details in that macro matter. <code>#cond</code> stringifies the expression so the report shows what was tested; this is week 28's stringification. And <code>do { … } while (0)</code> makes the macro behave as a single statement, so <code>if (x) CHECK(y); else …</code> parses correctly. Without it, the semicolon after the closing brace ends the <code>if</code> statement, and the compiler reports an error at the <code>else</code>.</p>
 
   <h3>What to test</h3>
 
   <table>
     <thead><tr><th>Case</th><th>Why</th></tr></thead>
     <tbody>
-      <tr><td>The empty input</td><td>Zero elements is where most off-by-ones live</td></tr>
+      <tr><td>The empty input</td><td>Many off-by-one errors appear with zero elements</td></tr>
       <tr><td>One element</td><td>Loops that assume at least two</td></tr>
-      <tr><td>The boundaries</td><td>First, last, and one past — week 10's checklist</td></tr>
-      <tr><td>Failure paths</td><td>Allocation failure, malformed input — untested by default</td></tr>
+      <tr><td>The boundaries</td><td>First, last, and one past; this is week 10's checklist</td></tr>
+      <tr><td>Failure paths</td><td>Allocation failure and malformed input are not tested unless you do it on purpose</td></tr>
       <tr><td>Every bug you fix</td><td>A regression test stops it returning</td></tr>
     </tbody>
   </table>
 
   <h3>Coverage</h3>
+
+  <p>Coverage measures which lines of the program ran while the tests were running. In GCC the <code>--coverage</code> option adds counters to the code, and <code>gcov</code> reads them and writes the report.</p>
 
 <pre><code>gcc --coverage -O0 -c tests.c lib.c
 gcc --coverage -o tests tests.o lib.o
@@ -187,28 +193,28 @@ gcov lib.c
 lcov --capture --directory . --output-file cov.info
 genhtml cov.info --output-directory report</code></pre>
 
-  <p>Coverage tells you which lines ran, which is useful precisely because it exposes the error paths nobody tested. It does not tell you the tests are good — 100% coverage with no assertions proves nothing. Treat a low number as a definite problem and a high number as no evidence either way.</p>
+  <p>This is useful because it exposes the error paths nobody tested. It does not tell you that the tests are good: 100% coverage reached by tests that check nothing proves nothing. Low coverage means that there is untested code; high coverage is not evidence that the tests are good.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>Reducing a failure</h2>
 
-  <p>A crash on a 50 MB input is nearly impossible to reason about. A crash on eleven bytes is nearly impossible to misunderstand. Reduction is a mechanical procedure:</p>
+  <p>It is very hard to find the reason for a crash on a 50 MB input. If the same crash happens on eleven bytes, you can usually see the reason at once. Reduction is a mechanical procedure:</p>
 
   <ol>
-    <li>Confirm it reproduces reliably. An intermittent failure is usually uninitialized memory or a race; fix the reproducibility first.</li>
+    <li>Confirm it reproduces reliably. An intermittent failure is usually a sign of uninitialized memory or a race condition (the result depends on the order in which threads run; week 41); fix the reproducibility first.</li>
     <li>Halve the input and test each half. Keep a half that still fails. If neither half fails alone, the failure needs something from both, so remove smaller pieces instead.</li>
-    <li>Repeat until removing anything makes it pass.</li>
+    <li>Repeat until removing any piece makes the failure disappear.</li>
     <li>Remove program options and features the same way.</li>
   </ol>
 
-  <p><code>creduce</code> and <code>halfempty</code> automate this given a script that reports whether the input still fails. Week 48 produces such inputs by the thousand from a fuzzer, and reduction is what makes them usable.</p>
+  <p><code>creduce</code> and <code>halfempty</code> automate this given a script that reports whether the input still fails. In week 48 a fuzzer produces thousands of such inputs, and they can be examined only after they are reduced.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">6</span>Continuous integration</h2>
 
-  <p>Every tool above is worthless if it is only run when someone remembers. CI runs them on every change and fails the build when they complain.</p>
+  <p>The tools above are of little use if they are run only when someone remembers them. CI (week 29) runs them on every change and fails the build when one of them reports a problem. The file below is for GitHub Actions, GitHub's CI service: <code>on</code> says when it runs, <code>runs-on</code> says on which operating system, and <code>steps</code> lists the commands to run in order.</p>
 
 <pre><code>name: build and test
 on: [push, pull_request]
@@ -237,9 +243,9 @@ jobs:
       - name: coverage
         run: make clean &amp;&amp; make CFLAGS="--coverage -O0" &amp;&amp; ./tests &amp;&amp; gcov *.c</code></pre>
 
-  <p>Two flags make this work as a gate rather than a report. <code>-Werror</code> turns a warning into a failed build. <code>--error-exitcode=1</code> makes Valgrind's findings fail the step — without it, Valgrind prints its report and exits successfully, and nobody reads it.</p>
+  <p>Two options make sure that the problems the tools find stop the build. <code>-Werror</code> turns a warning into a failed build. <code>--error-exitcode=1</code> makes the step fail when Valgrind finds something. Without it, Valgrind prints its report and exits successfully, and the problem is easily missed.</p>
 
-  <p>Sanitizers also need <code>ASAN_OPTIONS=detect_leaks=1</code> on platforms where leak detection is off by default, and AddressSanitizer sets a non-zero exit status on a finding (UndefinedBehaviorSanitizer does so only with -fno-sanitize-recover=undefined), so a test target that runs the instrumented binary fails automatically.</p>
+  <p>Sanitizers also need <code>ASAN_OPTIONS=detect_leaks=1</code> on platforms where leak detection is off by default, and AddressSanitizer sets a non-zero exit status on a finding (UndefinedBehaviorSanitizer does so only with -fno-sanitize-recover=undefined), so a test target that runs the program built with the sanitizers fails automatically.</p>
 </section>
 
 <section>
@@ -482,17 +488,17 @@ int main(void)
 <pre><code>gcc -std=c17 -Wall -Wextra -g -O1 -fsanitize=address,undefined -o tests tests.c
 ./tests ; echo "exit status $?"</code></pre>
 
-  <h3>Why these tests and not others</h3>
+  <h3>Why these tests were chosen</h3>
 
-  <p><strong>The empty map first.</strong> Zero elements is where off-by-ones live, and it is the case a happy-path test never reaches.</p>
+  <p><strong>The empty map first.</strong> Off-by-one errors appear with zero elements, and a test of normal use never reaches this case.</p>
 
-  <p><strong>One bucket, deliberately.</strong> <code>map_create(1)</code> forces every key into the same chain, so the chain-walking code — normally exercised by luck — is exercised on purpose. This is how you test a code path whose occurrence is otherwise probabilistic.</p>
+  <p><strong>One bucket, on purpose.</strong> <code>map_create(1)</code> forces every key into the same chain, so the code that walks the chain is certain to run. With many buckets it would run only when two keys happened to fall into the same bucket.</p>
 
-  <p><strong>Removal from each chain position.</strong> Head, middle, and tail are three different situations in linked-list code. Testing only one is testing a third of the function.</p>
+  <p><strong>Removal from each chain position.</strong> Head, middle, and tail are three different situations in linked-list code. If you test only one of them, bugs in the other two go unnoticed.</p>
 
-  <p><strong>Awkward keys.</strong> The empty string, a 511-byte key, and multibyte UTF-8. Each has broken a real hash table somewhere.</p>
+  <p><strong>Awkward keys.</strong> The empty string, a 511-byte key, and multibyte UTF-8. Keys like these often cause bugs in hash table implementations.</p>
 
-  <p><strong>The exit status.</strong> <code>main</code> returns non-zero when anything failed, which is what makes the suite usable from <code>make test</code> and from CI. A test program that always exits 0 cannot gate anything.</p>
+  <p><strong>The exit status.</strong> <code>main</code> returns non-zero when anything failed, so the suite can be used from <code>make test</code> and from CI. If a test program always exits with 0, <code>make</code> and CI cannot see the failures it finds.</p>
 
   <h3>Measure the coverage</h3>
 
@@ -502,11 +508,11 @@ gcc --coverage -o tests_cov tests.o
 gcov tests.c | head -5
 less tests.c.gcov      # lines marked ##### were never executed</code></pre>
 
-  <p>Look for <code>#####</code> on the allocation-failure branches inside <code>map_put</code>. No test reaches them, because <code>malloc</code> does not fail on demand. Those are the error paths week 27 warned are the least tested code in any program; reaching them needs a failure-injecting allocator or a fault-injection library.</p>
+  <p>Look for <code>#####</code> on the allocation-failure branches inside <code>map_put</code>. No test reaches them, because <code>malloc</code> does not fail on demand. Week 27 described such error paths as the least tested code in any program. To reach them, you use an allocation function that deliberately returns <code>NULL</code> on a chosen call.</p>
 
   <h3>Practice the debugger on a real bug</h3>
 
-  <p>Introduce one, then find it without reading the diff:</p>
+  <p>Put a bug into the code on purpose, then look for it with GDB as if you did not know where it is:</p>
 
 <pre><code>/* in map_remove, forget to decrement: */
 /* m-&gt;count--; */</code></pre>
@@ -530,13 +536,13 @@ gdb ./tests
 (gdb) watch m-&gt;count
 (gdb) continue</code></pre>
 
-  <p>The watchpoint reports every change to the field. When removal happens and no report appears, the missing decrement has identified itself.</p>
+  <p>The watchpoint reports every change to the field. If an entry is removed and no report appears, the decrement is missing.</p>
 
   <h3>Run the static analyzer</h3>
 
 <pre><code>gcc -fanalyzer -Wall -Wextra -c tests.c -o /dev/null</code></pre>
 
-  <p>On this code it is not quiet: it reports paths on which <code>map_create</code> returns <code>NULL</code> and the test still uses <code>m</code>, because <code>CHECK</code> prints a failure but does not stop the test. Returning from the test when <code>m</code> is <code>NULL</code> removes that finding. Delete the <code>free(e-&gt;key)</code> in <code>map_destroy</code> and it can also report the leak, with the path it followed to reach the conclusion — before the program has been run once.</p>
+  <p>On this code it gives warnings: it reports paths on which <code>map_create</code> returns <code>NULL</code> and the test still uses <code>m</code>, because <code>CHECK</code> prints a failure but does not stop the test. Returning from the test when <code>m</code> is <code>NULL</code> removes that finding. Delete the <code>free(e-&gt;key)</code> in <code>map_destroy</code> and it can also report the leak, with the path it followed. The program does not have to run for this.</p>
 </section>
 
 <section>
@@ -546,12 +552,12 @@ gdb ./tests
     <tbody>
       <tr><td>Debugging an optimized build</td><td>Variables "optimized out"; lines jump</td><td>Debug at <code>-O0 -g</code>.</td></tr>
       <tr><td>Forgetting <code>-g</code></td><td>No source lines or variable names</td><td>Always build development binaries with it.</td></tr>
-      <tr><td>Testing only the happy path</td><td>Error paths ship untested</td><td>Test empty, boundary, and failure cases.</td></tr>
+      <tr><td>Testing only normal use</td><td>Error paths are released untested</td><td>Test empty, boundary, and failure cases.</td></tr>
       <tr><td>A test suite that always exits 0</td><td>CI cannot detect a failure</td><td>Return non-zero when anything failed.</td></tr>
       <tr><td>Treating coverage as a quality score</td><td>Tests with no assertions reach 100%</td><td>Use it to find untested paths only.</td></tr>
       <tr><td>Valgrind without <code>--error-exitcode</code></td><td>Reports findings and exits 0</td><td>Set it so the step fails.</td></tr>
       <tr><td>Debugging a huge input</td><td>Too much state to reason about</td><td>Reduce it first.</td></tr>
-      <tr><td>Ignoring static-analysis output</td><td>Real findings buried in false positives</td><td>Triage to zero and keep it there.</td></tr>
+      <tr><td>Ignoring static-analysis output</td><td>Real findings are hidden among false positives</td><td>Work through the report until it is empty and keep it empty.</td></tr>
     </tbody>
   </table>
 </section>
@@ -561,33 +567,33 @@ gdb ./tests
 
   <details>
     <summary>Why debug at <code>-O0</code> rather than <code>-O2</code>?</summary>
-    <p>Because optimization removes variables, merges and reorders lines, and inlines functions, so the debugger reports "optimized out" and the execution point jumps around. At <code>-O0</code> the machine code corresponds to the source line by line. Benchmarking is the reverse case — there <code>-O0</code> is meaningless.</p>
+    <p>Because optimization removes variables, merges and reorders lines, and inlines functions, so the debugger reports "optimized out" and the execution point jumps around. At <code>-O0</code> the machine code corresponds to the source line by line. Benchmarking is the opposite case: there <code>-O0</code> is meaningless.</p>
   </details>
 
   <details>
     <summary>What problem does a watchpoint solve that a breakpoint cannot?</summary>
-    <p>Finding <em>who</em> modified a variable when you do not know where the write happens. A breakpoint requires knowing the location; a watchpoint stops at whatever instruction changes the value and shows the stack. For a variable corrupted by an out-of-range write elsewhere, it is often the only practical method.</p>
+    <p>Finding which code modified a variable when you do not know where the write happens. A breakpoint requires knowing the location; a watchpoint stops at whatever instruction changes the value and shows the stack. For a variable corrupted by an out-of-range write elsewhere, it is often the only practical method.</p>
   </details>
 
   <details>
     <summary>Why force every key into one bucket in a hash-table test?</summary>
-    <p>Because the chain-walking code is otherwise exercised only when collisions happen to occur, which is probabilistic and may not happen at all in a small test. Creating the table with one bucket makes collision handling deterministic, so removal from the head, middle, and tail of a chain can all be tested on purpose.</p>
+    <p>Because the chain-walking code is otherwise exercised only when collisions happen to occur, and in a small test there may be none. Creating the table with one bucket makes collision handling deterministic, so removal from the head, middle, and tail of a chain can all be tested on purpose.</p>
   </details>
 
   <details>
     <summary>Why is 100% coverage not evidence that the tests are good?</summary>
-    <p>Because coverage records which lines executed, not whether anything was checked. A suite that calls every function and asserts nothing reaches full coverage and detects no bugs. Low coverage is a definite problem — those paths are untested — but high coverage is no evidence in the other direction.</p>
+    <p>Because coverage records which lines executed, not whether anything was checked. A suite that calls every function and asserts nothing reaches full coverage and detects no bugs. Low coverage is a definite problem, because those paths are untested, but high coverage does not show that the tests are good.</p>
   </details>
 
   <details>
     <summary>Why must a test program return a non-zero exit status on failure?</summary>
-    <p>Because that is the only thing <code>make</code>, a shell script, and a CI system can see. A suite that prints "FAIL" and exits 0 is a report nobody reads; one that exits non-zero fails the build and blocks the change. It is the same exit-status discipline week 23 applied to command-line tools.</p>
+    <p>Because <code>make</code>, a shell script, and a CI system look only at the exit status. If a suite prints "FAIL" and exits with 0, the failure is easily missed; if it exits with a non-zero status, the build fails and the change is blocked. Week 23 applied the same exit-status rule to command-line tools.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">10</span>Where this leads</h2>
-  <p>Week 36 addresses the class of bug that none of these tools reliably catches at <code>-O0</code>: undefined behavior, which can make a correct-looking program fail only once the optimizer believes it. The undefined-behavior sanitizer you have been running alongside AddressSanitizer becomes the main instrument there.</p>
+  <p>Week 36 addresses the class of bug that none of these tools reliably catches at <code>-O0</code>: undefined behavior, which can make a program that looks correct fail only when it is optimized. The main tool there is the undefined-behavior sanitizer, which you have been running together with AddressSanitizer.</p>
 </section>
 
 <div class="c-wk-next">

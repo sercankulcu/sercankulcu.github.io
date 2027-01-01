@@ -75,15 +75,17 @@ course:
   <p>A <strong>call</strong> uses it:</p>
 <pre><code>int sum = add(3, 4);</code></pre>
 
+  <p>The first line of the definition gives the return type (<code>int</code>), the name of the function (<code>add</code>) and, in parentheses, the parameters (<code>a</code> and <code>b</code>). A parameter is a variable that gets its value from the call; the 3 and 4 written in the call are arguments. In this call <code>a</code> becomes 3, <code>b</code> becomes 4, and the body runs. <code>return</code> ends the function and puts the result in place of the call, so <code>sum</code> becomes 7. A function that returns no value has the return type <code>void</code>; it ends after its last statement or at a <code>return;</code> with no value.</p>
+
   <p>The compiler reads a file top to bottom and must know a function's interface before it sees a call. Two ways to arrange that: define the function above its first use, or declare it at the top and define it anywhere. The second scales better, and in week 28 the declarations move into a header file.</p>
 
   <h3>Why prototypes matter</h3>
-  <p>A prototype lets the compiler check the call. Without one, in pre-C99 code, the compiler assumed the function returned <code>int</code> and checked nothing at all:</p>
+  <p>A prototype lets the compiler check the call. Without one, in pre-C99 code, the compiler assumed the function returned <code>int</code> and checked nothing at all. Suppose <code>square</code> takes a <code>double</code> and returns a <code>double</code>:</p>
 
 <pre><code>/* no declaration in scope */
 double result = square(3.0);   /* compiler assumes int square() */</code></pre>
 
-  <p>The compiler assumed an <code>int</code> result and did not check the argument, so the returned <code>double</code> would be read as an <code>int</code>. The result is garbage, and in C89 there was no diagnostic. C89 introduced the prototypes that make checking possible, and C99 removed implicit declarations; modern compilers now reject the call:</p>
+  <p>In this call the returned <code>double</code> would be read as an <code>int</code>. The result is garbage, and in C89 there was no diagnostic. C89 introduced the prototypes that make checking possible, and C99 removed implicit declarations; modern compilers now reject the call:</p>
 
 <pre><code>error: implicit declaration of function 'square'
        [-Wimplicit-function-declaration]</code></pre>
@@ -91,13 +93,13 @@ double result = square(3.0);   /* compiler assumes int square() */</code></pre>
   <h3><code>void</code> in both positions</h3>
 <pre><code>void print_banner(void);     /* returns nothing, takes nothing */</code></pre>
 
-  <p>Write <code>(void)</code> for an empty parameter list, not <code>()</code>. In C89, empty parentheses mean "unspecified parameters — check nothing", which switches off the very checking prototypes exist to provide. C23 finally made <code>()</code> mean the same as <code>(void)</code>, but the explicit form remains correct everywhere.</p>
+  <p>Write <code>(void)</code> for an empty parameter list, not <code>()</code>. Before C23, empty parentheses mean "unspecified parameters — check nothing", which switches off the very checking prototypes exist to provide. C23 finally made <code>()</code> mean the same as <code>(void)</code>, but the explicit form remains correct everywhere.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">2</span>The call stack</h2>
 
-  <p>Week 17 covers program memory layout in full; the part needed now is the stack.</p>
+  <p>Week 17 covers program memory layout in full; the part needed now is the stack. The stack is a region of memory set aside for the data of function calls. It works like a pile of plates: the last one added is the first one removed.</p>
 
   <p>When a function is called, the machine pushes a <strong>stack frame</strong> containing the arguments, the local variables, and the address to return to. When the function returns, that frame is popped and the memory is reused by the next call.</p>
 
@@ -137,7 +139,7 @@ double result = square(3.0);   /* compiler assumes int square() */</code></pre>
 
   <p><strong>Local variables do not survive the return.</strong> The frame is gone; the memory belongs to whatever is called next. Returning a pointer to a local is therefore returning a pointer to memory that no longer belongs to you — week 16's "dangling return".</p>
 
-  <p><strong>Deep recursion exhausts the stack.</strong> Each call consumes a frame, and the stack has a fixed size — typically 8 MB on Linux. Week 18 measures exactly how deep you can go.</p>
+  <p><strong>Deep recursion exhausts the stack.</strong> A function that calls itself is called recursive (week 18). Each call consumes a frame, and the stack has a fixed size — typically 8 MB on Linux. Week 18 measures how deep such calls can go.</p>
 </section>
 
 <section>
@@ -184,7 +186,7 @@ int main(void)
   <p>A function should do one thing that can be named without using "and". <code>read_config_and_connect</code> is two functions. The test is the name: if an honest name needs a conjunction, split it.</p>
 
   <h3>Reporting failure</h3>
-  <p>C has no exceptions. A function that can fail must say so through its return value or through an output parameter, and the caller must check. Three conventions dominate:</p>
+  <p>Some languages, such as C++ and Java, have a mechanism that passes an error to the calling function automatically; it is called an exception. C has no exceptions. A function that can fail must say so through its return value or through an output parameter (a parameter that takes the address of the variable where the result should be written), and the caller must check. Three conventions dominate:</p>
 
   <table>
     <thead><tr><th>Convention</th><th>Example</th><th>Use when</th></tr></thead>
@@ -199,7 +201,7 @@ int main(void)
 
   <h3><code>static</code> for helpers</h3>
 <pre><code>static int helper(int x) { … }</code></pre>
-  <p>Marking a function <code>static</code> restricts its name to the current source file. Use it for everything that is not part of a file's public interface: it prevents name collisions, lets the compiler inline more aggressively, and documents intent. Week 28 makes this the basis of information hiding.</p>
+  <p>Marking a function <code>static</code> restricts its name to the current source file. Use it for everything that is not part of a file's public interface: it prevents name collisions, lets the compiler inline more freely (put the body of the function in place of the call), and documents intent. Week 28 makes this the basis of information hiding.</p>
 
   <h3>Parameters</h3>
   <ul>
@@ -240,6 +242,8 @@ int main(void)
 }</code></pre>
 
   <p>Nothing is wrong with the output. What is wrong is that no part of it can be reused, tested, or read independently, and the reader must hold the whole thing in their head at once.</p>
+
+  <p>In the version below, <code>const int values[]</code> is an array parameter that the function only reads. In <code>mean</code>, <code>double *out</code> takes the address of the variable where the result goes; <code>*out = …</code> writes to that variable, and the call passes its address as <code>&amp;average</code>. Week 13 explains this notation.</p>
 
   <h3>The same program, decomposed</h3>
 
@@ -322,6 +326,13 @@ static void print_report(const int values[], size_t n)
            count_at_least(values, n, PASS_MARK), n);
 }
 
+/* n is a copy: doubling it does not touch the caller's variable. */
+static void try_to_double(int n)
+{
+    n = n * 2;
+    printf("inside: %d\n", n);
+}
+
 int main(void)
 {
     const int scores[] = { 88, 92, 79, 95, 61, 73, 84 };
@@ -335,7 +346,7 @@ int main(void)
     puts("\n-- pass by value --");
     int value = 5;
     printf("before: %d\n", value);
-    /* try_to_double(value) would change nothing; see below */
+    try_to_double(value);
     printf("after:  %d\n", value);
 
     return EXIT_SUCCESS;

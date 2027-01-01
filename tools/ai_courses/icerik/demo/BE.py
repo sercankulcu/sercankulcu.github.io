@@ -78,5 +78,5 @@ DEMO = {
   ciz();
 ''',
     'not': ('IDF, birçok makalede geçen “sipariş”, “kargo” gibi sözcüklerin ağırlığını düşürür; ayırt edici “hasarlı” öne çıkar. '
-            'TF düğmesiyle farkı görün. Kökü ilk dört harfle almak Türkçe ekleri basitçe yutar.'),
+            'TF düğmesiyle farkı görün (ağırlık = sayım × ln(N/df)). Kökü ilk dört harfle almak Türkçe ekleri basitçe yutar.'),
 }

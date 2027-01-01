@@ -94,11 +94,11 @@ char greeting[]  = "hello";     /* identical — the compiler adds '\0' */</code
     <p class="c-wk-cap">Five characters, six bytes. The gap between <code>strlen</code> and <code>sizeof</code> is the source of most buffer bugs.</p>
   </div>
 
-  <p>Two consequences follow immediately, and both cost real money every year.</p>
+  <p>Two consequences follow immediately, and both are common sources of bugs.</p>
 
-  <p><strong>Length is O(n), not O(1).</strong> <code>strlen</code> walks the whole string. Calling it in a loop condition — <code>for (i = 0; i &lt; strlen(s); i++)</code> — makes an O(n) loop into an O(n²) one. Compute it once.</p>
+  <p><strong>Length is O(n), not O(1).</strong> This notation says how the work grows with the input: O(1) means independent of the length, O(n) proportional to it, and O(n²) proportional to its square (week 33). <code>strlen</code> walks the whole string. Calling it in a loop condition — <code>for (i = 0; i &lt; strlen(s); i++)</code> — makes an O(n) loop into an O(n²) one. Compute it once.</p>
 
-  <p><strong>Every buffer needs one extra byte.</strong> A buffer for ten characters must be <code>char buf[11]</code>. Off-by-one here is not a wrong answer; it is memory corruption.</p>
+  <p><strong>Every buffer needs one extra byte.</strong> A buffer for ten characters must be <code>char buf[11]</code>. If that byte is missing, the result is not only wrong; memory is corrupted.</p>
 </section>
 
 <section>
@@ -112,7 +112,7 @@ pointer[0] = 'H';            /* undefined behavior — usually crash */</code></
 
   <p>The distinction is not stylistic. The first line creates a six-byte array on the stack and copies the literal into it. The second stores the <em>address</em> of the literal, which lives in a read-only section of the executable — the <code>.rodata</code> section that week 52 inspects directly. Writing there fails at the hardware level.</p>
 
-  <p>Always declare a pointer to a literal as <code>const</code>, so the compiler catches the mistake rather than the operating system:</p>
+  <p>Always declare a pointer to a literal as <code>const</code>, so the compiler catches the mistake rather than the operating system. <code>const char *</code> says that the characters cannot be changed through this pointer; the pointer itself can still be made to point elsewhere (week 16):</p>
 
 <pre><code>const char *pointer = "hello";
 pointer[0] = 'H';            /* now a compile error */</code></pre>
@@ -132,7 +132,7 @@ pointer[0] = 'H';            /* now a compile error */</code></pre>
       <tr><td><code>strcmp(a, b)</code></td><td>&lt;0, 0, or &gt;0</td><td>Returns 0 for <em>equal</em> — the opposite of a boolean</td></tr>
       <tr><td><code>strcat(dst, src)</code></td><td>Append</td><td>No bound, and rescans <code>dst</code> every call</td></tr>
       <tr><td><code>strchr(s, c)</code></td><td>Pointer to the first <code>c</code>, or <code>NULL</code></td><td>Searches for a <code>char</code>, not a string</td></tr>
-      <tr><td><code>strstr(h, n)</code></td><td>Pointer to the first occurrence of <code>n</code></td><td>Returns a pointer into <code>h</code>, not a copy</td></tr>
+      <tr><td><code>strstr(h, n)</code></td><td>Pointer to the first occurrence of <code>n</code>, or <code>NULL</code></td><td>Returns a pointer into <code>h</code>, not a copy</td></tr>
       <tr><td><code>strtok(s, delims)</code></td><td>Split into tokens</td><td><strong>Modifies <code>s</code></strong> and keeps hidden static state</td></tr>
     </tbody>
   </table>
@@ -143,13 +143,13 @@ if (strcmp(a, b))       { /* the strings DIFFER   */ }</code></pre>
   <p>The second reads like "if a equals b" and means the opposite. Always compare explicitly against 0.</p>
 
   <h3><code>strncpy</code> is not the safe <code>strcpy</code></h3>
-  <p>It looks like a bounded copy and is widely used as one. It is not. If the source is at least <code>n</code> bytes, <strong>no terminator is written</strong>, and you are left with an unterminated character array that the next <code>strlen</code> will run off the end of.</p>
+  <p>It looks like a bounded copy and is widely used as one, but it does not behave like one. If the source is at least <code>n</code> bytes, <strong>no terminator is written</strong>, and you are left with an unterminated character array that the next <code>strlen</code> will run off the end of.</p>
 
 <pre><code>char dst[5];
 strncpy(dst, "hello world", 5);   /* dst = "hello" with NO terminator */
 printf("%s\n", dst);              /* reads past the end */</code></pre>
 
-  <p>It also pads with zeros to the full length when the source is shorter, which is wasted work on a large buffer. It was designed in the 1970s for fixed-length fields such as file names in Unix directory entries, not for safety. Use <code>snprintf</code> instead:</p>
+  <p>It also pads with zeros to the full length when the source is shorter, which is wasted work on a large buffer. It was designed in the 1970s for fixed-length fields such as file names in Unix directory entries, not for safety. Use <code>snprintf</code> instead; it formats like <code>printf</code> but writes the result into an array rather than to the screen (section 5):</p>
 
 <pre><code>snprintf(dst, sizeof dst, "%s", source);   /* always terminates */</code></pre>
 
@@ -161,7 +161,7 @@ while (token != NULL) {
     token = strtok(NULL, ",");    /* NULL means "continue the same string" */
 }
 /* text is now "a\0b\0c" */</code></pre>
-  <p>It writes terminators into your buffer and remembers its position in a hidden static variable, which makes it unusable from two places at once and unsafe with threads. Week 41 returns to this under reentrancy; the thread-safe variant is <code>strtok_r</code>.</p>
+  <p>It writes terminators into your buffer and remembers its position in a hidden static variable, one that keeps its value between calls. That makes it unusable from two places at once and unsafe with threads, which are parts of one program running concurrently. Week 41 returns to this under reentrancy; the thread-safe variant is <code>strtok_r</code>.</p>
 </section>
 
 <section>
@@ -195,12 +195,14 @@ isalpha(c)  isdigit(c)  isalnum(c)  isspace(c)
 isupper(c)  islower(c)  ispunct(c)
 toupper(c)  tolower(c)</code></pre>
 
-  <p>One subtlety with a real consequence: these take an <code>int</code> whose value must be representable as <code>unsigned char</code>, or be <code>EOF</code>. Passing a plain <code>char</code> that is negative — which happens with byte values above 127 where <code>char</code> is signed, as week 4 noted — is undefined behavior. Cast:</p>
+  <p><code>isalpha</code> tests for letters, <code>isdigit</code> for digits, <code>isalnum</code> for either, <code>isspace</code> for whitespace such as spaces, tabs and newlines, <code>isupper</code> and <code>islower</code> for upper- and lower-case letters, and <code>ispunct</code> for punctuation. Each returns a nonzero value for yes (not necessarily 1) and 0 for no. <code>toupper</code> and <code>tolower</code> return the letter in the other case and leave everything else unchanged.</p>
+
+  <p>One detail matters here: these functions take an <code>int</code> whose value must be representable as <code>unsigned char</code>, or be <code>EOF</code>. Passing a plain <code>char</code> that is negative — which happens with byte values above 127 where <code>char</code> is signed, as week 4 noted — is undefined behavior. Cast:</p>
 
 <pre><code>if (isalpha((unsigned char)s[i])) { … }</code></pre>
 
   <h3>Building strings safely</h3>
-  <p><code>snprintf</code> is the workhorse. It writes at most <code>size</code> bytes including the terminator, always terminates if <code>size</code> is not zero, and returns the length it <em>would</em> have written — which is how you detect truncation.</p>
+  <p><code>snprintf</code> is the main tool for building strings. It writes at most <code>size</code> bytes including the terminator, always terminates if <code>size</code> is not zero, and returns the length it <em>would</em> have written — which is how you detect truncation.</p>
 
 <pre><code>char line[32];
 int needed = snprintf(line, sizeof line, "%s: %d", name, score);
@@ -346,11 +348,13 @@ int main(void)
     return EXIT_SUCCESS;
 }</code></pre>
 
+<p>In <code>*dst++ = *src++</code> inside <code>my_strcpy</code>, the postfix <code>++</code> binds first and applies to the pointer (week 6), but the value of the expression is the old value of the pointer. The effect is that <code>*dst = *src</code> is copied and then both pointers move forward by one. The value of the assignment is the character copied, so the loop stops when that value is <code>'\0'</code>, after the terminator itself has been copied.</p>
+
 <pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=address -o strings strings.c
 ./strings</code></pre>
 
-  <h3>The crash worth causing</h3>
-  <p>Add these two lines and run it:</p>
+  <h3>The crash experiment</h3>
+  <p>Add these two lines, and this time build without <code>-fsanitize=address</code> and run it (with the sanitizer on, the same error appears as an AddressSanitizer report):</p>
 
 <pre><code>char *literal = "hello";      /* no const — the compiler allows it */
 literal[0] = 'H';             /* undefined behavior */</code></pre>
@@ -362,9 +366,9 @@ literal[0] = 'H';             /* undefined behavior */</code></pre>
 literal[0] = 'H';</code></pre>
 <pre><code>error: assignment of read-only location '*literal'</code></pre>
 
-  <p>The same defect, moved from a run-time crash to a compile-time error by one keyword. That is the entire argument for <code>const</code> correctness, which week 16 develops into a discipline.</p>
+  <p>The same defect, moved from a run-time crash to a compile-time error by one keyword. That is the reason for <code>const</code> correctness, which week 16 develops into a systematic practice.</p>
 
-  <h3>The overflow worth causing</h3>
+  <h3>The overflow experiment</h3>
 <pre><code>char tiny[4];
 strcpy(tiny, "far too long");   /* no bound checking anywhere */</code></pre>
 
@@ -400,7 +404,7 @@ WRITE of size 13 at 0x7ffd... thread T0
 
   <details>
     <summary>Why must a buffer holding ten characters be declared with size 11?</summary>
-    <p>Because a C string carries no length field; the end is marked by a <code>'\0'</code> byte that occupies storage like any other character. <code>strlen</code> reports the characters before it, so the array must hold length + 1 bytes. Sizing for the length alone is not a wrong answer; it is a buffer overflow.</p>
+    <p>Because a C string carries no length field; the end is marked by a <code>'\0'</code> byte that occupies storage like any other character. <code>strlen</code> reports the characters before it, so the array must hold length + 1 bytes. If you size it for the length alone, the buffer overflows.</p>
   </details>
 
   <details>

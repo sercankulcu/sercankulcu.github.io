@@ -234,7 +234,7 @@ course:
   <li><strong>Network flow.</strong> In a network whose edges have capacities, find the largest amount of flow that can be sent from a source to a sink.</li>
 </ol>
 
-<p>Traversal is the most fundamental of these families, because most of the other algorithms have a traversal at their core. Dijkstra's algorithm is essentially a breadth-first search with the queue replaced by a priority queue, and flow algorithms use a traversal in every round to look for an augmenting path. <a href="#tab-gunluk">Table 5.1</a> gives an everyday counterpart for three of the algorithms.</p>
+<p>Traversal is the most fundamental of these families, because most of the other algorithms have a traversal at their core. Dijkstra's algorithm is essentially a breadth-first search with the queue replaced by a priority queue, and flow algorithms use a traversal in every round to look for a path that can still carry more flow, called an augmenting path. <a href="#tab-gunluk">Table 5.1</a> gives an everyday counterpart for three of the algorithms.</p>
 
 <div class="nt-tablewrap" id="tab-gunluk">
 <table class="nt-table">
@@ -602,7 +602,7 @@ dfs_stack(0)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output
   <li><strong>The neighbors come out in reverse.</strong> Neighbors are pushed in list order, but the last one pushed is the first to come off. After 0, whose list is <code>[1, 2, 7]</code>, the next vertex popped is 7, not 1, so the visit order differs from that of the recursive version.</li>
 </ul>
 
-<p>A small example shows why marking is done at pop time. Suppose 0 has neighbors 1 and 2, and 2 has neighbor 1. If vertices were marked when pushed, 1 and 2 would both be marked while 0 was being processed. When 2 was popped, its neighbor 1 would already be marked and would not be pushed, so 1 would be processed as the second child of 0 rather than from below 2. Every vertex would still be visited once, but the branch starting at 2 would not have been followed to its end, and the order would no longer be depth-first. Marking at pop time ensures that each vertex is processed from the place where it was most recently discovered, which is exactly the "deep first" rule of DFS.</p>
+<p>A small example shows why marking is done at pop time. Suppose 0 has neighbors 1, 2, and 3, and 3 has neighbor 1. If vertices were marked when pushed, 1, 2, and 3 would all be marked while 0 was being processed. When 3 was popped, its neighbor 1 would already be marked and would not be pushed again, so 2 would come next and 1 last, giving <code>0 3 2 1</code>. Every vertex would still be visited once, but the search would have moved on to 2 without going down from 3 to 1, so it would not be depth-first. The version that marks at pop time goes from 3 to 1 and prints <code>0 3 1 2</code>. Marking at pop time ensures that each vertex is processed from the place where it was most recently discovered, which is exactly the "deep first" rule of DFS.</p>
 
 <h3 id="s41-3-7"><span class="nt-num">5.3.7</span>Code trace: dfs_stack(0)</h3>
 
@@ -677,10 +677,10 @@ dfs_stack(0)</code></pre><div class="py-cikti"><span class="py-cikti__ad">Output
 
 <ul>
   <li><strong>Reachability and connected components.</strong> After a DFS from <span class="m">s</span>, <span class="m">t</span> is reachable exactly when <code>visited[t]</code> is true. In an undirected graph, the number of times DFS has to be started equals the number of connected components.</li>
-  <li><strong>Cycle detection.</strong> In a directed graph, an edge to a vertex on the call stack (a yellow vertex) is called a <strong>back edge</strong>. A back edge, together with the tree path from its target down to its source, forms a cycle. Conversely, if the graph has a cycle, every other vertex on it is discovered before the cycle's first-discovered vertex finishes, so the cycle's edge back to that vertex is a back edge. A directed graph therefore has a cycle exactly when DFS finds a back edge.</li>
+  <li><strong>Cycle detection.</strong> In a directed graph, an edge to a vertex on the call stack (a yellow vertex) is called a <strong>back edge</strong>. A back edge, together with the tree path from its target down to its source, forms a cycle. Conversely, if the graph has a cycle, every other vertex on it is discovered before the cycle's first-discovered vertex finishes, so the cycle's edge back to that vertex is a back edge. A directed graph therefore has a cycle exactly when DFS finds a back edge. An edge to a finished (dark) vertex does not indicate a cycle. It is a <strong>forward edge</strong> if its target is a descendant of its source in the DFS tree, and a <strong>cross edge</strong> otherwise; in the trace, <span class="m">0→2</span> is a forward edge and <span class="m">4→6</span> is a cross edge.</li>
   <li><strong>Topological sorting.</strong> In a directed acyclic graph, the reverse of the finishing order is a topological order.</li>
   <li><strong>Strongly connected components.</strong> The algorithms of Tarjan and Kosaraju are built on DFS.</li>
-  <li><strong>Bridges and articulation points, puzzle solving.</strong> Bridges are found with Tarjan's low-link idea, and backtracking algorithms for puzzles such as Sudoku and the eight queens problem are DFS on an implicit graph.</li>
+  <li><strong>Bridges and articulation points, puzzle solving.</strong> Bridges are found with Tarjan's low-link idea, and backtracking algorithms for puzzles such as Sudoku and the eight queens problem are DFS on an implicit graph, one that is never stored in full and whose neighbors are computed as they are needed.</li>
 </ul>
 
 <p>What DFS cannot do is just as important: <strong>DFS does not find shortest paths.</strong> The path along which it first reaches a target may be a long detour. In the directed example DFS reached 6 along 0 → 1 → 2 → 3 → 5 → 6, five edges, when the shortest path had three. In the undirected graph of <a href="#ornek-ag-dfs">Example 5.3</a>, the DFS tree path from A to G is A–B–D–C–E–F–G, six edges, while the shortest path, A–B–D–F–G, has four. Finding the path with the fewest edges requires breadth-first search.</p>
@@ -865,7 +865,7 @@ parent: [-1, 1, 1, 1, 1, 2, 2, 3]</pre></div></div>
   <li><code>if dist[w] == -1:</code> checks whether the neighbor is new. If it is, <code>dist[w] = dist[v] + 1</code> places <span class="m">w</span> in the level after that of <span class="m">v</span>, and <code>parent[w] = v</code> records that <span class="m">w</span> was reached from <span class="m">v</span>. At the end the function returns both arrays.</li>
 </ul>
 
-<p>Let us trace the code on the undirected example graph with vertices 1 to 8 (1–2, 1–3, 1–4, 1–5, 2–6, 2–7, 3–8). The table shows the arrays at indices 1–8, with "—" marking an undiscovered vertex (<code>dist = −1</code>, <code>parent = −1</code>).</p>
+<p>Let us trace the code on the undirected example graph with vertices 1 to 8 (1–2, 1–3, 1–4, 1–5, 2–6, 2–7, 3–8). Since the vertices start at 1, the arrays have length 9 and slot 0 goes unused. The table shows the arrays at indices 1–8, with "—" marking an undiscovered vertex (<code>dist = −1</code>, <code>parent = −1</code>).</p>
 
 <div class="nt-tablewrap" id="tab-bfsuz-iz">
 <table class="nt-table">
@@ -972,7 +972,7 @@ None</pre></div></div>
     <tr><th scope="row">Auxiliary structure</th><td>Stack (LIFO) or recursion</td><td>Queue (FIFO)</td></tr>
     <tr><th scope="row">Traversal pattern</th><td>Follows one branch to its end, then backs up</td><td>Layer by layer, in order of distance</td></tr>
     <tr><th scope="row">Time</th><td><span class="m">O(V + E)</span> with lists; <span class="m">O(V<sup>2</sup>)</span> with a matrix</td><td><span class="m">O(V + E)</span> with lists; <span class="m">O(V<sup>2</sup>)</span> with a matrix</td></tr>
-    <tr><th scope="row">Extra memory</th><td><span class="m">O(V)</span>: the longest path is on the stack</td><td><span class="m">O(V)</span>: the widest level is in the queue</td></tr>
+    <tr><th scope="row">Extra memory</th><td>Recursive: <span class="m">O(V)</span>, the longest path is on the stack; <code>dfs_stack</code>: <span class="m">O(E)</span></td><td><span class="m">O(V)</span>: the widest level is in the queue</td></tr>
     <tr><th scope="row">Shortest path</th><td>No</td><td>Yes (in an unweighted graph)</td></tr>
     <tr><th scope="row">Tree produced</th><td>Deep and thin</td><td>Shallow and wide</td></tr>
     <tr><th scope="row">Typical uses</th><td>Cycles, components, topological order, SCCs, backtracking</td><td>Fewest steps, levels, bipartiteness test, spreading</td></tr>
@@ -1022,7 +1022,7 @@ None</pre></div></div>
 
 <p>A common misconception is that a component consists of a vertex together with everything reachable from it. Every vertex is reachable from 8, but <span class="m">{1, …, 8}</span> is not an SCC, since there is no way back from 1 to 8, for example. An SCC requires reachability in both directions.</p>
 
-<p>Contracting each component to a single vertex while keeping the edges between components gives the <strong>component graph</strong>. In the example in the figure its edges are <span class="m">{8} → {4, 5}</span>, <span class="m">{8} → {6, 7}</span>, <span class="m">{4, 5} → {1, 2, 3}</span>, <span class="m">{4, 5} → {6, 7}</span>, and <span class="m">{6, 7} → {1, 2, 3}</span>. The component graph is always acyclic: if there were paths in both directions between two components, their vertices would be mutually reachable, and the two components would really be one. This structure has many applications, among them finding communities of people who follow each other in social networks, compiling mutually dependent modules together, and solving the 2-SAT problem in logic.</p>
+<p>Contracting each component to a single vertex while keeping the edges between components gives the <strong>component graph</strong>. In the example in the figure its edges are <span class="m">{8} → {4, 5}</span>, <span class="m">{8} → {6, 7}</span>, <span class="m">{4, 5} → {1, 2, 3}</span>, <span class="m">{4, 5} → {6, 7}</span>, and <span class="m">{6, 7} → {1, 2, 3}</span>. The component graph is always acyclic: if there were paths in both directions between two components, their vertices would be mutually reachable, and the two components would really be one. This structure has many applications, among them finding communities of people who follow each other in social networks, compiling mutually dependent modules together, and solving the 2-SAT problem in logic, which asks whether a formula whose clauses each contain at most two variables can be made true.</p>
 
 <p>The crudest way to find the components is to run a traversal from every vertex and check mutual reachability pair by pair, which takes <span class="m">O(V · (V + E))</span> time. In 1972 Robert Tarjan published an algorithm that finds all components with <strong>a single DFS</strong>, in <span class="m">O(V + E)</span> time.</p>
 
@@ -1047,7 +1047,7 @@ None</pre></div></div>
 
 <p>The decision comes after all the edges of <span class="m">v</span> have been examined. If <span class="m">low(v) = index(v)</span>, no vertex on the stack older than <span class="m">v</span> can be reached from the subtree of <span class="m">v</span>. Then <span class="m">v</span> is the <strong>root</strong> of a component, meaning the first vertex discovered in it, and the vertices popped from the stack down to <span class="m">v</span> (including <span class="m">v</span>) form an SCC. If <span class="m">low(v) &lt; index(v)</span>, the subtree of <span class="m">v</span> can reach back to an older vertex on the stack; <span class="m">v</span> belongs to that vertex's component and is not a root. In that case <span class="m">v</span> stays on the stack, and its whole component is popped together when the root finishes.</p>
 
-<p>A brief justification of the root condition runs as follows. Let <span class="m">r</span> be the first vertex discovered in a component. All the other vertices of the component are reachable from <span class="m">r</span>, so they lie in the subtree of <span class="m">r</span> and are discovered before <span class="m">r</span> finishes. No vertex of the component can reach a stack vertex older than <span class="m">r</span>: if one could, that older vertex would reach <span class="m">r</span>, <span class="m">r</span> would reach it, and it would belong to the same component. Hence <span class="m">low(r) = index(r)</span> holds to the end, while the other vertices of the component, which can return to <span class="m">r</span>, end up with a smaller low-link value.</p>
+<p>A brief justification of the root condition runs as follows. Let <span class="m">r</span> be the first vertex discovered in a component. All the other vertices of the component are reachable from <span class="m">r</span>, so they lie in the subtree of <span class="m">r</span> and are discovered before <span class="m">r</span> finishes. No vertex of the component can reach a stack vertex older than <span class="m">r</span>: if one could, that older vertex would reach <span class="m">r</span>, <span class="m">r</span> would reach it, and it would belong to the same component. Hence <span class="m">low(r) = index(r)</span> holds to the end, while the other vertices of the component, which can return to <span class="m">r</span>, end up with a low-link value smaller than their own index.</p>
 
 <h3 id="s41-5-3"><span class="nt-num">5.5.3</span>Tarjan step by step</h3>
 
@@ -1606,7 +1606,7 @@ True</pre></div></div>
 
 <p><strong>Cycle detection</strong> works differently in the two kinds of graph. In an undirected graph there is a cycle if DFS meets a visited neighbor other than the parent of the current vertex. The parent has to be excluded because an undirected edge is listed in both directions, and the edge from a child back to its parent is not a cycle. In a directed graph only an edge to a vertex on the call stack, that is, a yellow vertex, indicates a cycle; an edge to a finished vertex does not. In the DFS trace, the edge <span class="m">2 → 0</span> led to the yellow vertex 0 and signaled a cycle, while the edge <span class="m">4 → 6</span> led to the finished vertex 6 and did not.</p>
 
-<p>In a connected undirected graph, an edge whose deletion splits the graph in two is a <strong>bridge</strong>, and a vertex whose deletion splits it is an <strong>articulation point</strong>. Bridges and articulation points are a network's weak spots, where a single failure can split it, and both can be found in a single DFS using Tarjan's low-link idea. In an undirected graph, <span class="m">disc(v)</span> is the discovery order of <span class="m">v</span>, and <span class="m">low(w)</span> is the smallest discovery value reachable from the subtree of <span class="m">w</span> using a single back edge. For an edge <span class="m">v</span>–<span class="m">w</span> of the DFS tree (<span class="m">w</span> the child):</p>
+<p>In a connected undirected graph, an edge whose deletion splits the graph in two is a <strong>bridge</strong>, and a vertex whose deletion splits it is an <strong>articulation point</strong>. Bridges and articulation points are a network's weak spots, where a single failure can split it, and both can be found in a single DFS using Tarjan's low-link idea. In an undirected graph, <span class="m">disc(v)</span> is the discovery order of <span class="m">v</span>, and <span class="m">low(w)</span> is the smallest discovery value reachable from the subtree of <span class="m">w</span> using at most one back edge; if no back edge leaves the subtree, it is simply <span class="m">disc(w)</span>. For an edge <span class="m">v</span>–<span class="m">w</span> of the DFS tree (<span class="m">w</span> the child):</p>
 
 <ul>
   <li>if <span class="m">low(w) &gt; disc(v)</span>, then <span class="m">v</span>–<span class="m">w</span> is a bridge: no back edge leads from the subtree of <span class="m">w</span> to <span class="m">v</span> or to any ancestor of <span class="m">v</span>, so deleting the edge cuts the subtree off.</li>
@@ -1718,6 +1718,17 @@ True</pre></div></div>
     <p>An undirected graph on seven vertices has the edges 0–1, 0–2, 1–3, 2–3, 3–4, 5–6. After <code>bfs_dist(0)</code>, what is <code>dist</code>? What do <code>path(parent, 0, 4)</code> and <code>path(parent, 0, 6)</code> return?</p>
     <details><summary>Answer</summary>
       <p><code>dist = [0, 1, 1, 2, 3, −1, −1]</code>; 5 and 6 are unreachable. Since <code>parent[4] = 3</code>, <code>parent[3] = 1</code>, <code>parent[1] = 0</code>, <code>path(parent, 0, 4)</code> returns <code>[0, 1, 3, 4]</code>. Since <code>parent[6] = −1</code>, the loop adds only 6, the first item of the list is not 0, and the function returns <code>None</code>. Had <code>parent</code> not been filled with <span class="m">−1</span>, the entry <code>parent[6] = 0</code> would remain; then, if the source's parent had been set to −1 separately, the function would return the nonexistent path <code>[0, 6]</code>, and otherwise <code>parent[0] = 0</code> would keep the loop running forever.</p>
+    </details>
+  </li>
+  <li>
+    <p>Write a function <code>is_connected()</code> that tells whether an undirected graph is connected, using the <code>dfs</code> function. What does it return for the graphs in the first and third questions?</p>
+    <details><summary>Answer</summary>
+      <p>If the graph is connected, a single DFS from 0 marks every vertex; a vertex left unmarked means the graph is not connected. The built-in <code>all</code> returns <code>True</code> when every value in the list is true:</p>
+<pre class="nt-code" data-py><code><span class="kw">def</span> is_connected():
+    visited = [<span class="kw">False</span>] * len(adj)
+    dfs(0, visited)
+    <span class="kw">return</span> all(visited)</code></pre>
+      <p>In the first graph all six vertices are marked and the result is <code>True</code>. In the third, 5 and 6 stay unmarked and the result is <code>False</code>. Since <code>dfs</code> prints each vertex, the visit order also appears on the screen; delete its print line if you do not want that. The running time is <span class="m">O(V + E)</span>.</p>
     </details>
   </li>
   <li>

@@ -99,7 +99,7 @@ course:
     </tbody>
   </table>
 
-  <p>There is no modifier for <code>float</code>, because a <code>float</code> argument is automatically promoted to <code>double</code> when passed to a variadic function. <code>%f</code> is correct for both.</p>
+  <p>There is no modifier for <code>float</code>, because a <code>float</code> argument is automatically promoted to <code>double</code> when passed to a variadic function. <code>%f</code> is correct for both. <code>scanf</code> is different: it takes addresses, not values, so there is no promotion. Read a <code>float</code> variable with <code>%f</code> and a <code>double</code> variable with <code>%lf</code>.</p>
 
   <h3>Width, precision, and flags</h3>
 <pre><code>printf("[%5d]\n",    42);       /* [   42]  width 5, right aligned */
@@ -111,7 +111,7 @@ printf("[%.2f]\n",   3.14159);  /* [3.14]   two decimals           */
 printf("[%.3s]\n",   "abcdef"); /* [abc]    first three characters */
 printf("[%*d]\n", 6, 42);       /* [    42] width from an argument */</code></pre>
 
-  <p>For <code>%f</code> precision means digits after the point; for <code>%g</code> it means total significant digits; for <code>%s</code> it means a maximum number of characters. Columns line up when you combine width with left alignment, which is how the type table in week 5 was printed.</p>
+  <p>For <code>%f</code> precision means digits after the point; for <code>%g</code> it means total significant digits; for <code>%s</code> it means a maximum number of characters. Columns line up when you combine width with left alignment, which is how the type table in week 5 was printed. One more flag, <code>#</code>, puts <code>0x</code> in front of a hexadecimal number and <code>0</code> in front of an octal one: <code>printf("%#x", 255)</code> prints <code>0xff</code>.</p>
 
   <div class="c-wk-trap">
     <p><strong>A mismatched specifier is undefined behavior, not a formatting quirk.</strong> <code>printf("%d", 3.14)</code> makes <code>printf</code> look where an <code>int</code> argument would be and print whatever is there. <code>printf("%s", 42)</code> makes it treat 42 as an address and read memory there — usually a crash. <code>printf</code> cannot check: it receives no type information at run time, only the promise your format string made. Week 30 explains the variadic mechanism that makes this unavoidable.</p>
@@ -308,13 +308,15 @@ scanf("%d", &amp;age);      /* note the &amp; */</code></pre>
   <p>The <code>&amp;</code> is the address-of operator from week 13. For now, take it as required: <code>scanf</code> must be able to write into your variable, so it needs to know where the variable lives. Forgetting it is the single most common <code>scanf</code> bug, and it corrupts memory rather than failing cleanly.</p>
 
   <h3>It returns a count, and you must check it</h3>
-  <p><code>scanf</code> returns the number of items it successfully assigned, or <code>EOF</code> if the input ended first.</p>
+  <p><code>scanf</code> returns the number of items it successfully assigned, or <code>EOF</code> if the input ended first. <code>EOF</code> (end of file) is a negative constant defined in <code>&lt;stdio.h&gt;</code>; it reports that there is no more input.</p>
 
 <pre><code>int age;
 if (scanf("%d", &amp;age) != 1) {
     fprintf(stderr, "that was not a number\n");
     return EXIT_FAILURE;
 }</code></pre>
+
+  <p><code>if</code> runs its body when the condition in parentheses is true (week 9). <code>fprintf(stderr, …)</code> works like <code>printf</code>, but writes to the standard error stream (<code>stderr</code>), which is reserved for error messages, instead of standard output.</p>
 
   <p>A program that ignores this return value has no idea whether its variables were filled. If the user types <code>abc</code>, <code>scanf</code> returns 0, <code>age</code> keeps whatever it had before — possibly garbage, per week 5 — and the program proceeds on nonsense.</p>
 
@@ -325,7 +327,7 @@ char initial;
 scanf("%d", &amp;age);      /* consumes 42, leaves '\n'        */
 scanf("%c", &amp;initial);  /* reads '\n' instantly, no pause  */</code></pre>
 
-  <p>The second prompt appears to be skipped. It was not: it read the newline the first call left behind. <code>%d</code>, <code>%f</code>, and <code>%s</code> all skip leading whitespace, but <code>%c</code> does not — it takes whatever is next, including a newline.</p>
+  <p>The text that asks the user for input is called a <em>prompt</em>. If a prompt is printed before each of these two reads, the second one appears to be skipped. It was not: it read the newline the first call left behind. <code>%d</code>, <code>%f</code>, and <code>%s</code> all skip leading whitespace, but <code>%c</code> does not — it takes whatever is next, including a newline.</p>
 
   <p>The conventional patch is a space in the format string, which means "skip any whitespace here":</p>
 <pre><code>scanf(" %c", &amp;initial);   /* the leading space fixes it */</code></pre>
@@ -336,7 +338,7 @@ while (scanf("%d", &amp;n) != 1) {
     puts("please enter a number");
 }</code></pre>
 
-  <p>Type <code>abc</code> and this loop runs forever. <code>scanf</code> encounters <code>a</code>, finds it cannot be part of an integer, returns 0 — and <strong>leaves <code>abc</code> in the buffer</strong>. The next iteration meets the same characters and fails identically, as fast as the processor can manage.</p>
+  <p><code>while</code> repeats its body as long as its condition is true (week 10). Type <code>abc</code> and this loop runs forever. <code>scanf</code> encounters <code>a</code>, finds it cannot be part of an integer, returns 0 — and <strong>leaves <code>abc</code> in the buffer</strong>. The next iteration meets the same characters and fails identically, as fast as the processor can manage.</p>
 
   <p>Recovery requires explicitly discarding the bad input:</p>
 <pre><code>static void discard_line(void)
@@ -346,12 +348,15 @@ while (scanf("%d", &amp;n) != 1) {
         /* throw away the rest of the line */
     }
 }</code></pre>
+  <p><code>getchar</code> takes one character from the buffer and returns it; section 4 covers it in detail.</p>
 
   <h3>Failure mode 3 — <code>%s</code> and buffer overflow</h3>
 <pre><code>char name[10];
 scanf("%s", name);      /* no bound: 50 characters will be written */</code></pre>
 
-  <p>This is the same class of defect as <code>gets</code>, a function so unsafe that C11 removed it. <code>%s</code> writes until it meets whitespace, with no regard for how large your array is. Always give a width, one less than the array size to leave room for the terminator:</p>
+  <p><code>char name[10]</code> is an array of ten characters (week 12). A string ends with a terminator character, <code>'\0'</code>, that marks its end (week 14), so this array can hold a word of at most nine characters. The array's name already stands for an address, which is why <code>name</code> has no <code>&amp;</code>.</p>
+
+  <p>The call above has the same class of defect as <code>gets</code>, a function so unsafe that C11 removed it. <code>%s</code> writes until it meets whitespace, with no regard for how large your array is. Always give a width, one less than the array size to leave room for the terminator:</p>
 
 <pre><code>char name[10];
 scanf("%9s", name);     /* at most 9 characters plus '\0' */</code></pre>
@@ -383,6 +388,8 @@ while ((c = getchar()) != EOF) {
   <h2><span class="c-wk-num">5</span>Worked example: an input loop that cannot be broken</h2>
 
   <p>The goal: read an integer between 1 and 100. Accept correct input, reject everything else with a clear message, and never hang or spin regardless of what is typed — including no input at all. One limit remains: <code>scanf("%d")</code> has undefined behavior for a number that does not fit in an <code>int</code>; the <code>fgets</code> and <code>strtol</code> version in week 23 catches that too.</p>
+
+  <p>The program uses a few things that later weeks cover in full. <code>for (;;)</code> is a loop that repeats until a <code>return</code> leaves it, and <code>continue</code> goes back to the top of the loop (week 10). The parameter <code>const char *prompt</code> takes a string (week 14). The parameter <code>int *out</code> takes the address of a variable, and <code>*out = value;</code> writes to the variable at that address (week 13); <code>scanf</code> delivers its results in the same way.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -479,6 +486,8 @@ int main(void)
 echo "abc" | ./prompt         ; echo "exit status $?"
 printf "" | ./prompt          ; echo "exit status $?"</code></pre>
 
+  <p>The <code>|</code> sign (a <em>pipe</em>) connects the output of the command on its left to the standard input of the program on its right. <code>$?</code> is the exit status of the last program (week 3).</p>
+
   <p>The third case — empty input — is the one hand-testing always misses. <code>scanf</code> returns <code>EOF</code> immediately, and a loop that retries whenever the result is not 1 would never terminate.</p>
 
   <h3>Three details worth noting</h3>
@@ -538,7 +547,7 @@ printf "" | ./prompt          ; echo "exit status $?"</code></pre>
 
 <section>
   <h2><span class="c-wk-num">8</span>Where this leads</h2>
-  <p>You can now get data in and out of a program and defend it against bad input. Weeks 9 and 10 give you the control structures to act on that data — conditionals and loops — which turns these fragments into programs that decide and repeat. The input-validation pattern built here returns in week 23, rewritten with <code>fgets</code> and <code>strtol</code>, and again in week 48, where a fuzzer attacks it.</p>
+  <p>You can now get data in and out of a program and defend it against bad input. Weeks 9 and 10 give you the control structures to act on that data — conditionals and loops — which turns these fragments into programs that decide and repeat. The input-validation pattern built here returns in week 23, rewritten with <code>fgets</code> and <code>strtol</code>, and again in week 48, where a fuzzer, a tool that feeds a program large numbers of random inputs, attacks it.</p>
 </section>
 
 <div class="c-wk-next">

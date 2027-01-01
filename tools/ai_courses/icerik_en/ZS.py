@@ -10,22 +10,22 @@ ICERIK = dict(
         ('1960', 'The Kalman filter is published: it estimates a hidden state step by step from noisy measurements.'),
         ('1970', 'Box and Jenkins\'s book establishes ARIMA models and how to build them.'),
         ('1982', 'Engle proposes the ARCH model, in which volatility changes over time.'),
-        ('1997', 'Hochreiter and Schmidhuber introduce the LSTM; long dependencies become learnable.'),
+        ('1997', 'Hochreiter and Schmidhuber introduce the LSTM network; long dependencies become learnable.'),
         ('2017', 'Facebook open-sources Prophet, which separates seasonality and holidays.'),
     ],
     kavramlar=[
-        ('Trend and seasonality', 'Long-run direction and regularly repeating cycles.'),
+        ('Trend and seasonality', 'Long-run direction and a wave repeating at a fixed interval.'),
         ('Stationarity', 'Mean and variance do not change over time.'),
         ('Autocorrelation (ACF)', 'Correlation of a series with its own past.'),
         ('Differencing', 'Removing the trend to make a series stationary.'),
-        ('ARIMA', 'Autoregression, differencing and moving average together.'),
+        ('ARIMA', 'Autoregression, differencing and past errors (MA) together.'),
         ('Exponential smoothing', 'A forecast that weights the recent past more.'),
         ('Prediction interval', 'A forecast with its uncertainty, not a single number.'),
         ('Time-based split', 'The test set always comes after training; no shuffling.'),
     ],
-    akis=[('Visualize', 'plots,\ndecomposition'), ('Transform', 'differencing,\nlogarithm'), ('Choose model', 'ACF, PACF,\nAIC'),
+    akis=[('Visualize', 'plots,\ndecomposition'), ('Transform', 'differencing,\nlogarithm'), ('Choose model', 'ACF, info.\ncriteria'),
           ('Rolling\nvalidation', 'time-based\nsplit'), ('Forecast', 'point and\ninterval')],
-    akis_ornek=('<b>Example:</b> A power company plots hourly consumption, separates the daily and weekly cycles, builds '
+    akis_ornek=('<b>Example:</b> A power company plots hourly consumption, separates the daily and weekly patterns, builds '
                 'a model that also takes temperature as input, backtests it on past weeks, and gives the next day\'s '
                 'load with a 95% prediction interval.'),
     onkosul_ek=[

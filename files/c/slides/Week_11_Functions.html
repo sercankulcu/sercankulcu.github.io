@@ -122,7 +122,7 @@ course:
           </div>
           <ul class="ds-deck__small c11-gap">
             <li>A program may contain many identical declarations of a function but <strong>exactly one</strong> definition.</li>
-            <li>The interface is the name, the return type, and the parameter types.</li>
+            <li>The interface is the name, the return type, and the parameter types. <code>a</code> and <code>b</code> are parameters, the 3 and 4 in the call are arguments; <code>return</code> puts the result in place of the call, so <code>sum</code> is 7.</li>
           </ul>
         </section>
 
@@ -170,7 +170,7 @@ course:
 <span class="kw">double</span> result = square(3.0);   <span class="cm">/* compiler assumes int square() */</span></pre>
           <ul class="ds-deck__small c11-gap">
             <li>Before C99, without a prototype the compiler assumed the function returned <code>int</code> and <strong>checked nothing</strong>.</li>
-            <li>The compiler assumed an <code>int</code> result and did not check the argument, so the returned <code>double</code> was read as an <code>int</code>: garbage, with no diagnostic in C89.</li>
+            <li>If <code>square</code> really returns a <code>double</code>, the value was read as an <code>int</code>: garbage, with no diagnostic in C89.</li>
             <li>A prototype lets the compiler check every call. Modern compilers reject the call:</li>
           </ul>
 <pre class="c11-con">square.c:5:21: <span class="c11-e">error</span>: call to undeclared function 'square'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
@@ -235,9 +235,9 @@ voidp.c:9:15: <span class="c11-w">warning</span>: passing arguments to 'print_li
           <h2>Two Consequences</h2>
           <div class="ds-deck__grid ds-deck__grid--2 ds-deck__grid--roomy">
             <div class="ds-deck__card"><span class="ds-deck__tag">1</span><strong>Local variables do not survive the return</strong>The frame is gone and its memory belongs to whatever is called next. Returning a pointer to a local returns a pointer to memory that is no longer yours: week 16's “dangling return”.</div>
-            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>Deep recursion exhausts the stack</strong>Each call consumes a frame, and the stack has a fixed size, typically 8 MB on Linux. Week 18 measures exactly how deep you can go.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">2</span><strong>Deep recursion exhausts the stack</strong>Recursion means that a function calls itself. Each call consumes a frame, and the stack has a fixed size, typically 8 MB on Linux. Week 18 measures exactly how deep you can go.</div>
           </div>
-          <div class="ds-deck__callout">Each frame is private. A function sees its own parameters and locals; it has no access to the frame of its caller.</div>
+          <div class="ds-deck__callout">Each frame is private. A function sees its own parameters and locals; without an address it cannot reach the variables of its caller.</div>
         </section>
 
         <!-- ============ PASS BY VALUE ============ -->
@@ -399,7 +399,7 @@ voidp.c:9:15: <span class="c11-w">warning</span>: passing arguments to 'print_li
     <span class="kw">return</span> <span class="kw">true</span>;
 }</pre>
           <ul class="ds-deck__small c11-gap">
-            <li><code>mean</code> has a stated contract: <code>false</code> for <code>n == 0</code>, otherwise the result goes through <code>out</code>.</li>
+            <li><code>mean</code> has a stated contract: <code>false</code> for <code>n == 0</code>, otherwise the result goes through <code>out</code>. <code>double *out</code> takes an address; <code>*out = …</code> writes to the variable at that address (week 13).</li>
             <li>The original divided by <code>n</code> with no check. Naming the step forced the question “what if <code>n</code> is zero?”</li>
           </ul>
         </section>
@@ -475,7 +475,14 @@ voidp.c:9:15: <span class="c11-w">warning</span>: passing arguments to 'print_li
         <section class="ds-deck__slide" data-title="main" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example</p>
           <h2><code>main</code></h2>
-<pre class="c11-sm"><span class="kw">int</span> main(<span class="kw">void</span>)
+<pre class="c11-sm"><span class="cm">/* n is a copy: doubling it does not touch the caller's variable. */</span>
+<span class="kw">static</span> <span class="kw">void</span> try_to_double(<span class="kw">int</span> n)
+{
+    n = n * 2;
+    printf("inside: %d\n", n);
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
 {
     <span class="kw">const</span> <span class="kw">int</span> scores[] = { 88, 92, 79, 95, 61, 73, 84 };
     <span class="kw">const</span> <span class="kw">size_t</span> n = <span class="kw">sizeof</span> scores / <span class="kw">sizeof</span> scores[0];
@@ -488,7 +495,7 @@ voidp.c:9:15: <span class="c11-w">warning</span>: passing arguments to 'print_li
     puts("\n-- pass by value --");
     <span class="kw">int</span> value = 5;
     printf("before: %d\n", value);
-    <span class="cm">/* try_to_double(value) would change nothing; see below */</span>
+    try_to_double(value);
     printf("after:  %d\n", value);
 
     <span class="kw">return</span> EXIT_SUCCESS;
@@ -514,11 +521,12 @@ no scores to report
 
 -- pass by value --
 before: 5
+inside: 10
 after:  5</pre>
             <ul class="ds-deck__small">
               <li>The first five lines come from <code>print_report(scores, 7)</code>: labels left-aligned in 16 columns by <code>%-16s</code>.</li>
               <li>The empty array now produces a message instead of a division by zero: the contract of <code>mean</code> made the case visible.</li>
-              <li><code>value</code> is 5 before and after: the commented-out <code>try_to_double(value)</code> would change nothing.</li>
+              <li><code>value</code> is 5 before and after the call: <code>try_to_double</code> changes only its own copy to 10.</li>
             </ul>
           </div>
         </section>
@@ -544,7 +552,7 @@ after:  5</pre>
 1 error generated.</pre>
           <ul class="ds-deck__small c11-gap">
             <li>The parameter is <code>const int values[]</code>, so the compiler refuses the write: <span class="c11-no">no program is produced</span>.</li>
-            <li>Without <code>const</code> the line would compile and silently change the caller's array, the one place where a function <em>can</em> reach its caller's data.</li>
+            <li>Without <code>const</code> the line would compile and silently change the caller's array, because an array parameter refers to the caller's memory.</li>
           </ul>
         </section>
 

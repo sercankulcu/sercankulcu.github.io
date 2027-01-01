@@ -103,8 +103,8 @@ DEMO = {
     var ap = apriori(minS);
     kurallar = kurallariBul(ap.sik, minG);
     secili = 0;
-    say.innerHTML = "Apriori: " + ap.seviye.filter(function (v) { return v[1]; }).map(function (v) { return v[0] + "-li: " + v[1] + " aday → <b>" + v[2] + "</b> sık"; }).join("; ") +
-      ". <b>" + kurallar.length + "</b> kural güven eşiğini geçti" + (kurallar.length > 4 ? ", 4 tanesi:" : ":");
+    say.innerHTML = "Apriori: " + ap.seviye.filter(function (v) { return v[1]; }).map(function (v) { return v[0] + " öğeli: " + v[1] + " aday → <b>" + v[2] + "</b> sık"; }).join("; ") +
+      ". <b>" + kurallar.length + "</b> kural güven eşiğini geçti" + (kurallar.length > 4 ? ", 4 tanesi:" : kurallar.length ? ":" : ".");
     while (kurElSil()) {}
     var goster = kurallar.slice(0, 3), bos = kurallar.filter(function (k) { return k.l < 1.1; })[0];
     if (bos && goster.indexOf(bos) < 0) goster.push(bos); else if (kurallar[3]) goster.push(kurallar[3]);
@@ -125,5 +125,5 @@ DEMO = {
   hesapla();
 ''',
     'not': ('Veri madenciliği <b>keşiftir</b>: soru sorulmadan veride sık tekrar eden kalıplar aranır. Kaldıraç 1 civarındaysa kural '
-            'boştur (Ekmek zaten 14 sepetin 11’inde var); işe yarayan kural kaldıracı 1’in belirgin üstünde olandır.'),
+            'bir şey söylemez (Ekmek zaten 14 sepetin 11’inde var); işe yarayan kural kaldıracı 1’in belirgin üstünde olandır.'),
 }

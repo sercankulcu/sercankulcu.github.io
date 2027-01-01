@@ -31,11 +31,10 @@ NOT = dict(
         'met these three resources. The course is therefore about more than just "more layers". Each architecture builds '
         'an <em>assumption</em> into the model: a convolutional network says "the same pattern can occur anywhere in the image", a recurrent network '
         'says "a sequence is read in order", a transformer says "every element may look directly at any other, however '
-        'far away it is". Choosing the right assumption matters more than depth itself.',
+        'far away it is". Choosing the right assumption matters at least as much as depth.',
         ('h3', 'How the course is organized'),
         'The course falls into three parts: <strong>architectures</strong> (convolutional networks, recurrent '
-        'networks, transformers), <strong>training techniques</strong> (optimizers, normalization, dropout, data '
-        'augmentation) and <strong>transfer</strong> (adapting a pretrained model to a new task). Backpropagation and '
+        'networks, transformers), <strong>training techniques</strong> (optimizers, which update the weights; normalization; dropout, which switches off random units during training; and data augmentation, which adds cropped and rotated copies of the examples) and <strong>transfer</strong> (adapting a pretrained model to a new task). Backpropagation and '
         'gradient descent are assumed from <a href="Chapter_04_Neural_Networks.html">Neural Networks</a>; loss, '
         'generalization and the validation set come from <a href="Chapter_03_Machine_Learning.html">Machine '
         'Learning</a>. On that foundation the course builds architectures and training practice.',
@@ -50,8 +49,7 @@ NOT = dict(
             'the image and computes a weighted sum with the same weights at every position, so the weights are shared '
             'across positions.',
             ('tanim', 'Convolution (strictly, cross-correlation)', 'Apply a <span class="m">k × k</span> filter to an '
-             '<span class="m">n × n</span> image with stride <span class="m">s</span> and <span class="m">p</span> zeros '
-             'of padding on every side, and the output has side <span class="m">(n − k + 2p)/s + 1</span> (with the division rounded down). Each output '
+             '<span class="m">n × n</span> image, moving it <span class="m">s</span> pixels at a time (the <em>stride</em>) and adding <span class="m">p</span> rows or columns of zeros on every side (the <em>padding</em>), and the output has side <span class="m">(n − k + 2p)/s + 1</span> (with the division rounded down). Each output '
              'value is the sum of the element-wise products of the filter and the image window beneath it. Libraries do '
              'not flip the filter; mathematicians call this cross-correlation, while deep learning calls it '
              '"convolution".'),
@@ -85,7 +83,7 @@ NOT = dict(
               ['Max pooling 2×2', '12 × 12 × 6', '0'],
               ['Convolution 5×5, 16 filters', '8 × 8 × 16', '5·5·6·16 + 16 = 2416'],
               ['Max pooling 2×2', '4 × 4 × 16', '0']]),
-            'The table shows a small LeNet-style network. The first convolution layer needs only 156 parameters, whereas '
+            'The table shows a small LeNet-style network. When the input consists of several maps, a filter covers all of them: in the second convolution each filter has 5·5·6 weights and one bias. The first convolution layer needs only 156 parameters, whereas '
             'a fully connected layer would need 2.7 million weights for the same output. Pooling has no learned '
             'parameters; it reduces the size and makes the network robust to shifts of a few pixels. From layer to layer '
             'the image gets smaller and the number of filters grows, as spatial detail gives way to abstract features.',
@@ -96,14 +94,12 @@ NOT = dict(
         ]),
         dict(baslik='Training a deep network: momentum, Adam and normalization', govde=[
             'The loss of a deep network depends on millions of parameters, and it is not a smooth bowl: it is steep in '
-            'some directions and almost flat in others, with valleys and saddle points. Plain gradient descent '
-            '(<em>SGD</em>) looks only at the current gradient at each step, and there are two common ways to improve on '
+            'some directions and almost flat in others, with valleys and saddle points (points that are a minimum in one direction and a maximum in another). In deep learning the gradient is computed not from all the data but from a small random part of it, a <em>mini-batch</em>; gradient descent done this way is called <em>SGD</em> (stochastic gradient descent). SGD looks only at the current gradient at each step, and there are two common ways to improve on '
             'it. <em>Momentum</em> also takes accumulated past gradients into account: <span class="m">v ← βv + g</span>, '
             '<span class="m">w ← w − ηv</span>; it picks up speed in directions where the gradient is consistent '
             'and damps itself out where the gradient oscillates. <em>Adam</em> keeps both an exponential average of the gradient '
             '(<span class="m">m</span>) and of its square (<span class="m">v</span>) and sets the step to '
-            '<span class="m">η · m̂ / (√v̂ + ε)</span>, so that each parameter\'s step is divided by the scale of its own '
-            'gradient.',
+            '<span class="m">η · m̂ / (√v̂ + ε)</span>. The updates are <span class="m">m ← β<sub>1</sub>m + (1 − β<sub>1</sub>)g</span> and <span class="m">v ← β<sub>2</sub>v + (1 − β<sub>2</sub>)g<sup>2</sup></span>; at step <span class="m">t</span> the averages are corrected as <span class="m">m̂ = m/(1 − β<sub>1</sub><sup>t</sup>)</span> and <span class="m">v̂ = v/(1 − β<sub>2</sub><sup>t</sup>)</span>, and <span class="m">ε</span> is a small number that prevents division by zero. In this way each parameter\'s step is divided by the scale of its own gradient.',
             ('ornek', 'Three optimizers, one loss', '<p>Loss <span class="m">L(w) = w<sup>2</sup></span> (gradient '
              '<span class="m">2w</span>), start <span class="m">w = 1</span>, <span class="m">η = 0.1</span>. Momentum '
              'uses <span class="m">β = 0.9</span>; Adam uses <span class="m">β<sub>1</sub> = 0.9</span>, '
@@ -119,7 +115,7 @@ NOT = dict(
              '<span class="m">m̂ = 0.2/(1 − 0.9) = 2</span>, <span class="m">v̂ = 0.004/(1 − 0.999) = 4</span>. The step is '
              '<span class="m">0.1 · 2/√4 = 0.1</span>, so <span class="m">w = 0.9</span>.</li>'
              '<li><strong>Adam, step 2.</strong> <span class="m">g = 1.8</span>; <span class="m">m = 0.36</span>, '
-             '<span class="m">v ≈ 0.007236</span>; <span class="m">m̂ ≈ 1.895</span>, <span class="m">v̂ ≈ 3.620</span>. '
+             '<span class="m">v ≈ 0.007236</span>; <span class="m">m̂ = 0.36/(1 − 0.9<sup>2</sup>) ≈ 1.895</span>, <span class="m">v̂ = 0.007236/(1 − 0.999<sup>2</sup>) ≈ 3.620</span>. '
              'The step is <span class="m">≈ 0.0996</span>, <span class="m">w ≈ 0.8004</span>.</li></ol>'
              '<p>Whether the gradient is 2 or 200, Adam\'s first two steps are almost exactly <span class="m">η</span>, '
              'because the scale of the gradient cancels out. Momentum drops to <span class="m">w ≈ 0.062</span> at the '
@@ -156,13 +152,11 @@ NOT = dict(
             'Recurrent networks (RNN, LSTM) read a sequence step by step while carrying a state, so information '
             'connecting two distant elements has to pass through that state many times. <em>Attention</em> shortens this '
             'path: each element looks directly at every element of the sequence and uses weights to decide how much '
-            'importance to give each one. The transformer architecture drops recurrence entirely and is built on '
-            'attention alone.',
+            'importance to give each one. The transformer architecture drops recurrence entirely and moves information between elements by attention alone.',
             ('tanim', 'Scaled dot-product self-attention', 'For every element a query <span class="m">q</span>, a key '
              '<span class="m">k</span> and a value <span class="m">v</span> vector are produced (the input times learned '
              'matrices). The output is <span class="m">softmax(QK<sup>T</sup>/√d) · V</span>: the dot product of the '
-             'query with each key is divided by <span class="m">√d</span> and turned into a weight by softmax, and the '
-             'values are summed using those weights.'),
+             'query with each key is divided by <span class="m">√d</span> and turned into a weight by softmax, and the values are summed using those weights. Here Q, K and V are the matrices whose rows are the q, k and v vectors of the elements, and <span class="m">d</span> is the length of a key vector. <em>Softmax</em> raises <span class="m">e</span> to each number and divides by the sum of the results, so the weights are positive and add up to 1.'),
             ('ornek', 'Attention in a three-element sequence', '<p>The vectors of three elements are '
              '<span class="m">x<sub>1</sub> = (1, 0)</span>, <span class="m">x<sub>2</sub> = (0, 1)</span>, '
              '<span class="m">x<sub>3</sub> = (1, 1)</span>. To keep the numbers small we take the query, key and value '
@@ -187,7 +181,7 @@ NOT = dict(
             '<em>heads</em>, then adds a small feedforward network, residual connections and layer normalization, and '
             'many such blocks are stacked. Because the attention matrix covers every pair of elements, its cost grows '
             'with the square of the sequence length; but all the positions can be computed in parallel, so training on '
-            'GPUs is much faster than for an RNN. This scalability underlies the large language models you will meet in '
+            'GPUs is usually much faster than for an RNN. This scalability underlies the large language models you will meet in '
             '<a href="Chapter_06_Natural_Language_Processing.html">Natural Language Processing</a>.',
             ('hata', '<p>Assuming that self-attention knows the order of the elements. In the calculation above, '
              'permuting the elements simply permutes the outputs in the same way; attention treats the elements as a '
@@ -244,7 +238,7 @@ NOT = dict(
          'does not vanish. (The values are illustrative; in reality derivatives vary from layer to layer.)'),
         ('A hospital wants to predict patient readmission from a table of 600 rows and 15 columns. Would you suggest a '
          'deep network or a classical method? Why?',
-         'A classical method (logistic regression or gradient-boosted trees). On small tabular data a deep network tends '
+         'A classical method (logistic regression or gradient-boosted trees, that is, many decision trees in which each new one reduces the error left by the earlier ones). On small tabular data a deep network tends '
          'to overfit and is costly to set up and tune, and the table\'s features are already meaningful. Deep learning '
          'shines on raw, high-dimensional data (images, audio, text) and on large datasets. This distinction extends the '
          'model-selection theme of <a href="Chapter_03_Machine_Learning.html">Machine Learning</a>.'),

@@ -114,23 +114,23 @@ course:
           <h2>The Cost of One Thread per Connection</h2>
           <ul>
             <li>A blocking <code>read</code> suspends the calling thread until data arrives. With one thread per connection that is fine: the thread has nothing else to do.</li>
-            <li>The week 40 server forks a process per connection: simple, and hopeless past a few thousand clients.</li>
+            <li>The week 40 server forks a process per connection: simple, but not enough past a few thousand clients.</li>
           </ul>
           <table class="ds-deck__table c47-tbl c47-gap">
             <thead><tr><th>Model</th><th>Per connection</th><th>Practical ceiling</th></tr></thead>
             <tbody>
               <tr><td>Process per connection</td><td>~1 MB plus a <code>fork</code></td><td>a few thousand</td></tr>
               <tr><td>Thread per connection</td><td>~8 MB of stack reserved, plus scheduling</td><td>tens of thousands</td></tr>
-              <tr><td>Event loop</td><td>a few hundred bytes of state</td><td>hundreds of thousands</td></tr>
+              <tr><td>Event loop</td><td>a few hundred bytes to a few KB</td><td>hundreds of thousands</td></tr>
             </tbody>
           </table>
-          <p class="ds-deck__foot">Memory is only half of it. Ten thousand runnable threads make the scheduler's work proportional to the connection count, and every context switch costs cache locality: week 34's subject at the operating system's scale.</p>
+          <p class="ds-deck__foot">Memory is only half of it. Ten thousand runnable threads make the scheduler's work proportional to the connection count, and every <em>context switch</em> (stopping one thread to run another) means loading the new thread's data into the cache (week 34).</p>
         </section>
 
-        <section class="ds-deck__slide" data-title="Turning the Problem Inside Out" data-section="Why Blocking Does Not Scale">
+        <section class="ds-deck__slide" data-id="turning-the-problem-inside-out" data-title="Turning the Problem Around" data-section="Why Blocking Does Not Scale">
           <p class="ds-deck__kicker">Why Blocking Does Not Scale · Step by step</p>
-          <h2>Turning the Problem Inside Out</h2>
-          <p class="ds-deck__small">Instead of waiting for one descriptor, ask the kernel which of these are ready, service exactly those, then ask again.</p>
+          <h2>Turning the Problem Around</h2>
+          <p class="ds-deck__small">Instead of waiting for one descriptor, ask the kernel which of these are ready, service exactly those, then ask again. This cycle is called an <strong>event loop</strong>.</p>
           <div class="ds-deck__steps c47-steps">
             <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 236" role="img" aria-label="Timeline of an event loop: one thread waits in epoll_wait, services the ready descriptors one after another, and waits again" style="max-width:700px"><text class="lbl c47-mono" x="92" y="28" text-anchor="end">listener</text><path class="grid" d="M104 24 L712 24"/><text class="lbl c47-mono" x="92" y="58" text-anchor="end">fd 5</text><path class="grid" d="M104 54 L712 54"/><text class="lbl c47-mono" x="92" y="88" text-anchor="end">fd 6</text><path class="grid" d="M104 84 L712 84"/><text class="lbl c47-mono" x="92" y="118" text-anchor="end">fd 7</text><path class="grid" d="M104 114 L712 114"/><text class="lbl c47-mono" x="92" y="148" text-anchor="end">wake[0]</text><path class="grid" d="M104 144 L712 144"/><circle class="c47-dot c47-dotfuture" cx="262" cy="54" r="7"/><circle class="c47-dot c47-dotfuture" cx="262" cy="114" r="7"/><circle class="c47-dot c47-dotfuture" cx="492" cy="24" r="7"/><path class="c47-disp c47-dispfuture" d="M300 62 L300 172"/><path class="c47-disp c47-dispfuture" d="M370 122 L370 172"/><path class="c47-disp c47-dispfuture" d="M546 32 L546 172"/><text class="txt" x="92" y="194" text-anchor="end">thread</text><rect class="c47-wait c47-hot" x="104" y="174" width="162" height="34" rx="6"/><text class="lbl c47-mono" x="185" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg" x="266" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="301" y="196" text-anchor="middle">fd 5</text><rect class="c47-seg" x="336" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="371" y="196" text-anchor="middle">fd 7</text><rect class="c47-wait" x="406" y="174" width="90" height="34" rx="6"/><text class="lbl c47-mono" x="451" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg" x="496" y="174" width="100" height="34" rx="6"/><text class="lbl c47-mono" x="546" y="196" text-anchor="middle">accept_new</text><rect class="c47-wait" x="596" y="174" width="116" height="34" rx="6"/><text class="lbl c47-mono" x="654" y="196" text-anchor="middle">epoll_wait</text><text class="lbl" x="712" y="228" text-anchor="end">time →</text></svg><p class="ds-deck__stepnote">One thread sleeps in <code>epoll_wait</code>. Nothing is ready, so it uses no CPU.</p></div>
             <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 720 236" role="img" aria-label="Timeline of an event loop: one thread waits in epoll_wait, services the ready descriptors one after another, and waits again" style="max-width:700px"><text class="lbl c47-mono" x="92" y="28" text-anchor="end">listener</text><path class="grid" d="M104 24 L712 24"/><text class="lbl c47-mono" x="92" y="58" text-anchor="end">fd 5</text><path class="grid" d="M104 54 L712 54"/><text class="lbl c47-mono" x="92" y="88" text-anchor="end">fd 6</text><path class="grid" d="M104 84 L712 84"/><text class="lbl c47-mono" x="92" y="118" text-anchor="end">fd 7</text><path class="grid" d="M104 114 L712 114"/><text class="lbl c47-mono" x="92" y="148" text-anchor="end">wake[0]</text><path class="grid" d="M104 144 L712 144"/><circle class="c47-dot c47-dothot" cx="262" cy="54" r="7"/><circle class="c47-dot c47-dothot" cx="262" cy="114" r="7"/><circle class="c47-dot c47-dotfuture" cx="492" cy="24" r="7"/><path class="c47-disp c47-dispfuture" d="M300 62 L300 172"/><path class="c47-disp c47-dispfuture" d="M370 122 L370 172"/><path class="c47-disp c47-dispfuture" d="M546 32 L546 172"/><text class="txt" x="92" y="194" text-anchor="end">thread</text><rect class="c47-wait c47-hot" x="104" y="174" width="162" height="34" rx="6"/><text class="lbl c47-mono" x="185" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg" x="266" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="301" y="196" text-anchor="middle">fd 5</text><rect class="c47-seg" x="336" y="174" width="70" height="34" rx="6"/><text class="lbl c47-mono" x="371" y="196" text-anchor="middle">fd 7</text><rect class="c47-wait" x="406" y="174" width="90" height="34" rx="6"/><text class="lbl c47-mono" x="451" y="196" text-anchor="middle">epoll_wait</text><rect class="c47-seg" x="496" y="174" width="100" height="34" rx="6"/><text class="lbl c47-mono" x="546" y="196" text-anchor="middle">accept_new</text><rect class="c47-wait" x="596" y="174" width="116" height="34" rx="6"/><text class="lbl c47-mono" x="654" y="196" text-anchor="middle">epoll_wait</text><text class="lbl" x="712" y="228" text-anchor="end">time →</text></svg><p class="ds-deck__stepnote">Data arrives on fd 5 and fd 7. <code>epoll_wait</code> returns 2: only those two descriptors. fd 6 stays idle and costs nothing.</p></div>
@@ -174,7 +174,7 @@ course:
             <div class="ds-deck__card c47-c"><strong><code>EAGAIN</code> / <code>EINTR</code></strong>Not ready: go back to the loop. Interrupted by a signal: try again.</div>
             <div class="ds-deck__card c47-c"><strong>Anything else</strong>A real error: close the connection.</div>
           </div>
-          <div class="ds-deck__callout">These five cases are the whole of non-blocking I/O. Treating <code>EAGAIN</code> as a failure is the most common beginner error.</div>
+          <div class="ds-deck__callout">The program must handle each of these five cases separately. Treating <code>EAGAIN</code> as a failure is a common mistake.</div>
         </section>
 
         <!-- ============ THE THREE MULTIPLEXERS ============ -->
@@ -187,11 +187,11 @@ course:
               <tr><td>Standard</td><td>POSIX, everywhere</td><td>POSIX, everywhere</td><td>Linux only</td></tr>
               <tr><td>Descriptor limit</td><td><code>FD_SETSIZE</code>, usually 1024</td><td>none</td><td>none</td></tr>
               <tr><td>Cost per call</td><td>O(n)</td><td>O(n)</td><td><b>O(ready)</b></td></tr>
-              <tr><td>Set rebuilt each call</td><td>yes</td><td>yes</td><td>no: kept in the kernel</td></tr>
+              <tr><td>Whole set passed each call</td><td>yes</td><td>yes</td><td>no: kept in the kernel</td></tr>
             </tbody>
           </table>
           <ul class="ds-deck__small c47-gap">
-            <li>The complexity row is the reason <code>epoll</code> exists.</li>
+            <li>A multiplexer is a system call that waits for many descriptors at once. n counts the descriptors watched, <em>ready</em> those ready at that moment.</li>
             <li>Elsewhere: <code>kqueue</code> on the BSDs and macOS, IOCP on Windows. Portable code uses libevent, libuv, or libev, which wrap all of them behind one interface.</li>
             <li>Writing directly to <code>epoll</code> once is still worth doing: it makes the libraries comprehensible.</li>
           </ul>
@@ -242,8 +242,8 @@ epoll_ctl(ep, EPOLL_CTL_ADD, listener, &amp;ev);
             </tbody>
           </table>
           <ul class="c47-gap">
-            <li>Edge-triggered mode is faster because it reports each event once.</li>
-            <li>It is also unforgiving: read half the available data and you will not be told again.</li>
+            <li>Edge-triggered mode reports each event once, which can save calls to <code>epoll_wait</code>.</li>
+            <li>It is harder to use: read half the available data and you will not be told about the rest.</li>
           </ul>
           <div class="ds-deck__callout">Start level-triggered.</div>
         </section>
@@ -266,7 +266,7 @@ epoll_ctl(ep, EPOLL_CTL_ADD, listener, &amp;ev);
           <ul class="ds-deck__small c47-gap">
             <li>Blocking code keeps its state on the stack: the local variables of the function handling the connection.</li>
             <li>An event loop returns to the top after each event, so every connection needs an <strong>explicit state object</strong>.</li>
-            <li>What was a local variable becomes a field; what was a sequence of statements becomes a <strong>state machine</strong>. In exchange: a thousand connections in one thread, with no locking anywhere.</li>
+            <li>What was a local variable becomes a field; what was a sequence of statements becomes a <strong>state machine</strong>: a variable records the stage of the connection, and it decides what each new event means. In exchange: a thousand connections in one thread, with no locking anywhere.</li>
           </ul>
         </section>
 
@@ -305,16 +305,18 @@ epoll_ctl(ep, EPOLL_CTL_ADD, listener, &amp;ev);
         <section class="ds-deck__slide" data-title="Signals: the Self-Pipe Trick" data-section="Timers and Signals">
           <p class="ds-deck__kicker">Timers and Signals</p>
           <h2>Signals: the Self-Pipe Trick</h2>
-          <p class="ds-deck__small">Week 39 established that a handler may do almost nothing, so the handler turns the signal into an <strong>event</strong>: one byte into a pipe.</p>
+          <p class="ds-deck__small">Week 39 showed that a handler may call only async-signal-safe functions, so it turns the signal into an <strong>event</strong>: it writes one byte into a pipe the program opened to itself.</p>
 <pre class="c47-sm"><span class="cm">/* the self-pipe trick */</span>
 <span class="kw">static</span> <span class="kw">int</span> wake[2];                      <span class="cm">/* pipe(wake) at startup */</span>
 
 <span class="kw">static</span> <span class="kw">void</span> on_signal(<span class="kw">int</span> sig)
 {
     (<span class="kw">void</span>)sig;
+    <span class="kw">int</span> saved = errno;                   <span class="cm">/* write may change errno */</span>
     <span class="kw">char</span> b = 1;
-    <span class="kw">ssize_t</span> r = write(wake[1], &amp;b, 1);   <span class="cm">/* write IS async-signal-safe */</span>
+    <span class="kw">ssize_t</span> r = write(wake[1], &amp;b, 1);   <span class="cm">/* async-signal-safe */</span>
     (<span class="kw">void</span>)r;
+    errno = saved;
 }
 <span class="cm">/* register wake[0] with epoll; the loop now sees signals as events */</span></pre>
           <div class="c47-fig c47-gap"><svg class="ds-svg" viewBox="0 0 720 70" role="img" aria-label="The self-pipe trick: the signal handler writes one byte to a pipe, epoll_wait reports wake[0] as ready, and the loop exits in its ordinary flow" style="max-width:700px"><rect class="box" x="2" y="6" width="124" height="56" rx="10"/><text class="txt" x="64" y="30" text-anchor="middle">Ctrl-C</text><text class="lbl c47-mono" x="64" y="50" text-anchor="middle">SIGINT</text><rect class="box" x="146" y="6" width="124" height="56" rx="10"/><text class="txt c47-mono" x="208" y="30" text-anchor="middle">on_signal</text><text class="lbl c47-mono" x="208" y="50" text-anchor="middle">write(wake[1])</text><path class="line" d="M127 34 L138 34"/><polygon class="ah" points="145,34 137,29.5 137,38.5"/><rect class="box c47-hot" x="290" y="6" width="124" height="56" rx="10"/><text class="txt" x="352" y="30" text-anchor="middle">pipe</text><text class="lbl c47-mono" x="352" y="50" text-anchor="middle">1 byte</text><path class="line" d="M271 34 L282 34"/><polygon class="ah" points="289,34 281,29.5 281,38.5"/><rect class="box" x="434" y="6" width="124" height="56" rx="10"/><text class="txt c47-mono" x="496" y="30" text-anchor="middle">epoll_wait</text><text class="lbl c47-mono" x="496" y="50" text-anchor="middle">wake[0] ready</text><path class="line" d="M415 34 L426 34"/><polygon class="ah" points="433,34 425,29.5 425,38.5"/><rect class="box" x="578" y="6" width="124" height="56" rx="10"/><text class="txt" x="640" y="30" text-anchor="middle">the loop</text><text class="lbl c47-mono" x="640" y="50" text-anchor="middle">running = false</text><path class="line" d="M559 34 L570 34"/><polygon class="ah" points="577,34 569,29.5 569,38.5"/></svg></div>
@@ -525,23 +527,23 @@ time (<span class="kw">for</span> i in $(seq 500); do
 ps --no-headers -C echoserver | wc -l     # hundreds
 ps --no-headers -C evserver   | wc -l     # exactly 1</pre>
           <ul class="ds-deck__small c47-gap">
-            <li>The forking server creates five hundred processes; the event loop stays at <b>one thread</b> and about 8 KB per connection.</li>
+            <li>The forking server creates about five hundred processes; the event loop stays at <b>one thread</b> and about 8 KB per connection.</li>
             <li>With the open-file limit raised first (<code>ulimit -n 10000</code>), at five thousand clients the forking server typically hits a resource limit while the event loop is still comfortable.</li>
           </ul>
 <pre class="sh c47-sm c47-gap"><span class="kw">for</span> i in $(seq 1000); do (sleep 60 | nc localhost 8080 &gt;/dev/null) &amp; done
 ps -o rss= -C evserver          # resident memory, in kilobytes</pre>
-          <p class="ds-deck__small">A thousand idle connections cost the event loop a few megabytes. A thread-per-connection server would reserve eight gigabytes of stack address space for the same thing.</p>
+          <p class="ds-deck__small">Measure within the first 30 seconds; after that the idle sweep closes the connections. A thousand idle connections cost the event loop a few megabytes. A thread-per-connection server would reserve eight gigabytes of stack address space for the same thing.</p>
           <p class="ds-deck__foot">Linux only (<code>nc</code>, <code>ps -C</code>); the results are those reported in the lecture notes.</p>
         </section>
 
-        <section class="ds-deck__slide" data-title="The Two Bugs This Design Invites" data-section="Worked Example">
+        <section class="ds-deck__slide" data-id="the-two-bugs-this-design-invites" data-title="Two Easy Bugs in This Design" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example · Experiments</p>
-          <h2>The Two Bugs This Design Invites</h2>
+          <h2>Two Easy Bugs in This Design</h2>
           <div class="ds-deck__grid ds-deck__grid--2">
-            <div class="ds-deck__card"><span class="ds-deck__tag">Forgetting to drain</span><strong>Call <code>recv</code> once instead of looping</strong>Level-triggered: still works, since you are told again next time, but throughput drops. With <code>EPOLLET</code> it breaks outright: data sits in the socket and you are never notified again.</div>
-            <div class="ds-deck__card"><span class="ds-deck__tag">Leaving <code>EPOLLOUT</code> registered</span><strong>Always request <code>EPOLLOUT</code></strong>One connection pins a core at 100% (<code>top -p $(pgrep evserver)</code>). The socket is writable, so <code>epoll_wait</code> returns immediately, forever. It looks like a mysterious performance problem, not a logic error.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Forgetting to drain</span><strong>Call <code>recv</code> once instead of looping</strong>Level-triggered: still works, since you are told again next time, but throughput drops. With <code>EPOLLET</code> the rest waits in the socket, and no notification comes until more data arrives.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Leaving <code>EPOLLOUT</code> registered</span><strong>Always request <code>EPOLLOUT</code></strong>One connection keeps a core 100% busy (<code>top -p $(pgrep evserver)</code>). The socket is writable, so <code>epoll_wait</code> returns immediately, forever. The replies are still correct, so it looks like an unexplained performance problem.</div>
           </div>
-          <div class="ds-deck__callout"><b>Verify the signal path:</b> press Ctrl-C. The handler writes one byte, the loop sees <code>wake[0]</code> readable, drains it, closes every connection, and prints <code>served N connections, peak concurrent M</code>. Week 39's rule is honored by construction rather than by care.</div>
+          <div class="ds-deck__callout"><b>Verify the signal path:</b> press Ctrl-C. The handler writes one byte, the loop sees <code>wake[0]</code> readable, drains it, closes every connection, and prints <code>served N connections, peak concurrent M</code>. The handler calls only <code>write</code>, which is async-signal-safe, so week 39's rule is respected.</div>
         </section>
 
         <!-- ============ EVENT LOOP OR THREAD POOL ============ -->
@@ -559,8 +561,8 @@ ps -o rss= -C evserver          # resident memory, in kilobytes</pre>
             </tbody>
           </table>
           <ul class="ds-deck__small c47-gap">
-            <li>Real servers combine them: an event loop per core, plus a pool for genuinely blocking work (disk I/O, password hashing). nginx, Redis, and Node.js are variations on that shape.</li>
-            <li>The <b>C10K problem</b>, ten thousand concurrent connections, was open around 2000 because thread-per-connection could not reach it. <code>epoll</code> and <code>kqueue</code> were the answer; the same techniques now carry C10M.</li>
+            <li>Real servers combine them: an event loop per core, plus a pool for genuinely blocking work (disk I/O, password hashing): a fixed number of threads that take jobs from a shared queue. nginx, Redis, and Node.js are variations on that shape.</li>
+            <li>The <b>C10K problem</b>, ten thousand concurrent connections, was open around 2000 because thread-per-connection could not reach it. <code>epoll</code> and <code>kqueue</code> were the answer; with the same method one server can now hold more than a million open connections.</li>
           </ul>
         </section>
 
@@ -575,7 +577,7 @@ ps -o rss= -C evserver          # resident memory, in kilobytes</pre>
               <tr><td><code>EPOLLOUT</code> always registered</td><td>100% CPU on an idle server</td><td>Register it only when output is pending.</td></tr>
               <tr><td>Not draining under <code>EPOLLET</code></td><td>Data never delivered; the connection hangs</td><td>Loop until <code>EAGAIN</code>.</td></tr>
               <tr><td>A blocking call inside the loop</td><td>Every connection stalls</td><td>Move it to a worker thread.</td></tr>
-              <tr><td>Doing work in a signal handler</td><td>Undefined behavior</td><td>Self-pipe or <code>signalfd</code>.</td></tr>
+              <tr><td>Doing work in a signal handler</td><td>Undefined behavior if a call is not async-signal-safe</td><td>Self-pipe or <code>signalfd</code>.</td></tr>
               <tr><td>Freeing a connection still registered</td><td>Use after free on the next event</td><td><code>EPOLL_CTL_DEL</code> before <code>free</code>.</td></tr>
               <tr><td>No idle timeout</td><td>Dead connections accumulate</td><td>Sweep periodically.</td></tr>
               <tr><td>Closing before the output drains</td><td>The last reply is lost</td><td>Close once <code>out_sent == out_used</code>.</td></tr>
@@ -667,7 +669,7 @@ chunk 2:  ee\nquit\nfour\n</pre>
           <ol class="ds-deck__small">
             <li>Why is <code>epoll</code> O(ready) while <code>poll</code> is O(n)?</li>
             <li>Why must you drain a descriptor under edge-triggered mode?</li>
-            <li>Why does leaving <code>EPOLLOUT</code> registered burn a whole core?</li>
+            <li>Why does leaving <code>EPOLLOUT</code> registered keep a whole core busy?</li>
             <li>When is a thread pool the better choice?</li>
           </ol>
           <details class="ds-deck__answers">

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
     excerpt='Bölüm 38 ders notu, Siber Güvenlikte Yapay Zekâ: temel oran ve yanlış alarm, anormallik tabanlı tespit, düşmanca örneklere dayanıklılık, çözümlü örnekler.',
-    lead=('Bir kurumun ağ geçidinden günde bir milyon bağlantı geçer ve bunların yalnızca birkaç yüzü saldırıdır. Her '
+    lead=('Bir kurumun ağ geçidinden günde bir milyon bağlantı geçer ve bunların yalnızca bin kadarı saldırıdır. Her '
           'bağlantıya bakacak insan yoktur; bir model bakar ve şüpheli gördüklerini analiste gönderir. Model çok sayıda '
           'yanlış alarm verirse analist uyarılara bakmaz olur, saldırgan da modelin neye baktığını öğrenip ondan kaçacak '
           'biçimde davranır. Bu not dersi tanıtır ve üç çekirdek fikri küçük, elle hesaplanabilen örneklerle gösterir: '
@@ -44,6 +44,8 @@ NOT = dict(
             'çıkar.',
             ('tanim', 'Yanlış alarm oranı ve kesinlik', '<p><strong>Yanlış alarm oranı</strong> = YP / (YP + DN): normal '
              'olayların alarm alan payı. <strong>Kesinlik</strong> = DP / (DP + YP): alarmların gerçek saldırı olan payı. '
+             'Burada DP (doğru pozitif) alarm verilen saldırıları, YP (yanlış pozitif) alarm verilen normal olayları, '
+             'DN (doğru negatif) alarm verilmeyen normal olayları sayar; kaçırılan saldırılar YN\'dir (yanlış negatif). '
              'Temel oran düşükken yanlış alarm oranının küçük görünen bir değeri bile alarmların çoğunu yanlış yapar. '
              'Bayes kuralıyla: <span class="m">P(saldırı | alarm) = D·p / (D·p + F·(1 − p))</span>; burada '
              '<span class="m">p</span> temel oran, <span class="m">D</span> duyarlılık, <span class="m">F</span> yanlış alarm '
@@ -65,7 +67,7 @@ NOT = dict(
              'doğrulukta onun gerisindedir.</li></ol>'
              '<p>Yanlış alarm oranı onda bire, <span class="m">%0,1</span>\'e indirilirse YP = 999 olur, alarm sayısı '
              '<span class="m">1989</span>\'a düşer ve kesinlik <span class="m">990 / 1989 ≈ 0,50</span> olur. Detektörün '
-             'saldırıyı bulma gücü değişmedi; yalnızca yanlış alarm oranı azaldı ve kesinlik beş katından fazla arttı.</p>'),
+             'saldırıyı bulma gücü değişmedi; yalnızca yanlış alarm oranı azaldı ve kesinlik beş katının üstüne çıktı.</p>'),
             'Bu aritmetiğin pratik sonucu şudur: analistin günde bakabileceği alarm sayısı sınırlıdır. Her alarma beş dakika '
             'ayırırsak 1989 alarm yaklaşık 166 saat iş demektir; 10 980 alarm ise hiç bakılamayacak bir yığındır. Bu '
             'yüzden güvenlik ekipleri modeli yalnızca duyarlılığına göre değil, <em>üretilen alarm yüküne</em> göre de '
@@ -105,14 +107,15 @@ NOT = dict(
              '<span class="m">2,5</span>\'a indirilirse 8 de alarm verir: daha çok sapma yakalanır, ama daha çok normal '
              'dalgalanma da alarma dönüşür.</li></ol>'
              '<p>Eşik, yanlış alarm ile kaçırma arasındaki takası ayarlayan düğmedir. Şu hesap yük büyüklüğünü gösterir: '
-             '<span class="m">|z| &gt; 3</span> ile bir seride yılda yaklaşık '
-             '<span class="m">0,0027 · 8760 ≈ 24</span> yanlış alarm beklenir; 1000 seri izleniyorsa günde '
+             '<span class="m">|z| &gt; 3</span> eşiğiyle, her saat ölçülen tek bir sayıda yılda (8760 saat) yaklaşık '
+             '<span class="m">0,0027 · 8760 ≈ 24</span> yanlış alarm beklenir; böyle 1000 ölçüm izleniyorsa günde '
              'yaklaşık 65 yanlış alarm eder.</p>'),
             'Bu model basit olduğu için sınırlarını açıkça görürüz. Olağan davranışın dağılımı çan eğrisi değilse ya da gün '
             'içinde değişiyorsa (gündüz ve gece farklıysa) z puanı yanıltır. Saldırgan da olağan aralığın içinde kalan '
             '"yavaş ve sinsi" bir davranış seçebilir; yukarıdaki örnekte saatte 8 birimi (800 bağlantı) aşmayan bir etkinlik hiç alarm '
             'üretmez. Bu yüzden gerçek sistemler gün saati gibi bağlamı modele katar, birden çok öznitelikle çalışır ve '
-            'modeli yeni veriyle düzenli olarak yeniler (kavram kayması).',
+            'modeli yeni veriyle düzenli olarak yeniler; verinin zamanla değişip modeli eskitmesine <em>kavram kayması</em> '
+            'denir.',
             ('hata', '<p>Anormali kötü niyetli saymak. Bir yazılım güncellemesi, yeni bir kampanya ya da yoğun bir iş günü '
              'de olağandışıdır. Anormallik modeli "ne kadar alışılmadık" sorusunu yanıtlar, "ne kadar zararlı" sorusunu '
              'değil; bu iki soru arasındaki boşluğu analist ya da ikinci bir model kapatır.</p>'),

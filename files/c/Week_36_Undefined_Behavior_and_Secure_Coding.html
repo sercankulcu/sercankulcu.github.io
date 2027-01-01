@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Advanced · Week 36</div>
   <h1>Undefined Behavior and Secure Coding</h1>
-  <p class="c-wk-lead">Undefined behavior is the concept that separates people who write C from people who understand it. It is not "unpredictable output" — it is the withdrawal of all requirements, and an optimizing compiler will reason from its absence in ways that delete your safety checks.</p>
+  <p class="c-wk-lead">Undefined behavior is a situation in which the C standard says nothing about the result. A compiler that is trying to make the code faster may assume that this situation never occurs, and for that reason it may delete some of the checks you wrote. This week shows how this happens, which security problems it causes, and how to avoid them.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -67,18 +67,20 @@ course:
     <thead><tr><th>Category</th><th>The standard says</th><th>Example</th></tr></thead>
     <tbody>
       <tr><td><strong>Unspecified</strong></td><td>Several behaviors are allowed; no record of which</td><td>Order of evaluation of function arguments</td></tr>
-      <tr><td><strong>Implementation-defined</strong></td><td>One behavior, chosen and <em>documented</em> by the implementation</td><td>Whether plain <code>char</code> is signed; <code>sizeof(int)</code></td></tr>
+      <tr><td><strong>Implementation-defined</strong></td><td>One behavior, chosen and <em>documented</em> by the implementation (the compiler and the standard library)</td><td>Whether plain <code>char</code> is signed; <code>sizeof(int)</code></td></tr>
       <tr><td><strong>Undefined</strong></td><td><em>No requirements whatsoever</em></td><td>Signed overflow, out-of-bounds access, null dereference</td></tr>
     </tbody>
   </table>
 
-  <p>The first two are survivable: you can write portable code by not depending on unspecified choices, and you can look up implementation-defined ones. The third is different in kind. The standard imposes no requirement on a program that exhibits it — not on the operation, not on the surrounding code, not on anything the program does afterwards.</p>
+  <p>You can work with the first two: do not depend on unspecified choices, and look up the implementation-defined ones. The third is different. The standard imposes no requirement on a program that has undefined behavior: not on the operation, not on the surrounding code, and not on anything the program does afterwards.</p>
 
-  <p>The practical consequence is the part people miss. Undefined behavior does not mean "you get a wrong value here". It means <strong>the compiler may assume it does not occur, and optimize the whole function on that assumption</strong>.</p>
+  <p>So the effect of undefined behavior is not limited to a wrong value at that point. <strong>The compiler may assume that it does not occur and optimize the whole function on that assumption</strong>.</p>
 </section>
 
 <section>
-  <h2><span class="c-wk-num">2</span>How an optimizer exploits it</h2>
+  <h2><span class="c-wk-num">2</span>How an optimizer uses it</h2>
+
+  <p>The <em>optimizer</em> is the part of the compiler that makes the code faster. The function below uses the pointer first and tests it for null afterwards:</p>
 
 <pre><code>int check(int *p)
 {
@@ -89,9 +91,9 @@ course:
     return value;
 }</code></pre>
 
-  <p>The reasoning is valid. Dereferencing a null pointer is undefined, so a correct program never reaches this code with <code>p == NULL</code>; therefore the test is redundant; therefore it can be removed. Your null check is gone, and at <code>-O0</code> it was still there.</p>
+  <p>The reasoning is valid. Dereferencing a null pointer is undefined, so a correct program never reaches this code with <code>p == NULL</code>. The test is therefore unnecessary and can be removed. The null check is missing from the compiled code, although at <code>-O0</code> it was still there.</p>
 
-  <p>The same mechanism eliminates overflow checks:</p>
+  <p>The same reasoning removes overflow checks:</p>
 
 <pre><code>/* A check that cannot work */
 if (a + b &lt; a) {                 /* assumes signed overflow wraps */
@@ -107,10 +109,10 @@ if (b &lt; 0 &amp;&amp; a &lt; INT_MIN - b) {
 }
 int sum = a + b;                 /* now provably safe */</code></pre>
 
-  <p>This is not hypothetical. A 2009 Linux kernel vulnerability arose from exactly this pattern: the compiler removed a null check that followed a dereference, leaving an exploitable hole in code whose source looked correct.</p>
+  <p>There are real examples of this. A 2009 security hole in the Linux kernel came from this kind of code: the compiler removed a null check that followed a dereference, and code that looked correct in the source could be attacked.</p>
 
   <div class="c-wk-note">
-    <p><strong>The rule that follows.</strong> Never write a check that detects undefined behavior after the fact. Check the <em>preconditions</em> before performing the operation, so the operation is provably defined. Anything else may be optimized away precisely when it matters.</p>
+    <p><strong>The rule.</strong> Never write a check that tries to detect undefined behavior after it has happened. Check the <em>preconditions</em> before the operation, so that the operation is certain to be defined. A check made after the operation may be removed by the optimizer.</p>
   </div>
 </section>
 
@@ -133,19 +135,19 @@ int sum = a + b;                 /* now provably safe */</code></pre>
     </tbody>
   </table>
 
-  <p>There are over two hundred in the standard. These ten cover almost everything encountered in practice.</p>
+  <p>There are over two hundred in the standard. These ten are the ones you meet most often in practice.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">4</span>Strict aliasing</h2>
 
-  <p>The <em>strict aliasing rule</em> says an object may only be accessed through an lvalue of a compatible type, of its signed or unsigned counterpart, or of a character type. The compiler relies on it to know that a write through an <code>int *</code> cannot disturb a <code>float</code>, which allows it to keep values in registers across the store.</p>
+  <p>Two pointers that refer to the same object are called <em>aliases</em>. The strict aliasing rule says that an object may be accessed only through an lvalue (an expression that refers to an object in memory, such as <code>x</code> or <code>*p</code>) of a compatible type, of its signed or unsigned counterpart, or of a character type. The compiler relies on it to know that a write through an <code>int *</code> cannot disturb a <code>float</code>, so it can keep the value of the <code>float</code> in a register even when such a write comes in between.</p>
 
 <pre><code>/* Violation: reading a float's bytes through an int pointer */
 float f = 1.0f;
 int bits = *(int *)&amp;f;              /* undefined behavior */</code></pre>
 
-  <p>It usually appears to work, which is why it survives in old code. It breaks when the optimizer reorders the load and the store because it has concluded they cannot refer to the same object.</p>
+  <p>It usually appears to work, so you still find it in old code. It breaks when the optimizer decides that the load and the store cannot refer to the same object and changes their order.</p>
 
   <p>Two correct ways to reinterpret bytes:</p>
 
@@ -157,11 +159,11 @@ memcpy(&amp;bits, &amp;f, sizeof bits);
 union { float f; int bits; } u = { .f = 1.0f };
 int bits = u.bits;</code></pre>
 
-  <p>The <code>memcpy</code> form looks wasteful and is not: every mainstream compiler recognizes a small fixed-size copy and emits a single register move. Confirm it with week 34's assembly technique.</p>
+  <p>The <code>memcpy</code> form looks like an extra copy, but all the common compilers recognize a small fixed-size copy and produce a single register move. You can confirm this by reading the assembly, as in week 34.</p>
 
   <h3><code>restrict</code></h3>
 
-  <p><code>restrict</code> is a promise in the other direction: within this scope, if the object reached through this pointer is modified, it is reached through no other.</p>
+  <p><code>restrict</code> is a qualifier in a pointer declaration. It is a promise that the programmer makes to the compiler: within this scope, if the object reached through this pointer is modified, it is reached through no other.</p>
 
 <pre><code>void add_arrays(int *restrict dst, const int *restrict a,
                 const int *restrict b, size_t n)
@@ -171,13 +173,15 @@ int bits = u.bits;</code></pre>
     }
 }</code></pre>
 
-  <p>Without it the compiler must assume <code>dst</code> might overlap <code>a</code>, so each store could change a later load — and it must reload on every iteration, or add a run-time overlap check before it can vectorize. With it, the loop can be vectorized.</p>
+  <p>Without it the compiler must assume <code>dst</code> might overlap <code>a</code>, so each store could change a later load. It must then reload the values on every iteration, or add a run-time overlap check before it can vectorize the loop. With it, the loop can be vectorized.</p>
 
-  <p>The promise is unchecked. Pass overlapping pointers and the behavior is undefined, with no diagnostic. This is exactly the distinction between <code>memcpy</code> (whose parameters are <code>restrict</code>) and <code>memmove</code> (whose are not), which week 14 introduced from the other side.</p>
+  <p>The compiler does not check the promise. If you pass overlapping pointers, the behavior is undefined and you get no message. This is the difference between <code>memcpy</code> (whose parameters are <code>restrict</code>) and <code>memmove</code> (whose are not), which week 14 compared for overlapping copies.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">5</span>From undefined behavior to vulnerability</h2>
+
+  <p>A <em>vulnerability</em> is a bug that an attacker can use to make the program do something it should not do. C does not check array bounds or pointers at run time, so the bugs below can become vulnerabilities.</p>
 
   <table>
     <thead><tr><th>Class</th><th>Mechanism</th><th>Defense</th></tr></thead>
@@ -185,7 +189,7 @@ int bits = u.bits;</code></pre>
       <tr><td>Buffer overflow</td><td>Writing past an array overwrites the return address or a function pointer</td><td>Bounded copies; <code>snprintf</code>; check lengths</td></tr>
       <tr><td>Format string</td><td><code>printf(user_input)</code> lets <code>%n</code> write to memory</td><td><code>printf("%s", user_input)</code></td></tr>
       <tr><td>Integer overflow</td><td>A size computation wraps; a small buffer is allocated for a large copy</td><td><code>calloc</code>; check before multiplying</td></tr>
-      <tr><td>Use after free</td><td>The attacker arranges for the freed block to be reallocated with chosen contents</td><td><code>NULL</code> after <code>free</code>; clear ownership</td></tr>
+      <tr><td>Use after free</td><td>The attacker causes the freed block to be allocated again with contents of the attacker's choice</td><td><code>NULL</code> after <code>free</code>; clear ownership</td></tr>
       <tr><td>Off-by-one</td><td>One byte past a buffer overwrites an adjacent length or pointer</td><td>Half-open ranges; sanitizers</td></tr>
     </tbody>
   </table>
@@ -199,14 +203,14 @@ for (size_t i = 0; i &lt; count; i++) {
     r[i] = read_record();                   /* writes way past the end */
 }</code></pre>
 
-  <p>With <code>sizeof(Record)</code> of 48 and a <code>count</code> near <code>SIZE_MAX / 48</code>, the multiplication wraps to a small number. The allocation succeeds, the loop writes gigabytes, and the attacker chose the data. Two fixes: use <code>calloc(count, sizeof(Record))</code>, which is required to detect the overflow, or check <code>count &gt; SIZE_MAX / sizeof(Record)</code> first.</p>
+  <p>With <code>sizeof(Record)</code> of 48 and a <code>count</code> near <code>SIZE_MAX / 48</code>, the multiplication wraps to a small number. The allocation succeeds, the loop writes gigabytes, and the attacker controls the data. Two fixes: use <code>calloc(count, sizeof(Record))</code>, which is required to detect the overflow, or check <code>count &gt; SIZE_MAX / sizeof(Record)</code> first.</p>
 
   <h3>The format-string bug</h3>
 
 <pre><code>printf(user_input);              /* catastrophic */
 printf("%s", user_input);        /* correct */</code></pre>
 
-  <p>If the input contains <code>%s</code>, <code>printf</code> reads an argument that was never passed. If it contains <code>%n</code>, <code>printf</code> <em>writes</em> to an address taken from the stack. This has been a remote-code-execution vector since the 1990s and <code>-Wformat-security</code> catches it.</p>
+  <p>If the input contains <code>%s</code>, <code>printf</code> reads an argument that was never passed. If it contains <code>%n</code>, <code>printf</code> <em>writes</em> to an address taken from the stack. An attacker can use this to run code on another computer. The option <code>-Wformat-security</code> warns about such calls.</p>
 </section>
 
 <section>
@@ -218,14 +222,14 @@ printf("%s", user_input);        /* correct */</code></pre>
       <tr><td><code>-fsanitize=undefined</code></td><td>Overflow, bad shifts, misalignment, at runtime</td></tr>
       <tr><td><code>-fsanitize=address</code></td><td>Overruns, use-after-free</td></tr>
       <tr><td><code>-D_FORTIFY_SOURCE=2 -O2</code></td><td>Some overflows in library calls, cheaply</td></tr>
-      <tr><td><code>-fstack-protector-strong</code></td><td>Stack smashing, via a canary</td></tr>
+      <tr><td><code>-fstack-protector-strong</code></td><td>Stack smashing, with a canary value that is placed before the return address and checked when the function returns</td></tr>
       <tr><td><code>-Wformat-security</code></td><td>Non-literal format strings</td></tr>
-      <tr><td><code>-fno-strict-aliasing</code></td><td>Disables the assumption — a workaround, not a fix</td></tr>
+      <tr><td><code>-fno-strict-aliasing</code></td><td>Turns off the strict aliasing assumption; a temporary measure</td></tr>
       <tr><td><code>-ftrapv</code></td><td>Traps on signed overflow instead of assuming</td></tr>
     </tbody>
   </table>
 
-  <p>And the practices: validate every input at the boundary, bound every copy, use <code>calloc</code> for untrusted counts, prefer <code>snprintf</code>, set pointers to <code>NULL</code> after freeing, and treat every compiler warning as a defect.</p>
+  <p>In addition, follow these practices: validate every input where it enters the program, limit the size of every copy, use <code>calloc</code> for untrusted counts, prefer <code>snprintf</code>, set pointers to <code>NULL</code> after freeing, and treat every compiler warning as a defect.</p>
 </section>
 
 <section>
@@ -400,9 +404,9 @@ gcc -std=c17 -Wall -Wextra -Wformat-security -O2 -o ub2 ub.c
 ./ub2 &gt; out2.txt
 diff out0.txt out2.txt</code></pre>
 
-  <p>The "broken check" line differs between the two builds, with GCC and with Clang: at <code>-O0</code> the addition wraps and the test happens to catch it; at <code>-O2</code> the compiler has concluded the test can never be true and removed it. Same source, same inputs, different behavior — which is the definition of a program you cannot reason about. The <code>volatile</code> variable <code>big</code> makes the program read <code>INT_MAX</code> at run time. Pass the constant <code>INT_MAX</code> directly and the compiler may work out the whole call at compile time instead; Clang does, and then both builds print "rejected".</p>
+  <p>The "broken check" line differs between the two builds, with GCC and with Clang: at <code>-O0</code> the addition wraps and the test happens to catch it; at <code>-O2</code> the compiler has concluded the test can never be true and removed it. The source and the inputs are the same, but the behavior is different; if a program contains undefined behavior, you cannot tell from the source what it will do. The <code>volatile</code> variable <code>big</code> makes the program read <code>INT_MAX</code> at run time. Pass the constant <code>INT_MAX</code> directly and the compiler may work out the whole call at compile time instead; Clang does, and then both builds print "rejected".</p>
 
-  <h3>Let the sanitizer name it</h3>
+  <h3>Finding the error with the sanitizer</h3>
 
 <pre><code>gcc -std=c17 -Wall -Wextra -g -fsanitize=undefined -o ubsan ub.c
 ./ubsan</code></pre>
@@ -410,26 +414,26 @@ diff out0.txt out2.txt</code></pre>
 <pre><code>ub.c:12:15: runtime error: signed integer overflow: 2147483647 + 1
             cannot be represented in type 'int'</code></pre>
 
-  <p>File, line, operation, and values. UBSan is the most practical way to find this class of bug, because an ordinary build reports nothing — the program does not crash, it just becomes wrong.</p>
+  <p>The report shows the file, the line, the operation, and the values. UBSan is the most practical way to find this class of bug, because an ordinary build reports nothing: the program does not crash, it only gives a wrong result.</p>
 
-  <h3>See <code>memcpy</code> cost nothing</h3>
+  <h3>Checking that <code>memcpy</code> has no extra cost</h3>
 
 <pre><code>gcc -O2 -S ub.c -o ub.s
 sed -n '/bits_memcpy:/,/ret/p' ub.s
 sed -n '/bits_violating:/,/ret/p' ub.s</code></pre>
 
-  <p>Both functions typically compile to the same one or two instructions (make them non-<code>static</code> or <code>noinline</code> first: at <code>-O2</code> a <code>static</code> function called once is inlined into <code>main</code>, and the <code>sed</code> finds no label). The <code>memcpy</code> version is correct and free; the cast version is undefined and no faster. There is no trade-off to make.</p>
+  <p>Both functions typically compile to the same one or two instructions (make them non-<code>static</code> or <code>noinline</code> first: at <code>-O2</code> a <code>static</code> function called once is inlined into <code>main</code>, and the <code>sed</code> finds no label). The <code>memcpy</code> version is correct and has no extra cost; the cast version is undefined and no faster. So always use <code>memcpy</code>.</p>
 
-  <h3>Watch the format-string warning</h3>
+  <h3>The format-string warning</h3>
 
 <pre><code>ub.c:86:5: warning: format not a string literal and no format
             arguments [-Wformat-security]</code></pre>
 
-  <p>In GCC, <code>-Wformat-security</code> is not in <code>-Wall</code> or <code>-Wextra</code> (Clang enables it by default). Add it to the warning profile from week 29 — it catches a vulnerability class for one flag.</p>
+  <p>In GCC, <code>-Wformat-security</code> is not in <code>-Wall</code> or <code>-Wextra</code> (Clang enables it by default). Add it to the warning profile from week 29; one option is enough to find this kind of vulnerability.</p>
 
   <h3>Confirm the allocation wrap</h3>
 
-  <p>The output prints the requested count, the size of a record, and the wrapped product — 80 bytes on a 64-bit system, far smaller than the count. <code>malloc</code> succeeds because the request is tiny; the loop that follows would write past the end of a handful of bytes. <code>calloc</code> is required by the standard to detect this and return <code>NULL</code>, which is why it is the right allocator for any count that came from outside your program.</p>
+  <p>The output prints the requested count, the size of a record, and the wrapped product. On a 64-bit system the product is 80 bytes, far smaller than the count. <code>malloc</code> succeeds because the request is small; the loop that follows would write past the end of this small block. <code>calloc</code> is required by the standard to detect this and return <code>NULL</code>, which is why it is the right allocator for any count that came from outside your program.</p>
 </section>
 
 <section>
@@ -442,8 +446,8 @@ sed -n '/bits_violating:/,/ret/p' ub.s</code></pre>
       <tr><td><code>*(int *)&amp;float_value</code></td><td>Strict-aliasing violation</td><td><code>memcpy</code> or a union.</td></tr>
       <tr><td><code>malloc(count * size)</code> with untrusted <code>count</code></td><td>Wraps; undersized buffer</td><td><code>calloc</code>, or check the division bound.</td></tr>
       <tr><td><code>printf(user_string)</code></td><td>Information disclosure or memory write</td><td><code>printf("%s", …)</code>.</td></tr>
-      <tr><td><code>restrict</code> on pointers that may overlap</td><td>Undefined; silently wrong output</td><td>Only promise what you can guarantee.</td></tr>
-      <tr><td>"It works, so it must be correct"</td><td>Breaks on the next compiler version</td><td>Correctness is what the standard guarantees.</td></tr>
+      <tr><td><code>restrict</code> on pointers that may overlap</td><td>Undefined; wrong output without any message</td><td>Use it only where you can guarantee it.</td></tr>
+      <tr><td>"It works, so it must be correct"</td><td>May break with another compiler version</td><td>Rely only on behavior that the standard guarantees.</td></tr>
       <tr><td><code>-fno-strict-aliasing</code> as a fix</td><td>Hides the bug; costs performance</td><td>Fix the aliasing violation.</td></tr>
     </tbody>
   </table>
@@ -454,12 +458,12 @@ sed -n '/bits_violating:/,/ret/p' ub.s</code></pre>
 
   <details>
     <summary>What is the difference between undefined and implementation-defined behavior?</summary>
-    <p>Implementation-defined behavior has exactly one outcome, chosen by the implementation and documented — whether <code>char</code> is signed, for instance. You can look it up and rely on it for that platform. Undefined behavior carries no requirements at all: not on the operation, not on surrounding code, not on anything the program does afterwards. The compiler may assume it never occurs.</p>
+    <p>Implementation-defined behavior has exactly one outcome, chosen by the implementation and documented; whether <code>char</code> is signed is an example. You can look it up and rely on it for that platform. Undefined behavior carries no requirements at all: not on the operation, not on surrounding code, not on anything the program does afterwards. The compiler may assume it never occurs.</p>
   </details>
 
   <details>
     <summary>Why does <code>if (a + b &lt; a)</code> fail to detect signed overflow?</summary>
-    <p>Because the addition itself is undefined when it overflows, so the compiler is entitled to assume it does not — and under that assumption <code>a + b &lt; a</code> is false whenever <code>b</code> is non-negative, so the branch is dead code and gets removed. The check must test the operands against <code>INT_MAX</code> before performing the addition.</p>
+    <p>Because the addition itself is undefined when it overflows, so the compiler may assume that it does not. Under that assumption <code>a + b &lt; a</code> is false whenever <code>b</code> is non-negative, so the branch is code that never runs (dead code) and is removed. The check must test the operands against <code>INT_MAX</code> before performing the addition.</p>
   </details>
 
   <details>
@@ -469,18 +473,18 @@ sed -n '/bits_violating:/,/ret/p' ub.s</code></pre>
 
   <details>
     <summary>What does <code>restrict</code> promise, and who checks it?</summary>
-    <p>That within the scope, if the object accessed through that pointer is modified, it is not accessed through any other pointer — which lets the compiler keep values in registers and vectorize loops. Nobody checks it. Passing overlapping pointers is undefined behavior with no diagnostic, which is precisely the difference between <code>memcpy</code> and <code>memmove</code>.</p>
+    <p>That within the scope, if the object accessed through that pointer is modified, it is not accessed through any other pointer. This lets the compiler keep values in registers and vectorize loops. Neither the compiler nor the running program checks it. Passing overlapping pointers is undefined behavior with no diagnostic, which is the difference between <code>memcpy</code> and <code>memmove</code>.</p>
   </details>
 
   <details>
     <summary>Why is <code>calloc</code> the right allocator for a count that came from outside the program?</summary>
-    <p>Because it takes the count and element size separately and is required to detect overflow in their product, returning <code>NULL</code> instead of allocating a wrapped, far-too-small block. <code>malloc(count * size)</code> computes the product first, and if it wraps the allocation succeeds at the wrong size — the classic route from an integer overflow to a heap buffer overflow.</p>
+    <p>Because it takes the count and element size separately and is required to detect overflow in their product, returning <code>NULL</code> instead of allocating a wrapped, far-too-small block. <code>malloc(count * size)</code> computes the product first, and if it wraps, the allocation succeeds with the wrong size. This is a well-known way in which an integer overflow leads to a heap buffer overflow.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">10</span>Where this leads</h2>
-  <p>Week 37 covers the neighboring category: behavior that is defined but differs between platforms — type widths, byte order, alignment, character encoding. That is what stands between code that runs here and code that runs everywhere, and it is the prerequisite for the portable binary format the embedded weeks depend on.</p>
+  <p>Week 37 covers the neighboring category: behavior that is defined but differs between platforms, such as type widths, byte order, alignment, and character encoding. You need to know these differences to write code that runs everywhere, and the portable binary format of the embedded weeks builds on them.</p>
 </section>
 
 <div class="c-wk-next">

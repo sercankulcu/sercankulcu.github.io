@@ -132,6 +132,6 @@ DEMO = {
   });
   ciz();
 ''',
-    'not': ('The model did not memorize the faces; it learned the <b>latent structure</b> of the data. Every point on the plane gives a new '
-            'but plausible face; VAEs and diffusion carry the same idea to millions of dimensions.'),
+    'not': ('The model did not memorize the faces; it learned the <b>latent structure</b> of the data. Every point among the gray dots gives '
+            'a new but plausible face; a VAE applies the same idea to real images with neural networks.'),
 }

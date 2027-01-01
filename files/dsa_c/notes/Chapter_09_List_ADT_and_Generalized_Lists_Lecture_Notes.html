@@ -210,7 +210,7 @@ List  *list_create(<span class="kw">void</span>);
 
 <h3 id="s9-1-2"><span class="nt-num">9.1.2</span>Opaque type: separating the interface from the implementation</h3>
 
-<p>The first line in the interface, <code>typedef struct list List;</code>, declares only the name of the structure, not its fields. After this declaration <code>struct list</code> is an <strong>incomplete type</strong>: the compiler knows the name but not the size. You cannot define a variable of an incomplete type, but you can define a pointer to one, since all pointers have the same size and that is all the compiler needs to know. That is why every function in the interface takes <code>List *</code> rather than <code>List</code>.</p>
+<p>The first line in the interface, <code>typedef struct list List;</code>, declares only the name of the structure, not its fields. After this declaration <code>struct list</code> is an <strong>incomplete type</strong>: the compiler knows the name but not the size. You cannot define a variable of an incomplete type, but you can define a pointer to one, since all pointers to structures have the same size and that is all the compiler needs to know. That is why every function in the interface takes <code>List *</code> rather than <code>List</code>.</p>
 
 <p>The structure's fields appear only in <code>list.c</code>, the file containing the implementation. A program that includes the header cannot write <code>L-&gt;n</code>, because it does not know that a field called <code>n</code> exists; it can reach the list only through the interface functions. A type whose insides are hidden from the outside like this is called an <strong>opaque type</strong>. <code>FILE</code> in the standard library is a familiar example: programs work with <code>FILE *</code> but do not use the fields of the structure.</p>
 
@@ -557,7 +557,7 @@ List *list_create(<span class="kw">void</span>) {
 
 <p>Binary search depends on reaching the middle element in <span class="m">O(1)</span>. In a linked list just getting to the middle takes <span class="m">O(n)</span>, so binary search on a sorted linked list gains nothing over linear search.</p>
 
-<p>The last two rows describe differences that asymptotic notation does not capture. As for memory, an array stores nothing but data for each element, though any unused capacity is wasted; a linked list has no empty cells, but every node carries a pointer, which for a list of <code>int</code> means a 16-byte node for 4 bytes of data. The processor makes the difference even larger. It loads memory into the <strong>cache</strong> not byte by byte but in 64-byte blocks, so reading one array cell brings its neighbors along and the following accesses are very fast. The nodes of a linked list may be scattered across memory, and every <code>p = p-&gt;link</code> may need a new block to be fetched. The same <span class="m">O(n)</span> traversal can run several times faster on an array than on a linked list.</p>
+<p>The last two rows describe differences that asymptotic notation does not capture. As for memory, an array stores nothing but data for each element, though any unused capacity is wasted; a linked list has no empty cells, but every node carries a pointer, which for a list of <code>int</code> means a 16-byte node for 4 bytes of data. The processor makes the difference even larger. It loads memory into the <strong>cache</strong> not byte by byte but in blocks, 64 bytes long on most processors, so reading one array cell brings its neighbors along and the following accesses are very fast. The nodes of a linked list may be scattered across memory, and every <code>p = p-&gt;link</code> may need a new block to be fetched. The same <span class="m">O(n)</span> traversal can run several times faster on an array than on a linked list.</p>
 
 <p>The slides sum it up this way: for frequent access or binary search, use an array; for frequent insertion and deletion in the middle, or when the size cannot be predicted, use a linked list. An opaque interface also lets you postpone the decision: write the program with one implementation, measure it, and if necessary change only <code>list.c</code>.</p>
 <h2 class="nt-pb" id="s9-4"><span class="nt-num">9.4</span>Generalized lists</h2>
@@ -697,7 +697,7 @@ List *list_create(<span class="kw">void</span>) {
 
 <h3 id="s9-4-4"><span class="nt-num">9.4.4</span>Why generalized lists?</h3>
 
-<p>The generalized list has three notable benefits. The first is space. The whole structure of a tree such as <span class="m">A(B(E(K, L), F), C(G), D(H(M), I, J))</span> can be written as a single line of text that carries everything needed to rebuild it. You could store a picture of the tree, or dump its memory image to disk as it is; both work, but both take far more space than the text, which is in effect a form of compression. A computer engineer should notice this difference even when storing such a small piece of data.</p>
+<p>The generalized list has three notable benefits. The first is space. The whole structure of a tree such as <span class="m">A(B(E(K, L), F), C(G), D(H(M), I, J))</span> can be written as a single line of text that carries everything needed to rebuild it. A tree is a structure that starts from a root and in which every node may have child nodes below it; in the text, the nodes in parentheses are the children of the node written just before them (details in 9.8 and Chapter 10). You could store a picture of the tree, or dump its memory image to disk as it is; both work, but both take far more space than the text, which is in effect a form of compression. A computer engineer should notice this difference even when storing such a small piece of data.</p>
 
 <p>The second is naturalness: file-system directories, drop-down menus, the nested elements of XML and JSON documents, and LISP expressions are hierarchical to begin with. The array <code>[1, [2, 3], []]</code> in a JSON document is itself the generalized list <span class="m">(1, (2, 3), ())</span>.</p>
 
@@ -921,7 +921,7 @@ list_pointer parse(<span class="kw">const</span> <span class="kw">char</span> **
 
 <p>The last line has one more property. The call <code>return same(T-&gt;link, L-&gt;link);</code> is the last thing the function does, with no computation left after it returns. Such a call is a <strong>tail call</strong>. With optimization enabled, compilers can turn a tail call into a jump, so moving along <code>link</code> uses no stack space. The C standard does not guarantee this, but writing the code this way makes it possible.</p>
 
-<p>The shortcut proves its real value on shared lists. For lists that are shared but not recursive, both routines give the right answer, since sharing does not break equality; the same sublist simply gets walked several times. <code>same</code>, however, does not descend where it finds the same address on both sides. Comparing <span class="m">B</span> with itself, for instance, the first line returns true immediately, and comparing <span class="m">B</span> with a sharing-preserving copy of itself, the shared sublist in the copy is walked only once.</p>
+<p>The shortcut proves its real value on shared lists. For lists that are shared but not recursive, both routines give the right answer, since sharing does not break equality; the same sublist simply gets walked several times. <code>same</code>, however, does not descend where it finds the same address on both sides. Comparing <span class="m">B</span> with itself, for instance, the first line returns true immediately. When comparing <span class="m">B</span> with a sharing-preserving copy of itself, however, the shortcut does not help: the sublist in the copy has a different address from the original, and the shared sublist is walked twice.</p>
 
 <p>A program's robustness is tested with inputs designed to break it; "I pressed the key and it worked" is not a test. Knowing which lists a routine handles correctly and which it does not takes far more than running it on one example, and writing a proof lays that knowledge out explicitly. For <code>equal</code> it comes to this: correct on lists with no sharing and no recursion, correct but wasteful on shared lists, and non-terminating on recursive lists.</p>
 
@@ -1054,7 +1054,7 @@ list_pointer parse(<span class="kw">const</span> <span class="kw">char</span> **
 
 <h3 id="s9-6-3"><span class="nt-num">9.6.3</span>A faulty iterative solution</h3>
 
-<p>Here is an iterative answer to the same question, taken from an exam:</p>
+<p>Here is an iterative answer to the same question, taken from an exam (it uses <code>tree_pointer</code> where these notes use <code>list_pointer</code>):</p>
 
 <pre class="nt-code"><code><span class="kw">int</span> depth( tree_pointer L ){
     tree_pointer pop(); <span class="kw">void</span> push(tree_pointer);
@@ -1087,7 +1087,7 @@ list_pointer parse(<span class="kw">const</span> <span class="kw">char</span> **
 <p>A correct iterative solution is possible: it keeps in a local array, explicitly, the call stack that recursion leaves to the compiler.</p>
 
 <pre class="nt-code"><code><span class="kw">int</span> iter_depth(list_pointer L) {
-    list_pointer stack[100];   <span class="cm">// local stack (depth&lt;100)</span>
+    list_pointer stack[100];   <span class="cm">// local, depth &lt;= 101</span>
     <span class="kw">int</span> top = 0, d = 1, m = 0;
     list_pointer p = L;
     <span class="kw">if</span> (!L) <span class="kw">return</span> 0;
@@ -1518,7 +1518,7 @@ list_pointer copy_shared(list_pointer L, pair t[], <span class="kw">int</span> *
 
 <p>The routine walks each level with a loop and appends elements at the end with the <code>tail</code> pointer. At a sublist element it consults the table first: if the sublist's old head is there, the new element points to the recorded copy and the sublist is not copied again; otherwise the sublist is copied and the pair is added to the table. For <span class="m">B = (A, A, ())</span> the routine allocated 7 elements, compared with 11 for <code>copy</code>. The first two elements of the copy point to the same list, and <code>same</code> finds the copy equal to the original. The table holds 3 pairs: <span class="m">A</span>, <span class="m">(b, c)</span>, and the empty list.</p>
 
-<p>The solution has clear limits. The table is searched linearly, costing <span class="m">O(t)</span> per sublist, so a hash table is better when there are many sublists. If the table fills up, sharing is silently lost. And the routine still does not terminate on recursive lists, because a sublist is recorded only after its copy is finished. Fixing that would mean writing the new head into the table before copying of the sublist begins, which is easier in a representation with header nodes.</p>
+<p>The solution has clear limits. The table is searched linearly, costing <span class="m">O(t)</span> per sublist, so a hash table (Chapter 14) is better when there are many sublists. If the table fills up, sharing is silently lost. And the routine still does not terminate on recursive lists, because a sublist is recorded only after its copy is finished. Fixing that would mean writing the new head into the table before copying of the sublist begins, which is easier in a representation with header nodes.</p>
 
 <h3 id="s9-13-4"><span class="nt-num">9.13.4</span>Searching for an atom</h3>
 
@@ -1531,7 +1531,7 @@ list_pointer copy_shared(list_pointer L, pair t[], <span class="kw">int</span> *
     <span class="kw">return</span> <span class="kw">false</span>;
 }</code></pre>
 
-<p>Depending on the kind of element, the conditional operator asks one of two questions: is <span class="m">x</span> in the sublist, or is this atom <span class="m">x</span>? A yes ends the search at once. In the exam-question list, <span class="m">r</span> (one of the deepest atoms) and <span class="m">d</span> were found and <span class="m">q</span> was not. In the worst case, when the atom is absent, every element is visited: <span class="m">O(n)</span>.</p>
+<p>Depending on the kind of element, the conditional operator asks one of two questions: is <span class="m">x</span> in the sublist, or is this atom <span class="m">x</span>? A yes ends the search at once. In the exam-question list, <span class="m">r</span> (the deepest atom) and <span class="m">d</span> were found and <span class="m">q</span> was not. In the worst case, when the atom is absent, every element is visited: <span class="m">O(n)</span>.</p>
 
 <h3 id="s9-13-5"><span class="nt-num">9.13.5</span>A growing array</h3>
 

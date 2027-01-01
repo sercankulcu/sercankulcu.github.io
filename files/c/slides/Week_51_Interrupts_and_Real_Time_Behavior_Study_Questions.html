@@ -137,7 +137,7 @@ course:
           <h2>Question 1: A Torn 64-Bit Read</h2>
           <div class="dsq-mc dsq-mc--one">
             <div><p class="dsq-q">On a 32-bit core, an ISR increments the counter below every millisecond. Main code runs <code>uint64_t now = micros;</code> with interrupts enabled. What can go wrong?</p><pre><span class="kw">static</span> <span class="kw">volatile</span> uint64_t micros;</pre></div>
-            <div><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The compiler may hoist the load out of a loop, because volatile is missing.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The ISR is not allowed to write a variable that is 64 bits wide.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>The read takes two loads; an interrupt between them gives a mixed value.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Nothing, because volatile makes every access to the variable atomic.</span></button></div><p class="dsq-why">C: volatile only forces each access to really touch memory. It gives no atomicity, and a 64-bit read on a 32-bit core is two instructions. Read it inside a critical section or use an atomic type.</p></div>
+            <div><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The compiler may hoist the load out of a loop, because volatile is missing.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The ISR is not allowed to write a variable that is 64 bits wide.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b><span>The read takes two loads; an interrupt between them gives a mixed value.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Nothing, because volatile makes every access to the variable atomic.</span></button></div><p class="dsq-why">C: volatile only forces each access to really touch memory. It gives no atomicity, and a 64-bit read on a 32-bit core is two separate loads. Read it inside a critical section or use an atomic type.</p></div>
           </div>
         </section>
         <section class="ds-deck__slide" data-title="Question 2: A Ring Buffer Holds One Less" data-section="Week 51">
@@ -156,7 +156,8 @@ course:
 
 <span class="kw">static</span> <span class="kw">bool</span> push(uint8_t v)
 {
-    uint8_t next = (uint8_t)((head + 1u) % RING_SIZE);
+    uint8_t next =
+        (uint8_t)((head + 1u) % RING_SIZE);
     <span class="kw">if</span> (next == tail) <span class="kw">return</span> false;
     data[head] = v;
     head = next;
@@ -180,11 +181,13 @@ course:
     printf(<span class="st">"accepted %d of 10\n"</span>, accepted);
 
     uint8_t x;
-    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3 &amp;&amp; pop(&amp;x); i++) printf(<span class="st">"%d "</span>, x);
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3 &amp;&amp; pop(&amp;x); i++)
+        printf(<span class="st">"%d "</span>, x);
     printf(<span class="st">"\n"</span>);
 
     <span class="kw">for</span> (uint8_t v = 11; v &lt;= 14; v++) {
-        printf(<span class="st">"push %d: %s\n"</span>, v, push(v) ? <span class="st">"ok"</span> : <span class="st">"refused"</span>);
+        printf(<span class="st">"push %d: %s\n"</span>, v,
+               push(v) ? <span class="st">"ok"</span> : <span class="st">"refused"</span>);
     }
     <span class="kw">while</span> (pop(&amp;x)) printf(<span class="st">"%d "</span>, x);
     printf(<span class="st">"\n"</span>);
@@ -211,21 +214,52 @@ push 14: refused
         <section class="ds-deck__slide" data-title="Question 4: A Hang With No Crash" data-section="Week 51">
           <p class="ds-deck__kicker">Multiple Choice · Week 51: Interrupts and Real-Time Behavior</p>
           <h2>Question 4: A Hang With No Crash</h2>
-          <div class="dsq-mc"><p class="dsq-q">After the UART receive interrupt is enabled, the device freezes the moment the first byte arrives. A watchpoint shows <code>isr_entries</code> climbing by millions per second, and <code>main</code> never runs again. What is the most likely cause?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The ring buffer is full, so the handler drops every new byte.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The vector table entry for the UART interrupt is still zero.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b>The handler returns without reading <code>DR</code> or writing <code>ICR</code>.</button><button type="button" class="dsq-opt"><b>D)</b><span>The handler lacks the <code>__attribute__((interrupt))</code> marker.</span></button></div><p class="dsq-why">C: the peripheral keeps its request asserted until the event is acknowledged, so the handler returns and is entered again at once, forever. On this UART, reading the byte clears the receive request, and so does writing the clear bit (<code>UART0-&gt;ICR = ICR_RXIC;</code>). A full buffer drops bytes, but the loop still runs. A zero vector entry jumps to address 0 and hard-faults, so the handler would never be entered. Cortex-M handlers are ordinary C functions and need no attribute.</p></div>
+          <div class="dsq-mc"><p class="dsq-q">After the UART receive interrupt is enabled, the device freezes the moment the first byte arrives. Each time the program is stopped in the debugger <code>isr_entries</code> has grown a lot, and <code>main</code> never runs again. What is the most likely cause?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>The ring buffer is full, so the handler drops every new byte.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The vector table entry for the UART interrupt is still zero.</span></button><button type="button" class="dsq-opt" data-ok><b>C)</b>The handler returns without reading <code>DR</code> or writing <code>ICR</code>.</button><button type="button" class="dsq-opt"><b>D)</b><span>The handler lacks the <code>__attribute__((interrupt))</code> marker.</span></button></div><p class="dsq-why">C: the peripheral keeps its request asserted until the event is acknowledged, so the handler returns and is entered again at once, forever. On this UART, reading the byte clears the receive request, and so does writing the clear bit (<code>UART0-&gt;ICR = ICR_RXIC;</code>). A full buffer drops bytes, but the loop still runs. A zero vector entry jumps to address 0 and hard-faults, so the handler would never be entered. Cortex-M handlers are ordinary C functions and need no attribute.</p></div>
         </section>
         <section class="ds-deck__slide" data-title="Question 5: Turning Interrupts Back On" data-section="Week 51">
           <p class="ds-deck__kicker">Multiple Choice · Week 51: Interrupts and Real-Time Behavior</p>
           <h2>Question 5: Turning Interrupts Back On</h2>
           <div class="dsq-mc dsq-mc--one">
-            <div><p class="dsq-q">A helper that is called both from <code>main</code> and from inside handlers protects a shared counter like this. What is wrong with it?</p><pre>__asm__ <span class="kw">volatile</span> (<span class="st">"cpsid i"</span> ::: <span class="st">"memory"</span>);   <span class="cm">/* disable */</span>
+            <div><p class="dsq-q">A helper that is called both from <code>main</code> and from inside handlers protects a shared counter like this. What is wrong with it?</p><pre>__asm__ <span class="kw">volatile</span> (<span class="st">"cpsid i"</span> ::: <span class="st">"memory"</span>);
 shared_counter++;
-__asm__ <span class="kw">volatile</span> (<span class="st">"cpsie i"</span> ::: <span class="st">"memory"</span>);   <span class="cm">/* enable */</span></pre></div>
+__asm__ <span class="kw">volatile</span> (<span class="st">"cpsie i"</span> ::: <span class="st">"memory"</span>);</pre></div>
             <div><div class="dsq-opts"><button type="button" class="dsq-opt" data-ok><b>A)</b><span>Called inside a handler, it turns interrupts on in the handler.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>The memory clobber lets the compiler move the increment outside.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>cpsid masks only interrupts of lower priority than the caller's.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>Disabling interrupts cannot protect a 32-bit counter in any case.</span></button></div><p class="dsq-why">A: the enable is unconditional. If interrupts were already disabled when the helper was called, for example inside another critical section, it turns them on in the middle of that code. Save PRIMASK on entry and re-enable only if it was clear before, as <code>enter_critical</code> and <code>exit_critical</code> do. The <code>"memory"</code> clobber is what stops the compiler from moving accesses across the boundary, and <code>cpsid i</code> masks all configurable interrupts.</p></div>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 6: Debouncing In The Handler" data-section="Week 51">
+        <section class="ds-deck__slide" data-id="question-11-how-many-bytes-are-waiting" data-title="Question 6: How Many Bytes Are Waiting?" data-section="Week 51">
+          <p class="ds-deck__kicker">Coding Question · Week 51: Interrupts and Real-Time Behavior</p>
+          <h2>Question 6: How Many Bytes Are Waiting?</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">In this week's ring buffer the ISR advances <code>rx_head</code> and the main loop advances <code>rx_tail</code>. Write <code>ring_count</code>, which returns the number of bytes waiting to be read.</p><pre><span class="kw">#define</span> RX_SIZE 64u
+
+<span class="kw">unsigned</span> ring_count(uint8_t head,
+                    uint8_t tail);
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    printf(<span class="st">"%u\n"</span>, ring_count(4, 1));
+    printf(<span class="st">"%u\n"</span>, ring_count(9, 9));
+    printf(<span class="st">"%u\n"</span>, ring_count(2, 60));
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">unsigned</span> ring_count(uint8_t head,
+                    uint8_t tail)
+{
+    <span class="kw">return</span> (head + RX_SIZE - tail)
+           % RX_SIZE;
+}</pre><pre>3
+0
+6</pre><p>If the head is ahead of the tail, the answer is the difference: 4 - 1 = 3. If the head has wrapped around, the difference would be negative; adding <code>RX_SIZE</code> prevents that: 2 + 64 - 60 = 6. The sum can be 64 or more, so the last step takes the remainder; equal indices give 0.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-6-debouncing-in-the-handler" data-title="Question 7: Debouncing In The Handler" data-section="Week 51">
           <p class="ds-deck__kicker">Output Question · Week 51: Interrupts and Real-Time Behavior</p>
-          <h2>Question 6: Debouncing In The Handler</h2>
+          <h2>Question 7: Debouncing In The Handler</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">A bouncing button produces the edges in <code>edges</code>, measured in ticks. The handler ignores any edge that comes within 20 ticks of the last accepted one. What does the program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -236,7 +270,8 @@ __asm__ <span class="kw">volatile</span> (<span class="st">"cpsie i"</span> ::: 
 <span class="kw">static</span> uint32_t last_press;
 <span class="kw">static</span> <span class="kw">unsigned</span> button_events;
 
-<span class="kw">static</span> <span class="kw">void</span> gpio_isr(uint32_t now)     <span class="cm">/* one call per edge */</span>
+<span class="cm">/* one call per edge */</span>
+<span class="kw">static</span> <span class="kw">void</span> gpio_isr(uint32_t now)
 {
     <span class="kw">if</span> (now - last_press &gt;= DEBOUNCE_TICKS) {
         last_press = now;
@@ -247,10 +282,13 @@ __asm__ <span class="kw">volatile</span> (<span class="st">"cpsie i"</span> ::: 
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">const</span> uint32_t edges[] = { 100, 101, 103, 108, 130,
-                               131, 135, 170, 190, 191 };
-    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 10; i++) gpio_isr(edges[i]);
-    printf(<span class="st">"%u events from 10 edges\n"</span>, button_events);
+    <span class="kw">const</span> uint32_t edges[] = {
+        100, 101, 103, 108, 130,
+        131, 135, 170, 190, 191 };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 10; i++)
+        gpio_isr(edges[i]);
+    printf(<span class="st">"%u events from 10 edges\n"</span>,
+           button_events);
     <span class="kw">return</span> 0;
 }</pre>
             </div>
@@ -264,9 +302,9 @@ press at 190
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 7: Elapsed Time Across A Wrap" data-section="Week 51">
+        <section class="ds-deck__slide" data-id="question-7-elapsed-time-across-a-wrap" data-title="Question 8: Elapsed Time Across A Wrap" data-section="Week 51">
           <p class="ds-deck__kicker">Output Question · Week 51: Interrupts and Real-Time Behavior</p>
-          <h2>Question 7: Elapsed Time Across A Wrap</h2>
+          <h2>Question 8: Elapsed Time Across A Wrap</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">A 32-bit tick counter wraps to 0 after 0xFFFFFFFF. The program compares two ways of asking "have 20 ticks passed since <code>start</code>?". What does it print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
@@ -286,11 +324,15 @@ press at 190
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">const</span> uint32_t start[] = { 100u, 0xFFFFFFF0u, 0xFFFFFFE0u };
-    <span class="kw">const</span> uint32_t now[]   = { 125u, 0xFFFFFFFAu, 0x00000005u };
+    <span class="kw">const</span> uint32_t start[] = {
+        100u, 0xFFFFFFF0u, 0xFFFFFFE0u };
+    <span class="kw">const</span> uint32_t now[] = {
+        125u, 0xFFFFFFFAu, 0x00000005u };
     <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3; i++)
-        printf(<span class="st">"%08lX %08lX sub=%d add=%d\n"</span>, (<span class="kw">unsigned</span> <span class="kw">long</span>)start[i],
-               (<span class="kw">unsigned</span> <span class="kw">long</span>)now[i], by_sub(now[i], start[i]),
+        printf(<span class="st">"%08lX %08lX sub=%d add=%d\n"</span>,
+               (<span class="kw">unsigned</span> <span class="kw">long</span>)start[i],
+               (<span class="kw">unsigned</span> <span class="kw">long</span>)now[i],
+               by_sub(now[i], start[i]),
                by_add(now[i], start[i]));
     <span class="kw">return</span> 0;
 }</pre>
@@ -303,9 +345,44 @@ FFFFFFE0 00000005 sub=1 add=0</pre><p>Unsigned subtraction is defined modulo 2<s
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 8: From The Event To The Handler" data-section="Week 51">
+        <section class="ds-deck__slide" data-id="question-12-a-periodic-task" data-title="Question 9: A Periodic Task" data-section="Week 51">
+          <p class="ds-deck__kicker">Coding Question · Week 51: Interrupts and Real-Time Behavior</p>
+          <h2>Question 9: A Periodic Task</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">The main loop must do a job at least <code>period</code> ticks apart. Write <code>due</code>: if it is time, it updates <code>*last</code> and returns <code>true</code>; otherwise it returns <code>false</code>. The loop must not wait, and the function must stay correct when the counter wraps.</p><pre><span class="kw">bool</span> due(uint32_t now, uint32_t *last,
+         uint32_t period);
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    uint32_t last = 0;
+    <span class="kw">const</span> uint32_t t[] = {
+        40, 100, 101, 250, 320, 360 };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 6; i++)
+        <span class="kw">if</span> (due(t[i], &amp;last, 100))
+            printf(<span class="st">"run at %u\n"</span>,
+                   (<span class="kw">unsigned</span>)t[i]);
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">bool</span> due(uint32_t now, uint32_t *last,
+         uint32_t period)
+{
+    <span class="kw">if</span> (now - *last &lt; period)
+        <span class="kw">return</span> false;
+    *last = now;
+    <span class="kw">return</span> true;
+}</pre><pre>run at 100
+run at 250
+run at 360</pre><p>The elapsed time is an unsigned subtraction, so it is right even when the counter wraps to 0 (Question 8). 101 and 320 are less than 100 ticks after the last run. In a real program <code>now</code> is read once from <code>tick_count</code>. Doing the job in the main loop instead of in the ISR does not delay the other interrupts.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-8-from-the-event-to-the-handler" data-title="Question 10: From The Event To The Handler" data-section="Week 51">
           <p class="ds-deck__kicker">Classic Question · Week 51: Interrupts and Real-Time Behavior</p>
-          <h2>Question 8: From The Event To The Handler</h2>
+          <h2>Question 10: From The Event To The Handler</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">Describe what a Cortex-M processor does from the moment a peripheral raises an interrupt until the first instruction of the handler runs. Which parts of the latency are fixed, and which are under the programmer's control?</p>
@@ -316,9 +393,9 @@ FFFFFFE0 00000005 sub=1 add=0</pre><p>Unsigned subtraction is defined modulo 2<s
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 9: Fix This Handler" data-section="Week 51">
+        <section class="ds-deck__slide" data-id="question-9-fix-this-handler" data-title="Question 11: Fix This Handler" data-section="Week 51">
           <p class="ds-deck__kicker">Classic Question · Week 51: Interrupts and Real-Time Behavior</p>
-          <h2>Question 9: Fix This Handler</h2>
+          <h2>Question 11: Fix This Handler</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
 <p class="dsq-q">Name the problems in this UART receive handler and rewrite it in the shape the notes recommend.</p><pre><span class="kw">void</span> uart0_handler(<span class="kw">void</span>)
@@ -336,31 +413,33 @@ FFFFFFE0 00000005 sub=1 add=0</pre><p>Unsigned subtraction is defined modulo 2<s
               <summary>Show answer</summary>
 <p>(1) It never acknowledges the interrupt. Emptying the FIFO happens to clear this UART's receive request, but with most other sources the handler would re-enter forever. (2) <code>printf</code> is not safe in a handler: it is not reentrant, and over a UART it takes milliseconds, the same rule as for signal handlers. (3) Handling the command inside the handler makes it long and delays every other interrupt. (4) <code>line[n++]</code> has no bound, so a long burst overflows the array. In addition, a command split across two interrupts would be handled in pieces.</p><p>The handler should only move bytes into a single-producer, single-consumer ring buffer, count what it drops, and acknowledge before it starts to read:</p><pre>void uart0_handler(void)
 {
-    UART0-&gt;ICR = ICR_RXIC;             /* acknowledge first */
+    UART0-&gt;ICR = ICR_RXIC;  /* acknowledge */
     while ((UART0-&gt;FR &amp; FR_RXFE) == 0) {
-        uint8_t byte = (uint8_t)(UART0-&gt;DR &amp; 0xFFu);
-        uint8_t next = (uint8_t)((rx_head + 1u) % RX_SIZE);
+        uint8_t byte =
+            (uint8_t)(UART0-&gt;DR &amp; 0xFFu);
+        uint8_t next = (uint8_t)
+            ((rx_head + 1u) % RX_SIZE);
         if (next == rx_tail) {
-            rx_dropped++;                 /* full: drop, never block */
+            rx_dropped++; /* full */
         } else {
             rx_buf[rx_head] = byte;
-            rx_head = next;               /* publish after the data */
+            rx_head = next; /* last */
         }
     }
 }</pre><p>The main loop pops bytes with <code>rx_get</code>, collects them into a line with a bounds check, and calls <code>handle_command</code> when a newline arrives.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 10: Polling Or Interrupts" data-section="Week 51">
+        <section class="ds-deck__slide" data-id="question-10-polling-or-interrupts" data-title="Question 12: Polling Or Interrupts" data-section="Week 51">
           <p class="ds-deck__kicker">Classic Question · Week 51: Interrupts and Real-Time Behavior</p>
-          <h2>Question 10: Polling Or Interrupts</h2>
+          <h2>Question 12: Polling Or Interrupts</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">For each case choose polling or an interrupt, and give the reason. (a) A temperature sensor is read every 100 ms by a loop that has nothing else to do. (b) An emergency-stop button on a battery device is pressed perhaps once a year. (c) A UART receives bursts of bytes at 115200 baud while the main loop runs a control algorithm.</p>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>(a) Polling. The event is regular and predictable, and a loop reading the sensor at a known rate has no concurrency, no shared state and deterministic timing. An interrupt would add complexity for nothing.</p><p>(b) An interrupt. The event is rare and urgent, and between events the core should sleep with <code>wfi</code> to save the battery; a polling loop would draw full current for a year. The handler must debounce the button and acknowledge the source.</p><p>(c) An interrupt that fills a ring buffer. At 115200 baud a byte arrives about every 87 µs (10 bits per byte), and the hardware FIFO holds only a few bytes, so a loop that checks the UART once per control step would lose data. The handler drains the FIFO into the buffer; the main loop takes the bytes when it has time.</p>
+<p>(a) Polling. The event is regular and predictable, and a loop reading the sensor at a known rate has no concurrency, no shared state and deterministic timing. An interrupt would add complexity for nothing.</p><p>(b) An interrupt. The event is rare and urgent, and between events the core should sleep with <code>wfi</code> to save the battery; a polling loop would draw full current for a year. The handler must debounce the button and acknowledge the source.</p><p>(c) An interrupt that fills a ring buffer. At 115200 baud a byte arrives about every 87 µs (10 bits per byte), and the 16-byte hardware FIFO fills in about 1.4 ms, so a loop that checks the UART once per control step loses data if a step takes longer than that. The handler drains the FIFO into the buffer; the main loop takes the bytes when it has time.</p>
             </details>
           </div>
         </section>

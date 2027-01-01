@@ -12,7 +12,7 @@ NOT = dict(
         ('Centrality', 'Compute degree, closeness and betweenness centrality by hand on a small network, and explain why '
                        'they sometimes disagree.'),
         ('Clustering and paths', 'Compute the clustering coefficient and the average path length, and show how a single '
-                                 'shortcut can turn a network into a "small world".'),
+                                 'shortcut shortens the average path.'),
         ('Community detection', 'Compute the modularity of a partition and use it to compare two partitions.'),
         ('Where the course fits', 'Explain how social network analysis differs from data mining, information retrieval, '
                                 'linear algebra and multi-agent systems.'),
@@ -26,7 +26,8 @@ NOT = dict(
         'in the network? <em>Structure:</em> does the network consist of clusters or of one connected whole, and how many '
         'steps separate two people chosen at random? <em>Process:</em> how do news, fashions or diseases spread through '
         'it? The three core sections below deal with importance (centrality) and then with structure (clustering, small '
-        'worlds and communities); in the course, diffusion models (SIR) are built on top of these structures.',
+        'worlds and communities); in the course, diffusion models are built on top of these structures '
+        '(for example SIR, which divides people into susceptible, infected and recovered).',
         ('h3', 'The example network used in these notes'),
         'All three sections use the same small network of six people and seven friendships. A, B and C all know one '
         'another, as do D, E and F, and the only link between the two groups is the tie between C and D. The edges are '
@@ -74,7 +75,7 @@ NOT = dict(
             'This small example shows why the course teaches more than one measure. A person with many followers on social '
             'media (high degree) is not necessarily the person who connects different communities (high betweenness). The '
             'same point underlies Granovetter\'s finding on "the strength of weak ties": a single acquaintance who links two '
-            'groups can be a more valuable source of information than hundreds of close ties within one group.',
+            'groups can be a more valuable source of information than many close ties within one group.',
             'A node can also be important because important nodes point to it. PageRank applies this idea to directed '
             'networks, and the <a href="Chapter_28_PageRank_Simulator.html">PageRank simulator</a> shows how adding a single '
             'link changes the ranking.',
@@ -89,7 +90,7 @@ NOT = dict(
             '<em>triadic closure</em>, produces many triangles, and the clustering coefficient expresses it as a number.',
             ('tanim', 'Clustering coefficient', '<p>The <strong>local clustering coefficient</strong> of a node is the '
              'fraction of pairs of its neighbors that are connected to each other: <span class="m">C<sub>v</sub> = (number of edges among '
-             'neighbors) / (k(k − 1)/2)</span>, where k is the node\'s degree. By convention, a node of degree 1 is given '
+             'neighbors) / (k(k − 1)/2)</span>, where k is the node\'s degree. By convention, a node of degree 0 or 1 is given '
              'the value 0. For the network as a whole we use either the average of the local values or the '
              '<strong>transitivity</strong>, <span class="m">3 × (number of triangles) / (number of connected '
              'triples)</span>.</p>'),
@@ -108,8 +109,8 @@ NOT = dict(
              '<p>The two definitions give 0.78 and 0.6 for the same network. The bridge nodes C and D belong to few '
              'triangles but form many triples, and they carry more weight in the transitivity.</p>'),
             ('h3', 'Short paths: the small world'),
-            'Ever since Milgram\'s letter experiment it has been known that even in very large networks any two people can '
-            'reach each other in a few steps. Watts and Strogatz showed that a handful of "shortcut" edges is enough to '
+            'In Milgram\'s letter experiment, letters were passed from acquaintance to acquaintance toward a stranger, and those that '
+            'arrived had taken only a few steps: even in very large networks, the path between two people is usually short. Watts and Strogatz showed that a handful of "shortcut" edges is enough to '
             'achieve this: most edges stay local, keeping clustering high, while a few jump far, making the average path '
             'short. Networks that combine high clustering with a short average path are called <em>small-world</em> '
             'networks.',
@@ -151,9 +152,9 @@ NOT = dict(
              '<span class="m">Q = (4/7 − (10/14)<sup>2</sup>) + (1/7 − (4/14)<sup>2</sup>) ≈ 0.061 + 0.061 ≈ 0.122</span>.</li>'
              '<li><strong>Everyone in one community.</strong> With <span class="m">L<sub>c</sub> = 7</span> and '
              '<span class="m">d<sub>c</sub> = 14</span>, <span class="m">Q = 7/7 − (14/14)<sup>2</sup> = 0</span>.</li></ol>'
-             '<p>The best partition (0.357) is the split into two triangles that we would also choose by eye. Putting C and '
-             'D in the same group pulls the bridge edge inside a community and lowers the score, while a single large '
-             'community scores 0 because it explains no structure at all.</p>'),
+             '<p>The best partition (0.357) is the split into two triangles that we would also choose by eye. Moving D into '
+             'C\'s group pulls the bridge inside a community but leaves the edges D–E and D–F outside, so the score drops. A single '
+             'large community scores 0 because it explains no structure at all.</p>'),
             'Community detection algorithms try to make this measure as large as possible. The Louvain method checks, node '
             'by node, whether moving a node into a neighbor\'s community would raise Q; once no improving moves are left, it '
             'merges each community into a single node and repeats the process one level up. This makes it fast even on '
@@ -169,8 +170,8 @@ NOT = dict(
         'Social network analysis treats data as nodes and edges; the real information lies not in the records themselves '
         'but in the relationships between them.',
         'Centrality measures capture different meanings of "importance": degree counts neighbors, closeness measures '
-        'distance to everyone, and betweenness measures how much a node acts as a bridge. Bridge nodes stand out by '
-        'betweenness, not by degree.',
+        'how short the paths to everyone are, and betweenness measures how much a node acts as a bridge. Betweenness shows '
+        'bridge nodes most clearly.',
         'The clustering coefficient is the fraction of a node\'s neighbors who know each other. Small-world networks '
         'combine high clustering with short average paths, and a few shortcuts shorten the paths considerably.',
         'Modularity measures the community structure of a partition as the observed minus the expected number of internal '
@@ -208,14 +209,15 @@ NOT = dict(
          'because they are the only bridges. If all of a popular student\'s friends belong to the student\'s own group, '
          'that student may play only a limited role in carrying information across the network. Influence should be '
          'studied with the measure that fits the question (degree, closeness or betweenness), keeping in mind that being '
-         'connected is not the same as having influence (homophily).'),
+         'connected is not the same as having influence: similar people tend to become friends anyway (this is called '
+         '<em>homophily</em>).'),
         ('A bank wants (a) to predict which customers will cancel their credit cards and (b) to find rings of fake accounts '
          'that share the same devices and phone numbers. Which of these is more a social network analysis question, and '
          'which more a data mining question?',
          '(a) is a prediction made from a table of each customer\'s own characteristics (age, spending, length of '
          'relationship), which is closer to data mining and machine learning. (b) examines the structure of the links that '
          'shared devices and numbers create between accounts: accounts are nodes, sharing is an edge, and we look for '
-         'connected components and communities. That makes it a social network analysis question. In practice the two are '
+         'connected components (pieces that are linked inside but cut off from the rest) and communities. That makes it a social network analysis question. In practice the two are '
          'combined, with measures computed from the network fed into the prediction model as features.'),
     ],
     ileri=[

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 DEMO = {
     'baslik': 'Delivery Robots Bid for Packages',
-    'problem': ('Three delivery robots work on campus with no manager. Each package is auctioned; each robot bids the extra distance '
+    'problem': ('Three delivery robots work on campus with no central planner. Each package is auctioned; each robot bids the extra distance '
                 'it would add to its route, and the cheapest wins. Run auctions step by step or click the map to add packages.'),
     'html': '''
 <svg viewBox="0 0 390 270" width="390" height="270" role="img" aria-label="Robots, packages and routes"></svg>
@@ -114,6 +114,6 @@ DEMO = {
   });
   kur(); while (sira < gorev.length) ihale(); ciz();
 ''',
-    'not': ('The problem was solved not by one program but by <b>negotiating agents</b>: in the Contract Net protocol a manager announces a task '
-            'and agents bid according to their own cost. Adding a robot requires no central plan.'),
+    'not': ('The problem was solved not by one program but by <b>agents that bid</b>: in the Contract Net protocol the agent with a job announces it '
+            'and the others bid according to their own cost. Adding a robot requires no central plan.'),
 }

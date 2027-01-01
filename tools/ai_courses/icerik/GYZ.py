@@ -14,19 +14,19 @@ ICERIK = dict(
         ('2020', 'MCUNet, ImageNet sınıflandırmasını bir mikrodenetleyicide %70\'in üzerinde doğrulukla çalıştırır.'),
     ],
     kavramlar=[
-        ('Nicemleme', '32 bit kayan nokta yerine 8 bit ya da daha az tamsayı.'),
+        ('Nicemleme', '32 bitlik kayan noktalı sayı yerine 8 bit ya da daha dar tamsayı.'),
         ('Budama', 'Önemsiz ağırlık, kanal ya da katmanları atmak.'),
         ('Bilgi damıtma', 'Küçük öğrenci model büyük öğretmeni taklit eder.'),
-        ('Verimli mimariler', 'MobileNet, derinlemesine ayrılabilir evrişim.'),
+        ('Verimli mimariler', 'Az hesapla çalışan ağlar: MobileNet, derinlemesine ayrılabilir evrişim.'),
         ('Çıkarım motoru', 'Modeli cihazda çalıştıran küçük yazılım katmanı.'),
-        ('Hızlandırıcılar', 'NPU, DSP, Edge TPU: sinir ağına özel donanım.'),
+        ('Hızlandırıcılar', 'Sinir ağı hesabını hızlandıran yongalar: NPU (sinir işlemcisi), DSP (sinyal işlemcisi), Edge TPU.'),
         ('Bellek bütçesi', 'Birkaç yüz KB SRAM ve flash: ağırlık ve ara sonuçlar.'),
         ('Gecikme ve enerji', 'Doğruluk kadar önemli iki başarım ölçütü.'),
     ],
     akis=[('Eğit', 'sunucuda,\ntam duyarlık'), ('Küçült', 'nicemleme,\nbudama'), ('Dönüştür', 'TFLite, ONNX'),
           ('Cihaza\nyükle', 'MCU, telefon,\nkamera'), ('Çalıştır\nve ölç', 'gecikme,\nenerji')],
     akis_ornek=('<b>Örnek:</b> Anahtar sözcük algılayan küçük bir ağ bilgisayarda 32 bitlik kayan noktayla eğitilir, '
-                '8 bitlik tamsayıya nicemlenir ve birkaç yüz kilobayt belleği olan bir mikrodenetleyiciye yüklenir. '
+                '8 bitlik tamsayıya nicemlenir ve birkaç yüz kilobayt belleği olan bir mikrodenetleyiciye (MCU) yüklenir. '
                 'Cihaz mikrofonu sürekli dinler, sesi buluta göndermez ve çok az güç harcar.'),
     onkosul_ek=[
         ('Mikroişlemciler', 'bellek, yazmaç, kesme ve çevre birimleri: cihazın kısıtlarını anlamak', '/teaching/microprocessors/'),
@@ -34,14 +34,14 @@ ICERIK = dict(
     ],
     ayrisma=[
         ('DO', 'Derin öğrenme doğruluk için modeli büyütür; bu ders aynı modeli doğruluğu az kaybederek küçültür.'),
-        ('GPU', 'GPU programlama büyük hızlandırıcılardan en yüksek başarımı alır; bu ders birkaç miliwatt ile çalışan cihazlarda çıkarım yapar.'),
+        ('GPU', 'GPU programlama büyük hızlandırıcılardan en yüksek başarımı alır; bu ders miliwatlarla ya da birkaç wattla çalışan cihazlarda çıkarım yapar.'),
         ('MLOPS', 'MLOps modeli sunucularda dağıtır ve izler; bu ders modeli bağlantısı olmayabilen cihazların içine yerleştirir.'),
         ('ROB', 'Robotik algı, konum ve hareketi bütün olarak ele alır; bu ders robottaki modelin gerçek zamanda çalışmasını sağlar.'),
     ],
     uygulamalar=[
         ('Uyandırma sözcüğü', 'Hoparlör ve telefonda sürekli dinleyen model.'),
         ('Akıllı kamera', 'Görüntüyü buluta göndermeden nesne algılama.'),
-        ('Giyilebilir cihazlar', 'Saatte düşme, adım ve kalp ritmi analizi.'),
+        ('Giyilebilir cihazlar', 'Kol saatinde düşme, adım ve kalp ritmi analizi.'),
         ('Kestirimci bakım', 'Motor titreşiminden arıza belirtisi yakalamak.'),
         ('Telefonda YZ', 'Fotoğraf iyileştirme, çevrimdışı çeviri.'),
         ('Tarım ve çevre', 'Pille çalışan sensörlerde ses ve zararlı böcek tespiti.'),
@@ -68,7 +68,7 @@ ICERIK = dict(
         'Hinton, Vinyals ve Dean, "Distilling the Knowledge in a Neural Network", <em>arXiv:1503.02531</em>, 2015.',
     ],
     islenenler=[
-        'Gömülü donanım: MCU, bellek ve enerji bütçesi',
+        'Gömülü donanım: mikrodenetleyici (MCU), bellek, enerji',
         'Sensör verisi toplama ve ön işleme',
         'Küçük sinir ağları ve verimli mimariler',
         'Eğitim sonrası nicemleme',

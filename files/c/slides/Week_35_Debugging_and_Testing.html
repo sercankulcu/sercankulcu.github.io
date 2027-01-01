@@ -103,9 +103,9 @@ course:
           <p class="ds-deck__kicker">Introduction</p>
           <h2>Learning Outcomes</h2>
           <div class="ds-deck__grid ds-deck__grid--2">
-            <div class="ds-deck__card"><strong>GDB</strong><p>Drive the debugger: breakpoints, stepping, inspection, watchpoints, and backtraces.</p></div>
-            <div class="ds-deck__card"><strong>Core dumps</strong><p>Read a core dump from a crash that happened without you.</p></div>
-            <div class="ds-deck__card"><strong>Unit tests</strong><p>Write unit tests in C and measure which lines they actually exercise.</p></div>
+            <div class="ds-deck__card"><strong>GDB</strong><p>Use the debugger: breakpoints, stepping, inspection, watchpoints, and backtraces.</p></div>
+            <div class="ds-deck__card"><strong>Core dumps</strong><p>Read the memory image (core dump) that a crashed program left behind.</p></div>
+            <div class="ds-deck__card"><strong>Unit tests</strong><p>Write unit tests in C and measure which lines they run.</p></div>
             <div class="ds-deck__card"><strong>Reduction</strong><p>Reduce a failing input to the smallest case that still fails.</p></div>
             <div class="ds-deck__card"><strong>A build that fails</strong><p>Configure a build that fails on a warning, a test failure, or a sanitizer report.</p></div>
             <div class="ds-deck__card"><strong>Code</strong><p>This week's programs and experiments: the <a href="https://github.com/sercankulcu/programming-with-c/tree/main/week35_debugging_testing_and_analysis">week35 folder</a> (with a Makefile).</p></div>
@@ -116,19 +116,19 @@ course:
         <section class="ds-deck__slide" data-title="Cheapest First" data-section="The Order of Tools">
           <p class="ds-deck__kicker">The Order of Tools</p>
           <h2>Cheapest First</h2>
-          <p class="ds-deck__small">C will not tell you what is wrong on its own. Each tool below covers what the one before it misses.</p>
+          <p class="ds-deck__small">When a C program goes wrong, it usually does not tell you why. Each tool below catches a different kind of error.</p>
           <table class="ds-deck__table c35-tbl c35-sm">
             <thead><tr><th>Stage</th><th>Tool</th><th>Catches</th></tr></thead>
             <tbody>
-              <tr><td>Typing</td><td>Compiler warnings</td><td>Type errors, obvious mistakes; free</td></tr>
+              <tr><td>Typing</td><td>Compiler warnings</td><td>Type errors, obvious mistakes; no extra cost</td></tr>
               <tr><td>Before running</td><td>Static analysis</td><td>Null dereferences, leaks on some paths</td></tr>
               <tr><td>While running</td><td>Sanitizers</td><td>Memory errors, undefined behavior</td></tr>
-              <tr><td>Repeatedly</td><td>Unit tests</td><td>Logic errors; regressions</td></tr>
+              <tr><td>Repeatedly</td><td>Unit tests</td><td>Logic errors; regressions (something that worked breaks)</td></tr>
               <tr><td>When something fails</td><td>GDB</td><td>Everything else</td></tr>
               <tr><td>Continuously</td><td>CI</td><td>All of the above, on every change</td></tr>
             </tbody>
           </table>
-          <div class="ds-deck__callout">A warning costs nothing and arrives instantly; a debugging session costs an hour. Most of what a beginner debugs with <code>printf</code> would have been a warning under <code>-Wall -Wextra</code>.</div>
+          <div class="ds-deck__callout">A warning costs nothing and arrives instantly; a session with the debugger can take an hour. Many of the bugs a beginner looks for with <code>printf</code> would have been a warning under <code>-Wall -Wextra</code>.</div>
         </section>
 
         <!-- ============ GDB ============ -->
@@ -195,15 +195,15 @@ update_totals (…) at report.c:88</pre>
 
         <section class="ds-deck__slide" data-title="Core Dumps" data-section="GDB">
           <p class="ds-deck__kicker">GDB</p>
-          <h2>Core Dumps: A Crash Nobody Watched</h2>
+          <h2>Core Dumps: Examining a Crash Later</h2>
 <pre class="c35-big">ulimit -c unlimited        <span class="cm"># enable core dumps for this shell</span>
 ./prog                     <span class="cm"># crashes</span>
 gdb ./prog core            <span class="cm"># examine the corpse</span>
 (gdb) bt
 (gdb) info locals</pre>
           <ul class="c35-gap">
-            <li>When a program crashes, the kernel can write its memory image to a file: the <strong>core dump</strong>.</li>
-            <li>The backtrace shows exactly where it died and with what values, <strong>without reproducing anything</strong>.</li>
+            <li>When a program crashes, the kernel of the operating system can write its memory image to a file: the <strong>core dump</strong>.</li>
+            <li>The backtrace shows exactly where it stopped and with what values, so you do not have to reproduce the crash.</li>
             <li>On systemd systems the file is managed by <code>coredumpctl</code>.</li>
           </ul>
         </section>
@@ -217,8 +217,8 @@ clang --analyze prog.c
 cppcheck --enable=all --std=c17 prog.c
 scan-build make                              <span class="cm"># clang, whole project</span></pre>
           <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
-            <div class="ds-deck__card"><strong><code>-fanalyzer</code>: the easiest win</strong>Ships with GCC and needs no extra tool. Finds double frees, use-after-free, null dereferences, and leaks along specific paths, and reports the <b>path it followed</b>, which makes the report actionable.</div>
-            <div class="ds-deck__card"><strong>Expect false positives</strong>The analyzer reasons about all paths, including ones your invariants exclude but the code does not state. Triage them, suppress the verified ones, and keep the report at <b>zero</b> so that a new entry means something.</div>
+            <div class="ds-deck__card"><strong><code>-fanalyzer</code>: the easiest option to use</strong>It comes with GCC and needs no extra tool. Finds double frees, use-after-free, null dereferences, and leaks along specific paths, and reports the <b>path it followed</b>.</div>
+            <div class="ds-deck__card"><strong>Expect false positives</strong>A false positive is a warning about correct code. The analyzer considers all paths, including ones your invariants exclude but the code does not state. Suppress the ones you have verified and keep the report <b>empty</b>, so that a new warning is noticed at once.</div>
           </div>
           <p class="ds-deck__foot">It reaches paths your tests never take, because it does not need to run the program.</p>
         </section>
@@ -227,7 +227,7 @@ scan-build make                              <span class="cm"># clang, whole pro
         <section class="ds-deck__slide" data-title="A Test Harness in Ten Lines" data-section="Unit Tests">
           <p class="ds-deck__kicker">Unit Tests</p>
           <h2>A Test Harness in Ten Lines</h2>
-          <p class="ds-deck__small">The standard library has no test framework. Unity, Check, Criterion, and µnit exist, but a usable harness is short.</p>
+          <p class="ds-deck__small">A unit test calls a small piece of code with known input and checks the result. The standard library has no framework for this. Unity, Check, Criterion, and µnit exist, but a usable harness is short.</p>
 <pre>static int tests_run = 0, tests_failed = 0;
 
 #define CHECK(cond) do {                                        \
@@ -294,14 +294,14 @@ scan-build make                              <span class="cm"># clang, whole pro
           <table class="ds-deck__table c35-tbl">
             <thead><tr><th>Case</th><th>Why</th></tr></thead>
             <tbody>
-              <tr><td>The empty input</td><td>Zero elements is where most off-by-ones live</td></tr>
+              <tr><td>The empty input</td><td>Many off-by-one errors appear with zero elements</td></tr>
               <tr><td>One element</td><td>Loops that assume at least two</td></tr>
               <tr><td>The boundaries</td><td>First, last, and one past; week 10's checklist</td></tr>
-              <tr><td>Failure paths</td><td>Allocation failure, malformed input; untested by default</td></tr>
+              <tr><td>Failure paths</td><td>Allocation failure, malformed input; not tested unless you do it on purpose</td></tr>
               <tr><td>Every bug you fix</td><td>A regression test stops it returning</td></tr>
             </tbody>
           </table>
-          <div class="ds-deck__callout">A happy-path test exercises the code the author already thought about. The cases above go where the author did not look.</div>
+          <div class="ds-deck__callout">Tests of normal use alone never reach these cases, and this is where most bugs appear.</div>
         </section>
 
         <section class="ds-deck__slide" data-title="Coverage" data-section="Unit Tests">
@@ -315,34 +315,34 @@ gcov lib.c
 lcov --capture --directory . --output-file cov.info
 genhtml cov.info --output-directory report</pre>
           <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
-            <div class="ds-deck__card"><span class="ds-deck__tag">Useful</span><strong>It exposes untested paths</strong>Coverage shows which lines ran, so the error paths nobody tested stand out. A <b>low</b> number is a definite problem.</div>
-            <div class="ds-deck__card"><span class="ds-deck__tag">Not a score</span><strong>It does not judge the tests</strong>A suite with no assertions can reach 100%. A <b>high</b> number is no evidence either way.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Useful</span><strong>It exposes untested paths</strong>Coverage shows which lines ran, so the error paths nobody tested stand out. <b>Low</b> coverage is a definite problem.</div>
+            <div class="ds-deck__card"><span class="ds-deck__tag">Not a score</span><strong>It does not judge the tests</strong>A suite with no assertions can reach 100%. <b>High</b> coverage is not evidence that the tests are good.</div>
           </div>
         </section>
 
         <!-- ============ REDUCING A FAILURE ============ -->
-        <section class="ds-deck__slide" data-title="Halve Until It Passes" data-section="Reducing a Failure">
+        <section class="ds-deck__slide" data-id="halve-until-it-passes" data-title="Halving the Failing Input" data-section="Reducing a Failure">
           <p class="ds-deck__kicker">Reducing a Failure</p>
-          <h2>Halve Until It Passes</h2>
-          <p class="ds-deck__small">A crash on a 50 MB input is nearly impossible to reason about; a crash on eleven bytes is nearly impossible to misunderstand.</p>
+          <h2>Halving the Failing Input</h2>
+          <p class="ds-deck__small">It is very hard to find the reason for a crash on a 50 MB input; if the same crash happens on eleven bytes, you can usually see the reason at once.</p>
           <div class="c35-fig"><svg class="ds-svg" viewBox="0 0 680 200" role="img" aria-label="Reducing a failing input by halving: the half that still fails is kept, the other dropped; about 22 halvings take 50 MB to eleven bytes" style="max-width:660px"><text class="lbl" x="80" y="31" text-anchor="end">50 MB</text><rect class="c35-badbox" x="90" y="10" width="480" height="30" rx="5"/><text class="c35-badtxt" x="580" y="31" text-anchor="start">✗</text><text class="lbl" x="80" y="73" text-anchor="end">25 MB</text><rect class="box-empty" x="90" y="52" width="236.0" height="30" rx="5"/><text class="c35-goodtxt" x="210" y="72" text-anchor="middle">passes: drop</text><rect class="c35-badbox" x="330.0" y="52" width="240.0" height="30" rx="5"/><text class="c35-badtxt" x="450" y="72" text-anchor="middle">fails: keep</text><text class="lbl" x="80" y="115" text-anchor="end">12.5 MB</text><rect class="c35-badbox" x="330.0" y="94" width="116.0" height="30" rx="5"/><text class="c35-badtxt" x="390" y="114" text-anchor="middle">fails: keep</text><rect class="box-empty" x="450.0" y="94" width="120.0" height="30" rx="5"/><text class="c35-goodtxt" x="510" y="114" text-anchor="middle">passes: drop</text><text class="lbl" x="330" y="146" text-anchor="middle">… about 22 halvings …</text><text class="lbl" x="80" y="181" text-anchor="end">11 bytes</text><rect class="c35-badbox" x="330.0" y="160" width="8" height="30" rx="2"/><text class="c35-badtxt" x="348" y="181" text-anchor="start">✗</text></svg></div>
           <ol class="ds-deck__small">
-            <li>Confirm it <strong>reproduces reliably</strong>. An intermittent failure is usually uninitialized memory or a race; fix that first.</li>
+            <li>Confirm it <strong>reproduces reliably</strong>. An intermittent failure is usually uninitialized memory or a race condition; fix that first.</li>
             <li><strong>Halve</strong> the input and test each half. Keep a half that still fails; if neither fails alone, remove smaller pieces instead.</li>
-            <li>Repeat until removing anything makes it pass. Remove options and features the same way.</li>
+            <li>Repeat until removing any piece makes the failure disappear. Remove options and features the same way.</li>
           </ol>
-          <p class="ds-deck__foot"><code>creduce</code> and <code>halfempty</code> automate this, given a script that reports whether the input still fails. Week 48's fuzzer produces such inputs by the thousand.</p>
+          <p class="ds-deck__foot"><code>creduce</code> and <code>halfempty</code> automate this, given a script that reports whether the input still fails. The fuzzer of week 48 produces thousands of such inputs.</p>
         </section>
 
         <!-- ============ CONTINUOUS INTEGRATION ============ -->
         <section class="ds-deck__slide" data-title="Every Tool on Every Change" data-section="Continuous Integration">
           <p class="ds-deck__kicker">Continuous Integration</p>
           <h2>Every Tool on Every Change</h2>
-          <p>Every tool above is worthless if it runs only when someone remembers. CI runs them on every change and fails the build when they complain.</p>
+          <p>The tools above are of little use if they are run only when someone remembers. CI (week 29) runs them on every change and fails the build when one of them reports a problem.</p>
           <div class="c35-fig"><svg class="ds-svg" viewBox="0 0 720 120" role="img" aria-label="CI pipeline: strict build, sanitizers, static analysis, Valgrind and coverage; if any step fails the change is blocked" style="max-width:700px"><rect class="box" x="2" y="10" width="128" height="58" rx="10"/><text class="txt" x="66" y="35" text-anchor="middle">strict build</text><text class="lbl c35-mono" x="66" y="56" text-anchor="middle">-Werror</text><rect class="box" x="150" y="10" width="128" height="58" rx="10"/><text class="txt" x="214" y="35" text-anchor="middle">sanitizers</text><text class="lbl c35-mono" x="214" y="56" text-anchor="middle">ASan + UBSan</text><path class="line" d="M131 39 L142 39"/><polygon class="ah" points="149,39 141,34.5 141,43.5"/><rect class="box" x="298" y="10" width="128" height="58" rx="10"/><text class="txt" x="362" y="35" text-anchor="middle">static analysis</text><text class="lbl c35-mono" x="362" y="56" text-anchor="middle">-fanalyzer</text><path class="line" d="M279 39 L290 39"/><polygon class="ah" points="297,39 289,34.5 289,43.5"/><rect class="box" x="446" y="10" width="128" height="58" rx="10"/><text class="txt" x="510" y="35" text-anchor="middle">Valgrind</text><text class="lbl c35-mono" x="510" y="56" text-anchor="middle">--error-exitcode=1</text><path class="line" d="M427 39 L438 39"/><polygon class="ah" points="445,39 437,34.5 437,43.5"/><rect class="box" x="594" y="10" width="128" height="58" rx="10"/><text class="txt" x="658" y="35" text-anchor="middle">coverage</text><text class="lbl c35-mono" x="658" y="56" text-anchor="middle">gcov</text><path class="line" d="M575 39 L586 39"/><polygon class="ah" points="593,39 585,34.5 585,43.5"/><path class="axis" d="M66 74 L66 90 L654 90 L654 74"/><text class="c35-badtxt" x="360" y="112" text-anchor="middle">if any step fails, the build turns red and the change is not merged</text></svg></div>
           <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
             <div class="ds-deck__card c35-c"><strong><code>-Werror</code></strong>Turns a warning into a failed build.</div>
-            <div class="ds-deck__card c35-c"><strong><code>--error-exitcode=1</code></strong>Makes Valgrind's findings fail the step. Without it, Valgrind prints its report, exits successfully, and nobody reads it.</div>
+            <div class="ds-deck__card c35-c"><strong><code>--error-exitcode=1</code></strong>Makes Valgrind's findings fail the step. Without it, Valgrind prints its report, exits successfully, and the problem is easily missed.</div>
           </div>
         </section>
 
@@ -498,16 +498,16 @@ exit status 0</pre>
         <section class="ds-deck__slide" data-title="Why These Tests" data-section="Worked Example">
           <p class="ds-deck__kicker">Worked Example · Step by step</p>
           <h2>Removal from Every Chain Position</h2>
-          <p class="ds-deck__small"><code>map_create(1)</code> forces every key into one chain, so the chain-walking code runs on purpose, not by luck.</p>
+          <p class="ds-deck__small"><code>map_create(1)</code> forces every key into one chain, so the code that walks the chain is certain to run.</p>
           <div class="ds-deck__steps c35-steps">
             <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 124" role="img" aria-label="One-bucket map: buckets[0] chains c, b, a in that order; removal links the predecessor to the successor" style="max-width:640px"><rect class="box" x="4" y="40" width="118" height="44" rx="8"/><text class="txt c35-mono" x="63" y="67" text-anchor="middle">buckets[0]</text><rect class="c35-badbox" x="170" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="208" y="68" text-anchor="middle">"c"</text><text class="lbl c35-mono" x="246" y="68" text-anchor="middle">2</text><path class="axis" d="M228 48 L228 76"/><text class="c35-acc" x="220" y="104" text-anchor="middle">head</text><rect class="box" x="315" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="353" y="68" text-anchor="middle">"b"</text><text class="lbl c35-mono" x="391" y="68" text-anchor="middle">1</text><path class="axis" d="M373 48 L373 76"/><text class="lbl" x="365" y="104" text-anchor="middle">middle</text><rect class="box" x="460" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="498" y="68" text-anchor="middle">"a"</text><text class="lbl c35-mono" x="536" y="68" text-anchor="middle">0</text><path class="axis" d="M518 48 L518 76"/><text class="lbl" x="510" y="104" text-anchor="middle">tail</text><path class="line" d="M124 62.0 L161 62.0"/><polygon class="ah" points="168,62.0 160,57.5 160,66.5"/><path class="line" d="M272 62.0 L306 62.0"/><polygon class="ah" points="313,62.0 305,57.5 305,66.5"/><path class="line" d="M417 62.0 L451 62.0"/><polygon class="ah" points="458,62.0 450,57.5 450,66.5"/><path class="line" d="M562 62.0 L581 62.0"/><polygon class="ah" points="588,62.0 580,57.5 580,66.5"/><text class="lbl c35-mono" x="625" y="67" text-anchor="middle">NULL</text><path class="c35-bad" d="M112 38 C132 6, 301 6, 321 36"/><polygon class="c35-badah" points="321,39 313,31 322,29"/></svg><p class="ds-deck__stepnote"><b>Head:</b> removing "c" changes <code>buckets[0]</code> itself.</p></div>
             <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 124" role="img" aria-label="One-bucket map: buckets[0] chains c, b, a in that order; removal links the predecessor to the successor" style="max-width:640px"><rect class="box" x="4" y="40" width="118" height="44" rx="8"/><text class="txt c35-mono" x="63" y="67" text-anchor="middle">buckets[0]</text><rect class="box" x="170" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="208" y="68" text-anchor="middle">"c"</text><text class="lbl c35-mono" x="246" y="68" text-anchor="middle">2</text><path class="axis" d="M228 48 L228 76"/><text class="lbl" x="220" y="104" text-anchor="middle">head</text><rect class="c35-badbox" x="315" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="353" y="68" text-anchor="middle">"b"</text><text class="lbl c35-mono" x="391" y="68" text-anchor="middle">1</text><path class="axis" d="M373 48 L373 76"/><text class="c35-acc" x="365" y="104" text-anchor="middle">middle</text><rect class="box" x="460" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="498" y="68" text-anchor="middle">"a"</text><text class="lbl c35-mono" x="536" y="68" text-anchor="middle">0</text><path class="axis" d="M518 48 L518 76"/><text class="lbl" x="510" y="104" text-anchor="middle">tail</text><path class="line" d="M124 62.0 L161 62.0"/><polygon class="ah" points="168,62.0 160,57.5 160,66.5"/><path class="line" d="M272 62.0 L306 62.0"/><polygon class="ah" points="313,62.0 305,57.5 305,66.5"/><path class="line" d="M417 62.0 L451 62.0"/><polygon class="ah" points="458,62.0 450,57.5 450,66.5"/><path class="line" d="M562 62.0 L581 62.0"/><polygon class="ah" points="588,62.0 580,57.5 580,66.5"/><text class="lbl c35-mono" x="625" y="67" text-anchor="middle">NULL</text><path class="c35-bad" d="M260 38 C280 6, 446 6, 466 36"/><polygon class="c35-badah" points="466,39 458,31 467,29"/></svg><p class="ds-deck__stepnote"><b>Middle:</b> removing "b" links "c" to "a".</p></div>
-            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 124" role="img" aria-label="One-bucket map: buckets[0] chains c, b, a in that order; removal links the predecessor to the successor" style="max-width:640px"><rect class="box" x="4" y="40" width="118" height="44" rx="8"/><text class="txt c35-mono" x="63" y="67" text-anchor="middle">buckets[0]</text><rect class="box" x="170" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="208" y="68" text-anchor="middle">"c"</text><text class="lbl c35-mono" x="246" y="68" text-anchor="middle">2</text><path class="axis" d="M228 48 L228 76"/><text class="lbl" x="220" y="104" text-anchor="middle">head</text><rect class="box" x="315" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="353" y="68" text-anchor="middle">"b"</text><text class="lbl c35-mono" x="391" y="68" text-anchor="middle">1</text><path class="axis" d="M373 48 L373 76"/><text class="lbl" x="365" y="104" text-anchor="middle">middle</text><rect class="c35-badbox" x="460" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="498" y="68" text-anchor="middle">"a"</text><text class="lbl c35-mono" x="536" y="68" text-anchor="middle">0</text><path class="axis" d="M518 48 L518 76"/><text class="c35-acc" x="510" y="104" text-anchor="middle">tail</text><path class="line" d="M124 62.0 L161 62.0"/><polygon class="ah" points="168,62.0 160,57.5 160,66.5"/><path class="line" d="M272 62.0 L306 62.0"/><polygon class="ah" points="313,62.0 305,57.5 305,66.5"/><path class="line" d="M417 62.0 L451 62.0"/><polygon class="ah" points="458,62.0 450,57.5 450,66.5"/><path class="line" d="M562 62.0 L581 62.0"/><polygon class="ah" points="588,62.0 580,57.5 580,66.5"/><text class="lbl c35-mono" x="625" y="67" text-anchor="middle">NULL</text><path class="c35-bad" d="M405 38 C425 6, 576 6, 596 36"/><polygon class="c35-badah" points="596,39 588,31 597,29"/></svg><p class="ds-deck__stepnote"><b>Tail:</b> removing "a" sets the <code>next</code> of "b" to <code>NULL</code>. Testing only one case tests a third of the function.</p></div>
+            <div class="ds-deck__step"><svg class="ds-svg" viewBox="0 0 680 124" role="img" aria-label="One-bucket map: buckets[0] chains c, b, a in that order; removal links the predecessor to the successor" style="max-width:640px"><rect class="box" x="4" y="40" width="118" height="44" rx="8"/><text class="txt c35-mono" x="63" y="67" text-anchor="middle">buckets[0]</text><rect class="box" x="170" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="208" y="68" text-anchor="middle">"c"</text><text class="lbl c35-mono" x="246" y="68" text-anchor="middle">2</text><path class="axis" d="M228 48 L228 76"/><text class="lbl" x="220" y="104" text-anchor="middle">head</text><rect class="box" x="315" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="353" y="68" text-anchor="middle">"b"</text><text class="lbl c35-mono" x="391" y="68" text-anchor="middle">1</text><path class="axis" d="M373 48 L373 76"/><text class="lbl" x="365" y="104" text-anchor="middle">middle</text><rect class="c35-badbox" x="460" y="40" width="100" height="44" rx="8"/><text class="txt c35-mono" x="498" y="68" text-anchor="middle">"a"</text><text class="lbl c35-mono" x="536" y="68" text-anchor="middle">0</text><path class="axis" d="M518 48 L518 76"/><text class="c35-acc" x="510" y="104" text-anchor="middle">tail</text><path class="line" d="M124 62.0 L161 62.0"/><polygon class="ah" points="168,62.0 160,57.5 160,66.5"/><path class="line" d="M272 62.0 L306 62.0"/><polygon class="ah" points="313,62.0 305,57.5 305,66.5"/><path class="line" d="M417 62.0 L451 62.0"/><polygon class="ah" points="458,62.0 450,57.5 450,66.5"/><path class="line" d="M562 62.0 L581 62.0"/><polygon class="ah" points="588,62.0 580,57.5 580,66.5"/><text class="lbl c35-mono" x="625" y="67" text-anchor="middle">NULL</text><path class="c35-bad" d="M405 38 C425 6, 576 6, 596 36"/><polygon class="c35-badah" points="596,39 588,31 597,29"/></svg><p class="ds-deck__stepnote"><b>Tail:</b> removing "a" sets the <code>next</code> of "b" to <code>NULL</code>. All three cases need their own test.</p></div>
           </div>
           <div class="ds-deck__grid ds-deck__grid--3 c35-gap">
-            <div class="ds-deck__card c35-c"><strong>Empty map first</strong>Zero elements: the case a happy-path test never reaches.</div>
+            <div class="ds-deck__card c35-c"><strong>Empty map first</strong>Zero elements: the case a test of normal use never reaches.</div>
             <div class="ds-deck__card c35-c"><strong>Awkward keys</strong>The empty string, a 511-byte key, and multibyte UTF-8.</div>
-            <div class="ds-deck__card c35-c"><strong>The exit status</strong>A test program that always exits 0 cannot gate anything.</div>
+            <div class="ds-deck__card c35-c"><strong>The exit status</strong>If the program always exits with 0, make and CI cannot see a failure.</div>
           </div>
         </section>
 
@@ -538,7 +538,7 @@ exit status 1</pre>
           </div>
           <ul class="ds-deck__small c35-gap">
             <li>Line 180 is in <code>test_collisions</code>, line 211 in <code>test_remove_order</code>: <strong>two tests</strong> see the same bug.</li>
-            <li>The exit status is now 1, so <code>make test</code> and CI fail. The next step: find the bug without reading the diff.</li>
+            <li>The exit status is now 1, so <code>make test</code> and CI fail. The next step: find the bug with GDB as if its place were unknown.</li>
           </ul>
           <p class="ds-deck__foot">Real output of the modified program (<code>zig cc</code>, <code>-g -O0</code>).</p>
         </section>
@@ -555,7 +555,7 @@ Starting program: …/tests
 running tests
 …
 Breakpoint 1, map_remove (m=0x…, key=0x… "absent") at tests.c:111
-111	    size_t i = hash_string(key) % m-&gt;bucket_count;</pre><p class="ds-deck__stepnote"><b>run:</b> the first call comes from <code>test_empty</code>, removing a key that is not there. Not the interesting one.</p></div>
+111	    size_t i = hash_string(key) % m-&gt;bucket_count;</pre><p class="ds-deck__stepnote"><b>run:</b> the first call comes from <code>test_empty</code>, removing a key that is not there. This is not the call we are looking for.</p></div>
             <div class="ds-deck__step"><pre class="c35-con c35-gdb">(gdb) <mark>continue</mark>
 Continuing.
 …
@@ -597,12 +597,12 @@ $4 = <span class="c35-e">20</span></pre><p class="ds-deck__stepnote">An entry wa
             <ul class="ds-deck__small">
               <li><code>next 4</code> steps past <code>map_create(1)</code>, so <code>m</code> points to the new map.</li>
               <li>The watchpoint then reports <strong>every change</strong> to the field: 0 → 1, 1 → 2, 2 → 3, each one inside <code>map_put</code>.</li>
-              <li>Then <code>map_remove</code> runs and <strong>no report appears</strong>. The missing decrement has identified itself.</li>
+              <li>Then <code>map_remove</code> runs and <strong>no report appears</strong>. So the decrement is missing.</li>
             </ul>
           </div>
           <div class="ds-deck__grid ds-deck__grid--2 c35-gap">
-            <div class="ds-deck__card c35-c"><strong>Coverage on the example</strong><code>gcc --coverage -O0</code>, run, <code>gcov tests.c</code>. The allocation-failure branches in <code>map_put</code> are never reached: <code>malloc</code> does not fail on demand. Reaching them needs a failure-injecting allocator.</div>
-            <div class="ds-deck__card c35-c"><strong>The analyzer on the example</strong><code>gcc -fanalyzer -Wall -Wextra -c tests.c -o /dev/null</code> reports paths on which map_create returns NULL and the test still uses m: the checks print a failure but do not stop. Delete <code>free(e-&gt;key)</code> in <code>map_destroy</code> and it can also report the leak, with its path, before the program has run once.</div>
+            <div class="ds-deck__card c35-c"><strong>Coverage on the example</strong><code>gcc --coverage -O0</code>, run, <code>gcov tests.c</code>. The allocation-failure branches in <code>map_put</code> are never reached: <code>malloc</code> does not fail on demand. To reach them, use an allocation function that deliberately returns <code>NULL</code> on a chosen call.</div>
+            <div class="ds-deck__card c35-c"><strong>The analyzer on the example</strong><code>gcc -fanalyzer -Wall -Wextra -c tests.c -o /dev/null</code> reports paths on which map_create returns NULL and the test still uses m: the checks print a failure but do not stop. Delete <code>free(e-&gt;key)</code> in <code>map_destroy</code> and it can also report the leak, with its path, without running the program.</div>
           </div>
         </section>
 
@@ -616,7 +616,7 @@ $4 = <span class="c35-e">20</span></pre><p class="ds-deck__stepnote">An entry wa
               <tr><td>Debugging an optimized build</td><td>Variables "optimized out"; lines jump</td><td>Debug at <code>-O0 -g</code>.</td></tr>
               <tr><td>Forgetting <code>-g</code></td><td>No source lines or variable names</td><td>Always build development binaries with it.</td></tr>
               <tr><td>Debugging a huge input</td><td>Too much state to reason about</td><td>Reduce it first.</td></tr>
-              <tr><td>Ignoring static-analysis output</td><td>Real findings buried in false positives</td><td>Triage to zero and keep it there.</td></tr>
+              <tr><td>Ignoring static-analysis output</td><td>Real findings are hidden among false positives</td><td>Work through it until it is empty and keep it empty.</td></tr>
             </tbody>
           </table>
         </section>
@@ -627,7 +627,7 @@ $4 = <span class="c35-e">20</span></pre><p class="ds-deck__stepnote">An entry wa
           <table class="ds-deck__table c35-tbl">
             <thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
             <tbody>
-              <tr><td>Testing only the happy path</td><td>Error paths ship untested</td><td>Test empty, boundary, and failure cases.</td></tr>
+              <tr><td>Testing only normal use</td><td>Error paths are released untested</td><td>Test empty, boundary, and failure cases.</td></tr>
               <tr><td>A suite that always exits 0</td><td>CI cannot detect a failure</td><td>Return non-zero when anything failed.</td></tr>
               <tr><td>Coverage as a quality score</td><td>Tests with no assertions reach 100%</td><td>Use it to find untested paths only.</td></tr>
               <tr><td>Valgrind without <code>--error-exitcode</code></td><td>Reports findings and exits 0</td><td>Set it so the step fails.</td></tr>
@@ -717,7 +717,7 @@ $4 = <span class="c35-e">20</span></pre><p class="ds-deck__stepnote">An entry wa
             <ol>
               <li>Optimization removes variables, merges and reorders lines, and inlines functions, so the debugger reports "optimized out" and the execution point jumps. At <code>-O0</code> the machine code follows the source line by line.</li>
               <li>Coverage records which lines ran, not whether anything was checked. A suite that calls every function and asserts nothing reaches full coverage.</li>
-              <li>The exit status is the only thing <code>make</code>, a shell script, or CI can see. A suite that prints "FAIL" and exits 0 blocks nothing.</li>
+              <li>The exit status is the only thing <code>make</code>, a shell script, or CI can see. A suite that prints "FAIL" and exits 0 does not stop the build.</li>
               <li>About 22: 50 000 000 / 2<sup>22</sup> ≈ 12. Each halving takes one or two runs of the program, if one half always fails on its own.</li>
             </ol>
           </details>
@@ -728,13 +728,13 @@ $4 = <span class="c35-e">20</span></pre><p class="ds-deck__stepnote">An entry wa
           <p class="ds-deck__kicker">Summary</p>
           <h2>Summary</h2>
           <ul>
-            <li>Cheapest first: warnings, static analysis, sanitizers, tests, the debugger, and CI to run them all.</li>
+            <li>Start with the cheapest tool: warnings, static analysis, sanitizers, tests, the debugger, and CI to run them all.</li>
             <li>GDB: <code>break</code>, <code>next</code>/<code>step</code>, <code>print</code>, <code>backtrace</code>, <code>finish</code>; debug at <code>-O0 -g</code>.</li>
-            <li>A <strong>watchpoint</strong> finds who changed a variable; a <strong>core dump</strong> shows a crash nobody watched.</li>
+            <li>A <strong>watchpoint</strong> finds who changed a variable; a <strong>core dump</strong> lets you examine a crash later.</li>
             <li>A test harness is a few macros: <code>#cond</code> for the report, <code>do { } while (0)</code> for a single statement.</li>
             <li>Test the empty input, one element, the boundaries, failure paths, and every bug you fix.</li>
-            <li>Coverage finds untested paths; it does not grade tests. Reduce a failure by halving.</li>
-            <li>A suite and a CI step must <strong>fail</strong> on failure: non-zero exit status, <code>-Werror</code>, <code>--error-exitcode=1</code>.</li>
+            <li>Coverage finds untested paths; it does not show that the tests are good. Reduce a failure by halving.</li>
+            <li>When a problem is found, the suite and the CI step must <strong>fail</strong> too: non-zero exit status, <code>-Werror</code>, <code>--error-exitcode=1</code>.</li>
           </ul>
         </section>
 

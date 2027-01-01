@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
-    excerpt='Chapter 29 lecture notes, Time Series Analysis and Forecasting: trend and seasonality, stationarity and autocorrelation.',
+    excerpt='Chapter 29 lecture notes, Time Series Analysis and Forecasting: trend and seasonality, autocorrelation, exponential smoothing and testing forecasts.',
     lead=('A supermarket chain wants to know next week\'s milk sales. It has daily sales figures going back years, but '
           'they are not independent samples drawn at random; they are measurements taken one after another. Monday\'s '
           'sales depend on the weekend, and this summer looks like last summer. Time series analysis is the course about '
@@ -91,8 +91,8 @@ NOT = dict(
             'is the sum of the products of deviations from the mean, divided by the sum of the squared deviations.',
             ('tanim', 'Autocorrelation coefficient', '<p><span class="m">r<sub>k</sub> = Σ<sub>t=k+1…n</sub> '
              '(y<sub>t</sub> − ȳ)(y<sub>t−k</sub> − ȳ) / Σ<sub>t=1…n</sub> (y<sub>t</sub> − ȳ)<sup>2</sup></span>. '
-             '<span class="m">r<sub>k</sub></span> lies between −1 and 1, and its plot against the lag is called the ACF. '
-             'If the series is pure noise, the coefficients stay within roughly '
+             '<span class="m">r<sub>k</sub></span> lies between −1 and 1, and its plot against the lag is called the ACF '
+             '(autocorrelation function). If the series is pure noise, about 95% of the coefficients stay within '
              '<span class="m">±2/√n</span>.</p>'),
             ('ornek', 'Autocorrelation of eight measurements', '<p>The series is <span class="m">3, 5, 4, 6, 8, 7, 9, 10</span> '
              '(<span class="m">n = 8</span>; the values are illustrative).</p>'
@@ -106,7 +106,9 @@ NOT = dict(
              '<li><strong>Lag 2.</strong> The products of deviations two steps apart add up to <span class="m">11</span>, so '
              '<span class="m">r<sub>2</sub> = 11/42 ≈ 0.26</span>.</li>'
              '<li><strong>Interpretation.</strong> The noise band is <span class="m">±2/√8 ≈ ±0.71</span>. Both coefficients '
-             'fall inside it, so in a series this short we cannot distinguish the dependence from noise.</li></ol>'),
+             'fall inside it, so in a series this short we cannot distinguish the dependence from noise. The series also '
+             'rises steadily; in a real analysis we would difference it before looking at the autocorrelation. Here the '
+             'aim is only to show the calculation.</li></ol>'),
             'The simplest autocorrelated model is the <strong>first-order autoregression</strong>, AR(1): '
             '<span class="m">y<sub>t</sub> − μ = φ (y<sub>t−1</sub> − μ) + e<sub>t</sub></span>. Here '
             '<span class="m">μ</span> is the mean of the series and <span class="m">φ</span> is the fraction of the past '
@@ -125,8 +127,12 @@ NOT = dict(
              '<p>With every step the forecast moves closer to the mean, as the influence of the past fades through repeated '
              'multiplication by <span class="m">φ</span>. If <span class="m">φ</span> is close to 1, the memory is long; '
              'if it is close to 0, the model forecasts little more than the mean. With <span class="m">φ = 1</span>, the series is a '
-             'random walk and not stationary, so it has to be differenced. The "I" (integrated) in ARIMA refers to exactly '
-             'this differencing.</p>'),
+             'random walk (each value is the previous one plus a random step). It is not stationary, so it has to be '
+             'differenced.</p>'),
+            'The name <strong>ARIMA</strong> (autoregressive integrated moving average) has three parts. AR is the '
+            'autoregression above, "I" (integrated) stands for differencing, and MA means that the model includes a weighted sum '
+            'of past forecast <em>errors</em>. This "moving average" is not the one used to find the trend in the previous '
+            'section.',
             ('hata', '<p>Treating a single bar outside the band in an autocorrelation plot as proof of dependence. With a 95% '
              'band, even pure noise puts about one lag in twenty outside it. Look at the overall pattern rather than at individual '
              'bars: are the first few lags significant and decaying smoothly, or is there a spike at every seasonal '
@@ -142,7 +148,8 @@ NOT = dict(
              '<span class="m">ℓ<sub>t</sub></span> is the level of the series, and the forecast of the next value is '
              '<span class="m">ŷ<sub>t+1</sub> = ℓ<sub>t</sub></span>; the same value serves for longer horizons. '
              '<span class="m">α</span> lies between 0 and 1. Close to 1, the forecast sticks to the latest observation; close to 0, '
-             'it adjusts only slowly.</p>'),
+             'it adjusts only slowly. This simple form follows neither trend nor seasonality; the version that adds both is '
+             'called the Holt-Winters method.</p>'),
             ('ornek', 'Smoothing and one-step errors', '<p>The series is <span class="m">20, 24, 22, 26, 30, 28</span>, with '
              '<span class="m">α = 0.5</span> (the values are illustrative).</p>'
              '<ol class="nt-steps">'
@@ -152,9 +159,9 @@ NOT = dict(
              '<span class="m">ℓ<sub>6</sub> = 27.5</span>.</li>'
              '<li><strong>One-step forecasts.</strong> For <span class="m">t = 2…6</span>, each forecast is the previous '
              'level: <span class="m">20, 22, 22, 24, 27</span>. The actual values are '
-             '<span class="m">24, 22, 26, 30, 28</span>, so the errors are <span class="m">4, 0, 4, 6, 1</span>.</li>'
+             '<span class="m">24, 22, 26, 30, 28</span>, so the absolute errors are <span class="m">4, 0, 4, 6, 1</span>.</li>'
              '<li><strong>Mean absolute error.</strong> <span class="m">MAE = (4 + 0 + 4 + 6 + 1)/5 = 3.0</span>.</li>'
-             '<li><strong>Comparison.</strong> The "naive" method (forecast = previous value) gives errors of '
+             '<li><strong>Comparison.</strong> The "naive" method (forecast = previous value) gives absolute errors of '
              '<span class="m">4, 2, 4, 4, 2</span> and <span class="m">MAE = 3.2</span>. Smoothing does slightly better, '
              'but five points are too few to draw a conclusion, and the difference may be due to chance.</li>'
              '<li><strong>The future.</strong> The forecast for the next value is <span class="m">27.5</span>. The mean of '
@@ -187,8 +194,8 @@ NOT = dict(
         'removes the trend, and the seasonal difference removes the season.',
         'In a stationary series, autocorrelation measures the influence of the past. An AR(1) forecast returns to the '
         'mean at the rate <span class="m">φ<sup>h</sup></span>, and ARIMA adds differencing to this idea.',
-        'Exponential smoothing gives the past exponentially decreasing weights. It is simple but strong, and it is the bar '
-        'every new method has to clear.',
+        'Exponential smoothing gives the past exponentially decreasing weights. It is simple but strong. Any new method '
+        'should first beat the naive forecast.',
         'Testing respects the order of time (rolling-origin validation); forecasts come with a prediction interval and are '
         'compared with the naive forecast.',
     ],

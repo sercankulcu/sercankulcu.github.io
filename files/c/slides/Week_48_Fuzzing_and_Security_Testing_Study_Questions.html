@@ -135,7 +135,7 @@ course:
         <section class="ds-deck__slide" data-title="Question 1: Fuzzing Without Sanitizers" data-section="Week 48">
           <p class="ds-deck__kicker">Multiple Choice · Week 48: Fuzzing and Security Testing</p>
           <h2>Question 1: Fuzzing Without Sanitizers</h2>
-          <div class="dsq-mc"><p class="dsq-q">A libFuzzer target for a C parser is built with <code>-fsanitize=fuzzer</code> only. It runs for hours and reports nothing, although the parser has a heap overflow in a rarely used branch. Why can that happen?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Coverage guidance is switched off unless a sanitizer is also enabled.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>Only crashes, hangs and aborts are observed; the overflow ran silently.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>A fuzz target that allocates memory is never allowed to find overflows.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The seed corpus must be empty for an overflow to be reported.</span></button></div><p class="dsq-why">B: a fuzzer only observes crashes, hangs and aborts. Most C memory errors corrupt a neighbor and let the program finish normally. AddressSanitizer and UBSan turn those silent defects into immediate failures, so the fuzzer supplies the inputs and the sanitizer supplies the detection.</p></div>
+          <div class="dsq-mc"><p class="dsq-q">A libFuzzer target for a C parser is built with <code>-fsanitize=fuzzer</code> only. It runs for hours and reports nothing, although the parser has a heap overflow in a rarely used branch. Why can that happen?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>Coverage guidance is switched off unless a sanitizer is also enabled.</span></button><button type="button" class="dsq-opt" data-ok><b>B)</b><span>Only crashes, hangs and aborts are observed; the overflow caused none of these.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>A fuzz target that allocates memory is never allowed to find overflows.</span></button><button type="button" class="dsq-opt"><b>D)</b><span>The seed corpus must be empty for an overflow to be reported.</span></button></div><p class="dsq-why">B: a fuzzer only observes crashes, hangs and aborts. Most C memory errors corrupt a neighbor and let the program finish normally. AddressSanitizer and UBSan stop the program when the defect occurs, so the fuzzer supplies the inputs and the sanitizer detects the errors.</p></div>
         </section>
         <section class="ds-deck__slide" data-title="Question 2: What Coverage Guidance Does" data-section="Week 48">
           <p class="ds-deck__kicker">Multiple Choice · Week 48: Fuzzing and Security Testing</p>
@@ -152,23 +152,112 @@ course:
           <h2>Question 4: Where To Validate</h2>
           <div class="dsq-mc"><p class="dsq-q">A server reads untrusted configuration text from the network. According to the threat-modeling section, where should that data be validated?</p><div class="dsq-opts"><button type="button" class="dsq-opt"><b>A)</b><span>In every function that uses a value, so that no check is ever missed.</span></button><button type="button" class="dsq-opt"><b>B)</b><span>Only in debug builds, since validation slows the release build down.</span></button><button type="button" class="dsq-opt"><b>C)</b><span>Nowhere, as long as the server is built with AddressSanitizer.</span></button><button type="button" class="dsq-opt" data-ok><b>D)</b><span>Once, at the point where the data crosses the trust boundary.</span></button></div><p class="dsq-why">D: data is validated exactly once, where it enters, and code inside the boundary may then assume it is well-formed. Validating everywhere produces code in which nobody is sure whether a check already happened. Sanitizers detect memory errors in testing; they are not input validation, and release builds face the attacker.</p></div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 5: The Allocation That Wraps" data-section="Week 48">
+        <section class="ds-deck__slide" data-id="question-6-atoi-versus-a-checked-parse" data-title="Question 5: atoi Versus A Checked Parse" data-section="Week 48">
           <p class="ds-deck__kicker">Output Question · Week 48: Fuzzing and Security Testing</p>
-          <h2>Question 5: The Allocation That Wraps</h2>
+          <h2>Question 5: atoi Versus A Checked Parse</h2>
           <div class="ds-deck__two dsq-two dsq-two--code">
             <div>
-<p class="dsq-q">The planted defect 3 computes <code>n * sizeof *c-&gt;values</code> from an unchecked <code>atoi</code>. This program does the same arithmetic in 32-bit unsigned types so that the output is the same everywhere. What does it print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+<p class="dsq-q">Defect 1 of the parser in the notes used <code>atoi</code> for the timeout; the fixed parser uses <code>strtol</code> with a range check. What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;stdlib.h&gt;
+<span class="kw">#include</span> &lt;errno.h&gt;
+
+<span class="kw">static</span> <span class="kw">int</span> parse_timeout(<span class="kw">const</span> <span class="kw">char</span> *s,
+                         <span class="kw">long</span> *out)
+{
+    <span class="kw">char</span> *end;
+    errno = 0;
+    <span class="kw">long</span> v = strtol(s, &amp;end, 10);
+    <span class="kw">if</span> (end == s || *end != '\0'
+        || errno == ERANGE) <span class="kw">return</span> 0;
+    <span class="kw">if</span> (v &lt; 0 || v &gt; 3600) <span class="kw">return</span> 0;
+    *out = v;
+    <span class="kw">return</span> 1;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">const</span> <span class="kw">char</span> *in[] = {
+        <span class="st">"30"</span>, <span class="st">"abc"</span>, <span class="st">"30x"</span>, <span class="st">"-5"</span>, <span class="st">"99999"</span>
+    };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 5; i++) {
+        <span class="kw">long</span> v = 0;
+        <span class="kw">int</span> ok = parse_timeout(in[i], &amp;v);
+        printf(<span class="st">"%-6s atoi=%-6d checked=%s\n"</span>,
+               in[i], atoi(in[i]),
+               ok ? <span class="st">"ok"</span> : <span class="st">"rejected"</span>);
+    }
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>30     atoi=30     checked=ok
+abc    atoi=0      checked=rejected
+30x    atoi=30     checked=rejected
+-5     atoi=-5     checked=rejected
+99999  atoi=99999  checked=rejected</pre><p><code>atoi</code> cannot report failure: "abc" becomes 0 and "30x" becomes 30 without any sign of a problem, and it accepts any value that fits. None of these crash, so a fuzzer with sanitizers cannot see them. The checked parse refuses all four bad inputs instead of substituting a default.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-7-reject-do-not-truncate" data-title="Question 6: Reject, Do Not Truncate" data-section="Week 48">
+          <p class="ds-deck__kicker">Output Question · Week 48: Fuzzing and Security Testing</p>
+          <h2>Question 6: Reject, Do Not Truncate</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q">The fixed parser stores the name with <code>snprintf</code> and rejects it when the result does not fit. Here the buffer is only 8 bytes. What does the program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
+
+<span class="kw">#define</span> MAX_NAME 8
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    <span class="kw">const</span> <span class="kw">char</span> *values[] = {
+        <span class="st">"server"</span>, <span class="st">"averylongname"</span>, <span class="st">""</span>
+    };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3; i++) {
+        <span class="kw">char</span> name[MAX_NAME];
+        <span class="kw">int</span> n = snprintf(name, <span class="kw">sizeof</span> name,
+                         <span class="st">"%s"</span>, values[i]);
+        <span class="kw">if</span> (n &lt; 0 || (<span class="kw">size_t</span>)n &gt;= <span class="kw">sizeof</span> name)
+            printf(<span class="st">"n=%2d rejected (truncated"</span>
+                   <span class="st">" to \"%s\")\n"</span>, n, name);
+        <span class="kw">else</span>
+            printf(<span class="st">"n=%2d stored \"%s\"\n"</span>,
+                   n, name);
+    }
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre>n= 6 stored "server"
+n=13 rejected (truncated to "averylo")
+n= 0 stored ""</pre><p><code>snprintf</code> never writes past the buffer and always terminates it, so the long name leaves seven characters and a terminator. Its return value is the length it wanted to write; 13 is not less than 8, so the name did not fit. Keeping "averylo" without a warning could match a different server, so the parser rejects the line, unlike <code>strcpy</code>, which overflowed.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-5-the-allocation-that-wraps" data-title="Question 7: The Allocation That Wraps" data-section="Week 48">
+          <p class="ds-deck__kicker">Output Question · Week 48: Fuzzing and Security Testing</p>
+          <h2>Question 7: The Allocation That Wraps</h2>
+          <div class="ds-deck__two dsq-two dsq-two--code">
+            <div>
+<p class="dsq-q">Defect 3 of the parser in the notes computes <code>n * sizeof *c-&gt;values</code> from an unchecked <code>atoi</code>. This program does the same arithmetic in 32-bit unsigned types so that the output is the same everywhere. What does it print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
 <span class="kw">#include</span> &lt;stdint.h&gt;
 <span class="kw">#include</span> &lt;stdlib.h&gt;
 
 <span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">const</span> <span class="kw">char</span> *inputs[] = { <span class="st">"4"</span>, <span class="st">"1073741825"</span>, <span class="st">"-1"</span> };
+    <span class="kw">const</span> <span class="kw">char</span> *inputs[] = {
+        <span class="st">"4"</span>, <span class="st">"1073741825"</span>, <span class="st">"-1"</span>
+    };
     <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3; i++) {
-        uint32_t n = (uint32_t)atoi(inputs[i]);
-        uint32_t bytes = n * (uint32_t)<span class="kw">sizeof</span>(int32_t);
-        printf(<span class="st">"values = %-10s n=%lu bytes=%lu\n"</span>, inputs[i],
-               (<span class="kw">unsigned</span> <span class="kw">long</span>)n, (<span class="kw">unsigned</span> <span class="kw">long</span>)bytes);
+        uint32_t n =
+            (uint32_t)atoi(inputs[i]);
+        uint32_t bytes =
+            n * (uint32_t)<span class="kw">sizeof</span>(int32_t);
+        printf(<span class="st">"values = %-10s n=%lu "</span>
+               <span class="st">"bytes=%lu\n"</span>, inputs[i],
+               (<span class="kw">unsigned</span> <span class="kw">long</span>)n,
+               (<span class="kw">unsigned</span> <span class="kw">long</span>)bytes);
     }
     <span class="kw">return</span> 0;
 }</pre>
@@ -181,81 +270,52 @@ values = -1         n=4294967295 bytes=4294967292</pre><p>1073741825 times 4 is 
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 6: atoi Versus A Checked Parse" data-section="Week 48">
-          <p class="ds-deck__kicker">Output Question · Week 48: Fuzzing and Security Testing</p>
-          <h2>Question 6: atoi Versus A Checked Parse</h2>
-          <div class="ds-deck__two dsq-two dsq-two--code">
+        <section class="ds-deck__slide" data-id="question-11-data-that-does-not-end-in-zero" data-title="Question 8: Data That Does Not End in Zero" data-section="Week 48">
+          <p class="ds-deck__kicker">Coding Question · Week 48: Fuzzing and Security Testing</p>
+          <h2>Question 8: Data That Does Not End in Zero</h2>
+          <div class="ds-deck__two dsq-two">
             <div>
-<p class="dsq-q">The planted defect 1 used <code>atoi</code> for the timeout; the fixed parser uses <code>strtol</code> with a range check. What does this program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
-<span class="kw">#include</span> &lt;stdlib.h&gt;
-<span class="kw">#include</span> &lt;errno.h&gt;
+<p class="dsq-q">A fuzzer gives the target an address and a length, not a C string. Without <code>strlen</code> or <code>strchr</code>, write <code>count_lines</code> and a fuzz target for it. A last piece with no newline also counts as a line, and an empty input has 0 lines.</p><pre><span class="cm">/* data is not terminated by '\0' */</span>
+<span class="kw">size_t</span> count_lines(<span class="kw">const</span> uint8_t *data,
+                   <span class="kw">size_t</span> size);
 
-<span class="kw">static</span> <span class="kw">int</span> parse_timeout(<span class="kw">const</span> <span class="kw">char</span> *s, <span class="kw">long</span> *out)
+<span class="kw">int</span> main(<span class="kw">void</span>)
 {
-    <span class="kw">char</span> *end;
-    errno = 0;
-    <span class="kw">long</span> v = strtol(s, &amp;end, 10);
-    <span class="kw">if</span> (end == s || *end != <span class="st">'\0'</span> || errno == ERANGE) <span class="kw">return</span> 0;
-    <span class="kw">if</span> (v &lt; 0 || v &gt; 3600) <span class="kw">return</span> 0;
-    *out = v;
-    <span class="kw">return</span> 1;
+    uint8_t a[] = {'x','\n','y','\n'};
+    uint8_t b[] = {'x','\n','y'};
+    printf(<span class="st">"%zu %zu %zu\n"</span>,
+           count_lines(a, <span class="kw">sizeof</span> a),
+           count_lines(b, <span class="kw">sizeof</span> b),
+           count_lines(b, 0));
+    <span class="kw">return</span> 0;
+}</pre>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<pre><span class="kw">size_t</span> count_lines(<span class="kw">const</span> uint8_t *data,
+                   <span class="kw">size_t</span> size)
+{
+    <span class="kw">size_t</span> n = 0;
+    <span class="kw">for</span> (<span class="kw">size_t</span> i = 0; i &lt; size; i++)
+        <span class="kw">if</span> (data[i] == '\n') n++;
+    <span class="cm">/* a last line with no newline */</span>
+    <span class="kw">if</span> (size &gt; 0
+        &amp;&amp; data[size - 1] != '\n') n++;
+    <span class="kw">return</span> n;
 }
 
-<span class="kw">int</span> main(<span class="kw">void</span>)
+<span class="kw">int</span> LLVMFuzzerTestOneInput(
+        <span class="kw">const</span> uint8_t *data, <span class="kw">size_t</span> size)
 {
-    <span class="kw">const</span> <span class="kw">char</span> *in[] = { <span class="st">"30"</span>, <span class="st">"abc"</span>, <span class="st">"30x"</span>, <span class="st">"-5"</span>, <span class="st">"99999"</span> };
-    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 5; i++) {
-        <span class="kw">long</span> v = 0;
-        printf(<span class="st">"%-6s atoi=%-6d checked=%s\n"</span>, in[i], atoi(in[i]),
-               parse_timeout(in[i], &amp;v) ? <span class="st">"ok"</span> : <span class="st">"rejected"</span>);
-    }
+    count_lines(data, size);
     <span class="kw">return</span> 0;
-}</pre>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<pre>30     atoi=30     checked=ok
-abc    atoi=0      checked=rejected
-30x    atoi=30     checked=rejected
--5     atoi=-5     checked=rejected
-99999  atoi=99999  checked=rejected</pre><p><code>atoi</code> cannot report failure: "abc" becomes 0 and "30x" becomes 30 without any sign of a problem, and it accepts any value that fits. None of these crash, so a fuzzer with sanitizers is blind to them. The checked parse refuses all four bad inputs instead of quietly substituting a default.</p>
+}</pre><pre>2 2 0</pre><p>The function never reads past <code>data[size - 1]</code>. When <code>size</code> is 0, <code>size - 1</code> wraps to a very large number; <code>size &gt; 0</code> is checked first, so that element is not read. A fuzzer tries the empty input early, so if the check is missing, ASan reports it at once.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 7: Reject, Do Not Truncate" data-section="Week 48">
-          <p class="ds-deck__kicker">Output Question · Week 48: Fuzzing and Security Testing</p>
-          <h2>Question 7: Reject, Do Not Truncate</h2>
-          <div class="ds-deck__two dsq-two dsq-two--code">
-            <div>
-<p class="dsq-q">The fixed parser stores the name with <code>snprintf</code> and rejects it when the result does not fit. Here the buffer is only 8 bytes. What does the program print?</p><pre><span class="kw">#include</span> &lt;stdio.h&gt;
-
-<span class="kw">#define</span> MAX_NAME 8
-
-<span class="kw">int</span> main(<span class="kw">void</span>)
-{
-    <span class="kw">const</span> <span class="kw">char</span> *values[] = { <span class="st">"server"</span>, <span class="st">"averylongname"</span>, <span class="st">""</span> };
-    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3; i++) {
-        <span class="kw">char</span> name[MAX_NAME];
-        <span class="kw">int</span> n = snprintf(name, <span class="kw">sizeof</span> name, <span class="st">"%s"</span>, values[i]);
-        <span class="kw">if</span> (n &lt; 0 || (<span class="kw">size_t</span>)n &gt;= <span class="kw">sizeof</span> name)
-            printf(<span class="st">"n=%2d rejected (truncated to \"%s\")\n"</span>, n, name);
-        <span class="kw">else</span>
-            printf(<span class="st">"n=%2d stored \"%s\"\n"</span>, n, name);
-    }
-    <span class="kw">return</span> 0;
-}</pre>
-            </div>
-            <details class="ds-deck__answers">
-              <summary>Show answer</summary>
-<pre>n= 6 stored "server"
-n=13 rejected (truncated to "averylo")
-n= 0 stored ""</pre><p><code>snprintf</code> never writes past the buffer and always terminates it, so the long name leaves seven characters and a terminator. Its return value is the length it wanted to write; 13 is not less than 8, so the name did not fit. Silently keeping "averylo" could match a different server, so the parser rejects the line, unlike <code>strcpy</code>, which overflowed.</p>
-            </details>
-          </div>
-        </section>
-        <section class="ds-deck__slide" data-title="Question 8: Write The Fuzz Target" data-section="Week 48">
+        <section class="ds-deck__slide" data-id="question-8-write-the-fuzz-target" data-title="Question 9: Write The Fuzz Target" data-section="Week 48">
           <p class="ds-deck__kicker">Classic Question · Week 48: Fuzzing and Security Testing</p>
-          <h2>Question 8: Write The Fuzz Target</h2>
+          <h2>Question 9: Write The Fuzz Target</h2>
           <div class="ds-deck__two dsq-two">
             <div>
 <p class="dsq-q">Write a libFuzzer target for <code>int header_parse(const uint8_t *data, size_t size, Header *out)</code>, which returns 0 on success and allocates <code>out-&gt;fields</code>, released by <code>header_free(Header *)</code>. Give the build command, and name the properties a good target must have.</p>
@@ -266,14 +326,17 @@ n= 0 stored ""</pre><p><code>snprintf</code> never writes past the buffer and al
 #include &lt;stddef.h&gt;
 #include "header.h"
 
-int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
+int LLVMFuzzerTestOneInput(
+        const uint8_t *data, size_t size)
 {
-    if (size &gt; 4096) return 0;          /* keep iterations fast */
+    /* keep iterations fast */
+    if (size &gt; 4096) return 0;
     Header h;
     if (header_parse(data, size, &amp;h) == 0) {
-        header_free(&amp;h);               /* or the leak checker fires */
+        /* or the leak checker fires */
+        header_free(&amp;h);
     }
-    return 0;                           /* non-zero is reserved */
+    return 0;    /* non-zero is reserved */
 }</pre><pre>clang -g -O1 -fsanitize=fuzzer,address,undefined \
       -fno-sanitize-recover=undefined \
       -o fuzz_header fuzz_header.c header.c
@@ -281,29 +344,77 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 9: What The Fuzzer Cannot See" data-section="Week 48">
-          <p class="ds-deck__kicker">Classic Question · Week 48: Fuzzing and Security Testing</p>
-          <h2>Question 9: What The Fuzzer Cannot See</h2>
+        <section class="ds-deck__slide" data-id="question-12-minimizing-an-input" data-title="Question 10: Minimizing an Input" data-section="Week 48">
+          <p class="ds-deck__kicker">Coding Question · Week 48: Fuzzing and Security Testing</p>
+          <h2>Question 10: Minimizing an Input</h2>
           <div class="ds-deck__two dsq-two">
             <div>
-<p class="dsq-q">After the three fixes the fuzzer runs overnight under ASan and UBSan and finds nothing. Yet a user reports that <code>timeout = abc</code> in the original parser silently gave a timeout of 0. Why could the fuzzer not find that, and how can you make such logic errors findable?</p>
+<p class="dsq-q"><code>target</code> imitates a fuzz target and returns 1 instead of crashing. Write <code>minimize</code>, which tries to remove the bytes one by one: if the "crash" still happens the byte stays out, otherwise it is put back. It returns the new length. What does the program print?</p><pre><span class="kw">int</span> target(<span class="kw">const</span> uint8_t *data, <span class="kw">size_t</span> n)
+{
+    <span class="cm">/* crashes if a 'Z' follows an 'X' */</span>
+    <span class="kw">const</span> uint8_t *x;
+    x = memchr(data, 'X', n);
+    <span class="kw">if</span> (x == <span class="kw">NULL</span>) <span class="kw">return</span> 0;
+    <span class="kw">size_t</span> rest = n - (<span class="kw">size_t</span>)(x - data);
+    <span class="kw">return</span> memchr(x, 'Z', rest) != <span class="kw">NULL</span>;
+}
+
+<span class="kw">int</span> main(<span class="kw">void</span>)
+{
+    uint8_t in[] = <span class="st">"abXcdZef"</span>;
+    <span class="kw">size_t</span> n = minimize(in, 8);
+    printf(<span class="st">"%zu: %.*s\n"</span>, n, (<span class="kw">int</span>)n,
+           (<span class="kw">char</span> *)in);
+    <span class="kw">return</span> 0;
+}</pre>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>A fuzzer observes only crashes, hangs and aborts, and sanitizers add memory and undefined-behavior errors to that list. <code>atoi("abc")</code> returning 0 is none of those: the program runs correctly by the machine's rules and produces a wrong answer. Fuzzing finds memory-safety defects, not wrong results.</p><p>To make a logic error findable, turn the invariant into an abort. An assertion such as <code>assert(c-&gt;timeout &gt;= 0 &amp;&amp; c-&gt;timeout &lt;= 3600);</code> in the fuzz build makes out-of-range values a finding, which is why the target is built without <code>NDEBUG</code>. But "abc" becomes 0, which is in range, so the assertion still passes: the real fix is the parser that refuses instead of defaulting (<code>strtol</code> with an end pointer and a range check). Unit tests for known bad inputs cover what neither tool can see.</p>
+<pre><span class="kw">static</span> <span class="kw">size_t</span> minimize(uint8_t *in,
+                       <span class="kw">size_t</span> n)
+{
+    <span class="kw">size_t</span> i = 0;
+    <span class="kw">while</span> (i &lt; n) {
+        uint8_t *p = in + i;
+        uint8_t old = *p;
+        <span class="kw">size_t</span> tail = n - i - 1;
+        memmove(p, p + 1, tail);
+        <span class="kw">if</span> (target(in, n - 1)) {
+            n--;      <span class="cm">/* leave it out */</span>
+        } <span class="kw">else</span> {
+            memmove(p + 1, p, tail);
+            *p = old; <span class="cm">/* put it back */</span>
+            i++;
+        }
+    }
+    <span class="kw">return</span> n;
+}</pre><pre>2: XZ</pre><p>Only removing <code>X</code> or <code>Z</code> makes the result 0, so those two are put back and the other six bytes go. After a removal the next byte moves to position <code>i</code>, so <code>i</code> is not increased. libFuzzer's <code>-minimize_crash=1</code> follows the same idea: it makes the input smaller, runs the target again, and continues with the smaller input if it still crashes.</p>
             </details>
           </div>
         </section>
-        <section class="ds-deck__slide" data-title="Question 10: From Crash File To Regression Test" data-section="Week 48">
+        <section class="ds-deck__slide" data-id="question-9-what-the-fuzzer-cannot-see" data-title="Question 11: What The Fuzzer Cannot See" data-section="Week 48">
           <p class="ds-deck__kicker">Classic Question · Week 48: Fuzzing and Security Testing</p>
-          <h2>Question 10: From Crash File To Regression Test</h2>
+          <h2>Question 11: What The Fuzzer Cannot See</h2>
           <div class="ds-deck__two dsq-two">
             <div>
-<p class="dsq-q">libFuzzer has written <code>crash-3f2a1b</code>, a 4000-byte input. Describe the steps from this file to a fix that stays fixed, with the commands, and explain why the saved input is worth more than the fix itself.</p>
+<p class="dsq-q">After the three fixes the fuzzer runs overnight under ASan and UBSan and finds nothing. Yet a user reports that <code>timeout = abc</code> in the original parser gave a timeout of 0 with no warning. Why could the fuzzer not find that, and how can you make such logic errors findable?</p>
             </div>
             <details class="ds-deck__answers">
               <summary>Show answer</summary>
-<p>(1) <b>Reproduce</b>: <code>./fuzz_parser crash-3f2a1b</code> replays that one input and prints the sanitizer report with the stack. (2) <b>Minimize</b>: <code>./fuzz_parser -minimize_crash=1 -runs=100000 crash-3f2a1b</code> removes bytes while the crash persists, typically down to a few dozen, and the defect becomes visible from the input alone (here, <code>name=</code> followed by 48 letters). (3) <b>Fix</b> the cause, for example with a bounded, checked <code>snprintf</code>. (4) <b>Keep</b> the minimized input: copy it to <code>tests/regressions/</code> and replay every file there in CI with <code>for f in tests/regressions/*; do ./fuzz_parser "$f" || exit 1; done</code>.</p><p>The saved input replays in milliseconds on every build and proves the bug stays fixed. A fix can be undone by a later refactoring without anyone noticing; a failing regression test cannot be ignored quietly, and without it the fuzzer would spend hours rediscovering a known bug.</p>
+<p>A fuzzer observes only crashes, hangs and aborts, and sanitizers add memory and undefined-behavior errors to that list. <code>atoi("abc")</code> returning 0 is none of those: the program runs correctly by the machine's rules and produces a wrong answer. So fuzzing cannot find a wrong result by itself.</p><p>To make a logic error findable, check the invariant (a condition always true in a correct program) with <code>assert</code>, which calls <code>abort</code> when it fails. An assertion such as <code>assert(c-&gt;timeout &gt;= 0 &amp;&amp; c-&gt;timeout &lt;= 3600);</code> in the fuzz build makes out-of-range values a finding, which is why the target is built without <code>NDEBUG</code>. But "abc" becomes 0, which is in range, so the assertion still passes: the real fix is the parser that refuses instead of defaulting (<code>strtol</code> with an end pointer and a range check). Unit tests for known bad inputs cover what neither tool can see.</p>
+            </details>
+          </div>
+        </section>
+        <section class="ds-deck__slide" data-id="question-10-from-crash-file-to-regression-test" data-title="Question 12: From Crash File To Regression Test" data-section="Week 48">
+          <p class="ds-deck__kicker">Classic Question · Week 48: Fuzzing and Security Testing</p>
+          <h2>Question 12: From Crash File To Regression Test</h2>
+          <div class="ds-deck__two dsq-two">
+            <div>
+<p class="dsq-q">libFuzzer has written <code>crash-3f2a1b</code>, a 4000-byte input. Describe the steps from this file to a fix that stays fixed, with the commands, and explain why the minimized input is kept after the fix.</p>
+            </div>
+            <details class="ds-deck__answers">
+              <summary>Show answer</summary>
+<p>(1) <b>Reproduce</b>: <code>./fuzz_parser crash-3f2a1b</code> replays that one input and prints the sanitizer report with the stack. (2) <b>Minimize</b>: <code>./fuzz_parser -minimize_crash=1 -runs=100000 crash-3f2a1b</code> removes bytes while the crash persists, typically down to a few dozen, and the defect becomes visible from the input alone (here, <code>name=</code> followed by 48 letters). (3) <b>Fix</b> the cause, for example with a bounded, checked <code>snprintf</code>. (4) <b>Keep</b> the minimized input: copy it to <code>tests/regressions/</code> and replay every file there in CI with <code>for f in tests/regressions/*; do ./fuzz_parser "$f" || exit 1; done</code>.</p><p>The saved input replays in milliseconds on every build and proves the bug stays fixed. A fix can be undone by a later refactoring without anyone noticing; the saved regression test then fails and the bug is noticed at once. Without it the fuzzer would spend hours rediscovering a known bug.</p>
             </details>
           </div>
         </section>

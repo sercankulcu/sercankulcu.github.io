@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 NOT = dict(
     excerpt='Chapter 36 lecture notes, Embedded AI: memory and compute budgets, quantization, pruning and knowledge distillation, with worked examples.',
-    lead=('A smartwatch must detect within a few milliseconds that its wearer has fallen, and it must do so without '
-          'draining the battery. Sending the data to the cloud and waiting for a reply is neither fast enough nor cheap '
-          'enough. Yet when we train models on a server, memory and energy barely cross our minds. Embedded AI is the '
+    lead=('A smartwatch must notice at once that its wearer has fallen, and it must do so without draining the battery. '
+          'Streaming the sensor data to the cloud all day would use up the battery, and no answer would come back when the '
+          'connection is down. Yet when we train models on a server, memory and energy barely cross our minds. Embedded AI is the '
           'course that bridges these two worlds: it is about fitting a trained model onto a device with a few hundred '
           'kilobytes of memory, making it run fast, and measuring how much energy it uses. These notes introduce the '
           'course and work through its three core ideas with small examples you can compute by hand.'),
@@ -29,20 +29,26 @@ NOT = dict(
         ('h3', 'Training on the server, inference on the device'),
         'One distinction clears up many of the misconceptions in this course. Training mostly happens on a server in '
         '32-bit floating point; what reaches the device is a trained, frozen model, and the device only performs '
-        '<em>inference</em>. The shrinking steps (quantization, pruning and distillation) take place between these two '
+        '<em>inference</em>: it feeds new data to the model and computes the result. The shrinking steps (quantization, pruning and distillation) take place between these two '
         'stages. The three core sections of these notes show, in turn, how to check whether a model fits a device and how '
         'to make it smaller.',
     ],
     cekirdek=[
         dict(baslik='Memory and compute budget: efficient convolution', govde=[
-            'A microcontroller has two separate memories. The weights are stored in <em>flash</em> alongside the program, '
-            'while the intermediate results (activations) are held in <em>SRAM</em> during inference, and SRAM is often '
+            'A microcontroller is a small, cheap computer with its processor and memory on a single chip. It has two separate '
+            'memories. The weights are stored alongside the program in <em>flash</em>, which keeps its contents without '
+            'power, while the intermediate results (the outputs of the layers, or activations) are held in <em>SRAM</em> during inference, and SRAM is often '
             'only a few hundred kilobytes. For each layer we therefore count three things: the number of parameters '
             '(flash), the number of multiply-accumulates (compute, which drives latency and energy) and the activation '
             'memory (SRAM).',
+            'As a reminder, a convolution layer slides a small square of weights, called the <em>kernel</em>, over the '
+            'image and at each position multiplies it with the numbers underneath and adds up the products. Just as a '
+            'color image has three channels (red, green and blue), the input and output of every layer are made of '
+            'channels. The details are in the <a href="Chapter_05_Deep_Learning.html">Deep Learning</a> chapter.',
             ('tanim', 'Cost of a convolution layer', '<p>With <span class="m">C<sub>in</sub></span> input channels, '
              '<span class="m">C<sub>out</sub></span> output channels and a <span class="m">k × k</span> kernel, the layer '
-             'has <span class="m">k<sup>2</sup> · C<sub>in</sub> · C<sub>out</sub></span> parameters. If the output map is '
+             'has <span class="m">k<sup>2</sup> · C<sub>in</sub> · C<sub>out</sub></span> parameters (the bias terms, one '
+             'per output channel, are few enough to ignore). If the output map is '
              '<span class="m">H × H</span>, the number of multiply-accumulates is <span class="m">H<sup>2</sup></span> '
              'times the parameter count, since the same weights are reused at every position.</p>'),
             'The trick behind the MobileNet family is the <strong>depthwise separable convolution</strong>. A standard '
@@ -50,8 +56,8 @@ NOT = dict(
             'into two steps: first each channel is filtered on its own with a <span class="m">k × k</span> kernel '
             '(depthwise), and then a <span class="m">1 × 1</span> convolution mixes the channels (pointwise).',
             ('ornek', 'Standard versus separable convolution', '<p>The input is <span class="m">32 × 32 × 16</span>, the '
-             'output <span class="m">32 × 32 × 32</span> and the kernel <span class="m">3 × 3</span>, with same padding so '
-             'that the output map is also <span class="m">32 × 32</span>.</p>'
+             'output <span class="m">32 × 32 × 32</span> and the kernel <span class="m">3 × 3</span>; zeros are added '
+             'around the edges so that the output map is also <span class="m">32 × 32</span>.</p>'
              '<ol class="nt-steps">'
              '<li><strong>Standard convolution.</strong> Parameters: <span class="m">3 · 3 · 16 · 32 = 4608</span>. '
              'Multiply-accumulates: <span class="m">4608 · 1024 = 4,718,592</span>.</li>'
@@ -91,7 +97,7 @@ NOT = dict(
              '</li>'
              '<li><strong>Quantize.</strong> <span class="m">q = (80, −127, 35, 0, −50)</span>, since '
              '0.004/0.01 = 0.4 rounds to 0 and −0.503/0.01 = −50.3 rounds to −50.</li>'
-             '<li><strong>Error.</strong> <span class="m">ŵ = (0.80, −1.27, 0.35, 0, −0.50)</span>, with errors of '
+             '<li><strong>Error.</strong> <span class="m">ŵ = (0.80, −1.27, 0.35, 0, −0.50)</span>, with absolute errors of '
              '<span class="m">0, 0, 0, 0.004, 0.003</span>, all below <span class="m">s/2 = 0.005</span>.</li>'
              '<li><strong>Output.</strong> The exact dot product is <span class="m">w · x = 0.8 − 2.54 − 0.35 + 0.012 − '
              '0.2515 = −2.3295</span>, and the quantized one is <span class="m">ŵ · x = 0.8 − 2.54 − 0.35 + 0 − 0.25 = −2.34</span>. '
@@ -125,7 +131,7 @@ NOT = dict(
              '<li><strong>Interpretation.</strong> With half the weights gone, the output has moved from 0.62 to 0.5. '
              'Retraining the remaining weights usually closes this gap.</li></ol>'),
             ('hata', '<p>Assuming that a model with half its weights set to zero is half the size and twice as fast. If '
-             'the zeros are scattered (unstructured pruning), dense hardware still multiplies every one of them and the '
+             'the zeros are scattered (unstructured pruning), ordinary hardware still multiplies every one of them and the '
              'file stays the same size; any gain requires a sparse format and hardware that supports it. <em>Structured '
              'pruning</em>, which removes entire channels or filters, produces fewer zeros but delivers a real '
              'speedup.</p>'),
@@ -133,14 +139,15 @@ NOT = dict(
             'imitate the outputs of a large teacher model. The key point is that the teacher supplies not just the '
             'correct class but its whole probability distribution over the classes, and that distribution encodes how '
             'similar the classes are to one another. To bring this information out, a <em>temperature</em> '
-            '<span class="m">T</span> is added to the softmax: '
+            '<span class="m">T</span> is added to the softmax, the function that turns raw outputs into probabilities '
+            'summing to 1: '
             '<span class="m">p<sub>i</sub> = exp(z<sub>i</sub>/T) / Σ exp(z<sub>j</sub>/T)</span>.',
             ('ornek', 'The effect of temperature', '<p>For three classes the teacher\'s raw outputs (logits) are '
              '<span class="m">z = (5, 2, 1)</span>.</p>'
              '<ol class="nt-steps">'
              '<li><strong>T = 1.</strong> <span class="m">exp(5), exp(2), exp(1) ≈ 148.4, 7.39, 2.72</span>, with a sum '
-             'of 158.5. The probabilities are <span class="m">≈ (0.936, 0.047, 0.017)</span>: nearly all the mass is on '
-             'one class, and the other two tell us nothing.</li>'
+             'of 158.5. The probabilities are <span class="m">≈ (0.936, 0.047, 0.017)</span>: nearly all the '
+             'probability is on one class, and the other two are barely visible.</li>'
              '<li><strong>T = 4.</strong> The scaled logits are <span class="m">z/T = (1.25, 0.5, 0.25)</span>, their '
              'exponentials are <span class="m">≈ 3.49, 1.65, 1.28</span> and the sum is 6.42. The probabilities become '
              '<span class="m">≈ (0.543, 0.257, 0.200)</span>.</li>'
@@ -182,12 +189,12 @@ NOT = dict(
          '<span class="m">−0.2/0.00709 ≈ −28.2 → −28</span> and <span class="m">0.9/0.00709 = 127</span>, so '
          '<span class="m">q = (85, −28, 127)</span>.'),
         ('The weights are <span class="m">(1.27, 0.46, −0.234, 0.007)</span>. (a) Quantize them with '
-         '<span class="m">s = 0.01</span> and find the errors. (b) Adding a weight of 12.7 to the set raises the scale to '
+         '<span class="m">s = 0.01</span> and find the absolute errors. (b) Adding a weight of 12.7 to the set raises the scale to '
          '0.1; find the new quantized values and errors.',
          '(a) <span class="m">q = (127, 46, −23, 1)</span>, recovered as <span class="m">(1.27, 0.46, −0.23, 0.01)'
          '</span>, with errors <span class="m">0, 0, 0.004, 0.003</span>. (b) With <span class="m">s = 0.1</span>, '
          '<span class="m">q = (13, 5, −2, 0)</span>, recovered as <span class="m">(1.3, 0.5, −0.2, 0)</span>, with errors '
-         '<span class="m">0.03, 0.04, 0.034, −0.007</span>. One outlier made the error about ten times larger.'),
+         '<span class="m">0.03, 0.04, 0.034, 0.007</span>. One outlier made the error about ten times larger.'),
         ('Apply 50% pruning (zeroing the four weights with the smallest absolute values) to <span class="m">w = (0.5, −0.1, '
          '0.3, 0.05, −0.4, 0.2, −0.02, 0.6)</span> with <span class="m">x = (1, 1, 1, 1, 1, 1, 1, 1)</span>, and find the '
          'full and pruned outputs.',

@@ -45,7 +45,7 @@ course:
 <header class="c-wk-hero">
   <div class="c-wk-eyebrow">Programming with C · Intermediate · Week 19</div>
   <h1>Dynamic Memory Allocation</h1>
-  <p class="c-wk-lead">Until now, lifetime has been decided for you: locals die at the closing brace, statics live forever. The heap removes that guarantee and hands you the decision. Everything you build from here — the module of week 28, the library of week 29, the data structures of weeks 32 and 33 — rests on the growable array built in this session.</p>
+  <p class="c-wk-lead">Until now, the compiler has decided how long a variable lives: a local ends at the closing brace of its block, and a static lasts until the program ends. On the heap, you decide. The module of week 28, the library of week 29, and the data structures of weeks 32 and 33 all build on the growable array written this week.</p>
   <div class="c-wk-goals">
     <strong>By the end of this week you can</strong>
     <ul>
@@ -78,14 +78,14 @@ course:
     <tbody>
       <tr><td>Size decided</td><td>Compile time</td><td>Run time</td></tr>
       <tr><td>Lifetime</td><td>Until the block ends</td><td>Until you <code>free</code> it</td></tr>
-      <tr><td>Cost of allocating</td><td>Adjusting a register — essentially free</td><td>A library call; tens to hundreds of cycles</td></tr>
+      <tr><td>Cost of allocating</td><td>Adjusting a register; very cheap</td><td>A library call; tens to hundreds of processor cycles</td></tr>
       <tr><td>Capacity</td><td>A few megabytes</td><td>Most of available memory</td></tr>
       <tr><td>Cleanup</td><td>Automatic</td><td>Yours, exactly once</td></tr>
-      <tr><td>Failure</td><td>Fatal signal</td><td><code>NULL</code>, which you can handle</td></tr>
+      <tr><td>Failure</td><td>The program crashes</td><td><code>NULL</code>, which you can handle</td></tr>
     </tbody>
   </table>
 
-  <p>The default should still be automatic storage. Reach for the heap when one of the three reasons above applies, not by habit.</p>
+  <p>The default should still be automatic storage. Use the heap only when one of the three reasons above applies.</p>
 </section>
 
 <section>
@@ -106,7 +106,7 @@ if (values == NULL) {
 
   <p>Returns a pointer to <code>size</code> uninitialized bytes, or <code>NULL</code>. Three details in that one line:</p>
 
-  <p><strong><code>sizeof *values</code>, not <code>sizeof(int)</code>.</strong> Writing the size in terms of the pointer means changing the type later cannot desynchronize them. It is the standard idiom and worth adopting immediately.</p>
+  <p><strong><code>sizeof *values</code>, not <code>sizeof(int)</code>.</strong> The size is computed from the type the pointer points to, so the two still agree if the type changes later. This is a common idiom, and it is worth using from the start.</p>
 
   <p><strong>No cast.</strong> <code>void *</code> converts implicitly to any object pointer in C. Casting is unnecessary and, before C99, could hide a missing <code>#include &lt;stdlib.h&gt;</code>. (In C++ the cast is required — which is why you will see it in code written to compile as both.)</p>
 
@@ -114,7 +114,7 @@ if (values == NULL) {
 
   <h3><code>calloc</code></h3>
 <pre><code>int *values = calloc(n, sizeof *values);   /* zero-filled */</code></pre>
-  <p>Takes the count and element size separately, and <strong>zeroes the memory</strong>. The separate arguments are not cosmetic: <code>calloc</code> detects overflow in <code>count * size</code> and returns <code>NULL</code>, whereas <code>malloc(count * size)</code> would silently wrap and allocate far too little — a classic vulnerability. Prefer <code>calloc</code> whenever the count comes from outside your program.</p>
+  <p>Takes the count and element size separately, and <strong>zeroes the memory</strong>. There is a reason for the two separate arguments: <code>calloc</code> detects overflow in <code>count * size</code> and returns <code>NULL</code>. With <code>malloc(count * size)</code> the product wraps around unnoticed and far too little memory is allocated. Writes then run past the end of the block, which is a well-known security vulnerability. Prefer <code>calloc</code> whenever the count comes from outside your program.</p>
 
   <h3><code>realloc</code></h3>
 <pre><code>int *bigger = realloc(values, new_count * sizeof *values);
@@ -127,7 +127,7 @@ values = bigger;</code></pre>
   <p>Grows or shrinks a block, preserving the contents up to the smaller of the two sizes. It may return a <em>different</em> address, having copied the data — so any other pointer into the old block is now dangling.</p>
 
   <div class="c-wk-trap">
-    <p><strong>Never write <code>values = realloc(values, …)</code>.</strong> If it fails it returns <code>NULL</code> while the original block remains allocated. Assigning directly overwrites your only pointer to it, so the memory can never be freed — a leak that occurs precisely when memory is already short. Always use a temporary, as above.</p>
+    <p><strong>Never write <code>values = realloc(values, …)</code>.</strong> If it fails it returns <code>NULL</code> while the original block remains allocated. Assigning directly overwrites your only pointer to it, so the memory can never be freed — a leak that occurs when memory is already short. Always use a temporary, as above.</p>
 
 <div class="c-wk-step" role="group" aria-label="Growing a block, step by step, step by step">
   <input type="radio" name="w19realloc" id="w19realloc-1" checked>
@@ -138,7 +138,7 @@ values = bigger;</code></pre>
   <div class="c-wk-step-panes">
     <figure><svg viewBox="0 0 660 186" role="img" aria-label="values points at a full block of four integers" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w19realloc1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g><rect x="168" y="44" width="184" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="44" x2="214" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="44" x2="260" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="44" x2="306" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="191" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">10</text><text x="237" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">20</text><text x="283" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">30</text><text x="329" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">40</text></g><text x="260" y="34" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">capacity 4</text><rect x="20" y="44" width="78" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="59" y="93" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">values</text><circle cx="59" cy="61" r="3" fill="currentColor" stroke="none"/><line x1="98" y1="61" x2="164" y2="61" stroke="currentColor" stroke-width="1.5" marker-end="url(#w19realloc1)"/></svg><figcaption>Four slots, four in use. The next append has nowhere to go.</figcaption></figure>
     <figure><svg viewBox="0 0 660 186" role="img" aria-label="a larger block holds a copy of the four integers while the old block still exists" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w19realloc2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g><rect x="168" y="44" width="184" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="44" x2="214" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="44" x2="260" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="44" x2="306" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="191" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">10</text><text x="237" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">20</text><text x="283" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">30</text><text x="329" y="65.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">40</text></g><text x="260" y="34" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">capacity 4</text><g><rect x="168" y="122" width="368" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="122" x2="214" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="122" x2="260" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="122" x2="306" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="352" y1="122" x2="352" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="398" y1="122" x2="398" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="444" y1="122" x2="444" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="490" y1="122" x2="490" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="191" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">10</text><text x="237" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">20</text><text x="283" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">30</text><text x="329" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">40</text></g><text x="352" y="172" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">capacity 8</text><rect x="20" y="44" width="78" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="59" y="93" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">values</text><circle cx="59" cy="61" r="3" fill="currentColor" stroke="none"/><line x1="98" y1="61" x2="164" y2="61" stroke="currentColor" stroke-width="1.5" marker-end="url(#w19realloc2)"/><rect x="20" y="122" width="78" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="59" y="172" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">bigger</text><circle cx="59" cy="139" r="3" fill="currentColor" stroke="none"/><line x1="98" y1="139" x2="164" y2="139" stroke="currentColor" stroke-width="1.5" marker-end="url(#w19realloc2)"/></svg><figcaption><code>realloc</code> finds a block twice the size and copies the contents across. For a moment both exist, and <code>bigger</code> names the new one.</figcaption></figure>
-    <figure><svg viewBox="0 0 660 186" role="img" aria-label="the old block has gone back to the allocator and any pointer into it is dangling" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w19realloc3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g opacity=".3"><rect x="168" y="44" width="184" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="44" x2="214" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="44" x2="260" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="44" x2="306" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/></g><text x="260" y="34" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".45">returned to the allocator</text><g><rect x="168" y="122" width="368" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="122" x2="214" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="122" x2="260" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="122" x2="306" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="352" y1="122" x2="352" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="398" y1="122" x2="398" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="444" y1="122" x2="444" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="490" y1="122" x2="490" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="191" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">10</text><text x="237" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">20</text><text x="283" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">30</text><text x="329" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">40</text></g><text x="352" y="172" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">capacity 8</text><rect x="20" y="44" width="78" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="59" y="93" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">values</text><circle cx="59" cy="61" r="3" fill="currentColor" stroke="none"/><line x1="98" y1="61" x2="164" y2="61" stroke="currentColor" stroke-width="1.5" marker-end="url(#w19realloc3)" opacity=".3" stroke-dasharray="4 3"/><rect x="20" y="122" width="78" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="59" y="172" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">bigger</text><circle cx="59" cy="139" r="3" fill="currentColor" stroke="none"/><line x1="98" y1="139" x2="164" y2="139" stroke="currentColor" stroke-width="1.5" marker-end="url(#w19realloc3)"/><text x="260" y="66" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">dangling</text></svg><figcaption>It then releases the old block. This is the part that bites: <em>any other pointer you were holding into the old block is now dangling</em>, even though <code>values</code> still happens to hold that address.</figcaption></figure>
+    <figure><svg viewBox="0 0 660 186" role="img" aria-label="the old block has gone back to the allocator and any pointer into it is dangling" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w19realloc3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g opacity=".3"><rect x="168" y="44" width="184" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="44" x2="214" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="44" x2="260" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="44" x2="306" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/></g><text x="260" y="34" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".45">returned to the allocator</text><g><rect x="168" y="122" width="368" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="122" x2="214" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="122" x2="260" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="122" x2="306" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="352" y1="122" x2="352" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="398" y1="122" x2="398" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="444" y1="122" x2="444" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="490" y1="122" x2="490" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="191" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">10</text><text x="237" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">20</text><text x="283" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">30</text><text x="329" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">40</text></g><text x="352" y="172" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">capacity 8</text><rect x="20" y="44" width="78" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="59" y="93" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">values</text><circle cx="59" cy="61" r="3" fill="currentColor" stroke="none"/><line x1="98" y1="61" x2="164" y2="61" stroke="currentColor" stroke-width="1.5" marker-end="url(#w19realloc3)" opacity=".3" stroke-dasharray="4 3"/><rect x="20" y="122" width="78" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="59" y="172" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">bigger</text><circle cx="59" cy="139" r="3" fill="currentColor" stroke="none"/><line x1="98" y1="139" x2="164" y2="139" stroke="currentColor" stroke-width="1.5" marker-end="url(#w19realloc3)"/><text x="260" y="66" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">dangling</text></svg><figcaption>It then releases the old block. Note that <em>any other pointer you were holding into the old block is now dangling</em>, even though <code>values</code> still happens to hold that address.</figcaption></figure>
     <figure><svg viewBox="0 0 660 186" role="img" aria-label="values now points at the new block of eight" xmlns="http://www.w3.org/2000/svg"><defs><marker id="w19realloc4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs><g opacity=".3"><rect x="168" y="44" width="184" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="44" x2="214" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="44" x2="260" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="44" x2="306" y2="78" stroke="currentColor" stroke-width="1.5" opacity=".55"/></g><text x="260" y="34" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".45">returned to the allocator</text><g><rect x="168" y="122" width="368" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="214" y1="122" x2="214" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="260" y1="122" x2="260" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="306" y1="122" x2="306" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="352" y1="122" x2="352" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="398" y1="122" x2="398" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="444" y1="122" x2="444" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><line x1="490" y1="122" x2="490" y2="156" stroke="currentColor" stroke-width="1.5" opacity=".55"/><text x="191" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">10</text><text x="237" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">20</text><text x="283" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">30</text><text x="329" y="143.5" fill="currentColor" font-size="12.5" text-anchor="middle" font-family="inherit">40</text></g><text x="352" y="172" fill="currentColor" font-size="11" text-anchor="middle" font-family="inherit" opacity=".6">capacity 8</text><rect x="20" y="44" width="78" height="34" rx="8" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="59" y="93" fill="currentColor" font-size="11.5" text-anchor="middle" font-family="inherit" opacity=".75" font-weight="700">values</text><circle cx="59" cy="61" r="3" fill="currentColor" stroke="none"/><path d="M98,61 C 130,61 130,139 164,139" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#w19realloc4)"/></svg><figcaption><code>values = bigger</code>. Note the order &mdash; the temporary existed so that a failed <code>realloc</code> would have left the original block reachable and freeable.</figcaption></figure>
   </div>
 </div>
@@ -149,13 +149,13 @@ values = bigger;</code></pre>
 <pre><code>free(values);
 values = NULL;        /* not required, but a good habit */</code></pre>
 
-  <p>Returns the block to the allocator. <code>free(NULL)</code> is explicitly safe and does nothing, which removes the need for a guard. Setting the pointer to <code>NULL</code> afterwards turns a later use-after-free into an immediate null-pointer crash rather than silent corruption — week 20's subject.</p>
+  <p>Returns the block to the allocator, the library code behind the <code>malloc</code> family. The standard says that <code>free(NULL)</code> is safe and does nothing, so you do not need to check for <code>NULL</code> before calling it. If you set the pointer to <code>NULL</code> afterwards, a later use after free crashes at once on a null pointer instead of corrupting memory unnoticed. Week 20 covers this.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">3</span>Checking every allocation</h2>
 
-  <p><code>malloc</code> can fail. On a desktop with overcommit it rarely does, which is exactly why unchecked allocations survive into production and then fail on a constrained machine, or under a memory limit, or when a corrupted size request asks for four gigabytes.</p>
+  <p><code>malloc</code> can fail. On a desktop it rarely does: many operating systems promise more memory than they have and supply the real memory on first use (overcommit). An unchecked allocation can therefore go unnoticed during development. The program then crashes on a machine with little memory, under a memory limit, or when a wrongly computed size asks for four gigabytes.</p>
 
 <pre><code>/* wrong */
 int *p = malloc(n * sizeof *p);
@@ -174,7 +174,7 @@ if (p == NULL) {
 <section>
   <h2><span class="c-wk-num">4</span>Ownership</h2>
 
-  <p>C has no garbage collector and no destructors. For every allocated block there must be exactly one <code>free</code>, and deciding <em>who</em> calls it is a design decision that belongs in the interface.</p>
+  <p>C has no garbage collector, which would release unused memory for you, and no destructors, which would run when an object goes out of scope. For every allocated block there must be exactly one <code>free</code>, and deciding <em>who</em> calls it is a design decision that belongs in the interface.</p>
 
   <p>Make it explicit in one of three ways:</p>
 
@@ -188,9 +188,11 @@ bool copy_into(char *dst, size_t dst_size, const char *src);
 Buffer *buffer_create(size_t capacity);
 void    buffer_destroy(Buffer *b);</code></pre>
 
-  <p>The third convention is the one to adopt for anything non-trivial. Naming them as a pair makes the obligation visible at the call site, and it scales to types that own several allocations internally — <code>buffer_destroy</code> frees everything, and the caller does not need to know what "everything" is. Week 33 turns this into an opaque handle where the caller <em>cannot</em> know.</p>
+  <p>In the third convention, <code>Buffer</code> is an example name for a structure type that keeps its own memory; its definition is not shown here.</p>
 
-  <p>Write the ownership rule down. A one-line comment above the prototype — <code>/* returns a new string; caller frees */</code> — prevents both the leak and the double free, and it costs nothing.</p>
+  <p>Use the third convention for any type that has state or makes more than one allocation. Naming the two functions as a pair makes the duty to free visible where the function is called. It also works for types that own several allocations: <code>buffer_destroy</code> frees everything, and the caller does not need to know what "everything" is. Week 33 uses the same idea for an opaque handle, where the caller <em>cannot</em> know.</p>
+
+  <p>Write the ownership rule down. A one-line comment above the prototype — <code>/* returns a new string; caller frees */</code> — costs nothing and helps to prevent both a leak and a double free.</p>
 </section>
 
 <section>
@@ -221,13 +223,17 @@ free(m);</code></pre>
     </tbody>
   </table>
 
-  <p><strong>Prefer A</strong> unless you genuinely need ragged rows. One allocation, one free, contiguous memory. The slightly uglier indexing is a small price, and it can be hidden behind an accessor function or a macro.</p>
+  <p>To keep the example short, none of the allocations is checked here; in real code you check every <code>malloc</code>. In form B, if one row cannot be allocated, free the rows allocated so far and then the pointer array.</p>
+
+  <p><strong>Prefer A</strong> unless the rows really need different lengths: it takes one allocation and one free, and the memory is contiguous. Computing the index by hand is a little more work, and you can put the calculation in a small function or a macro.</p>
 </section>
 
 <section>
   <h2><span class="c-wk-num">6</span>Worked example: the growable array</h2>
 
   <p>This is the data structure the rest of the course keeps returning to. Week 28 turns it into a module with a header; week 29 builds it as a library; week 30 makes it generic; week 45 packages it.</p>
+
+  <p>The program uses a structure (struct), which you met briefly in week 17. <code>IntArray</code> keeps three members together: the address of the heap block, the number of elements in use, and the capacity of the block. If <code>a</code> is a structure variable, you write <code>a.count</code>; if it is a pointer to a structure, you write <code>a-&gt;count</code>. <code>sizeof *a-&gt;data</code> is the size of one element that the member <code>data</code> points to, and <code>a-&gt;count = a-&gt;capacity = 0</code> sets both members to 0. Week 21 covers structures in detail.</p>
 
 <pre><code>#include &lt;stdio.h&gt;
 #include &lt;stdlib.h&gt;
@@ -397,13 +403,13 @@ int main(void)
 
   <h3>Why doubling</h3>
 
-  <p>Growing by one element per push would copy the whole array every time: <em>n</em> pushes cost <em>n²</em>/2 copies. Doubling copies only when the array is full, and the total work across <em>n</em> pushes is <em>n</em> + <em>n</em>/2 + <em>n</em>/4 + … &lt; 2<em>n</em>. Each push is therefore O(1) <em>amortized</em>, even though individual pushes occasionally cost O(n). Week 33 puts a name to this reasoning.</p>
+  <p>Growing by one element per push would copy the whole array every time: <em>n</em> pushes cost <em>n²</em>/2 copies. Doubling copies only when the array is full, and the total work across <em>n</em> pushes is <em>n</em> + <em>n</em>/2 + <em>n</em>/4 + … &lt; 2<em>n</em>. Although a single push occasionally costs O(n), the average cost of a push is constant. An average found this way, by dividing the total cost of many operations by their number, is called the <em>amortized</em> cost: a push is amortized O(1). Week 33 covers this analysis in detail.</p>
 
   <p>The output shows three reallocations for nine pushes. Change the growth to <code>capacity + 1</code> and count again.</p>
 
   <h3>Confirm there are no leaks</h3>
 
-  <p>AddressSanitizer includes a leak detector, and the program above is clean:</p>
+  <p>AddressSanitizer includes a leak detector, LeakSanitizer. When the program ends, it reports blocks that are still allocated and that no pointer points to. The program above has no leak:</p>
 <pre><code>./dynarray
 (no LeakSanitizer output = nothing leaked)</code></pre>
 
@@ -417,16 +423,16 @@ Direct leak of 22 byte(s) in 1 object(s) allocated from:
 
 SUMMARY: AddressSanitizer: 22 byte(s) leaked in 1 allocation(s).</code></pre>
 
-  <p>Exact size, exact allocation site, exact call path. Valgrind gives the same information without recompiling:</p>
+  <p>The report gives the size of the leak, the line that made the allocation, and the calls that led to it. Valgrind is a separate tool that runs a compiled program and watches its memory accesses. It gives the same information without a sanitizer build:</p>
 <pre><code>valgrind --leak-check=full ./dynarray</code></pre>
 
   <h3>The <code>realloc</code> mistake, demonstrated</h3>
 
-  <p>Change <code>array_grow</code> to the tempting one-liner:</p>
+  <p>Change <code>array_grow</code> to this shorter form:</p>
 <pre><code>a-&gt;data = realloc(a-&gt;data, new_capacity * sizeof *a-&gt;data);
 if (a-&gt;data == NULL) return false;</code></pre>
 
-  <p>It works, until <code>realloc</code> fails. Then <code>a-&gt;data</code> is <code>NULL</code>, the old block is still allocated, and the only pointer to it has been destroyed. Simulating this is awkward on a desktop, which is the point: the bug is invisible in testing and fires exactly when memory is scarce.</p>
+  <p>It works, until <code>realloc</code> fails. Then <code>a-&gt;data</code> is <code>NULL</code>, the old block is still allocated, and the only pointer to it has been destroyed. This failure is hard to produce on a desktop, so testing usually does not show the bug; it appears when memory runs short.</p>
 <!-- c-try:grow begin -->
 <div class="c-wk-try" id="try-grow">
   <p class="c-wk-try-h">Try it: a growable array</p>
@@ -509,18 +515,18 @@ if (a-&gt;data == NULL) return false;</code></pre>
 
   <details>
     <summary>Why does doubling the capacity give amortized constant-time append?</summary>
-    <p>Because copying happens only when the array is full, and each copy is twice as far from the previous one. The total copying across <em>n</em> appends is <em>n</em> + <em>n</em>/2 + <em>n</em>/4 + … which is less than 2<em>n</em>, so the average cost per append is constant. Growing by a fixed amount instead makes the total quadratic.</p>
+    <p>Because copying happens only when the array is full, and the number of appends between two copies roughly doubles each time. The total copying across <em>n</em> appends is <em>n</em> + <em>n</em>/2 + <em>n</em>/4 + … which is less than 2<em>n</em>, so the average cost per append is constant. Growing by a fixed amount instead makes the total quadratic.</p>
   </details>
 
   <details>
     <summary>Who frees the result of a function that returns a pointer?</summary>
-    <p>Whoever the interface says — and the interface must say. The three workable conventions are: the caller frees a returned allocation, the caller supplies the buffer so nothing is allocated, or a paired create/destroy owns everything internally. What must not happen is leaving it unstated, which produces either a leak or a double free.</p>
+    <p>The interface must say who frees it. There are three workable conventions: the caller frees a returned allocation, the caller supplies the buffer so nothing is allocated, or a paired create/destroy owns everything internally. If the rule is not stated, the result is a leak or a double free.</p>
   </details>
 </section>
 
 <section>
   <h2><span class="c-wk-num">9</span>Where this leads</h2>
-  <p>You can now allocate and release memory correctly — in code that works. Week 20 is about code that does not: leaks, use-after-free, double free, and overruns, each seeded deliberately into the array you just built and then hunted down with a different tool. Those tools are what make heap programming in C tractable rather than terrifying.</p>
+  <p>This week you saw how correct code allocates and frees memory. Week 20 looks at code with errors: leaks, use after free, double free, and overruns. You add each error to this week's array on purpose and then find it with a different tool. These tools make errors in heap programs much easier to find and fix.</p>
 </section>
 
 <div class="c-wk-next">

@@ -3,8 +3,8 @@ ICERIK = dict(
     excerpt="Chapter 32 slides, Probability and Statistics: probability, distributions, Bayes' rule, estimation, hypothesis testing, why AI needs it.",
     gundem=['Probability and Bayes', 'Distributions', 'Estimation', 'Hypothesis testing', 'Where in AI', 'Neighboring courses'],
     tanim=('Probability is the language for measuring uncertainty; statistics uses it to draw general conclusions from '
-           '<b>limited data</b>. Every model in AI and data courses works under uncertainty, and only this course can '
-           'say how far a prediction can be trusted.'),
+           '<b>limited data</b>. Every model in AI and data courses works under uncertainty, and this course supplies '
+           'the tools for measuring how far a prediction can be trusted.'),
     tarihce=[
         ('1654', 'Pascal and Fermat exchange letters on dividing the stakes of an unfinished game of chance.'),
         ('1763', 'Bayes\'s essay is published after his death: probability updated by evidence.'),
@@ -16,11 +16,11 @@ ICERIK = dict(
     kavramlar=[
         ('Conditional probability', 'How a probability changes given information.'),
         ('Bayes\' rule', 'Turning a prior belief into a posterior with evidence.'),
-        ('Random variable', 'Expected value, variance and distribution.'),
-        ('Normal distribution', 'Central limit theorem: averages tend to normal.'),
+        ('Random variable', 'A number that depends on chance; it has an expected value and a variance.'),
+        ('Normal distribution', 'The bell-shaped distribution that averages approach (central limit theorem).'),
         ('Maximum likelihood', 'Choosing the parameter that makes the data most likely.'),
         ('Confidence interval', 'Reporting an estimate\'s uncertainty as a range.'),
-        ('Hypothesis testing', 'Is the observed difference chance or real?'),
+        ('Hypothesis testing', 'Testing whether chance could explain an observed difference.'),
         ('Regression', 'Explaining one variable by others, and testing it.'),
     ],
     akis=[('Ask', 'what do we\nwant to know?'), ('Sample', 'random\nsample'), ('Model', 'distribution\nassumption'),
@@ -41,7 +41,7 @@ ICERIK = dict(
     uygulamalar=[
         ('A/B testing', 'Whether a new model is really better.'),
         ('Naive Bayes', 'Text and spam classification.'),
-        ('Uncertainty', 'Confidence intervals and calibration of predictions.'),
+        ('Uncertainty', 'Confidence intervals; predicted probabilities that match reality (calibration).'),
         ('Model comparison', 'Is the gap between two models significant?'),
         ('Generative models', 'Learning a data distribution and sampling it.'),
         ('Medical tests', 'Sensitivity, specificity and base rate.'),
