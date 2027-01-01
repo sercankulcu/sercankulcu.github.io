@@ -50,6 +50,7 @@ TR_TITLES = {
     "/apps/personality-test/": "Kişilik Kelime Testi",
     "/apps/pomodoro-timer/": "Pomodoro Sayacı",
     "/apps/qr-code-generator/": "QR Kod Oluşturucu",
+    "/apps/qr-code-reader/": "QR ve Barkod Okuyucu",
     "/apps/reaction-time-test/": "Tepki Süresi Testi",
     "/apps/signature-maker/": "İmza Oluşturucu",
     "/apps/tarot-reader/": "Tarot Falı",

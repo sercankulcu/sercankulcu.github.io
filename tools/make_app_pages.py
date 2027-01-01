@@ -37,7 +37,7 @@ GROUPS = [
         ('✂️', '/apps/image-background-remover/'), ('🗜️', '/apps/image-compressor-resizer/'),
         ('🕵️', '/apps/image-redactor/'), ('🎨', '/apps/image-color-palette/')]),
     ('🛠️', 'Utilities', '#1f6fb2', 'UtilitiesApplication', False, [
-        ('📲', '/apps/qr-code-generator/'), ('🔐', '/apps/password-generator/'), ('📏', '/apps/unit-converter/'),
+        ('📲', '/apps/qr-code-generator/'), ('📸', '/apps/qr-code-reader/'), ('🔐', '/apps/password-generator/'), ('📏', '/apps/unit-converter/'),
         ('🌐', '/apps/favicon-generator/'), ('⏱️', '/apps/minimal-timer/'), ('🍅', '/apps/pomodoro-timer/')]),
     ('🔍', 'Document & metadata tools', '#7b3fa0', 'BusinessApplication', True, [
         ('📝', '/apps/word-document-diff/'), ('🔎', '/apps/pdf-metadata-viewer/'),
@@ -106,6 +106,7 @@ SEO = {
     'image-redactor': 'Redact or Pixelate a Screenshot · Free, No Upload',
     'image-color-palette': 'Color Palette from Image · HEX, RGB, HSL, Free',
     'qr-code-generator': 'QR Code Generator · Link, Text, Wi-Fi, Email, Free',
+    'qr-code-reader': 'QR Code & Barcode Reader · Camera or Picture, Free',
     'password-generator': 'Password & Passphrase Generator · Free Online',
     'unit-converter': 'Unit Converter · Length, Weight, Temperature & More',
     'favicon-generator': 'Favicon Generator · PNG or SVG to ICO, Free',

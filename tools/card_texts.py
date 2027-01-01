@@ -32,6 +32,7 @@ CARDS = {
     '/apps/favicon-generator/': ('Make every favicon size from one image.', 'Tek görselden bütün favicon boyutlarını üretin.'),
     # utilities
     '/apps/qr-code-generator/': ('QR codes for links, text, Wi-Fi or email.', 'Bağlantı, metin, Wi-Fi ya da e-posta için QR kod.'),
+    '/apps/qr-code-reader/': ('Read codes with the camera or from a picture.', 'Kodları kamerayla ya da görselden okuyun.'),
     '/apps/password-generator/': ('Strong passwords or easy-to-remember phrases.', 'Güçlü şifre ya da akılda kalan parola.'),
     '/apps/unit-converter/': ('Length, mass, temperature, data and more.', 'Uzunluk, kütle, sıcaklık, veri ve daha fazlası.'),
     '/apps/minimal-timer/': ("Ready times or your own, with an alarm that repeats.", "Hazır ya da kendi süreniz, tekrarlayan alarmla."),

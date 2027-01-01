@@ -1,0 +1,865 @@
+---
+layout: without-sidebar
+title: "QR & Barcode Reader"
+permalink: /apps/qr-code-reader/
+last_modified_at: 2027-01-01
+content_width: 900
+excerpt: "Read a QR code or a barcode with the camera or from a picture, and see where a link leads before you open it. Runs in your browser, no upload."
+hreflang: {en: "/apps/qr-code-reader/", tr: "/apps/tr/qr-kod-oku/"}
+seo_title: "QR Code & Barcode Reader · Camera or Picture, Free"
+og_image: https://sercankulcu.github.io/images/apps/qr-code-reader.jpg
+web_app: UtilitiesApplication
+---
+
+<script src="/assets/js/tool-handoff.js"></script>
+
+<style>
+.qr-reader-app,
+.qr-reader-app *,
+.qr-reader-app *::before,
+.qr-reader-app *::after { box-sizing: border-box; }
+:where(.qr-reader-app) :is(span, p, b, strong) { transition: none; }
+
+.qr-reader-app {
+  --qs-line: var(--app-line, #858d93);
+  width: min(900px, calc(100% - 24px));
+  margin: .5rem auto 1.5rem;
+  color: var(--global-text-color);
+  font-family: inherit;
+}
+.qr-reader-app [hidden] { display: none !important; }
+.qs-panel {
+  padding: clamp(14px, 3vw, 26px);
+  border: 1px solid var(--global-border-color);
+  border-radius: 18px;
+  background: var(--global-bg-color);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, .07);
+}
+.qs-panel.over { box-shadow: 0 0 0 4px color-mix(in srgb, var(--global-link-color) 35%, transparent); }
+.qs-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.qr-reader-app .qs-top h1 { margin: 0 auto 0 0; font-size: clamp(1.35rem, 4vw, 1.6rem); font-weight: 750; line-height: 1.15; letter-spacing: -.02em; }
+.qs-help {
+  width: 44px; height: 44px; flex: 0 0 44px;
+  border: 1px solid var(--qs-line); border-radius: 50%;
+  background: transparent; color: var(--global-text-color);
+  font: inherit; font-weight: 800; font-size: 1.05rem; cursor: pointer;
+}
+:is(.qr-reader-app, .qs-dialog) :is(button, input, select, summary, a):focus-visible { outline: 3px solid var(--global-link-color); outline-offset: 2px; }
+
+/* ---- buttons ---- */
+.qs-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px;
+  margin: 0; padding: 0 16px;
+  border: 1px solid var(--qs-line); border-radius: 11px;
+  background: var(--global-bg-color); color: var(--global-text-color);
+  font: inherit; font-size: .9rem; font-weight: 700; line-height: 1.2; text-decoration: none;
+  cursor: pointer;
+}
+.qr-reader-app a.qs-btn { text-decoration: none; }
+.qs-btn.primary, .qs-btn.primary:visited { border-color: transparent; background: var(--tool-primary); color: #fff; }
+.qs-btn[aria-pressed="true"] { background: #ffe7a8; color: #1d2226; }
+@media (hover: hover) {
+  .qs-btn:not(.primary, [aria-pressed="true"]):hover { background: color-mix(in srgb, var(--global-text-color) 9%, var(--global-bg-color)); }
+  .qs-btn.primary:hover { background: var(--tool-primary-hover); color: #fff; }
+}
+
+/* ---- the start ---- */
+.qs-start { display: grid; gap: 12px; }
+.qs-drop {
+  position: relative;
+  padding: 34px 20px;
+  border: 2px dashed var(--qs-line); border-radius: 14px;
+  text-align: center;
+  transition: border-color .18s, background .18s;
+}
+.qs-drop:hover, .qs-drop:focus-within, .over .qs-drop { border-color: var(--global-link-color); background: color-mix(in srgb, var(--global-link-color) 5%, transparent); }
+.qs-drop:has(input:focus-visible) { outline: 3px solid var(--global-link-color); outline-offset: 2px; }
+.qr-reader-app .qs-drop input { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.qs-drop svg { display: block; width: 46px; height: 46px; margin: 0 auto 12px; fill: none; stroke: currentColor; stroke-width: 2; }
+.qs-drop strong { display: block; margin-bottom: 4px; font-size: 1rem; }
+.qs-drop span { font-size: .88rem; line-height: 1.5; }
+.qs-start .qs-btn { min-height: 50px; font-size: .95rem; }
+@media (pointer: coarse) {
+  .qs-mouse { display: none; }
+  .qs-start .qs-btn { order: -1; }
+}
+
+/* ---- camera, picture and what was read ---- */
+.qs-work { display: grid; gap: 14px 22px; align-items: start; }
+.qs-stage { position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 14px; background: #14181b; }
+.qs-live { width: 100%; max-width: 680px; margin: 0 auto; aspect-ratio: 4 / 3; max-height: calc(100vh - 330px); max-height: calc(100svh - 330px); min-height: 200px; }
+.qs-live video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.qs-live.mirror video { transform: scaleX(-1); }
+/* the four corners show where to hold the code */
+.qs-live svg { position: relative; width: min(56%, 300px); max-height: 74%; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .7)); }
+.qs-stage canvas { display: block; max-width: 100%; max-height: min(440px, calc(100vh - 260px)); max-height: min(440px, calc(100svh - 260px)); }
+.qs-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; }
+.qr-reader-app .qs-tools select {
+  flex: 0 1 220px; min-width: 0; height: 44px; margin: 0; padding: 0 8px;
+  border: 1px solid var(--qs-line); border-radius: 11px;
+  background: var(--global-bg-color); color: var(--global-text-color);
+  font: inherit; font-size: 16px; box-shadow: none;
+}
+.qr-reader-app .qs-status { margin: 0; font-size: .92rem; font-weight: 700; line-height: 1.45; }
+.qr-reader-app .qs-status:empty { display: none; }
+.qs-status.problem { color: #b42318; }
+:root[data-theme="dark"] .qs-status.problem { color: #ff9f9f; }
+.qs-panel > .qs-status { margin-top: 12px; }
+@media (min-width: 740px) {
+  .qs-work.read { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+}
+
+.qs-list { display: grid; gap: 18px; margin: 10px 0 0; padding: 0; }
+.qs-item + .qs-item { padding-top: 16px; border-top: 1px solid var(--global-border-color); }
+.qr-reader-app .qs-item h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 0; border: 0; font-size: 1.05rem; line-height: 1.3; }
+.qs-item h2 b { display: grid; place-items: center; flex: none; min-width: 26px; height: 26px; border-radius: 13px; background: #067647; color: #fff; font-size: .85rem; }
+.qs-item h2 small { margin-left: auto; font-size: .8rem; font-weight: 400; }
+.qr-reader-app .qs-rows { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 14px; align-items: baseline; margin: 0; }
+.qr-reader-app .qs-rows dt { margin: 0; font-weight: 400; font-size: .86rem; line-height: 1.5; }
+.qr-reader-app .qs-rows dd { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.qr-reader-app .qs-rows dd.plain { font-size: .92rem; font-weight: 400; }
+.qr-reader-app .qs-text { max-height: 220px; margin: 0; overflow: auto; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-wrap; }
+.qr-reader-app .qs-warn { margin: 10px 0 0; padding-left: 12px; border-left: 4px solid #b54708; font-size: .9rem; line-height: 1.45; }
+.qs-do { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.qs-item details { margin-top: 6px; font-size: .88rem; }
+.qs-item summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+.qs-item summary::before { content: "▸"; margin-right: 6px; }
+.qs-item details[open] summary::before { content: "▾"; }
+
+/* ---- help ---- */
+.qs-dialog {
+  width: min(560px, calc(100vw - 24px)); max-height: min(80vh, 720px);
+  padding: 0;
+  border: 1px solid var(--global-border-color); border-radius: 16px;
+  background: var(--global-bg-color); color: var(--global-text-color);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+}
+.qs-dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.qs-dialog-head {
+  position: sticky; top: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--global-border-color);
+  background: var(--global-bg-color);
+}
+.qs-dialog .qs-dialog-head h2 { margin: 0; padding: 0; border: 0; font-size: 1.1rem; }
+.qs-dialog-close { width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 1.5rem; cursor: pointer; }
+.qs-dialog-body { padding: 14px 18px 18px; line-height: 1.55; }
+.qs-dialog-body p { margin: 0 0 .6em; }
+.qs-dialog-body h3 { margin: 1em 0 .35em; font-size: .95rem; }
+.qs-dialog-body ul { margin: .2em 0 .6em; padding-left: 1.2em; }
+
+@media (max-width: 720px) {
+  .qr-reader-app { width: 100%; }
+  .qs-live { aspect-ratio: 1; max-height: calc(100vh - 300px); max-height: calc(100svh - 300px); }
+  .qs-stage canvas { max-height: 20vh; max-height: 20svh; }
+  .qs-drop { padding: 26px 16px; }
+}
+/* a phone on its side: the camera on the left, its buttons on the right */
+@media (max-height: 480px) and (min-width: 560px) {
+  .qs-drop { padding: 14px 16px; }
+  .qs-drop svg { display: none; }
+  .qs-cam { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 12px; }
+  .qs-live { max-height: calc(100vh - 110px); max-height: calc(100svh - 110px); scroll-margin-top: 60px; }
+  .qs-cam .qs-tools { flex-direction: column; align-items: stretch; margin-top: 0; }
+  .qr-reader-app .qs-tools select { flex: none; }
+}
+</style>
+<link rel="stylesheet" href="/assets/css/apps.css">
+
+<div class="qr-reader-app">
+  <section class="qs-panel" id="qs-panel" aria-labelledby="qs-title">
+    <header class="qs-top">
+      <h1 id="qs-title" data-i18n="title">QR &amp; Barcode Reader</h1>
+      <button class="qs-help" id="qs-help" type="button" aria-haspopup="dialog" aria-controls="qs-help-dialog"
+              data-i18n-attr="aria-label:howTo" aria-label="How to use">?</button>
+    </header>
+
+    <div class="qs-start" id="qs-start">
+      <div class="qs-drop">
+        <input type="file" id="qs-file" accept="image/*,.heic,.heif" data-i18n-attr="aria-label:chooseAria" aria-label="Choose a picture with a code" aria-describedby="qs-drop-hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7V2h5M17 2h5v5M22 17v5h-5M7 22H2v-5"/><path d="M6.5 7v10M10 7v10M13.5 7v10M17.5 7v10"/></svg>
+        <strong data-i18n="dropTitle">Drop a picture here or click to choose one</strong>
+        <span id="qs-drop-hint"><span data-i18n="dropHint">A photo or a screenshot with a QR code or a barcode; it is not uploaded.</span>
+        <span class="qs-mouse" data-i18n="pasteHint">You can also paste a screenshot with Ctrl+V.</span></span>
+      </div>
+      <button class="qs-btn primary" id="qs-open" type="button" data-i18n="openCam">Scan with the camera</button>
+    </div>
+
+    <div class="qs-cam" id="qs-cam" hidden>
+      <div class="qs-stage qs-live" id="qs-live">
+        <video id="qs-video" playsinline muted data-i18n-attr="aria-label:camAria" aria-label="Camera picture"></video>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M4 22V4h18M78 4h18v18M96 78v18H78M22 96H4V78"/></svg>
+      </div>
+      <div class="qs-tools">
+        <select id="qs-which" data-i18n-attr="aria-label:whichCam" aria-label="Camera" hidden></select>
+        <button class="qs-btn" id="qs-torch" type="button" aria-pressed="false" data-i18n="torch" hidden>Light</button>
+        <button class="qs-btn" id="qs-stop" type="button" data-i18n="stopCam">Close the camera</button>
+      </div>
+    </div>
+
+    <div class="qs-work" id="qs-work" hidden>
+      <div>
+        <div class="qs-stage"><canvas id="qs-picture" role="img" data-i18n-attr="aria-label:picAria" aria-label="The picture that was read"></canvas></div>
+        <div class="qs-tools">
+          <button class="qs-btn primary" id="qs-again" type="button" data-i18n="scanNext">Scan with the camera</button>
+          <button class="qs-btn" id="qs-other" type="button" data-i18n="otherPic">Another picture</button>
+        </div>
+      </div>
+      <div id="qs-side">
+        <div class="qs-list" id="qs-list"></div>
+      </div>
+    </div>
+    <p class="qs-status" id="qs-status" role="status"></p>
+  </section>
+</div>
+
+<dialog class="qs-dialog" id="qs-help-dialog" aria-labelledby="qs-help-title">
+  <div class="qs-dialog-head">
+    <h2 id="qs-help-title" data-i18n="howTo">How to use</h2>
+    <button class="qs-dialog-close" type="button" data-close data-i18n-attr="aria-label:close" aria-label="Close">×</button>
+  </div>
+  <div class="qs-dialog-body" data-i18n-html="help">
+    <p>Point the camera at a code, or choose, drop or paste a picture of one. If a picture holds several codes, all of them are read.</p>
+    <h3>Links</h3>
+    <p>A link is never opened by itself. You first see the site it leads to, and a warning when something about the address is unusual. No warning does not mean that a site is safe: read its name before you open it, above all on codes stuck on parking meters, tables and posters.</p>
+    <h3>What it reads</h3>
+    <ul>
+      <li><b>Square codes:</b> QR, Micro QR, Data Matrix, Aztec, PDF417 and MaxiCode.</li>
+      <li><b>Barcodes:</b> EAN and UPC on products and books, Code 128, Code 39, Code 93, ITF, Codabar and GS1 DataBar.</li>
+      <li>Wi-Fi networks, contact cards, calendar events and the codes on medicine boxes are shown as separate lines.</li>
+    </ul>
+    <h3>If a code is not read</h3>
+    <ul>
+      <li>Let the whole code be in the picture, with a little of the empty space around it.</li>
+      <li>Move slowly nearer or farther until the picture is sharp, and avoid shine on the paper.</li>
+      <li>A code in a PDF can be read from a screenshot of the page.</li>
+    </ul>
+    <h3>Privacy</h3>
+    <p>The camera picture and your files stay on your device, and nothing is stored. At the first reading the browser downloads the reader (about 0.3 MB) from a public library server (jsDelivr). <b>Search the web</b> sends the number on the product to Google, and <b>Show on map</b> sends the place to OpenStreetMap, only when you press them.</p>
+  </div>
+</dialog>
+
+<script src="/assets/js/tool-i18n.js?v=2"></script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById("qs-" + id);
+
+  const I18N = {
+    en: ToolI18n.harvest({
+      loading: "Downloading the reader ({s})…", reading: "Reading the picture…", opening: "Opening the camera…",
+      aim: "Hold the code inside the corners.", slow: "Nothing yet. Come nearer or go back a little, and keep the code in good light.",
+      found1: "1 code was read.", foundN: "{n} codes were read.",
+      none: "No code was found in this picture. Cut the picture so that the code is large in it, or take a sharper photo.",
+      notImage: "This file could not be opened as a picture. For a PDF, paste a screenshot of the page.",
+      libFail: "The reader could not be downloaded. Check your connection and try again.", readFail: "The reader stopped. Reload the page and try again.",
+      camDenied: "The camera is not allowed for this page. Allow it in the browser's address bar, or choose a picture.",
+      camNone: "No camera was found. Choose a picture instead.", camBusy: "The camera could not be started. Another program may be using it.",
+      camNo: "This browser does not let the page use a camera. Choose a picture instead.", camN: "Camera {n}",
+      kLink: "Link", kText: "Text", kWifi: "Wi-Fi network", kMail: "Email", kTel: "Phone number", kSms: "Text message", kGeo: "Place",
+      kCard: "Contact card", kEvent: "Calendar event", kProduct: "Product number", kIsbn: "Book (ISBN)", kIssn: "Magazine (ISSN)", kGs1: "Product details", kNumber: "Barcode", kOtp: "Two-step login key",
+      site: "Site", address: "Address", ssid: "Network", security: "Security", pass: "Password", open: "No password", hiddenNet: "Hidden network", yes: "Yes",
+      to: "To", subject: "Subject", body: "Message", phone: "Phone", place: "Place", name: "Name", org: "Company", role: "Job", mail: "Email", web: "Web", note: "Note",
+      event: "Event", from: "Starts", until: "Ends", account: "Account", number: "Number",
+      ai01: "Product (GTIN)", ai21: "Serial number", ai17: "Use by", ai15: "Best before", ai11: "Made on", ai10: "Batch", ai00: "Shipment (SSCC)", ai37: "Count", aiX: "Field {n}",
+      openLink: "Open the link", copy: "Copy", copyPass: "Copy the password", copyAll: "Copy all", writeMail: "Write the email", call: "Call", writeSms: "Write the message",
+      map: "Show on map", saveCard: "Save the contact", saveEvent: "Save the event", search: "Search the web", raw: "Everything in the code",
+      copied: "Copied.", copyFail: "Copying did not work. Select the text and copy it by hand.",
+      wHttp: "This address is not encrypted (http). Do not type a password or card number there.",
+      wShort: "This is a shortened address. Where it really leads is seen only after it is opened.",
+      wPuny: "The name of this site has letters outside the English alphabet. It can look like a site you know without being it.",
+      wIp: "This address is a bare number, not the name of a site. Ordinary sites do not do this.",
+      wUser: "The part before the @ sign is not the site. The real site is {h}.",
+      wScheme: "This is not a web address but a command for a browser or an app. It cannot be opened from here.",
+      wOtp: "This code sets up two-step login. Anyone who sees it can make your login codes. Do not share it.",
+      wWifi: "Anyone who scans this code can read the password too."
+    }),
+    tr: {
+      title: "QR ve Barkod Okuyucu", howTo: "Nasıl kullanılır", close: "Kapat", chooseAria: "Kod bulunan bir görsel seçin",
+      dropTitle: "Görseli buraya bırakın ya da seçmek için tıklayın", dropHint: "QR kod ya da barkod bulunan bir fotoğraf ya da ekran görüntüsü; hiçbir yere yüklenmez.",
+      pasteHint: "Ekran görüntüsünü Ctrl+V ile de yapıştırabilirsiniz.", openCam: "Kamerayla okut", camAria: "Kamera görüntüsü",
+      whichCam: "Kamera", torch: "Işık", stopCam: "Kamerayı kapat", picAria: "Okunan görsel", scanNext: "Kamerayla okut", otherPic: "Başka görsel",
+      loading: "Okuyucu indiriliyor ({s})…", reading: "Görsel okunuyor…", opening: "Kamera açılıyor…",
+      aim: "Kodu köşelerin arasında tutun.", slow: "Henüz okunamadı. Biraz yaklaştırın ya da uzaklaştırın, kod iyi ışık alsın.",
+      found1: "1 kod okundu.", foundN: "{n} kod okundu.",
+      none: "Bu görselde kod bulunamadı. Görseli, kod büyük görünecek biçimde kırpın ya da daha net bir fotoğraf çekin.",
+      notImage: "Bu dosya görsel olarak açılamadı. PDF ise sayfanın ekran görüntüsünü yapıştırın.",
+      libFail: "Okuyucu indirilemedi. Bağlantınızı denetleyip yeniden deneyin.", readFail: "Okuyucu durdu. Sayfayı yenileyip yeniden deneyin.",
+      camDenied: "Bu sayfanın kamera izni yok. Tarayıcının adres çubuğundan izin verin ya da bir görsel seçin.",
+      camNone: "Kamera bulunamadı. Bunun yerine bir görsel seçin.", camBusy: "Kamera başlatılamadı. Başka bir program kullanıyor olabilir.",
+      camNo: "Bu tarayıcı sayfanın kamerayı kullanmasına izin vermiyor. Bunun yerine bir görsel seçin.", camN: "Kamera {n}",
+      kLink: "Bağlantı", kText: "Metin", kWifi: "Wi-Fi ağı", kMail: "E-posta", kTel: "Telefon numarası", kSms: "Kısa mesaj", kGeo: "Konum",
+      kCard: "Kartvizit", kEvent: "Takvim etkinliği", kProduct: "Ürün numarası", kIsbn: "Kitap (ISBN)", kIssn: "Dergi (ISSN)", kGs1: "Ürün bilgileri", kNumber: "Barkod", kOtp: "İki adımlı giriş anahtarı",
+      site: "Site", address: "Adres", ssid: "Ağ adı", security: "Güvenlik", pass: "Parola", open: "Parolasız", hiddenNet: "Gizli ağ", yes: "Evet",
+      to: "Kime", subject: "Konu", body: "İleti", phone: "Telefon", place: "Yer", name: "Ad", org: "Kurum", role: "Görev", mail: "E-posta", web: "Web", note: "Not",
+      event: "Etkinlik", from: "Başlangıç", until: "Bitiş", account: "Hesap", number: "Numara",
+      ai01: "Ürün (GTIN)", ai21: "Seri numarası", ai17: "Son kullanma", ai15: "Tavsiye edilen tüketim", ai11: "Üretim", ai10: "Parti", ai00: "Gönderi (SSCC)", ai37: "Adet", aiX: "Alan {n}",
+      openLink: "Bağlantıyı aç", copy: "Kopyala", copyPass: "Parolayı kopyala", copyAll: "Tümünü kopyala", writeMail: "E-posta yaz", call: "Ara", writeSms: "Mesaj yaz",
+      map: "Haritada göster", saveCard: "Kişiyi kaydet", saveEvent: "Etkinliği kaydet", search: "Web'de ara", raw: "Kodun tam içeriği",
+      copied: "Kopyalandı.", copyFail: "Kopyalanamadı. Metni seçip elle kopyalayın.",
+      wHttp: "Bu adres şifreli değil (http). Oraya parola ya da kart numarası yazmayın.",
+      wShort: "Bu, kısaltılmış bir adres. Gerçekte nereye gittiği ancak açılınca görülür.",
+      wPuny: "Site adında İngiliz alfabesinde olmayan harfler var. Bildiğiniz bir siteye benzeyip başka bir site olabilir.",
+      wIp: "Bu adres bir site adı değil, yalnızca bir sayı. Olağan siteler böyle adres kullanmaz.",
+      wUser: "@ işaretinden önceki bölüm site adı değildir. Gerçek site: {h}.",
+      wScheme: "Bu bir web adresi değil, tarayıcıya ya da bir uygulamaya verilen bir komut. Buradan açılamaz.",
+      wOtp: "Bu kod iki adımlı girişi kurar. Gören herkes sizin giriş kodlarınızı üretebilir. Kimseyle paylaşmayın.",
+      wWifi: "Bu kodu okutan herkes parolayı da görebilir.",
+      help: `
+    <p>Kamerayı koda tutun ya da kodun görselini seçin, sürükleyin, yapıştırın. Görselde birden çok kod varsa hepsi okunur.</p>
+    <h3>Bağlantılar</h3>
+    <p>Hiçbir bağlantı kendiliğinden açılmaz. Önce hangi siteye gittiğini görürsünüz; adreste alışılmadık bir şey varsa uyarı çıkar. Uyarı çıkmaması sitenin güvenli olduğunu göstermez: açmadan önce site adını okuyun. Parkmetreye, masaya ya da afişe sonradan yapıştırılmış kodlarda daha da dikkatli olun.</p>
+    <h3>Neleri okur</h3>
+    <ul>
+      <li><b>Kare kodlar:</b> QR, Micro QR, Data Matrix (karekod), Aztec, PDF417 ve MaxiCode.</li>
+      <li><b>Barkodlar:</b> Ürün ve kitaplardaki EAN ile UPC, Code 128, Code 39, Code 93, ITF, Codabar ve GS1 DataBar.</li>
+      <li>Wi-Fi ağı, kartvizit, takvim etkinliği ve ilaç kutusundaki karekod satır satır ayrılarak gösterilir.</li>
+    </ul>
+    <h3>Kod okunmazsa</h3>
+    <ul>
+      <li>Kodun tamamı, çevresindeki boşluğun birazıyla birlikte görüntüye girsin.</li>
+      <li>Görüntü netleşene kadar yavaşça yaklaşıp uzaklaşın; kâğıtta parlama olmasın.</li>
+      <li>PDF'teki bir kodu okutmak için sayfanın ekran görüntüsünü alın.</li>
+    </ul>
+    <h3>Gizlilik</h3>
+    <p>Kamera görüntüsü ve dosyalarınız cihazınızda kalır, hiçbir şey saklanmaz. İlk okumada tarayıcı, okuyucuyu (yaklaşık 0,3 MB) herkese açık bir kitaplık sunucusundan (jsDelivr) indirir. <b>Web'de ara</b> ürünün numarasını Google'a, <b>Haritada göster</b> konumu OpenStreetMap'e gönderir; ikisi de yalnız siz basınca olur.</p>
+  `
+    }
+  };
+  const i18n = ToolI18n.setup(I18N);
+  const T = i18n.t;
+
+  function setStatus(key, vars, problem) {
+    $("status").textContent = key ? T(key, vars) : "";
+    $("status").classList.toggle("problem", !!problem);
+  }
+
+  /* ---------- the reader: zxing-cpp as WebAssembly, in a worker, downloaded at the first reading ---------- */
+  const LIB = "https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.9/dist/";
+  const FILES = [
+    [LIB + "iife/reader/index.js", "sha384-4bgR7L4gLLFj4JAqkIitb1UdvY6YljSWi2e40joYsNNWINRFTKQuWvMBMVIeFOgh"],
+    [LIB + "reader/zxing_reader.wasm", "sha384-e1dVFHrX4R8BrSuqYyKC65taezRJ6znlrUR+y30+08/evqUQM6lF441rMNJmrBbu"]
+  ];
+  const SIZE = i18n.lang === "tr" ? "0,3 MB" : "0.3 MB";
+  /* Codes of this list check themselves well; the others must be seen twice by the camera. */
+  const SURE = /QR|DataMatrix|Aztec|PDF417|MaxiCode/;
+  const FORMATS = ["QRCode", "MicroQRCode", "RMQRCode", "DataMatrix", "Aztec", "PDF417", "MaxiCode", "EAN13", "EAN8", "UPCA", "UPCE",
+    "Code128", "Code39", "Code93", "ITF", "Codabar", "DataBar", "DataBarExp", "DataBarLtd"];
+  const WORKER = "self.onmessage=async e=>{const m=e.data;try{if(m.js){importScripts(m.js);" +
+    "await ZXingWASM.prepareZXingModule({overrides:{wasmBinary:m.wasm},fireImmediately:true});postMessage({id:m.id});return}" +
+    "const r=await ZXingWASM.readBarcodes(new ImageData(new Uint8ClampedArray(m.px),m.w,m.h),m.opt);" +
+    "postMessage({id:m.id,list:r.filter(c=>c.isValid).map(c=>({text:c.text,format:c.format,type:c.contentType,pos:c.position}))})}" +
+    "catch(x){postMessage({id:m.id,err:String(x)})}}";
+  let worker = null, starting = null, lastId = 0;
+  const waiting = new Map();
+  function ask(message, transfer) {
+    return new Promise((ok, fail) => {
+      message.id = ++lastId;
+      waiting.set(message.id, { ok, fail });
+      worker.postMessage(message, transfer || []);
+    });
+  }
+  function closeReader() {
+    if (worker) worker.terminate();
+    worker = null;
+    starting = null;
+    waiting.forEach(w => w.fail(new Error("readFail")));
+    waiting.clear();
+  }
+  function startReader() {
+    if (starting) return starting;
+    const mine = (async () => {
+      let parts;
+      try {
+        parts = await Promise.all(FILES.map(([url, integrity]) => fetch(url, { integrity }).then(a => {
+          if (!a.ok) throw new Error("HTTP " + a.status);
+          return a.arrayBuffer();
+        })));
+      } catch (e) { console.warn(e); throw new Error("libFail"); }
+      const urls = [new Blob([WORKER], { type: "text/javascript" }), new Blob([parts[0]], { type: "text/javascript" })].map(b => URL.createObjectURL(b));
+      worker = new Worker(urls[0]);
+      worker.onmessage = e => {
+        const w = waiting.get(e.data.id);
+        waiting.delete(e.data.id);
+        if (!w) return;
+        if (e.data.err) { console.warn(e.data.err); w.fail(new Error("readFail")); } else w.ok(e.data.list);
+      };
+      worker.onerror = closeReader;
+      try { await ask({ js: urls[1], wasm: parts[1] }, [parts[1]]); }
+      finally { urls.forEach(u => URL.revokeObjectURL(u)); }
+    })();
+    starting = mine;
+    mine.catch(() => { if (starting === mine) closeReader(); });
+    return mine;
+  }
+  function read(canvas, options) {
+    const { width: w, height: h } = canvas;
+    const px = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, w, h).data.buffer;
+    return ask({ px, w, h, opt: Object.assign({ formats: FORMATS }, options) }, [px]);
+  }
+
+  /* ---------- a picture ---------- */
+  async function decodePicture(file) {
+    if (window.createImageBitmap && !/svg/i.test(file.type)) {
+      try { return await createImageBitmap(file, { imageOrientation: "from-image" }); }
+      catch (e) { /* an image element reads some files that this call does not */ }
+    }
+    const url = URL.createObjectURL(file), img = new Image();
+    try {
+      img.src = url;
+      await img.decode();
+      return img;
+    } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  }
+  /* the picture on white, at most `side` pixels long, at most `grow` times larger, with an edge of `edge` pixels */
+  function paint(source, side, grow, edge) {
+    const w = source.naturalWidth || source.width, h = source.naturalHeight || source.height;
+    if (!w || !h) throw new Error("empty");
+    const k = Math.min(grow, side / Math.max(w, h)), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * k)) + edge * 2;
+    c.height = Math.max(1, Math.round(h * k)) + edge * 2;
+    const ctx = c.getContext("2d", { willReadFrequently: true });
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(source, edge, edge, c.width - edge * 2, c.height - edge * 2);
+    return c;
+  }
+  let turn = 0;
+  async function takePicture(file) {
+    stopCamera();
+    const mine = ++turn;
+    setStatus(worker ? "reading" : "loading", { s: SIZE });
+    let source;
+    try {
+      source = await decodePicture(file);
+      paint(source, 8, 1, 0);
+    } catch (e) { if (mine === turn) setStatus("notImage", null, true); return; }
+    try {
+      await startReader();
+      if (mine !== turn) return;
+      setStatus("reading");
+      /* each try costs time, so the next one runs only when nothing was found: the usual size, an added white
+         edge with more detail, then a smoothed and a magnified copy for blurred or very small codes */
+      const tries = [[2000, 1, 0, {}], [4000, 1, 40, {}], [1400, 1, 40, { tryDenoise: true, binarizer: "GlobalHistogram" }], [2400, 3, 60, { tryDenoise: true }], [700, 1, 30, {}]];
+      let canvas = null, list = [];
+      for (const [side, grow, edge, options] of tries) {
+        canvas = paint(source, side, grow, edge);
+        list = await read(canvas, options);
+        if (mine !== turn) return;
+        if (list.length) break;
+      }
+      if (!list.length) canvas = paint(source, 1400, 1, 0);
+      show(canvas, list);
+    } catch (e) {
+      if (mine === turn) setStatus(e.message === "libFail" ? "libFail" : "readFail", null, true);
+    } finally { if (source.close) source.close(); }
+  }
+
+  /* ---------- the camera ---------- */
+  const video = $("video"), frame = document.createElement("canvas");
+  let stream = null, camTurn = 0;
+  const track = () => stream && stream.getVideoTracks()[0];
+  function stopCamera() {
+    camTurn++;
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    stream = null;
+    video.srcObject = null;
+    $("cam").hidden = true;
+  }
+  function home() {
+    stopCamera();
+    turn++;
+    $("work").hidden = true;
+    $("start").hidden = false;
+    setStatus("");
+  }
+  async function openCamera(deviceId) {
+    stopCamera();
+    turn++;
+    const mine = camTurn;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setStatus("camNo", null, true); return; }
+    setStatus("opening");
+    startReader().catch(() => {});
+    let got;
+    try {
+      const wish = { width: { ideal: 1920 }, height: { ideal: 1080 } };
+      if (deviceId) wish.deviceId = { exact: deviceId }; else wish.facingMode = { ideal: "environment" };
+      got = await navigator.mediaDevices.getUserMedia({ video: wish, audio: false });
+    } catch (e) {
+      if (mine !== camTurn) return;
+      console.warn(e);
+      $("start").hidden = !$("work").hidden;
+      setStatus(/NotAllowed|Security/.test(e.name) ? "camDenied" : /NotFound|Overconstrained/.test(e.name) ? "camNone" : "camBusy", null, true);
+      return;
+    }
+    if (mine !== camTurn) { got.getTracks().forEach(t => t.stop()); return; }
+    stream = got;
+    $("start").hidden = $("work").hidden = true;
+    $("cam").hidden = false;
+    const t = track(), now = t.getSettings ? t.getSettings() : {}, can = t.getCapabilities ? t.getCapabilities() : {};
+    /* a camera that faces the person feels right only as a mirror */
+    $("live").classList.toggle("mirror", now.facingMode === "user" || (!now.facingMode && matchMedia("(pointer: fine)").matches));
+    $("torch").hidden = !can.torch;
+    $("torch").setAttribute("aria-pressed", "false");
+    if (can.focusMode && can.focusMode.includes("continuous")) t.applyConstraints({ advanced: [{ focusMode: "continuous" }] }).catch(() => {});
+    t.addEventListener("ended", () => { if (stream === got) { home(); setStatus("camBusy", null, true); } });
+    video.srcObject = got;
+    listCameras(now.deviceId);
+    try {
+      await video.play().catch(() => {});
+      if (!worker) setStatus("loading", { s: SIZE });
+      await startReader();
+      if (mine !== camTurn) return;
+      setStatus("aim");
+      if (matchMedia("(max-height: 480px)").matches) $("live").scrollIntoView({ block: "start" });
+      await watch(mine);
+    } catch (e) {
+      if (mine !== camTurn) return;
+      home();
+      setStatus(e.message === "libFail" ? "libFail" : "readFail", null, true);
+    }
+  }
+  async function listCameras(current) {
+    const select = $("which");
+    let all = [];
+    try { all = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput" && d.deviceId); } catch (e) { /* the list is only a help */ }
+    select.hidden = all.length < 2;
+    select.replaceChildren(...all.map((d, i) => new Option(d.label || T("camN", { n: i + 1 }), d.deviceId, false, d.deviceId === current)));
+  }
+  const pause = ms => new Promise(ok => setTimeout(ok, ms));
+  /* only the part of the picture that is on the screen is read */
+  function grab() {
+    const vw = video.videoWidth, vh = video.videoHeight, bw = $("live").clientWidth, bh = $("live").clientHeight;
+    if (!vw || !vh || !bw || !bh || video.readyState < 2) return false;
+    const k = Math.max(bw / vw, bh / vh), w = Math.min(vw, bw / k), h = Math.min(vh, bh / k), s = Math.min(1, 1280 / Math.max(w, h));
+    frame.width = Math.round(w * s);
+    frame.height = Math.round(h * s);
+    frame.getContext("2d", { willReadFrequently: true }).drawImage(video, (vw - w) / 2, (vh - h) / 2, w, h, 0, 0, frame.width, frame.height);
+    return true;
+  }
+  async function watch(mine) {
+    const began = performance.now(), seen = new Map();
+    let told = false;
+    for (let n = 0; mine === camTurn; n++) {
+      if (!grab()) { await pause(100); continue; }
+      const at = performance.now(), list = await read(frame);
+      if (mine !== camTurn) return;
+      const good = list.filter(c => {
+        const key = c.format + "|" + c.text, before = seen.get(key);
+        seen.set(key, n);
+        return SURE.test(c.format) || (before != null && n - before <= 4);
+      });
+      if (good.length) {
+        if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) { /* only a signal */ }
+        stopCamera();
+        show(frame, good);
+        return;
+      }
+      if (!told && at - began > 9000) { told = true; setStatus("slow"); }
+      await pause(Math.max(30, 140 - (performance.now() - at)));
+    }
+  }
+
+  /* ---------- what the code says ---------- */
+  const NAMES = [[/^MicroQR/, "Micro QR"], [/^RMQR/, "rMQR"], [/QR/, "QR"], [/DataMatrix/, "Data Matrix"], [/Aztec/, "Aztec"], [/PDF417/, "PDF417"], [/Maxi/, "MaxiCode"],
+    [/EAN13|ISBN/, "EAN-13"], [/EAN8/, "EAN-8"], [/UPCA/, "UPC-A"], [/UPCE/, "UPC-E"], [/Code128/, "Code 128"], [/Code39/, "Code 39"], [/Code93/, "Code 93"], [/ITF/, "ITF"], [/DataBar/, "GS1 DataBar"]];
+  const formatName = f => (NAMES.find(n => n[0].test(f)) || [0, f])[1];
+  const SHORT = /^(bit\.ly|tinyurl\.com|t\.co|goo\.gl|is\.gd|v\.gd|ow\.ly|cutt\.ly|rb\.gy|shorturl\.at|rebrand\.ly|tiny\.cc|t\.ly|buff\.ly|s\.id|qrco\.de|me-qr\.com|l\.ead\.me|dub\.sh|lnkd\.in|urlz\.fr)$/;
+  /* signs that cannot be seen but change the order of the letters are made visible */
+  const clean = s => String(s).replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "\ufffd");
+
+  /* "S:my net;P:a\;b;;" -> { S: "my net", P: "a;b" } */
+  function semiFields(body) {
+    const out = {};
+    let part = "", key = null;
+    for (let i = 0; i < body.length; i++) {
+      const c = body[i];
+      if (c === "\\" && i + 1 < body.length) part += body[++i];
+      else if (c === ":" && key === null) { key = part.trim().toUpperCase(); part = ""; }
+      else if (c === ";") { if (key) (out[key] = out[key] || []).push(part); key = null; part = ""; }
+      else part += c;
+    }
+    if (key) (out[key] = out[key] || []).push(part);
+    return out;
+  }
+  /* the lines of a contact card or a calendar event */
+  function lineFields(text) {
+    const out = {};
+    text.replace(/=\r?\n(?=[^\n]*)/g, m => /QUOTED-PRINTABLE/i.test(text) ? "" : m).replace(/\r?\n[ \t]/g, "").split(/\r?\n/).forEach(line => {
+      const m = /^(?:item\d+\.)?([A-Za-z-]+)((?:;[^:]*)?):(.*)$/.exec(line);
+      if (!m) return;
+      let value = m[3];
+      if (/QUOTED-PRINTABLE/i.test(m[2])) {
+        try { value = decodeURIComponent(value.replace(/%/g, "%25").replace(/=([0-9A-F]{2})/gi, "%$1")); } catch (e) { /* stays as it is written */ }
+      }
+      (out[m[1].toUpperCase()] = out[m[1].toUpperCase()] || []).push(value);
+    });
+    return out;
+  }
+  const plain = v => v.replace(/\\n/gi, "\n").replace(/\\([,;\\])/g, "$1").trim();
+  const pieces = v => v.split(/(?<!\\);/).map(plain).filter(Boolean);
+  const locale = () => i18n.lang === "tr" ? "tr-TR" : "en-GB";
+  function when(v) {
+    const m = /^(\d{4})(\d\d)(\d\d)(?:T(\d\d)(\d\d)(\d\d)?(Z)?)?$/.exec(v || "");
+    if (!m) return v || "";
+    const n = m.slice(1, 7).map(x => Number(x || 0));
+    const d = m[7] ? new Date(Date.UTC(n[0], n[1] - 1, n[2], n[3], n[4])) : new Date(n[0], n[1] - 1, n[2], n[3], n[4]);
+    return d.toLocaleString(locale(), m[4] ? { dateStyle: "long", timeStyle: "short" } : { dateStyle: "long" });
+  }
+  /* 270630 -> 30 June 2027; day 00 means the whole month */
+  function packDate(v) {
+    const m = /^(\d\d)(\d\d)(\d\d)$/.exec(v);
+    if (!m || m[2] < 1 || m[2] > 12) return v;
+    const day = Number(m[3]), d = new Date(2000 + Number(m[1]), m[2] - 1, day || 1);
+    return d.toLocaleDateString(locale(), day ? { day: "numeric", month: "long", year: "numeric" } : { month: "long", year: "numeric" });
+  }
+  const query = (text, name) => { const m = new RegExp("[?&]" + name + "=([^&]*)", "i").exec(text); if (!m) return ""; try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } };
+
+  /* -> { kind, rows: [[label, value]], text, warn: [..], go: [[label, href]], save: [label, name, type, content], copy } */
+  function understand(code) {
+    const text = code.text, t = text.trim(), rows = [], out = { kind: "kText", rows, warn: [], go: [] };
+    const row = (label, value) => { if (value) rows.push([label, clean(value)]); };
+    const all = (label, list, change) => (list || []).forEach(v => row(label, (change || plain)(v)));
+    let m;
+
+    if (/^https?:\/\//i.test(t) || /^www\.[\w-]+\.\S+$/i.test(t)) {
+      let url = null;
+      try { url = new URL(/^www\./i.test(t) ? "https://" + t : t); } catch (e) { /* shown as text */ }
+      if (url && url.hostname) {
+        const host = url.hostname;
+        out.kind = "kLink";
+        row("site", host.replace(/^www\./, ""));
+        rows.push(["address", clean(t), true]);
+        if (url.username || url.password) out.warn.push(["wUser", { h: host }]);
+        if (/(^|\.)xn--/.test(host)) out.warn.push(["wPuny"]);
+        if (/^[\d.]+$/.test(host) || host[0] === "[") out.warn.push(["wIp"]);
+        if (SHORT.test(host.replace(/^www\./, ""))) out.warn.push(["wShort"]);
+        if (url.protocol === "http:") out.warn.push(["wHttp"]);
+        out.go.push(["openLink", url.href]);
+        return out;
+      }
+    }
+    if (/^WIFI:/i.test(t)) {
+      const f = semiFields(t.slice(5)), one = k => (f[k] || [""])[0], type = one("T");
+      out.kind = "kWifi";
+      row("ssid", one("S"));
+      if (one("P")) row("pass", one("P"));
+      row("security", !type || /nopass/i.test(type) ? T("open") : type);
+      if (/true/i.test(one("H"))) row("hiddenNet", T("yes"));
+      if (one("P")) { out.copy = ["copyPass", one("P")]; out.warn.push(["wWifi"]); }
+      return out;
+    }
+    if (/^BEGIN:VCARD/i.test(t)) {
+      const f = lineFields(t);
+      out.kind = "kCard";
+      if (f.FN) row("name", plain(f.FN[0])); else if (f.N) { const n = pieces(f.N[0]); row("name", n.slice(1).concat(n[0] || "").join(" ")); }
+      all("org", f.ORG, v => pieces(v).join(", ")); all("role", f.TITLE); all("phone", f.TEL, v => plain(v).replace(/^tel:/i, "")); all("mail", f.EMAIL); all("web", f.URL);
+      all("address", f.ADR, v => pieces(v).join(", ")); all("note", f.NOTE);
+      out.save = ["saveCard", "contact.vcf", "text/vcard", t.replace(/\r?\n/g, "\r\n") + "\r\n"];
+      return out;
+    }
+    if (/^MECARD:/i.test(t)) {
+      const f = semiFields(t.slice(7)), esc = s => s.replace(/([\\,;])/g, "\\$1");
+      const name = (f.N || [""])[0].split(",").map(s => s.trim());
+      out.kind = "kCard";
+      const full = name.slice(1).concat(name[0]).join(" ").trim(), lines = ["BEGIN:VCARD", "VERSION:3.0", "N:" + name.map(esc).join(";") , "FN:" + esc(full)];
+      row("name", full);
+      [["ORG", "org"], ["TEL", "phone"], ["EMAIL", "mail"], ["URL", "web"], ["ADR", "address"], ["NOTE", "note"]].forEach(([k, label]) => (f[k] || []).forEach(v => {
+        row(label, v);
+        lines.push(k === "ADR" ? "ADR:;;" + esc(v) + ";;;;" : k + ":" + (k === "URL" ? v : esc(v)));
+      }));
+      out.save = ["saveCard", "contact.vcf", "text/vcard", lines.concat("END:VCARD", "").join("\r\n")];
+      return out;
+    }
+    if (/^BEGIN:(VEVENT|VCALENDAR)/i.test(t)) {
+      const inside = (/BEGIN:VEVENT[\s\S]*?(END:VEVENT|$)/i.exec(t) || [t])[0], f = lineFields(inside);
+      out.kind = "kEvent";
+      all("event", f.SUMMARY); all("from", f.DTSTART, when); all("until", f.DTEND, when); all("place", f.LOCATION); all("note", f.DESCRIPTION);
+      const body = t.replace(/\r?\n/g, "\r\n");
+      out.save = ["saveEvent", "event.ics", "text/calendar", (/^BEGIN:VCAL/i.test(t) ? body : "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//QR reader//EN\r\n" + body + "\r\nEND:VCALENDAR") + "\r\n"];
+      return out;
+    }
+    if (/^mailto:/i.test(t) || /^MATMSG:/i.test(t)) {
+      const f = /^MATMSG:/i.test(t) ? semiFields(t.slice(7)) : null;
+      let to = f ? (f.TO || [""])[0] : t.slice(7).split("?")[0];
+      const subject = f ? (f.SUB || [""])[0] : query(t, "subject"), body = f ? (f.BODY || [""])[0] : query(t, "body");
+      if (!f) try { to = decodeURIComponent(to); } catch (e) { /* stays as it is written */ }
+      out.kind = "kMail";
+      row("to", to); row("subject", subject); row("body", body);
+      const more = [["subject", subject], ["body", body]].filter(x => x[1]).map(x => x[0] + "=" + encodeURIComponent(x[1])).join("&");
+      out.go.push(["writeMail", "mailto:" + encodeURIComponent(to).replace(/%40/g, "@").replace(/%2C/g, ",") + (more ? "?" + more : "")]);
+      return out;
+    }
+    if ((m = /^tel:\s*([+\d()\s.*#-]+)$/i.exec(t))) {
+      out.kind = "kTel";
+      row("phone", m[1]);
+      out.go.push(["call", "tel:" + m[1].replace(/[^\d+*#]/g, "").replace(/#/g, "%23")]);
+      return out;
+    }
+    if ((m = /^(?:smsto|sms|mmsto):([+\d()\s.-]*)(?:[:?]([\s\S]*))?$/i.exec(t))) {
+      const body = /^body=/i.test(m[2] || "") ? query("?" + m[2], "body") : m[2] || "";
+      out.kind = "kSms";
+      row("phone", m[1]); row("body", body);
+      out.go.push(["writeSms", "sms:" + m[1].replace(/[^\d+]/g, "") + (body ? "?&body=" + encodeURIComponent(body) : "")]);
+      return out;
+    }
+    if ((m = /^geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/i.exec(t))) {
+      out.kind = "kGeo";
+      row("place", m[1] + ", " + m[2]);
+      out.go.push(["map", "https://www.openstreetmap.org/?mlat=" + m[1] + "&mlon=" + m[2] + "#map=16/" + m[1] + "/" + m[2]]);
+      return out;
+    }
+    if (/^otpauth(-migration)?:/i.test(t)) {
+      let who = "";
+      try { who = decodeURIComponent(t.split("?")[0].replace(/^otpauth[^/]*:\/\/[^/]*\/?/i, "")); } catch (e) { /* only the name */ }
+      out.kind = "kOtp";
+      row("account", who);
+      out.warn.push(["wOtp"]);
+      return out;
+    }
+    if (/^(javascript|data|vbscript|file|intent):/i.test(t)) { out.warn.push(["wScheme"]); return out; }
+    if (code.type === "GS1") {
+      const AI = { "01": 1, "21": 1, "17": packDate, "15": packDate, "11": packDate, "10": 1, "00": 1, "37": 1 };
+      for (const g of t.matchAll(/\((\d{2,4})\)([^(]*)/g)) {
+        const use = AI[g[1]];
+        rows.push([use ? "ai" + g[1] : "aiX", clean(typeof use === "function" ? use(g[2]) : g[2]), false, { n: g[1] }]);
+      }
+      if (rows.length) out.kind = "kGs1";
+      return out;
+    }
+    if (/EAN|UPC|ISBN/.test(code.format)) {
+      out.kind = /^97[89]\d{10}$/.test(t) ? "kIsbn" : /^977\d{10}$/.test(t) ? "kIssn" : "kProduct";
+      out.go.push(["search", "https://www.google.com/search?q=" + encodeURIComponent(t)]);
+      return out;
+    }
+    if (!SURE.test(code.format)) out.kind = "kNumber";
+    return out;
+  }
+
+  /* ---------- the result ---------- */
+  function make(tag, cls, text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+  function button(label, run) {
+    const b = make("button", "qs-btn", T(label));
+    b.type = "button";
+    b.addEventListener("click", () => run(b));
+    return b;
+  }
+  /* the button itself says that the text was copied: the line of messages may be off the screen */
+  const copyButton = (label, text) => button(label, async b => {
+    const ok = await ToolI18n.copy(text);
+    setStatus(ok ? "copied" : "copyFail", null, !ok);
+    if (!ok) return;
+    b.style.minWidth = b.offsetWidth + "px";
+    b.textContent = T("copied");
+    clearTimeout(b.timer);
+    b.timer = setTimeout(() => { b.textContent = T(label); }, 1600);
+  });
+  function save([, name, type, content]) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([content], { type }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  function item(code, number) {
+    const info = understand(code), box = make("section", "qs-item"), head = make("h2"), act = make("div", "qs-do");
+    if (number) head.append(make("b", "", number));
+    head.append(make("span", "", T(info.kind)), make("small", "", formatName(code.format)));
+    box.append(head);
+    if (info.rows.length) {
+      const rows = make("dl", "qs-rows");
+      info.rows.forEach(([label, value, light, vars]) => rows.append(make("dt", "", T(label, vars)), make("dd", light ? "plain" : "", value)));
+      box.append(rows);
+    } else {
+      const p = make("p", "qs-text", clean(code.text));
+      if (code.text.length > 300) p.tabIndex = 0;
+      box.append(p);
+    }
+    info.warn.forEach(([key, vars]) => box.append(make("p", "qs-warn", T(key, vars))));
+    info.go.forEach(([label, href]) => {
+      const a = make("a", "qs-btn primary", T(label));
+      a.href = href;
+      if (/^https?:/.test(href)) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+      act.append(a);
+    });
+    if (info.save) { const b = button(info.save[0], () => save(info.save)); b.classList.add("primary"); act.append(b); }
+    if (info.copy) { const b = copyButton(info.copy[0], info.copy[1]); b.classList.add("primary"); act.append(b); }
+    act.append(copyButton("copy", code.text));
+    box.append(act);
+    if (info.rows.length && info.kind !== "kLink") {
+      const more = make("details");
+      more.append(make("summary", "", T("raw")), make("p", "qs-text", clean(code.text)));
+      box.append(more);
+    }
+    return box;
+  }
+  function show(canvas, list) {
+    /* in reading order: from top to bottom, then from left to right */
+    const top = c => Math.min(c.pos.topLeft.y, c.pos.topRight.y, c.pos.bottomLeft.y), left = c => Math.min(c.pos.topLeft.x, c.pos.bottomLeft.x), band = canvas.height / 12;
+    list = list.slice().sort((a, b) => Math.round(top(a) / band) - Math.round(top(b) / band) || left(a) - left(b));
+    const picture = $("picture"), ctx = picture.getContext("2d"), s = Math.min(1, 1400 / Math.max(canvas.width, canvas.height));
+    picture.width = Math.round(canvas.width * s);
+    picture.height = Math.round(canvas.height * s);
+    ctx.drawImage(canvas, 0, 0, picture.width, picture.height);
+    const line = Math.max(2, Math.max(picture.width, picture.height) / 110);
+    list.forEach((c, i) => {
+      const p = ["topLeft", "topRight", "bottomRight", "bottomLeft"].map(k => [c.pos[k].x * s, c.pos[k].y * s]);
+      const path = new Path2D("M" + p.map(q => q.join(" ")).join("L") + "Z");
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = line * 2; ctx.stroke(path);
+      ctx.strokeStyle = "#12a150"; ctx.lineWidth = line; ctx.stroke(path);
+      if (list.length < 2) return;
+      const x = (p[0][0] + p[2][0]) / 2, y = (p[0][1] + p[2][1]) / 2, r = line * 3.4;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = "#067647"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = line / 2; ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.font = "700 " + r * 1.2 + "px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(i + 1, x, y + r * .06);
+    });
+    $("start").hidden = true;
+    $("work").hidden = false;
+    $("work").classList.toggle("read", list.length > 0);
+    $("side").hidden = !list.length;
+    $("list").replaceChildren(...list.map((c, i) => item(c, list.length > 1 ? i + 1 : 0)));
+    if (list.length > 1) {
+      const row = make("div", "qs-do");
+      row.append(copyButton("copyAll", list.map(c => c.text).join("\n")));
+      $("list").append(row);
+    }
+    if (list.length) setStatus(list.length > 1 ? "foundN" : "found1", { n: list.length });
+    else setStatus("none", null, true);
+  }
+
+  /* ---------- buttons ---------- */
+  const isPicture = f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|svg)$/i.test(f.name);
+  const takeFiles = files => { const list = Array.from(files || []); if (list.length) { const f = list.find(isPicture); if (f) takePicture(f); else setStatus("notImage", null, true); } };
+  $("file").addEventListener("change", e => { takeFiles(e.target.files); e.target.value = ""; });
+  $("other").addEventListener("click", () => $("file").click());
+  $("open").addEventListener("click", () => openCamera());
+  $("again").addEventListener("click", () => openCamera());
+  $("which").addEventListener("change", e => openCamera(e.target.value));
+  $("stop").addEventListener("click", () => { home(); $("open").focus(); });
+  $("torch").addEventListener("click", () => {
+    const on = $("torch").getAttribute("aria-pressed") !== "true";
+    track().applyConstraints({ advanced: [{ torch: on }] }).then(() => $("torch").setAttribute("aria-pressed", on), () => { $("torch").hidden = true; });
+  });
+  /* the camera never stays on behind another tab */
+  document.addEventListener("visibilitychange", () => { if (document.hidden && stream) home(); });
+  window.addEventListener("pagehide", stopCamera);
+
+  const panel = $("panel");
+  window.addEventListener("dragover", e => { e.preventDefault(); panel.classList.toggle("over", panel.contains(e.target)); });
+  window.addEventListener("dragleave", e => { if (!e.relatedTarget) panel.classList.remove("over"); });
+  window.addEventListener("drop", e => { e.preventDefault(); panel.classList.remove("over"); takeFiles(e.dataTransfer.files); });
+  ToolHandoff.onPaste(takeFiles);
+
+  const helpDialog = $("help-dialog");
+  $("help").addEventListener("click", () => helpDialog.showModal());
+  helpDialog.addEventListener("click", e => { if (e.target === helpDialog || e.target.closest("[data-close]")) helpDialog.close(); });
+})();
+</script>

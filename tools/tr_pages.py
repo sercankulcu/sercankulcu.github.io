@@ -50,6 +50,8 @@ APPS = {
         "Görselin ana renklerini paylarıyla görün ya da resme tıklayıp istediğiniz rengi alın; HEX, RGB, HSL kodlarını, CSS değişkenlerini kopyalayın. Yükleme yok."),
     '/apps/qr-code-generator/': ('qr-kod-olustur', 'QR Kod Oluşturucu · Ücretsiz QR Kod Yapma',
         "Bağlantı, metin, Wi-Fi ya da e-posta için siz yazarken oluşan QR kod. PNG ya da SVG olarak indirin, resmi kopyalayın. Yazdıklarınız yüklenmez."),
+    '/apps/qr-code-reader/': ('qr-kod-oku', 'QR Kod ve Barkod Okuyucu · Kamerayla ya da Görselden',
+        "QR kodu, karekodu ya da barkodu kamerayla veya görselden okuyun; bağlantının hangi siteye gittiğini açmadan önce görün. Hiçbir şey yüklenmez."),
     '/apps/password-generator/': ('sifre-olustur', 'Şifre Oluşturucu · Güçlü ve Rastgele Şifre Üret',
         "Uzunluğunu ve karakterlerini seçtiğiniz rastgele şifreler ya da kolay kelimelerden parola cümleleri, güçleriyle birlikte. Tarayıcınızda üretilir."),
     '/apps/unit-converter/': ('birim-donustur', 'Birim Dönüştürücü · Uzunluk, Ağırlık, Sıcaklık Çevirme',
