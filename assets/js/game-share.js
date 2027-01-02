@@ -4,7 +4,7 @@
      LinkedIn, Telegram, Gmail, the e-mail app and copy. Each site opens in a new tab with the text and link
      filled in; copy writes a short note under the button.
 
-   GameShare.share(text, noteElement, { copied: "...", failed: "..." })
+   GameShare.share(text, noteElement, { copied: "...", failed: "...", url: "..." })   url: when the text ends with another address than link()
      returns a promise of "shared", "cancelled", "menu", "copied" or "failed".
    GameShare.link()  the page address without query or hash, for the end of the text. */
 (function () {
@@ -131,7 +131,7 @@
     close(false);
     ensureStyle();
     var L = LABELS[lang()];
-    var url = link();
+    var url = msgs && msgs.url || link();
     var bare = text.split(url).join("").replace(/\s+$/, "");
     /* X counts 280 characters with the link (23): long texts (a tarot reading) are cut
        at a line break so the post still fits */

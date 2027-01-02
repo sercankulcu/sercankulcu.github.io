@@ -81,7 +81,8 @@
       '<div class="tk-yan"><p><small>Hicri</small><b>' + h.hicri[0] + '</b>' + dar(h.hicri[1]) + '<i>' + h.hicri[2] + '</i></p><p class="tk-aykutu"><small>Ay</small>' + a[1] + '<span>' + a[0] + '</span></p></div></div>' +
       '<p class="tk-hafta">' + HAFTA[h.hafta] + '</p>' + (ozel ? '<p class="tk-ozel">' + ozel + '</p>' : '') +
       '<div class="tk-gunes"><p><small>Gün doğuşu</small><b>' + saat(gs[0]) + '</b></p><p><small>Gün batışı</small><b>' + saat(gs[1]) + '</b></p><p><small>Gündüz</small><b>' + Math.floor(uz / 60) + (uz % 60 ? ' sa ' + uz % 60 + ' dk' : ' saat') + '</b></p></div>' +
-      '<p class="tk-dip">' + sehir + ' · yılın ' + h.no + '. günü · ' + (h.no === 365 ? 'yılın son günü' : (365 - h.no) + ' gün kaldı') + '</p></div>';
+      '<p class="tk-dip">' + sehir + ' · yılın ' + h.no + '. günü · ' + (h.no === 365 ? 'yılın son günü' : (365 - h.no) + ' gün kaldı') + '</p>' +
+      '<p class="tk-dip">' + h.hk[0] + ' ' + h.hk[1] + ': eski halk takviminde ' + (h.hk[0] === 'Kasım' ? 'kışın ' : 'yazın ') + h.hk[1] + '. günü</p></div>';
   }
   function bolum(ad, ic, sinif) { return '<section class="' + (sinif || '') + '"><h2>' + ad + '</h2>' + ic + '</section>'; }
   /* Erbain 22 Aralık'ta başlar ve kırk gün sürer, hamsin 31 Ocak'ta başlar ve elli gün sürer */
@@ -109,6 +110,12 @@
     return '<div class="tk-cerceve">' + bas + sira.split(' ').map(function (k) { return P[k]; }).join('') + '</div>';
   }
 
+  /* Paylaşma ve resim için günün bilgisi (takvim-paylas.js) */
+  window.TakvimYaprak = function () {
+    var h = hesap(gun), s = SEHIR.filter(function (x) { return x[0] === sehir; })[0], gs = gunes(gun, s[1], s[2]), oz = OZEL[h.anahtar], g = (window.TAKVIM || {})[h.anahtar];
+    return { kod: kod(gun), mod: mod, sehir: sehir, gun: h.g, ay: AY[h.a], yil: YIL, hafta: HAFTA[h.hafta], rumi: h.rumi, hicri: h.hicri, hk: h.hk, evre: ay(gun)[0], dogus: saat(gs[0]), batis: saat(gs[1]), ozel: oz ? oz[0] : g && g.m || '', olay: g && g.o[0], soz: g && g.a };
+  };
+
   var kok = $('takvim'), masa = $('tkMasa'), on = $('tkOn'), arka = $('tkArka'), sec = $('tkSehir'), sakin = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function ciz() {
     var h = hesap(gun);
@@ -116,6 +123,7 @@
     on.innerHTML = onYuz(h, gun); arka.innerHTML = arkaYuz(h);
     $('tkTarih').value = kod(gun); $('tkGeri').disabled = gun <= ILK; $('tkIleri').disabled = gun >= SON; $('tkBugun').disabled = gun === bugun();
     Array.prototype.forEach.call(kok.querySelectorAll('[data-sec]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-sec') === mod)); });
+    document.dispatchEvent(new Event('takvim:degisti'));
   }
   function git(t, kopar) {
     t = sinir(t); if (t === gun) return;
@@ -141,6 +149,20 @@
   window.addEventListener('hashchange', function () { var t = adresten(); if (t !== null) git(t); });
   /* Sayfa açık kaldıysa gece yarısından sonra yeni güne geçer */
   var sonBugun = bugun();
-  document.addEventListener('visibilitychange', function () { var b = bugun(); if (!document.hidden && b !== sonBugun) { if (gun === sonBugun) git(b); sonBugun = b; ciz(); } });
+  function yeniGun() { var b = bugun(); if (!document.hidden && b !== sonBugun) { if (gun === sonBugun) git(b); sonBugun = b; ciz(); } }
+  document.addEventListener('visibilitychange', yeniGun);
+  setInterval(yeniGun, 30000);
+  /* Ok tuşları ve telefonda yana kaydırma */
+  document.addEventListener('keydown', function (e) {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || document.querySelector('.gs-menu')) return;
+    if (e.key === 'ArrowRight') git(gun + GUN, true); else if (e.key === 'ArrowLeft') git(gun - GUN);
+  });
+  var bx = null, by = 0;
+  masa.addEventListener('touchstart', function (e) { bx = e.touches.length === 1 ? e.touches[0].clientX : null; by = e.touches[0].clientY; }, { passive: true });
+  masa.addEventListener('touchend', function (e) {
+    if (bx === null) return;
+    var x = e.changedTouches[0].clientX - bx, y = e.changedTouches[0].clientY - by; bx = null;
+    if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) { if (x < 0) git(gun + GUN, true); else git(gun - GUN); }
+  }, { passive: true });
   ciz();
 })();
