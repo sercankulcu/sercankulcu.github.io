@@ -54,8 +54,12 @@
       yy += 26;
     }
     if (y.olay) metin('Tarihte bugün', y.olay[0] + ': ' + y.olay[1], 36);
-    if (y.soz && yy < 1130) metin('Atasözü', y.soz, 38);
-    yaz(y.sehir + ' · gün doğuşu ' + y.dogus + ' · gün batışı ' + y.batis, EN / 2, BOY - 130, '400', 30, yazi, murekkep, 860);
+    if (y.soz && yy < 1010) metin('Atasözü', y.soz, 38);
+    if (y.vakitler) {
+      cizgi(BOY - 262, 2);
+      y.vakitAd.forEach(function (ad, k) { var x = 165 + k * 150; yaz(ad, x, BOY - 220, '700', 30, yazi, murekkep, 140); yaz(y.vakitler[k], x, BOY - 180, '400', 34, yazi, murekkep, 140); });
+      yaz(y.sehir + ' namaz vakitleri (Diyanet)', EN / 2, BOY - 128, '400', 26, yazi, murekkep, 860);
+    }
     yaz('sercankulcu.github.io/apps/tr/takvim-yapragi', EN / 2, BOY - 84, '700', 28, yazi, murekkep, 860);
     return t;
   }
@@ -70,6 +74,7 @@
     var y = window.TakvimYaprak(), s = [y.gun + ' ' + y.ay + ' ' + y.yil + ' ' + y.hafta + (y.ozel ? ' · ' + y.ozel : '')];
     if (y.olay) s.push('Tarihte bugün: ' + y.olay[0] + ', ' + y.olay[1]);
     if (y.soz) s.push('Atasözü: ' + y.soz);
+    if (y.vakitler) s.push(y.sehir + ' namaz vakitleri: ' + y.vakitAd.map(function (ad, k) { return ad + ' ' + y.vakitler[k]; }).join(', '));
     return s.join('\n');
   }
   function indir(f) {

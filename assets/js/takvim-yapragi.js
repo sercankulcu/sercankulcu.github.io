@@ -69,20 +69,35 @@
       rumi: [r.getUTCDate(), RUMI[r.getUTCMonth()], r.getUTCFullYear() - 584 - (r.getUTCMonth() < 2 ? 1 : 0)]
     };
   }
+  /* Diyanet'in 2027 vakitleri: her il ayrı dosyada, vakit başına iki harf (tools/make_prayer_times.py) */
+  var VAKIT_AD = ['İmsak', 'Güneş', 'Öğle', 'İkindi', 'Akşam', 'Yatsı'], ALF = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmn', istenen = {};
+  function vakitler(t) {
+    var v = (window.VAKIT || {})[sehir], i = Math.round((t - ILK) / GUN) * 12;
+    return v ? VAKIT_AD.map(function (_, k) { return saat(40 * ALF.indexOf(v[i + 2 * k]) + ALF.indexOf(v[i + 2 * k + 1])); }) : null;
+  }
+  function vakitYukle() {
+    if ((window.VAKIT || {})[sehir] || istenen[sehir]) return;
+    var s = document.createElement('script'), ad = sehir;
+    istenen[ad] = 1;
+    s.src = '/assets/js/vakit-' + YIL + '/' + ad.toLocaleLowerCase('tr-TR').replace(/[çğıöşüâ]/g, function (h) { return 'cgiosua'['çğıöşüâ'.indexOf(h)]; }) + '.js';
+    s.onload = function () { if (sehir === ad) ciz(); };
+    s.onerror = function () { istenen[ad] = 0; s.remove(); };
+    document.head.appendChild(s);
+  }
   function saat(dk) { return iki(Math.floor(dk / 60)) + '.' + iki(dk % 60); }
 
   function dar(s) { return '<span' + (s.length > 10 ? ' class="uzun"' : '') + '>' + s + '</span>'; }
   function onYuz(h, t) {
-    var s = SEHIR.filter(function (x) { return x[0] === sehir; })[0], gs = gunes(t, s[1], s[2]), uz = gs[1] - gs[0], a = ay(t), oz = OZEL[h.anahtar], ic = (window.TAKVIM || {})[h.anahtar];
+    var s = SEHIR.filter(function (x) { return x[0] === sehir; })[0], gs = gunes(t, s[1], s[2]), uz = gs[1] - gs[0], a = ay(t), vk = vakitler(t), oz = OZEL[h.anahtar], ic = (window.TAKVIM || {})[h.anahtar];
     var ozel = oz ? oz[0] : ic && ic.m;
     return '<div class="tk-cerceve"><p class="tk-ayad"><b>' + AY[h.a] + '</b> <span>' + YIL + '</span></p>' +
       '<div class="tk-orta"><div class="tk-yan"><p><small>Rumi</small><b>' + h.rumi[0] + '</b>' + dar(h.rumi[1]) + '<i>' + h.rumi[2] + '</i></p><p><small>' + h.hk[0] + '</small><b>' + h.hk[1] + '</b><span>gün</span></p></div>' +
       '<p class="tk-sayi' + (h.hafta === 0 || (oz && oz[1]) ? ' tatil' : '') + '">' + h.g + '</p>' +
       '<div class="tk-yan"><p><small>Hicri</small><b>' + h.hicri[0] + '</b>' + dar(h.hicri[1]) + '<i>' + h.hicri[2] + '</i></p><p class="tk-aykutu"><small>Ay</small>' + a[1] + '<span>' + a[0] + '</span></p></div></div>' +
       '<p class="tk-hafta">' + HAFTA[h.hafta] + '</p>' + (ozel ? '<p class="tk-ozel">' + ozel + '</p>' : '') +
-      '<div class="tk-gunes"><p><small>Gün doğuşu</small><b>' + saat(gs[0]) + '</b></p><p><small>Gün batışı</small><b>' + saat(gs[1]) + '</b></p><p><small>Gündüz</small><b>' + Math.floor(uz / 60) + (uz % 60 ? ' sa ' + uz % 60 + ' dk' : ' saat') + '</b></p></div>' +
-      '<p class="tk-dip">' + sehir + ' · yılın ' + h.no + '. günü · ' + (h.no === 365 ? 'yılın son günü' : (365 - h.no) + ' gün kaldı') + '</p>' +
-      '<p class="tk-dip">' + h.hk[0] + ' ' + h.hk[1] + ': eski halk takviminde ' + (h.hk[0] === 'Kasım' ? 'kışın ' : 'yazın ') + h.hk[1] + '. günü</p></div>';
+      '<div class="tk-gunes" role="group" aria-label="' + sehir + ' namaz vakitleri">' + VAKIT_AD.map(function (ad, k) { return '<p><small>' + ad + '</small><b>' + (vk ? vk[k] : '--.--') + '</b></p>'; }).join('') + '</div>' +
+      '<p class="tk-dip">' + sehir + ' · gündüz ' + Math.floor(uz / 60) + (uz % 60 ? ' saat ' + uz % 60 + ' dakika' : ' saat') + '</p><p class="tk-dip">Yılın ' + h.no + '. günü · ' + (h.no === 365 ? 'yılın son günü' : (365 - h.no) + ' gün kaldı') + '</p>' +
+      '<p class="tk-dip">' + h.hk[0] + ' ' + h.hk[1] + ': halk takviminde ' + (h.hk[0] === 'Kasım' ? 'kışın ' : 'yazın ') + h.hk[1] + '. günü</p></div>';
   }
   function bolum(ad, ic, sinif) { return '<section class="' + (sinif || '') + '"><h2>' + ad + '</h2>' + ic + '</section>'; }
   /* Erbain 22 Aralık'ta başlar ve kırk gün sürer, hamsin 31 Ocak'ta başlar ve elli gün sürer */
@@ -112,8 +127,8 @@
 
   /* Paylaşma ve resim için günün bilgisi (takvim-paylas.js) */
   window.TakvimYaprak = function () {
-    var h = hesap(gun), s = SEHIR.filter(function (x) { return x[0] === sehir; })[0], gs = gunes(gun, s[1], s[2]), oz = OZEL[h.anahtar], g = (window.TAKVIM || {})[h.anahtar];
-    return { kod: kod(gun), mod: mod, sehir: sehir, gun: h.g, ay: AY[h.a], yil: YIL, hafta: HAFTA[h.hafta], rumi: h.rumi, hicri: h.hicri, hk: h.hk, evre: ay(gun)[0], dogus: saat(gs[0]), batis: saat(gs[1]), ozel: oz ? oz[0] : g && g.m || '', olay: g && g.o[0], soz: g && g.a };
+    var h = hesap(gun), oz = OZEL[h.anahtar], g = (window.TAKVIM || {})[h.anahtar];
+    return { kod: kod(gun), mod: mod, sehir: sehir, gun: h.g, ay: AY[h.a], yil: YIL, hafta: HAFTA[h.hafta], rumi: h.rumi, hicri: h.hicri, hk: h.hk, evre: ay(gun)[0], vakitler: vakitler(gun), vakitAd: VAKIT_AD, ozel: oz ? oz[0] : g && g.m || '', olay: g && g.o[0], soz: g && g.a };
   };
 
   var kok = $('takvim'), masa = $('tkMasa'), on = $('tkOn'), arka = $('tkArka'), sec = $('tkSehir'), sakin = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -139,7 +154,7 @@
 
   SEHIR.forEach(function (s) { var o = document.createElement('option'); o.textContent = s[0]; sec.appendChild(o); });
   sec.value = sehir;
-  sec.addEventListener('change', function () { sehir = sec.value; yaz('sehir', sehir); ciz(); });
+  sec.addEventListener('change', function () { sehir = sec.value; yaz('sehir', sehir); ciz(); vakitYukle(); });
   kok.addEventListener('click', function (e) { var b = e.target.closest('[data-sec]'); if (b) { mod = b.getAttribute('data-sec'); yaz('mod', mod); ciz(); } });
   $('tkGeri').addEventListener('click', function () { git(gun - GUN); });
   $('tkIleri').addEventListener('click', function () { git(gun + GUN, true); });
@@ -165,4 +180,5 @@
     if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y)) { if (x < 0) git(gun + GUN, true); else git(gun - GUN); }
   }, { passive: true });
   ciz();
+  vakitYukle();
 })();
