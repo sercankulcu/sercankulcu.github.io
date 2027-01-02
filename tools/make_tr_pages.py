@@ -436,6 +436,11 @@ def hubs():
                 name = M.TR_TITLES.get(url, A.read_meta(url)[0])
                 items.append((T.tr_url(url), name))
                 cards.append(card(T.tr_url(url), ico, name, A.card_text(url, 'tr', card_desc(T.APPS[url][2]))))
+        for group, ico, url, name, desc in T.TR_ONLY:
+            if group == gname:
+                n += 1
+                items.append((url, name))
+                cards.append(card(url, ico, name, desc))
         out.append('<h2 class="apps-group" id="%s"><span aria-hidden="true">%s</span> %s <span class="collection-year__count">%d</span></h2>\n<div class="apps-grid" style="%s">\n%s\n</div>' % (gid, gi, A.e(gtr), len(cards), A.TINT % ((accent,) * 4), '\n'.join(cards)))
     tools_hub = """---
 layout: archive

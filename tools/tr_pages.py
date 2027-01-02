@@ -6,6 +6,11 @@ Turkish name comes from make_related.TR_TITLES (each page's own Turkish h1).
 """
 
 TOOLS_HUB = '/apps/tr/'
+# Apps that exist only in Turkish: (English group name in make_app_pages.GROUPS, emoji, url, name, card text).
+# Their pages are written by hand in apps/tr/; only the Turkish hub lists them.
+TR_ONLY = [
+    ('Fun', '📅', '/apps/tr/takvim-yapragi/', 'Takvim Yaprağı 2027', 'Duvar takviminin bugünkü yaprağı: tarihte bugün, yemek, atasözü.'),
+]
 GAMES_HUB = '/game/tr/'
 
 # English URL: (Turkish slug, seo_title, excerpt)

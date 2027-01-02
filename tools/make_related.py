@@ -133,6 +133,10 @@ def build():
                 en_page, tr_page = en_ver(url), tr_ver(url)
                 out[en_page] = {'hub': hub, 'items': [[en_ver(u), ic, en_title(u), tr_title(u)] for ic, u in picks]}
                 out[tr_page] = {'hub': tr_hub, 'items': [[tr_ver(u), ic, en_title(u), tr_title(u)] for ic, u in picks]}
+    for group, ico, url, name, desc in T.TR_ONLY:  # only a Turkish page: links to its group, nothing links back
+        g = [x for G_ in A.GROUPS if G_[1] == group for x in G_[5]] + [x for G_ in A.GROUPS if G_[1] != group for x in G_[5]]
+        picks = [x for x in g if x[1].startswith('/')][:N]
+        out[url] = {'hub': T.TOOLS_HUB, 'items': [[tr_ver(u), ic, en_title(u), tr_title(u)] for ic, u in picks]}
     lines = ['# make_related.py yazar; elle degistirmeyin.']
     for url in sorted(out):
         lines.append('%s:' % json.dumps(url))

@@ -261,6 +261,10 @@ def build():
                                                           kicker='Ücretsiz tarayıcı aracı',
                                                           l2=('Ücretsiz · Tarayıcıda çalışır · Dosya yüklenmez' if files
                                                               else 'Ücretsiz · Tarayıcıda çalışır'), lang='tr')))
+        for group, ico, url, name, desc in T.TR_ONLY:
+            if group == gname:
+                cards.append(('tr/' + slug(url), card_html(name, desc, ico, accent, files, kicker='Ücretsiz tarayıcı aracı',
+                                                          l2='Ücretsiz · Tarayıcıda çalışır', lang='tr')))
         out.append('</div>')
 
     ld = {'@context': 'https://schema.org', '@type': 'ItemList', 'name': 'Free browser-based tools',
